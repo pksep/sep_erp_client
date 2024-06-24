@@ -7,7 +7,7 @@ export const useProductStore = defineStore('product', {
     _product: [],
     _productCount: 0,
     _filterProduct: [],
-    _select_product: {},
+    _select_product: null,
     _middleware_state: [],
 
     _tmpAttention: [],

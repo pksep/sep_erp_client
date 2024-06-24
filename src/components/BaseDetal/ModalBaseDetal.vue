@@ -146,7 +146,10 @@ const authStore = useAuthStore();
 const emit = defineEmits(['responsDetal']);
 const props = defineProps({
   getListDetal: {},
-  listDetal: {},
+  listDetal: {
+    type: Array,
+    default: () => []
+  },
   get_one: {}
 });
 

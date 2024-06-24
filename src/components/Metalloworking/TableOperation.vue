@@ -470,13 +470,13 @@
               <!-- Осталось шт. -->
               <td id="th16" v-if="!state.showNormTime"></td>
               <td id="th17" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).pt }}
+                {{ getTime(metal)?.pt }}
               </td>
               <td id="th18" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).ht }}
+                {{ getTime(metal)?.ht }}
               </td>
               <td id="th19" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).mt }}
+                {{ getTime(metal)?.mt }}
               </td>
               <td id="th20" class="center">
                 {{ manyIzdTime(metal, metal.kolvo_shipments) }}
@@ -593,7 +593,7 @@
  * [DiscoveryConditions]:
  *
  */
-import random from 'lodash';
+import { random } from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableZag from './TableZag';
@@ -821,11 +821,11 @@ const printPage = async () => {
 };
 
 const uploadToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
+  const dt = new Date().toLocaleString('ru-RU').split(', ');
+  const dtArr = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.name_operaiton}" от ${dt}`;
+  const formatName = `Операция "${props.name_operaiton}" от ${dtArr}`;
 
   const workbook = XLSX.utils.table_to_book(tablebody, {
     sheet: 'sheet'
@@ -909,7 +909,10 @@ const openDescription = description => {
 };
 
 const getTime = metal => {
-  if (!metal) return showMessage('', 'Нет операций', 'w');
+  if (!metal) {
+    showMessage('', 'Нет операций', 'w');
+    return null;
+  }
   const ot = new OperationTime(metal);
   return ot;
 };
@@ -921,7 +924,10 @@ const manyIzdTime = (operation, kol_create_detal) => {
 };
 
 const returnKolvoCreateHandle = (operation, brak = false) => {
-  if (!operation) return showMessage('', 'Нет операций', 'w');
+  if (!operation) {
+    showMessage('', 'Нет операций', 'w');
+    return 0;
+  }
   return returnKolvoCreate(operation, brak);
 };
 

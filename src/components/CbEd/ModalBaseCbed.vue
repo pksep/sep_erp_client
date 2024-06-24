@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div>
-          <h3>База сборных единиц</h3>
+          <h3>База сборочных единиц</h3>
           <div class="main_table_control">
             <TableProduct
               @unmount_set_product="setProduct"
@@ -163,6 +163,7 @@ const state = reactive({
   parametrs_cbed: null,
   parametrs_product: null,
   productModalKey: random(1, 999),
+  cbedModalKey: 0,
   selecteProductId: null,
   cbedList: []
 });
@@ -199,7 +200,6 @@ const setProduct = async ({ product, e }) => {
     modelsInclude: [ModuleInclude.cbed]
   });
 
-  state.selectedProduct = res;
   if (!res) return false;
   state.selecteProductId = res.id;
   state.oneProductListCbed = res.listCbed;

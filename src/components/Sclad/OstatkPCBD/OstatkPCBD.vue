@@ -286,7 +286,7 @@ const setProduct = async (product, e) => {
   console.log(product);
   if (state.selecteProduct && state.selecteProduct.id == product.id) {
     cbedStore.clearFilterCbedByProduct();
-    cbedStore.clearFilterDetalByProduct();
+    detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
     state.selecteProduct = null;
     return;

@@ -185,7 +185,6 @@ const state = reactive({
   techProcess: null,
   type_open_techprocess: 'edit',
   loader: false,
-
   materialList: [],
   listDetal: [],
   listCbed: [],
@@ -203,7 +202,6 @@ const unmount_tech_process = async tp => {
   await setDetal(props.id);
   state.type_open_techprocess = null;
   if (tp && tp.id) {
-    state.techProcessID = tp.id;
     state.techProcess = tp;
     state.techProcess.operations = tp.opers;
   }

@@ -1,314 +1,146 @@
 <template>
-  <div class="table-container">
-    <table>
-      <thead class="fixed_table">
-        <tr>
-          <th :colspan="props.typeWorking === WorkingType.metall ? 14 : 15">
-            {{
-              props.typeWorking === WorkingType.metall
-                ? 'Металлообработка'
-                : 'Сборка'
-            }}
-          </th>
-        </tr>
-        <tr>
-          <th>№</th>
-          <th>№ Заказа покупателя</th>
-          <th v-if="props.typeWorking === WorkingType.ass">Изделие/Сборка</th>
-          <th>Артикул</th>
-          <th>Наименование</th>
-          <th>Дата планируемой отгрузки</th>
-          <th>Заказано</th>
-          <th>Операции</th>
-          <th>Готовность</th>
-          <th>Дефицит</th>
-          <th>Время изготовления 1шт</th>
-          <th>Свое кол-во</th>
-          <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th @click="selectAllItem" style="cursor: pointer">Выбрать</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, inx) of state.items" :key="item.id">
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">{{ returnNumberOrder(item.entity) }}</td>
-          <td class="center" v-if="props.typeWorking === WorkingType.ass">
-            {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
-          </td>
-          <td class="center">{{ item.entity?.articl }}</td>
-          <td class="center">{{ item.entity?.name }}</td>
-          <td class="center">{{ returnFirstDate(item.entity) }}</td>
-          <td class="center">{{ item.kolvo_shipments }}</td>
-          <td class="center" id="th10">
-            <p>{{ showOperationLength(item.entity) }}</p>
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openOperationPath(item)"
-              class="link_img"
-              atl="Показать"
-            />
-          </td>
-          <!-- Операции -->
-          <td class="center">{{ item.precentCreated }}%</td>
-          <!-- Готовность -->
-          <td class="center">{{ item.entity?.deficit }}</td>
-          <!-- Дефицит-->
-          <td class="center"></td>
-          <!-- Время изготовления 1шт -->
-          <td
-            class="center"
-            contenteditable="true"
-            @keyup="e => changeMyQuntity(item, e.target)"
-          >
-            {{ item.myQuantity }}
-          </td>
-          <!-- Свое кол-во -->
-          <td class="center"></td>
-          <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <!-- <td class="center user-td">
-            <multiselect
-              mode="multiple"
-              :key="item.id"
-              track-by="label"
-              locale="ru"
-              fallback-locale="ru"
-              placeholder="Выбрать исполнитлей"
-              v-model="item.selectedUsers"
-              :close-on-select="false"
-              :searchable="true"
-              :options="item.users"
-              @change="result => changeMultiselect(item, result)"
-            />
-          </td> -->
-          <!-- Выбрать исполнителей -->
-          <td class="center">
-            <div
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-            >
-              <p
-                class="checkbox_block"
-                @click="e => toggleEntity(item, e.target)"
-              ></p>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="footer">
-      <span>Дата выполнения ПЗ: </span>
-      <DatePicterCustom
-        @unmount="changeDatePicter"
-        :noFormat="true"
-        :dateStart="dateToFormat(dateToTimestampFormat(new Date()))"
+  <div>
+    <h3>Создание производственного задания</h3>
+    <HeadFilter @unmount="unmountRefreshFilter" />
+
+    <div v-if="!state.loader">
+      <CommonTable
+        :items="state.getProductionTaskAss"
+        :typeWorking="WorkingType.ass"
+        @unmountChangePosition="unmountChangePosition"
+        @unmountSavePosition="unmountSavePosition"
       />
-      <button class="btn-small" @click="showAllItems">СМ Все</button>
-      <button class="btn-small" @click="showOnlySelected">
-        СМ. Только Отмеченные
-      </button>
-      <button class="btn-small btn-add btn" @click="emitSelectedList">
-        Сохранить
-      </button>
+      <CommonTable
+        :items="state.getProductionTaskMo"
+        :typeWorking="WorkingType.metall"
+        @unmountChangePosition="unmountChangePosition"
+        @unmountSavePosition="unmountSavePosition"
+      />
+      <TaskByUsersTable
+        :userPositions="state.userPositions"
+        :key="state.userPositionTableKey"
+      />
     </div>
+    <Loader v-if="state.loader" />
   </div>
-  <ModalOperationPathMetaloworking
-    :metaloworkingId="state.metalloworkingId"
-    v-if="state.metalloworkingId"
-    :key="state.operationMetalloworkingKey"
-  />
-  <ModalOperationPath
-    :assembleId="state.assemblyId"
-    v-if="state.operationAssemblyKey"
-    :key="state.operationAssemblyKey"
-  />
 </template>
 
 <script setup lang="ts">
+import CommonTable from './CommonTable.vue';
+import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, defineProps, computed } from 'vue';
-import DatePicterCustom from '@/UI/DatePicter';
-import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import HeadFilter from './HeadFilter';
+import {
+  useProductionTaskStore,
+  WorkingType
+} from '../../../stores/production-task';
+import TaskByUsersTable from './TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../stores/production-task';
+import { IFilterObjectProdTask } from './interfaces/interface';
+import { ICreateProductionTaskData } from './CreateProductionTask.vue';
+import { IProductionTaskPositions } from '../../../stores/production-task';
 
+const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
 
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  typeWorking: {
-    type: String
-  }
-});
-
-const emits = defineEmits(['unmountSavePosition', 'unmountChangePosition']);
-
 const state = reactive({
-  items: props.items,
-  dueDate: new Date(),
-  selectedEntityes: [],
-
-  metalloworkingId: null,
-  operationMetalloworkingKey: null,
-  assemblyId: null,
-  operationAssemblyKey: null,
-
-  watchUsersPosition: computed(() =>
-    usersStore.getUsers.map(user => {
-      return {
-        ...user,
-        positions: []
-      };
-    })
-  )
+  loader: true,
+  keyCommonTable: uuidv4(),
+  getProductionTaskAss: computed(
+    () => productionTaskStore.getProductionTaskAss
+  ),
+  getProductionTaskMo: computed(() => productionTaskStore.getProductionTaskMo),
+  involvedUsersAss: [],
+  involvedUsersMo: [],
+  getUsers: computed(() => usersStore.getUsers),
+  userPositions: [],
+  userPositionTableKey: null
 });
 
-const returnFirstDate = entity => {
-  if (!entity) return '-';
-  const { shipments } = entity;
-
-  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
-};
-
-const returnNumberOrder = entity => {
-  if (!entity) return '-';
-  const { shipments } = entity;
-
-  return shipments?.length ? shipments[0].number_order : '-';
-};
-
-const showOperationLength = entity =>
-  entity?.techProcesses?.operations?.length || 0;
-
-const openOperationPath = item => {
-  if (!item.entity?.techProcesses.operations)
-    return showMessage('', 'Нет Технологического процесса!', 'w');
-
-  if (item.detal_id) {
-    state.metalloworkingId = item.id;
-    state.operationMetalloworkingKey = uuidv4();
-  } else {
-    state.assemblyId = item.id;
-    state.operationAssemblyKey = uuidv4();
-  }
-};
-
-const changeMyQuntity = (item, element) => {
-  const keyQuntity = Number(element.innerText);
-  if (isNaN(keyQuntity)) {
-    element.innerText = item.myQuantity;
-    return showMessage('', 'Должно быть числом!', 'w');
-  }
-  if (keyQuntity < 1) {
-    element.innerText = item.myQuantity;
-    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
+const unmountChangePosition = ({ items, typeWorking, userPositions }) => {
+  if (typeWorking === WorkingType.ass) {
+    state.involvedUsersAss = userPositions;
+  } else if (typeWorking === WorkingType.metall) {
+    state.involvedUsersMo = userPositions;
   }
 
-  item.myQuantity = keyQuntity;
-};
+  const merged = [];
+  state.involvedUsersAss.forEach(item => {
+    const dublicate = state.involvedUsersMo.find(item2 => item2.id === item.id);
+    const newItem = {
+      ...item,
+      positionLength: item.positions.length
+    };
 
-const toggleEntity = (item, e) => {
-  e.classList.toggle('checkbox_block_select');
+    if (dublicate) {
+      newItem.positionLength += dublicate.positions.length;
+      state.involvedUsersMo = state.involvedUsersMo.filter(
+        item2 => item2.id !== dublicate.id
+      );
+    }
 
-  const findItem = state.selectedEntityes.find(el => el.id === item.id);
-  if (findItem) {
-    state.selectedEntityes = state.selectedEntityes.filter(
-      item => item.id != item.id
-    );
+    merged.push(newItem);
+  });
 
-    return changePositionEvent();
-  }
-
-  state.selectedEntityes.push(item);
-  changePositionEvent();
-};
-
-const changePositionEvent = () => {
-  const userPositions = state.watchUsersPosition.filter(
-    el => el.positions.length
+  state.involvedUsersMo.forEach(el =>
+    merged.push({ ...el, positionLength: el.positions.length })
   );
 
-  emits('unmountChangePosition', {
-    items: state.selectedEntityes,
-    typeWorking: props.typeWorking,
-    userPositions: userPositions
-  });
+  productionTaskStore.setSelectedPlan(items);
+
+  state.userPositions = merged;
+  state.userPositionTableKey = uuidv4();
 };
 
-const changeDatePicter = date => (state.dueDate = date);
-
-const emitSelectedList = () => {
-  emits('unmountSavePosition', {
-    items: state.selectedEntityes,
-    dueDate: state.dueDate,
-    typeWorking: props.typeWorking
+const unmountSavePosition = async ({
+  items,
+  dueDate,
+  typeWorking: typeWork
+}) => {
+  state.loader = true;
+  const positions: IProductionTaskPositions[] = items.map(el => {
+    return {
+      id: el.id,
+      quantity: Number(el.myQuantity),
+      employes: el.selectedUsers.map(user => {
+        return {
+          id: user.id,
+          tabel: user.tabel,
+          login: user.login
+        };
+      })
+    };
   });
+
+  const data: ICreateProductionTaskData = {
+    typeWork,
+    dueDate,
+    positions
+  };
+
+  await productionTaskStore.createProductionTask(data);
+  state.loader = false;
 };
 
-const showOnlySelected = () => (state.items = state.selectedEntityes);
+const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
+  state.loader = true;
 
-const showAllItems = () => (state.items = props.items);
+  console.log(filters);
+  const parametrs = {
+    byParents: filters?.byParents,
+    byOrder: filters?.byOrder,
+    onlyDeficit: filters.onlyDeficit
+  };
 
-// const changeMultiselect = ({ id: positionId }, selectUsers) => {
-//   for (const watchUser of state.watchUsersPosition) {
-//     const findPosition = watchUser.positions.find(id => id === positionId);
-//     const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
+  await productionTaskStore.fetchPlanForProductionTask({
+    workingType: WorkingType.ass,
+    ...parametrs
+  });
 
-//     if (findPosition) {
-//       // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
-//       if (!findSelectUser) {
-//         watchUser.positions = watchUser.positions.filter(
-//           id => id !== positionId
-//         );
-//       }
-//     } else if (findSelectUser) watchUser.positions.push(positionId);
-//   }
-// };
+  await productionTaskStore.fetchPlanForProductionTask({
+    workingType: WorkingType.metall,
+    ...parametrs
+  });
+  state.loader = false;
+};
 </script>
-
-<style>
-.btn-small {
-  margin-left: 5px;
-}
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-.footer > div {
-  display: flex;
-  align-items: center;
-}
-
-.table-container {
-  position: relative;
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-.table-container table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table-container .footer {
-  position: sticky;
-  bottom: 0;
-  background: white;
-  border-top: 1px solid #e4e4e4ce;
-  padding: 10px;
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-}
-.user-td {
-  width: 400px;
-}
-.btn {
-  padding: 0;
-  margin: 0;
-  margin-left: 5px;
-}
-</style>
