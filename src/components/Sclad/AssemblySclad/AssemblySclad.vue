@@ -3,16 +3,33 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmount_select_object" ref="selectObjectRef" />
 
     <div class="table_block">
-      <ShipmentList
-        :modelsInclude="['cbed', 'product']"
-        @unmount_set="toSetOrders"
-        @update_data="clearAllAssemble"
-        @unmount_set_work="toSetOrdersAss"
-      />
-      <div class="table-scroll" style="margin-left: 5px">
+      <div>
+        <div class="filter-resp">
+          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+          <img
+            src="@/assets/img/link.jpg"
+            @click="selectUser('filter_responsible')"
+            class="link_img"
+            atl="Показать"
+          />
+        </div>
+        <ShipmentList
+          ref="shipmentListRef"
+          :modelsInclude="['cbed', 'product']"
+          @unmount_set="toSetOrders"
+          @update_data="clearAllAssemble"
+          @unmount_set_work="toSetOrdersAss"
+        />
+      </div>
+
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="margin-left: 5px"
+      >
         <table id="tablebody">
           <tr class="fixed_table_85">
             <th id="th1">№</th>
@@ -242,7 +259,12 @@
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
     />
-
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -267,28 +289,22 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble.ts';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { onMounted, reactive, computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { dateToFormat } from '@/js';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
+import { handleScroll } from '@/js/pagination';
+import ModalUsersList from '@/components/Users/ModalListUser';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
-  assembles: [],
   descriptionKey: null,
   description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
 
-  operation_stack: [],
-
   izdForSchipment: null,
   shipmentKey: null,
-  assemblyWorkings: [],
 
   loader: false,
 
@@ -303,24 +319,31 @@ const state = reactive({
   parametrs_product: null,
   productModalKey: null,
 
-  sort_type: 'all',
-
   WorkersForIzdArr: [],
   WorkersForIzdKey: 0,
   WorkersForIzdIzd: null,
 
   seleciton_tr: [],
   promtKeys: 0,
-
+  currentPage: 0,
+  isScrolling: false,
+  isArchive: false,
+  cbedIds: [],
+  searchString: '',
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
+  keyModalUser: 0,
+  responsibleUserId: null,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assemble_props: null,
 
   hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
   starting_print: false,
-  getShipments: computed(() => assembleStore.getShipments),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   getAssembles: computed(() => assembleStore.getAssembles),
-  getWorkings: computed(() => assembleStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -331,14 +354,23 @@ const state = reactive({
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
+const selectObjectRef = ref(null);
+const shipmentListRef = ref(null);
 
-watch(
-  () => state.sort_type,
-  function (val) {
-    assembleStore.sortAssemblyType(val);
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
+
+const unmount_user = async user => {
+  if (user?.id) {
+    state.loader = true;
+    state.responsibleUserId = user.id;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
   }
-);
-
+};
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
@@ -346,38 +378,23 @@ const unmount_operation_path = async assemble => {
 };
 
 const unmount_select_object = async data => {
-  if (!data) {
+  if (!data?.obj?.id || data?.select_type === 'detal') {
     state.loader = true;
-    assembleStore.breackFIlterAssembl();
+    await clearAllAssemble();
     state.loader = false;
     return null;
   }
   const { select_type, obj } = data;
 
   state.loader = true;
+  shipmentListRef.value.clearFilter();
+  clearPaginationData();
+  assembleStore.clearAssemble();
 
-  let children_cbeds = null;
-  // Получить всех детей по выбранному объекту
-  if (select_type == 'prod') {
-    const { cbeds } = await productStore.getAllChildrensListProduct({
-      product_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  } else if (select_type == 'cbed') {
-    const { cbeds } = await cbedStore.getAllChildrensListCbed({
-      cbed_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  }
+  state.parentData.parentType = select_type;
+  state.parentData.parentId = obj.id;
+  await updateData();
   state.loader = false;
-
-  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
-  else
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
 };
 
 const unmount_promt = async isOk => {
@@ -410,7 +427,6 @@ const selectAllObject = actions => {
 const setAllItemTr = () => {
   const items = document.getElementsByClassName('checkbox_block_select');
   for (const item of items) {
-    console.log(item);
     item?.classList?.remove('checkbox_block_select');
   }
 };
@@ -427,8 +443,27 @@ const returnDificits = cbed => {
   return returnDificit(cbed, kol);
 };
 
-const keySearch = str => {
-  assembleStore.sortAssemply(str);
+const keySearch = async str => {
+  state.loader = true;
+  state.responsibleUserId = null;
+  assembleStore.clearAssemble();
+  if (state.detalIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  if (state.parentData.parentType) {
+    selectObjectRef.value.clear();
+  }
+
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.cbedIds = [];
+  clearPaginationData();
+  state.searchString = str;
+  await updateData();
+  state.loader = false;
 };
 
 const showOperationLength = obj => {
@@ -436,7 +471,6 @@ const showOperationLength = obj => {
 };
 
 const setObject = (obj, e) => {
-  console.log(obj);
   state.span = eSelectSpan(state.span, e);
   state.selectAssembly = obj;
 };
@@ -490,10 +524,6 @@ const returnStatus = (status, precent = null) => {
   return 'delete_operation';
 };
 
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
-};
-
 const openIzd = ass => {
   const id = ass.cbed.id;
   if (!id) return false;
@@ -512,10 +542,6 @@ const returnFirstDate = ass => {
   return shipments && shipments.length
     ? dateToFormat(shipments[0].date_shipments)
     : '-';
-};
-
-const toSetOrdersAss = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -549,20 +575,91 @@ const openOperationPath = assemble => {
   state.showOperationPathModal = true;
 };
 
-const clearAllAssemble = async () => {
+const toSetOrders = async shipments => {
   state.loader = true;
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+  await clearAllAssemble({ cbed_ids: shipments.cbed_ids });
   state.loader = false;
 };
 
+const toSetOrdersAss = async work => {
+  state.loader = true;
+  await clearAllAssemble({ cbed_ids: work.cbed_ids });
+  state.loader = false;
+};
+
+const updateData = async () => {
+  state.loader = true;
+  await assembleStore.fetchAssemblePagination({
+    page: state.currentPage,
+    isBan: state.isArchive,
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    searchString: state.searchString,
+    responsibleUserId: state.responsibleUserId
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.currentPage = 0;
+  state.isArchive = false;
+  state.searchString = '';
+};
+
+const clearAllAssemble = async data => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.sortTypeValue = 'all';
+  state.sortReadinessValue = 'any';
+  state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
+  clearPaginationData();
+  await updateData();
+  state.responsibleUserId = null;
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await updateData();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
 onMounted(async () => {
   state.loader = true;
-  await assembleStore.fetchAssemble();
+  assembleStore.clearAssemble();
+  clearPaginationData();
+  await updateData();
   state.loader = false;
 });
 </script>
 <style scoped>
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
+}
 #operation > p {
   font-size: small;
   font-weight: bold;
@@ -580,5 +677,8 @@ onMounted(async () => {
 td {
   width: 100px;
   word-break: break-all;
+}
+.fixed_table_85 {
+  top: 0;
 }
 </style>

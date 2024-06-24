@@ -1,9 +1,7 @@
 <template>
   <div>
     <h3>Сборка</h3>
-    <p class="hover active" style="text-align: end" @click="showArchive">
-      {{ state.isArchive ? 'все сборки' : 'сборки в архиве' }}
-    </p>
+
     <div class="block">
       <button class="btn" @click="openOperation">Сборка по операциям</button>
 
@@ -20,18 +18,32 @@
         <option value="yes">Да</option>
         <option value="no">Нет</option>
       </select>
+      <div class="filter-resp">
+        <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+        <img
+          src="@/assets/img/link.jpg"
+          @click="selectUser('filter_responsible')"
+          class="link_img"
+          atl="Показать"
+        />
+      </div>
     </div>
 
     <div class="table_block">
       <div>
         <ShipmentList
+          ref="shipmentListRef"
           :modelsInclude="['product', 'cbed']"
           @unmount_set="toSetOrders"
           @update_data="clearAllAssemble"
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div class="table-scroll" style="margin-left: 5px">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="margin-left: 5px"
+      >
         <table id="tablebody">
           <tr class="fixed_table">
             <th id="th1">
@@ -357,8 +369,7 @@
     />
     <ModalWorkingsOperations
       :key="state.key_operation_m"
-      v-if="state.key_operation_m && state.arr_for_operations_modal.length"
-      :working_arr="state.arr_for_operations_modal"
+      v-if="state.key_operation_m"
       :is_type="'ass'"
     />
 
@@ -378,6 +389,12 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -395,7 +412,7 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { usePrintTable } from '@/extensions/use-print-table';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
@@ -406,6 +423,8 @@ import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { handleScroll } from '@/js/pagination';
+import ModalUsersList from '@/components/Users/ModalListUser';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -413,22 +432,16 @@ const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
-  assembles: [],
   descriptionKey: null,
   description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
 
-  operation_stack: [],
-
   keyOperationPathModal: null,
   key_operation_m: false,
-  arr_for_operations_modal: [],
 
   izdForSchipment: null,
   shipmentKey: null,
-
-  assemblyWorkings: [],
 
   assemble_props: null,
 
@@ -438,7 +451,6 @@ const state = reactive({
 
   span: null,
   selectAssembly: null,
-  isArchive: false,
 
   open_cbed: null,
   cbedModalKey: null,
@@ -446,30 +458,53 @@ const state = reactive({
   parametrs_product: null,
   productModalKey: null,
 
-  sort_type: 'all',
-  sort_readiness: 'any',
+  currentPage: 0,
+  isScrolling: false,
+  isArchive: false,
+  cbedIds: [],
+  searchString: '',
 
+  sort_type: 'all',
+  sortTypeValue: 'all',
+  sort_readiness: 'any',
+  sortReadinessValue: 'any',
   starting_print: false,
+  keyModalUser: 0,
+  responsibleUserId: null,
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   )
 });
+const shipmentListRef = ref(null);
 
 watch(
   () => state.sort_type,
-  newVal => {
-    assembleStore.sortAssemblyType(newVal);
+  async (newVal, oldVal) => {
+    if (newVal !== oldVal) {
+      state.loader = true;
+      state.sortTypeValue = newVal;
+      assembleStore.clearAssemble();
+      await updateData();
+      state.loader = false;
+    }
   }
 );
 
 watch(
   () => state.sort_readiness,
-  newVal => {
-    assembleStore.sortAssemblyReadiness(newVal);
+  async (newVal, oldVal) => {
+    if (newVal !== oldVal) {
+      state.loader = true;
+      state.sortReadinessValue = newVal;
+      assembleStore.clearAssemble();
+      await updateData();
+      state.loader = false;
+    }
   }
 );
 
@@ -479,6 +514,21 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th14'
 ]);
+
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.keyModalUser = random(1, 999);
+};
+
+const unmount_user = async user => {
+  if (user?.id) {
+    state.loader = true;
+    state.responsibleUserId = user.id;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
+  }
+};
 
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
@@ -494,17 +544,23 @@ const combackArchive = async () => {
   else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
 };
 
-const keySearch = str => {
-  assembleStore.sortAssemply(str);
+const keySearch = async str => {
+  state.loader = true;
+  state.responsibleUserId = null;
+  assembleStore.clearAssemble();
+  if (state.cbedIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  state.cbedIds = [];
+  clearPaginationData();
+  state.searchString = str;
+  await updateData();
+  state.loader = false;
 };
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
-};
-
-const showArchive = () => {
-  state.isArchive = !state.isArchive;
-  assembleStore.fetchAssemble(state.isArchive);
 };
 
 const setObject = (obj, e) => {
@@ -550,10 +606,6 @@ const returnStatus = (status, precent = null) => {
     return 'success_operation';
   if (status == state.statusWorkings[0]) return 'work_operation';
   return 'delete_operation';
-};
-
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
 };
 
 const openIzd = ass => {
@@ -610,10 +662,6 @@ const returnFirstDate = ass => {
     : '-';
 };
 
-const toSetOrdersAss = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
-};
-
 const returnShipmentsDateModal = (izd, type) => {
   state.izdForSchipment = { izd, type: type };
   state.shipmentKey = random(1, 999);
@@ -665,18 +713,77 @@ const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
   return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
 };
 
-const clearAllAssemble = async () => {
+const toSetOrders = async shipments => {
   state.loader = true;
-  assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+  await clearAllAssemble({ cbed_ids: shipments.cbed_ids });
   state.loader = false;
 };
 
+const toSetOrdersAss = async work => {
+  state.loader = true;
+  await clearAllAssemble({ cbed_ids: work.cbed_ids });
+  state.loader = false;
+};
+
+const updateData = async () => {
+  state.loader = true;
+  await assembleStore.fetchAssemblePagination({
+    page: state.currentPage,
+    isBan: state.isArchive,
+    cbedIds: state.cbedIds,
+    searchString: state.searchString,
+    type_izd: state.sortTypeValue,
+    sortReadines: state.sortReadinessValue,
+    responsibleUserId: state.responsibleUserId
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.currentPage = 0;
+  state.isArchive = false;
+  state.searchString = '';
+};
+
+const clearAllAssemble = async data => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  state.responsibleUserId = null;
+  state.sortTypeValue = 'all';
+  state.sortReadinessValue = 'any';
+  state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
+  clearPaginationData();
+  await updateData();
+  state.loader = false;
+};
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await updateData();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
 onMounted(async () => {
   state.loader = true;
-  await assembleStore.fetchAssemble();
-  state.arr_for_operations_modal = state.getAssembles;
-
+  assembleStore.clearAssemble();
+  clearPaginationData();
+  await updateData();
   state.loader = false;
 });
 </script>
@@ -720,5 +827,11 @@ td {
 .table-scroll {
   max-height: 800px;
   overflow-y: auto;
+}
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
 }
 </style>

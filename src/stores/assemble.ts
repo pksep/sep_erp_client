@@ -25,7 +25,20 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+    async fetchAssemblePagination(data) {
+      const res = await Req(`api/assemble/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
 
+      const result = await res.json();
+      this.allAssemble(result);
+    },
     async fetchAssemblePlan(data) {
       const res = await Req(`api/assemble/asstoplan`, {
         headers: {
