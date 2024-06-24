@@ -210,7 +210,6 @@ onMounted(async () => {
     id: props.id,
     modelsInclude: [ModuleInclude.document]
   });
-  console.log(state.selectedProduct, ' state.selectedProduct');
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
   );

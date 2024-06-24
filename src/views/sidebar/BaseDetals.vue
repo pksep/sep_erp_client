@@ -154,8 +154,6 @@ const infoModalCbed = ({ cb }) => {
 };
 
 const infoModalProduct = product => {
-  console.log(product, 'product');
-
   if (!product) return false;
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
