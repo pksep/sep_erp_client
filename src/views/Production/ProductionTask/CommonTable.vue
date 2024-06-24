@@ -57,7 +57,7 @@
           <!-- Готовность -->
           <td class="center">{{ item.entity?.deficit }}</td>
           <!-- Дефицит-->
-          <td class="center"></td>
+          <td class="center">{{ item.operationExecutionTime }}</td>
           <!-- Время изготовления 1шт -->
           <td
             class="center"
@@ -67,24 +67,10 @@
             {{ item.myQuantity }}
           </td>
           <!-- Свое кол-во -->
-          <td class="center"></td>
+          <td class="center">
+            {{ item.operationExecutionTime * item.myQuantity }}
+          </td>
           <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <!-- <td class="center user-td">
-            <multiselect
-              mode="multiple"
-              :key="item.id"
-              track-by="label"
-              locale="ru"
-              fallback-locale="ru"
-              placeholder="Выбрать исполнитлей"
-              v-model="item.selectedUsers"
-              :close-on-select="false"
-              :searchable="true"
-              :options="item.users"
-              @change="result => changeMultiselect(item, result)"
-            />
-          </td> -->
-          <!-- Выбрать исполнителей -->
           <td class="center">
             <div
               class="center_block checkbox_parent"
@@ -111,7 +97,7 @@
         СМ. Только Отмеченные
       </button>
       <button class="btn-small btn-add btn" @click="emitSelectedList">
-        Сохранить
+        Сформировать операции
       </button>
     </div>
   </div>
@@ -236,14 +222,9 @@ const toggleEntity = (item, e) => {
 };
 
 const changePositionEvent = () => {
-  const userPositions = state.watchUsersPosition.filter(
-    el => el.positions.length
-  );
-
   emits('unmountChangePosition', {
     items: state.selectedEntityes,
-    typeWorking: props.typeWorking,
-    userPositions: userPositions
+    typeWorking: props.typeWorking
   });
 };
 
@@ -276,25 +257,9 @@ const openInformationModal = item => {
 
   state.randomKeyDetalModal = uuidv4();
 };
-
-// const changeMultiselect = ({ id: positionId }, selectUsers) => {
-//   for (const watchUser of state.watchUsersPosition) {
-//     const findPosition = watchUser.positions.find(id => id === positionId);
-//     const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
-
-//     if (findPosition) {
-//       // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
-//       if (!findSelectUser) {
-//         watchUser.positions = watchUser.positions.filter(
-//           id => id !== positionId
-//         );
-//       }
-//     } else if (findSelectUser) watchUser.positions.push(positionId);
-//   }
-// };
 </script>
 
-<style>
+<style scoped>
 .btn-small {
   margin-left: 5px;
 }

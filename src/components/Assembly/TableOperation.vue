@@ -13,6 +13,16 @@
           </option>
         </select>
       </p>
+      <p class="select-responsible" v-if="props.setResponsibleUsers">
+        <multiselect
+          v-model="state.selectedUsers"
+          :options="state.getUsersForMultiselect"
+          mode="multiple"
+          :close-on-select="false"
+          placeholder="Выбрать исполнителей"
+          :searchable="true"
+        />
+      </p>
     </div>
 
     <h4>Сортировка по родителю:</h4>
@@ -465,6 +475,13 @@
         </table>
 
         <div class="btn-control">
+          <button
+            class="btn-small"
+            v-if="props.setResponsibleUsers"
+            @click="emits('unmountResponsibleUsers', state.selectedUsers)"
+          >
+            Выбрать исполнителей
+          </button>
           <button class="btn-small" @click="shapeBid" v-if="state.hasAcess">
             Сформировать заявку
           </button>
@@ -572,9 +589,25 @@ const scladStore = useScladStore();
 const cbedStore = useCbedStore();
 const assembleStore = useAssembleStore();
 
+const emits = defineEmits(['unmountResponsibleUsers']);
+
 const props = defineProps({
   type_operation_id: Number,
-  name_operaiton: String
+  name_operaiton: String,
+  /**
+   * [{
+   * typeIzd: 'cbed' | 'prod',
+   * id: number
+   * }]
+   */
+  filterByIds: {
+    type: Array,
+    default: () => []
+  },
+  setResponsibleUsers: {
+    type: Boolean,
+    default: false
+  }
 });
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
@@ -619,10 +652,14 @@ const state = reactive({
   },
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
+  getUsersForMultiselect: computed(() =>
+    usersStore.getUsers.map(user => user.login)
+  ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  selectedUsers: []
 });
 
 watch(
@@ -872,7 +909,10 @@ const clearAllAssembly = async () => {
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await assembleStore.fetchAllAssembleTypeOperation(props.type_operation_id);
+  await assembleStore.fetchAllAssembleTypeOperation({
+    typeOperationId: props.type_operation_id,
+    filterByIds: props.filterByIds
+  });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
@@ -947,5 +987,8 @@ th {
 }
 .body_container {
   display: flex;
+}
+.select-responsible {
+  width: 200px;
 }
 </style>

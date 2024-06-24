@@ -5,6 +5,7 @@ import {
   sortDateShipmentsWorkings
 } from '@/js/methods';
 import { defineStore } from 'pinia';
+import { GetByTypeOperationDto } from './dto/assembly/get-by-typeoperation.dto';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -103,12 +104,16 @@ export const useAssembleStore = defineStore('assemble', {
       this.deleteAssemble(id);
       return result;
     },
-    async fetchAllAssembleTypeOperation(op_id) {
-      const res = await Req(`api/assemble/typeoperation/${op_id}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allAssembleOperation(result);
+    async fetchAllAssembleTypeOperation(data: GetByTypeOperationDto) {
+      const result = await Reqi(`api/assemble/typeoperation`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (result) this.allAssembleOperation(result);
       return result;
     },
     async fetchCreateAssembleKit(data) {
