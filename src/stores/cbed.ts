@@ -143,7 +143,7 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getOneCbEdById(data: GetOneCbedDto) {
-      const res = await Req(`api/cbed/one`, {
+      const result = await Reqi(`api/cbed/one`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -154,9 +154,7 @@ export const useCbedStore = defineStore('cbed', {
           modelsInclude: JSON.stringify(data?.modelsInclude || [])
         })
       });
-      if (!res.ok) return false;
-
-      const result = await res.json();
+      this.setOneCbed(result);
       return result;
     },
     async getCbEdOperations() {
