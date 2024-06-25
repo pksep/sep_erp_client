@@ -8,12 +8,14 @@
         v-if="!state.isCloseModal"
         :modelsInclude="props.modelsInclude"
         :byCustomer="props.byCustomer"
-        :showProductName="true"
-        :showBuyerName="true"
+        :showProductName="props.showProductName"
+        :showBuyerName="props.showBuyerName"
         :width="'100%'"
+        :musiltiselect="props.musiltiselect"
         @unmount_set="data => unmount('unmount_set', data)"
         @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
+        @unmountMultiselect="data => unmount('unmountMultiselect', data)"
       />
     </div>
   </div>
@@ -48,6 +50,10 @@ const props = defineProps({
     default: false
   },
   showBuyerName: {
+    type: Boolean,
+    default: false
+  },
+  musiltiselect: {
     type: Boolean,
     default: false
   }

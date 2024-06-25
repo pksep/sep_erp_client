@@ -204,8 +204,9 @@ const showTechProcess = () => {
 
 const showModalNode = () => {
   if (!state.selectedCbEd) return false;
-  if (typeof state.selectedCbEd?.cbed == 'string');
-  state.selectedCbEd.cbed = JSON.parse(state.selectedCbEd.cbed);
+  if (typeof state.selectedCbEd?.cbed == 'string') {
+    state.selectedCbEd.cbed = JSON.parse(state.selectedCbEd.cbed);
+  }
 
   state.show_node_modal = !state.show_node_modal;
   state.key_node_modal = random(1, 999);

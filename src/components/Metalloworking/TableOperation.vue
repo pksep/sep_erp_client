@@ -13,6 +13,19 @@
           </option>
         </select>
       </p>
+      <p
+        class="select-responsible"
+        v-if="props.setResponsibleUsers && state.getUsers.length"
+      >
+        <multiselect
+          v-model="state.selectedUsers"
+          :options="state.getUsersForMultiselect"
+          mode="multiple"
+          :close-on-select="false"
+          placeholder="Выбрать исполнителей"
+          :searchable="true"
+        />
+      </p>
     </div>
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" />
@@ -470,13 +483,13 @@
               <!-- Осталось шт. -->
               <td id="th16" v-if="!state.showNormTime"></td>
               <td id="th17" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).pt }}
+                {{ getTime(metal)?.pt }}
               </td>
               <td id="th18" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).ht }}
+                {{ getTime(metal)?.ht }}
               </td>
               <td id="th19" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).mt }}
+                {{ getTime(metal)?.mt }}
               </td>
               <td id="th20" class="center">
                 {{ manyIzdTime(metal, metal.kolvo_shipments) }}
@@ -519,6 +532,13 @@
         </table>
 
         <div class="btn-control">
+          <button
+            class="btn-small"
+            v-if="props.setResponsibleUsers"
+            @click="emits('unmountResponsibleUsers', state.selectedUsers)"
+          >
+            Выбрать исполнителей
+          </button>
           <button v-if="state.hasAcess" class="btn-small" @click="shapeBid">
             Сформировать заявку
           </button>
@@ -593,7 +613,7 @@
  * [DiscoveryConditions]:
  *
  */
-import random from 'lodash';
+import { random } from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableZag from './TableZag';
@@ -643,7 +663,24 @@ const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
 
-const props = defineProps(['type_operation_id', 'name_operaiton']);
+const emits = defineEmits(['unmountResponsibleUsers']);
+
+const props = defineProps({
+  type_operation_id: {
+    type: Number
+  },
+  name_operaiton: {
+    type: Number
+  },
+  filterByIds: {
+    type: Array,
+    default: () => [] // number[]
+  },
+  setResponsibleUsers: {
+    type: Boolean,
+    default: false
+  }
+});
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
@@ -694,9 +731,13 @@ const state = reactive({
   ),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => usersStore.getUsers),
+  getUsersForMultiselect: computed(() =>
+    usersStore.getUsers.map(user => user.login)
+  ),
   getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => workingsStore.getWorkings),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  selectedUsers: []
 });
 
 watch(
@@ -821,11 +862,11 @@ const printPage = async () => {
 };
 
 const uploadToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
+  const dt = new Date().toLocaleString('ru-RU').split(', ');
+  const dtArr = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.name_operaiton}" от ${dt}`;
+  const formatName = `Операция "${props.name_operaiton}" от ${dtArr}`;
 
   const workbook = XLSX.utils.table_to_book(tablebody, {
     sheet: 'sheet'
@@ -909,7 +950,10 @@ const openDescription = description => {
 };
 
 const getTime = metal => {
-  if (!metal) return showMessage('', 'Нет операций', 'w');
+  if (!metal) {
+    showMessage('', 'Нет операций', 'w');
+    return null;
+  }
   const ot = new OperationTime(metal);
   return ot;
 };
@@ -921,7 +965,10 @@ const manyIzdTime = (operation, kol_create_detal) => {
 };
 
 const returnKolvoCreateHandle = (operation, brak = false) => {
-  if (!operation) return showMessage('', 'Нет операций', 'w');
+  if (!operation) {
+    showMessage('', 'Нет операций', 'w');
+    return 0;
+  }
   return returnKolvoCreate(operation, brak);
 };
 
@@ -1002,8 +1049,7 @@ const beforeOperationCount = metal => {
   return str;
 };
 
-// return true || false
-const statusBeforeOperation = (metal, before_name) => {
+const statusBeforeOperation = (metal, before_name): boolean => {
   const its = state.beforesOperations.filter(item => item.id == metal.id);
   if (!its[0] || its[0].beforeName != before_name) return false;
 
@@ -1032,9 +1078,12 @@ const clearAllMetallworking = async () => {
 
 const fetchMetallworking = async () => {
   state.loader = true;
-  await metalWorkingStore.fetchAllMetalloworkingTypeOperation(
-    props.type_operation_id
-  );
+  await metalWorkingStore.fetchAllMetalloworkingTypeOperation({
+    typeOperationId: props.type_operation_id,
+    filterByIds: props.filterByIds as {
+      id: number;
+    }[]
+  });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getMetaloworkings) {
@@ -1114,5 +1163,8 @@ th {
 }
 .body_container {
   display: flex;
+}
+.select-responsible {
+  width: 200px;
 }
 </style>

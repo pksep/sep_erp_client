@@ -25,18 +25,22 @@
           <th>Время изготовления 1шт</th>
           <th>Свое кол-во</th>
           <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th @click="selectAllItem" style="cursor: pointer">Выбрать</th>
+          <th style="cursor: pointer">Выбрать</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(item, inx) of state.items" :key="item.id">
+        <tr v-for="(item, inx) of state.items" :key="item.id" class="td-row">
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
           <td class="center" v-if="props.typeWorking === WorkingType.ass">
             {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
           </td>
-          <td class="center">{{ item.entity?.articl }}</td>
-          <td class="center">{{ item.entity?.name }}</td>
+          <td class="center" @dblclick="openInformationModal(item)">
+            {{ item.entity?.articl }}
+          </td>
+          <td class="center" @dblclick="openInformationModal(item)">
+            {{ item.entity?.name }}
+          </td>
           <td class="center">{{ returnFirstDate(item.entity) }}</td>
           <td class="center">{{ item.kolvo_shipments }}</td>
           <td class="center" id="th10">
@@ -53,7 +57,7 @@
           <!-- Готовность -->
           <td class="center">{{ item.entity?.deficit }}</td>
           <!-- Дефицит-->
-          <td class="center"></td>
+          <td class="center">{{ item.operationExecutionTime }}</td>
           <!-- Время изготовления 1шт -->
           <td
             class="center"
@@ -63,24 +67,10 @@
             {{ item.myQuantity }}
           </td>
           <!-- Свое кол-во -->
-          <td class="center"></td>
+          <td class="center">
+            {{ item.operationExecutionTime * item.myQuantity }}
+          </td>
           <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <!-- <td class="center user-td">
-            <multiselect
-              mode="multiple"
-              :key="item.id"
-              track-by="label"
-              locale="ru"
-              fallback-locale="ru"
-              placeholder="Выбрать исполнитлей"
-              v-model="item.selectedUsers"
-              :close-on-select="false"
-              :searchable="true"
-              :options="item.users"
-              @change="result => changeMultiselect(item, result)"
-            />
-          </td> -->
-          <!-- Выбрать исполнителей -->
           <td class="center">
             <div
               class="center_block checkbox_parent"
@@ -107,7 +97,7 @@
         СМ. Только Отмеченные
       </button>
       <button class="btn-small btn-add btn" @click="emitSelectedList">
-        Сохранить
+        Сформировать операции
       </button>
     </div>
   </div>
@@ -121,6 +111,10 @@
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
   />
+
+  <ModalCbed :id="state.selectEntityId" :key="state.randomKeyCbedModal" />
+  <ModalProduct :id="state.selectEntityId" :key="state.randomKeyProductModal" />
+  <ModalDetal :id="state.selectEntityId" :key="state.randomKeyDetalModal" />
 </template>
 
 <script setup lang="ts">
@@ -132,18 +126,14 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
 import { WorkingType } from '../../../stores/production-task';
+import { ICommonTableProps } from './interfaces/common-table';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 
 const usersStore = useUsersStore();
 
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  typeWorking: {
-    type: String
-  }
-});
+const props = defineProps<ICommonTableProps>();
 
 const emits = defineEmits(['unmountSavePosition', 'unmountChangePosition']);
 
@@ -164,7 +154,11 @@ const state = reactive({
         positions: []
       };
     })
-  )
+  ),
+  selectEntityId: null,
+  randomKeyDetalModal: null,
+  randomKeyCbedModal: null,
+  randomKeyProductModal: null
 });
 
 const returnFirstDate = entity => {
@@ -228,14 +222,9 @@ const toggleEntity = (item, e) => {
 };
 
 const changePositionEvent = () => {
-  const userPositions = state.watchUsersPosition.filter(
-    el => el.positions.length
-  );
-
   emits('unmountChangePosition', {
     items: state.selectedEntityes,
-    typeWorking: props.typeWorking,
-    userPositions: userPositions
+    typeWorking: props.typeWorking
   });
 };
 
@@ -253,24 +242,24 @@ const showOnlySelected = () => (state.items = state.selectedEntityes);
 
 const showAllItems = () => (state.items = props.items);
 
-// const changeMultiselect = ({ id: positionId }, selectUsers) => {
-//   for (const watchUser of state.watchUsersPosition) {
-//     const findPosition = watchUser.positions.find(id => id === positionId);
-//     const findSelectUser = selectUsers.find(user => user.id === watchUser.id);
+const openInformationModal = item => {
+  console.log(item);
+  const { entity } = item;
+  if (!entity) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
-//     if (findPosition) {
-//       // Если мы не находим пользователя в выбранных - удаляем у него эту позицию.
-//       if (!findSelectUser) {
-//         watchUser.positions = watchUser.positions.filter(
-//           id => id !== positionId
-//         );
-//       }
-//     } else if (findSelectUser) watchUser.positions.push(positionId);
-//   }
-// };
+  state.selectEntityId = entity.id;
+
+  if (item?.type_izd) {
+    if (item.type_izd === 'cbed') state.randomKeyCbedModal = uuidv4();
+    if (item.type_izd === 'prod') state.randomKeyProductModal = uuidv4();
+    return;
+  }
+
+  state.randomKeyDetalModal = uuidv4();
+};
 </script>
 
-<style>
+<style scoped>
 .btn-small {
   margin-left: 5px;
 }
