@@ -731,12 +731,13 @@ const clearAllMetallworking = async data => {
     parentType: null,
     parentId: null
   };
+  state.responsibleUserId = null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await updateData();
   state.loader = false;
 };
-state.responsibleUserId = null;
+
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;

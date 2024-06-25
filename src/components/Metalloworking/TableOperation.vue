@@ -28,11 +28,12 @@
       </p>
     </div>
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" />
+    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
     <div class="body_container">
       <div class="shipments_block">
         <ShipmentList
+          ref="shipmentListRef"
           :modelsInclude="['detal']"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersMetal"
@@ -40,7 +41,7 @@
         />
       </div>
 
-      <div>
+      <div @scroll="callPagination" class="scroll-table">
         <table id="tablebody">
           <tbody :class="state.css.tbody_header">
             <tr>
@@ -217,7 +218,7 @@
                 />
 
                 <p class="showZagParam tooltip">
-                  <span class="tooltiptext">Показать Норма времени</span>
+                  <span class="tooltiptext">Показать Норма времени </span>
                 </p>
               </th>
               <th
@@ -362,6 +363,7 @@
               @click="setMetalloworking(metal)"
             >
               <td class="center" id="th1">{{ inx + 1 }}</td>
+              <!--  Изображение  -->
               <td class="center" id="th2">
                 <img
                   v-if="metal?.detal?.ava_path"
@@ -378,13 +380,17 @@
                   alt=""
                 />
               </td>
+              <!--  Артикул Детали  -->
               <td id="th3">
                 {{ metal.detal ? metal.detal.articl : 'Нет детали' }}
               </td>
+              <!--  Наименование Детали  -->
               <td id="th4" class="td-row" @click="openDetal(metal.detal)">
                 {{ metal.detal ? metal.detal.name : 'Нет детали' }}
               </td>
+              <!--  Кол-во, шт  -->
               <td id="th5" class="center">{{ actualShipments(metal) }}</td>
+              <!--  Срок отгрузки  -->
               <td id="th6" class="center">
                 {{ returnDateShipments(metal) }}
               </td>
@@ -430,7 +436,7 @@
                   atl="Показать"
                 />
               </td>
-              <!-- Операции -->
+              <!--  Предыдущая операция  -->
 
               <td
                 id="th12"
@@ -440,10 +446,8 @@
                     : 'center hover work_operation'
                 "
               >
-                <p class="last_column">
-                  <span @click="openOperation(metal, 'before')">{{
-                    showOperation(metal, 'before')
-                  }}</span>
+                <p class="last_column" @click="openOperation(metal, 'before')">
+                  <span>{{ showOperation(metal, 'before') }}</span>
                   <span v-if="showOperation(metal, 'before') != 'Нет'"
                     >Готово: {{ beforeOperationCount(metal) || 0 }}</span
                   >
@@ -452,7 +456,9 @@
               <td
                 id="th13"
                 v-if="
-                  metal.kolvo_shipments - returnKolvoCreateHandle(metal) <= 0
+                  metal.kolvo_shipments -
+                    returnKolvoCreateHandle(metal.current) <=
+                  0
                 "
                 class="success_operation center"
               >
@@ -460,7 +466,7 @@
               </td>
               <td
                 id="th13"
-                v-else-if="returnKolvoCreateHandle(metal) > 0"
+                v-else-if="returnKolvoCreateHandle(metal.current) > 0"
                 class="process_operation center"
               >
                 {{ returnStatus(metal) }}
@@ -470,29 +476,32 @@
               </td>
               <!-- Статус -->
               <td id="th14" class="center">
-                {{ returnKolvoCreateHandle(metal) }}
+                {{ returnKolvoCreateHandle(metal.current) }}
               </td>
               <!-- Сделано шт. -->
               <td id="th15" class="center">
                 {{
                   returnFloor(
-                    metal.kolvo_shipments - returnKolvoCreateHandle(metal)
+                    metal.kolvo_shipments -
+                      returnKolvoCreateHandle(metal.current)
                   )
                 }}
               </td>
               <!-- Осталось шт. -->
               <td id="th16" v-if="!state.showNormTime"></td>
+              <!-- Норма времени (подготовительное), шт -->
               <td id="th17" class="center" v-if="state.showNormTime">
-                {{ getTime(metal)?.pt }}
+                {{ Number(getTime(metal.before)?.pt) || 0 }}
               </td>
               <td id="th18" class="center" v-if="state.showNormTime">
-                {{ getTime(metal)?.ht }}
+                {{ Number(getTime(metal.before)?.ht) || 0 }}
               </td>
               <td id="th19" class="center" v-if="state.showNormTime">
-                {{ getTime(metal)?.mt }}
+                {{ Number(getTime(metal.before)?.mt) || 0 }}
               </td>
+              <!-- Норма времени (общее на парт.), ч -->
               <td id="th20" class="center">
-                {{ manyIzdTime(metal, metal.kolvo_shipments) }}
+                {{ manyIzdTime(metal.before, metal.kolvo_shipments) || 0 }}
               </td>
               <td id="th21" class="center">{{ returnDateExist(metal) }}</td>
               <!-- Дата исполнения -->
@@ -619,7 +628,6 @@ import print from 'print-js';
 import TableZag from './TableZag';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import {
-  afterAndBeforeOperation,
   OperationTime,
   returnKolvoCreate,
   workingForMarks
@@ -636,41 +644,33 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
-import { useScladStore } from '@/stores/sclad';
-import { useCbedStore } from '@/stores/cbed';
 import { useOperationStore } from '@/stores/operation';
-import { useProductStore } from '@/stores/product';
-import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
-import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
 import { ModuleInclude } from '@/lib/enum';
+import { handleScroll } from '@/js/pagination';
+import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
 
-const workingsStore = useWorkingStore();
 const usersStore = useUsersStore();
-const shipmentsStore = useShipmentStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
 const operationStore = useOperationStore();
 const detalStore = useDetalStore();
 const router = useRouter();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
-const scladStore = useScladStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
 const props = defineProps({
   type_operation_id: {
-    type: Number
+    type: String
   },
   name_operaiton: {
-    type: Number
+    type: String
   },
   filterByIds: {
     type: Array,
@@ -712,8 +712,12 @@ const state = reactive({
   izdForSchipment: null,
   beforesOperations: [],
 
-  statusOperation: ['Все', 'В работе', 'Выполняется', 'Готово'],
-  selectStatusOperation: 'Все',
+  statusOperation: [
+    MetalloworkingStatus.all,
+    MetalloworkingStatus.calculating,
+    MetalloworkingStatus.ready
+  ],
+  selectStatusOperation: MetalloworkingStatus.all,
   metalloworkingsWorkings: [],
   metallowokingSet: null,
   selectDetal: null,
@@ -723,6 +727,15 @@ const state = reactive({
 
   starting_print: false,
 
+  isScrolling: false,
+  currentPage: 0,
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
+  detalIds: [],
+  searchString: '',
+
   css: {
     tbody_header: 'fixed_table_85'
   },
@@ -730,20 +743,25 @@ const state = reactive({
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getMetaloworkingsCount: computed(
+    () => metalWorkingStore.getMetaloworkingsCount
+  ),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
     usersStore.getUsers.map(user => user.login)
   ),
-  getShipments: computed(() => shipmentsStore.getShipments),
-  getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   selectedUsers: []
 });
-
+const selectObjectRef = ref(null);
+const shipmentListRef = ref(null);
 watch(
   () => state.selectStatusOperation,
-  val => {
-    metalWorkingStore.sortMaterialStatus(val);
+  async () => {
+    metalWorkingStore.clearAllMetallworkingData();
+    state.currentPage = 0;
+    state.searchString = '';
+    await fetchMetallworking();
   }
 );
 
@@ -765,48 +783,77 @@ const unmount_marks = res => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data) {
-    state.loader = true;
-    metalWorkingStore.breackFIlterMetal();
-    state.loader = false;
+  if (!data?.obj?.id || data?.select_type === 'detal') {
+    await clearAllMetallworking();
     return null;
   }
   const { select_type, obj } = data;
 
   state.loader = true;
-  // Получить всех детей по выбранному объекту
-  const { detals } =
-    select_type == 'prod'
-      ? await productStore.getAllChildrensListProduct({
-          product_id: obj.id
-        })
-      : await cbedStore.getAllChildrensListCbed({
-          cbed_id: obj.id
-        });
+  shipmentListRef.value.clearFilter();
+  clearPaginationData();
+  metalWorkingStore.clearAllMetallworkingData();
+
+  state.parentData.parentType = select_type;
+  state.parentData.parentId = obj.id;
+  await fetchMetallworking();
   state.loader = false;
+};
+const clearAllMetallworking = async (data?: { detalIds?: number[] }) => {
+  state.loader = true;
+  metalWorkingStore.clearAllMetallworkingData();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = data?.detalIds?.length ? data.detalIds : [];
+  clearPaginationData();
+  await fetchMetallworking();
+  state.loader = false;
+};
 
-  if (!detals) {
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
-  }
-
-  const detal_ids = detals.map(el => el.id);
-  metalWorkingStore.filterMetaloworkingByShipments(detal_ids);
+const clearPaginationData = () => {
+  state.selectStatusOperation = MetalloworkingStatus.all;
+  state.currentPage = 0;
+  state.searchString = '';
 };
 
 const setMetalloworking = metall => {
   state.metallowokingSet = metall;
 };
 
-const toSetOrdersMetal = work => {
-  metalWorkingStore.filterMetaloworkingByShipments(work.detal_ids);
+const toSetOrders = async shipments => {
+  state.loader = true;
+  await selectObjectRef.value.clearObject();
+  await clearAllMetallworking({ detalIds: shipments.detal_ids });
+  state.loader = false;
 };
 
-const keySearch = str => {
-  metalWorkingStore.sortMetallZag(str);
+const toSetOrdersMetal = async work => {
+  state.loader = true;
+  await selectObjectRef.value.clearObject();
+  await clearAllMetallworking({ detalIds: work.detal_ids });
+  state.loader = false;
+};
+const keySearch = async (str: string) => {
+  state.loader = true;
+  metalWorkingStore.clearAllMetallworkingData();
+  if (state.detalIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  if (state.parentData.parentType) {
+    selectObjectRef.value.clear();
+  }
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = [];
+  clearPaginationData();
+  state.searchString = str;
+  await fetchMetallworking();
+  state.loader = false;
 };
 
 const returnDateShipments = metall => {
@@ -814,10 +861,6 @@ const returnDateShipments = metall => {
 
   if (!shipments?.length) return '-';
   return dateToFormat(shipments[0]?.date_shipments);
-};
-
-const toSetOrders = shipments => {
-  metalWorkingStore.filterMetaloworkingByShipments(shipments.detal_ids);
 };
 
 // Формируем заявку в архиве
@@ -913,20 +956,12 @@ const openDetal = detal => {
 };
 
 const showOperation = (metal, type) => {
-  if (!metal.tech_process || !metal.operation_id) return 'Нет операций';
-  return afterAndBeforeOperation(metal.tech_process, metal.operation_id, type)
-    .full_name;
+  return metal[type].full_name;
 };
 
 const openOperation = (metal, type) => {
   if (!type) return false;
-  if (!metal.tech_process || !metal.operation_id)
-    return showMessage('', 'Нет операций', 'w');
-  const operation = afterAndBeforeOperation(
-    metal.tech_process,
-    metal.operation_id,
-    type
-  );
+  const operation = metal[type];
   if (operation.full_name == 'Нет' || !operation.tOperationId)
     return showMessage('', 'Нет операций', 'w');
   window.open(
@@ -954,6 +989,7 @@ const getTime = metal => {
     showMessage('', 'Нет операций', 'w');
     return null;
   }
+
   const ot = new OperationTime(metal);
   return ot;
 };
@@ -974,7 +1010,8 @@ const returnKolvoCreateHandle = (operation, brak = false) => {
 
 const returnStatus = metal => {
   const count_shipment = metal.kolvo_shipments;
-  const count_create = returnKolvoCreateHandle(metal);
+
+  const count_create = returnKolvoCreateHandle(metal.current);
 
   if (count_shipment - count_create <= 0) return 'Готово';
   if (count_create) return 'Выполняется';
@@ -1069,43 +1106,23 @@ const openOperationPath = metalowork => {
   state.keyOperationPathModal = random(1, 999);
 };
 
-const clearAllMetallworking = async () => {
-  state.loader = true;
-  metalWorkingStore.clearMetallworking();
-  await fetchMetallworking();
-  state.loader = false;
-};
-
 const fetchMetallworking = async () => {
   state.loader = true;
-  await metalWorkingStore.fetchAllMetalloworkingTypeOperation({
-    typeOperationId: props.type_operation_id,
-    filterByIds: props.filterByIds as {
-      id: number;
-    }[]
-  });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
+  await metalWorkingStore.fetchAllMetalloworkingOperationPagination({
+    page: state.currentPage,
+    parentData: state.parentData,
+    detalIds: state.detalIds,
+    searchString: state.searchString,
+    operationId: Number(props.type_operation_id),
+    status: state.selectStatusOperation
+  });
+
   for (const item of state.getMetaloworkings) {
-    const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-    const beforeOperation = afterAndBeforeOperation(
-      item.tech_process,
-      item.operation_id,
-      'before'
-    );
+    if (!item.before || !item.before?.id) continue;
 
-    if (!beforeOperation || !beforeOperation.id) continue;
-    // Получаем все марки для текущей операции операции
-    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
-
-    if (marks && marks.length) {
-      for (const mark of marks) {
-        newItem.beforeName = beforeOperation.full_name;
-        newItem.beforeCreateCount += Number(mark.kol);
-      }
-    }
-
-    state.beforesOperations.push(newItem);
+    state.beforesOperations.push(item.beforesOperationsInfo);
   }
   state.loader = false;
 };
@@ -1113,14 +1130,46 @@ const fetchMetallworking = async () => {
 const actualShipments = ({ kolvo_shipments, kolvo_create }) => {
   return moreMinusNum(kolvo_shipments - kolvo_create);
 };
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await fetchMetallworking();
+  state.loader = false;
+};
 
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getMetaloworkingsCount,
+    state.getMetaloworkings.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
 onMounted(async () => {
   if (!props.type_operation_id) return router.back();
+  state.loader = true;
+  metalWorkingStore.clearAllMetallworkingData();
+  clearPaginationData();
   await fetchMetallworking();
+  state.loader = false;
 });
 </script>
 
 <style scoped>
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
+}
 th {
   word-break: break-all;
 }
@@ -1166,5 +1215,10 @@ th {
 }
 .select-responsible {
   width: 200px;
+}
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

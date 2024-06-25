@@ -7,6 +7,7 @@ import {
 import { returnKolvoCreate } from '@/js/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from './dto/metalloworking/get-by-typeoperation.dto';
+import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -116,6 +117,20 @@ export const useMetalworkingStore = defineStore('metalworking', {
       if (!res.ok) return false;
       const result = await res.json();
       this.deleteMetalloworking(id);
+      return result;
+    },
+    async fetchAllMetalloworkingOperationPagination(
+      data: GetMetaloworkingByOperationPaginationDto
+    ) {
+      const result = await Reqi(`api/metaloworking/pagination/operations`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (result) this.addMetallworkingPagination(result);
       return result;
     },
     async fetchAllMetalloworkingTypeOperation(data: GetByTypeOperationDto) {
@@ -273,7 +288,20 @@ export const useMetalworkingStore = defineStore('metalworking', {
       );
       if (index !== -1) {
         newMetall.precentCreated = precentWorksAsOperation(newMetall);
-        this._metaloworkings[index] = newMetall;
+
+        if (this._metaloworkings[index]?.current) {
+          this._metaloworkings[index].current =
+            newMetall.tech_process.operations.find(
+              operation =>
+                this._metaloworkings[index].current.id === operation.id
+            );
+        }
+
+        this._metaloworkings[index].tech_process = newMetall.tech_process;
+        this._metaloworkings[index].precentCreated = newMetall.precentCreated;
+        this._metaloworkings[index].kolComplitOperation =
+          newMetall.kolComplitOperation;
+        this._metaloworkings[index].detal = newMetall.detal;
       }
     },
     sortMetallZag(str) {
