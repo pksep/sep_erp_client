@@ -1,4 +1,3 @@
-import { defineProps } from 'vue';
 <template>
   <div class="operations">
     <h3>{{ props.title }}</h3>
@@ -25,7 +24,6 @@ import { defineProps } from 'vue';
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
-
 import ModalOperation from './ModalOperation.vue';
 import { IOperationTableProps } from './interfaces/operation-table';
 
@@ -43,7 +41,7 @@ const openModalOperation = operation => {
 };
 </script>
 
-<style>
+<style scoped>
 .block {
   display: flex;
   flex-wrap: wrap;
