@@ -26,19 +26,20 @@
     </div>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
     <div class="body_container">
       <div class="shipments_block">
         <ShipmentList
+          ref="shipmentListRef"
           :modelsInclude="['detal']"
           @unmount_set="toSetOrders"
-          @unmount_set_work="filterWorks"
+          @unmount_set_work="toSetOrdersWork"
           @update_data="clearAllAssembly"
         />
       </div>
 
-      <div>
+      <div @scroll="callPagination" class="scroll-table">
         <table id="tablebody">
           <tbody :class="state.css.tbody_header">
             <tr>
@@ -287,14 +288,22 @@
               @click="setObject(ass)"
             >
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th1"
                 class="center"
               >
                 {{ inx + 1 }}
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th2"
                 class="center"
               >
@@ -314,7 +323,11 @@
                 />
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th3"
               >
                 {{ ass.cbed ? ass.cbed.articl : 'Нет детали' }}
@@ -322,13 +335,21 @@
               <td
                 id="th4"
                 class="td-row"
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 @click="openObject(ass.cbed, ass.type_izd)"
               >
                 {{ ass.cbed ? ass.cbed.name : 'Нет детали' }}
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.marks?.current.length + 2
+                    : 1
+                "
                 id="th5"
                 class="center"
               >
@@ -336,7 +357,11 @@
               </td>
               <!-- Кол-во, шт -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th6"
                 class="center"
               >
@@ -344,7 +369,11 @@
               </td>
               <!-- Актуальная дата -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th7"
                 class="center"
               >
@@ -358,7 +387,11 @@
               </td>
               <!-- Заказ -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th8"
                 class="center"
               >
@@ -372,7 +405,11 @@
               </td>
               <!-- Операции -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current?.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th9"
                 v-if="ass.kolvo_shipments - returnKolvoCreates(ass) <= 0"
                 class="success_operation center"
@@ -380,7 +417,11 @@
                 {{ returnStatus(ass) }}
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th9"
                 v-else-if="returnKolvoCreates(ass) > 0"
                 class="process_operation center"
@@ -388,7 +429,11 @@
                 {{ returnStatus(ass) }}
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th9"
                 v-else
                 class="work_operation center"
@@ -546,17 +591,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import random from 'lodash';
 import print from 'print-js';
 import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
-import {
-  afterAndBeforeOperation,
-  OperationTime,
-  returnKolvoCreate
-} from '@/js/operation';
+import { OperationTime, returnKolvoCreate } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -567,33 +608,28 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-
+import { AssembleStatus } from '@/lib/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { onMounted, reactive, computed, watch, nextTick } from 'vue';
+import { onBeforeMount, reactive, computed, watch, nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
-import { useScladStore } from '@/stores/sclad.ts';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
+import { handleScroll } from '@/js/pagination';
 
 const usersStore = useUsersStore();
-const productStore = useProductStore();
 const router = useRouter();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
-const scladStore = useScladStore();
-const cbedStore = useCbedStore();
 const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
 const props = defineProps({
-  type_operation_id: Number,
-  name_operaiton: String,
+  type_operation_id: { type: Number },
+  name_operaiton: { type: String },
   /**
    * [{
    * typeIzd: 'cbed' | 'prod',
@@ -634,8 +670,21 @@ const state = reactive({
   izdForSchipment: null,
   beforesOperations: [],
 
-  statusOperation: ['Все', 'В работе', 'Выполняется', 'Готово'],
-  selectStatusOperation: 'Все',
+  statusOperation: [
+    AssembleStatus.all,
+    AssembleStatus.calculating,
+    AssembleStatus.ready
+  ],
+  selectStatusOperation: AssembleStatus.all,
+  isScrolling: false,
+  currentPage: 0,
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
+  cbedIds: [],
+  searchString: '',
+
   assemblyWorkings: [],
   assembly_set: null,
 
@@ -651,6 +700,7 @@ const state = reactive({
     tbody_header: 'fixed_table_85'
   },
   getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
     usersStore.getUsers.map(user => user.login)
@@ -662,10 +712,15 @@ const state = reactive({
   selectedUsers: []
 });
 
+const selectObjectRef = ref(null);
+const shipmentListRef = ref(null);
 watch(
   () => state.selectStatusOperation,
-  val => {
-    metalWorkingStore.sortMaterialStatus(val);
+  async () => {
+    metalWorkingStore.clearAllMetallworkingData();
+    state.currentPage = 0;
+    state.searchString = '';
+    await initialAssembleTypeOperation();
   }
 );
 const unmount_operation_path = async assemble => {
@@ -673,41 +728,58 @@ const unmount_operation_path = async assemble => {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
-
-const unmount_select_object = async data => {
-  if (!data) {
-    state.loader = true;
-    assembleStore.breackFIlterAssembl();
-    state.loader = false;
+const unmountSelectObject = async data => {
+  if (!data?.obj?.id || data?.select_type === 'detal') {
+    await clearAllAssembly();
     return null;
   }
   const { select_type, obj } = data;
 
   state.loader = true;
+  shipmentListRef.value.clearFilter();
+  clearPaginationData();
+  assembleStore.clearAssemble();
+  // metalWorkingStore.clearAllMetallworkingData();
 
-  let children_cbeds = null;
-  // Получить всех детей по выбранному объекту
-  if (select_type == 'prod') {
-    const { cbeds } = await productStore.getAllChildrensListProduct({
-      product_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  } else if (select_type == 'cbed') {
-    const { cbeds } = await cbedStore.getAllChildrensListCbed({
-      cbed_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  }
+  state.parentData.parentType = select_type;
+  state.parentData.parentId = obj.id;
+  await initialAssembleTypeOperation();
   state.loader = false;
-
-  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
-  else
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
 };
+// const unmount_select_object = async data => {
+//   if (!data) {
+//     state.loader = true;
+//     assembleStore.breackFIlterAssembl();
+//     state.loader = false;
+//     return null;
+//   }
+//   const { select_type, obj } = data;
+
+//   state.loader = true;
+
+//   let children_cbeds = null;
+//   // Получить всех детей по выбранному объекту
+//   if (select_type == 'prod') {
+//     const { cbeds } = await productStore.getAllChildrensListProduct({
+//       product_id: obj.id
+//     });
+//     if (cbeds) children_cbeds = cbeds;
+//   } else if (select_type == 'cbed') {
+//     const { cbeds } = await cbedStore.getAllChildrensListCbed({
+//       cbed_id: obj.id
+//     });
+//     if (cbeds) children_cbeds = cbeds;
+//   }
+//   state.loader = false;
+
+//   if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
+//   else
+//     return showMessage(
+//       '',
+//       'Не удалось получить детали для выбранного объекта',
+//       'e'
+//     );
+// };
 
 const unmount_marks = res => {
   if (res === 'closed') return false;
@@ -726,10 +798,6 @@ const setObject = ass => {
   state.assembly_set = ass;
 };
 
-const filterWorks = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
-};
-
 const keySearch = str => {
   assembleStore.sortAssemply(str);
 };
@@ -741,8 +809,21 @@ const returnDateShipments = ass => {
   return dateToFormat(shipments[0]?.date_shipments);
 };
 
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
+// const toSetOrders = shipments => {
+//   assembleStore.filterAssemblByShipments(shipments.cbed_ids);
+// };
+const toSetOrders = async shipments => {
+  state.loader = true;
+  await selectObjectRef.value.clearObject();
+  await clearAllAssembly({ cbedIds: shipments.cbed_ids });
+  state.loader = false;
+};
+
+const toSetOrdersWork = async work => {
+  state.loader = true;
+  await selectObjectRef.value.clearObject();
+  await clearAllAssembly({ cbedIds: work.cbed_ids });
+  state.loader = false;
 };
 
 // Формируем заявку в архиве
@@ -848,7 +929,7 @@ const getTime = operation => {
 
 const returnStatus = ass => {
   const count_shipments = ass.kolvo_shipments;
-  const count_create = returnKolvoCreates(ass);
+  const count_create = returnKolvoCreates(ass.current);
 
   if (count_shipments - count_create <= 0) return 'Готово';
   if (count_create) return 'Выполняется';
@@ -900,51 +981,106 @@ const getUserById = user_Id => {
   return '-';
 };
 
-const clearAllAssembly = async () => {
-  state.loader = true;
+const clearAllAssembly = async (data?: { cbedIds?: number[] }) => {
+  // state.loader = true;
   assembleStore.clearAssemble();
+  // await initialAssembleTypeOperation();
+  // state.loader = false;
+  state.loader = true;
+  // metalWorkingStore.clearAllMetallworkingData();
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.cbedIds = data?.cbedIds?.length ? data.cbedIds : [];
+  clearPaginationData();
   await initialAssembleTypeOperation();
   state.loader = false;
 };
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await assembleStore.fetchAllAssembleTypeOperation({
-    typeOperationId: props.type_operation_id,
-    filterByIds: props.filterByIds
+  await assembleStore.fetchAllAssembleTypeOperationPagination({
+    page: state.currentPage,
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    searchString: state.searchString,
+    operationId: Number(props.type_operation_id),
+    status: state.selectStatusOperation
   });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
-    const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-    const beforeOperation = afterAndBeforeOperation(
-      item.tech_process,
-      item.operation_id,
-      'before'
-    );
-    if (!beforeOperation || !beforeOperation.id) continue;
-    // Получаем все марки для текузей операции
-    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
+    // const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
+    // const beforeOperation = afterAndBeforeOperation(
+    //   item.tech_process,
+    //   item.operation_id,
+    //   'before'
+    // );
+    // if (!beforeOperation || !beforeOperation.id) continue;
+    // // Получаем все марки для текузей операции
+    // const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
 
-    if (marks && marks.length) {
-      for (const mark of marks) {
-        newItem.beforeName = beforeOperation.full_name;
-        newItem.beforeCreateCount += Number(mark.kol);
-      }
-    }
+    // if (marks && marks.length) {
+    //   for (const mark of marks) {
+    //     newItem.beforeName = beforeOperation.full_name;
+    //     newItem.beforeCreateCount += Number(mark.kol);
+    //   }
+    // }
 
-    state.beforesOperations.push(newItem);
+    state.beforesOperations.push(item.beforesOperationsInfo);
   }
   state.loader = false;
 };
 
-onMounted(async () => {
-  if (!props.type_operation_id) return router.back();
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+const clearPaginationData = () => {
+  state.selectStatusOperation = AssembleStatus.all;
+  state.currentPage = 0;
+  state.searchString = '';
+};
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
   await initialAssembleTypeOperation();
+  state.loader = false;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
+onBeforeMount(async () => {
+  if (!props.type_operation_id) return router.back();
+  state.loader = true;
+  assembleStore.clearAssemble();
+  clearPaginationData();
+  await initialAssembleTypeOperation();
+  state.loader = false;
 });
+// onMounted(async () => {
+//   if (!props.type_operation_id) return router.back();
+//   await initialAssembleTypeOperation();
+// });
 </script>
 
 <style scoped>
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
+}
 th {
   word-break: break-all;
 }
@@ -990,5 +1126,10 @@ th {
 }
 .select-responsible {
   width: 200px;
+}
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

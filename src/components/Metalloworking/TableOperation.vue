@@ -644,7 +644,7 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeMount, reactive, ref, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
@@ -1153,7 +1153,7 @@ const callPagination = event => {
     document
   );
 };
-onMounted(async () => {
+onBeforeMount(async () => {
   if (!props.type_operation_id) return router.back();
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
