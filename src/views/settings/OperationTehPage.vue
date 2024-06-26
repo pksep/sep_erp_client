@@ -87,6 +87,7 @@
                 :options="state.optionsUsers"
                 mode="multiple"
                 :close-on-select="false"
+                @change="console.log"
               />
               <p class="tooltiptext">
                 {{ returnUsersLogin(operation.users) }}
