@@ -318,17 +318,17 @@
           <tr
             v-for="(metal, inx) of state.getMetaloworkings"
             :key="metal"
-            :class="metal.detal.ban === true ? 'delete_operation' : ''"
+            :class="metal.entity.ban === true ? 'delete_operation' : ''"
             @click="setMetalloworking(metal)"
           >
             <td class="center" id="th1">{{ inx + 1 }}</td>
             <!--  Изображение  -->
             <td class="center" id="th2">
               <img
-                v-if="metal?.detal?.ava_path"
+                v-if="metal?.entity?.ava_path"
                 width="100"
                 height="100"
-                :src="state.pathCDN + metal?.detal?.ava_path"
+                :src="state.pathCDN + metal?.entity?.ava_path"
                 alt=""
               />
               <img
@@ -341,11 +341,11 @@
             </td>
             <!--  Артикул Детали  -->
             <td id="th3">
-              {{ metal.detal ? metal.detal.articl : 'Нет детали' }}
+              {{ metal.entity ? metal.entity.articl : 'Нет детали' }}
             </td>
             <!--  Наименование Детали  -->
-            <td id="th4" class="td-row" @click="openDetal(metal.detal)">
-              {{ metal.detal ? metal.detal.name : 'Нет детали' }}
+            <td id="th4" class="td-row" @click="openDetal(metal.entity)">
+              {{ metal.entity ? metal.entity.name : 'Нет детали' }}
             </td>
             <!--  Кол-во, шт  -->
             <td id="th5" class="center">{{ actualShipments(metal) }}</td>
@@ -357,7 +357,7 @@
             <td id="th7" class="center">
               <img
                 src="@/assets/img/link.jpg"
-                v-if="metal.detal"
+                v-if="metal.entity"
                 @click="returnShipmentsDateModal(metal)"
                 class="link_img"
                 atl="Показать"
@@ -367,8 +367,8 @@
             <td class="center" id="th8">
               <img
                 src="@/assets/img/link.jpg"
-                v-if="metal.detal"
-                @click="showParents(metal.detal)"
+                v-if="metal.entity"
+                @click="showParents(metal.entity)"
                 class="link_img"
                 atl="Показать"
               />
@@ -376,13 +376,13 @@
             <!-- Принадлежность -->
             <td id="th9" class="params_td" v-if="state.showZagParam">
               <TableZag
-                :characteristics="metal?.detal?.workpiece_characterization"
+                :characteristics="metal?.entity?.workpiece_characterization"
               />
             </td>
             <!-- Заготовка -->
             <td id="th9" v-else></td>
             <td id="th10">
-              {{ metal?.detal?.mat_za_obj?.name || 'Нет заготовки' }}
+              {{ metal?.entity?.mat_za_obj?.name || 'Нет заготовки' }}
             </td>
             <!-- Заготовка -->
 
@@ -568,7 +568,7 @@ import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
-import { computed, onBeforeMount, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -777,7 +777,7 @@ const keySearch = async (str: string) => {
 };
 
 const returnDateShipments = metall => {
-  const shipments = metall?.detal?.shipments;
+  const shipments = metall?.entity?.shipments;
 
   if (!shipments?.length) return '-';
   return dateToFormat(shipments[0]?.date_shipments);
@@ -873,10 +873,10 @@ const returnFloor = number => {
 };
 
 const returnShipmentsDateModal = async metal => {
-  if (!metal?.detal?.id) return showMessage('', 'Ошибка', 'e');
+  if (!metal?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd: metal.detal, type: 'detal' };
+  state.izdForSchipment = { izd: metal.entity, type: 'detal' };
 };
 
 const findMarks = (operation_id, marks) => {
@@ -988,7 +988,7 @@ const callPagination = event => {
     document
   );
 };
-onBeforeMount(async () => {
+onMounted(async () => {
   if (!props.type_operation_id) return router.back();
   state.loader = true;
   metalWorkingStore.clearMetallworking();

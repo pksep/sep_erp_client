@@ -203,8 +203,8 @@ const toSetOrdersMetal = async work => {
 const shapeBid = async () => {
   const data = state.getMetaloworkings.map(el => {
     return {
-      name: el?.detal?.name || null,
-      id: el?.detal?.id || null,
+      name: el?.entity?.name || null,
+      id: el?.entity?.id || null,
       kilvo: el.kolvo_shipments || 0
     };
   });
