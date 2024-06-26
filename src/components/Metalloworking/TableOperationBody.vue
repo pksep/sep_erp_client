@@ -42,6 +42,7 @@
       </div>
 
       <TableOperation
+        :starting_print="state.starting_print"
         :parentData="state.parentData"
         ref="operationTableRef"
         :selectStatusOperation="state.selectStatusOperation"

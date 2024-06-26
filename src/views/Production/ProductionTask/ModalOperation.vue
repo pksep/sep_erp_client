@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <h3>Операция: {{ props.operation?.full_name }}</h3>
 
-        <TableOperationAssembly
+        <TableOperationBodyAssemble
           v-if="props.workType === WorkingType.ass"
           :type_operation_id="props.operation.tOperationId"
           :name_operaiton="props.operation.full_name"
@@ -13,7 +13,7 @@
           :set-responsible-users="true"
         />
 
-        <TableOperationMetalloworking
+        <TableOperationBodyMetallworking
           :set-responsible-users="true"
           v-if="props.workType === WorkingType.metall"
           :type_operation_id="props.operation.tOperationId"
@@ -33,11 +33,11 @@
  * Выбрать мо или сборку, сформировать операции, нажать на любую операцию
  */
 import { useModal } from '@/extensions/use-modal';
-import TableOperationAssembly from '@/components/Assembly/TableOperation.vue';
-import TableOperationMetalloworking from '@/components/Metalloworking/TableOperation.vue';
 import { onMounted } from 'vue';
 import { IModalOperationProps } from './interfaces/modal-operation';
 import { WorkingType } from '@/stores/production-task';
+import TableOperationBodyAssemble from '@/components/Assembly/TableOperationBody.vue';
+import TableOperationBodyMetallworking from '@/components/Metalloworking/TableOperationBody.vue';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
