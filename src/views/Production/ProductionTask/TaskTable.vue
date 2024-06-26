@@ -60,15 +60,12 @@ import {
 } from '../../../stores/production-task';
 import { defineEmits } from 'vue';
 
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  showStatus: {
-    type: Boolean,
-    default: true
-  }
+interface ITaskTableProps {
+  items: any[];
+  showStatus: boolean;
+}
+const props = withDefaults(defineProps<ITaskTableProps>(), {
+  showStatus: true
 });
 
 const emits = defineEmits(['click', 'changeStatus']);
@@ -76,7 +73,7 @@ const emits = defineEmits(['click', 'changeStatus']);
 const changeStatus = item => emits('changeStatus', item);
 </script>
 
-<style>
+<style soped>
 .table-container {
   width: 100%;
 }

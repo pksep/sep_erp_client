@@ -26,6 +26,7 @@
         />
       </div>
     </div>
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -34,29 +35,39 @@ import TaskTable from './TaskTable';
 import TaskByUsersTable from './TaskByUsersTable';
 import { onMounted, reactive, computed } from 'vue';
 import { useProductionTaskStore } from '../../../stores/production-task';
+import { useUsersStore } from '@/stores/users';
 
+const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   userPositions: [],
   selectProductionTask: null,
-  userPositionTableKey: null
+  userPositionTableKey: null,
+  getUsers: computed(() => {
+    return usersStore.getUsers;
+  }),
+  loader: true
 });
 
 const selectRows = item => {
-  const { positions } = item;
+  console.log('selectRows: ', item);
+  const { operation_pos } = item;
   state.userPositions = [];
   state.selectProductionTask = item;
 
-  for (const position of positions) {
-    for (const user of position.employes) {
-      const findUser = state.userPositions.find(el => user.id === el.id);
+  for (const operation of operation_pos) {
+    for (const userId of operation.employeeIds) {
+      const findUser = state.userPositions.find(el => userId === el.id);
       if (!findUser) {
-        state.userPositions.push({
-          positionLength: 1,
-          ...user
-        });
+        const userFullInformation = state.getUsers.find(el => el.id === userId);
+        if (userFullInformation) {
+          state.userPositions.push({
+            positionLength: 1,
+            ...userFullInformation
+          });
+        }
       } else findUser.positionLength++;
     }
   }
@@ -71,9 +82,12 @@ const changeStatus = async item => {
 
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();
+  state.loader = true;
   await productionTaskStore.getProductionTaskPagination({
     page: 1
   });
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  state.loader = false;
 });
 </script>
 
@@ -86,5 +100,6 @@ onMounted(async () => {
 }
 .table-container {
   display: flex;
+  height: fit-content;
 }
 </style>

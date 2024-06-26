@@ -13,10 +13,7 @@
           </option>
         </select>
       </p>
-      <p
-        class="select-responsible"
-        v-if="props.setResponsibleUsers && state.getUsers.length"
-      >
+      <p class="select-responsible" v-if="props.setResponsibleUsers">
         <multiselect
           v-model="state.selectedUsers"
           :options="state.getUsersForMultiselect"
@@ -729,12 +726,7 @@ const state = reactive({
   ),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => usersStore.getUsers),
-  getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => ({
-      value: user.id,
-      label: user.login
-    }))
-  ),
+  getUsersForMultiselect: [],
   getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
@@ -1107,6 +1099,18 @@ const fetchMetallworking = async () => {
     }
 
     state.beforesOperations.push(newItem);
+  }
+
+  if (props.setResponsibleUsers) {
+    const result = await usersStore.getUsersByTypeOperation(
+      props.type_operation_id
+    );
+    if (result && result.length) {
+      state.getUsersForMultiselect = result.map(user => ({
+        value: user.id,
+        label: user.login
+      }));
+    }
   }
   state.loader = false;
 };

@@ -16,7 +16,7 @@
             value =>
               emits('unmountResponsibleUsers', {
                 value,
-                tOPerationId: props.operation.tOperationId
+                tOperationId: props.operation.tOperationId
               })
           "
         />
@@ -27,6 +27,7 @@
           :type_operation_id="props.operation.tOperationId"
           :name_operaiton="props.operation.full_name"
           :filter-by-ids="props.filterByIds"
+          :user-for-responsibles="props.operation.selectedUsers"
           @unmountResponsibleUsers="
             value =>
               emits('unmountResponsibleUsers', {
