@@ -5,7 +5,7 @@ interface IFilterByIds {
 }
 
 export interface IModalOperationProps {
-  operation: unknown;
+  operation: any;
   workType: WorkingType;
   filterByIds: IFilterByIds[];
 }

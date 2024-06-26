@@ -21,6 +21,7 @@
           :close-on-select="false"
           placeholder="Выбрать исполнителей"
           :searchable="true"
+          @change="value => emits('unmountResponsibleUsers', value)"
         />
       </p>
     </div>
@@ -475,13 +476,6 @@
         </table>
 
         <div class="btn-control">
-          <button
-            class="btn-small"
-            v-if="props.setResponsibleUsers"
-            @click="emits('unmountResponsibleUsers', state.selectedUsers)"
-          >
-            Выбрать исполнителей
-          </button>
           <button class="btn-small" @click="shapeBid" v-if="state.hasAcess">
             Сформировать заявку
           </button>
@@ -607,6 +601,10 @@ const props = defineProps({
   setResponsibleUsers: {
     type: Boolean,
     default: false
+  },
+  userForResponsibles: {
+    type: Array,
+    default: () => []
   }
 });
 
@@ -651,15 +649,15 @@ const state = reactive({
     tbody_header: 'fixed_table_85'
   },
   getAssembles: computed(() => assembleStore.getAssembles),
-  getUsers: computed(() => usersStore.getUsers),
-  getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => user.login)
-  ),
+  getUsers: computed(() => {
+    return usersStore.getUsers;
+  }),
+  getUsersForMultiselect: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  selectedUsers: []
+  selectedUsers: props.userForResponsibles || []
 });
 
 watch(
@@ -934,6 +932,18 @@ const initialAssembleTypeOperation = async () => {
     }
 
     state.beforesOperations.push(newItem);
+  }
+
+  if (props.setResponsibleUsers) {
+    const result = await usersStore.getUsersByTypeOperation(
+      props.type_operation_id
+    );
+    if (result && result.length) {
+      state.getUsersForMultiselect = result.map(user => ({
+        value: user.id,
+        label: user.login
+      }));
+    }
   }
   state.loader = false;
 };

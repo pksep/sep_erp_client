@@ -118,8 +118,8 @@ import { dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../stores/production-task';
-import { ICommonTableProps } from './interfaces/common-table';
+import { WorkingType } from '../../../../stores/production-task';
+import { ICommonTableProps } from '../interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -232,7 +232,6 @@ const showOnlySelected = () => (state.items = state.selectedEntityes);
 const showAllItems = () => (state.items = props.items);
 
 const openInformationModal = item => {
-  console.log(item);
   const { entity } = item;
   if (!entity) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
