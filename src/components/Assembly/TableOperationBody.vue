@@ -85,9 +85,9 @@
 import print from 'print-js';
 import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import SelectObject from '@/UI/SelectObject.vue';
+import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/js/';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { AssembleStatus } from '@/lib/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onBeforeMount, reactive, computed, nextTick, ref } from 'vue';
@@ -96,7 +96,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import TableOperation from './TableOperation.vue';
+import TableOperation from '@/components/Assembly/TableOperation';
 
 const usersStore = useUsersStore();
 const router = useRouter();

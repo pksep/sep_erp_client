@@ -551,21 +551,21 @@
  *
  */
 import { random } from 'lodash';
-import TableZag from './TableZag.vue';
+import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import {
   OperationTime,
   returnKolvoCreate,
   workingForMarks
 } from '@/js/operation';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProductList from '@/components/BaseProduct/ModalProductList.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProductList from '@/components/BaseProduct/ModalProductList';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, onBeforeMount, reactive, watch } from 'vue';

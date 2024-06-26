@@ -89,11 +89,11 @@
  */
 import * as XLSX from 'xlsx';
 import print from 'print-js';
-import TableOperation from './TableOperation.vue';
+import TableOperation from '@/components/Metalloworking/TableOperation';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import SelectObject from '@/UI/SelectObject.vue';
+import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/js/';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth';
