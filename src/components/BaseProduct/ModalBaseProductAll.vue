@@ -296,19 +296,15 @@ const selectElement = async type => {
       id: state.selectedDetal.id,
       modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
     });
-    detalStore.addOneSelectDetal(selectObj);
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
   } else if (type === 'cbed') {
-    const res = await cbedStore.getOneCbEdById({
+    selectObj = await cbedStore.getOneCbEdById({
       id: state.selectedCbEd.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
     });
-    if (!res) return false;
-    cbedStore.setOneCbed(res);
-    selectObj = res;
     if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
   } else if (type === 'prod') {
-    const selectObj = await productStore.getAllProductById({
+    selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
     });

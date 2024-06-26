@@ -86,12 +86,6 @@
       </tbody>
     </table>
     <div class="footer">
-      <span>Дата выполнения ПЗ: </span>
-      <DatePicterCustom
-        @unmount="changeDatePicter"
-        :noFormat="true"
-        :dateStart="dateToFormat(dateToTimestampFormat(new Date()))"
-      />
       <button class="btn-small" @click="showAllItems">СМ Все</button>
       <button class="btn-small" @click="showOnlySelected">
         СМ. Только Отмеченные
@@ -120,8 +114,7 @@
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
 import { reactive, defineProps, computed } from 'vue';
-import DatePicterCustom from '@/UI/DatePicter';
-import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
+import { dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
@@ -139,7 +132,6 @@ const emits = defineEmits(['unmountSavePosition', 'unmountChangePosition']);
 
 const state = reactive({
   items: props.items,
-  dueDate: new Date(),
   selectedEntityes: [],
 
   metalloworkingId: null,
@@ -228,12 +220,9 @@ const changePositionEvent = () => {
   });
 };
 
-const changeDatePicter = date => (state.dueDate = date);
-
 const emitSelectedList = () => {
   emits('unmountSavePosition', {
     items: state.selectedEntityes,
-    dueDate: state.dueDate,
     typeWorking: props.typeWorking
   });
 };

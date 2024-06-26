@@ -11,6 +11,14 @@
           :name_operaiton="props.operation.full_name"
           :filter-by-ids="props.filterByIds"
           :set-responsible-users="true"
+          :user-for-responsibles="props.operation.selectedUsers"
+          @unmountResponsibleUsers="
+            value =>
+              emits('unmountResponsibleUsers', {
+                value,
+                tOPerationId: props.operation.tOperationId
+              })
+          "
         />
 
         <TableOperationBodyMetallworking
@@ -19,6 +27,13 @@
           :type_operation_id="props.operation.tOperationId"
           :name_operaiton="props.operation.full_name"
           :filter-by-ids="props.filterByIds"
+          @unmountResponsibleUsers="
+            value =>
+              emits('unmountResponsibleUsers', {
+                value,
+                tOperationId: props.operation.tOperationId
+              })
+          "
         />
       </div>
     </div>
@@ -33,19 +48,16 @@
  * Выбрать мо или сборку, сформировать операции, нажать на любую операцию
  */
 import { useModal } from '@/extensions/use-modal';
-import { onMounted } from 'vue';
 import { IModalOperationProps } from './interfaces/modal-operation';
 import { WorkingType } from '@/stores/production-task';
 import TableOperationBodyAssemble from '@/components/Assembly/TableOperationBody.vue';
 import TableOperationBodyMetallworking from '@/components/Metalloworking/TableOperationBody.vue';
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['unmount', 'unmountResponsibleUsers']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = withDefaults(defineProps<IModalOperationProps>(), {});
-
-onMounted(async () => {});
 </script>
 
 <style scoped>

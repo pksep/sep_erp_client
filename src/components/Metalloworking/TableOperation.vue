@@ -620,6 +620,10 @@ const props = defineProps({
   setResponsibleUsers: {
     type: Boolean,
     default: false
+  },
+  userForResponsibles: {
+    type: Array,
+    default: () => []
   }
 });
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
@@ -681,10 +685,13 @@ const state = reactive({
   ),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => user.login)
+    usersStore.getUsers.map(user => ({
+      value: user.id,
+      label: user.login
+    }))
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  selectedUsers: []
+  selectedUsers: props.userForResponsibles || []
 });
 watch(
   () => props.selectStatusOperation,
