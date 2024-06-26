@@ -40,6 +40,11 @@ type Employee = {
   tabel: string;
 };
 
+type OperationPosition = {
+  techProcessesOperationId: number;
+  employes: Employee[];
+};
+
 export enum StatusProductionTask {
   active = 'Действующee',
   inactive = 'Не действующee',
@@ -52,14 +57,14 @@ export interface IUpdateStatusProductionTaskData {
 }
 
 export interface IProductionTaskPositions {
-  id: number;
   quantity: number;
-  employes: Employee[];
+  productionOperationId: number;
 }
 export interface ICreateProductionTaskData {
-  readonly dueDate: string;
-  readonly typeWork: WorkerType;
+  readonly dueDate: Date;
+  readonly typeWork: WorkingType;
   readonly positions: IProductionTaskPositions[];
+  readonly operations: OperationPosition[];
 }
 interface IGetProductionTaskPafination {
   page: number;

@@ -24,6 +24,7 @@
           :close-on-select="false"
           placeholder="Выбрать исполнителей"
           :searchable="true"
+          @change="value => emits('unmountResponsibleUsers', value)"
         />
       </p>
     </div>
@@ -532,13 +533,6 @@
         </table>
 
         <div class="btn-control">
-          <button
-            class="btn-small"
-            v-if="props.setResponsibleUsers"
-            @click="emits('unmountResponsibleUsers', state.selectedUsers)"
-          >
-            Выбрать исполнителей
-          </button>
           <button v-if="state.hasAcess" class="btn-small" @click="shapeBid">
             Сформировать заявку
           </button>
@@ -679,6 +673,10 @@ const props = defineProps({
   setResponsibleUsers: {
     type: Boolean,
     default: false
+  },
+  userForResponsibles: {
+    type: Array,
+    default: () => []
   }
 });
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
@@ -732,12 +730,15 @@ const state = reactive({
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => user.login)
+    usersStore.getUsers.map(user => ({
+      value: user.id,
+      label: user.login
+    }))
   ),
   getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => workingsStore.getWorkings),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  selectedUsers: []
+  selectedUsers: props.userForResponsibles || []
 });
 
 watch(
