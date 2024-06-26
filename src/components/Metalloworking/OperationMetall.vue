@@ -2,7 +2,7 @@
   <div>
     <h3>Операция: {{ state.name_operaiton }}</h3>
 
-    <TableOperation
+    <TableOperationBody
       v-if="state.type_operation_id && state.name_operaiton"
       :type_operation_id="state.type_operation_id"
       :name_operaiton="state.name_operaiton"
@@ -12,8 +12,8 @@
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import TableOperation from './TableOperation';
 import { onMounted, reactive } from 'vue';
+import TableOperationBody from './TableOperationBody.vue';
 
 const route = useRoute();
 const router = useRouter();

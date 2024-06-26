@@ -148,12 +148,12 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import D3Nodes from '@/components/D3Nodes';
-import ModalTechProcess from './ModalTechProcess';
-import NodeParent from '@/components/Materials/TableNode';
-import TableZag from '@/components/Metalloworking/TableZag';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import D3Nodes from '@/components/D3Nodes.vue';
+import ModalTechProcess from './ModalTechProcess.vue';
+import NodeParent from '@/components/Materials/TableNode.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { ModuleInclude } from '@/lib/enum';

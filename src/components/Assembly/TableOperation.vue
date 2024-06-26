@@ -347,7 +347,7 @@
               <td
                 :rowspan="
                   ass?.current.marks?.length
-                    ? ass?.marks?.current.length + 2
+                    ? ass?.current.marks?.length + 2
                     : 1
                 "
                 id="th5"
@@ -442,7 +442,11 @@
               </td>
               <!-- Статус -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th10"
                 class="center"
               >
@@ -450,7 +454,11 @@
               </td>
               <!-- Сделано шт. -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th11"
                 class="center"
               >
@@ -458,36 +466,52 @@
               </td>
               <!-- Осталось шт. -->
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th12"
                 v-if="!state.showNormTime"
               ></td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th13"
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).pt }}
+                {{ getTime(ass.current).pt }}
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th14"
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).ht }}
+                {{ getTime(ass.current).ht }}
               </td>
               <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
+                :rowspan="
+                  ass?.current.marks?.length
+                    ? ass?.current.marks?.length + 2
+                    : 1
+                "
                 id="th15"
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).mt }}
+                {{ getTime(ass.current).mt }}
               </td>
               <td
-                v-if="!ass?.marks?.length"
+                v-if="!ass?.current.marks?.length"
                 :colspan="5"
                 id="th16"
                 class="center hover"
@@ -496,7 +520,7 @@
                 <unicon name="pen" fill="black" width="20" />
               </td>
             </tr>
-            <tr v-for="mark of ass?.marks" :key="mark.id">
+            <tr v-for="mark of ass?.current.marks" :key="mark.id">
               <td class="center" id="th17">{{ mark.date_build }}</td>
               <!-- Дата исполнения -->
               <td class="center" id="th18">{{ mark.kol }}</td>
@@ -739,47 +763,11 @@ const unmountSelectObject = async data => {
   shipmentListRef.value.clearFilter();
   clearPaginationData();
   assembleStore.clearAssemble();
-  // metalWorkingStore.clearAllMetallworkingData();
-
   state.parentData.parentType = select_type;
   state.parentData.parentId = obj.id;
   await initialAssembleTypeOperation();
   state.loader = false;
 };
-// const unmount_select_object = async data => {
-//   if (!data) {
-//     state.loader = true;
-//     assembleStore.breackFIlterAssembl();
-//     state.loader = false;
-//     return null;
-//   }
-//   const { select_type, obj } = data;
-
-//   state.loader = true;
-
-//   let children_cbeds = null;
-//   // Получить всех детей по выбранному объекту
-//   if (select_type == 'prod') {
-//     const { cbeds } = await productStore.getAllChildrensListProduct({
-//       product_id: obj.id
-//     });
-//     if (cbeds) children_cbeds = cbeds;
-//   } else if (select_type == 'cbed') {
-//     const { cbeds } = await cbedStore.getAllChildrensListCbed({
-//       cbed_id: obj.id
-//     });
-//     if (cbeds) children_cbeds = cbeds;
-//   }
-//   state.loader = false;
-
-//   if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
-//   else
-//     return showMessage(
-//       '',
-//       'Не удалось получить детали для выбранного объекта',
-//       'e'
-//     );
-// };
 
 const unmount_marks = res => {
   if (res === 'closed') return false;
@@ -787,14 +775,12 @@ const unmount_marks = res => {
     if (state.assembly_set && state.assembly_set.marks)
       state.assembly_set.marks.push(res);
 
-    console.log(res);
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 };
 
 const setObject = ass => {
-  console.log(ass);
   state.assembly_set = ass;
 };
 
@@ -953,8 +939,8 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = ass => {
-  state.mark_key = random(1, 999);
   state.mark_data = ass;
+  state.mark_key = random(1, 999);
 };
 
 // return 1 из 13
@@ -1011,23 +997,6 @@ const initialAssembleTypeOperation = async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
-    // const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-    // const beforeOperation = afterAndBeforeOperation(
-    //   item.tech_process,
-    //   item.operation_id,
-    //   'before'
-    // );
-    // if (!beforeOperation || !beforeOperation.id) continue;
-    // // Получаем все марки для текузей операции
-    // const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
-
-    // if (marks && marks.length) {
-    //   for (const mark of marks) {
-    //     newItem.beforeName = beforeOperation.full_name;
-    //     newItem.beforeCreateCount += Number(mark.kol);
-    //   }
-    // }
-
     state.beforesOperations.push(item.beforesOperationsInfo);
   }
   state.loader = false;
@@ -1068,10 +1037,6 @@ onBeforeMount(async () => {
   await initialAssembleTypeOperation();
   state.loader = false;
 });
-// onMounted(async () => {
-//   if (!props.type_operation_id) return router.back();
-//   await initialAssembleTypeOperation();
-// });
 </script>
 
 <style scoped>

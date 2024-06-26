@@ -12,7 +12,7 @@
             <p>
               <span>{{ props.type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
               <span style="font-weight: bold; margin-left: 10px">{{
-                obj_name
+                state.obj_name
               }}</span>
             </p>
             <p class="flex_p">
@@ -228,8 +228,18 @@ const fethUpdate = async () => {
 };
 
 const showOperationStep = obj => {
-  state.obj_curent = `${obj.name}. ${obj.full_name}`;
-  const res = afterAndBeforeOperation(obj.tech_process, obj.operation_id);
+  const res = afterAndBeforeOperation(
+    obj.tech_process,
+    obj.operation_id || obj.current.id
+  );
+  if (obj?.current) {
+    res.current = obj.current;
+    res.before = obj.before;
+    res.after = obj.after;
+  }
+  state.obj_curent = obj?.current
+    ? `${obj?.current.name}. ${obj?.current.full_name}`
+    : `${obj?.name}. ${obj?.full_name}`;
   if (res) {
     if (res.before)
       if (res.before.id != obj.name)
@@ -300,16 +310,19 @@ onMounted(async () => {
       state.metaloworking_id = izd.id;
     }
 
-    if (izd.kolvo_create > returnKolvoCreate(izd)) {
+    if (izd.kolvo_create > returnKolvoCreate(izd?.current || izd)) {
       state.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
       state.obj_kolvo_create_in_operation = izd.kolvo_create;
     } else {
-      state.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
-      state.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+      state.obj_max_det =
+        izd.kolvo_shipments - returnKolvoCreate(izd?.current || izd);
+      state.obj_kolvo_create_in_operation = returnKolvoCreate(
+        izd?.current || izd
+      );
     }
 
     state.obj_kolvo_all = izd.kolvo_shipments;
-    state.operation_id = izd.operation_id;
+    state.operation_id = izd.operation_id || izd.current.id;
     showOperationStep(izd);
 
     if (state.obj_max_det <= 0) state.min_det = 0;
