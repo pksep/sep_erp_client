@@ -141,7 +141,7 @@ export const useAssembleStore = defineStore('assemble', {
         },
         body: JSON.stringify(data)
       });
-      if (result) this.allAssemble(result);
+      if (result) this.allAssemblePagination(result);
       return result;
     },
     async fetchCreateAssembleKit(data) {
@@ -324,6 +324,10 @@ export const useAssembleStore = defineStore('assemble', {
         this._assembles[index].cbed = newAssemble.cbed;
         // this._assembles[index] = newAssemble;
       }
+    },
+    allAssemblePagination(res) {
+      this._assembleCount = res.rows.length ? res.count : 0;
+      this._assembles = this._assembles.concat(res.rows);
     },
     allAssemble(result) {
       const arr = [];

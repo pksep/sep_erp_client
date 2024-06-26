@@ -197,8 +197,8 @@ const toSetOrdersWork = async work => {
 const shapeBid = async () => {
   const data = state.getAssembles.map(el => {
     return {
-      name: el?.cbed?.name || null,
-      id: el?.cbed?.id || null,
+      name: el?.entity?.name || null,
+      id: el?.entity?.id || null,
       kilvo: el.kolvo_shipments || 0
     };
   });

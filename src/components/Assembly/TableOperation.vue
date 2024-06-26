@@ -243,7 +243,9 @@
         </tbody>
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
-            :class="ass.cbed.ban || ass.ban === true ? 'delete_operation' : ''"
+            :class="
+              ass.entity.ban || ass.ban === true ? 'delete_operation' : ''
+            "
             @click="setObject(ass)"
           >
             <td
@@ -263,10 +265,10 @@
               class="center"
             >
               <img
-                v-if="ass?.cbed?.ava_path"
+                v-if="ass?.entity?.ava_path"
                 width="100"
                 height="100"
-                :src="state.pathCDN + ass?.cbed?.ava_path"
+                :src="state.pathCDN + ass?.entity?.ava_path"
                 alt=""
               />
               <img
@@ -283,7 +285,7 @@
               "
               id="th3"
             >
-              {{ ass.cbed ? ass.cbed.articl : 'Нет детали' }}
+              {{ ass.entity ? ass.entity.articl : 'Нет детали' }}
             </td>
             <td
               id="th4"
@@ -291,9 +293,9 @@
               :rowspan="
                 ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
               "
-              @click="openObject(ass.cbed, ass.type_izd)"
+              @click="openObject(ass.entity, ass.type_izd)"
             >
-              {{ ass.cbed ? ass.cbed.name : 'Нет детали' }}
+              {{ ass.entity ? ass.entity.name : 'Нет детали' }}
             </td>
             <td
               :rowspan="
@@ -324,7 +326,7 @@
             >
               <img
                 src="@/assets/img/link.jpg"
-                v-if="ass.cbed"
+                v-if="ass.entity"
                 @click="returnShipmentsDateModal(ass)"
                 class="link_img"
                 atl="Показать"
@@ -683,7 +685,7 @@ const keySearch = async str => {
 };
 
 const returnDateShipments = ass => {
-  const shipments = ass?.cbed?.shipments;
+  const shipments = ass?.entity?.shipments;
 
   if (!shipments?.length) return '-';
   return dateToFormat(shipments[0]?.date_shipments);
@@ -733,10 +735,10 @@ const returnFloor = number => {
 };
 
 const returnShipmentsDateModal = ass => {
-  if (!ass?.cbed?.id) return showMessage('', 'Ошибка', 'e');
+  if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd: ass.cbed, type: ass.type_izd };
+  state.izdForSchipment = { izd: ass.entity, type: ass.type_izd };
 };
 
 const addMark = ass => {
