@@ -251,12 +251,7 @@
                 </td>
                 <!-- Минимальный остаток -->
                 <td class="center">
-                  {{
-                    state.typeComing == 'Изделии' ||
-                    state.typeComing == 'Сборки'
-                      ? obj.assemble_kolvo
-                      : obj.metalloworking_kolvo
-                  }}
+                  {{ obj.production_ordered }}
                 </td>
                 <!-- Заказано на производстве -->
                 <td class="center min_width-50">
@@ -524,8 +519,8 @@ const unmount_start_production = () => {
 
   const type = getRypeObject();
   state.select_sclad_object.forEach(el => {
-    if (type == 'detal') el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
-    else el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+    if (type == 'detal') el.production_ordered += Number(el?.my_kolvo) || 0;
+    else el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 
   state.select_sclad_object = [];

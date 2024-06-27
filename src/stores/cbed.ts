@@ -314,7 +314,7 @@ export const useCbedStore = defineStore('cbed', {
 
       function isShipments(izd) {
         return (
-          izd.quantity + izd.assemble_kolvo - izd.deficit_by_sclad >=
+          izd.quantity + izd.production_ordered - izd.deficit_by_sclad >=
           izd.min_remaining
         );
       }

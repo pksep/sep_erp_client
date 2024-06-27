@@ -23,7 +23,7 @@
         </td>
         <td class="center">{{ komp.quantity }}</td>
         <td class="center">
-          {{ Number(state.assemble_kolvo) * Number(komp.quantity) }}
+          {{ Number(state.production_ordered) * Number(komp.quantity) }}
         </td>
         <td class="center">{{ komp.kol_all }}</td>
         <td class="center">{{ komp.dificit }}</td>
@@ -48,12 +48,12 @@ const props = defineProps({ izdel: {} });
 const state = reactive({
   load: false,
   komplect: [],
-  assemble_kolvo: 0
+  production_ordered: 0
 });
 
 onMounted(async () => {
   if (!props.izdel) return false;
-  state.assemble_kolvo = props.izdel.assemble_kolvo;
+  state.production_ordered = props.izdel.production_ordered;
 
   if (props.izdel.listCbed) {
     try {

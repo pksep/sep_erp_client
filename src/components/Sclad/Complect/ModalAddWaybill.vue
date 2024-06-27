@@ -299,7 +299,7 @@
                 <td
                   :class="
                     getStatus(
-                      cbed.assemble_kolvo,
+                      cbed.production_ordered,
                       cbed.deficit_by_sclad,
                       cbed.quantity
                     )
@@ -309,7 +309,7 @@
                 >
                   {{
                     getStatus(
-                      cbed.assemble_kolvo,
+                      cbed.production_ordered,
                       cbed.deficit_by_sclad,
                       cbed.quantity
                     )
@@ -318,7 +318,7 @@
                   }}
                 </td>
                 <!-- Статус -->
-                <td class="center">{{ cbed.assemble_kolvo }}</td>
+                <td class="center">{{ cbed.production_ordered }}</td>
                 <!-- Заказано -->
                 <td class="center" id="operation">
                   <img
@@ -506,7 +506,7 @@
                 <td
                   :class="
                     getStatus(
-                      det.metalloworking_kolvo,
+                      det.production_ordered,
                       det.deficit_by_sclad,
                       det.quantity
                     )
@@ -516,7 +516,7 @@
                 >
                   {{
                     getStatus(
-                      det.metalloworking_kolvo,
+                      det.production_ordered,
                       det.deficit_by_sclad,
                       det.quantity
                     )
@@ -525,7 +525,7 @@
                   }}
                 </td>
                 <!-- Статус со склада -->
-                <td class="center">{{ det.metalloworking_kolvo }}</td>
+                <td class="center">{{ det.production_ordered }}</td>
                 <!-- Заказано -->
                 <td class="center" id="operation">
                   <img

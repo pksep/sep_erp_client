@@ -166,11 +166,13 @@
               </td>
               <td class="center min_width-100"></td>
               <!-- Общая норма времени -->
-              <td class="center min_width-100">{{ product.assemble_kolvo }}</td>
+              <td class="center min_width-100">
+                {{ product.production_ordered }}
+              </td>
               <!-- Заказано на производстве -->
               <td class="center min_width-100">
                 {{
-                  product.assemble_kolvo +
+                  product.production_ordered +
                   product.quantity -
                   product.shipments_kolvo
                 }}
@@ -180,9 +182,9 @@
               <!-- Ур. комплектации -->
               <td
                 v-if="
-                  product.assemble_kolvo > 0 &&
+                  product.production_ordered > 0 &&
                   product.quantity +
-                    product.assemble_kolvo -
+                    product.production_ordered -
                     product.shipments_kolvo >=
                     product.min_remaining
                 "
@@ -322,7 +324,7 @@ watch(
 const unmount_start_production = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
 

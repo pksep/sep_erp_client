@@ -192,15 +192,15 @@
               <td class="center">-</td>
               <td
                 :class="
-                  item?.assemble_kolvo
+                  item?.production_ordered
                     ? 'success_operation center'
                     : 'work_operation center'
                 "
               >
-                {{ item?.assemble_kolvo ? trueStatus() : falseStatus() }}
+                {{ item?.production_ordered ? trueStatus() : falseStatus() }}
               </td>
               <!-- Статус -->
-              <td class="center">{{ item?.assemble_kolvo }}</td>
+              <td class="center">{{ item?.production_ordered }}</td>
               <!-- Заказано -->
               <td class="center" id="operation">
                 <img
@@ -271,15 +271,15 @@
               <td class="center">-</td>
               <td
                 :class="
-                  item?.metalloworking_kolvo
+                  item?.production_ordered
                     ? 'success_operation center'
                     : 'work_operation center'
                 "
               >
-                {{ item?.metalloworking_kolvo ? trueStatus() : falseStatus() }}
+                {{ item?.production_ordered ? trueStatus() : falseStatus() }}
               </td>
               <!-- Статус -->
-              <td class="center">{{ item?.metalloworking_kolvo }}</td>
+              <td class="center">{{ item?.production_ordered }}</td>
               <!-- Заказано -->
               <td class="center" id="operation">
                 <img
@@ -721,7 +721,7 @@ const pushingComplect = async () => {
     'in_kit',
     'shipments_kolvo',
     'deficit_by_sclad',
-    'assemble_kolvo'
+    'production_ordered'
   ];
   const attributes_detals = [
     'id',
@@ -732,7 +732,7 @@ const pushingComplect = async () => {
     'in_kit',
     'shipments_kolvo',
     'deficit_by_sclad',
-    'metalloworking_kolvo'
+    'production_ordered'
   ];
   const attributes_materials = [
     'id',

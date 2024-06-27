@@ -37,7 +37,7 @@
                 <td>{{ product.articl }}</td>
                 <td>{{ product.name }}</td>
                 <td class="center">{{ product.quantity }}</td>
-                <td class="center">{{ product.assemble_kolvo }}</td>
+                <td class="center">{{ product.production_ordered }}</td>
               </tr>
             </table>
           </div>
@@ -75,7 +75,7 @@
                 <td>{{ cb.articl }}</td>
                 <td>{{ cb.name }}</td>
                 <td class="center">{{ cb.quantity }}</td>
-                <td class="center">{{ cb.assemble_kolvo }}</td>
+                <td class="center">{{ cb.production_ordered }}</td>
                 <td class="center">{{ cb.in_kit }}</td>
               </tr>
             </table>
@@ -117,7 +117,7 @@
                   <span class="exclamation_item" v-if="detal.attention">!</span>
                 </td>
                 <td class="center">{{ detal.quantity }}</td>
-                <td class="center">{{ detal.metalloworking_kolvo }}</td>
+                <td class="center">{{ detal.production_ordered }}</td>
                 <td class="center">{{ detal.in_kit }}</td>
               </tr>
             </table>
