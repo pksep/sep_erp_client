@@ -837,6 +837,7 @@ onBeforeMount(async () => {
   await initialAssembleTypeOperation();
   state.loader = false;
 });
+
 defineExpose({
   clearAllAssembly,
   changeNormTime,

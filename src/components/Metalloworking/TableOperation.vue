@@ -568,7 +568,7 @@ import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -981,6 +981,9 @@ onMounted(async () => {
   await fetchMetallworking();
   state.loader = false;
 });
+onUnmounted(async () => {
+  metalWorkingStore.clearMetallworking();
+});
 defineExpose({
   clearAllMetallworking,
   changeShowZag,
@@ -993,7 +996,7 @@ defineExpose({
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 95vh !important;
   overflow-y: scroll;
 }
 th {

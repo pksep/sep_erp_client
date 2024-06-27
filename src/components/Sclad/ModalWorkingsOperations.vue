@@ -8,6 +8,7 @@
           операциям
         </h3>
         <div class="operation-block">
+          {{ console.log(state.getTypeOperations) }}
           <div
             class="type-operation"
             v-for="oper of state.getTypeOperations"

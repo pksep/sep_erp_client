@@ -1,6 +1,6 @@
 const scrollUp = (savedScrollTop, scrollElement, el) => {
   const scrollBlock = el.querySelector(scrollElement);
-  scrollBlock.scrollTop = savedScrollTop - savedScrollTop * 0.2;
+  scrollBlock.scrollTop = savedScrollTop;
 };
 
 const handleScroll = async (
@@ -21,7 +21,7 @@ const handleScroll = async (
     scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;
   const currentScrollTop = scrollBlock.scrollTop;
   const shoouldFetchFiles =
-    scrollBottom < scrollBlock.clientHeight * 0.2 &&
+    scrollBottom < scrollBlock.clientHeight * 0.15 &&
     filesCount > allFilesLength;
   if (shoouldFetchFiles) {
     await fetchFunction();

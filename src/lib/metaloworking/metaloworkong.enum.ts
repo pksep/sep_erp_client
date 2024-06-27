@@ -1,5 +1,5 @@
 export enum MetalloworkingStatus {
   all = 'Все',
-  ready = 'Готово',
-  calculating = 'В работе'
+  calculating = 'В работе',
+  processing = 'Выполняется'
 }

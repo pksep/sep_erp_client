@@ -412,7 +412,14 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { precentWorksAsOperation } from '@/js/operation';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch
+} from 'vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { usePrintTable } from '@/extensions/use-print-table';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
@@ -784,6 +791,11 @@ onMounted(async () => {
   assembleStore.clearAssemble();
   clearPaginationData();
   await updateData();
+  state.loader = false;
+});
+onBeforeUnmount(async () => {
+  state.loader = true;
+  assembleStore.clearAssemble();
   state.loader = false;
 });
 </script>

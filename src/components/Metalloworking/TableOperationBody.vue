@@ -137,8 +137,8 @@ const state = reactive({
 
   statusOperation: [
     MetalloworkingStatus.all,
-    MetalloworkingStatus.calculating,
-    MetalloworkingStatus.ready
+    MetalloworkingStatus.processing,
+    MetalloworkingStatus.calculating
   ],
   selectStatusOperation: MetalloworkingStatus.all,
 

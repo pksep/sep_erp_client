@@ -90,7 +90,14 @@ import { showMessage } from '@/js/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { AssembleStatus } from '@/lib/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { onBeforeMount, reactive, computed, nextTick, ref } from 'vue';
+import {
+  onBeforeMount,
+  reactive,
+  computed,
+  nextTick,
+  ref,
+  onUnmounted
+} from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -283,6 +290,9 @@ const clearAllAssembly = async () => {
 
 onBeforeMount(async () => {
   if (!props.type_operation_id) return router.back();
+  assembleStore.clearAssemble();
+});
+onUnmounted(async () => {
   assembleStore.clearAssemble();
 });
 </script>

@@ -433,7 +433,15 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref
+} from 'vue';
+import ModalUsersList from '@/components/Users/ModalListUser';
 import { statusWorkings, returnStatus } from '@/js/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
@@ -790,6 +798,11 @@ onMounted(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   clearPaginationData();
   await updateData();
+  state.loader = false;
+});
+onBeforeUnmount(async () => {
+  state.loader = true;
+  metalWorkingStore.clearAllMetallworkingData();
   state.loader = false;
 });
 </script>
