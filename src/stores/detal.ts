@@ -338,7 +338,7 @@ export const useDetalStore = defineStore('detal', {
 
       function isShipments(izd) {
         return (
-          izd.quantity + izd.metalloworking_kolvo - izd.deficit_by_sclad >=
+          izd.quantity + izd.production_ordered - izd.deficit_by_sclad >=
           izd.min_remaining
         );
       }

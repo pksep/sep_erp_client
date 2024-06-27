@@ -191,15 +191,15 @@
                 {{ detal?.my_kolvo || detal.min_remaining * 3 }}
               </td>
               <!-- СВОЕ кол-во -->
-              <td class="center">{{ detal.metalloworking_kolvo }}</td>
+              <td class="center">{{ detal.production_ordered }}</td>
               <!-- Заказано на производстве -->
               <td class="center">
-                {{ returnMinPlus(detal.deficit + detal.metalloworking_kolvo) }}
+                {{ returnMinPlus(detal.deficit + detal.production_ordered) }}
               </td>
               <!-- Дефицит с учетом пр-ва -->
               <td class="center">
                 {{
-                  detal.metalloworking_kolvo +
+                  detal.production_ordered +
                   detal.quantity -
                   detal.deficit_by_sclad
                 }}
@@ -207,7 +207,7 @@
               <!-- Реальный остаток с учетом -->
               <td
                 v-if="
-                  detal.metalloworking_kolvo +
+                  detal.production_ordered +
                     detal.quantity -
                     detal.deficit_by_sclad >=
                   detal.min_remaining
@@ -373,7 +373,7 @@ watch(
 const unmount_start_production = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
 

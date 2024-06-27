@@ -171,18 +171,22 @@
               }}
             </td>
             <!-- Общее время выполения на сборку  -->
-            <td class="center min_width-100">{{ cbed.assemble_kolvo }}</td>
+            <td class="center min_width-100">{{ cbed.production_ordered }}</td>
             <!-- Заказано на производстве -->
             <td class="center min_width-100">
-              {{ cbed.assemble_kolvo + cbed.quantity - cbed.deficit_by_sclad }}
+              {{
+                cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad
+              }}
             </td>
             <!-- Реальный остаток с учетом -->
             <td class="center min_width-100">{{}}</td>
             <!-- Уровень компленктации -->
             <td
               v-if="
-                cbed.assemble_kolvo > 0 &&
-                cbed.assemble_kolvo + cbed.quantity - cbed.deficit_by_sclad >=
+                cbed.production_ordered > 0 &&
+                cbed.production_ordered +
+                  cbed.quantity -
+                  cbed.deficit_by_sclad >=
                   cbed.min_remaining
               "
               class="center min_width-100 success_operation"
@@ -323,7 +327,7 @@ watch(
 const unmount_start_production = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
 
