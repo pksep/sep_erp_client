@@ -57,7 +57,7 @@
                   />
                 </td>
                 <td class="center">{{ item.shipments_kolvo }}</td>
-                <td class="center">{{ item.assemble_kolvo }}</td>
+                <td class="center">{{ item.production_ordered }}</td>
                 <td class="center">{{ item.needs_for_izd }}</td>
                 <td class="center">{{ item.needs_for_izd_sclad }}</td>
               </tr>
@@ -173,7 +173,7 @@ onMounted(async () => {
 
   for (const item of data.products) {
     item.needs_for_izd = getCountForIzd(item);
-    item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+    item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
     item.type = 'prod';
     state.parents.push(item);
@@ -183,7 +183,7 @@ onMounted(async () => {
 
   for (const item of data.cbeds) {
     item.needs_for_izd = getCountForIzd(item);
-    item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+    item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
     item.type = 'cbed';
     state.parents.push(item);

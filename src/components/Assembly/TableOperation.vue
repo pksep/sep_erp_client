@@ -622,14 +622,10 @@ const state = reactive({
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   getUsers: computed(() => usersStore.getUsers),
-  getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => user.login)
-  ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
-  selectedUsers: []
+  pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
 watch(
@@ -803,6 +799,7 @@ const initialAssembleTypeOperation = async () => {
   for (const item of state.getAssembles) {
     state.beforesOperations.push(item.beforesOperationsInfo);
   }
+
   state.loader = false;
 };
 

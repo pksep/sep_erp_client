@@ -130,15 +130,8 @@ export const useDeficitStore = defineStore('deficit', {
       const detalStore = useDetalStore();
       const productStore = useProductStore();
 
-      let prefix_kolvo = '';
-      let prefix_working = 'assemble_kolvo';
-
-      if (type == 'detal') {
-        prefix_kolvo = 'quantity';
-        prefix_working = 'metalloworking_kolvo';
-      } else if (type === 'cbed') {
-        prefix_kolvo = 'quantity';
-      } else prefix_kolvo = 'quantity';
+      let prefix_kolvo = 'quantity';
+      let prefix_working = 'production_ordered';
 
       for (const item of result) {
         const shipments_kolvo =

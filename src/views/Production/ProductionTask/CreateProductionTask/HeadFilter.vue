@@ -37,8 +37,8 @@ import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
-import { IProdTaskState } from './interfacesstate.filterObject/interface';
-import { OrderTypeEnum } from './enums/enum';
+import { OrderTypeEnum } from '../enums/enum';
+import { IProdTaskState } from '../interfaces/interface';
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
@@ -62,7 +62,7 @@ const randomUUID = () => uuidv4();
 
 const unmountMultiselect = data => {
   if (!data || !data.length) {
-    state.filterObject.byOrder.orderId.length = 0;
+    state.filterObject.byOrder.orderId = [];
     return;
   }
 

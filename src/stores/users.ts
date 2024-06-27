@@ -1,4 +1,4 @@
-import Req from '@/js/req';
+import Req, { Reqi } from '@/js/req';
 
 import { defineStore } from 'pinia';
 
@@ -154,6 +154,12 @@ export const useUsersStore = defineStore('users', {
       if (!res.ok) return false;
 
       const result = await res.json();
+      return result;
+    },
+    async getUsersByTypeOperation(typeOperationId: number) {
+      const result = await Reqi(
+        `api/users/by-type-operation/${typeOperationId}`
+      );
       return result;
     },
     clearUsersFromPagination() {

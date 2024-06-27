@@ -21,7 +21,7 @@
             :work-type="WorkingType.ass"
             :title="'Операции Сборки'"
             :operations="state.uniqueOperationsAss"
-            :key="state.keyOperationsTable"
+            :key="state.keyOperationsTableAss"
             @unmount-update-operations="
               data => unmountUpdateOperations(data, WorkingType.ass)
             "
@@ -37,7 +37,7 @@
             :work-type="WorkingType.metall"
             :title="'Операции Металлообркботки'"
             :operations="state.uniqueOperationsMo"
-            :key="state.keyOperationsTable"
+            :key="state.keyOperationsTableMo"
             @unmount-update-operations="
               data => unmountUpdateOperations(data, WorkingType.metall)
             "
@@ -70,11 +70,12 @@ import {
   useProductionTaskStore,
   WorkingType
 } from '@/stores/production-task';
-import TaskByUsersTable from './TaskByUsersTable.vue';
+import TaskByUsersTable from '../TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
-import { IFilterObjectProdTask } from './interfaces/interface';
-import OperationTable from './OperationTable.vue';
+import { IFilterObjectProdTask } from '../interfaces/interface';
+import OperationTable from '../OperationTable.vue';
 import CreateProductionTaskFooter from './CreateProductionTaskFooter.vue';
+import { showMessage } from '@/js/';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -99,7 +100,8 @@ const state = reactive({
   metaloworkingPositions: [],
   // Выбранные Сборки для ПЗ
   assemblyPositions: [],
-  keyOperationsTable: null
+  keyOperationsTableAss: null,
+  keyOperationsTableMo: null
 });
 
 const arrayByWorkType = (typeWork: WorkingType) =>
@@ -107,16 +109,15 @@ const arrayByWorkType = (typeWork: WorkingType) =>
     ? state.uniqueOperationsAss
     : state.uniqueOperationsMo;
 
-const unmountSavePosition = async ({
-  items,
-  dueDate,
-  typeWorking: typeWork
-}) => {
-  state.uniqueOperationsAss = [];
-  state.uniqueOperationsMo = [];
-
-  state.metaloworkingPositions = [];
-  state.assemblyPositions = [];
+const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
+  if (typeWork === WorkingType.ass) {
+    state.uniqueOperationsAss = [];
+    state.assemblyPositions = [];
+  }
+  if (typeWork === WorkingType.metall) {
+    state.uniqueOperationsMo = [];
+    state.metaloworkingPositions = [];
+  }
 
   const useArray = arrayByWorkType(typeWork);
 
@@ -163,18 +164,13 @@ const unmountSavePosition = async ({
     }
   }
 
-  // Отображаем список поераций
-  state.keyOperationsTable = uuidv4();
-  // metaloworkingPositions
-  // assemblyPositions
-
-  console.log(items, dueDate, typeWork);
+  // Отображаем список операций
+  if (typeWork === WorkingType.ass) state.keyOperationsTableAss = uuidv4();
+  if (typeWork === WorkingType.metall) state.keyOperationsTableMo = uuidv4();
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   state.loader = true;
-
-  console.log(filters);
   const parametrs = {
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
@@ -197,10 +193,9 @@ const unmountUpdateOperations = (operations, workingType: WorkingType) => {
   if (workingType === WorkingType.ass) state.uniqueOperationsAss = operations;
 
   if (workingType === WorkingType.metall) state.uniqueOperationsMo = operations;
-  console.log('unmountUpdateOperations: ', operations, workingType);
 };
 
-const createProductionTask = (dueDate: Date, typeWork: WorkingType) => {
+const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   const productionOperations =
     typeWork === WorkingType.metall
       ? state.metaloworkingPositions
@@ -214,17 +209,26 @@ const createProductionTask = (dueDate: Date, typeWork: WorkingType) => {
   const data: ICreateProductionTaskData = {
     dueDate,
     typeWork,
-    positions: productionOperations.map(position => ({
-      productionOperationId: position.id,
+    productionOperationPos: productionOperations.map(position => ({
+      id: position.id,
       quantity: position.myQuantity
     })),
-    operations: operations.map(operation => ({
-      techProcessesOperationId: operation.id,
-      employes: operation.selectedUsers
+    operationPos: operations.map(operation => ({
+      id: operation.id,
+      employeeIds: operation.selectedUsers
     }))
   };
-  console.log('createProductionTask: ', data);
-  productionTaskStore.createProductionTask(data);
+  state.loader = true;
+  const result = await productionTaskStore.createProductionTask(data);
+
+  result
+    ? showMessage('', 'Производственное задание успешно создано', 's')
+    : showMessage(
+        '',
+        'Произошла ошибка при создании производственного задания',
+        'e'
+      );
+  state.loader = false;
 };
 </script>
 

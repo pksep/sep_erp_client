@@ -1,3 +1,5 @@
+import { OrderTypeEnum } from '../enums/enum';
+
 export interface IFilterObjectProdTask {
   byParents: {
     productIds: number[];
@@ -5,14 +7,13 @@ export interface IFilterObjectProdTask {
     detalIds: number[];
   };
   byOrder: {
-    customer: string | null;
-    orderId: number | null;
+    customer: OrderTypeEnum;
+    orderId: number | null | number[];
   };
   onlyDeficit: boolean;
-  shipmentsModalKey: string | null;
-  shipmentsCustomer: string[];
 }
 
 export interface IProdTaskState {
   filterObject: IFilterObjectProdTask;
+  shipmentsModalKey: string | null;
 }

@@ -281,7 +281,7 @@ export const useProductStore = defineStore('product', {
 
       function isShipments(izd) {
         return (
-          izd.quantity + izd.assemble_kolvo - izd.shipments_kolvo >=
+          izd.quantity + izd.production_ordered - izd.shipments_kolvo >=
           izd.min_remaining
         );
       }

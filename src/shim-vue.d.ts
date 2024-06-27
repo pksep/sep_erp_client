@@ -15,3 +15,9 @@ declare module '@/components/*' {
   // noinspection JSDuplicatedDeclaration
   export default Vue;
 }
+
+declare module '@/views/*' {
+  import Vue from 'vue';
+  // noinspection JSDuplicatedDeclaration
+  export default Vue;
+}

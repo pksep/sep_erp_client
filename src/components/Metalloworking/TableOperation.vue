@@ -606,7 +606,6 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-
   type_operation_id: {
     type: String
   },
@@ -616,14 +615,6 @@ const props = defineProps({
   filterByIds: {
     type: Array,
     default: () => [] // number[]
-  },
-  setResponsibleUsers: {
-    type: Boolean,
-    default: false
-  },
-  userForResponsibles: {
-    type: Array,
-    default: () => []
   }
 });
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
@@ -684,14 +675,7 @@ const state = reactive({
     () => metalWorkingStore.getMetaloworkingsCount
   ),
   getUsers: computed(() => usersStore.getUsers),
-  getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => ({
-      value: user.id,
-      label: user.login
-    }))
-  ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
-  selectedUsers: props.userForResponsibles || []
+  pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 watch(
   () => props.selectStatusOperation,
@@ -959,6 +943,7 @@ const fetchMetallworking = async () => {
 
     state.beforesOperations.push(item.beforesOperationsInfo);
   }
+
   state.loader = false;
 };
 

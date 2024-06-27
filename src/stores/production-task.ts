@@ -1,4 +1,5 @@
 import { Reqi } from '@/js/req';
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { defineStore } from 'pinia';
 
 export enum WorkingType {
@@ -13,8 +14,8 @@ interface IFiltersByParents {
 }
 
 interface IFiltersByByOrder {
-  orderId: number;
-  customer: 'buyer' | 'sclad';
+  orderId: number | number[];
+  customer: OrderTypeEnum;
 }
 
 interface IOnlineBoardData {
@@ -34,16 +35,10 @@ interface IPlanProductionTaskData {
   byOrder?: IFiltersByByOrder;
 }
 
-type Employee = {
+interface IOperationPosition {
   id: number;
-  login: string;
-  tabel: string;
-};
-
-type OperationPosition = {
-  techProcessesOperationId: number;
-  employes: Employee[];
-};
+  employeeIds: number[];
+}
 
 export enum StatusProductionTask {
   active = 'Действующee',
@@ -58,13 +53,13 @@ export interface IUpdateStatusProductionTaskData {
 
 export interface IProductionTaskPositions {
   quantity: number;
-  productionOperationId: number;
+  id: number;
 }
 export interface ICreateProductionTaskData {
   readonly dueDate: Date;
   readonly typeWork: WorkingType;
-  readonly positions: IProductionTaskPositions[];
-  readonly operations: OperationPosition[];
+  readonly productionOperationPos: IProductionTaskPositions[];
+  readonly operationPos: IOperationPosition[];
 }
 interface IGetProductionTaskPafination {
   page: number;

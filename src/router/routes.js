@@ -37,7 +37,7 @@ import Archive from '@/views/sidebar/Archive';
 import Actions from '@/views/settings/Actions';
 import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
-import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask';
+import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
 
 // Components
