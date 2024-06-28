@@ -23,7 +23,7 @@
       :hide_filter_responsibil="props.isShowResponsibleFilter"
     />
     <MiniLoader v-if="state.loader" />
-    <table v-else class="table-base-detal">
+    <table class="table-base-detal">
       <tr>
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
