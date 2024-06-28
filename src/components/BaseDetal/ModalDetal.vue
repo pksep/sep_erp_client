@@ -149,7 +149,7 @@
 
 import { isEmpty, random } from 'lodash';
 import D3Nodes from '@/components/D3Nodes';
-import ModalTechProcess from './ModalTechProcess';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import NodeParent from '@/components/Materials/TableNode';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
