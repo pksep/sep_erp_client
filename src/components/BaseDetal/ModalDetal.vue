@@ -31,11 +31,7 @@
               <button
                 style="width: 98%"
                 v-if="state.getOneSelectDetal"
-                @click="
-                  router.push({
-                    path: `/detal/edit/false/${state.getOneSelectDetal?.id}`
-                  })
-                "
+                @click="openInNewTabHandle"
                 class="btn bold"
               >
                 Полная информация
@@ -157,11 +153,10 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { ModuleInclude } from '@/lib/enum';
-import { useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
+import { openInNewTab } from '@/js/methods';
 
 const detalStore = useDetalStore();
-const router = useRouter();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -211,6 +206,10 @@ const unmount_tech_process = async tp => {
     state.generateTime =
       Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime);
   });
+};
+
+const openInNewTabHandle = () => {
+  openInNewTab(`/detal/edit/false/${state.getOneSelectDetal?.id}`);
 };
 
 const createTechProcess = () => {

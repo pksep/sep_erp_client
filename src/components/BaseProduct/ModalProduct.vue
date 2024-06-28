@@ -27,11 +27,7 @@
             <button
               style="width: 98%"
               v-if="state.selectedProduct"
-              @click="
-                router.push({
-                  path: `/product/edit/false/${state.selectedProduct.id}`
-                })
-              "
+              @click="openInNewTabHandle"
               class="btn"
             >
               Полная информация
@@ -145,11 +141,10 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
-import { useRouter } from 'vue-router';
 import { ModuleInclude } from '@/lib/enum';
+import { openInNewTab } from '@/js/methods';
 
 const productStore = useProductStore();
-const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const props = defineProps({
@@ -186,7 +181,9 @@ const unmount_tech_process = tp => {
   state.selectedProduct.techProcesses = tp;
   state.selectedProduct.techProcesses.operations = tp.opers;
 };
-
+const openInNewTabHandle = () => {
+  openInNewTab(`/product/edit/false/${state.selectedProduct.id}`);
+};
 const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
   state.type_open_techprocess = 'create';
