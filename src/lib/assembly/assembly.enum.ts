@@ -1,5 +1,5 @@
 export enum AssembleStatus {
   all = 'Все',
-  ready = 'Готово',
+  processing = 'Выполняется',
   calculating = 'В работе'
 }

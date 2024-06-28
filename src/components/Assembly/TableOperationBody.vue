@@ -132,7 +132,7 @@ const state = reactive({
   statusOperation: [
     AssembleStatus.all,
     AssembleStatus.calculating,
-    AssembleStatus.ready
+    AssembleStatus.processing
   ],
   selectStatusOperation: AssembleStatus.all,
   parentData: {

@@ -250,7 +250,9 @@
           >
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th1"
               class="center"
@@ -259,7 +261,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th2"
               class="center"
@@ -281,7 +285,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th3"
             >
@@ -291,7 +297,9 @@
               id="th4"
               class="td-row"
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               @click="openObject(ass.entity, ass.type_izd)"
             >
@@ -299,7 +307,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th5"
               class="center"
@@ -309,7 +319,9 @@
             <!-- Кол-во, шт -->
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th6"
               class="center"
@@ -319,7 +331,9 @@
             <!-- Актуальная дата -->
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th7"
               class="center"
@@ -335,7 +349,9 @@
             <!-- Заказ -->
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th8"
               class="center"
@@ -351,7 +367,9 @@
             <!-- Операции -->
             <td
               :rowspan="
-                ass?.current?.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th9"
               v-if="ass.kolvo_shipments - returnKolvoCreates(ass) <= 0"
@@ -361,7 +379,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th9"
               v-else-if="returnKolvoCreates(ass) > 0"
@@ -371,7 +391,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th9"
               v-else
@@ -382,7 +404,9 @@
             <!-- Статус -->
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th10"
               class="center"
@@ -392,7 +416,9 @@
             <!-- Сделано шт. -->
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th11"
               class="center"
@@ -402,14 +428,18 @@
             <!-- Осталось шт. -->
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th12"
               v-if="!state.showNormTime"
             ></td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th13"
               class="center"
@@ -419,7 +449,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th14"
               class="center"
@@ -429,7 +461,9 @@
             </td>
             <td
               :rowspan="
-                ass?.current.marks?.length ? ass?.current.marks?.length + 2 : 1
+                ass?.current?.marks?.length
+                  ? ass?.current?.marks?.length + 2
+                  : 1
               "
               id="th15"
               class="center"
@@ -438,7 +472,7 @@
               {{ getTime(ass.current)?.mt || 0 }}
             </td>
             <td
-              v-if="!ass?.current.marks?.length"
+              v-if="!ass?.current?.marks?.length"
               :colspan="5"
               id="th16"
               class="center hover"
@@ -447,7 +481,7 @@
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
-          <tr v-for="mark of ass?.current.marks" :key="mark.id">
+          <tr v-for="mark of ass?.current?.marks" :key="mark.id">
             <td class="center" id="th17">{{ mark.date_build }}</td>
             <!-- Дата исполнения -->
             <td class="center" id="th18">{{ mark.kol }}</td>
@@ -591,11 +625,6 @@ const state = reactive({
   izdForSchipment: null,
   beforesOperations: [],
 
-  statusOperation: [
-    AssembleStatus.all,
-    AssembleStatus.calculating,
-    AssembleStatus.ready
-  ],
   selectStatusOperationFromProps: AssembleStatus.all,
   isScrolling: false,
   currentPage: 0,
@@ -659,8 +688,8 @@ const unmount_operation_path = async assemble => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assembly_set && state.assembly_set.marks)
-      state.assembly_set.marks.push(res);
+    if (state.assembly_set && state.assembly_set?.marks)
+      state.assembly_set?.marks.push(res);
 
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
