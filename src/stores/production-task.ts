@@ -35,11 +35,6 @@ interface IPlanProductionTaskData {
   byOrder?: IFiltersByByOrder;
 }
 
-interface IOperationPosition {
-  id: number;
-  employeeIds: number[];
-}
-
 export enum StatusProductionTask {
   active = 'Действующee',
   inactive = 'Не действующee',
@@ -51,15 +46,22 @@ export interface IUpdateStatusProductionTaskData {
   status: StatusProductionTask;
 }
 
+interface IOperationPosition {
+  id: number;
+  tOperationId: number;
+  employeeIds: number[];
+}
+
 export interface IProductionTaskPositions {
   quantity: number;
   id: number;
+  operationPositions: IOperationPosition[];
 }
+
 export interface ICreateProductionTaskData {
   readonly dueDate: Date;
   readonly typeWork: WorkingType;
   readonly productionOperationPos: IProductionTaskPositions[];
-  readonly operationPos: IOperationPosition[];
 }
 interface IGetProductionTaskPafination {
   page: number;

@@ -5,11 +5,13 @@
 
     <div v-if="!state.loader">
       <CommonTable
+        v-if="state.productionOperationType === WorkingType.ass"
         :items="state.getProductionTaskAss"
         :typeWorking="WorkingType.ass"
         @unmountSavePosition="unmountSavePosition"
       />
       <CommonTable
+        v-if="state.productionOperationType === WorkingType.metall"
         :items="state.getProductionTaskMo"
         :typeWorking="WorkingType.metall"
         @unmountSavePosition="unmountSavePosition"
@@ -76,6 +78,7 @@ import { IFilterObjectProdTask } from '../interfaces/interface';
 import OperationTable from '../OperationTable.vue';
 import CreateProductionTaskFooter from './CreateProductionTaskFooter.vue';
 import { showMessage } from '@/js/';
+import { copyObject } from '@/js/methods';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -101,7 +104,9 @@ const state = reactive({
   // Выбранные Сборки для ПЗ
   assemblyPositions: [],
   keyOperationsTableAss: null,
-  keyOperationsTableMo: null
+  keyOperationsTableMo: null,
+
+  productionOperationType: WorkingType.metall
 });
 
 const arrayByWorkType = (typeWork: WorkingType) =>
@@ -121,8 +126,6 @@ const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
 
   const useArray = arrayByWorkType(typeWork);
 
-  useArray['uniqueEntityIds'] = [];
-
   for (const item of items) {
     const opers = item.entity?.techProcesses?.operations;
     if (!opers) continue;
@@ -137,29 +140,17 @@ const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
         el => el.tOperationId === operation.tOperationId
       );
 
+      item.selectedUsers = [];
+
       if (!findOper) {
         useArray.push({
           ...operation,
           counts: 1,
-          selectedUsers: []
+          productionOperatioins: copyObject([item])
         });
       } else {
         findOper.counts += 1;
-      }
-
-      const findEntity = useArray['uniqueEntityIds'].find(entity => {
-        if (entity['id'] === item.entity.id) {
-          if (!item.type_izd) return entity;
-          else if (item.type_izd === entity.typeIzd) return entity;
-        }
-      });
-
-      if (!findEntity) {
-        const newItem = {
-          id: item.entity.id
-        };
-        if (item.type_izd) newItem['typeIzd'] = item.type_izd;
-        useArray['uniqueEntityIds'].push(newItem);
+        findOper.productionOperatioins.push(copyObject(item));
       }
     }
   }
@@ -177,23 +168,17 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     onlyDeficit: filters.onlyDeficit
   };
 
-  await productionTaskStore.fetchPlanForProductionTask({
-    workingType: WorkingType.ass,
-    ...parametrs
-  });
+  state.productionOperationType = filters.productionOperationType;
 
   await productionTaskStore.fetchPlanForProductionTask({
-    workingType: WorkingType.metall,
+    workingType: filters.productionOperationType,
     ...parametrs
   });
   state.loader = false;
 };
 
-const unmountUpdateOperations = (operations, workingType: WorkingType) => {
-  if (workingType === WorkingType.ass) state.uniqueOperationsAss = operations;
-
-  if (workingType === WorkingType.metall) state.uniqueOperationsMo = operations;
-};
+const unmountUpdateOperations = (operations, workingType: WorkingType) =>
+  console.log('unmountUpdateOperations: ', operations, workingType);
 
 const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   const productionOperations =
@@ -206,18 +191,34 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
       ? state.uniqueOperationsMo
       : state.uniqueOperationsAss;
 
+  for (const item of productionOperations) {
+    item.operationPositions = operations
+      .map(operation => {
+        const filtersMyPositions = operation.productionOperatioins.filter(
+          position => position.id === item.id
+        );
+
+        return filtersMyPositions.map(el => ({
+          id: operation.id,
+          tOperationId: operation.tOperationId,
+          employeeIds: el.selectedUsers
+        }));
+      })
+      .filter(operation => operation.length);
+  }
+
   const data: ICreateProductionTaskData = {
     dueDate,
     typeWork,
-    productionOperationPos: productionOperations.map(position => ({
-      id: position.id,
-      quantity: position.myQuantity
-    })),
-    operationPos: operations.map(operation => ({
-      id: operation.id,
-      employeeIds: operation.selectedUsers
+    productionOperationPos: productionOperations.map(el => ({
+      id: el.id,
+      quantity: el.myQuantity,
+      operationPositions: el.operationPositions
     }))
   };
+
+  console.log('data: ', data);
+
   state.loader = true;
   const result = await productionTaskStore.createProductionTask(data);
 
@@ -228,6 +229,9 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
         'Произошла ошибка при создании производственного задания',
         'e'
       );
+
+  productionOperations.length = 0;
+  operations.length = 0;
   state.loader = false;
 };
 </script>

@@ -6,13 +6,13 @@
         v-for="item of state.operations"
         :key="item.tOperationId"
         @click="openModalOperation(item)"
-        :class="{ 'type-operation': true, del: !item.selectedUsers.length }"
+        :class="{ 'type-operation': true, del: isNotSelectedUsers(item) }"
       >
-        <p>{{ item.full_name }} ({{ item.counts }})</p>
+        <p>{{ item.full_name }} ({{ item.counts }}) {{ item.tOperationId }}</p>
         <p>
           <span
             class="del-descriptions"
-            v-if="!item.selectedUsers.length"
+            v-if="isNotSelectedUsers(item)"
             style="background: #c02626ab"
           >
             !Исполнители не выбраны
@@ -22,10 +22,9 @@
     </div>
   </div>
   <ModalOperation
+    v-if="state.selectOperation"
     :operation="state.selectOperation"
     :work-type="props.workType"
-    :filter-by-ids="props.operations['uniqueEntityIds']"
-    v-if="state.selectOperation"
     :key="state.keyModalOperation"
     @unmountResponsibleUsers="unmountResponsibleUsers"
   />
@@ -46,22 +45,21 @@ const state = reactive({
   operations: computed(() => props.operations)
 });
 
-const unmountResponsibleUsers = emit => {
-  const { value, tOperationId } = emit;
-  if (!value || !tOperationId) return;
-
-  const findOperation = props.operations.find(
-    operation => operation.tOperationId === tOperationId
-  );
-
-  if (findOperation) findOperation.selectedUsers = value;
-
+const unmountResponsibleUsers = data => {
+  console.log('unmountResponsibleUsers: ', data);
   emits('unmountUpdateOperations', state.operations);
 };
 
 const openModalOperation = operation => {
   state.keyModalOperation = uuidv4();
   state.selectOperation = operation;
+};
+
+const isNotSelectedUsers = (operation: any): boolean => {
+  const findNonSelectedUsers = operation.productionOperatioins.find(
+    el => !el.selectedUsers.length
+  );
+  return findNonSelectedUsers ? true : false;
 };
 </script>
 

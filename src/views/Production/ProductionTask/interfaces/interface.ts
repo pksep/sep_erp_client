@@ -1,3 +1,4 @@
+import { WorkingType } from '@/stores/production-task';
 import { OrderTypeEnum } from '../enums/enum';
 
 export interface IFilterObjectProdTask {
@@ -11,6 +12,7 @@ export interface IFilterObjectProdTask {
     orderId: number | null | number[];
   };
   onlyDeficit: boolean;
+  productionOperationType: WorkingType;
 }
 
 export interface IProdTaskState {

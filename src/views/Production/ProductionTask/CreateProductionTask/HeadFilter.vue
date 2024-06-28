@@ -6,7 +6,8 @@
         <MiniNavigation
           @unmount="unmountNavOrder"
           :arrData="[
-            'По плану МО/Сборка',
+            'По плану МО',
+            'По плану Сборка',
             'По заказу покупателя',
             'Только дефициты'
           ]"
@@ -39,6 +40,7 @@ import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
 import { IProdTaskState } from '../interfaces/interface';
+import { WorkingType } from '@/stores/production-task';
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
@@ -52,7 +54,8 @@ const state = reactive<IProdTaskState>({
       customer: OrderTypeEnum.buyer,
       orderId: []
     },
-    onlyDeficit: false
+    onlyDeficit: false,
+    productionOperationType: WorkingType.metall
   },
 
   shipmentsModalKey: null
@@ -67,7 +70,6 @@ const unmountMultiselect = data => {
   }
 
   state.filterObject.byOrder.orderId = data.map(el => el.id);
-  console.log(state.filterObject);
   emit('unmount', state.filterObject);
 };
 
@@ -78,10 +80,12 @@ const unmountNavOrder = result => {
   };
 
   state.filterObject.onlyDeficit = false;
-
-  if (result === 2) {
-    return (state.shipmentsModalKey = randomUUID());
+  if (result < 3) {
+    state.filterObject.productionOperationType =
+      result === 1 ? WorkingType.metall : WorkingType.ass;
   } else if (result === 3) {
+    return (state.shipmentsModalKey = randomUUID());
+  } else if (result === 4) {
     state.filterObject.onlyDeficit = true;
   }
 
