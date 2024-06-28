@@ -151,7 +151,6 @@ import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { ModuleInclude } from '@/lib/enum';
 import { openInNewTab } from '@/js/methods';
-import router from '@/router';
 
 const cbedStore = useCbedStore();
 
@@ -162,10 +161,6 @@ const props = defineProps({
   id: {
     type: Number,
     required: true
-  },
-  newTab: {
-    type: Boolean,
-    default: false
   }
 });
 
@@ -189,13 +184,7 @@ const state = reactive({
 });
 
 const openInNewTabHandle = () => {
-  if (props.newTab) {
-    openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
-  } else {
-    router.push({
-      path: `/cbed/edit/false/${state.selectedCbEd.id}`
-    });
-  }
+  openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
 };
 const unmount_tech_process = tp => {
   state.type_open_techprocess = null;

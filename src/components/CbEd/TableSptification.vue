@@ -102,7 +102,6 @@
       Полная спецификация
     </button>
     <ModalCbed
-      :newTab="true"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
