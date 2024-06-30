@@ -13,7 +13,7 @@
       :key="state.getKeyInform"
     />
 
-    <div id="nav" v-if="state.getAuth">
+    <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
       <NavigationPanel />
@@ -32,7 +32,7 @@
         <Chat />
       </div>
     </div>
-    <div v-if="!state.getAuth">
+    <div v-if="!state.renderApplication">
       <Authorization />
     </div>
     <div class="garland_image"></div>
@@ -51,12 +51,16 @@ import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from './UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useGlobalStore } from '@/stores/global.ts';
+import { useRoute } from 'vue-router';
 
 const globalStore = useGlobalStore();
 const authStore = useAuthStore();
+const route = useRoute();
 
 const state = reactive({
-  getAuth: computed(() => authStore.getAuth),
+  renderApplication: computed(
+    () => authStore.getAuth && route.path !== '/oidc'
+  ),
   getTitleInform: computed(() => globalStore.getTitleInform),
   getMessageInform: computed(() => globalStore.getMessageInform),
   getTypeInform: computed(() => globalStore.getTypeInform),

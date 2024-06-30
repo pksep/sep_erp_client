@@ -91,13 +91,17 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useUsersStore } from '@/stores/users';
+import { useSolidworksStore } from '../stores/solidworks';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const solidworksStore = useSolidworksStore();
+
 const router = useRouter();
+const route = useRoute();
 
 const emits = defineEmits(['exit']);
 
@@ -160,11 +164,16 @@ const login = async () => {
     return router.push('/');
   }
 
+  showMessage('', res.message, res.type);
+
+  if (route.redirectedFrom.path === '/solidworks-oidc') {
+    solidworksStore.redirectToSolidWorks(state.getAuth.token);
+    return router.push('/solidworks-oidc');
+  }
+
   setTimeout(() => {
     router.push('/');
   }, 1000);
-
-  return showMessage('', res.message, res.type);
 };
 
 const tabelSearch = () => {

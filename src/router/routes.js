@@ -39,6 +39,7 @@ import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
+import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -538,6 +539,11 @@ export const routes = [
     name: 'Производственное задание для пользователя',
     component: ProductionTaskByUser,
     props: true
+  },
+  {
+    path: '/solidworks-oidc',
+    name: 'SolidWorks Синхронизация',
+    component: SuccessAuthorizationSolidWorks
   },
   {
     path: '/:catchAll(.*)',
