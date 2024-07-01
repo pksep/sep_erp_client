@@ -926,10 +926,6 @@ const fetchMetallworking = async () => {
     status: state.selectStatusOperationFromProps
   });
 
-  for (const item of state.getMetaloworkings) {
-    if (!item.before || !item.before?.id) continue;
-  }
-
   state.loader = false;
 };
 

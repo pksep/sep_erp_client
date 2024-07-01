@@ -372,7 +372,7 @@
                   : 1
               "
               id="th9"
-              v-if="ass.kolvo_shipments - returnKolvoCreates(ass) <= 0"
+              v-if="ass.kolvo_shipments - returnKolvoCreates(ass.current) <= 0"
               class="success_operation center"
             >
               {{ returnStatus(ass) }}
@@ -384,7 +384,7 @@
                   : 1
               "
               id="th9"
-              v-else-if="returnKolvoCreates(ass) > 0"
+              v-else-if="returnKolvoCreates(ass.current) > 0"
               class="process_operation center"
             >
               {{ returnStatus(ass) }}
@@ -411,7 +411,7 @@
               id="th10"
               class="center"
             >
-              {{ returnKolvoCreates(ass) }}
+              {{ returnKolvoCreates(ass.current) }}
             </td>
             <!-- Сделано шт. -->
             <td
@@ -423,7 +423,11 @@
               id="th11"
               class="center"
             >
-              {{ returnFloor(ass.kolvo_shipments - returnKolvoCreates(ass)) }}
+              {{
+                returnFloor(
+                  ass.kolvo_shipments - returnKolvoCreates(ass.current)
+                )
+              }}
             </td>
             <!-- Осталось шт. -->
             <td
@@ -623,7 +627,6 @@ const state = reactive({
   showNormTime: false,
 
   izdForSchipment: null,
-  beforesOperations: [],
 
   selectStatusOperationFromProps: AssembleStatus.all,
   isScrolling: false,
@@ -823,11 +826,6 @@ const initialAssembleTypeOperation = async () => {
     operationId: Number(props.type_operation_id),
     status: state.selectStatusOperationFromProps
   });
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-
-  for (const item of state.getAssembles) {
-    state.beforesOperations.push(item.beforesOperationsInfo);
-  }
 
   state.loader = false;
 };
@@ -863,6 +861,7 @@ onBeforeMount(async () => {
   if (!props.type_operation_id) return router.back();
   state.loader = true;
   clearPaginationData();
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   await initialAssembleTypeOperation();
   state.loader = false;
 });
