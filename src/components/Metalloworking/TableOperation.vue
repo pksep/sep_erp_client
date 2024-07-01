@@ -927,7 +927,6 @@ const openOperationPath = metalowork => {
 
 const fetchMetallworking = async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   await metalWorkingStore.fetchAllMetalloworkingOperationPagination({
     page: state.currentPage,
@@ -982,7 +981,10 @@ onMounted(async () => {
   state.loader = false;
 });
 onUnmounted(async () => {
+  state.loader = true;
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   metalWorkingStore.clearMetallworking();
+  state.loader = false;
 });
 defineExpose({
   clearAllMetallworking,
