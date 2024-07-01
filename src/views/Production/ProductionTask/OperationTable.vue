@@ -8,7 +8,7 @@
         @click="openModalOperation(item)"
         :class="{ 'type-operation': true, del: isNotSelectedUsers(item) }"
       >
-        <p>{{ item.full_name }} ({{ item.counts }}) {{ item.tOperationId }}</p>
+        <p>{{ item.full_name }} ({{ item.counts }})</p>
         <p>
           <span
             class="del-descriptions"

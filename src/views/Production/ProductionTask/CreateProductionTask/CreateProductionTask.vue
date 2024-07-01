@@ -200,11 +200,13 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
 
         return filtersMyPositions.map(el => ({
           id: operation.id,
+          full_name: operation.full_name,
           tOperationId: operation.tOperationId,
           employeeIds: el.selectedUsers
         }));
       })
-      .filter(operation => operation.length);
+      .filter(operation => operation.length)
+      .flat();
   }
 
   const data: ICreateProductionTaskData = {

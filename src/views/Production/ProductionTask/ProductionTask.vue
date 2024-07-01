@@ -61,11 +61,9 @@ const selectRows = item => {
     const { operationPositions } = productionOperation;
     const unicalsUsers = new Set();
 
-    operationPositions.forEach(operation => {
-      operation.forEach(({ employeeIds }) =>
-        employeeIds.forEach(userId => unicalsUsers.add(userId))
-      );
-    });
+    operationPositions.forEach(operation =>
+      operation.employeeIds.forEach(userId => unicalsUsers.add(userId))
+    );
 
     for (const userId of Array.from(unicalsUsers)) {
       const findUser = state.userPositions.find(el => userId === el.id);
