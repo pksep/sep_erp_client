@@ -2,14 +2,14 @@
   <div v-if="!state.loader">
     <div id="print-content">
       <h3>
-        Производственное задание № {{ state.task?.id || state.count + 1 }} от
+        Производственное задание № {{ state.task?.id }} от
         {{ getDateProuctionTask() }}
       </h3>
       <p>
-        Сотрудник: <span class="bold">{{ state.user.login }}</span>
+        Сотрудник: <span class="bold">{{ state.task?.user?.login }}</span>
       </p>
       <p>Операции:</p>
-      <table>
+      <table class="operation-table">
         <thead>
           <th>№</th>
           <th>Наименование</th>
@@ -43,24 +43,24 @@
           <th>Примечание</th>
         </thead>
         <tbody>
-          <tr v-for="(item, inx) of state.positions" :key="inx">
+          <tr v-for="(item, inx) of state.getPlanSelected" :key="inx">
             <td class="center">{{ inx + 1 }}</td>
             <td class="center" v-if="item?.detal_id">Д</td>
             <td class="center" v-if="item?.product_id">Изд.</td>
-            <td class="center" v-else>СБ.</td>
+            <td class="center" v-if="item?.cbed_id">СБ.</td>
             <td class="center">{{ item.entity?.articl }}</td>
             <td class="center">{{ item.entity?.name }}</td>
             <td class="center">{{ returnFirstDate(item.entity) }}</td>
             <td class="center">{{ item.myQuantity }}</td>
             <td class="center"></td>
             <td class="center">
-              {{ item.userOperation?.prev?.full_name || '-' }}
+              {{ item.userOperations.before?.full_name || '-' }}
             </td>
-            <td class="center">{{ item.userOperation?.current?.full_name }}</td>
+            <td class="center">{{ item.userOperations.current?.full_name }}</td>
             <td class="center" contenteditable="true"></td>
             <td class="center"></td>
             <td class="center">
-              {{ item.userOperation?.next?.full_name || '-' }}
+              {{ item.userOperations.after?.full_name || '-' }}
             </td>
             <td class="center" contenteditable="true"></td>
           </tr>
@@ -90,10 +90,7 @@ const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   loader: true,
   task: null,
-  count: 0,
-  user: null,
   operations: [],
-  positions: [],
   getPlanSelected: computed(() => productionTaskStore.getPlanSelected)
 });
 
@@ -129,68 +126,18 @@ const printPage = () => {
       userId,
       taskId
     });
-  } else {
-    state.count = await productionTaskStore.getTaskCount();
-  }
 
-  const getPlanSelected = state.getPlanSelected;
-
-  const userPositions = [];
-  for (const item of getPlanSelected) {
-    const findUser = item.selectedUsers.find(user => user.id === userId);
-    if (findUser) {
-      state.user = findUser;
-      userPositions.push(item);
-    }
-  }
-
-  const operations = [];
-  for (const work of userPositions) {
-    if (!work.entity?.techProcesses?.operations) continue;
-
-    work.entity.techProcesses.operations =
-      work.entity.techProcesses.operations.sort((a, b) => a.idx - b.idx);
-    // Находим, в какой операции находится пользователь
-    work.entity.techProcesses.operations?.forEach((operation, inx, arr) => {
-      const findUser = operation.typeOperation.users.find(
-        user => user.id === userId
-      );
-      if (findUser) {
-        const itemOperation = {
-          prev: arr[inx - 1],
-          current: operation,
-          next: arr[inx + 1]
-        };
-
-        operations.push(operation);
-
-        work.userOperations = (work.userOperations || []).concat([
-          itemOperation
-        ]);
-      }
-    });
-
-    const length = work.userOperations?.length;
-    for (let i = 0; i < length; i++) {
-      state.positions.push({
-        ...work,
-        userOperation: work.userOperations[i]
-      });
-    }
-  }
-
-  operations.forEach(item => {
-    const findOperation = state.operations.find(
-      operation => operation.tOperationId === item.tOperationId
+    state.getPlanSelected.forEach(position =>
+      state.operations.push(position.userOperations.current)
     );
-    if (findOperation) findOperation.count += 1;
-    else
-      state.operations.push({
-        ...item,
-        count: 1
-      });
-  });
+  }
 
   state.loader = false;
 })();
 </script>
+
+<style scoped>
+.operation-table {
+  width: 40%;
+}
+</style>

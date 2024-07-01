@@ -17,6 +17,10 @@
 
         <h4>Сортировка по родителям:</h4>
         <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
+        <Search
+          :placeholder="'Поиск по Артиклу и Наименованию'"
+          @unmount="str => unmountSearch(str)"
+        />
       </div>
     </div>
 
@@ -39,8 +43,8 @@ import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
-import { IProdTaskState } from '../interfaces/interface';
 import { WorkingType } from '@/stores/production-task';
+import { IProdTaskState } from './interfaces/interface';
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
@@ -55,7 +59,8 @@ const state = reactive<IProdTaskState>({
       orderId: []
     },
     onlyDeficit: false,
-    productionOperationType: WorkingType.metall
+    productionOperationType: WorkingType.metall,
+    searchStr: ''
   },
 
   shipmentsModalKey: null
@@ -71,6 +76,11 @@ const unmountMultiselect = data => {
 
   state.filterObject.byOrder.orderId = data.map(el => el.id);
   emit('unmount', state.filterObject);
+};
+
+const unmountSearch = str => {
+  state.filterObject.searchStr = str;
+  return emit('unmount', state.filterObject);
 };
 
 const unmountNavOrder = result => {
