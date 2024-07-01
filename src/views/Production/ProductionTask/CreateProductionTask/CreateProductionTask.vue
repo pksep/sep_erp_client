@@ -217,8 +217,6 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
     }))
   };
 
-  console.log('data: ', data);
-
   state.loader = true;
   const result = await productionTaskStore.createProductionTask(data);
 
