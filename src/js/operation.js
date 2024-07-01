@@ -83,9 +83,9 @@ export class OperationTime {
   constructor(operation, kol_create_izd = 1) {
     if (!operation) return false;
 
-    this.pt = Number(operation.preTime);
-    this.mt = Number(operation.mainTime);
-    this.ht = Number(operation.helperTime);
+    this.pt = Number(operation?.preTime) || 0;
+    this.mt = Number(operation?.mainTime) || 0;
+    this.ht = Number(operation?.helperTime) || 0;
     this.kol_create_izd = Number(kol_create_izd);
 
     return {

@@ -396,11 +396,10 @@
               />
             </td>
             <!--  Предыдущая операция  -->
-
             <td
               id="th12"
               :class="
-                statusBeforeOperation(metal, showOperation(metal, 'before'))
+                metal.before?.createCount >= metal.kolvo_shipments
                   ? 'center hover success_operation'
                   : 'center hover work_operation'
               "
@@ -646,7 +645,6 @@ const state = reactive({
   showNormTime: false,
 
   izdForSchipment: null,
-  beforesOperations: [],
 
   selectStatusOperationFromProps: null,
   metallowokingSet: null,
@@ -775,14 +773,13 @@ const openDetal = detal => {
 };
 
 const showOperation = (metal, type) => {
-  return metal[type].full_name;
+  return metal[type]?.full_name || 'Нет';
 };
 
 const openOperation = (metal, type) => {
   if (!type) return false;
   const operation = metal[type];
-  if (operation.full_name == 'Нет' || !operation.tOperationId)
-    return showMessage('', 'Нет операций', 'w');
+  if (!operation) return showMessage('', 'Нет операций 2', 'w');
   window.open(
     `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`
   );
@@ -805,7 +802,7 @@ const openDescription = description => {
 
 const getTime = metal => {
   if (!metal) {
-    showMessage('', 'Нет операций', 'w');
+    showMessage('', 'Нет операций 1', 'w');
     return null;
   }
 
@@ -814,14 +811,15 @@ const getTime = metal => {
 };
 
 const manyIzdTime = (operation, kol_create_detal) => {
-  if (!operation) return showMessage('', 'Нет операций', 'w');
+  if (!operation) return;
+
   const ot = new OperationTime(operation, kol_create_detal);
   return ot.count;
 };
 
 const returnKolvoCreateHandle = (operation, brak = false) => {
   if (!operation) {
-    showMessage('', 'Нет операций', 'w');
+    showMessage('', 'Нет операций 3', 'w');
     return 0;
   }
   return returnKolvoCreate(operation, brak);
@@ -896,22 +894,13 @@ const addMark = metal => {
   state.mark_data = metal;
 };
 
-// return 1 из 13
-const beforeOperationCount = metal => {
-  const its = state.beforesOperations.filter(item => item.id == metal.id);
-  if (!its[0]) return false;
-
-  const str = `${its[0].beforeCreateCount} из ${metal.kolvo_shipments}`;
-  return str;
-};
-
-const statusBeforeOperation = (metal, before_name): boolean => {
-  const its = state.beforesOperations.filter(item => item.id == metal.id);
-  if (!its[0] || its[0].beforeName != before_name) return false;
-
-  if (its[0].beforeCreateCount >= metal.kolvo_shipments) return true;
-  return false;
-};
+/**
+ * @return { "1 из 13" }
+ * */
+const beforeOperationCount = productionOperation =>
+  productionOperation.before
+    ? `${productionOperation.before.createCount} из ${productionOperation.kolvo_shipments}`
+    : 0;
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
@@ -939,8 +928,6 @@ const fetchMetallworking = async () => {
 
   for (const item of state.getMetaloworkings) {
     if (!item.before || !item.before?.id) continue;
-
-    state.beforesOperations.push(item.beforesOperationsInfo);
   }
 
   state.loader = false;
