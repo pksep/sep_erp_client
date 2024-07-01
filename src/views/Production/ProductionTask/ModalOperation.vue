@@ -8,9 +8,6 @@
         <POTableByTypeOperation
           :items="props.operation.productionOperatioins"
           :typeOperationId="props.operation.tOperationId"
-          @unmountResponsibleUsers="
-            data => emits('unmountResponsibleUsers', data)
-          "
         />
       </div>
     </div>
@@ -28,7 +25,7 @@ import { useModal } from '@/extensions/use-modal';
 import { IModalOperationProps } from './interfaces/modal-operation';
 import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation';
 
-const emits = defineEmits(['unmount', 'unmountResponsibleUsers']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

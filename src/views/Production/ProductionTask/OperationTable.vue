@@ -26,29 +26,22 @@
     :operation="state.selectOperation"
     :work-type="props.workType"
     :key="state.keyModalOperation"
-    @unmountResponsibleUsers="unmountResponsibleUsers"
   />
 </template>
 
 <script setup lang="ts">
-import { reactive, defineEmits, computed } from 'vue';
+import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import ModalOperation from './ModalOperation.vue';
 import { IOperationTableProps } from './interfaces/operation-table';
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});
-const emits = defineEmits(['unmountUpdateOperations']);
 
 const state = reactive({
   selectOperation: null,
   keyModalOperation: null,
   operations: computed(() => props.operations)
 });
-
-const unmountResponsibleUsers = data => {
-  console.log('unmountResponsibleUsers: ', data);
-  emits('unmountUpdateOperations', state.operations);
-};
 
 const openModalOperation = operation => {
   state.keyModalOperation = uuidv4();
