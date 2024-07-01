@@ -898,7 +898,7 @@ const addMark = metal => {
  * @return { "1 из 13" }
  * */
 const beforeOperationCount = productionOperation =>
-  productionOperation.before
+  productionOperation.before?.createCount
     ? `${productionOperation.before.createCount} из ${productionOperation.kolvo_shipments}`
     : 0;
 
