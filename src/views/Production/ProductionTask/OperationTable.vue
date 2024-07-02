@@ -6,13 +6,13 @@
         v-for="item of state.operations"
         :key="item.tOperationId"
         @click="openModalOperation(item)"
-        :class="{ 'type-operation': true, del: !item.selectedUsers.length }"
+        :class="{ 'type-operation': true, del: isNotSelectedUsers(item) }"
       >
         <p>{{ item.full_name }} ({{ item.counts }})</p>
         <p>
           <span
             class="del-descriptions"
-            v-if="!item.selectedUsers.length"
+            v-if="isNotSelectedUsers(item)"
             style="background: #c02626ab"
           >
             !Исполнители не выбраны
@@ -22,23 +22,20 @@
     </div>
   </div>
   <ModalOperation
+    v-if="state.selectOperation"
     :operation="state.selectOperation"
     :work-type="props.workType"
-    :filter-by-ids="props.operations['uniqueEntityIds']"
-    v-if="state.selectOperation"
     :key="state.keyModalOperation"
-    @unmountResponsibleUsers="unmountResponsibleUsers"
   />
 </template>
 
 <script setup lang="ts">
-import { reactive, defineEmits, computed } from 'vue';
+import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import ModalOperation from './ModalOperation.vue';
 import { IOperationTableProps } from './interfaces/operation-table';
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});
-const emits = defineEmits(['unmountUpdateOperations']);
 
 const state = reactive({
   selectOperation: null,
@@ -46,22 +43,16 @@ const state = reactive({
   operations: computed(() => props.operations)
 });
 
-const unmountResponsibleUsers = emit => {
-  const { value, tOperationId } = emit;
-  if (!value || !tOperationId) return;
-
-  const findOperation = props.operations.find(
-    operation => operation.tOperationId === tOperationId
-  );
-
-  if (findOperation) findOperation.selectedUsers = value;
-
-  emits('unmountUpdateOperations', state.operations);
-};
-
 const openModalOperation = operation => {
   state.keyModalOperation = uuidv4();
   state.selectOperation = operation;
+};
+
+const isNotSelectedUsers = (operation: any): boolean => {
+  const findNonSelectedUsers = operation.productionOperatioins.find(
+    el => !el.selectedUsers.length
+  );
+  return findNonSelectedUsers ? true : false;
 };
 </script>
 

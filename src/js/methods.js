@@ -219,6 +219,10 @@ function precentWorksAsOperation(work, brak = false) {
   return precent;
 }
 
+function openInNewTab(url) {
+  window.open(url, '_blank');
+}
+
 /**
  * Возвращаем кол-во выполнненых отметок
  * @param {*} oper
@@ -258,5 +262,6 @@ export {
   sortDateShipmentsWorkings,
   returnDificit,
   sortDateShipments,
-  computedClass
+  computedClass,
+  openInNewTab
 };

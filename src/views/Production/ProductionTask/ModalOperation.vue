@@ -5,36 +5,9 @@
       <div :style="hiddens">
         <h3>Операция: {{ props.operation?.full_name }}</h3>
 
-        <TableOperationBodyAssemble
-          v-if="props.workType === WorkingType.ass"
-          :type_operation_id="props.operation.tOperationId"
-          :name_operaiton="props.operation.full_name"
-          :filter-by-ids="props.filterByIds"
-          :set-responsible-users="true"
-          :user-for-responsibles="props.operation.selectedUsers"
-          @unmountResponsibleUsers="
-            value =>
-              emits('unmountResponsibleUsers', {
-                value,
-                tOperationId: props.operation.tOperationId
-              })
-          "
-        />
-
-        <TableOperationBodyMetallworking
-          :set-responsible-users="true"
-          v-if="props.workType === WorkingType.metall"
-          :type_operation_id="props.operation.tOperationId"
-          :name_operaiton="props.operation.full_name"
-          :filter-by-ids="props.filterByIds"
-          :user-for-responsibles="props.operation.selectedUsers"
-          @unmountResponsibleUsers="
-            value =>
-              emits('unmountResponsibleUsers', {
-                value,
-                tOperationId: props.operation.tOperationId
-              })
-          "
+        <POTableByTypeOperation
+          :items="props.operation.productionOperatioins"
+          :typeOperationId="props.operation.tOperationId"
         />
       </div>
     </div>
@@ -50,11 +23,9 @@
  */
 import { useModal } from '@/extensions/use-modal';
 import { IModalOperationProps } from './interfaces/modal-operation';
-import { WorkingType } from '@/stores/production-task';
-import TableOperationBodyAssemble from '@/components/Assembly/TableOperationBody.vue';
-import TableOperationBodyMetallworking from '@/components/Metalloworking/TableOperationBody.vue';
+import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation';
 
-const emits = defineEmits(['unmount', 'unmountResponsibleUsers']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

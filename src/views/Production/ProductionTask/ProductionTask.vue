@@ -52,13 +52,20 @@ const state = reactive({
 });
 
 const selectRows = item => {
-  console.log('selectRows: ', item);
-  const { operation_pos } = item;
+  const { production_operation_pos } = item;
   state.userPositions = [];
   state.selectProductionTask = item;
 
-  for (const operation of operation_pos) {
-    for (const userId of operation.employeeIds) {
+  // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
+  for (const productionOperation of production_operation_pos) {
+    const { operationPositions } = productionOperation;
+    const unicalsUsers = new Set();
+
+    operationPositions.forEach(operation =>
+      operation.employeeIds.forEach(userId => unicalsUsers.add(userId))
+    );
+
+    for (const userId of Array.from(unicalsUsers)) {
       const findUser = state.userPositions.find(el => userId === el.id);
       if (!findUser) {
         const userFullInformation = state.getUsers.find(el => el.id === userId);

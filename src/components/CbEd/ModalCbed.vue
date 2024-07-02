@@ -29,11 +29,7 @@
                 style="width: 98%"
                 class="btn"
                 v-if="state.selectedCbEd"
-                @click="
-                  router.push({
-                    path: `/cbed/edit/false/${state.selectedCbEd.id}`
-                  })
-                "
+                @click="openInNewTabHandle"
               >
                 Полная информация
               </button>
@@ -153,16 +149,20 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
-import { useRouter } from 'vue-router';
 import { ModuleInclude } from '@/lib/enum';
+import { openInNewTab } from '@/js/methods';
 
 const cbedStore = useCbedStore();
-const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps(['id']);
+const props = defineProps({
+  id: {
+    type: Number,
+    required: true
+  }
+});
 
 const state = reactive({
   loader: false,
@@ -183,6 +183,9 @@ const state = reactive({
   type_open_techprocess: 'edit'
 });
 
+const openInNewTabHandle = () => {
+  openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
+};
 const unmount_tech_process = tp => {
   state.type_open_techprocess = null;
   if (!tp?.id) return false;
