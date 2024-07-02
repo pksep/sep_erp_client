@@ -25,6 +25,7 @@
               <th>Планируемая дата отгрузки</th>
               <th>Кол-во Изделий на Заказ</th>
             </tr>
+
             <tr
               v-for="shipment of state.shipments_arr"
               :key="shipment?.id"
@@ -42,7 +43,7 @@
           <span v-else>Заказов нет </span>
         </div>
         <div style="margin: 10px">
-          <strong>Всего: {{ state.allKolvo }}</strong>
+          <strong>Всего: {{ state.allKolvo }} 111</strong>
         </div>
 
         <div v-if="!props.only_byer_order">

@@ -14,7 +14,8 @@ const shipmentForIzd = state => {
         : [];
       const arr = [].concat(list, listTwo);
       for (const obj of arr) {
-        if (obj.type == type && obj.obj.id == izd.id) count += Number(obj.kol);
+        if (obj.type == type && obj.obj.id == izd.id)
+          count += Number(obj.kol || obj.quantity);
       }
       return count;
     } catch (err) {
