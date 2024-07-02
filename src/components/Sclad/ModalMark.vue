@@ -11,9 +11,9 @@
           <div class="first_b">
             <p>
               <span>{{ props.type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
-              <span style="font-weight: bold; margin-left: 10px">{{
-                obj_name
-              }}</span>
+              <span style="font-weight: bold; margin-left: 10px"
+                >{{ state.obj_name }}
+              </span>
             </p>
             <p class="flex_p">
               <span>Дата отметки: </span>

@@ -710,10 +710,6 @@ const unmount_select_object = async data => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assembly_set && state.assembly_set.marks)
-      state.assembly_set.marks.push(res);
-
-    console.log(res);
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
