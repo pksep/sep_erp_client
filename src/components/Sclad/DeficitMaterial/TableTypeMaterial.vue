@@ -4,16 +4,28 @@
       <tr>
         <th>Категория</th>
       </tr>
-      <tr class="td-row" @click="e => instansMaterial(0, e.target)">
+      <tr
+        class="td-row"
+        @click="e => instansMaterial(InstansMaterial.all, e.target)"
+      >
         <td>Все</td>
       </tr>
-      <tr class="td-row" @click="e => instansMaterial(1, e.target)">
+      <tr
+        class="td-row"
+        @click="e => instansMaterial(InstansMaterial.parts, e.target)"
+      >
         <td>Материалы</td>
       </tr>
-      <tr class="td-row" @click="e => instansMaterial(2, e.target)">
+      <tr
+        class="td-row"
+        @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
+      >
         <td>Покупные детали</td>
       </tr>
-      <tr class="td-row" @click="e => instansMaterial(3, e.target)">
+      <tr
+        class="td-row"
+        @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
+      >
         <td>Расходные материалы</td>
       </tr>
     </table>
@@ -46,7 +58,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { InstansMaterial } from '@/utilits/enums/enums';
 import { eSelectSpan } from '@/js/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
@@ -54,6 +67,10 @@ import { reactive, onMounted, computed } from 'vue';
 const materialStore = useMaterialStore();
 
 const state = reactive({
+  instansLet: InstansMaterial.all,
+  e_ptype_material: null,
+  e_type_material: null,
+  span: null,
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial)
 });
@@ -69,9 +86,9 @@ const instansMaterial = (instans, span) => {
 const clickMat = (mat, type = 'podT', e) => {
   materialStore.filterByNameMaterial(mat);
   if (type == 'type') {
-    if (mat.instance_type == 1) {
-      materialStore.getInstansMaterial(1);
-      state.instansLet = 1;
+    if (mat.instance_type == InstansMaterial.parts) {
+      materialStore.getInstansMaterial(InstansMaterial.parts);
+      state.instansLet = InstansMaterial.parts;
     } else materialStore.filterMaterialBySubtype(mat.subtypeMaterial);
     state.e_type_material = eSelectSpan(state.e_type_material, e);
   } else state.e_ptype_material = eSelectSpan(state.e_ptype_material, e);

@@ -22,7 +22,7 @@ export const useMaterialStore = defineStore('material', {
     _materialsCount: 0,
     _subtypeMaterialsCount: 0,
     _materialTypesCount: 0,
-    _oneMaterial: {},
+    _oneMaterial: null,
     _linkId: 0,
 
     _stateMaterialTime: [],

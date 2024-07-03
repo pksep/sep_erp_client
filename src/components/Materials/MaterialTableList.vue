@@ -3,23 +3,23 @@
     <div class="type-issue">
       <span
         ref="all"
-        :class="instansLet === 0 ? 'active' : ''"
-        @click="e => instansMaterial(0, e.target)"
+        :class="instansLet === InstansMaterial.all ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.all, e.target)"
         >Все</span
       >
       <span
-        :class="instansLet === 1 ? 'active' : ''"
-        @click="e => instansMaterial(1, e.target)"
+        :class="instansLet === InstansMaterial.parts ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.parts, e.target)"
         >Материалы для деталей</span
       >
       <span
-        :class="instansLet === 2 ? 'active' : ''"
-        @click="e => instansMaterial(2, e.target)"
+        :class="instansLet === InstansMaterial.purchased ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
         >Покупные детали</span
       >
       <span
-        :class="instansLet === 3 ? 'active' : ''"
-        @click="e => instansMaterial(3, e.target)"
+        :class="instansLet === InstansMaterial.consumable ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
         >Расходные материалы</span
       >
     </div>
@@ -86,19 +86,20 @@
     <Loader v-if="loader" />
   </div>
 </template>
-<script setup>
-import random from 'lodash';
-import { ref, computed, onMounted } from 'vue';
+<script setup lang="ts">
+import { random } from 'lodash';
+import { ref, computed, onMounted, PropType } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
+import { InstansMaterial } from '@/utilits/enums/enums';
 
 const materialStore = useMaterialStore();
 
 const { defaultInstans } = defineProps({
   defaultInstans: {
-    type: Number,
-    default: 0
+    type: Number as PropType<InstansMaterial>,
+    default: InstansMaterial.all
   }
 });
 const emit = defineEmits(['set_material', 'unmount_db_click']);
@@ -125,10 +126,10 @@ const selectedSubtypeypeMaterialTable = ref(null);
 
 /**
  * Меняем инстанс и изменяем выбранный материал
- * @param instans: Number
+ * @param instans: InstansMaterial
  * @param spanRef
  */
-const instansMaterial = (instans, spanRef) => {
+const instansMaterial = (instans: InstansMaterial, spanRef) => {
   const spans = document.querySelectorAll('.type-issue span');
   let activeSpan = null;
   spans.forEach(span => {
