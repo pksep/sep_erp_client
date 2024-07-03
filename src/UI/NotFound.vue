@@ -11,11 +11,12 @@
         src="@/assets/img/404-bg.svg"
         alt="404 not found"
       />
-      <button type="button" class="button" @click="goBack">
-        <span class="text"
-          ><img src="@/assets/img/arrow-left.svg" alt="" />Вернуться</span
-        >
-      </button>
+      <div class="button-notfound">
+        <Button @click="goBack">
+          <Icon name="arrowLeft" />
+          <span>Вернуться</span>
+        </Button>
+      </div>
     </div>
   </div>
 </template>
@@ -40,7 +41,8 @@ const goBack = () => {
 
 .inner {
   display: grid;
-  grid-template-rows: 80% 20%;
+  gap: 20px;
+  grid-template-rows: 80vh 20%;
 }
 
 .inner img {
@@ -48,23 +50,20 @@ const goBack = () => {
   margin: 0 auto;
 }
 
-.inner button {
-  max-height: 20vh;
-}
+.button-notfound {
+  min-width: 430px;
+  justify-self: center;
 
-button.button {
-  display: flex;
-  margin: 0 auto;
-  min-height: 74px;
-  color: #ffffff !important;
-  justify-content: center;
-  align-items: center;
-  width: 432px;
-  background-color: #70a6ff;
-  border-radius: 9px;
-  padding: 5px 10px;
-  position: relative;
-  box-sizing: border-box;
+  button.button-ui-kit {
+    width: 100%;
+    min-height: 70px;
+    padding: 21px 21px;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    font-family: Inter, sans-serif;
+    gap: 11px;
+  }
 }
 
 .text {
