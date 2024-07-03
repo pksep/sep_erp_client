@@ -3,23 +3,23 @@
     <div class="type-issue">
       <span
         ref="all"
-        :class="instansLet === 0 ? 'active' : ''"
+        :class="!instansLet ? 'active' : ''"
         @click="e => instansMaterial(0, e.target)"
         >Все</span
       >
       <span
-        :class="instansLet === 1 ? 'active' : ''"
-        @click="e => instansMaterial(1, e.target)"
+        :class="instansLet === InstansMaterial.parts ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.parts, e.target)"
         >Материалы для деталей</span
       >
       <span
-        :class="instansLet === 2 ? 'active' : ''"
-        @click="e => instansMaterial(2, e.target)"
+        :class="instansLet === InstansMaterial.purchased ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
         >Покупные детали</span
       >
       <span
-        :class="instansLet === 3 ? 'active' : ''"
-        @click="e => instansMaterial(3, e.target)"
+        :class="instansLet === InstansMaterial.consumable ? 'active' : ''"
+        @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
         >Расходные материалы</span
       >
     </div>
@@ -41,6 +41,7 @@
         @clickMat="clickMat"
       />
       <TableMaterial
+        ref="selectedSubtypeypeMaterialTable"
         :items="allSubTypeMaterial"
         :count="getSubtypeMaterialsCount"
         :pagination_req="'fetchAllSubtypeMaterialPagination'"
@@ -57,6 +58,7 @@
         @unmount_clear_items="clearSubtypeMaterial"
       />
       <TableMaterial
+        ref="selectedMaterialTable"
         :items="getAllMaterials"
         :title="'Наименование (Марка / типоразмер)'"
         :type="'material'"
@@ -75,7 +77,7 @@
           }
         "
       />
-      <OpensFile
+      <ModalOpenFile
         :parametrs="itemFiles"
         v-if="itemFiles != null"
         :key="keyWhenModalGenerateFileOpen"
@@ -84,18 +86,19 @@
     <Loader v-if="loader" />
   </div>
 </template>
-<script setup>
-import random from 'lodash';
-import { ref, computed, onMounted } from 'vue';
-import OpensFile from '@/components/FileBase/OpenFile';
+<script setup lang="ts">
+import { random } from 'lodash';
+import { ref, computed, onMounted, PropType } from 'vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
+import { InstansMaterial } from '@/utilits/enums/enums';
 
 const materialStore = useMaterialStore();
 
 const { defaultInstans } = defineProps({
   defaultInstans: {
-    type: Number,
+    type: Number as PropType<InstansMaterial>,
     default: 0
   }
 });
@@ -118,13 +121,15 @@ const itemFiles = ref(null);
 const subtypeMaterialId = ref(null);
 const typeMaterialId = ref(null);
 const keyWhenModalGenerateFileOpen = ref(random(10, 999));
+const selectedMaterialTable = ref(null);
+const selectedSubtypeypeMaterialTable = ref(null);
 
 /**
  * Меняем инстанс и изменяем выбранный материал
- * @param instans: Number
+ * @param instans: InstansMaterial
  * @param spanRef
  */
-const instansMaterial = (instans, spanRef) => {
+const instansMaterial = (instans: InstansMaterial, spanRef) => {
   const spans = document.querySelectorAll('.type-issue span');
   let activeSpan = null;
   spans.forEach(span => {
@@ -163,40 +168,57 @@ const clickMat = async (mat, type) => {
   loader.value = true;
 
   if (type === 'typeMaterial') {
+    if (typeMaterialId.value === mat.id) {
+      typeMaterialId.value = null;
+      subtypeMaterialId.value = null;
+      selectedMaterialTable.value.clearFilters();
+      selectedSubtypeypeMaterialTable.value.clearFilters();
+      loader.value = false;
+      return;
+    }
     subtypeMaterialId.value = null;
     typeMaterialId.value = mat.id;
   }
 
   if (type === 'subtypeMaterial') {
+    if (subtypeMaterialId.value === mat.id) {
+      subtypeMaterialId.value = null;
+      selectedMaterialTable.value.clearFilters();
+      loader.value = false;
+      return;
+    }
     subtypeMaterialId.value = mat.id;
   }
 
   if (type === 'material') {
-    material.value = mat;
-    const materialData = await materialStore.fetchGetOneMaterial({
-      id: mat.id,
-      light: true
-    });
-    const includes = await materialStore.getIncludeForMaterial({
-      id: materialData.id,
-      includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
-    });
-    material.value = materialData;
+    if (material.value?.id !== mat.id) {
+      material.value = mat;
+      const materialData = await materialStore.fetchGetOneMaterial({
+        id: mat.id,
+        light: true
+      });
+      const includes = await materialStore.getIncludeForMaterial({
+        id: materialData.id,
+        includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
+      });
+      material.value = materialData;
 
-    if (includes) {
-      material.value.documents = includes.documents;
-      material.value.detals = includes.detals;
-      material.value.cbeds = includes.cbeds;
-      material.value.products = includes.products;
-      material.value.providers = includes.providers;
-    }
+      if (includes) {
+        material.value.documents = includes.documents;
+        material.value.detals = includes.detals;
+        material.value.cbeds = includes.cbeds;
+        material.value.products = includes.products;
+        material.value.providers = includes.providers;
+      }
 
-    if (material.value.documents && material.value.documents.length > 0) {
-      itemFiles.value = material.value.documents;
-      keyWhenModalGenerateFileOpen.value = random(10, 999);
+      if (material.value.documents && material.value.documents.length > 0) {
+        itemFiles.value = material.value.documents;
+        keyWhenModalGenerateFileOpen.value = random(10, 999);
+      }
+      emit('set_material', material.value);
     }
   }
-  emit('set_material', material.value);
+
   loader.value = false;
 };
 

@@ -1,5 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
+import { GetAllCbedData } from './interfaces/cbed/interfaces';
+import { GetOneCbedDto } from './dto/cbed.dto';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -49,11 +51,14 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
 
-    async getAllCbed(data) {
+    async getAllCbed(data: GetAllCbedData) {
       const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const relativeId = data?.relativeId || 0;
+      const attributes = data?.attributes || '[]';
 
-      const res = await Req(`api/cbed/all/${light}/${attributes}`);
+      const res = await Req(
+        `api/cbed/all/${light}/${attributes}/${relativeId}`
+      );
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -137,11 +142,19 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getOneCbEdById(id) {
-      const res = await Req(`api/cbed/one/${id}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
+    async getOneCbEdById(data: GetOneCbedDto) {
+      const result = await Reqi(`api/cbed/one`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data?.modelsInclude || [])
+        })
+      });
+      this.setOneCbed(result);
       return result;
     },
     async getCbEdOperations() {
@@ -264,7 +277,7 @@ export const useCbedStore = defineStore('cbed', {
         for (const prod of product.cbeds) {
           let pars = null;
           try {
-            if (product.listCbed) pars = JSON.parse(product.listCbed);
+            if (product.listCbed) pars = product.listCbed;
           } catch (e) {
             console.error(e);
           }
@@ -272,7 +285,7 @@ export const useCbedStore = defineStore('cbed', {
             const cbed_new = cb;
             if (pars) {
               for (const uu of pars) {
-                if (uu.cb.id == cb.id) cbed_new['kolvo_for_product'] = uu.kol;
+                if (uu.id == cb.id) cbed_new['kolvo_for_product'] = uu.quantity;
               }
             }
             newCB.push(cbed_new);
@@ -301,7 +314,7 @@ export const useCbedStore = defineStore('cbed', {
 
       function isShipments(izd) {
         return (
-          izd.cbed_kolvo + izd.assemble_kolvo - izd.deficit_by_sclad >=
+          izd.quantity + izd.production_ordered - izd.deficit_by_sclad >=
           izd.min_remaining
         );
       }

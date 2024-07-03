@@ -112,18 +112,18 @@
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
     </div>
-    <AddContact
+    <ModalAddContact
       :key="state.keyModal"
       @unmount="unmount"
       v-if="state.isShow"
       :parametrs="state.contact"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
@@ -134,21 +134,21 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { random, isEmpty } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
-import AddContact from '@/components/BaseProvider/AddContact';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';
-import { useBuyersStore } from '@/stores/buyers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useBuyerStore } from '@/stores/buyer';
 
 const route = useRoute();
 const router = useRouter();
-const buyersStore = useBuyersStore();
+const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const state = reactive({
@@ -180,7 +180,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   id: null,
   dataMedia: [],
-  getSetBuyer: computed(() => buyersStore.getSetBuyer),
+  getSetBuyer: computed(() => buyerStore.getSetBuyer),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   )
@@ -248,7 +248,7 @@ const addbuyer = async () => {
   state.formData.append('file_base', JSON.stringify(files));
 
   try {
-    await buyersStore.updateOneBuyer(state.formData);
+    await buyerStore.updateOneBuyer(state.formData);
 
     showMessage(
       '',

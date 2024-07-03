@@ -131,7 +131,13 @@
               >
                 {{ detal.name }}
               </td>
-              <td class="center">{{ detal?.shipments[0]?.date_shipments }}</td>
+              <td class="center">
+                {{
+                  detal.shipments[0]?.date_shipments
+                    ? dateToFormat(detal.shipments[0]?.date_shipments)
+                    : '-'
+                }}
+              </td>
               <td class="center" @click="returnShipmentsDateModal(detal)">
                 <img
                   src="@/assets/img/link.jpg"
@@ -146,10 +152,10 @@
                 class="center min_width-100"
                 @click="openNeedsShipmentsToSclad(detal)"
               >
-                <a class="href">{{ detal.deficit_by_sclad }}</a>
+                <a class="href">{{ detal.deficit_by_sclad }} </a>
               </td>
               <!-- Потребность по заказам склада -->
-              <td class="center">{{ detal.detal_kolvo }}</td>
+              <td class="center">{{ detal.quantity }}</td>
               <!-- Количество деталей -->
               <td class="center min_width-100">
                 {{ detal.remainder_after_coming - detal.min_remaining }}
@@ -185,24 +191,24 @@
                 {{ detal?.my_kolvo || detal.min_remaining * 3 }}
               </td>
               <!-- СВОЕ кол-во -->
-              <td class="center">{{ detal.metalloworking_kolvo }}</td>
+              <td class="center">{{ detal.production_ordered }}</td>
               <!-- Заказано на производстве -->
               <td class="center">
-                {{ returnMinPlus(detal.deficit + detal.metalloworking_kolvo) }}
+                {{ returnMinPlus(detal.deficit + detal.production_ordered) }}
               </td>
               <!-- Дефицит с учетом пр-ва -->
               <td class="center">
                 {{
-                  detal.metalloworking_kolvo +
-                  detal.detal_kolvo -
+                  detal.production_ordered +
+                  detal.quantity -
                   detal.deficit_by_sclad
                 }}
               </td>
               <!-- Реальный остаток с учетом -->
               <td
                 v-if="
-                  detal.metalloworking_kolvo +
-                    detal.detal_kolvo -
+                  detal.production_ordered +
+                    detal.quantity -
                     detal.deficit_by_sclad >=
                   detal.min_remaining
                 "
@@ -251,30 +257,30 @@
         </div>
       </div>
     </div>
-    <StartPraduction
+    <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :acess="state.hasAcess"
       :parametrs="state.parametrs"
       @unmount="unmount_start_production"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       :izd="state.izdForSchipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
     />
-    <TechProcess
+    <ModalTechProcess
       v-if="state.techProcessID"
       :key="state.techProcessKey"
       :izd_type="'detal'"
@@ -282,7 +288,7 @@
       :techProcessID="state.techProcessID"
     />
     <ModalNeedShipmentsToSclad
-      :id="state.select_izd?.id"
+      :id="state.select_izd.id"
       :key="state.modal_need_ship_key"
       :type="'detal'"
       v-if="state.modal_need_ship_key && state.select_izd"
@@ -294,13 +300,13 @@
 
 <script setup>
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';
-import DescriptionModal from '@/UI/DescriptionModal';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import StartPraduction from '@/components/Sclad/StartProductionModal';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
@@ -367,7 +373,7 @@ watch(
 const unmount_start_production = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.metalloworking_kolvo += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
 

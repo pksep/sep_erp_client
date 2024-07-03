@@ -6,7 +6,6 @@
       :shipmentsArr="state.getParentsShipments"
       :no_set="true"
     />
-
     <h3>
       {{ route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
       {{ state.number_order }}
@@ -15,9 +14,9 @@
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="state.date_order"
+          :key="dateToFormat(state.date_order)"
           @unmount="changeDatePicter"
-          :dateStart="state.date_order"
+          :dateStart="dateToFormat(state.date_order)"
         />
         <span>Выбрать изделие: </span>
         <span
@@ -64,19 +63,20 @@
           Применить изменения
         </button>
       </p>
+
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="state.date_shipments"
+          :key="dateToFormat(state.date_shipments)"
           @unmount="changeDatePicterShipments"
-          :dateStart="state.date_shipments"
+          :dateStart="dateToFormat(state.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input id="bran" type="checkbox" v-model="state.bron" />
 
         <label for="file_folder">Основание:</label>
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          base
+          state.base
         }}</span>
 
         <span class="hover" @click="selectBuyer">Покупатель:</span>
@@ -225,7 +225,6 @@
         </div>
       </div>
     </div>
-
     <div v-if="state.childrens.length">
       <h4>Остальные заказы</h4>
       <TableShipments
@@ -269,49 +268,49 @@
       </div>
     </div>
 
-    <ProductList
+    <ModalAllProduct
       v-if="state.showProduct"
       :key="state.keyProductModal"
       @unmount="unmount_product"
     />
-    <BaseProductAllModal
+    <ModalBaseProductAll
       v-if="state.showModalDetalCb"
       :key="state.keyModalDetalCb"
       :enum="'two'"
       @unmount="responseDetalCb"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <BaseBuyer
+    <ModalListBuyer
       :key="state.keyGenerateBuyer"
       v-if="state.showBuyer"
       @unmount="unmount_buyer"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
     />
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key && state.number_order"
       :key="state.action_modal_key"
       :type="'shipment'"
@@ -322,6 +321,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /addorder/false/false/0
+ * [DiscoveryConditions]:
+ *
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { pushElement } from './js/';
@@ -330,18 +336,19 @@ import { checkedJsonList } from './js/';
 import PrintComplect from './PrintComplect';
 import { sliceName, eSelectSpan } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
-import OpensFile from '@/components/FileBase/OpenFile';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import HistoryActions from '@/components/HistoryAction';
-import BaseBuyer from '@/components/BaseBuyer/ListBuyer';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ProductList from '@/components/BaseProduct/AllProductModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import BaseProductAllModal from '@/components/BaseProduct/BaseProductAllModal';
+import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { dateToTimestampFormat, dateToFormat } from '@/js';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
@@ -380,8 +387,8 @@ const state = reactive({
   keyGenerateBuyer: random(1, 999),
   documentsData: [],
 
-  date_order: new Date().toLocaleDateString('ru-RU'),
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
+  date_order: dateToTimestampFormat(new Date()),
+  date_shipments: dateToTimestampFormat(new Date()),
   kol: 1,
   bron: false,
   base: '',
@@ -464,7 +471,7 @@ const unmount_product = async product => {
   state.kol = 1;
 
   state.loader = true;
-  state.select_product = await productStore.getAllProductById(product.id);
+  state.select_product = product;
 
   await checkedJsonList(state.select_product, state, true);
   state.loader = false;
@@ -568,7 +575,7 @@ const updateData = async (id = route.params.id) => {
 
   const ship_id_for_children = shipments.parent_id || shipments.id;
 
-  const childrens = await shipmentsStore.fetchIncludesFolderSh('', {
+  const childrens = await shipmentsStore.fetchIncludesFolderSh({
     id: ship_id_for_children,
     includes: ['childrens']
   });
@@ -604,11 +611,11 @@ const addCbEdDetal = () => {
 };
 
 const changeDatePicter = date => {
-  state.date_order = date;
+  state.date_order = dateToTimestampFormat(date);
 };
 
 const changeDatePicterShipments = date => {
-  state.date_shipments = date;
+  state.date_shipments = dateToTimestampFormat(date);
 };
 
 const selectProduct = () => {
@@ -632,7 +639,6 @@ const checkDublecate = (arr, res) => {
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-
   if (res && res.type == 'cbed') {
     state.loader = true;
     await parserListIzd(res.obj, kolvo, state);
@@ -682,7 +688,6 @@ const updateKolvo = async () => {
   const difference_array = state.list_cbed_detal;
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
-
   for (const item of difference_array) {
     if (item.type != 'cbed') {
       state.list_cbed_detal.push(item);

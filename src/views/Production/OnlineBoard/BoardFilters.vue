@@ -42,7 +42,7 @@
       />
     </div>
 
-    <WorkingsOperations
+    <ModalWorkingsOperations
       @unmount="unmountWorkingOperation"
       :onlySelected="true"
       :key="state.operationModalKey"
@@ -55,31 +55,42 @@
       :get_one="true"
       @unmount="unmountUserModal"
     />
-    <ShipmentsListModal
+    <ModalShipmentsList
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
+      :showProductName="true"
+      :showBuyerName="true"
       :byCustomer="state.shipmentsCustomer"
+      @unmount_set="data => unmountShipments(ShipmentsType.buyer, data)"
+      @unmount_set_work="data => unmountShipments(ShipmentsType.sclad, data)"
     />
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
+import { IStateBoardFilter } from './interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import WorkingsOperations from '@/components/Sclad/WorkingsOperations';
-import ShipmentsListModal from '@/components/IssueShipment/ShipmentsListModal';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
+import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
+import { WorkingType } from '../../../stores/production-task';
+
+enum ShipmentsType {
+  sclad = 'sclad',
+  buyer = 'buyer'
+}
 
 const emit = defineEmits(['unmount']);
-const state = reactive({
+const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
   keyModalUser: null,
 
   filterObject: {
-    productionWorkType: 'metall', // 'ass',
+    productionWorkType: WorkingType.metall,
     typeOperationId: null,
     employeId: null,
     searchStr: '',
@@ -88,10 +99,14 @@ const state = reactive({
       cbedIds: [],
       detalIds: []
     },
+    byOrder: {
+      customer: null,
+      orderId: null
+    },
 
     shipmentsModalKey: null,
     shipmentsInclude: [],
-    shipmentsCustomer: ['sclad', 'buyer']
+    shipmentsCustomer: [ShipmentsType.sclad, ShipmentsType.buyer]
   }
 });
 
@@ -108,9 +123,18 @@ const unmountUserModal = result => {
 };
 
 const unmountNavOrder = result => {
+  state.filterObject.byOrder = {
+    customer: null,
+    orderId: null
+  };
+
+  if (result === 2) state.shipmentsCustomer = [ShipmentsType.buyer];
+  else if (result === 3) state.shipmentsCustomer = [ShipmentsType.sclad];
+  else {
+    return emit('unmount', state.filterObject);
+  }
+
   state.shipmentsModalKey = randomUUID();
-  if (result === 2) state.shipmentsCustomer = ['buyer'];
-  if (result === 3) state.shipmentsCustomer = ['sclad'];
 };
 
 const unmounEmployeOrOperation = result => {
@@ -118,7 +142,7 @@ const unmounEmployeOrOperation = result => {
   state.filterObject.typeOperationId = null;
 
   if (result === 2) state.keyModalUser = randomUUID();
-  if (result === 3) state.operationModalKey = randomUUID();
+  else if (result === 3) state.operationModalKey = randomUUID();
   else emit('unmount', state.filterObject);
 };
 
@@ -138,6 +162,13 @@ const unmountSelectObjects = result => {
 
 const unmountSearch = str => {
   state.filterObject.searchStr = str.trim();
+  emit('unmount', state.filterObject);
+};
+
+const unmountShipments = (type: ShipmentsType, data) => {
+  state.filterObject.byOrder.orderId = data.id || null;
+  state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
+
   emit('unmount', state.filterObject);
 };
 </script>

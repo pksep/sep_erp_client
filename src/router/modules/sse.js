@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { ReqSse } from '@/js/req';
-import { useSSEStore } from '@/stores/sseNotifications';
+import { useSSEStore } from '@/stores/sse-notifications';
 import { useUsersStore } from '@/stores/users';
 import { useNotificationsStore } from '@/stores/notifications';
 

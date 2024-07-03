@@ -39,7 +39,7 @@
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
             />
-            <BaseDetalModal
+            <ModalBaseDetal
               v-if="state.showBFM"
               :key="state.generateKeyBFM"
               @responsDetal="responsDetal"
@@ -108,7 +108,7 @@
               операции)</span
             >
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             :izd_type="'cbed'"
@@ -157,7 +157,7 @@
             class="tr_haracteristic td-row"
             v-for="(par, inx) in state.obj.parametrs"
             :key="par"
-            @click="selectParametrs = { par, inx }"
+            @click="state.selectParametrs = { par, inx }"
           >
             <td>
               <input
@@ -206,7 +206,7 @@
             class="tr_haracteristic td-row"
             v-for="(har, inx) in state.obj.characteristic"
             :key="har"
-            @click="selectHaracteristic = { har, inx }"
+            @click="state.selectHaracteristic = { har, inx }"
           >
             <td>
               <input
@@ -255,21 +255,22 @@
         :title="' '"
       />
     </div>
-    <BaseCbedModal
+    <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
       @responsCbed="responsCbed"
       :getListCbed="true"
+      :relativeCbedId="route.params?.id"
       :listCbed="state.listCbed"
     />
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'cbed'"
       :object_id="state.getOneSelectCbEd.id"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -279,18 +280,18 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from './TableSptification';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
-import BaseCbedModal from '@/components/CbEd/BaseCbedModal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import TechProcess from '@/components/BaseDetal/TechProcessModal';
-import BaseDetalModal from '@/components/BaseDetal/BaseDetalModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { onMounted, reactive, watch, computed } from 'vue';
@@ -299,6 +300,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
+import { ModuleInclude } from '@/lib/enum';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -342,7 +344,7 @@ const state = reactive({
   generateKeyBFM: random(1, 999),
   show_node_modal: false,
   key_node_modal: random(1, 999),
-
+  instanMaterial: 1,
   id: null,
   documentsData: [],
   table_document_key: random(10, 999),
@@ -405,8 +407,8 @@ const unmount_tech_process = tp => {
         Number(state.obj.parametrs[0].znach) +
         (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
     });
-    state.obj.parametrs[0].znach = (state.obj.parametrs[0].znach / 60).toFixed(
-      2
+    state.obj.parametrs[0].znach = parseFloat(
+      (state.obj.parametrs[0].znach / 60).toFixed(2)
     );
   }
 };
@@ -462,33 +464,9 @@ const saveCbed = async () => {
   if (state.listCbed.length)
     state.formData.append('listCbed', JSON.stringify(state.listCbed));
 
-  state.listPokDet = state.listPokDet.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
-
   if (state.listPokDet.length) {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   }
-
-  state.materialList = state.materialList.map(item => {
-    return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
-    };
-  });
 
   if (state.materialList.length) {
     state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -521,22 +499,22 @@ const saveCbed = async () => {
 };
 
 const changeSelected = () => {
-  switch (state.select_model) {
-    case '2':
+  switch (Number(state.select_model)) {
+    case 2:
       state.showCbed = true;
       state.generateKeyCbed = random(1, 999);
       break;
-    case '3':
+    case 3:
       state.showBFM = true;
       state.generateKeyBFM = random(1, 999);
       break;
-    case '4':
+    case 4:
       state.instanMaterial = 2;
       state.listMaterials = state.listPokDet;
       state.modalMaterialKey = random(10, 999);
       state.modalMaterialIsShow = true;
       break;
-    case '5':
+    case 5:
       state.instanMaterial = 3;
       state.listMaterials = state.materialList;
       state.modalMaterialKey = random(10, 999);
@@ -609,18 +587,10 @@ const updateForEdit = async () => {
   state.obj.description = state.getOneSelectCbEd.description;
   state.obj.parametrs = state.getOneSelectCbEd.parametrs;
   state.obj.characteristic = state.getOneSelectCbEd.characteristic;
-  state.materialList = state.getOneSelectCbEd.materialList
-    ? JSON.parse(state.getOneSelectCbEd.materialList)
-    : [];
-  state.listPokDet = state.getOneSelectCbEd.listPokDet
-    ? JSON.parse(state.getOneSelectCbEd.listPokDet)
-    : [];
-  state.listDetal = state.getOneSelectCbEd.listDetal
-    ? JSON.parse(state.getOneSelectCbEd.listDetal)
-    : [];
-  state.listCbed = state.getOneSelectCbEd.listCbed
-    ? JSON.parse(state.getOneSelectCbEd.listCbed)
-    : [];
+  state.materialList = state.getOneSelectCbEd.materialList;
+  state.listPokDet = state.getOneSelectCbEd.listPokDet;
+  state.listDetal = state.getOneSelectCbEd.listDetal;
+  state.listCbed = state.getOneSelectCbEd.listCbed;
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;
@@ -653,7 +623,14 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await cbedStore.getOneCbEdById(route.params.id);
+  const res = await cbedStore.getOneCbEdById({
+    id: route.params.id,
+    modelsInclude: [
+      ModuleInclude.detal,
+      ModuleInclude.product,
+      ModuleInclude.document
+    ]
+  });
   cbedStore.setOneCbed(res);
 
   state.loader = true;

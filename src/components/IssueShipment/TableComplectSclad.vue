@@ -1,5 +1,5 @@
 <template>
-  <div class="table-scroll">
+  <div>
     <table id="tableshipments">
       <tr class="fixed_table_85">
         <th style="cursor: pointer" id="check">
@@ -123,7 +123,9 @@
         >
           {{ shipments.status }}
         </td>
-        <td>{{ shipments.date_shipments }}</td>
+        <td>
+          {{ dateToFormat(shipments.date_shipments) }}
+        </td>
         <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
         <td class="center fix_size" v-if="!state.description_show">
           <img
@@ -136,23 +138,23 @@
         <td v-else>{{ shipments.description }}</td>
       </tr>
     </table>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <KomplectModal
+    <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.selectShipments"
     />
-    <ShipmentsModal
+    <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
@@ -160,7 +162,7 @@
       @unmount_sh_complit="unmount_sh_complit"
       @unmount_shpment="unmount_shpment"
     />
-    <AddWaybill
+    <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="'open'"
@@ -172,17 +174,17 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import { dateDifference } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import KomplectModal from './KomplectModal';
-import ShipmentsModal from './ShipmentsModal';
-import OpensFile from '@/components/FileBase/OpenFile';
-import DescriptionModal from '@/UI/DescriptionModal';
-import AddWaybill from '@/components/Sclad/Complect/AddWaybill';
+import ModalKomplect from './ModalKomplect';
+import ModalShipments from './ModalShipments';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
+import { dateToFormat } from '@/js/';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -311,7 +313,10 @@ const openDescription = description => {
 };
 
 const dateDifferenceHandle = (date1, date2) => {
-  return dateDifference(date1, date2);
+  const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
+  const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
+
+  return Math.ceil(diffInDays);
 };
 
 const openComplectation = sh => {
@@ -345,5 +350,11 @@ const openDocuments = async shipments => {
 }
 .osob * {
   margin: 0px;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

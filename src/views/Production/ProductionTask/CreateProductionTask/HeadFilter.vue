@@ -1,0 +1,122 @@
+<template>
+  <div>
+    <div class="filter">
+      <div>
+        <h4>Формируем список сборок/Деталей</h4>
+        <MiniNavigation
+          @unmount="unmountNavOrder"
+          :arrData="[
+            'По плану МО',
+            'По плану Сборка',
+            'По заказу покупателя',
+            'Только дефициты'
+          ]"
+          :default_item="false"
+          :key="randomUUID"
+        />
+
+        <h4>Сортировка по родителям:</h4>
+        <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
+        <Search
+          :placeholder="'Поиск по Артиклу и Наименованию'"
+          @unmount="str => unmountSearch(str)"
+        />
+      </div>
+    </div>
+
+    <ModalShipmentsList
+      :musiltiselect="true"
+      :showProductName="true"
+      :showBuyerName="true"
+      :key="state.shipmentsModalKey"
+      v-if="state.shipmentsModalKey"
+      :byCustomer="[OrderTypeEnum.buyer]"
+      @unmountMultiselect="data => unmountMultiselect(data)"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { v4 as uuidv4 } from 'uuid';
+import SelectObject from '@/UI/SelectObject';
+import MiniNavigation from '@/UI/MiniNavigation';
+import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
+import { OrderTypeEnum } from '../enums/enum';
+import { WorkingType } from '@/stores/production-task';
+import { IProdTaskState } from './interfaces/interface';
+
+const emit = defineEmits(['unmount']);
+const state = reactive<IProdTaskState>({
+  filterObject: {
+    byParents: {
+      productIds: [],
+      cbedIds: [],
+      detalIds: []
+    },
+    byOrder: {
+      customer: OrderTypeEnum.buyer,
+      orderId: []
+    },
+    onlyDeficit: false,
+    productionOperationType: WorkingType.metall,
+    searchStr: ''
+  },
+
+  shipmentsModalKey: null
+});
+
+const randomUUID = () => uuidv4();
+
+const unmountMultiselect = data => {
+  if (!data || !data.length) {
+    state.filterObject.byOrder.orderId = [];
+    return;
+  }
+
+  state.filterObject.byOrder.orderId = data.map(el => el.id);
+  emit('unmount', state.filterObject);
+};
+
+const unmountSearch = str => {
+  state.filterObject.searchStr = str;
+  return emit('unmount', state.filterObject);
+};
+
+const unmountNavOrder = result => {
+  state.filterObject.byOrder = {
+    customer: OrderTypeEnum.buyer,
+    orderId: []
+  };
+
+  state.filterObject.onlyDeficit = false;
+  if (result < 3) {
+    state.filterObject.productionOperationType =
+      result === 1 ? WorkingType.metall : WorkingType.ass;
+  } else if (result === 3) {
+    return (state.shipmentsModalKey = randomUUID());
+  } else if (result === 4) {
+    state.filterObject.onlyDeficit = true;
+  }
+
+  return emit('unmount', state.filterObject);
+};
+
+const unmountSelectObjects = result => {
+  state.filterObject.byParents.productIds = result.products.map(el => el.id);
+  state.filterObject.byParents.cbedIds = result.cbeds.map(el => el.id);
+  state.filterObject.byParents.detalIds = result.detals.map(el => el.id);
+
+  emit('unmount', state.filterObject);
+};
+
+emit('unmount', state.filterObject);
+</script>
+
+<style scoped>
+.filter {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+</style>

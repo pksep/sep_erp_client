@@ -6,7 +6,7 @@
         <div>
           <div
             class="type-operation"
-            v-if="hasRoleAcess('metalloworking', 'read')"
+            v-if="state.hasRoleAcess('metalloworking', 'read')"
             @click="$router.push('/metalloworking')"
           >
             <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
@@ -14,7 +14,7 @@
           </div>
           <div
             class="type-operation"
-            v-if="hasRoleAcess('assembly', 'read')"
+            v-if="state.hasRoleAcess('assembly', 'read')"
             @click="$router.push('/assembly')"
           >
             <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
@@ -34,10 +34,16 @@
 
     <div class="table-block">
       <div class="employment__table">
+        <span class="bold">Действующие производственные задания</span>
         <EmploymentTable />
       </div>
       <div class="current-task__table">
-        <CurrentTaskTable />
+        <span class="bold">Действующие производственные задания</span>
+        <TaskTable
+          :items="state.getProductionTask"
+          @click="selectRows"
+          :showStatus="false"
+        />
       </div>
     </div>
   </div>
@@ -45,12 +51,29 @@
 
 <script setup>
 import EmploymentTable from './EmploymentTable.vue';
-import CurrentTaskTable from './CurrentTaskTable.vue';
-import { computed } from 'vue';
+import TaskTable from './ProductionTask/TaskTable.vue';
+import { computed, reactive, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
+import {
+  useProductionTaskStore,
+  StatusProductionTask
+} from '../../stores/production-task';
 
 const authStore = useAuthStore();
-const hasRoleAcess = computed(() => authStore.hasRoleAccess);
+const productionTaskStore = useProductionTaskStore();
+
+const state = reactive({
+  getProductionTask: computed(() => productionTaskStore.getProductionTask),
+  hasRoleAcess: computed(() => authStore.hasRoleAccess)
+});
+
+onMounted(async () => {
+  productionTaskStore.cleanProductionTask();
+  await productionTaskStore.getProductionTaskPagination({
+    page: 1,
+    status: StatusProductionTask.active
+  });
+});
 </script>
 
 <style scoped>

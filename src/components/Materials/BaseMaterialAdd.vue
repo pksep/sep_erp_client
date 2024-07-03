@@ -313,17 +313,17 @@
         </button>
       </div>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
@@ -333,21 +333,22 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, onMounted, watch } from 'vue';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useRoute, useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
+import { InstansMaterial } from '@/utilits/enums/enums';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -597,7 +598,7 @@ const clickMat = async (mat, type) => {
   if (type == 'type') {
     state.rootMaterial = mat;
     materialStore.setOneTypeMaterialMytation(mat);
-    if (mat.subtypeMaterialId && mat.instance_type != 1)
+    if (mat.subtypeMaterialId && mat.instance_type != InstansMaterial.parts)
       materialStore.filterMaterialBySubtype(mat.subtypeMaterials);
     state.obj.name = state.rootMaterial.name;
   }

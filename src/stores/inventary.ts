@@ -3,9 +3,14 @@ import { defineStore } from 'pinia';
 
 export const useInventaryStore = defineStore('inventary', {
   state: () => ({
-    _inventaryT: [],
-    _inventaryPT: [],
+    _inventaryType: [],
+    _inventarySubtype: [],
     _inventary: [],
+
+    _inventaryTypeCount: 0,
+    _inventarySubtypeCount: 0,
+    _inventaryCount: 0,
+
     _nameInventary: {},
 
     _tmpAttention: [],
@@ -18,12 +23,57 @@ export const useInventaryStore = defineStore('inventary', {
     _searchInventary: []
   }),
   getters: {
-    getTInventary: state => state._inventaryT,
-    getPTInventary: state => state._inventaryPT,
+    getTypeInventary: state => state._inventaryType,
+    getSubtypeInventary: state => state._inventarySubtype,
     getInventary: state => state._inventary,
+    getTypeInventaryCount: state => state._inventaryTypeCount,
+    getSubtypeInventaryCount: state => state._inventarySubtypeCount,
+    getInventaryCount: state => state._inventaryCount,
     getOneInventary: state => state._nameInventary
   },
   actions: {
+    async fetchInventaryTypePagination(data) {
+      const res = await Req(`api/inventary/pagination/type`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllInventaryTypePagination(result);
+    },
+    async fetchInventarySubypePagination(data) {
+      const res = await Req(`api/inventary/pagination/subtype`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllInventarySubtypePagination(result);
+    },
+    async fetchInventaryPagination(data) {
+      const res = await Req(`api/inventary/pagination/inventary`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.pushAllInventaryPagination(result);
+    },
     async fetchAllInventary() {
       const res = await Req(`api/inventary`);
       if (!res.ok) return false;
@@ -193,64 +243,89 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     pushAllTInventary(inventary) {
-      this._inventaryT = inventary;
+      this._inventaryType = inventary;
     },
     addNewTInventaryMutation(inventary) {
-      this._inventaryT.push(inventary);
+      this._inventaryType.push(inventary);
     },
     updateTInventary(inventary) {
-      for (const inx in this._inventaryT) {
-        if (this._inventaryT[inx].id == inventary.id)
-          this._inventaryT[inx] = inventary;
+      for (const inx in this._inventaryType) {
+        if (this._inventaryType[inx].id == inventary.id)
+          this._inventaryType[inx] = inventary;
       }
     },
     removeTInventaryMutation(id) {
-      this._inventaryT = this._inventaryT.filter(e => e.id != id);
+      this._inventaryType = this._inventaryType.filter(e => e.id != id);
     },
     pushAllPTInventary(inventary) {
-      this._inventaryPT = inventary;
+      this._inventarySubtype = inventary;
     },
     addNewPTInventaryMutation(inventary) {
-      this._inventaryPT.push(inventary);
+      this._inventarySubtype.push(inventary);
     },
     updatePTInventary(inventary) {
-      for (const inx in this._inventaryPT) {
-        if (this._inventaryPT[inx].id == inventary.id)
-          this._inventaryPT[inx] = inventary;
+      for (const inx in this._inventarySubtype) {
+        if (this._inventarySubtype[inx].id == inventary.id)
+          this._inventarySubtype[inx] = inventary;
       }
     },
+    clearInventary() {
+      this._inventary = [];
+      this._inventaryCount = 0;
+    },
+    clearInventaryType() {
+      this._inventaryType = [];
+      this._inventaryTypeCount = 0;
+    },
+    clearInventarySubtype() {
+      this._inventarySubtype = [];
+      this._inventarySubtypeCount = 0;
+    },
+    pushAllInventaryPagination(data) {
+      this._inventary = this._inventary.concat(data.rows);
+      this._inventaryCount = data.rows.length ? data.count : 0;
+    },
+    pushAllInventaryTypePagination(data) {
+      this._inventaryType = this._inventaryType.concat(data.rows);
+      this._inventaryTypeCount = data.rows.length ? data.count : 0;
+    },
+    pushAllInventarySubtypePagination(data) {
+      this._inventarySubtype = this._inventarySubtype.concat(data.rows);
+      this._inventarySubtypeCount = data.rows.length ? data.count : 0;
+    },
     removePTInventaryMutation(id) {
-      this._inventaryPT = this._inventaryPT.filter(e => e.id != id);
+      this._inventarySubtype = this._inventarySubtype.filter(e => e.id != id);
     },
     filterPTByTInvetary(inventary) {
       if (this._instansInventaryPT.length == 0)
-        this._instansInventaryPT = this._inventaryPT;
-      this._inventaryPT = inventary.pt_inventary;
+        this._instansInventaryPT = this._inventarySubtype;
+      this._inventarySubtype = inventary.pt_inventary;
     },
     resetFilterTInventary() {
-      this._inventaryPT = this._instansInventaryPT;
+      this._inventarySubtype = this._instansInventaryPT;
     },
     resetFilterInventary() {
       this._inventary = this._instansInventary;
     },
     searchTInventary(inst) {
-      if (!this._searchTypeInv.length) this._searchTypeInv = this._inventaryT;
+      if (!this._searchTypeInv.length)
+        this._searchTypeInv = this._inventaryType;
 
-      this._inventaryT = this._searchTypeInv;
+      this._inventaryType = this._searchTypeInv;
       if (!inst) return;
 
-      this._inventaryT = this._inventaryT.filter(
+      this._inventaryType = this._inventaryType.filter(
         t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
       );
     },
     searchPTInventary(inst) {
       if (!this._searchPTypeInv.length)
-        this._searchPTypeInv = this._inventaryPT;
+        this._searchPTypeInv = this._inventarySubtype;
 
-      this._inventaryPT = this._searchPTypeInv;
+      this._inventarySubtype = this._searchPTypeInv;
       if (!inst) return;
 
-      this._inventaryPT = this._inventaryPT.filter(
+      this._inventarySubtype = this._inventarySubtype.filter(
         t => t.name.slice(0, inst.length).toLowerCase() == inst.toLowerCase()
       );
     },
@@ -272,18 +347,20 @@ export const useInventaryStore = defineStore('inventary', {
       this._inventary = inventary;
     },
     filterByTypeInventary(id) {
-      this._searchTypeInv = this._inventaryT;
-      this._inventaryT = this._inventaryT.filter(inv => inv.id == id);
+      this._searchTypeInv = this._inventaryType;
+      this._inventaryType = this._inventaryType.filter(inv => inv.id == id);
     },
     filterByPTypeInventary(id) {
-      this._searchPTypeInv = this._inventaryPT;
-      this._inventaryPT = this._inventaryPT.filter(inv => inv.id == id);
+      this._searchPTypeInv = this._inventarySubtype;
+      this._inventarySubtype = this._inventarySubtype.filter(
+        inv => inv.id == id
+      );
     },
     clearFilterTypeInventary() {
-      this._inventaryT = this._searchTypeInv;
+      this._inventaryType = this._searchTypeInv;
     },
     clearFilterPTypeInventary() {
-      this._inventaryPT = this._searchPTypeInv;
+      this._inventarySubtype = this._searchPTypeInv;
     },
     banInventaryMutation(id) {
       this._inventary = this._inventary.filter(inv => inv.id != id);
@@ -303,8 +380,8 @@ export const useInventaryStore = defineStore('inventary', {
     },
     clearCascheInventary() {
       this._inventary = [];
-      this._inventaryT = [];
-      this._inventaryPT = [];
+      this._inventaryType = [];
+      this._inventarySubtype = [];
     }
   }
 });

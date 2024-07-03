@@ -1,5 +1,5 @@
 <template>
-  <div class="cont scroll-table scrolls-type-490">
+  <div :class="`cont scroll-table scrolls-type-490 ${props.type}`">
     <QuickFilter
       v-if="props.attention"
       @attention="emit('unmount_attention')"

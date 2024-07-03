@@ -13,8 +13,19 @@
           </option>
         </select>
       </p>
+      <p class="select-responsible" v-if="props.setResponsibleUsers">
+        <multiselect
+          v-model="state.selectedUsers"
+          :options="state.getUsersForMultiselect"
+          mode="multiple"
+          :close-on-select="false"
+          placeholder="Выбрать исполнителей"
+          :searchable="true"
+          @change="value => emits('unmountResponsibleUsers', value)"
+        />
+      </p>
     </div>
-    <h4>Сортировка по родителю по родителю:</h4>
+    <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" />
 
     <div class="body_container">
@@ -470,13 +481,13 @@
               <!-- Осталось шт. -->
               <td id="th16" v-if="!state.showNormTime"></td>
               <td id="th17" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).pt }}
+                {{ getTime(metal)?.pt }}
               </td>
               <td id="th18" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).ht }}
+                {{ getTime(metal)?.ht }}
               </td>
               <td id="th19" class="center" v-if="state.showNormTime">
-                {{ getTime(metal).mt }}
+                {{ getTime(metal)?.mt }}
               </td>
               <td id="th20" class="center">
                 {{ manyIzdTime(metal, metal.kolvo_shipments) }}
@@ -540,29 +551,29 @@
     <div v-if="state.getMetaloworkings.length == 0" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_data"
       :key="state.mark_key"
       :parametrs="state.mark_data"
       :type_izd="'det'"
       @unmount="unmount_marks"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <ProductListModal
+    <ModalProductList
       v-if="state.selectDetal"
       :key="state.keyParentsModal"
       :cbeds="state.selectDetal.cbed"
@@ -570,13 +581,14 @@
       :typeInSpetifications="'det'"
       :childId="state.selectDetal.id"
     />
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
-    <OperationPathModal
-      :metaloworking="state.metaloworking_props"
+    <ModalOperationPathMetaloworking
+      @unmount="unmount_operation_path_metal"
+      :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -585,8 +597,14 @@
   </div>
 </template>
 
-<script setup>
-import random from 'lodash';
+<script setup lang="ts">
+/**
+ * [TemplateDiscovery]:
+ * /complectmetall
+ * [DiscoveryConditions]:
+ *
+ */
+import { random } from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableZag from './TableZag';
@@ -598,19 +616,19 @@ import {
   workingForMarks
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
-import CreateMark from '@/components/Sclad/MarkModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductListModal from '@/components/BaseProduct/ProductListModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Metalloworking/OperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { moreMinusNum } from '@/js/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
 import { useDetalStore } from '@/stores/detal';
@@ -621,6 +639,8 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import { useWorkingStore } from '@/stores/working';
+import { dateToFormat } from '@/js';
+import { ModuleInclude } from '@/lib/enum';
 
 const workingsStore = useWorkingStore();
 const usersStore = useUsersStore();
@@ -634,7 +654,28 @@ const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
 
-const props = defineProps(['type_operation_id', 'name_operaiton']);
+const emits = defineEmits(['unmountResponsibleUsers']);
+
+const props = defineProps({
+  type_operation_id: {
+    type: Number
+  },
+  name_operaiton: {
+    type: Number
+  },
+  filterByIds: {
+    type: Array,
+    default: () => [] // number[]
+  },
+  setResponsibleUsers: {
+    type: Boolean,
+    default: false
+  },
+  userForResponsibles: {
+    type: Array,
+    default: () => []
+  }
+});
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
@@ -685,9 +726,11 @@ const state = reactive({
   ),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => usersStore.getUsers),
+  getUsersForMultiselect: [],
   getShipments: computed(() => shipmentsStore.getShipments),
   getWorkings: computed(() => workingsStore.getWorkings),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  selectedUsers: props.userForResponsibles || []
 });
 
 watch(
@@ -696,6 +739,12 @@ watch(
     metalWorkingStore.sortMaterialStatus(val);
   }
 );
+
+const unmount_operation_path_metal = async metall => {
+  if (metall?.id) {
+    metalWorkingStore.updateProcessMetallworking(metall);
+  }
+};
 
 const unmount_marks = res => {
   if (res == 'closed') return false;
@@ -757,7 +806,7 @@ const returnDateShipments = metall => {
   const shipments = metall?.detal?.shipments;
 
   if (!shipments?.length) return '-';
-  return shipments[0]?.date_shipments;
+  return dateToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {
@@ -806,11 +855,11 @@ const printPage = async () => {
 };
 
 const uploadToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
+  const dt = new Date().toLocaleString('ru-RU').split(', ');
+  const dtArr = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.name_operaiton}" от ${dt}`;
+  const formatName = `Операция "${props.name_operaiton}" от ${dtArr}`;
 
   const workbook = XLSX.utils.table_to_book(tablebody, {
     sheet: 'sheet'
@@ -894,7 +943,10 @@ const openDescription = description => {
 };
 
 const getTime = metal => {
-  if (!metal) return showMessage('', 'Нет операций', 'w');
+  if (!metal) {
+    showMessage('', 'Нет операций', 'w');
+    return null;
+  }
   const ot = new OperationTime(metal);
   return ot;
 };
@@ -906,7 +958,10 @@ const manyIzdTime = (operation, kol_create_detal) => {
 };
 
 const returnKolvoCreateHandle = (operation, brak = false) => {
-  if (!operation) return showMessage('', 'Нет операций', 'w');
+  if (!operation) {
+    showMessage('', 'Нет операций', 'w');
+    return 0;
+  }
   return returnKolvoCreate(operation, brak);
 };
 
@@ -927,7 +982,10 @@ const workingForMarksHandle = (operation, marks) => {
 const showParents = async ({ id }) => {
   if (!id) return showMessage('', 'Произошла ошибка', 'w');
 
-  state.selectDetal = await detalStore.getOneDetal(id);
+  state.selectDetal = await detalStore.getOneDetal({
+    id: id,
+    modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
+  });
   state.keyParentsModal = random(1, 999);
 };
 
@@ -984,8 +1042,7 @@ const beforeOperationCount = metal => {
   return str;
 };
 
-// return true || false
-const statusBeforeOperation = (metal, before_name) => {
+const statusBeforeOperation = (metal, before_name): boolean => {
   const its = state.beforesOperations.filter(item => item.id == metal.id);
   if (!its[0] || its[0].beforeName != before_name) return false;
 
@@ -1014,9 +1071,12 @@ const clearAllMetallworking = async () => {
 
 const fetchMetallworking = async () => {
   state.loader = true;
-  await metalWorkingStore.fetchAllMetalloworkingTypeOperation(
-    props.type_operation_id
-  );
+  await metalWorkingStore.fetchAllMetalloworkingTypeOperation({
+    typeOperationId: props.type_operation_id,
+    filterByIds: props.filterByIds as {
+      id: number;
+    }[]
+  });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getMetaloworkings) {
@@ -1039,6 +1099,18 @@ const fetchMetallworking = async () => {
     }
 
     state.beforesOperations.push(newItem);
+  }
+
+  if (props.setResponsibleUsers) {
+    const result = await usersStore.getUsersByTypeOperation(
+      props.type_operation_id
+    );
+    if (result && result.length) {
+      state.getUsersForMultiselect = result.map(user => ({
+        value: user.id,
+        label: user.login
+      }));
+    }
   }
   state.loader = false;
 };
@@ -1096,5 +1168,8 @@ th {
 }
 .body_container {
   display: flex;
+}
+.select-responsible {
+  width: 200px;
 }
 </style>

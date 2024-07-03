@@ -25,13 +25,13 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="state.allTInstrument"
+              :items="state.allTypeInstrument"
               :width="'width-260'"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allPTInstrument"
+              :items="state.allSubtypeInstrument"
               :width="'width-260'"
               @clickMat="clickPTInstrument"
             />
@@ -51,7 +51,7 @@
       </div>
       <div class="right_content">
         <div>
-          <h3>Параметра</h3>
+          <h3>Параметры</h3>
           <div class="block inputs_block">
             <p>
               <span>Срок поставки в днях: </span>
@@ -64,6 +64,16 @@
             <p>
               <span>Мин. остаток на складе: </span>
               <input type="text" v-model.trim="state.obj.min_remaining" />
+            </p>
+            <p>
+              <span>Ответственный: </span> {{ state.responsible_user?.login }}
+
+              <img
+                src="@/assets/img/link.jpg"
+                @click="selectUser"
+                class="link_img"
+                atl="Показать"
+              />
             </p>
           </div>
         </div>
@@ -79,7 +89,7 @@
               <td>{{ prov.name }}</td>
             </tr>
           </table>
-          <ListProvider
+          <ModalListProvider
             @unmount="pushProvider"
             :key="state.keyWhenModalListProvider"
             v-if="state.showProvider"
@@ -126,7 +136,13 @@
         Сохранить
       </button>
     </div>
-    <BaseFileModal
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
@@ -140,19 +156,21 @@ import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
-import ListProvider from '@/components/BaseProvider/ListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-
+import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, onUpdated, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
+import { useUsersStore } from '@/stores/users';
 
 const route = useRoute();
 const router = useRouter();
+const userStore = useUsersStore();
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
@@ -176,7 +194,8 @@ const state = reactive({
     description: '',
     id: null
   },
-
+  responsible_user: null,
+  keyModalUser: 0,
   loader: false,
   attention: false,
 
@@ -184,8 +203,8 @@ const state = reactive({
   showModalFile: false,
   arrFileGet: [],
   dataMedia: [],
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
@@ -198,7 +217,9 @@ const unmount_filemodal = res => {
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
-
+const unmount_user = async user => {
+  state.responsible_user = user;
+};
 const addInstrument = async () => {
   if (route.params.copy == 'false' && !state.obj.id) return 0;
   if (route.params.copy != 'false' && !state.PTInstrument)
@@ -219,6 +240,10 @@ const addInstrument = async () => {
   state.formData.append('description', state.obj.description);
   state.formData.append('providers', state.providersId);
   state.formData.append('attention', state.attention);
+  state.formData.append(
+    'responsible_user_id',
+    state.responsible_user?.id || null
+  );
 
   const file_arr = state.arrFileGet.map(el => el.id);
   state.formData.append('documents_base', JSON.stringify(file_arr));
@@ -260,7 +285,7 @@ const addProvider = () => {
 const setDocs = dc => {
   state.itemFiles = dc;
 };
-const checkedUpdate = () => {
+const checkedUpdate = async () => {
   if (isEmpty(state.getOneNameInstrument)) return router.push('/basetools');
 
   if (route.params.copy == 'false') {
@@ -279,7 +304,14 @@ const checkedUpdate = () => {
   state.obj.min_remaining = state.getOneNameInstrument.min_remaining;
   state.obj.description = state.getOneNameInstrument.description;
   state.arrFileGet = state.getOneNameInstrument.documents;
-
+  if (state.getOneNameInstrument.responsible_id) {
+    state.loader = true;
+    const user = await userStore.getUserById(
+      state.getOneNameInstrument.responsible_id
+    );
+    state.responsible_user = user;
+    state.loader = false;
+  }
   state.arrFileGet.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
@@ -290,7 +322,9 @@ const checkedUpdate = () => {
     state.providersId.push({ id: provider.id });
   });
 };
-
+const selectUser = () => {
+  state.keyModalUser = random(1, 999);
+};
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
   instrumentStore.filterAllpInstrument(instrument);

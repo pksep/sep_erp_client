@@ -1,32 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deploy</title>
-  <style>
-    .deploy {
-      display: flex;
-      width: 100vw;
-      height: 100vh;
-      justify-content: center;
-      align-items: center;
-      background-image: url(./wake-up-neo.gif);
-      background-repeat: no-repeat;
-      background-size: cover;
-      color: white;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deploy</title>
+    <style>
+      .wrapper {
+        width: 100vw;
+        height: 100vh;
+        position: fixed;
+        z-index: 100000;
+        top: 0;
+        left: 0;
+        background-color: #ffffff;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
 
-    body {
-      margin: 0px;
-      padding: 0px;
-    }
+      .wrapper img {
+        max-width: 1546px;
+        max-height: 90vh;
+      }
 
-  </style>
-</head>
-<body>
-  <div class="deploy">
-    <h1>Ведутся технические работы</h1>
-  </div>
-</body>
+      body {
+        margin: 0px;
+        padding: 0px;
+        background-color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <img src="./deploy-bg.svg" alt="" />
+    </div>
+  </body>
 </html>

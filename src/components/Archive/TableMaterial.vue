@@ -47,7 +47,7 @@ const materialStore = useMaterialStore();
 const state = reactive({
   selected: null,
   tr: null,
-  getOnePodMaterial: computed(() => materialStore.getAllMaterials)
+  getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 
 const setObject = (mat, e) => {

@@ -1,12 +1,13 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
+import { GetOneProductDto } from './dto/product.dto';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
     _product: [],
     _productCount: 0,
     _filterProduct: [],
-    _select_product: {},
+    _select_product: null,
     _middleware_state: [],
 
     _tmpAttention: [],
@@ -50,6 +51,7 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     async getAllProduct(data) {
+      console.log(data, 'data');
       const light = data.light || false;
       const attributes = data.attributes || '[]';
 
@@ -101,8 +103,18 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async getAllProductById(id) {
-      const res = await Req(`api/product/one/${id}`);
+    async getAllProductById(data: GetOneProductDto) {
+      const res = await Req(`api/product/one`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data?.modelsInclude || [])
+        })
+      });
       if (!res.ok) return false;
       const result = await res.json();
       return result;
@@ -270,7 +282,7 @@ export const useProductStore = defineStore('product', {
 
       function isShipments(izd) {
         return (
-          izd.product_kolvo + izd.assemble_kolvo - izd.shipments_kolvo >=
+          izd.quantity + izd.production_ordered - izd.shipments_kolvo >=
           izd.min_remaining
         );
       }

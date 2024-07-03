@@ -33,17 +33,17 @@
               <tr>
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
-              <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.art }}</td>
-                <td>{{ material.mat.name }}</td>
+              <tr v-for="material in state.materialList" :key="material">
+                <td>{{ material.articl }}</td>
+                <td>{{ material.name }}</td>
                 <td>
-                  <span v-if="material.ez == 1"> шт</span>
-                  <span v-if="material.ez == 2"> л </span>
-                  <span v-if="material.ez == 3"> кг</span>
-                  <span v-if="material.ez == 4"> м </span>
-                  <span v-if="material.ez == 5"> м.куб</span>
+                  <span v-if="material.units == 1"> шт</span>
+                  <span v-if="material.units == 2"> л </span>
+                  <span v-if="material.units == 3"> кг</span>
+                  <span v-if="material.units == 4"> м </span>
+                  <span v-if="material.units == 5"> м.куб</span>
                 </td>
-                <td>{{ material.kol }}</td>
+                <td>{{ material.quantity }}</td>
               </tr>
             </table>
             <ModalBaseMaterial
@@ -131,7 +131,7 @@
               операции)</span
             >
           </h3>
-          <TechProcess
+          <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
             @unmount="unmount_tech_process"
@@ -185,7 +185,7 @@
           v-if="state.documentsData.length"
           :title="''"
           :documents="state.documentsData"
-          :key="table_document_key"
+          :key="state.table_document_key"
         />
         <div class="btn-control" style="width: 100%">
           <button class="btn-small" @click="addFileModal">
@@ -197,14 +197,14 @@
         </div>
       </div>
     </div>
-    <HistoryActions
+    <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'detal'"
       :object_id="state.getOneSelectDetal.id"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
     />
-    <BaseFileModal
+    <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
@@ -214,17 +214,17 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TechProcess from './TechProcessModal';
+import ModalTechProcess from './ModalTechProcess';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import HaracteristicZag from './HaracteristicZag';
-import HistoryActions from '@/components/HistoryAction';
+import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -232,6 +232,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { ModuleInclude } from '@/lib/enum';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -248,9 +249,9 @@ const state = reactive({
     responsible: '',
     description: '',
     parametrs: {
-      preTime: { ez: 'ч', znach: '' },
-      helperTime: { ez: 'ч', znach: '' },
-      mainTime: { ez: 'ч', znach: '' }
+      preTime: { ez: 'ч', znach: 0 },
+      helperTime: { ez: 'ч', znach: 0 },
+      mainTime: { ez: 'ч', znach: 0 }
     },
     characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
     workpiece_characterization: {
@@ -379,15 +380,15 @@ const unmount_tech_process = tp => {
       state.obj.parametrs.mainTime.znach =
         Number(state.obj.parametrs.mainTime.znach) + Number(op.mainTime);
     });
-    state.obj.parametrs.preTime.znach = (
-      state.obj.parametrs.preTime.znach / 60
-    ).toFixed(2);
-    state.obj.parametrs.helperTime.znach = (
-      state.obj.parametrs.helperTime.znach / 60
-    ).toFixed(2);
-    state.obj.parametrs.mainTime.znach = (
-      state.obj.parametrs.mainTime.znach / 60
-    ).toFixed(2);
+    state.obj.parametrs.preTime.znach = parseFloat(
+      (state.obj.parametrs.preTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.helperTime.znach = parseFloat(
+      (state.obj.parametrs.helperTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.mainTime.znach = parseFloat(
+      (state.obj.parametrs.mainTime.znach / 60).toFixed(2)
+    );
   }
 };
 
@@ -429,13 +430,11 @@ const saveDetal = async () => {
 
   state.materialList = state.materialList.map(item => {
     return {
-      kol: item.kol,
-      ez: item.ez,
-      art: item.art,
-      mat: {
-        id: item.mat.id,
-        name: item.mat.name
-      }
+      quantity: item.quantity,
+      units: item.units,
+      articl: item.articl,
+      id: item.id,
+      name: item.name
     };
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
@@ -497,7 +496,16 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
-  const res = await detalStore.getOneDetal(route.params.id);
+  const res = await detalStore.getOneDetal({
+    id: Number(route.params.id),
+    modelsInclude: [
+      ModuleInclude.user,
+      ModuleInclude.document,
+      ModuleInclude.product,
+      ModuleInclude.cbed,
+      ModuleInclude.material
+    ]
+  });
   detalStore.addOneSelectDetal(res);
 
   state.loader = true;
@@ -527,7 +535,7 @@ onMounted(async () => {
   }
 
   if (detal.materialList && detal.materialList.length)
-    state.materialList = JSON.parse(detal.materialList);
+    state.materialList = detal.materialList;
 
   state.id = detal.id;
 

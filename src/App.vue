@@ -43,7 +43,7 @@ import '@/assets/style/style.css';
 import PATH_TO_SERVER from '@/js/path';
 import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
-import Chat from '@/components/Chat/Index';
+import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';

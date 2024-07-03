@@ -1,0 +1,724 @@
+<template>
+  <div>
+    <h3>Сборка</h3>
+    <p class="hover active" style="text-align: end" @click="showArchive">
+      {{ state.isArchive ? 'все сборки' : 'сборки в архиве' }}
+    </p>
+    <div class="block">
+      <button class="btn" @click="openOperation">Сборка по операциям</button>
+
+      <strong style="margin-left: 20px">Сортировка по типу:</strong>
+      <select class="btn-small select-small" v-model="state.sort_type">
+        <option value="all">Все</option>
+        <option value="cbed">Сборки</option>
+        <option value="prod">Изделия</option>
+      </select>
+
+      <strong style="margin-left: 20px">Готовность к сборке:</strong>
+      <select class="btn-small select-small" v-model="state.sort_readiness">
+        <option value="any">Любая</option>
+        <option value="yes">Да</option>
+        <option value="no">Нет</option>
+      </select>
+    </div>
+
+    <div class="table_block">
+      <div>
+        <ShipmentList
+          :modelsInclude="['product', 'cbed']"
+          @unmount_set="toSetOrders"
+          @update_data="clearAllAssemble"
+          @unmount_set_work="toSetOrdersAss"
+        />
+      </div>
+      <div class="table-scroll" style="margin-left: 5px">
+        <table id="tablebody">
+          <tr class="fixed_table">
+            <th id="th1">
+              №
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th1')"
+                @change="thToggleShow('th1')"
+              />
+            </th>
+            <th id="th2">
+              Изображение
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th2')"
+                @change="thToggleShow('th2')"
+              />
+            </th>
+            <th id="th3">
+              Тип
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th3')"
+                @change="thToggleShow('th3')"
+              />
+            </th>
+            <th id="th4">
+              Артикул
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th4')"
+                @change="thToggleShow('th4')"
+              />
+            </th>
+            <th id="th5">
+              Наименование
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th5')"
+                @change="thToggleShow('th5')"
+              />
+            </th>
+            <th id="th6">
+              Заказано
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th6')"
+                @change="thToggleShow('th6')"
+              />
+            </th>
+            <th id="th7">
+              Дата план. отгрузки
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th7')"
+                @change="thToggleShow('th7')"
+              />
+            </th>
+            <th id="th8">
+              Заказы
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th8')"
+                @change="thToggleShow('th8')"
+              />
+            </th>
+            <th id="th9">
+              Операции
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th9')"
+                @change="thToggleShow('th9')"
+              />
+            </th>
+            <th id="th10">
+              Готовность
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th10')"
+                @change="thToggleShow('th10')"
+              />
+            </th>
+            <th id="th11">
+              Готовность к сборке
+              <span style="font-size: 10px; font-weight: normal"
+                >Кол-во на складе | Кол-во на сборке
+              </span>
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th11')"
+                @change="thToggleShow('th11')"
+              />
+            </th>
+            <th id="th12">
+              Документы
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th12')"
+                @change="thToggleShow('th12')"
+              />
+            </th>
+            <th id="th13">
+              Время на сборку, ч
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th13')"
+                @change="thToggleShow('th13')"
+              />
+            </th>
+            <th id="th14">
+              Примечание
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th14')"
+                @change="thToggleShow('th14')"
+              />
+            </th>
+          </tr>
+          <tr id="search_th">
+            <th colspan="5">
+              <Search
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount="keySearch"
+              />
+            </th>
+            <th colspan="13"></th>
+          </tr>
+          <tr
+            v-for="(assemble, inx) of state.getAssembles"
+            :key="assemble"
+            @click="e => setObject(assemble, e.target.parentElement)"
+            @dblclick="openIzd(assemble)"
+            class="td-row"
+          >
+            <td class="center" id="th1">{{ inx + 1 }}</td>
+            <td class="center" id="th2">
+              <img
+                v-if="assemble?.cbed?.ava_path"
+                width="100"
+                height="100"
+                :src="state.pathCDN + assemble?.cbed?.ava_path"
+                alt=""
+              />
+              <img
+                v-else
+                width="100"
+                height="100"
+                src="@/assets/img/not_fount_img.jpg"
+                alt=""
+              />
+            </td>
+            <td class="center" id="th3">
+              <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
+            </td>
+            <td npo-copy npo-copy-content id="th4">
+              {{ assemble?.cbed?.articl || 'Нет артикла' }}
+            </td>
+            <td npo-copy npo-copy-content id="th5">
+              {{ assemble?.cbed?.name || 'Нет наименования' }}
+            </td>
+            <td class="center tooltip" id="th6">
+              {{
+                moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
+              }}
+            </td>
+            <!-- Заказано -->
+            <td class="center" id="th7">
+              {{ returnFirstDate(assemble) }}
+            </td>
+            <!-- Дата план. отгрузки -->
+            <td class="center" id="th8">
+              <img
+                src="@/assets/img/link.jpg"
+                @click="
+                  returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
+                "
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <!-- Заказы -->
+            <td class="center" id="th9">
+              <p>{{ showOperationLength(assemble) }}</p>
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openOperationPath(assemble)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <!-- Операции -->
+            <td
+              id="th10"
+              v-if="assemble.status !== 'Проведено'"
+              :class="
+                returnStatus(assemble.status, precentWorks(assemble)) +
+                ' tooltip center'
+              "
+            >
+              <span>{{ precentWorks(assemble) }}</span>
+              <span class="tooltiptext">{{ assemble.status }}</span>
+            </td>
+            <td
+              v-else
+              :class="returnStatus(assemble.status) + ' tooltip center'"
+              id="th10"
+            >
+              <span class="tooltiptext">{{ assemble.status }}</span>
+              <unicon name="check" fill="black" />
+            </td>
+            <!-- Готовность -->
+            <td class="center" id="th11">
+              {{ assemble?.KOLVO_COLLECTED > 0 ? 'Да' : 'Нет' }} <br />
+              <span style="font-size: 12px; font-weight: normal"
+                >{{ assemble.KOLVO_COLLECTED }} |
+                {{ transmittedMinusAccepted(assemble) }}</span
+              >
+            </td>
+            <!-- Готовность к сборке -->
+            <td class="center" id="th12">
+              <img
+                src="@/assets/img/link.jpg"
+                v-if="assemble.cbed"
+                @click="openDocuments(assemble.cbed.id, assemble.type_izd)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <td class="hover center" id="th13">
+              {{ assemble?.timeComplite || 0 }}
+            </td>
+            <!-- Время на изготовление -->
+            <td class="center" id="th14">
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openDescription(assemble.description)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="btn-control">
+      <div v-if="state.hasAcess">
+        <button
+          class="btn-small btn-del"
+          v-if="!state.isArchive"
+          @click="removeObject"
+        >
+          Переместить в архив
+        </button>
+
+        <button
+          class="btn-small btn-add"
+          v-if="state.isArchive"
+          @click="combackArchive"
+        >
+          Вернуть из Архива
+        </button>
+        <button
+          class="btn-small btn-del"
+          v-if="state.isArchive"
+          @click="removeObject"
+        >
+          Удалить безвозвратно
+        </button>
+      </div>
+      <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
+      <button
+        class="btn-small"
+        v-if="!state.starting_print"
+        @click="state.starting_print = true"
+      >
+        Выбрать столбцы для печати
+      </button>
+      <button class="btn-small" v-else @click="printPage">Печать</button>
+    </div>
+    <ModalDescription
+      v-if="state.descriptionKey"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
+    />
+    <ModalOpenFile
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles.length"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+    <ModalOperationPath
+      @unmount="unmount_operation_path"
+      :assembleId="state.assemble_props.id"
+      v-if="state.keyOperationPathModal"
+      :key="state.keyOperationPathModal"
+    />
+    <ModalWorkingsOperations
+      :key="state.key_operation_m"
+      v-if="state.key_operation_m && state.arr_for_operations_modal.length"
+      :working_arr="state.arr_for_operations_modal"
+      :is_type="'ass'"
+    />
+
+    <ModalShipmentsToIzed
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :izd="state.izdForSchipment"
+    />
+
+    <ModalCbed
+      :id="state.open_cbed"
+      :key="state.cbedModalKey"
+      v-if="state.open_cbed"
+    />
+    <ModalProduct
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
+    />
+    <Loader v-if="state.loader" />
+  </div>
+</template>
+
+<script setup>
+import * as XLSX from 'xlsx';
+import print from 'print-js';
+import { random } from 'lodash';
+import { dateToFormat, showMessage } from '@/js/';
+import { eSelectSpan } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import { moreMinusNum } from '@/js/methods';
+import { statusWorkings } from '@/js/operation';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import { precentWorksAsOperation } from '@/js/operation';
+import { computed, onMounted, reactive, watch } from 'vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import { usePrintTable } from '@/extensions/use-print-table';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+
+const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
+const state = reactive({
+  assembles: [],
+  descriptionKey: null,
+  description: '',
+  itemFiles: [],
+  keyWhenModalGenerateFileOpen: random(1, 999),
+
+  operation_stack: [],
+
+  keyOperationPathModal: null,
+  key_operation_m: false,
+  arr_for_operations_modal: [],
+
+  izdForSchipment: null,
+  shipmentKey: null,
+
+  assemblyWorkings: [],
+
+  assemble_props: null,
+
+  loader: false,
+
+  statusWorkings: statusWorkings,
+
+  span: null,
+  selectAssembly: null,
+  isArchive: false,
+
+  open_cbed: null,
+  cbedModalKey: null,
+
+  parametrs_product: null,
+  productModalKey: null,
+
+  sort_type: 'all',
+  sort_readiness: 'any',
+
+  starting_print: false,
+
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  getAssembles: computed(() => assembleStore.getAssembles),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('assembly', 'changeEverything')
+  )
+});
+
+watch(
+  () => state.sort_type,
+  newVal => {
+    assembleStore.sortAssemblyType(newVal);
+  }
+);
+
+watch(
+  () => state.sort_readiness,
+  newVal => {
+    assembleStore.sortAssemblyReadiness(newVal);
+  }
+);
+
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
+
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
+};
+
+const combackArchive = async () => {
+  if (!state.selectAssembly)
+    return showMessage('', 'Выберите объект для изменения', 'w');
+  const res = await assembleStore.fetchCombackAssemble(state.selectAssembly.id);
+  if (res) return showMessage('', 'Сборка возвращена из архива', 's');
+  else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
+};
+
+const keySearch = str => {
+  assembleStore.sortAssemply(str);
+};
+
+const showOperationLength = obj => {
+  return obj?.tech_process?.operations?.length || 0;
+};
+
+const showArchive = () => {
+  state.isArchive = !state.isArchive;
+  assembleStore.fetchAssemble(state.isArchive);
+};
+
+const setObject = (obj, e) => {
+  state.span = eSelectSpan(state.span, e);
+  state.selectAssembly = obj;
+};
+
+const removeObject = async () => {
+  if (!state.selectAssembly)
+    return showMessage('', 'Выберите объект для удаления', 'w');
+  await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
+
+  return showMessage('', 'Статус Сборки изменен', 's');
+};
+
+const printPage = () => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+    font_size: '10pt'
+  });
+
+  state.starting_print = false;
+};
+
+const moreMinNull = num => {
+  return moreMinusNum(num);
+};
+
+const precentWorks = sclad_issue => {
+  return precentWorksAsOperation(sclad_issue);
+};
+
+const returnStatus = (status, precent = null) => {
+  if (
+    status == state.statusWorkings[1] ||
+    status == state.statusWorkings[4] ||
+    precent == '100%'
+  )
+    return 'success_operation';
+  if (status == state.statusWorkings[0]) return 'work_operation';
+  return 'delete_operation';
+};
+
+const toSetOrders = shipments => {
+  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
+};
+
+const openIzd = ass => {
+  const id = ass.cbed.id;
+  if (!id) return false;
+  if (ass.type_izd == 'cbed') {
+    state.open_cbed = id;
+    state.cbedModalKey = random(1, 999);
+  } else {
+    state.parametrs_product = id;
+    state.productModalKey = random(1, 999);
+  }
+};
+
+const openDescription = description => {
+  state.descriptionKey = random(1, 999);
+  state.description = description;
+};
+
+const openDocuments = async (id, type_izd) => {
+  state.loader = true;
+  const obj =
+    type_izd == 'cbed'
+      ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
+      : await productStore.fetchIncludesProduct({
+          includes: ['documents'],
+          id
+        });
+  state.loader = false;
+
+  if (!obj?.documents?.length) return showMessage('', 'Документов нет', 'w');
+
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+  state.itemFiles = obj.documents;
+};
+
+const openOperationPath = assemble => {
+  if (!assemble?.tech_process?.operations)
+    return showMessage('', 'Нет Технологической операции! ', 'w');
+
+  state.assemble_props = assemble;
+  state.keyOperationPathModal = random(1, 999);
+};
+
+const openOperation = () => {
+  state.key_operation_m = random(1, 999);
+};
+
+const returnFirstDate = ass => {
+  const { shipments } = ass?.cbed;
+
+  return shipments && shipments.length
+    ? dateToFormat(shipments[0].date_shipments)
+    : '-';
+};
+
+const toSetOrdersAss = work => {
+  assembleStore.filterAssemblByShipments(work.cbed_ids);
+};
+
+const returnShipmentsDateModal = (izd, type) => {
+  state.izdForSchipment = { izd, type: type };
+  state.shipmentKey = random(1, 999);
+};
+
+const exportToExcel = async () => {
+  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  dt = dt.join('_');
+
+  const tablebody = document.getElementById('tablebody');
+  const formatName = `Сборка от ${dt}`;
+
+  const workbook = XLSX.utils.table_to_book(tablebody, {
+    sheet: 'sheet'
+  });
+
+  const wscols = Array.from({ length: 16 }, (_, inx) => {
+    if (inx === 0) return { wch: 5 };
+    return { wch: 20 };
+  });
+
+  const sheet = workbook.Sheets['sheet'];
+
+  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
+  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
+
+  sheet['!cols'] = wscols;
+  sheet['!cols'][7] = { hidden: true };
+  sheet['!cols'][8] = { hidden: true };
+  sheet['!cols'][10] = { hidden: true };
+  sheet['!cols'][12] = { hidden: true };
+  sheet['!cols'][15] = { hidden: true };
+
+  sheet['A2'] = { t: 's', v: formatName };
+
+  const wopts = {
+    bookType: 'xlsx',
+    bookSST: false,
+    type: 'base64'
+  };
+  const wbout = XLSX.write(workbook, wopts);
+  const mediaType =
+    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+    wbout;
+  window.location.href = mediaType;
+};
+
+const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
+  return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
+};
+
+const clearAllAssemble = async () => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  await assembleStore.fetchAssemble();
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  await assembleStore.fetchAssemble();
+  state.arr_for_operations_modal = state.getAssembles;
+
+  state.loader = false;
+});
+</script>
+<style scoped>
+.table_block > div:first-child {
+  display: flex;
+  margin-top: 10px;
+}
+#operation > p {
+  font-size: small;
+  font-weight: bold;
+  margin: 0;
+}
+
+.table-scroll {
+  max-height: 800px;
+}
+.block {
+  padding: 5px;
+}
+
+.block .btn {
+  margin: 0px;
+}
+
+td {
+  width: 100px;
+  word-break: break-all;
+}
+
+.panel2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-control {
+  margin-top: 10px;
+}
+
+.table-scroll {
+  max-height: 800px;
+  overflow-y: auto;
+}
+</style>

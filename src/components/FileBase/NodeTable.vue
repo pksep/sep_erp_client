@@ -221,7 +221,7 @@
             @click="e => setTr(e.target.parentElement)"
           >
             <td>{{ shipment.number_order }}</td>
-            <td>{{ shipment.date_shipments }}</td>
+            <td>{{ dateToFormat(shipment.date_shipments) }}</td>
           </tr>
           <tr class="td-row">
             <td>...</td>
@@ -320,7 +320,7 @@
     <div class="btn-control">
       <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
-    <DetalModal
+    <ModalDetal
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
@@ -330,7 +330,7 @@
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
     />
-    <ShowProvider
+    <ModalProvider
       :allProvider="state.provider"
       :key="state.keyProvidersModal"
       v-if="state.provider"
@@ -340,10 +340,11 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import DetalModal from '@/components/BaseDetal/DetalModal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
-import ShowProvider from '@/components/BaseProvider/ProviderModal';
+import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
+import { dateToFormat } from '@/js';
 
 const props = defineProps(['file']);
 

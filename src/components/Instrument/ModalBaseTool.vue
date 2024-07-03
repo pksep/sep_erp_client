@@ -28,19 +28,19 @@
         <div class="body_table_instr">
           <DynamicComponentTable
             :title="'Тип (инструмента или оснастки)'"
-            :items="state.allTInstrument"
+            :items="state.allTypeInstrument"
             @search="searchType"
             @clickMat="clickTInstrument"
           />
           <DynamicComponentTable
             :title="'Подтип'"
-            :items="state.allPTInstrument"
+            :items="state.allSubtypeInstrument"
             @search="searchPType"
             @clickMat="clickPTInstrument"
           />
           <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
-            :items="state.allPPTInstrument"
+            :items="state.allInstruments"
             @search="searchName"
             @clickMat="clickPPTInstrument"
             @dbClickMat="dbClickPPTInstrument"
@@ -100,7 +100,7 @@
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -125,9 +125,9 @@ const state = reactive({
   instrumentListId: [],
   loader: false,
 
-  allTInstrument: computed(() => instrumentStore.allTInstrument),
-  allPTInstrument: computed(() => instrumentStore.allPTInstrument),
-  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument),
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  allInstruments: computed(() => instrumentStore.allInstruments),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -203,9 +203,9 @@ const searchName = inst => {
 };
 onMounted(async () => {
   state.loader = true;
+  await instrumentStore.fetchAllInstrumentsType();
+  await instrumentStore.fetchAllInstrumentsSubtype();
   await instrumentStore.fetchAllInstruments();
-  await instrumentStore.getPTInstrumentList();
-  await instrumentStore.getAllNameInstrument();
   if (props.typeInstrument) {
     if (props.typeInstrument == 1)
       instansTools(props.typeInstrument, insRefs.value);

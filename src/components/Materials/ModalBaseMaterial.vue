@@ -28,16 +28,16 @@
               <th v-if="!props.matLightList">Количество</th>
               <th>Действие</th>
             </tr>
-            <tr v-for="item of state.materialList" :key="item.mat">
+            <tr v-for="item of state.materialList" :key="item.id">
               <td class="td_kolvo" v-if="!props.matLightList">
                 <input
                   class="inputs-small"
                   @change="e => changeArt(e.target, item)"
                   type="text"
-                  :value="item.art"
+                  :value="item.articl"
                 />
               </td>
-              <td>{{ item.mat.name }}</td>
+              <td>{{ item.name }}</td>
               <td v-if="!props.matLightList" class="center">
                 <select
                   class="select-small"
@@ -57,10 +57,10 @@
                   class="inputs-small"
                   @change="e => changeKolvo(e.target, item)"
                   type="number"
-                  :value="item.kol"
+                  :value="item.quantity"
                 />
               </td>
-              <td class="delete_span" @click="delMat(item.mat.id)">удалить</td>
+              <td class="delete_span" @click="delMat(item.id)">удалить</td>
             </tr>
           </table>
         </div>
@@ -103,10 +103,17 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Создать изделие
+ * [DiscoveryConditions]:
+ * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
+ */
+
 import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
 
@@ -145,7 +152,7 @@ const addMaterialToList = () => {
   let add = true;
   if (state.materialList.length > 0) {
     for (const mat of state.materialList) {
-      if (mat.mat.id == state.material.id) add = false;
+      if (mat.id == state.material.id) add = false;
     }
   }
   if (!add) return false;
@@ -157,35 +164,35 @@ const addMaterialToList = () => {
     for (const units of units_measurement) {
       if (units.used) ez = units.units_type;
     }
-
   state.materialListId.push(state.material.id);
   state.materialList.push({
-    art: '',
-    mat: state.material,
-    kol: 1,
-    ez: ez
+    articl: '',
+    id: state.material.id,
+    name: state.material?.name,
+    quantity: 1,
+    units: ez
   });
 };
 
 const showUnitByInx = (item, _inx) => {
-  const units_measurement = item?.mat?.units_measurement;
+  const units_measurement = item?.units_measurement;
   if (!units_measurement || !units_measurement[_inx]) return false;
 
   return units_measurement[_inx]?.used;
 };
 
 const delMat = id => {
-  state.materialList = state.materialList.filter(mat => mat.mat.id != id);
+  state.materialList = state.materialList.filter(mat => mat.id != id);
   state.materialListId = state.materialListId.filter(mat => mat != id);
 };
 
 const addMaterials = () => {
   for (const mat in state.materialList) {
-    if (!Number(state.materialList[mat].ez)) {
+    if (!Number(state.materialList[mat].units)) {
       let count = 1;
-      for (const obj in state.materialList[mat].ez) {
-        if (state.materialList[mat].ez[obj]) {
-          state.materialList[mat].ez = count;
+      for (const obj in state.materialList[mat].units) {
+        if (state.materialList[mat].units[obj]) {
+          state.materialList[mat].units = count;
           break;
         }
         count++;
@@ -215,36 +222,33 @@ const exit = () => {
 };
 
 const changeKolvo = (val, mat) => {
-  mat.kol = val.value;
+  mat.quantity = val.value;
 };
 
 const changeArt = (val, mat) => {
-  mat.art = val.value;
+  mat.articl = val.value;
 };
 
 const selecter = (val, mat) => {
-  mat.ez = val.value;
+  mat.units = val.value;
 };
 
 onMounted(async () => {
   if (props.allMaterial) {
     for (const item of props.allMaterial) {
-      if (!item.mat?.units_measurement) {
+      if (!item?.units_measurement) {
         const material = await materialStore.fetchGetOneMaterial({
-          id: item.mat?.id,
+          id: item?.id,
           light: true
         });
         if (material)
           state.materialList.push({
             ...item,
-            mat: {
-              ...item.mat,
-              units_measurement: material.units_measurement
-            }
+            units_measurement: material.units_measurement
           });
       } else state.materialList.push(item);
 
-      state.materialListId.push(item.mat.id);
+      state.materialListId.push(item.id);
     }
   }
 });

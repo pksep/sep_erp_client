@@ -2,7 +2,7 @@
   <table class="table-base-detal">
     <tr>
       <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ state.allPPTInstrument.length }}
+        Кол-во: {{ state.allInstruments.length }}
       </th>
     </tr>
     <tbody class="fixed_table_10">
@@ -20,14 +20,14 @@
       </tr>
     </tbody>
     <tr
-      v-for="instr in state.allPPTInstrument"
+      v-for="instr in state.allInstruments"
       :key="instr"
       class="td-row"
       @click="e => setObject(instr, e.target.parentElement)"
     >
-      <td v-if="instr?.instrumentType?.instans == 1">Инструмент</td>
-      <td v-else-if="instr?.instrumentType?.instans == 2">Оснастка</td>
-      <td v-else-if="instr?.instrumentType?.instans == 3">
+      <td v-if="instr?.instrumentType?.instance_type == 1">Инструмент</td>
+      <td v-else-if="instr?.instrumentType?.instance_type == 2">Оснастка</td>
+      <td v-else-if="instr?.instrumentType?.instance_type == 3">
         Мерительный инструмент
       </td>
       <td v-else>-</td>
@@ -44,7 +44,7 @@ const instrumentStore = useInstrumentStore();
 const state = reactive({
   selected: null,
   tr: null,
-  allPPTInstrument: computed(() => instrumentStore.allPPTInstrument)
+  allInstruments: computed(() => instrumentStore.allInstruments)
 });
 
 const setObject = (instr, e) => {

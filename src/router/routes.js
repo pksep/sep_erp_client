@@ -1,5 +1,5 @@
 // Views
-import WorkTable from '@/views/WorkTable';
+import WorkTable from '@/views/sidebar/WorkTable';
 import settings from '@/views/Settings';
 import UsersPage from '@/views/settings/UsersPage';
 import EdizmPage from '@/views/settings/EdizmPage';
@@ -16,28 +16,29 @@ import LibbaryPage from '@/views/settings/LibbaryPage';
 import PriceHorsPage from '@/views/settings/PriceHorsPage';
 import SaveBaseData from '@/views/settings/SaveBaseData';
 import AddEditUser from '@/views/settings/AddEditUser';
-import FileBase from '@/views/FileBase';
-import BaseMaterial from '@/views/BaseMaterial';
-import BaseBuyer from '@/views/BaseBuyer';
-import BaseProvider from '@/views/BaseProvider';
-import BaseTools from '@/views/BaseTools';
-import BaseEquipment from '@/views/BaseEquipment';
-import BaseDetals from '@/views/BaseDetals';
-import Sclad from '@/views/Sclad';
-import CbEd from '@/views/CbEd';
-import Product from '@/views/Product';
-import IssueShipment from '@/views/IssueShipment';
-import Assembly from '@/views/Assembly';
-import Metalloworking from '@/views/Metalloworking';
-import Library from '@/views/Library';
-import ResultWork from '@/views/ResultWork';
-import Issues from '@/views/Issues';
-import BaseInventary from '@/views/BaseInventary';
-import Archive from '@/views/Archive';
+import BaseFile from '@/views/sidebar/BaseFile';
+import BaseMaterial from '@/views/sidebar/BaseMaterial';
+import BaseBuyer from '@/views/sidebar/BaseBuyer';
+import BaseProvider from '@/views/sidebar/BaseProvider';
+import BaseTools from '@/views/sidebar/BaseTools';
+import BaseEquipment from '@/views/sidebar/BaseEquipment';
+import BaseDetals from '@/views/sidebar/BaseDetals';
+import Sclad from '@/views/sidebar/Sclad';
+import BaseCbEd from '@/views/sidebar/BaseCbEd';
+import Product from '@/views/sidebar/Product';
+import IssueShipment from '@/views/sidebar/IssueShipment';
+import Assembly from '@/views/sidebar/Assembly';
+import Metalloworking from '@/views/sidebar/Metalloworking';
+import Library from '@/views/sidebar/Library';
+import ResultWork from '@/views/sidebar/ResultWork';
+import Issues from '@/views/sidebar/Issues';
+import BaseInventary from '@/views/sidebar/BaseInventary';
+import Archive from '@/views/sidebar/Archive';
 import Actions from '@/views/settings/Actions';
 import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
-import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask';
+import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
+import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
 
 // Components
 import AddMaterialBase from '@/components/Materials/BaseMaterialAdd';
@@ -69,25 +70,25 @@ import OrderSuppliers from '@/components/Sclad/OrderSuppliers/OrderSuppliers';
 import CompletCbed from '@/components/Sclad/Complect/CompletCbed/CompletCbed';
 import CompletIzd from '@/components/Sclad/Complect/ComplectIzd/ComplectIzd';
 import IssueToPull from '@/components/Sclad/IssueToPull/IssueToPull';
-import OrderToWay from '@/components/Sclad/OrderToWay/IndexWay';
-import MovingOrder from '@/components/Sclad/MovingOrder/Index';
-import OstatolMat from '@/components/Sclad/OstatkiMat/Index';
-import OstatolProdCbDet from '@/components/Sclad/OstatkPCBD/Index';
-import DefMatPlan from '@/components/Sclad/DefMatPlan/Index';
-import DefMatPlanAssembly from '@/components/Sclad/DefMatPlanAss/Index';
-import CuttingCircle from '@/components/Sclad/CuttingCircle/Index';
-import CuttingList from '@/components/Sclad/CuttingList/Index';
-import ConsumptionAll from '@/components/Sclad/ConsumptionAll/Index';
-import ConsumptionSclad from '@/components/Sclad/ConsumptionSclad/Index';
-import ComingSclad from '@/components/Sclad/ComingToSclad/Index';
-import ScladTrash from '@/components/Sclad/ScladTrash/Index';
-import OrderComplite from '@/components/Sclad/OrderComplit/Index';
-import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/Index';
-import AssemblySclad from '@/components/Sclad/AssemblySclad/Index';
-import ComplectMetall from '@/components/Sclad/ComplectMetall/Index';
-import Complectkit from '@/components/Sclad/Complect/ComplectKit/Index';
-import Revision from '@/components/Sclad/Revision/Index';
-import MovementObject from '@/components/Sclad/MovementObject/Index';
+import OrderToWay from '@/components/Sclad/OrderToWay/OrderToWay';
+import MovingOrder from '@/components/Sclad/MovingOrder/MovingOrder';
+import OstatolMat from '@/components/Sclad/OstatkiMat/OstatkiMat';
+import OstatolProdCbDet from '@/components/Sclad/OstatkPCBD/OstatkPCBD';
+import DefMatPlan from '@/components/Sclad/DefMatPlan/DefMatPlan';
+import DefMatPlanAssembly from '@/components/Sclad/DefMatPlanAss/DefMatPlanAss';
+import CuttingCircle from '@/components/Sclad/CuttingCircle/CuttingCircle';
+import CuttingList from '@/components/Sclad/CuttingList/CuttingList';
+import ConsumptionAll from '@/components/Sclad/ConsumptionAll/ConsumptionAll';
+import ConsumptionSclad from '@/components/Sclad/ConsumptionSclad/ConsumptionSclad';
+import ComingSclad from '@/components/Sclad/ComingToSclad/ComingToSclad';
+import ScladTrash from '@/components/Sclad/ScladTrash/ScladTrash';
+import OrderComplite from '@/components/Sclad/OrderComplit/OrderComplit';
+import MetalloworkingSclad from '@/components/Sclad/MetalloworkingSclad/MetalloworkingSclad';
+import AssemblySclad from '@/components/Sclad/AssemblySclad/AssemblySclad';
+import ComplectMetall from '@/components/Sclad/ComplectMetall/ComplectMetall';
+import Complectkit from '@/components/Sclad/Complect/ComplectKit/ComplectKit';
+import Revision from '@/components/Sclad/Revision/Revision';
+import MovementObject from '@/components/Sclad/MovementObject/MovementObject';
 
 export const routes = [
   {
@@ -308,7 +309,7 @@ export const routes = [
   {
     path: '/cbed',
     name: 'Сборочная Еденица',
-    component: CbEd
+    component: BaseCbEd
   },
   {
     path: '/sclad',
@@ -399,7 +400,7 @@ export const routes = [
   {
     path: '/filebase',
     name: 'База Файлов',
-    component: FileBase
+    component: BaseFile
   },
   {
     path: '/settings',
@@ -529,8 +530,14 @@ export const routes = [
   },
   {
     path: '/create-production-task',
-    name: 'Создать производственное задание',
+    name: 'Создание производственного задания',
     component: CreateProductionTask
+  },
+  {
+    path: '/task-by-user/:taskId/:userId',
+    name: 'Производственное задание для пользователя',
+    component: ProductionTaskByUser,
+    props: true
   },
   {
     path: '/:catchAll(.*)',

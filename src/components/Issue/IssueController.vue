@@ -60,7 +60,7 @@
         </tr>
       </table>
     </div>
-    <AddIssue
+    <ModalAddIssue
       v-if="state.showAddIssue"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"
@@ -72,7 +72,7 @@
 import { random } from 'lodash';
 import { dateIncrementHors } from '@/js/';
 import { eSelectSpan } from '../../js/methods';
-import AddIssue from '@/components/Issue/AddIssue';
+import ModalAddIssue from '@/components/Issue/ModalAddIssue';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useIssueStore } from '@/stores/issue.ts';

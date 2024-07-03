@@ -57,7 +57,7 @@
                   />
                 </td>
                 <td class="center">{{ item.shipments_kolvo }}</td>
-                <td class="center">{{ item.assemble_kolvo }}</td>
+                <td class="center">{{ item.production_ordered }}</td>
                 <td class="center">{{ item.needs_for_izd }}</td>
                 <td class="center">{{ item.needs_for_izd_sclad }}</td>
               </tr>
@@ -69,18 +69,18 @@
         <p><strong>Итого: </strong>{{ state.all_needs_count }}</p>
 
         <MiniLoader v-if="state.loader" />
-        <ShipmentsModal
+        <ModalShipmentsToIzed
           v-if="state.shipments_key"
           :key="state.shipments_key"
           :izd="state.izd_for_shipments"
           :acess="props.acess"
         />
-        <CbedModalInfo
+        <ModalCbed
           v-if="state.modal_info_props_id && state.cbed_info_key"
           :id="state.modal_info_props_id"
           :key="state.cbed_info_key"
         />
-        <ProductModalInfo
+        <ModalProduct
           v-if="state.modal_info_props_id && state.product_info_key"
           :id="state.modal_info_props_id"
           :key="state.product_info_key"
@@ -90,13 +90,20 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на ячейку в колонке "Потребность по заказам склада"
+ */
+
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/useModal';
+import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad.ts';
 
 const scladStore = useScladStore();
@@ -131,11 +138,9 @@ const state = reactive({
 });
 
 const getCountForIzd = izd => {
-  const prefix = props.type == 'detal' ? 'det' : 'cb';
-
   for (const item of izd.childrens) {
-    if (item[prefix].id === props.id) {
-      return Number(item.kol);
+    if (item.id === props.id) {
+      return Number(item.quantity);
     }
   }
 };
@@ -168,7 +173,7 @@ onMounted(async () => {
 
   for (const item of data.products) {
     item.needs_for_izd = getCountForIzd(item);
-    item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+    item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
     item.type = 'prod';
     state.parents.push(item);
@@ -178,7 +183,7 @@ onMounted(async () => {
 
   for (const item of data.cbeds) {
     item.needs_for_izd = getCountForIzd(item);
-    item.needs_for_izd_sclad = item.needs_for_izd * item.assemble_kolvo;
+    item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
     item.type = 'cbed';
     state.parents.push(item);

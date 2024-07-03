@@ -5,6 +5,7 @@ import { defineStore } from 'pinia';
 export const useProvidersStore = defineStore('providers', {
   state: () => ({
     _providers: [],
+    _providersCount: 0,
     _onTimeProvider: [],
     _oneProvider: {},
 
@@ -13,6 +14,7 @@ export const useProvidersStore = defineStore('providers', {
     _searchProvider: [],
 
     _deliveries: [],
+    _deliveriesCount: 0,
     _waybills: [],
     _waybillsCount: 0,
     _waybillsSort: [],
@@ -31,8 +33,10 @@ export const useProvidersStore = defineStore('providers', {
   }),
   getters: {
     allProvider: state => state._providers,
+    allProviderCount: state => state._providersCount,
     getSetProvider: state => state._oneProvider,
     getAllDeliveries: state => state._deliveries,
+    getAllDeliveriesCount: state => state._deliveriesCount,
     getAllWaybills: state => state._waybills,
     getAllWaybillsCount: state => state._waybillsCount,
     getMaterialProvider: state => state._material,
@@ -46,6 +50,21 @@ export const useProvidersStore = defineStore('providers', {
 
       const result = await res.json();
       this.setAllProvider(result);
+      return result;
+    },
+    async fetchAllProvidersPaginatoin(data) {
+      const res = await Req(`api/provider/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllProviderPagination(result);
       return result;
     },
     async fetchGetProvidersArchive() {
@@ -88,6 +107,21 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
+    async fetchGetDeliveriesPagination(data) {
+      const res = await Req(`api/deliveries/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllDeliveriesPagination(result);
+      return result;
+    },
     async updateDeliveries(data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
@@ -105,15 +139,17 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
+
     async fetchPushWaybillCreate(data) {
-      const res = await Req(`api/waybill/create`, {
+      const result = await Reqi(`api/waybill/create`, {
         method: 'POST',
         body: data
       });
-      if (!res.ok) return false;
+      if (!result) return false;
 
-      const result = await res.json();
-      return result;
+      const waybill = await this.fetchWaybillById(result.id);
+      this._waybills.unshift(waybill);
+      return waybill;
     },
     /**
      * @todo удалить. нигде не используется
@@ -145,13 +181,18 @@ export const useProvidersStore = defineStore('providers', {
       return coming_id;
     },
     async fetchWaybill(data) {
-      const res = await Req(`api/waybill`, {
-        query: {
+      const res = await Req(`api/waybill/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'POST',
+        body: JSON.stringify({
           page: data.currentPage,
           start: data.start,
           end: data.end,
           searchString: data.searchString
-        }
+        })
       });
       if (!res.ok) return false;
 
@@ -160,8 +201,8 @@ export const useProvidersStore = defineStore('providers', {
       return result;
     },
     async fetchWaybillById(waybill_id) {
-      const res = await Reqi(`api/waybill/${waybill_id}`);
-      return res;
+      const result = await Reqi(`api/waybill/${waybill_id}`);
+      return result;
     },
     async getWaybillByStockOrder({ stock_order_id, stock_type }) {
       const res = await Reqi(
@@ -189,16 +230,23 @@ export const useProvidersStore = defineStore('providers', {
       return result;
     },
     setAllWaybill(result) {
-      this._waybills = this._waybills.concat(...result.rows);
+      this._waybills = this._waybills.concat(result.rows);
       this._waybillsCount = result.rows.length
         ? result.count
         : this._waybills.length;
     },
     clearWaybill() {
-      this.waybills = [];
+      this._waybills = [];
     },
     setAllDeliveries(result) {
       this._deliveries = result;
+    },
+    clearDelivery() {
+      this._deliveries = [];
+    },
+    setAllDeliveriesPagination(result) {
+      this._deliveries = this._deliveries.concat(result.rows);
+      this._deliveriesCount = result.rows.length ? result.count : 0;
     },
     setAllProvider(result) {
       this._providers = result;
@@ -333,6 +381,13 @@ export const useProvidersStore = defineStore('providers', {
       this._middlewareDateWaylbill = this._middlewareDateWaylbill.filter(
         el => el.id != id
       );
+    },
+    clearAllProvider() {
+      this._providers = [];
+    },
+    setAllProviderPagination(result) {
+      this._providers = this._providers.concat(result.rows);
+      this._providersCount = result.rows.length ? result.count : 0;
     }
   }
 });

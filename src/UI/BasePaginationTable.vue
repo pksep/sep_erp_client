@@ -1,5 +1,9 @@
 <template>
-  <div :class="`scroll-table ${props.type}`" ref="scrollRef">
+  <div
+    :style="{ width: props.width }"
+    :class="`scroll-table ${props.type}`"
+    ref="scrollRef"
+  >
     <QuickFilter
       @attention="
         () => {
@@ -19,7 +23,7 @@
       :hide_filter_responsibil="props.isShowResponsibleFilter"
     />
     <MiniLoader v-if="state.loader" />
-    <table v-else class="table-base-detal">
+    <table class="table-base-detal">
       <tr>
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
@@ -72,6 +76,10 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  width: {
+    type: String,
+    default: '470px'
+  },
   itemsLength: {
     type: Number,
     default: 0
@@ -89,12 +97,12 @@ const props = defineProps({
     default: 0
   },
   listCbed: {
-    default: '',
-    type: String
+    type: Array,
+    default: () => []
   },
   listDetal: {
-    default: '',
-    type: String
+    type: Array,
+    default: () => []
   }
 });
 const state = reactive({
@@ -158,8 +166,8 @@ const updateData = async () => {
     isSortedByDate: state.isSortedByDate,
     isSortedByOwn: state.isSortedByOwn,
     isSortedByOperations: state.isSortedByOperations,
-    listCbed: props.listCbed,
-    listDetal: props.listDetal
+    listCbed: JSON.stringify(props.listCbed),
+    listDetal: JSON.stringify(props.listDetal)
   });
   state.loader = false;
 };
@@ -226,7 +234,7 @@ onUnmounted(() => {
 <style scoped>
 .table-base-detal {
   float: left;
-  width: 470px;
+  width: 100%;
 }
 
 td {
@@ -235,7 +243,7 @@ td {
 
 .scroll-table {
   height: 700px;
-  width: 470px !important;
+  position: relative;
 }
 
 table {

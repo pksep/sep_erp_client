@@ -79,24 +79,6 @@ function returnTypePosition(type) {
   }
 }
 
-function parseSpetification(obj) {
-  let materialList = [],
-    listPokDet = [],
-    listDetal = [],
-    listCbed = [];
-
-  try {
-    if (obj.materialList) materialList = JSON.parse(obj.materialList);
-    if (obj.listPokDet) listPokDet = JSON.parse(obj.listPokDet);
-    if (obj.listDetal) listDetal = JSON.parse(obj.listDetal);
-    if (obj.listCbed) listCbed = JSON.parse(obj.listCbed);
-  } catch (e) {
-    console.error(e);
-  }
-
-  return { materialList, listPokDet, listDetal, listCbed };
-}
-
 function sliceName(str, len = 22) {
   if (!str) return '-';
   if (str.length > len) {
@@ -212,16 +194,74 @@ export function copyObject(object) {
   return newObject;
 }
 
+/**
+ * Процент готовности, рассчитывается соотношения заказанного кол-ва
+ * и кол-ва отметок об выполнении во всех операциях
+ * @param {*} work - metall || ass
+ * @returns
+ */
+function precentWorksAsOperation(work, brak = false) {
+  const tp =
+    work?.detal?.techProcesses ||
+    work?.cbed?.techProcesses ||
+    work?.product?.techProcesses;
+  if (!tp || !tp.operations || !tp.operations.length) return 0;
+
+  let kolComplit = 0;
+  for (const item of tp.operations) {
+    if (!item?.marks.length) continue;
+    kolComplit += returnKolvoCreate(item, brak);
+  }
+  const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
+  const precent = ((kolComplit * 100) / kolDetalForOpetaion).toFixed(0);
+
+  work.kolComplitOperation = kolComplit;
+  return precent;
+}
+
+function openInNewTab(url) {
+  window.open(url, '_blank');
+}
+
+/**
+ * Возвращаем кол-во выполнненых отметок
+ * @param {*} oper
+ * @returns number
+ */
+function returnKolvoCreate(oper, brak = true) {
+  if (!oper.marks || !oper.marks.length) return 0;
+  // Брак не берем в учет
+  const sortMarks = oper.marks.filter(el => el.brak == brak || el.ban);
+
+  let kol = 0;
+  for (const mark of sortMarks) {
+    kol += mark.kol;
+  }
+  return kol;
+}
+
+const computedClass = obj => {
+  return (
+    Object.entries(obj)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .filter(([key, value]) => value)
+      .map(([key]) => key)
+      .join(' ')
+  );
+};
+
 export {
+  precentWorksAsOperation,
   eSelectSpan,
   posToDeliveries,
   returnTypePosition,
-  parseSpetification,
   sliceName,
   getBuyerFilter,
   moreMinusNum,
   lessPlusNum,
   sortDateShipmentsWorkings,
   returnDificit,
-  sortDateShipments
+  sortDateShipments,
+  computedClass,
+  openInNewTab
 };

@@ -145,7 +145,9 @@
                 {{ product.shipments_kolvo }}
               </td>
               <!-- Потребность по Заказам покупател  -->
-              <td class="center min_width-100">{{ product.product_kolvo }}</td>
+              <td class="center min_width-100">
+                {{ product.quantity }}
+              </td>
               <!-- Остаток -->
               <td class="center min_width-100">{{ product?.min_remaining }}</td>
               <!-- Минимальный остаток -->
@@ -164,12 +166,14 @@
               </td>
               <td class="center min_width-100"></td>
               <!-- Общая норма времени -->
-              <td class="center min_width-100">{{ product.assemble_kolvo }}</td>
+              <td class="center min_width-100">
+                {{ product.production_ordered }}
+              </td>
               <!-- Заказано на производстве -->
               <td class="center min_width-100">
                 {{
-                  product.assemble_kolvo +
-                  product.product_kolvo -
+                  product.production_ordered +
+                  product.quantity -
                   product.shipments_kolvo
                 }}
               </td>
@@ -178,9 +182,9 @@
               <!-- Ур. комплектации -->
               <td
                 v-if="
-                  product.assemble_kolvo > 0 &&
-                  product.product_kolvo +
-                    product.assemble_kolvo -
+                  product.production_ordered > 0 &&
+                  product.quantity +
+                    product.production_ordered -
                     product.shipments_kolvo >=
                     product.min_remaining
                 "
@@ -214,29 +218,29 @@
         </div>
       </div>
     </div>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <NormTimeOperation
+    <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.select_izd"
       :type="'prod'"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       :izd="state.izdForSchipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <StartProduction
+    <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :parametrs="state.parametrs"
@@ -248,13 +252,13 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalDescription from '@/UI/ModalDescription';
 import { returnShipmentsDate } from '@/js/operation';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import StartProduction from '@/components/Sclad/StartProductionModal';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
+import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeficitStore } from '@/stores/deficit.ts';
@@ -320,7 +324,7 @@ watch(
 const unmount_start_production = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
 

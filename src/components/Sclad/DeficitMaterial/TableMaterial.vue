@@ -1,3 +1,4 @@
+<!-- компонент не работает. нужно определить функцию getRowspanCount из миксина -->
 <template>
   <div class="table_body">
     <table id="tablebody">
@@ -222,19 +223,19 @@
       </tbody>
     </table>
 
-    <MaterialParentModal
+    <ModalMaterialParent
       :mat_id="mat_id"
       v-if="mat_id"
       :key="materialParentKey"
     />
-    <ShipmentsModal
+    <ModalShipmentsToMaterial
       :shipments="shipments"
       :shipments_key="shipments_key"
       :izd="material"
       :key="shipments_key"
       v-if="shipments_key"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="descriptionKey"
       :key="descriptionKey"
       :parametrs="description"
@@ -247,9 +248,9 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import ShipmentsModal from './ShipmentsToMaterial';
-import MaterialParentModal from './MaterialParentModal';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalShipmentsToMaterial from './ModalShipmentsToMaterial';
+import ModalMaterialParent from './ModalMaterialParent';
+import ModalDescription from '@/UI/ModalDescription';
 import { reactive, onMounted, computed } from 'vue';
 import { useDeficitStore } from '@/stores/deficit.ts';
 import { useMaterialStore } from '@/stores/material';

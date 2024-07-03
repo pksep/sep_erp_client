@@ -142,7 +142,7 @@
               <a class="href">{{ cbed.deficit_by_sclad }}</a>
             </td>
             <!-- Потребность по заказам склада -->
-            <td class="center min_width-100">{{ cbed.cbed_kolvo }}</td>
+            <td class="center min_width-100">{{ cbed.quantity }}</td>
             <!-- Остаток -->
             <td class="center min_width-100">
               {{ cbed.remainder_after_coming - cbed.min_remaining }}
@@ -171,11 +171,11 @@
               }}
             </td>
             <!-- Общее время выполения на сборку  -->
-            <td class="center min_width-100">{{ cbed.assemble_kolvo }}</td>
+            <td class="center min_width-100">{{ cbed.production_ordered }}</td>
             <!-- Заказано на производстве -->
             <td class="center min_width-100">
               {{
-                cbed.assemble_kolvo + cbed.cbed_kolvo - cbed.deficit_by_sclad
+                cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad
               }}
             </td>
             <!-- Реальный остаток с учетом -->
@@ -183,8 +183,10 @@
             <!-- Уровень компленктации -->
             <td
               v-if="
-                cbed.assemble_kolvo > 0 &&
-                cbed.assemble_kolvo + cbed.cbed_kolvo - cbed.deficit_by_sclad >=
+                cbed.production_ordered > 0 &&
+                cbed.production_ordered +
+                  cbed.quantity -
+                  cbed.deficit_by_sclad >=
                   cbed.min_remaining
               "
               class="center min_width-100 success_operation"
@@ -216,37 +218,37 @@
         </div>
       </div>
     </div>
-    <StartProduction
+    <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :parametrs="state.parametrs"
       :acess="state.hasAcess"
       @unmount="unmount_start_production"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <NormTimeOperation
+    <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.select_izd"
       :type="'cbed'"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       :izd="state.izdForSchipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
     />
     <ModalNeedShipmentsToSclad
-      :id="select_izd?.id"
+      :id="state.select_izd?.id"
       :key="state.modal_need_ship_key"
       :type="'cbed'"
       v-if="state.modal_need_ship_key && state.select_izd"
@@ -257,13 +259,13 @@
 <script setup>
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 import { returnShipmentsDate } from '../../../js/operation';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import StartProduction from '@/components/Sclad/StartProductionModal';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import NormTimeOperation from '@/components/Sclad/NormTimeOperationModal';
+import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -325,7 +327,7 @@ watch(
 const unmount_start_production = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.assemble_kolvo += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
 

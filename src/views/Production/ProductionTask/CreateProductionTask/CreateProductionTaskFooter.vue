@@ -1,0 +1,48 @@
+<template>
+  <div class="footer">
+    <div>
+      <span>Дата выполнения ПЗ: </span>
+      <DatePicterCustom
+        @unmount="changeDatePicter"
+        :noFormat="true"
+        :dateStart="dateToFormat(dateToTimestampFormat(new Date()))"
+      />
+    </div>
+    <button class="btn-small btn-add btn" @click="saveEvent">Создать ПЗ</button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import DatePicterCustom from '@/UI/DatePicter';
+import { dateToTimestampFormat, dateToFormat } from '@/js';
+import { reactive, defineEmits } from 'vue';
+
+const emits = defineEmits(['unmountSaveEvent']);
+const state = reactive({
+  dueDate: new Date()
+});
+
+const changeDatePicter = date => (state.dueDate = date);
+
+const saveEvent = () => {
+  emits('unmountSaveEvent', state.dueDate);
+};
+</script>
+
+<style scoped>
+.btn {
+  padding: 0;
+  margin: 0;
+  margin-top: 5px;
+}
+.footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.footer > div {
+  display: flex;
+  align-items: center;
+}
+</style>

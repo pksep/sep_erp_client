@@ -3,7 +3,9 @@
     <div class="block" v-if="state.getOneShipments">
       <p class="p_flex">
         <span>Дата заказа:</span>
-        <DatePicterCustom :dateStart="state.getOneShipments.date_order" />
+        <DatePicterCustom
+          :dateStart="dateToFormat(state.getOneShipments.date_order)"
+        />
         <span>Выбранное изделие: </span>
         <span
           v-if="state.select_product && !state.is_not_product"
@@ -24,7 +26,7 @@
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments.date_shipments"
-          :dateStart="state.getOneShipments.date_shipments"
+          :dateStart="dateToFormat(state.getOneShipments.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input
@@ -101,7 +103,7 @@
         <td class="center">{{ ko.kol }}</td>
       </tr>
     </table>
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
@@ -117,11 +119,12 @@ import print from 'print-js';
 import { shipmentsNullOne } from '@/js/';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import { useModal } from '@/extensions/useModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import { useModal } from '@/extensions/use-modal';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { dateToFormat } from '@/js';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

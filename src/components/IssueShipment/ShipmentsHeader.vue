@@ -6,7 +6,7 @@
         <span>Дата заказа:</span>
         <DatePicterCustom
           :key="state.getOneShipments.date_order"
-          :dateStart="state.getOneShipments.date_order"
+          :dateStart="dateToFormat(state.getOneShipments.date_order)"
         />
         <span>Выбранное изделие: </span>
         <span
@@ -34,7 +34,7 @@
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments.date_shipments"
-          :dateStart="state.getOneShipments.date_shipments"
+          :dateStart="dateToFormat(state.getOneShipments.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input
@@ -67,7 +67,7 @@
         </span>
       </p>
     </div>
-    <ProductModalInfo
+    <ModalProduct
       :id="parametrs_product"
       :key="productModalKey"
       v-if="parametrs_product"
@@ -79,11 +79,12 @@
 import { random } from 'lodash';
 import { sliceName } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { dateToFormat } from '@/js';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

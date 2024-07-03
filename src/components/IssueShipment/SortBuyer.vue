@@ -1,14 +1,14 @@
 <template>
   <div class="main">
     <p>
-      <button class="btn-small" @click="openBuyerModal">
+      <button class="btn-small" @click="openModalListBuyer">
         Выбрать Покупателя:
       </button>
       <span>{{
         state.set_buyer ? sliceNameHandle(state.set_buyer.name) : 'все'
       }}</span>
     </p>
-    <BuyerModal
+    <ModalListBuyer
       :key="state.buyer_key"
       v-if="state.buyer_show"
       @unmount="unmount_buyer"
@@ -19,7 +19,7 @@
 <script setup>
 import { random } from 'lodash';
 import { sliceName } from '@/js/methods';
-import BuyerModal from '@/components/BaseBuyer/ListBuyer';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 import { reactive } from 'vue';
 
 const emit = defineEmits(['unmount']);
@@ -39,7 +39,7 @@ const sliceNameHandle = str => {
   return sliceName(str);
 };
 
-const openBuyerModal = () => {
+const openModalListBuyer = () => {
   state.set_buyer = null;
   state.buyer_key = random(1, 999);
   state.buyer_show = true;

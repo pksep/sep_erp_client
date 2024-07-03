@@ -111,20 +111,20 @@
         </tr>
       </tbody>
     </table>
-    <DescriptionModal
+    <ModalDescription
       v-if="state.show_des"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
 
-    <UpdateMark
+    <ModalMark
       v-if="state.mark_key && state.mark_id && state.isUpdate"
       :key="state.mark_key"
       :update="true"
       :mark_id="state.mark_id"
       @unmount="unmount_marks_update"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
       :parametrs="state.mark_data"
@@ -136,9 +136,8 @@
 <script setup>
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/js/operation';
-import UpdateMark from '@/components/Sclad/MarkModal';
-import CreateMark from '@/components/Sclad/MarkModal';
-import DescriptionModal from '@/UI/DescriptionModal';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/js/operation';
 import { showMessage } from '@/js';
 import { eSelectSpan } from '@/js/methods';

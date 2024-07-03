@@ -36,25 +36,25 @@
       <td @dblclick="e => setObject(prod, e.target.parentElement)">
         {{ prod.name }}
       </td>
-      <td class="center">{{ prod?.update_kolvo || prod.product_kolvo }}</td>
+      <td class="center">{{ prod?.update_kolvo || prod.quantity }}</td>
       <td class="center">
         <div
           class="edit_pen"
           :contenteditable="true"
           @keyup.enter="e => updateKolvo(prod, e)"
         >
-          {{ prod?.product_kolvo || 0 }}
+          {{ prod?.quantity || 0 }}
         </div>
       </td>
     </tr>
   </table>
 
-  <ProductModalInfo
+  <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
   />
-  <PromptMiniModal
+  <ModalPromptMini
     v-if="state.keyPromptModal"
     :key="state.keyPromptModal"
     :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
@@ -64,9 +64,9 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import PromptMiniModal from '@/UI/PromptMiniModal';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
-import useRevisionTable from '@/extensions/useRevisionTable';
+import ModalPromptMini from '@/UI/ModalPromptMini';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed } from 'vue';
 import { useProductStore } from '@/stores/product';
 

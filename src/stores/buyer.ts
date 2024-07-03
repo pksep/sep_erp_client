@@ -5,6 +5,7 @@ import { defineStore } from 'pinia';
 export const useBuyerStore = defineStore('buyer', {
   state: () => ({
     _buyer: [],
+    _buyerCount: 0,
     _buyerFilter: [],
     _onebuyer: {},
     _searchBuyer: [],
@@ -13,6 +14,7 @@ export const useBuyerStore = defineStore('buyer', {
   }),
   getters: {
     allBuyer: state => state._buyer,
+    allBuyerCount: state => state._buyerCount,
     getSetBuyer: state => state._onebuyer
   },
   actions: {
@@ -22,6 +24,21 @@ export const useBuyerStore = defineStore('buyer', {
 
       const result = await res.json();
       this.setAllBuyer(result);
+      return result;
+    },
+    async fetchAllBuyersPaginatoin(data) {
+      const res = await Req(`api/buyer/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setAllBuyerPagination(result);
       return result;
     },
     async fetchAllBuyersArchive() {
@@ -101,6 +118,13 @@ export const useBuyerStore = defineStore('buyer', {
     },
     setAllBuyer(result) {
       this._buyer = result;
+    },
+    setAllBuyerPagination(result) {
+      this._buyer = this._buyer.concat(result.rows);
+      this._buyerCount = result.rows.length ? result.count : 0;
+    },
+    clearAllBuyer() {
+      this._buyer = [];
     },
     removeBuyer(id) {
       this._buyer = this._buyer.filter(buyer => buyer.id != id);

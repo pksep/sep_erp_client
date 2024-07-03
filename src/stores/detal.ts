@@ -3,13 +3,14 @@ import { sortState } from '@/js/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
+import { GetOneDetalDto } from './dto/detal.dto';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
     _detal: [],
     _filterDetal: [],
     _middleware_detals: [],
-    _select_detal: {},
+    _select_detal: null,
     _detalCount: 0,
     _tmp_attention: [],
     _tmp_operation: [],
@@ -137,11 +138,19 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getOneDetal(id) {
-      const res = await Req(`api/detal/one/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.addOneSelectDetal(result);
+    async getOneDetal(data: GetOneDetalDto) {
+      const result = await Reqi(`api/detal/one`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data.modelsInclude || [])
+        })
+      });
+      if (result) this.addOneSelectDetal(result);
       return result;
     },
     /**
@@ -254,7 +263,7 @@ export const useDetalStore = defineStore('detal', {
           for (const prod of product.detals) {
             let pars = null;
             try {
-              if (product.listDetal) pars = JSON.parse(product.listDetal);
+              if (product.listDetal) pars = product.listDetal;
             } catch (e) {
               console.error(e);
             }
@@ -262,8 +271,8 @@ export const useDetalStore = defineStore('detal', {
               const detal_new = det;
               if (pars && !product.fabricNumber) {
                 for (const uu of pars) {
-                  if (uu.det.id == det.id)
-                    detal_new['kolvo_for_detal'] = uu.kol;
+                  if (uu.id == det.id)
+                    detal_new['kolvo_for_detal'] = uu.quantity;
                 }
               }
               newDetals.push(detal_new);
@@ -329,7 +338,7 @@ export const useDetalStore = defineStore('detal', {
 
       function isShipments(izd) {
         return (
-          izd.detal_kolvo + izd.metalloworking_kolvo - izd.deficit_by_sclad >=
+          izd.quantity + izd.production_ordered - izd.deficit_by_sclad >=
           izd.min_remaining
         );
       }

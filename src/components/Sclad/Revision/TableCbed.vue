@@ -33,24 +33,24 @@
         {{ cb.name }}
         <span class="exclamation_item" v-if="cb.attention">!</span>
       </td>
-      <td class="center">{{ cb?.update_kolvo || cb.cbed_kolvo }}</td>
+      <td class="center">{{ cb?.update_kolvo || cb.quantity }}</td>
       <td class="center">
         <div
           class="edit_pen"
           :contenteditable="true"
           @keyup.enter="e => updateKolvo(cb, e)"
         >
-          {{ cb.cbed_kolvo }}
+          {{ cb.quantity }}
         </div>
       </td>
     </tr>
   </table>
-  <CbedModalInfo
+  <ModalCbed
     :id="state.open_cbed"
     :key="state.cbedModalKey"
     v-if="state.open_cbed"
   />
-  <PromptMiniModal
+  <ModalPromptMini
     v-if="state.keyPromptModal"
     :key="state.keyPromptModal"
     :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
@@ -60,11 +60,11 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import PromptMiniModal from '@/UI/PromptMiniModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 import { reactive, onMounted, computed } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
-import useRevisionTable from '@/extensions/useRevisionTable';
+import useRevisionTable from '@/extensions/use-revision-table';
 
 const cbedStore = useCbedStore();
 const emit = defineEmits(['unmount']);

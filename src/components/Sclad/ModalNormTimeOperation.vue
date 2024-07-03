@@ -1,0 +1,109 @@
+<template>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Норма времени по операциям</h3>
+        <div class="block">
+          <table v-if="state.operations.length">
+            <tr>
+              <th>Операция</th>
+              <th>Норма времени, ч</th>
+            </tr>
+            <tr v-for="operation of state.operations" :key="operation">
+              <td>{{ operation.full_name }}</td>
+              <td class="center">{{ oneIzdTime(operation) }}</td>
+            </tr>
+          </table>
+          <span v-else>В технологическом процессе нет операций</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script setup>
+/**
+ * [TemplateDiscovery]:
+ * Дефицит сборочных единиц
+ * [DiscoveryConditions]:
+ * Кликнул на "Норма времени по операциям"
+ */
+
+import { OperationTime } from '@/js/operation';
+import { onMounted, reactive } from 'vue';
+import { useModal } from '@/extensions/use-modal';
+import { useDetalStore } from '@/stores/detal';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useTechProcess } from '@/stores/techprocess';
+
+const techProcessesStore = useTechProcess();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+
+const props = defineProps(['type', 'izdelie']);
+const emit = defineEmits([]);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
+
+const state = reactive({
+  tp: null,
+  operations: []
+});
+
+const oneIzdTime = operation => {
+  const ot = new OperationTime(operation);
+  return ot.count;
+};
+
+onMounted(async () => {
+  const { type } = props;
+
+  if (type == 'cbed') {
+    const { techProcesses } = await cbedStore.getOneCbedTechProcess(
+      props.izdelie.id
+    );
+    state.tp = techProcesses;
+  } else if (type == 'det') {
+    const { techProcesses } = await detalStore.getOneDetalTechProcess(
+      props.izdelie.id
+    );
+    state.tp = techProcesses;
+  } else if (type == 'prod') {
+    const { techProcesses } = await productStore.getOneProductTechProcess(
+      props.izdelie.id
+    );
+    state.tp = techProcesses;
+  } else return destroyModalF();
+
+  if (state.tp && state.tp?.id) {
+    state.tp = await techProcessesStore.fetchTechProcess(state.tp.id);
+    if (state.tp) state.operations = state.tp.operations;
+  }
+});
+</script>
+
+<style scoped>
+table {
+  width: 100%;
+  margin-bottom: 50px;
+}
+.block input {
+  width: 50px;
+}
+.block * {
+  margin: 3px;
+}
+.block {
+  display: flex;
+}
+.block p {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+textarea {
+  height: 130px;
+}
+</style>

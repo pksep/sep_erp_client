@@ -22,7 +22,7 @@
           </td>
         </tr>
       </table>
-      <OpensFile
+      <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
@@ -48,7 +48,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { photoPreloadUrl, showMessage } from '@/js';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
 

@@ -10,13 +10,13 @@
         <div class="body_table_instr">
           <DynamicComponentTable
             :title="'Тип'"
-            :items="state.getTInventary"
+            :items="state.getTypeInventary"
             @search="searchT"
             @clickMat="clickTInventary"
           />
           <DynamicComponentTable
             :title="'Подтип'"
-            :items="state.getPTInventary"
+            :items="state.getSubtypeInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
           />
@@ -60,6 +60,13 @@
   </div>
 </template>
 <script setup>
+/**
+ * [TemplateDiscovery]:
+ * /filebase База Файлов
+ * [DiscoveryConditions]:
+ * Кликнул на кнопку "присвоить к ..." -> "Присвоить к Технике или инвентарю"
+ */
+
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
@@ -94,8 +101,8 @@ const state = reactive({
       true
     )
   ),
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary)
 });

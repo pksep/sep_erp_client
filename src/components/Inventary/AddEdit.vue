@@ -34,14 +34,14 @@
             <DynamicComponentTable
               :title="'Тип'"
               :width="'width-300'"
-              :items="state.getTInventary"
+              :items="state.getTypeInventary"
               @search="searchT"
               @clickMat="clickTInventary"
             />
             <DynamicComponentTable
               :title="'Подтип'"
               :width="'width-300'"
-              :items="state.getPTInventary"
+              :items="state.getSubtypeInventary"
               @search="searchTP"
               @clickMat="clickPTInventary"
             />
@@ -74,6 +74,16 @@
             <p>
               <span>Мин. остаток на складе: </span>
               <input type="text" v-model.trim="state.obj.min_remaining" />
+            </p>
+            <p>
+              <span>Ответственный: </span> {{ state.responsible_user?.login }}
+
+              <img
+                src="@/assets/img/link.jpg"
+                @click="selectUser"
+                class="link_img"
+                atl="Показать"
+              />
             </p>
           </div>
         </div>
@@ -141,12 +151,12 @@
       <button class="btn-status" @click="exit">Отменить</button>
       <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
-    <ListProvider
+    <ModalListProvider
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
     />
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
@@ -158,15 +168,22 @@
       @unmount="unmount_filemodal"
     />
     <Loader v-if="state.loader" />
+    <ModalUsersList
+      v-if="state.keyModalUser"
+      :key="state.keyModalUser"
+      :get_one="true"
+      @unmount="unmount_user"
+    />
   </div>
 </template>
 <script setup>
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalUsersList from '@/components/Users/ModalListUser';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ListProvider from '@/components/BaseProvider/ListProvider';
-import BaseFileModal from '@/components/FileBase/BaseFilesModal';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
@@ -175,9 +192,11 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useUsersStore } from '@/stores/users';
 
 const route = useRoute();
 const router = useRouter();
+const userStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
@@ -199,7 +218,7 @@ const state = reactive({
     id: null
   },
   components: {
-    BaseFileModal
+    ModalBaseFiles
   },
 
   loader: false,
@@ -210,9 +229,11 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
+  responsible_user: null,
+  keyModalUser: 0,
   getRoleAccesses: computed(() => authStore.getRoleAccesses),
-  getTInventary: computed(() => inventaryStore.getTInventary),
-  getPTInventary: computed(() => inventaryStore.getPTInventary),
+  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -223,6 +244,9 @@ const state = reactive({
     )
   )
 });
+const unmount_user = async user => {
+  state.responsible_user = user;
+};
 const create = async () => {
   if (state.obj.name.length < 1)
     return showMessage('', 'Укажите наименование', 'w');
@@ -239,6 +263,10 @@ const create = async () => {
   fd.append('description', state.obj.description);
   fd.append('providers', JSON.stringify(state.providersId));
   fd.append('attention', state.attention);
+  state.formData.append(
+    'responsible_user_id',
+    state.responsible_user?.id || null
+  );
 
   const files = state.docFiles.map(file => file.id);
   fd.append('file_base', JSON.stringify(files));
@@ -265,7 +293,10 @@ const create = async () => {
     );
   }
 };
-const updateVariable = () => {
+const selectUser = () => {
+  state.keyModalUser = random(1, 999);
+};
+const updateVariable = async () => {
   const inv = state.getOneInventary;
   state.obj.name = inv.name;
   state.obj.deliveryTime = inv.delivery_time;
@@ -276,7 +307,14 @@ const updateVariable = () => {
   state.inventaryPT = inv.parent_pt;
   state.obj.id = inv.id;
   state.attention = inv.attention;
-
+  if (state.getOneInventary.responsible_id) {
+    state.loader = true;
+    const user = await userStore.getUserById(
+      state.getOneInventary.responsible_id
+    );
+    state.responsible_user = user;
+    state.loader = false;
+  }
   inventaryStore.filterByTypeInventary(state.inventaryT.id);
   inventaryStore.filterByPTypeInventary(state.inventaryPT.id);
 

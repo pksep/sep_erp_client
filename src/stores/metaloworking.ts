@@ -1,8 +1,12 @@
 import Req, { Reqi } from '@/js/req';
 import { comparison, toFormatString } from '@/js/';
-import { sortDateShipmentsWorkings } from '@/js/methods';
+import {
+  precentWorksAsOperation,
+  sortDateShipmentsWorkings
+} from '@/js/methods';
 import { returnKolvoCreate } from '@/js/operation';
 import { defineStore } from 'pinia';
+import { GetByTypeOperationDto } from './dto/metalloworking/get-by-typeoperation.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -101,11 +105,16 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this.deleteMetalloworking(id);
       return result;
     },
-    async fetchAllMetalloworkingTypeOperation(op_id) {
-      const res = await Req(`api/metaloworking/typeoperation/${op_id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.allMetaloworkingOperation(result);
+    async fetchAllMetalloworkingTypeOperation(data: GetByTypeOperationDto) {
+      const result = await Reqi(`api/metaloworking/typeoperation`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (result) this.allMetaloworkingOperation(result);
       return result;
     },
     async fetchResultWorkMetall() {
@@ -162,7 +171,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     },
     sortMetalloworkignByPrecent() {
       this._metaloworkings = this._metaloworkings.sort(
-        (a, b) => b.precentCreated - a.precentCreated
+        (a, b) => Number(b.precentCreated) - Number(a.precentCreated)
       );
     },
     deleteMetalloworking(id) {
@@ -239,6 +248,15 @@ export const useMetalworkingStore = defineStore('metalworking', {
         this._metaloworkings = this._middlewareStatus.filter(
           m => m.kolvo_shipments - returnKolvoCreate(m) < 1
         );
+    },
+    updateProcessMetallworking(newMetall) {
+      const index = this._metaloworkings.findIndex(
+        obj => obj.id === newMetall.id
+      );
+      if (index !== -1) {
+        newMetall.precentCreated = precentWorksAsOperation(newMetall);
+        this._metaloworkings[index] = newMetall;
+      }
     },
     sortMetallZag(str) {
       if (!this._middlewareZag.length)

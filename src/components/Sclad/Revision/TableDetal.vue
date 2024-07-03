@@ -33,25 +33,25 @@
         {{ detal.name }}
         <span class="exclamation_item" v-if="detal.attention">!</span>
       </td>
-      <td class="center">{{ detal?.update_kolvo || detal.detal_kolvo }}</td>
+      <td class="center">{{ detal?.update_kolvo || detal.quantity }}</td>
       <td class="center">
         <div
           class="edit_pen"
           :contenteditable="true"
           @keyup.enter="e => updateKolvo(detal, e)"
         >
-          {{ detal.detal_kolvo }}
+          {{ detal.quantity }}
         </div>
       </td>
     </tr>
   </table>
 
-  <DetalModal
+  <ModalDetal
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
   />
-  <PromptMiniModal
+  <ModalPromptMini
     v-if="state.keyPromptModal"
     :key="state.keyPromptModal"
     :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
@@ -61,9 +61,9 @@
 <script setup>
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import DetalModal from '@/components/BaseDetal/DetalModal';
-import PromptMiniModal from '@/UI/PromptMiniModal';
-import useRevisionTable from '@/extensions/useRevisionTable';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalPromptMini from '@/UI/ModalPromptMini';
+import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';

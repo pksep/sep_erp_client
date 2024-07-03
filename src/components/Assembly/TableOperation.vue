@@ -13,6 +13,17 @@
           </option>
         </select>
       </p>
+      <p class="select-responsible" v-if="props.setResponsibleUsers">
+        <multiselect
+          v-model="state.selectedUsers"
+          :options="state.getUsersForMultiselect"
+          mode="multiple"
+          :close-on-select="false"
+          placeholder="Выбрать исполнителей"
+          :searchable="true"
+          @change="value => emits('unmountResponsibleUsers', value)"
+        />
+      </p>
     </div>
 
     <h4>Сортировка по родителю:</h4>
@@ -486,40 +497,41 @@
     <div v-if="state.getAssembles.length == 0" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <OpensFile
+    <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <DescriptionModal
+    <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <CreateMark
+    <ModalMark
       v-if="state.mark_data"
       :key="state.mark_key"
       :parametrs="state.mark_data"
       :type_izd="'cb'"
       @unmount="unmount_marks"
     />
-    <ShipmentsModal
+    <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :izd="state.izdForSchipment"
     />
-    <ProductModalInfo
+    <ModalProduct
       :id="state.parametrs_obj"
       :key="state.modal_product_key"
       v-if="state.modal_product_key"
     />
-    <CbedModalInfo
+    <ModalCbed
       :id="state.parametrs_obj"
       :key="state.modal_cbed_key"
       v-if="state.modal_cbed_key"
     />
-    <OperationPathModal
-      :assemble="state.assemble_props"
+    <ModalOperationPath
+      @unmount="unmount_operation_path"
+      :assembleId="state.assemble_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -540,19 +552,20 @@ import {
   returnKolvoCreate
 } from '@/js/operation';
 import SelectObject from '@/UI/SelectObject';
-import CreateMark from '@/components/Sclad/MarkModal';
-import OpensFile from '@/components/FileBase/OpenFile';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
-import CbedModalInfo from '@/components/CbEd/CbedModal';
-import DescriptionModal from '@/UI/DescriptionModal';
-import ShipmentsModal from '@/components/Sclad/ShipmentsToIzed';
-import ProductModalInfo from '@/components/BaseProduct/ProductModal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import OperationPathModal from '@/components/Assembly/OperationPathModal';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 
-import { usePrintTable } from '@/extensions/usePrintTable';
+import { usePrintTable } from '@/extensions/use-print-table';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
+import { dateToFormat } from '@/js';
 import { useAssembleStore } from '@/stores/assemble.ts';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMetalworkingStore } from '@/stores/metaloworking.ts';
@@ -570,9 +583,29 @@ const scladStore = useScladStore();
 const cbedStore = useCbedStore();
 const assembleStore = useAssembleStore();
 
+const emits = defineEmits(['unmountResponsibleUsers']);
+
 const props = defineProps({
   type_operation_id: Number,
-  name_operaiton: String
+  name_operaiton: String,
+  /**
+   * [{
+   * typeIzd: 'cbed' | 'prod',
+   * id: number
+   * }]
+   */
+  filterByIds: {
+    type: Array,
+    default: () => []
+  },
+  setResponsibleUsers: {
+    type: Boolean,
+    default: false
+  },
+  userForResponsibles: {
+    type: Array,
+    default: () => []
+  }
 });
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
@@ -616,11 +649,15 @@ const state = reactive({
     tbody_header: 'fixed_table_85'
   },
   getAssembles: computed(() => assembleStore.getAssembles),
-  getUsers: computed(() => usersStore.getUsers),
+  getUsers: computed(() => {
+    return usersStore.getUsers;
+  }),
+  getUsersForMultiselect: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  selectedUsers: props.userForResponsibles || []
 });
 
 watch(
@@ -629,6 +666,11 @@ watch(
     metalWorkingStore.sortMaterialStatus(val);
   }
 );
+const unmount_operation_path = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
+};
 
 const unmount_select_object = async data => {
   if (!data) {
@@ -668,10 +710,6 @@ const unmount_select_object = async data => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assembly_set && state.assembly_set.marks)
-      state.assembly_set.marks.push(res);
-
-    console.log(res);
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
@@ -694,7 +732,7 @@ const returnDateShipments = ass => {
   const shipments = ass?.cbed?.shipments;
 
   if (!shipments?.length) return '-';
-  return shipments[0]?.date_shipments;
+  return dateToFormat(shipments[0]?.date_shipments);
 };
 
 const toSetOrders = shipments => {
@@ -865,7 +903,10 @@ const clearAllAssembly = async () => {
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await assembleStore.fetchAllAssembleTypeOperation(props.type_operation_id);
+  await assembleStore.fetchAllAssembleTypeOperation({
+    typeOperationId: props.type_operation_id,
+    filterByIds: props.filterByIds
+  });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   for (const item of state.getAssembles) {
@@ -887,6 +928,18 @@ const initialAssembleTypeOperation = async () => {
     }
 
     state.beforesOperations.push(newItem);
+  }
+
+  if (props.setResponsibleUsers) {
+    const result = await usersStore.getUsersByTypeOperation(
+      props.type_operation_id
+    );
+    if (result && result.length) {
+      state.getUsersForMultiselect = result.map(user => ({
+        value: user.id,
+        label: user.login
+      }));
+    }
   }
   state.loader = false;
 };
@@ -940,5 +993,8 @@ th {
 }
 .body_container {
   display: flex;
+}
+.select-responsible {
+  width: 200px;
 }
 </style>
