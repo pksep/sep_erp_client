@@ -170,7 +170,6 @@ onMounted(async () => {
   }
 
   state.izd = data.izd;
-  console.log(data, 'data');
   for (const item of data.products) {
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
