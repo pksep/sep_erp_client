@@ -4,10 +4,7 @@
       <tr>
         <th>Категория</th>
       </tr>
-      <tr
-        class="td-row"
-        @click="e => instansMaterial(InstansMaterial.all, e.target)"
-      >
+      <tr class="td-row" @click="e => instansMaterial(0, e.target)">
         <td>Все</td>
       </tr>
       <tr
@@ -67,7 +64,7 @@ import { reactive, onMounted, computed } from 'vue';
 const materialStore = useMaterialStore();
 
 const state = reactive({
-  instansLet: InstansMaterial.all,
+  instansLet: 0,
   e_ptype_material: null,
   e_type_material: null,
   span: null,

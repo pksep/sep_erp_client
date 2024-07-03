@@ -3,8 +3,8 @@
     <div class="type-issue">
       <span
         ref="all"
-        :class="instansLet === InstansMaterial.all ? 'active' : ''"
-        @click="e => instansMaterial(InstansMaterial.all, e.target)"
+        :class="!instansLet ? 'active' : ''"
+        @click="e => instansMaterial(0, e.target)"
         >Все</span
       >
       <span
@@ -99,7 +99,7 @@ const materialStore = useMaterialStore();
 const { defaultInstans } = defineProps({
   defaultInstans: {
     type: Number as PropType<InstansMaterial>,
-    default: InstansMaterial.all
+    default: 0
   }
 });
 const emit = defineEmits(['set_material', 'unmount_db_click']);
