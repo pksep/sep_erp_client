@@ -4,6 +4,16 @@
       <div class="header-nav__logo">
         <img src="" alt="Логотип" />
       </div>
+      <Button
+        type="ghost"
+        class="header-nav__burger"
+        @click="showAsideBarNavigation"
+      >
+        <Icon />
+      </Button>
+      <Button type="ghost" class="header-nav__notification">
+        <Icon name="notification" />
+      </Button>
       <div class="header-menu">
         <UserMenu
           :user="user"
@@ -22,10 +32,13 @@ import { computed, reactive, nextTick } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const authStore = useAuthStore();
+
 const router = useRouter();
+
 const state = reactive({
   getAuth: computed(() => authStore.getAuth),
-  blackTheme: false
+  blackTheme: false,
+  iconMenu: 'menuOpen'
 });
 
 const emits = defineEmits(['exit']);
@@ -70,24 +83,29 @@ const handleTypeOption = (option: string) => {
 };
 
 const user = {
-  path: '',
+  path: state.getAuth ? state.getAuth.path : '',
   name: state.getAuth ? state.getAuth.login : '',
   role: state.getAuth?.role?.description || ''
 };
+
 const languages = {
   items: ['Ru', 'En'],
   defaultValue: 'En'
+};
+
+const showAsideBarNavigation = () => {
+  // state.isAsideBarNavigation = !state.isAsideBarNavigation;
 };
 </script>
 
 <style lang="scss" scoped>
 .container {
-  padding: 15px;
-  max-width: 1440px;
+  padding: 10px 15px;
+  max-width: 1920px;
   margin: 0 auto;
   display: flex;
-  min-width: 100%;
   flex-direction: row;
+  align-items: center;
 }
 
 .header-menu {
@@ -117,6 +135,17 @@ const languages = {
     min-width: 187px;
     min-height: 47px;
     border-radius: 5px;
+  }
+
+  &__burger.ghost-yui-kit {
+    color: $BLUE-9CBEFF;
+  }
+
+  &__notification {
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    min-height: 100%;
   }
 }
 

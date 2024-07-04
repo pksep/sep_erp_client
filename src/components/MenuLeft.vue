@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-menu">
+  <div :class="classes">
     <ul class="menu-ul scroll">
       <li
         v-if="state.hasAcess('baseProduct', 'read')"
@@ -180,6 +180,7 @@ import { eSelectSpan } from '../js/methods';
 const storeAuth = useAuthStore();
 
 const router = useRouter();
+
 const state = reactive({
   hasAcess: computed(() => storeAuth.hasRoleAccess),
   select_li: null
@@ -190,9 +191,16 @@ const toRouter = (path, element) => {
 
   router.push(path);
 };
+const classes = computed(() => ({
+  'nav-menu': true
+}));
 </script>
 
 <style>
+.close-menu {
+  display: none;
+}
+
 .icon-li {
   width: 18px !important;
   height: 18px !important;
