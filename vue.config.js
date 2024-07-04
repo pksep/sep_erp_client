@@ -4,5 +4,12 @@ module.exports = {
     allowedHosts: 'all',
     open: true
   },
-  outputDir: 'build'
+  outputDir: 'build',
+  css: {
+    loaderOptions: {
+      sass: {
+        additionalData: `@import "@/assets/scss/_global.scss";`
+      }
+    }
+  }
 };

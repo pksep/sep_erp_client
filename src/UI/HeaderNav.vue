@@ -1,121 +1,153 @@
 <template>
   <div class="header-nav">
-    <div class="logo-block">
-      <img src="@/assets/logo2.png" alt="logo" class="logo-po" />
-      <div class="name_sep_conteiner">
-        <span class="title-logo">Система</span>
-        <span class="title-logo">Эффективного</span>
-        <span class="title-logo">Производства</span>
+    <div class="container">
+      <div class="header-nav__logo">
+        <img src="" alt="Логотип" />
+      </div>
+      <div class="header-menu">
+        <UserMenu
+          :user="user"
+          :languages="languages"
+          @click="option => handleTypeOption(option)"
+          :closeAfterClick="true"
+        />
       </div>
     </div>
-    <div class="clock">
-      <DatePicker v-model="state.date" color="gray">
-        <template v-slot="{ inputEvents }">
-          <span class="data" v-on="inputEvents">{{ state.clocks }}</span>
-        </template>
-      </DatePicker>
-    </div>
-    <div class="profile">
-      <div @click="$router.push('/')">
-        <unicon name="user" fill="white" />
-        <p style="padding-right: 15px; padding-left: 10px">
-          <span class="initial">
-            {{ state.getAuth ? state.getAuth.login : '' }}
-            <span class="status_online_circle tooltip">
-              <span class="tooltiptext">Сотрудник в системе</span>
-            </span>
-          </span>
-          <span class="role">
-            {{ state.getAuth?.role?.description || '' }}
-          </span>
-        </p>
-      </div>
-      <a @click="emits('exit')">
-        <unicon name="power" fill="white" />
-      </a>
-    </div>
-    <router-link to="/settings">
-      <span class="setting-po">
-        <unicon name="setting" fill="white" />
-      </span>
-    </router-link>
   </div>
 </template>
-<script setup>
-import { computed, onBeforeUnmount, reactive } from 'vue';
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
+import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const authStore = useAuthStore();
+const router = useRouter();
 const state = reactive({
-  clocks: new Date().toLocaleString('ru-RU'),
-  date: new Date(),
-
   getAuth: computed(() => authStore.getAuth)
 });
 
 const emits = defineEmits(['exit']);
 
-const idInterval = () =>
-  setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
-idInterval();
+const goToSettings = () => {
+  router.push('/settings');
+};
 
-onBeforeUnmount(() => clearInterval(idInterval()));
+const goToProfile = () => {
+  router.push('/');
+};
+
+const handleTypeOption = (option: string) => {
+  switch (option) {
+    case 'profile':
+      goToProfile();
+      break;
+    case 'options':
+      goToSettings();
+      break;
+    case 'exit':
+      emits('exit');
+      break;
+    default:
+      break;
+  }
+};
+
+const user = {
+  path: '',
+  name: state.getAuth ? state.getAuth.login : '',
+  role: state.getAuth?.role?.description || ''
+};
+const languages = {
+  items: ['Ru', 'En'],
+  defaultValue: 'En'
+};
 </script>
 
-<style>
-.name_sep_conteiner {
+<style lang="scss" scoped>
+.container {
+  padding: 15px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  min-width: 100%;
+  flex-direction: row;
+}
+
+.header-menu {
+  color: $WHITE;
+  background-color: $WHITE;
+}
+
+.name_sep_container {
   justify-content: space-around;
 }
+
 .header-nav {
-  background-color: #262626;
-  color: #ececec;
+  background-color: $WHITE;
+  color: $GREY-ECECEC;
   width: 100vw;
   display: flex;
   justify-content: space-between;
-  height: 40px;
-  padding: 5px;
+  min-height: 40px;
   align-items: 10px;
   user-select: none;
-  position: fixed;
-  top: 0px;
+  // position: fixed;
+  top: 0;
   z-index: 6;
+
+  &__logo {
+    background-color: $WHITE-F8F9FD;
+    min-width: 187px;
+    min-height: 47px;
+    border-radius: 5px;
+  }
 }
+
 .rout-nav {
   overflow: hidden;
 }
+
 .logo-block {
   display: flex;
   margin-left: 30px;
 }
+
 .logo-block > div {
   display: flex;
   flex-wrap: wrap;
   font-size: 10px;
   flex-direction: column;
 }
+
 .logo-block > div > span {
   margin-left: 5px;
   padding: 0px;
 }
+
 .clock {
   display: flex;
   align-items: center;
   margin-left: 500px;
 }
+
 .clock > .data {
   text-align: center;
 }
+
 .setting-po {
   margin-right: 50px;
   cursor: pointer;
 }
+
 .initial {
   font-size: 14px;
   font-weight: bold;
 }
+
 .role {
   font-size: 12px;
 }
+
 .profile p {
   display: flex;
   flex-direction: column;
@@ -130,14 +162,17 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   cursor: pointer;
   margin-right: 50px;
 }
+
 .profile > div {
   display: flex;
 }
+
 .profile > div:hover {
-  background: #4d4d4d;
+  background: $GREY-4D4D4D;
 }
+
 .profile a:hover {
-  background: #4d4d4d;
+  background: $GREY-4D4D4D;
   padding-left: 3px;
   padding-right: 3px;
 }
