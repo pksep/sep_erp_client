@@ -67,7 +67,7 @@ const state = reactive({
 
 const unAuth = () => authStore.unAuth();
 
-if (localStorage.getItem('dark-mode')) {
+if (localStorage.getItem('dark-mode') == 'true') {
   if (!DarkReader.isEnabled()) {
     DarkReader.enable({
       brightness: 90,

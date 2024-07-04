@@ -9,6 +9,7 @@
           :user="user"
           :languages="languages"
           @click="option => handleTypeOption(option)"
+          @themeChange="changeTheme"
           :closeAfterClick="true"
         />
       </div>
@@ -17,13 +18,14 @@
 </template>
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { computed, reactive } from 'vue';
+import { computed, reactive, nextTick } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 
 const authStore = useAuthStore();
 const router = useRouter();
 const state = reactive({
-  getAuth: computed(() => authStore.getAuth)
+  getAuth: computed(() => authStore.getAuth),
+  blackTheme: false
 });
 
 const emits = defineEmits(['exit']);
@@ -36,6 +38,18 @@ const goToProfile = () => {
   router.push('/');
 };
 
+const changeTheme = () => {
+  const theme = localStorage.getItem('dark-mode');
+
+  if (theme == 'true') {
+    localStorage.setItem('dark-mode', false);
+  } else {
+    localStorage.setItem('dark-mode', true);
+  }
+
+  nextTick(() => router.go());
+};
+
 const handleTypeOption = (option: string) => {
   switch (option) {
     case 'profile':
@@ -46,6 +60,9 @@ const handleTypeOption = (option: string) => {
       break;
     case 'exit':
       emits('exit');
+      break;
+    case 'theme':
+      changeTheme();
       break;
     default:
       break;
