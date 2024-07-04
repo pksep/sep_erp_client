@@ -21,7 +21,7 @@
               @click="e => setDB(db, e.target.parentElement)"
             >
               <td class="center">{{ inx + 1 }}</td>
-              <td>{{ db.date }}</td>
+              <td>{{ dateToFormat(db.date) }}</td>
               <td>{{ db.name }}</td>
               <td class="center">{{ db.size }}</td>
             </tr>
@@ -84,6 +84,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useSettingsStore } from '@/stores/settings';
+import { dateToFormat } from '@/js';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();
