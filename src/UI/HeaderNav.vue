@@ -1,31 +1,36 @@
 <template>
-  <div class="header-nav">
+  <header class="header-nav">
     <div class="container">
-      <div class="header-nav__logo">
-        <img src="" alt="Логотип" />
-      </div>
-      <YButton
-        type="ghost"
-        class="header-nav__burger"
-        @click="showAsideBarNavigation"
-      >
-        <YIcon :name="iconMenu()" />
-      </YButton>
-      <YSearch />
-      <YButton type="ghost" class="header-nav__notification">
-        <YIcon name="notification" />
-      </YButton>
-      <div class="header-menu">
-        <YUserMenu
-          :user="user"
-          :languages="languages"
-          @click="option => handleTypeOption(option)"
-          @themeChange="changeTheme"
-          :closeAfterClick="true"
-        />
+      <div class="header-nav__wrapper">
+        <div class="header-nav__logo">
+          <img src="" alt="Логотип" />
+          <YButton
+            type="ghost"
+            class="header-nav__burger"
+            @click="showAsideBarNavigation"
+          >
+            <YIcon :name="iconMenu()" />
+          </YButton>
+        </div>
+        <!-- <YSearch /> -->
+        <div class="header-menu">
+          <button type="button" class="header-nav__pro-button">
+            Улучшить до PRO
+          </button>
+          <YButton type="ghost" class="header-nav__notification">
+            <YIcon name="notification" />
+          </YButton>
+          <YUserMenu
+            :user="user"
+            :languages="languages"
+            @click="option => handleTypeOption(option)"
+            @themeChange="changeTheme"
+            :closeAfterClick="true"
+          />
+        </div>
       </div>
     </div>
-  </div>
+  </header>
 </template>
 <script setup lang="ts">
 import { useGlobalStore } from '@/stores/global';
@@ -120,40 +125,43 @@ onMounted(() => iconMenu());
 <style lang="scss" scoped>
 .container {
   padding: 10px 15px;
+  width: 100%;
   max-width: 1920px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.header-menu {
-  color: $WHITE;
-  background-color: $WHITE;
-}
-
-.name_sep_container {
-  justify-content: space-around;
 }
 
 .header-nav {
   background-color: $WHITE;
   color: $GREY-ECECEC;
-  width: 100vw;
+  min-width: 100%;
   display: flex;
   justify-content: space-between;
-  min-height: 40px;
-  align-items: 10px;
+  height: 68px;
+  align-items: center;
   user-select: none;
-  // position: fixed;
+  position: fixed;
   top: 0;
   z-index: 6;
 
+  &__wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: inherit;
+  }
+
   &__logo {
-    background-color: $WHITE-F8F9FD;
-    min-width: 187px;
-    min-height: 47px;
     border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    img {
+      background-color: $WHITE-F8F9FD;
+      min-height: 47px;
+      min-width: 187px;
+    }
   }
 
   &__burger.ghost-yui-kit {
@@ -166,6 +174,48 @@ onMounted(() => iconMenu());
     align-content: center;
     min-height: 100%;
   }
+
+  &__pro-button {
+    background: radial-gradient($BLUE-77A6FF, $GREEN-0ACED2, $GREEN-1AE4B6);
+    color: $WHITE;
+    padding: 16px 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: $PRIMARY-FONT;
+    line-height: 14px;
+    border: none;
+    margin-right: 5px;
+
+    &:active {
+      background: linear-gradient(
+        7deg,
+        $BLUE-6096FB,
+        $GREEN-04DDE0,
+        $GREEN-00FFC5
+      );
+    }
+
+    &:disabled {
+      background: $WHITE-F5F5F5;
+      color: $GREY-757D8A;
+      cursor: auto;
+    }
+  }
+}
+
+.header-menu {
+  color: $WHITE;
+  background-color: $WHITE;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.name_sep_container {
+  justify-content: space-around;
 }
 
 .rout-nav {

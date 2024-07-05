@@ -115,11 +115,11 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   float: left;
-  margin-top: 10px;
-  margin-left: 200px;
+  margin-top: 27px;
+  margin-left: 230px;
   position: fixed;
   width: 100%;
-  background: #515151;
+  background: $WHITE;
   z-index: 5;
 }
 .rout-nav > span:hover {
