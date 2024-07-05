@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/js/req';
+import Req from '@/js/req';
 import { defineStore } from 'pinia';
 
 export const useSettingsStore = defineStore('settings', {
@@ -17,8 +17,9 @@ export const useSettingsStore = defineStore('settings', {
         return result;
       }
     },
+
     async fetchAddDB() {
-      return await Reqi(`api/settings/db/new/`);
+      return await Req(`api/settings/db/new/`);
     },
     async fetchDropDB(name_dump) {
       const res = await Req(`api/settings/db/${name_dump}`, {

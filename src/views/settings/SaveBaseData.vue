@@ -80,7 +80,7 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import PATH_TO_SERVER from '@/js/path.js';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useSettingsStore } from '@/stores/settings';
@@ -101,10 +101,12 @@ const state = reactive({
   )
 });
 
-const downloadDB = () => {
+const downloadDB = async () => {
   if (!state.select_db)
     return showMessage('', 'Резервная копия не выбрана', 's');
-  window.open(`${PATH_TO_FILE_CDN}db/${state.select_db.name}`);
+  window.open(
+    `${PATH_TO_SERVER}api/settings/db/download/${state.select_db.name}`
+  );
 };
 
 const fetchAllDump = async () => {
