@@ -4,18 +4,19 @@
       <div class="header-nav__logo">
         <img src="" alt="Логотип" />
       </div>
-      <Button
+      <YButton
         type="ghost"
         class="header-nav__burger"
         @click="showAsideBarNavigation"
       >
-        <Icon />
-      </Button>
-      <Button type="ghost" class="header-nav__notification">
-        <Icon name="notification" />
-      </Button>
+        <YIcon :name="iconMenu()" />
+      </YButton>
+      <YSearch />
+      <YButton type="ghost" class="header-nav__notification">
+        <YIcon name="notification" />
+      </YButton>
       <div class="header-menu">
-        <UserMenu
+        <YUserMenu
           :user="user"
           :languages="languages"
           @click="option => handleTypeOption(option)"
@@ -27,30 +28,39 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
-import { computed, reactive, nextTick } from 'vue';
+import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth.ts';
+import { computed, reactive, nextTick, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 
 const authStore = useAuthStore();
+const storeGlobal = useGlobalStore();
 
 const router = useRouter();
 
 const state = reactive({
   getAuth: computed(() => authStore.getAuth),
-  blackTheme: false,
-  iconMenu: 'menuOpen'
+  isShowMenuLocal: computed(() => storeGlobal.getIsShowAsideNavBar),
+  blackTheme: false
 });
 
+const iconMenu = () =>
+  state.isShowMenuLocal == 'true' ? 'menuClose' : 'menuOpen';
+
+// Создает эмит для события "exit"
 const emits = defineEmits(['exit']);
 
+// Перенаправляет на адрес с компонентом настройки
 const goToSettings = () => {
   router.push('/settings');
 };
 
+// Перенаправляет на адрес с компонентом профиль
 const goToProfile = () => {
   router.push('/');
 };
 
+// Меняет тему всего сайта, исходя из значения в локальном хранилище
 const changeTheme = () => {
   const theme = localStorage.getItem('dark-mode');
 
@@ -63,6 +73,7 @@ const changeTheme = () => {
   nextTick(() => router.go());
 };
 
+// Получает выбранную опцию из пользовательского меню
 const handleTypeOption = (option: string) => {
   switch (option) {
     case 'profile':
@@ -82,20 +93,28 @@ const handleTypeOption = (option: string) => {
   }
 };
 
+// Формирует объект пользователя, который создается из данных хранилища
 const user = {
   path: state.getAuth ? state.getAuth.path : '',
   name: state.getAuth ? state.getAuth.login : '',
   role: state.getAuth?.role?.description || ''
 };
 
+// Пока работает как заглушка, должно приходить из хранилища
 const languages = {
   items: ['Ru', 'En'],
   defaultValue: 'En'
 };
 
+// Контролирует состояние левого меню с базами октрытое\закрытое
 const showAsideBarNavigation = () => {
-  // state.isAsideBarNavigation = !state.isAsideBarNavigation;
+  state.isShowMenuLocal == 'true'
+    ? storeGlobal.switchIsShowAsideNavBar('false')
+    : storeGlobal.switchIsShowAsideNavBar('true');
+  iconMenu();
 };
+
+onMounted(() => iconMenu());
 </script>
 
 <style lang="scss" scoped>

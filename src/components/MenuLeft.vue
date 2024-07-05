@@ -172,33 +172,79 @@
 </template>
 
 <script setup>
+import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth';
-import { computed, reactive } from 'vue';
+import { computed, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { eSelectSpan } from '../js/methods';
 
 const storeAuth = useAuthStore();
+const storeGlobal = useGlobalStore();
 
 const router = useRouter();
 
 const state = reactive({
   hasAcess: computed(() => storeAuth.hasRoleAccess),
+  isShowMenuLocal: computed(() => storeGlobal.getIsShowAsideNavBar),
+  isShowMenu: '',
   select_li: null
 });
 
+/**
+ * @param path: string,
+    @param element: HTMLElement
+    }
+ * @returns
+ */
+
+// Перенаправляет на путь с указанным компонентом
 const toRouter = (path, element) => {
   state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
-
   router.push(path);
 };
+
+// Вычисляет классы для навигационного меню
 const classes = computed(() => ({
-  'nav-menu': true
+  'nav-menu': true,
+  'close-menu': state.isShowMenuLocal == 'true'
 }));
+
+// Устанавливает состояние открытое\закрытое меню
+const showAsideBarNavigation = () => {
+  state.isShowMenu = state.isShowMenuLocal;
+  storeGlobal.switchIsShowAsideNavBar(state.isShowMenuLocal);
+};
+
+// При монитровании компонента, устанавливает состояние для меню
+onMounted(() => {
+  showAsideBarNavigation();
+});
 </script>
 
-<style>
-.close-menu {
-  display: none;
+<style lang="scss" scoped>
+.nav-menu {
+  background-color: $GREY-464646;
+  color: $GREY-ECECEC;
+  width: 200px;
+  font-size: 12px;
+  font-weight: bold;
+  position: fixed;
+  height: 100vh;
+  z-index: 1;
+  transition: 0.3s ease-in-out;
+
+  &.close-menu {
+    width: 100px;
+  }
+}
+
+ul {
+  padding-top: 10px;
+  padding-bottom: 50px;
+  margin-top: 0px;
+  height: 100%;
+  overflow: auto;
+  padding-left: 0px;
 }
 
 .icon-li {
@@ -219,11 +265,11 @@ const classes = computed(() => ({
   display: flex;
   align-items: center;
   cursor: pointer;
-  border-bottom: 1px solid #545454c7;
+  border-bottom: 1px solid $GREY-545454C7;
 }
 
 .item-lu:hover {
-  background: #6a6a6a93;
+  background-color: $GREY-6A6A6A93;
 }
 
 .item-lu > span {
@@ -231,32 +277,12 @@ const classes = computed(() => ({
 }
 
 .li_hover_select {
-  background: #6a6a6a93;
-  color: #00f08c;
-}
-
-.nav-menu {
-  background: #464646;
-  color: #ececec;
-  width: 200px;
-  font-size: 12px;
-  font-weight: bold;
-  position: fixed;
-  height: 100vh;
-  z-index: 1;
-}
-
-ul {
-  padding-top: 10px;
-  padding-bottom: 50px;
-  margin-top: 0px;
-  height: 100%;
-  overflow: auto;
-  padding-left: 0px;
+  background-color: $GREY-6A6A6A93;
+  color: $GREEN-00F08C;
 }
 
 .end-item {
   height: 70px;
-  background: #00000066;
+  background-color: $BLACK;
 }
 </style>
