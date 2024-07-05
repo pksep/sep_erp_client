@@ -26,6 +26,13 @@ export const useSettingsStore = defineStore('settings', {
       });
       if (res.ok) this.filterDB(name_dump);
     },
+
+    async fetchLoadDb(name_dump) {
+      const res = await Req(`api/settings/db/load/${name_dump}`, {
+        method: 'PUT'
+      });
+      if (!res.ok) return false;
+    },
     async fetchInactionHors() {
       const res = await Req(`api/settings/inaction/`);
       if (!res.ok) return false;

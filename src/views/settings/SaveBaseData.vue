@@ -49,7 +49,7 @@
               </span>
             </div>
             <div>
-              <div>Запустить</div>
+              <div @click="loadDb">Запустить</div>
               <div class="delete" @click="dropDB">Уничтожить</div>
             </div>
             <unicon
@@ -126,6 +126,15 @@ const pushNewDB = async () => {
 const setDB = (db, e) => {
   state.select_db = db;
   state.tr = eSelectSpan(state.tr, e);
+};
+
+const loadDb = async () => {
+  if (!state.select_db) return false;
+  state.loader = true;
+  const res = await settingsStore.fetchLoadDb(state.select_db.name);
+  state.loader = false;
+
+  if (res) showMessage('', 'Резервная копия успешно загружена', 's');
 };
 
 const dropDB = async () => {
