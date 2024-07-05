@@ -21,14 +21,14 @@ export const useSettingsStore = defineStore('settings', {
     async fetchAddDB() {
       return await Req(`api/settings/db/new/`);
     },
-    async fetchDropDB(name_dump) {
+    async fetchDropDB(name_dump: string) {
       const res = await Req(`api/settings/db/${name_dump}`, {
         method: 'delete'
       });
       if (res.ok) this.filterDB(name_dump);
     },
 
-    async fetchLoadDb(name_dump) {
+    async fetchLoadDb(name_dump: string) {
       const res = await Req(`api/settings/db/load/${name_dump}`, {
         method: 'PUT'
       });
@@ -51,7 +51,7 @@ export const useSettingsStore = defineStore('settings', {
     setDB(result) {
       this._db = result;
     },
-    filterDB(name_dump) {
+    filterDB(name_dump: string) {
       this._db = this._db.filter(db => db.name != name_dump);
     }
   }
