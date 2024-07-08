@@ -21,12 +21,12 @@
             <YIcon name="notification" />
           </YButton>
           <YUserMenu
-            :user="user"
+            :user="userMenuData"
             :languages="state.languages"
             @click="option => handleTypeOption(option)"
             @themeChange="changeTheme"
             @languageSwitch="changeLanguage"
-            :closeAfterClick="true"
+            :closeAfterClick="false"
           />
         </div>
       </div>
@@ -65,7 +65,7 @@ const goToSettings = (): void => {
 
 // Перенаправляет на адрес с компонентом профиль
 const goToProfile = (): void => {
-  router.push('/');
+  router.push(`/employee/edit/${state.getAuth.id}`);
 };
 
 // Меняет тему всего сайта, исходя из значения в локальном хранилище
@@ -108,8 +108,8 @@ const handleTypeOption = (option: string): void => {
 };
 
 // Формирует объект пользователя, который создается из данных хранилища
-const user = {
-  path: state.getAuth ? state.getAuth.path : '',
+const userMenuData = {
+  avatar: state.getAuth ? state.getAuth.avatar : '',
   name: state.getAuth ? state.getAuth.login : '',
   role: state.getAuth?.role?.description || ''
 };
