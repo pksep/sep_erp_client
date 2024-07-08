@@ -1,121 +1,282 @@
 <template>
-  <div class="header-nav">
-    <div class="logo-block">
-      <img src="@/assets/logo2.png" alt="logo" class="logo-po" />
-      <div class="name_sep_conteiner">
-        <span class="title-logo">Система</span>
-        <span class="title-logo">Эффективного</span>
-        <span class="title-logo">Производства</span>
+  <header class="header-nav">
+    <div class="container">
+      <div class="header-nav__wrapper">
+        <div class="header-nav__logo">
+          <img src="./../assets/logo2.png" alt="Логотип" />
+          <YButton
+            type="ghost"
+            class="header-nav__burger"
+            @click="showAsideBarNavigation"
+          >
+            <YIcon :name="iconMenu()" />
+          </YButton>
+        </div>
+        <!-- <YSearch /> -->
+        <div class="header-menu">
+          <button type="button" class="header-nav__pro-button">
+            Улучшить до PRO
+          </button>
+          <YButton type="ghost" class="header-nav__notification">
+            <YIcon name="notification" />
+          </YButton>
+          <YUserMenu
+            :user="userMenuData"
+            :languages="state.languages"
+            @click="option => handleTypeOption(option)"
+            @themeChange="changeTheme"
+            @languageSwitch="changeLanguage"
+            :closeAfterClick="false"
+          />
+        </div>
       </div>
     </div>
-    <div class="clock">
-      <DatePicker v-model="state.date" color="gray">
-        <template v-slot="{ inputEvents }">
-          <span class="data" v-on="inputEvents">{{ state.clocks }}</span>
-        </template>
-      </DatePicker>
-    </div>
-    <div class="profile">
-      <div @click="$router.push('/')">
-        <unicon name="user" fill="white" />
-        <p style="padding-right: 15px; padding-left: 10px">
-          <span class="initial">
-            {{ state.getAuth ? state.getAuth.login : '' }}
-            <span class="status_online_circle tooltip">
-              <span class="tooltiptext">Сотрудник в системе</span>
-            </span>
-          </span>
-          <span class="role">
-            {{ state.getAuth?.role?.description || '' }}
-          </span>
-        </p>
-      </div>
-      <a @click="emits('exit')">
-        <unicon name="power" fill="white" />
-      </a>
-    </div>
-    <router-link to="/settings">
-      <span class="setting-po">
-        <unicon name="setting" fill="white" />
-      </span>
-    </router-link>
-  </div>
+  </header>
 </template>
-<script setup>
-import { computed, onBeforeUnmount, reactive } from 'vue';
+<script setup lang="ts">
+import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth.ts';
+import { computed, reactive, nextTick, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 
 const authStore = useAuthStore();
-const state = reactive({
-  clocks: new Date().toLocaleString('ru-RU'),
-  date: new Date(),
+const storeGlobal = useGlobalStore();
 
-  getAuth: computed(() => authStore.getAuth)
+const router = useRouter();
+
+const state = reactive({
+  getAuth: computed(() => authStore.getAuth),
+  isShowMenuLocal: computed(() => storeGlobal.getIsShowAsideNavBar),
+  blackTheme: false,
+  language: localStorage.getItem('SELECT-LANG-LOCALE'),
+  languages: {}
 });
 
+// Создает эмит для события "exit"
 const emits = defineEmits(['exit']);
 
-const idInterval = () =>
-  setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
-idInterval();
+const iconMenu = (): void =>
+  state.isShowMenuLocal == 'true' ? 'menuClose' : 'menuOpen';
 
-onBeforeUnmount(() => clearInterval(idInterval()));
+// Перенаправляет на адрес с компонентом настройки
+const goToSettings = (): void => {
+  router.push('/settings');
+};
+
+// Перенаправляет на адрес с компонентом профиль
+const goToProfile = (): void => {
+  router.push(`/employee/edit/${state.getAuth.id}`);
+};
+
+// Меняет тему всего сайта, исходя из значения в локальном хранилище
+const changeTheme = (): void => {
+  const theme = localStorage.getItem('dark-mode');
+
+  if (theme == 'true') {
+    localStorage.setItem('dark-mode', false);
+  } else {
+    localStorage.setItem('dark-mode', true);
+  }
+
+  nextTick(() => router.go());
+};
+
+// Меняет язык для всего сайта, исходя из значения в локальном хранилище
+const changeLanguage = (object: { index: number; value: string }) => {
+  localStorage.setItem('SELECT-LANG-LOCALE', object.value);
+  nextTick(() => router.go());
+};
+
+// Получает выбранную опцию из пользовательского меню
+const handleTypeOption = (option: string): void => {
+  switch (option) {
+    case 'profile':
+      goToProfile();
+      break;
+    case 'options':
+      goToSettings();
+      break;
+    case 'exit':
+      emits('exit');
+      break;
+    case 'theme':
+      changeTheme();
+      break;
+    default:
+      break;
+  }
+};
+
+// Формирует объект пользователя, который создается из данных хранилища
+const userMenuData = {
+  avatar: state.getAuth ? state.getAuth.avatar : '',
+  name: state.getAuth ? state.getAuth.login : '',
+  role: state.getAuth?.role?.description || ''
+};
+
+// Контролирует состояние левого меню с базами октрытое\закрытое
+const showAsideBarNavigation = () => {
+  state.isShowMenuLocal == 'true'
+    ? storeGlobal.switchIsShowAsideNavBar('false')
+    : storeGlobal.switchIsShowAsideNavBar('true');
+  iconMenu();
+};
+
+onMounted(() => {
+  iconMenu();
+
+  if (!state.language) {
+    return;
+  } else {
+    state.languages.items = ['Ru', 'En'];
+    state.languages.defaultValue = state.language;
+  }
+});
 </script>
 
-<style>
-.name_sep_conteiner {
-  justify-content: space-around;
+<style lang="scss" scoped>
+.container {
+  padding: 10px 15px;
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
 }
+
 .header-nav {
-  background-color: #262626;
-  color: #ececec;
-  width: 100vw;
+  background-color: $WHITE;
+  color: $GREY-ECECEC;
+  min-width: 100%;
   display: flex;
   justify-content: space-between;
-  height: 40px;
-  padding: 5px;
-  align-items: 10px;
+  height: 68px;
+  align-items: center;
   user-select: none;
   position: fixed;
-  top: 0px;
+  top: 0;
   z-index: 6;
+
+  &__wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: inherit;
+  }
+
+  &__logo {
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 47px;
+
+    img {
+      background-color: $WHITE-F8F9FD;
+      height: inherit;
+      object-fit: contain;
+      min-width: 187px;
+    }
+  }
+
+  &__burger.ghost-yui-kit {
+    color: $BLUE-9CBEFF;
+  }
+
+  &__notification {
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    min-height: 100%;
+  }
+
+  &__pro-button {
+    background: radial-gradient($BLUE-77A6FF, $GREEN-0ACED2, $GREEN-1AE4B6);
+    color: $WHITE;
+    padding: 16px 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: $PRIMARY-FONT;
+    line-height: 14px;
+    border: none;
+    margin-right: 5px;
+
+    &:active {
+      background: linear-gradient(
+        7deg,
+        $BLUE-6096FB,
+        $GREEN-04DDE0,
+        $GREEN-00FFC5
+      );
+    }
+
+    &:disabled {
+      background: $WHITE-F5F5F5;
+      color: $GREY-757D8A;
+      cursor: auto;
+    }
+  }
 }
+
+.header-menu {
+  color: $WHITE;
+  background-color: $WHITE;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.name_sep_container {
+  justify-content: space-around;
+}
+
 .rout-nav {
   overflow: hidden;
 }
+
 .logo-block {
   display: flex;
   margin-left: 30px;
 }
+
 .logo-block > div {
   display: flex;
   flex-wrap: wrap;
   font-size: 10px;
   flex-direction: column;
 }
+
 .logo-block > div > span {
   margin-left: 5px;
   padding: 0px;
 }
+
 .clock {
   display: flex;
   align-items: center;
   margin-left: 500px;
 }
+
 .clock > .data {
   text-align: center;
 }
+
 .setting-po {
   margin-right: 50px;
   cursor: pointer;
 }
+
 .initial {
   font-size: 14px;
   font-weight: bold;
 }
+
 .role {
   font-size: 12px;
 }
+
 .profile p {
   display: flex;
   flex-direction: column;
@@ -130,14 +291,17 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   cursor: pointer;
   margin-right: 50px;
 }
+
 .profile > div {
   display: flex;
 }
+
 .profile > div:hover {
-  background: #4d4d4d;
+  background: $GREY-4D4D4D;
 }
+
 .profile a:hover {
-  background: #4d4d4d;
+  background: $GREY-4D4D4D;
   padding-left: 3px;
   padding-right: 3px;
 }
