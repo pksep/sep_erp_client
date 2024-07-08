@@ -166,7 +166,7 @@ const login = async () => {
 
   showMessage('', res.message, res.type);
 
-  if (route.redirectedFrom.path === '/solidworks-oidc') {
+  if (route.redirectedFrom?.path === '/solidworks-oidc') {
     solidworksStore.redirectToSolidWorks(state.getAuth.token);
     return router.push('/solidworks-oidc');
   }
