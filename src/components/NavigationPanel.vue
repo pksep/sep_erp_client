@@ -36,7 +36,7 @@
     </div>
   </div>
 </template>
-<script setup lang="ts">
+<script setup>
 import { showMessage } from '@/js/';
 import assetsFunction from '@/js/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -45,9 +45,7 @@ import { useAuthStore } from '@/stores/auth.ts';
 import { useNavigationStore } from '@/stores/navigation';
 
 const authStore = useAuthStore();
-
 const navigationStore = useNavigationStore();
-
 const router = useRouter();
 
 const state = reactive({
@@ -56,20 +54,19 @@ const state = reactive({
   getRoleAccesses: computed(() => authStore.getRoleAccesses),
   getNav: computed(() => navigationStore.getNav)
 });
-
 const firstSpan = ref(null);
 
-const pushNavigate = (path: string, inx: number) => {
+const pushNavigate = (path, inx) => {
   navigationStore.changeActivePath(inx);
   state.toClick = true;
   router.push(path);
 };
 
-const clearAllNav = (): void => {
+const clearAllNav = () => {
   navigationStore.deleteAllNav();
 };
 
-const unactiveClass = (): void => {
+const unactiveClass = () => {
   if (state.span) state.span.classList.remove('active-span');
 
   if (state.span && state.span.parentElement)
@@ -79,7 +76,7 @@ const unactiveClass = (): void => {
     firstSpan.value.parentElement.classList.add('link_gradient');
 };
 
-const delPuth = (nav: { path: string; name: string }) => {
+const delPuth = nav => {
   if (state.getNav.length < 2) router.push('/');
 
   navigationStore.delitPathNavigate(nav.path);
@@ -109,25 +106,25 @@ onMounted(async () => {
 </script>
 <style>
 .active-span {
-  border-bottom: 2px solid $GREY-141414;
+  border-bottom: 2px solid #141414;
 }
 
 .rout-nav {
-  border-bottom: 1px solid $GREY-D3D3D3;
+  border-bottom: 1px solid #d3d3d3;
   height: 35px;
   display: flex;
   align-items: center;
   float: left;
-  margin-top: 27px;
-  margin-left: 230px;
+  margin-top: 10px;
+  margin-left: 200px;
   position: fixed;
   width: 100%;
-  background: $WHITE;
+  background: #515151;
   z-index: 5;
 }
 .rout-nav > span:hover {
   cursor: pointer;
-  box-shadow: 11px 3px 10px 1px $GREY-E3E3E3;
+  box-shadow: 11px 3px 10px 1px #e3e3e3;
   border-radius: 30px;
 }
 
@@ -138,15 +135,15 @@ onMounted(async () => {
   padding-right: 8px;
   align-items: center;
   justify-content: center;
-  border-left: 1px solid $GREY-D3D3D3;
-  background-color: $WHITE;
+  border-left: 1px solid #d3d3d3;
+  background-color: rgb(255, 255, 255);
   user-select: none;
   justify-content: space-between;
 }
 
 .links:hover {
   cursor: pointer;
-  box-shadow: 11px 3px 10px 1px $GREY-E3E3E3;
+  box-shadow: 11px 3px 10px 1px #e3e3e3;
 }
 
 .span_name {
@@ -155,7 +152,7 @@ onMounted(async () => {
 }
 
 .home-link .unicon {
-  background-color: $WHITE;
+  background-color: rgb(255, 255, 255);
 }
 
 .delit {
@@ -163,6 +160,6 @@ onMounted(async () => {
   font-weight: bold;
   margin-top: 3px;
   margin-left: 3px;
-  color: $BLACK;
+  color: #00000073;
 }
 </style>
