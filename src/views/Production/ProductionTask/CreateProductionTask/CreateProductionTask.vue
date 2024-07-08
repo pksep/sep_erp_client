@@ -7,14 +7,14 @@
       <CommonTable
         v-if="state.productionOperationType === WorkingType.ass"
         :items="state.getProductionTaskAss"
-        :typeWorking="WorkingType.ass"
-        @unmountSavePosition="unmountSavePosition"
+        :type-working="WorkingType.ass"
+        @unmount-save-position="unmountSavePosition"
       />
       <CommonTable
         v-if="state.productionOperationType === WorkingType.metall"
         :items="state.getProductionTaskMo"
-        :typeWorking="WorkingType.metall"
-        @unmountSavePosition="unmountSavePosition"
+        :type-working="WorkingType.metall"
+        @unmount-save-position="unmountSavePosition"
       />
 
       <div class="operation-block">
@@ -24,9 +24,6 @@
             :title="'Операции Сборки'"
             :operations="state.uniqueOperationsAss"
             :key="state.keyOperationsTableAss"
-            @unmount-update-operations="
-              data => unmountUpdateOperations(data, WorkingType.ass)
-            "
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
@@ -40,9 +37,6 @@
             :title="'Операции Металлообркботки'"
             :operations="state.uniqueOperationsMo"
             :key="state.keyOperationsTableMo"
-            @unmount-update-operations="
-              data => unmountUpdateOperations(data, WorkingType.metall)
-            "
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
@@ -74,7 +68,7 @@ import {
 } from '@/stores/production-task';
 import TaskByUsersTable from '../TaskByUsersTable.vue';
 import { useUsersStore } from '@/stores/users';
-import { IFilterObjectProdTask } from '../interfaces/interface';
+import { IFilterObjectProdTask } from './interfaces/interface';
 import OperationTable from '../OperationTable.vue';
 import CreateProductionTaskFooter from './CreateProductionTaskFooter.vue';
 import { showMessage } from '@/js/';
@@ -165,20 +159,16 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   const parametrs = {
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
-    onlyDeficit: filters.onlyDeficit
+    onlyDeficit: filters.onlyDeficit,
+    workingType: filters.productionOperationType,
+    searchStr: filters.searchStr
   };
 
   state.productionOperationType = filters.productionOperationType;
 
-  await productionTaskStore.fetchPlanForProductionTask({
-    workingType: filters.productionOperationType,
-    ...parametrs
-  });
+  await productionTaskStore.fetchPlanForProductionTask(parametrs);
   state.loader = false;
 };
-
-const unmountUpdateOperations = (operations, workingType: WorkingType) =>
-  console.log('unmountUpdateOperations: ', operations, workingType);
 
 const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   const productionOperations =
@@ -200,11 +190,13 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
 
         return filtersMyPositions.map(el => ({
           id: operation.id,
+          full_name: operation.full_name,
           tOperationId: operation.tOperationId,
           employeeIds: el.selectedUsers
         }));
       })
-      .filter(operation => operation.length);
+      .filter(operation => operation.length)
+      .flat();
   }
 
   const data: ICreateProductionTaskData = {
@@ -216,8 +208,6 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
       operationPositions: el.operationPositions
     }))
   };
-
-  console.log('data: ', data);
 
   state.loader = true;
   const result = await productionTaskStore.createProductionTask(data);

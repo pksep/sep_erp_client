@@ -90,11 +90,6 @@ onMounted(async () => {
   }
   state.loader = false;
 });
-
-//   async mounted() {
-
-//   }
-// };
 </script>
 
 <style scoped>

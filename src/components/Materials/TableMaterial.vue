@@ -33,7 +33,7 @@
           v-else
           v-for="mat in items"
           :class="`td-row ${mat?.ban ? 'del_background' : ''} ${activeTd === mat.id ? 'td-row-all' : ''}`"
-          :key="mat"
+          :key="mat.id"
           @click="
             e => {
               emit('clickMat', mat, type);
@@ -53,10 +53,11 @@
     </div>
   </div>
 </template>
-<script setup>
-import { onMounted, ref, toRefs, watch } from 'vue';
+<script setup lang="ts">
+import { onMounted, ref, toRefs, watch, PropType } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { useMaterialStore } from '@/stores/material';
+import { InstansMaterial } from '@/utilits/enums/enums';
 
 const materialStore = useMaterialStore();
 const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
@@ -69,7 +70,7 @@ const props = defineProps({
   hide_filter_responsibil: Boolean,
   count: Number,
   pagination_req: String,
-  instans: Number,
+  instans: Number as PropType<InstansMaterial>,
   subtypeMaterialId: Number,
   typeMaterialId: Number
 });

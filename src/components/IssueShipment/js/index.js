@@ -242,7 +242,11 @@ async function pushElement(
         if (!check_dublecate) {
           arr.push({
             type,
-            obj: { ...element },
+            obj: {
+              id: element.id,
+              name: element.name,
+              articl: element.articl
+            },
             kol: Number(quantity),
             ava_path
           });
@@ -250,7 +254,11 @@ async function pushElement(
       } else {
         arr.push({
           type,
-          obj: { ...element },
+          obj: {
+            id: element.id,
+            name: element.name,
+            articl: element.articl
+          },
           kol: Number(quantity),
           ava_path
         });

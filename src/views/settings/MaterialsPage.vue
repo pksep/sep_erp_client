@@ -60,7 +60,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
 import TableMaterial from '@/components/Materials/TableMaterial';
@@ -69,6 +69,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useMaterialStore } from '@/stores/material';
+import { InstansMaterial } from '@/utilits/enums/enums';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -198,10 +199,11 @@ const removeItem = (type = 'TYPE') => {
 
 onMounted(async () => {
   const { instance: instanceType } = route.params;
-  if (instanceType == 1) state.titlePage = '3. Материалы (типы и подтипы)';
-  if (instanceType == 2)
+  if (instanceType == InstansMaterial.parts)
+    state.titlePage = '3. Материалы (типы и подтипы)';
+  if (instanceType == InstansMaterial.purchased)
     state.titlePage = '4. Покупные Детали (типы и подтипы)';
-  if (instanceType == 3)
+  if (instanceType == InstansMaterial.consumable)
     state.titlePage = '5. Расходные материалы (типы и подтипы)';
 
   state.instance = instanceType;

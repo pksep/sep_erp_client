@@ -21,7 +21,7 @@
               @click="e => setDB(db, e.target.parentElement)"
             >
               <td class="center">{{ inx + 1 }}</td>
-              <td>{{ db.date }}</td>
+              <td>{{ dateToFormat(db.date) }}</td>
               <td>{{ db.name }}</td>
               <td class="center">{{ db.size }}</td>
             </tr>
@@ -49,7 +49,7 @@
               </span>
             </div>
             <div>
-              <div>Запустить</div>
+              <div @click="loadDb">Запустить</div>
               <div class="delete" @click="dropDB">Уничтожить</div>
             </div>
             <unicon
@@ -80,10 +80,11 @@
 <script setup>
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import PATH_TO_SERVER from '@/js/path.js';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useSettingsStore } from '@/stores/settings';
+import { dateToFormat } from '@/js';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();
@@ -100,10 +101,12 @@ const state = reactive({
   )
 });
 
-const downloadDB = () => {
+const downloadDB = async () => {
   if (!state.select_db)
     return showMessage('', 'Резервная копия не выбрана', 's');
-  window.open(`${PATH_TO_FILE_CDN}db/${state.select_db.name}`);
+  window.open(
+    `${PATH_TO_SERVER}api/settings/db/download/${state.select_db.name}`
+  );
 };
 
 const fetchAllDump = async () => {
@@ -125,6 +128,15 @@ const pushNewDB = async () => {
 const setDB = (db, e) => {
   state.select_db = db;
   state.tr = eSelectSpan(state.tr, e);
+};
+
+const loadDb = async () => {
+  if (!state.select_db) return false;
+  state.loader = true;
+  const res = await settingsStore.fetchLoadDb(state.select_db.name);
+  state.loader = false;
+
+  if (res) showMessage('', 'Резервная копия успешно загружена', 's');
 };
 
 const dropDB = async () => {
