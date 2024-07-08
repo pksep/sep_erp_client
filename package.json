@@ -17,6 +17,7 @@
     "@rushstack/eslint-patch": "^1.10.1",
     "@vue/eslint-config-airbnb": "^8.0.0",
     "@vueform/multiselect": "^2.6.6",
+    "@vueuse/core": "^10.11.0",
     "core-js": "^3.33.2",
     "cross-env": "^7.0.3",
     "darkreader": "^4.9.69",

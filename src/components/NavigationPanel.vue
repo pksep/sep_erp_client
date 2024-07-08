@@ -10,8 +10,9 @@
       >
       <unicon name="house-user" fill="black" icon-style="monochrome" />
     </span>
+    <!-- <YBreadCrumbs :items="state.getNav" @click="obj => pushNavigate(obj)" /> -->
 
-    <div
+    <!-- <div
       v-for="(nav, inx) in state.getNav"
       :key="nav"
       :class="inx == 0 ? 'links link_gradient' : 'links'"
@@ -33,7 +34,7 @@
       <span class="delit" @click="delPuth(nav)">
         <unicon name="minus-square-full" fill="red" width="16" />
       </span>
-    </div>
+    </div> -->
   </div>
 </template>
 <script setup lang="ts">
@@ -59,11 +60,11 @@ const state = reactive({
 
 const firstSpan = ref(null);
 
-const pushNavigate = (path: string, inx: number) => {
-  navigationStore.changeActivePath(inx);
-  state.toClick = true;
-  router.push(path);
-};
+// const pushNavigate = (obj: { path: string; inx: number }) => {
+//   navigationStore.changeActivePath(obj.inx);
+//   state.toClick = true;
+//   router.push(obj.path);
+// };
 
 const clearAllNav = (): void => {
   navigationStore.deleteAllNav();
@@ -79,12 +80,12 @@ const unactiveClass = (): void => {
     firstSpan.value.parentElement.classList.add('link_gradient');
 };
 
-const delPuth = (nav: { path: string; name: string }) => {
-  if (state.getNav.length < 2) router.push('/');
+// const delPuth = (nav: { path: string; name: string }) => {
+//   if (state.getNav.length < 2) router.push('/');
 
-  navigationStore.delitPathNavigate(nav.path);
-  if (state.getNav.length < 0) router.push('/');
-};
+//   navigationStore.delitPathNavigate(nav.path);
+//   if (state.getNav.length < 0) router.push('/');
+// };
 
 onMounted(async () => {
   router.beforeEach(async (to, from, next) => {
@@ -107,7 +108,7 @@ onMounted(async () => {
   });
 });
 </script>
-<style>
+<style lang="scss" scoped>
 .active-span {
   border-bottom: 2px solid $GREY-141414;
 }

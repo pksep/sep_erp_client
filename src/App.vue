@@ -86,7 +86,7 @@ if (localStorage.getItem('dark-mode') == 'true') {
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
-<style>
+<style lang="scss">
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -94,6 +94,11 @@ if (localStorage.getItem('dark-mode') == 'true') {
   left: 0;
   top: 0;
 }
+
+#nav {
+  display: flex;
+}
+
 .btn-sub-group {
   display: flex;
   gap: 10px;
