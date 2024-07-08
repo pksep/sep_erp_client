@@ -69,6 +69,7 @@ const unAuth = () => authStore.unAuth();
 
 if (localStorage.getItem('dark-mode') == 'true') {
   if (!DarkReader.isEnabled()) {
+    DarkReader.setFetchMethod(window.fetch);
     DarkReader.enable({
       brightness: 90,
       contrast: 90,
