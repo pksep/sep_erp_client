@@ -71,9 +71,8 @@ const state = reactive({
 
 const unAuth = () => authStore.unAuth();
 
-if (localStorage.getItem('dark-mode') == 'true') {
+if (localStorage.getItem('dark-mode')) {
   if (!DarkReader.isEnabled()) {
-    DarkReader.setFetchMethod(window.fetch);
     DarkReader.enable({
       brightness: 90,
       contrast: 90,
@@ -98,14 +97,8 @@ if (localStorage.getItem('dark-mode') == 'true') {
   display: flex;
   gap: 10px;
 }
-
 body {
-  margin: 0;
-  font-family: $PRIMARY-FONT;
-  font-weight: 400;
-  color: $GREY-1D2433;
-  font-size: 14px;
-  line-height: 17px;
+  margin: 0px;
 }
 
 h3 {
