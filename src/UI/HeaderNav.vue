@@ -3,7 +3,7 @@
     <div class="container">
       <div class="header-nav__wrapper">
         <div class="header-nav__logo">
-          <img src="" alt="Логотип" />
+          <img src="./../assets/logo2.png" alt="Логотип" />
           <YButton
             type="ghost"
             class="header-nav__burger"
@@ -22,9 +22,10 @@
           </YButton>
           <YUserMenu
             :user="user"
-            :languages="languages"
+            :languages="state.languages"
             @click="option => handleTypeOption(option)"
             @themeChange="changeTheme"
+            @languageSwitch="changeLanguage"
             :closeAfterClick="true"
           />
         </div>
@@ -46,27 +47,29 @@ const router = useRouter();
 const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   isShowMenuLocal: computed(() => storeGlobal.getIsShowAsideNavBar),
-  blackTheme: false
+  blackTheme: false,
+  language: localStorage.getItem('SELECT-LANG-LOCALE'),
+  languages: {}
 });
-
-const iconMenu = () =>
-  state.isShowMenuLocal == 'true' ? 'menuClose' : 'menuOpen';
 
 // Создает эмит для события "exit"
 const emits = defineEmits(['exit']);
 
+const iconMenu = (): void =>
+  state.isShowMenuLocal == 'true' ? 'menuClose' : 'menuOpen';
+
 // Перенаправляет на адрес с компонентом настройки
-const goToSettings = () => {
+const goToSettings = (): void => {
   router.push('/settings');
 };
 
 // Перенаправляет на адрес с компонентом профиль
-const goToProfile = () => {
+const goToProfile = (): void => {
   router.push('/');
 };
 
 // Меняет тему всего сайта, исходя из значения в локальном хранилище
-const changeTheme = () => {
+const changeTheme = (): void => {
   const theme = localStorage.getItem('dark-mode');
 
   if (theme == 'true') {
@@ -78,8 +81,14 @@ const changeTheme = () => {
   nextTick(() => router.go());
 };
 
+// Меняет язык для всего сайта, исходя из значения в локальном хранилище
+const changeLanguage = (object: { index: number; value: string }) => {
+  localStorage.setItem('SELECT-LANG-LOCALE', object.value);
+  nextTick(() => router.go());
+};
+
 // Получает выбранную опцию из пользовательского меню
-const handleTypeOption = (option: string) => {
+const handleTypeOption = (option: string): void => {
   switch (option) {
     case 'profile':
       goToProfile();
@@ -105,12 +114,6 @@ const user = {
   role: state.getAuth?.role?.description || ''
 };
 
-// Пока работает как заглушка, должно приходить из хранилища
-const languages = {
-  items: ['Ru', 'En'],
-  defaultValue: 'En'
-};
-
 // Контролирует состояние левого меню с базами октрытое\закрытое
 const showAsideBarNavigation = () => {
   state.isShowMenuLocal == 'true'
@@ -119,7 +122,16 @@ const showAsideBarNavigation = () => {
   iconMenu();
 };
 
-onMounted(() => iconMenu());
+onMounted(() => {
+  iconMenu();
+
+  if (!state.language) {
+    return;
+  } else {
+    state.languages.items = ['Ru', 'En'];
+    state.languages.defaultValue = state.language;
+  }
+});
 </script>
 
 <style lang="scss" scoped>
@@ -156,10 +168,12 @@ onMounted(() => iconMenu());
     display: flex;
     align-items: center;
     gap: 10px;
+    height: 47px;
 
     img {
       background-color: $WHITE-F8F9FD;
-      min-height: 47px;
+      height: inherit;
+      object-fit: contain;
       min-width: 187px;
     }
   }

@@ -152,7 +152,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth';
 import { computed, reactive, onMounted } from 'vue';
@@ -170,19 +170,6 @@ const state = reactive({
   select_li: null
 });
 
-/**
- * @param path: string,
-    @param element: HTMLElement
-    }
- * @returns
- */
-
-// Перенаправляет на путь с указанным компонентом
-const toRouter = (path, element) => {
-  state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
-  router.push(path);
-};
-
 // Вычисляет классы для навигационного меню
 const classes = computed(() => ({
   'nav-menu': true
@@ -193,8 +180,21 @@ const classesLinksList = computed(() => ({
   'close-menu': state.isShowMenuLocal == 'true'
 }));
 
+/**
+ * @param path: string,
+    @param element: HTMLElement
+    }
+ * @returns
+ */
+
+// Перенаправляет на путь с указанным компонентом
+const toRouter = (path: string, element: HTMLLIElement): void => {
+  state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
+  router.push(path);
+};
+
 // Устанавливает состояние открытое\закрытое меню
-const showAsideBarNavigation = () => {
+const showAsideBarNavigation = (): void => {
   storeGlobal.switchIsShowAsideNavBar(state.isShowMenuLocal);
 };
 
