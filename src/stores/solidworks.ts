@@ -15,9 +15,7 @@ export const useSolidworksStore = defineStore('solidworks', {
     redirectToSolidWorks(token: string): void {
       const url = new URL(`${PATH_TO_SOLIDWORKS}/token`);
       url.searchParams.append('token', token);
-      console.log('SW href', url);
-
-      fetch(url.href).catch(() => console.log('sync solidworks'));
+      location.assign(url.href);
     }
   }
 });
