@@ -7,18 +7,17 @@ export const useSolidworksStore = defineStore('solidworks', {
   actions: {
     /**
      * Отправляем токен в SOLIDWORKS после успешной авторизации
+     *
+     * Не используем await потому что не ждем ответ
      * @param token
      * @returns
      */
     redirectToSolidWorks(token: string): void {
-      // Не используем await потому что не ждем ответ
-      fetch(`${PATH_TO_SOLIDWORKS}/token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain'
-        },
-        body: token
-      }).catch(() => console.log('sync solidworks'));
+      const url = new URL(`${PATH_TO_SOLIDWORKS}/token`);
+      url.searchParams.append('token', token);
+      console.log('SW href', url);
+
+      fetch(url.href).catch(() => console.log('sync solidworks'));
     }
   }
 });
