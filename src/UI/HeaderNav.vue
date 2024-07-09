@@ -4,6 +4,7 @@
       <div class="header-nav__wrapper">
         <div class="header-nav__logo">
           <img src="./../assets/logo2.png" alt="Логотип" />
+          <!-- <YSearch :placeholder="'Placeholder'" /> -->
           <YButton
             type="ghost"
             class="header-nav__burger"
@@ -35,7 +36,7 @@
 </template>
 <script setup lang="ts">
 import { useGlobalStore } from '@/stores/global';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { computed, reactive, nextTick, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -48,15 +49,18 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   isShowMenuLocal: computed(() => storeGlobal.getIsShowAsideNavBar),
   blackTheme: false,
-  language: localStorage.getItem('SELECT-LANG-LOCALE'),
-  languages: {}
+  languages: {
+    items: ['Ru', 'En'],
+    defaultValue: localStorage.getItem('SELECT-LANG-LOCALE')
+  }
 });
 
 // Создает эмит для события "exit"
 const emits = defineEmits(['exit']);
 
-const iconMenu = (): void =>
-  state.isShowMenuLocal == 'true' ? 'menuClose' : 'menuOpen';
+const iconMenu = (): void => {
+  state.isShowMenuLocal === 'true' ? 'menuClose' : 'menuOpen';
+};
 
 // Перенаправляет на адрес с компонентом настройки
 const goToSettings = (): void => {
@@ -72,19 +76,19 @@ const goToProfile = (): void => {
 const changeTheme = (): void => {
   const theme = localStorage.getItem('dark-mode');
 
-  if (theme == 'true') {
-    localStorage.setItem('dark-mode', false);
+  if (theme === 'true') {
+    localStorage.setItem('dark-mode', 'false');
   } else {
-    localStorage.setItem('dark-mode', true);
+    localStorage.setItem('dark-mode', 'true');
   }
 
-  nextTick(() => router.go());
+  nextTick(() => router.go(0));
 };
 
 // Меняет язык для всего сайта, исходя из значения в локальном хранилище
 const changeLanguage = (object: { index: number; value: string }) => {
   localStorage.setItem('SELECT-LANG-LOCALE', object.value);
-  nextTick(() => router.go());
+  nextTick(() => router.go(0));
 };
 
 // Получает выбранную опцию из пользовательского меню
@@ -122,16 +126,7 @@ const showAsideBarNavigation = () => {
   iconMenu();
 };
 
-onMounted(() => {
-  iconMenu();
-
-  if (!state.language) {
-    return;
-  } else {
-    state.languages.items = ['Ru', 'En'];
-    state.languages.defaultValue = state.language;
-  }
-});
+onMounted(() => iconMenu());
 </script>
 
 <style lang="scss" scoped>
