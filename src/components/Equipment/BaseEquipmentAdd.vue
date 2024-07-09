@@ -176,18 +176,15 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { onMounted, reactive, computed } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const router = useRouter();
-const route = useRoute();
 const equipmentStore = useEquipmentStore();
-const navigationStore = useNavigationStore();
 const state = reactive({
   equipmentT: null,
   equipmentPT: null,
@@ -313,13 +310,11 @@ const searhType = eq => {
   equipmentStore.searchTypeEq(eq);
 };
 
-const searhPType = eq => {
-  navigationStore.delitPathNavigate(eq);
-};
+// const searhPType = eq => {
+// };
 
 const exit = () => {
   router.push('/baseequipment');
-  navigationStore.delitPathNavigate(route.path);
 };
 const unmount_filemodal = res => {
   if (res) state.docFiles = res;

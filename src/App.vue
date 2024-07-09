@@ -16,11 +16,11 @@
     <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
-      <NavigationPanel />
 
       <UserActionNotificationsVue />
 
       <div class="container base-color">
+        <NavigationPanel />
         <Suspense>
           <template #default>
             <router-view />
@@ -100,6 +100,10 @@ if (localStorage.getItem('dark-mode') == 'true') {
     top: 60px;
     left: 0;
     display: block;
+  }
+
+  &.container {
+    margin-top: 80px;
   }
 }
 

@@ -1,35 +1,75 @@
 <template>
   <div class="rout-nav">
-    <!-- <YBreadCrumbs :items="state.getNav" @click="obj => pushNavigate(obj)" /> -->
+    <YBreadCrumbs :items="crumbsItems" @click="breadCrumbsSelect" />
   </div>
 </template>
 <script setup lang="ts">
+import { computed, onMounted, reactive, ref, Ref } from 'vue';
 import { showMessage } from '@/js/';
 import assetsFunction from '@/js/assets';
-import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 
 const authStore = useAuthStore();
 
-const navigationStore = useNavigationStore();
-
 const router = useRouter();
 
-const state = reactive({
-  span: null,
-  toClick: false,
-  getRoleAccesses: computed(() => authStore.getRoleAccesses),
-  getNav: computed(() => navigationStore.getNav)
-});
-console.log(state.getNav, 'state.getNav');
+interface ICrumbItem {
+  path: string;
+  title: string;
+}
+interface IBreadCrumbsEmit {
+  path: string;
+  title: string;
+  inx: number;
+}
 
-// const pushNavigate = (obj: { path: string; inx: number }) => {
-//   navigationStore.changeActivePath(obj.inx);
-//   state.toClick = true;
-//   router.push(obj.path);
-// };
+const state = reactive({
+  getRoleAccesses: computed(() => authStore.getRoleAccesses)
+});
+
+const crumbsItems: Ref<ICrumbItem[]> = ref([
+  {
+    path: '/assembly',
+    title: 'Главная'
+  },
+  {
+    path: '/assembly2',
+    title: 'База деталей'
+  },
+  {
+    path: '/assembly3',
+    title: 'Редактор Детали '
+  },
+  {
+    path: '/assembly4',
+    title: 'База материалов'
+  },
+  {
+    path: '/assembly6',
+    title: 'База оборудования'
+  },
+  {
+    path: '/assembly7',
+    title: 'База инструментов'
+  },
+  {
+    path: '/',
+    title: 'База покупателей'
+  },
+  {
+    path: '',
+    title: 'Несуществующая База'
+  },
+  {
+    path: '/assembly9',
+    title: 'База продавцов'
+  }
+]);
+
+const breadCrumbsSelect = (item: IBreadCrumbsEmit) => {
+  crumbsItems.value = crumbsItems.value.slice(0, item.inx);
+};
 
 onMounted(async () => {
   router.beforeEach(async (to, from, next) => {
@@ -43,11 +83,6 @@ onMounted(async () => {
         return showMessage('', 'Недостаточно Прав!', 'w');
       } else next();
     } else next();
-
-    if (!state.toClick) {
-      navigationStore.pushPathNavigate(to);
-    }
-    state.toClick = false;
   });
 });
 </script>
@@ -57,9 +92,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: left;
-  margin-left: 240px;
-  position: fixed;
   width: 100%;
+  position: fixed;
   background: $TRANSPARENT;
   z-index: 5;
   top: 68px;

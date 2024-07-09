@@ -197,13 +197,11 @@ import { useEquipmentStore } from '@/stores/equipment.ts';
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
-const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
 const state = reactive({
@@ -390,7 +388,6 @@ const unmount_instrument = instrument => {
 };
 const exit = () => {
   router.push('/baseequipment');
-  navigationStore.delitPathNavigate(route.path);
 };
 const unmount_filemodal = res => {
   if (res) state.documents = res;

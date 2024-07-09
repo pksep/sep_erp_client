@@ -141,16 +141,13 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 
 import { computed, reactive } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 
-const route = useRoute();
 const router = useRouter();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     id: null,
@@ -249,7 +246,6 @@ const addbuyer = () => {
     );
   setTimeout(() => {
     router.push('/basebuyer');
-    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -278,7 +274,6 @@ const clickDoc = files => {
 
 const exit = () => {
   router.push('/basebuyer');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const unmount_filemodal = res => {

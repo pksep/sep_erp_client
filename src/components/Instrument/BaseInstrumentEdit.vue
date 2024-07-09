@@ -165,7 +165,6 @@ import { computed, onMounted, onUpdated, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
 const route = useRoute();
@@ -173,7 +172,6 @@ const router = useRouter();
 const userStore = useUsersStore();
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const state = reactive({
   TInstrument: null,
   PTInstrument: null,
@@ -350,7 +348,6 @@ const file_unmount = e => {
 
 const exit = () => {
   router.push('/basetools');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 onUpdated(() => {
