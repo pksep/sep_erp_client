@@ -163,13 +163,13 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { useGlobalStore } from '@/stores/global';
+<script setup>
 import { useAuthStore } from '@/stores/auth';
 import { computed, ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { eSelectSpan } from '../js/methods';
 import { useResizeObserver } from '@vueuse/core';
+import { useGlobalStore } from '@/stores/global';
 
 const storeAuth = useAuthStore();
 const storeGlobal = useGlobalStore();
@@ -191,31 +191,14 @@ const state = reactive({
   widthMenuLeft: 0
 });
 
-// Вычисляет классы для навигационного меню
-const classes = computed(() => ({
-  'nav-menu': true
-}));
-
-const classesLinksList = computed(() => ({
-  'item-text': true,
-  'close-menu': state.isShowMenuLocal == 'true'
-}));
-
-/**
- * @param path: string,
-    @param element: HTMLElement
-    }
- * @returns
- */
-
-// Перенаправляет на путь с указанным компонентом
-const toRouter = (path: string, element: HTMLLIElement): void => {
+const toRouter = (path, element) => {
   state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
+
   router.push(path);
 };
 
 // Устанавливает состояние открытое\закрытое меню
-const showAsideBarNavigation = (): void => {
+const showAsideBarNavigation = () => {
   storeGlobal.switchIsShowAsideNavBar(state.isShowMenuLocal);
 };
 
@@ -277,35 +260,11 @@ ul {
   display: flex;
   align-items: center;
   cursor: pointer;
-  gap: 5px;
-
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 300;
-  position: relative;
-
-  border-bottom: 1px solid $BLUE-D5E5FF;
-
-  svg {
-    flex-shrink: 0;
-  }
+  border-bottom: 1px solid #545454c7;
 }
 
 .item-lu:hover {
-  background-color: $BLUE-F2F7FF;
-  color: $BLUE-77A6FF;
-
-  &:before {
-    display: block;
-    position: absolute;
-    content: '';
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 3px;
-    background-color: $BLUE-77A6FF;
-    border-radius: 0 5px 5px 0;
-  }
+  background: #6a6a6a93;
 }
 
 .item-lu > span {
@@ -313,23 +272,32 @@ ul {
 }
 
 .li_hover_select {
-  background-color: $BLUE-F2F7FF;
-  color: $BLUE-77A6FF;
-
-  &:before {
-    display: block;
-    position: absolute;
-    content: '';
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 3px;
-    background-color: $BLUE-77A6FF;
-    border-radius: 0 5px 5px 0;
-  }
+  background: #6a6a6a93;
+  color: #00f08c;
 }
 
-.item-text.close-menu {
-  display: none;
+.nav-menu {
+  background: #464646;
+  color: #ececec;
+  width: 200px;
+  font-size: 12px;
+  font-weight: bold;
+  position: fixed;
+  height: 100vh;
+  z-index: 1;
+}
+
+ul {
+  padding-top: 10px;
+  padding-bottom: 50px;
+  margin-top: 0px;
+  height: 100%;
+  overflow: auto;
+  padding-left: 0px;
+}
+
+.end-item {
+  height: 70px;
+  background: #00000066;
 }
 </style>
