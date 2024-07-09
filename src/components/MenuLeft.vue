@@ -11,7 +11,7 @@
           :class="classesLinksListItems"
           @click="e => toRouter('/', e.target.closest('.item-lu'))"
         >
-          <YIcon name="chartLine" />
+          <YIcon name="mainPage" />
           <span :class="classesLinksList">{{ $tt('leftMenu.results') }}</span>
         </li>
         <li
@@ -257,7 +257,6 @@ onMounted(() => {
   min-width: 40px;
   position: relative;
   display: block;
-  transition: 0.3s ease-in-out;
 }
 
 .nav-menu {

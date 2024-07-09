@@ -20,7 +20,7 @@
 
       <UserActionNotificationsVue />
 
-      <div class="container">
+      <div class="container base-color">
         <Suspense>
           <template #default>
             <router-view />
@@ -87,6 +87,23 @@ if (localStorage.getItem('dark-mode') == 'true') {
 
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style lang="scss">
+.base-color {
+  background-color: #f8f9fd;
+  position: relative;
+
+  &:before {
+    width: 100%;
+    height: 4px;
+    background-color: rgba(0, 0, 0, 0.5);
+    filter: blur(10px);
+    content: '';
+    position: fixed;
+    top: 60px;
+    left: 0;
+    display: block;
+  }
+}
+
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

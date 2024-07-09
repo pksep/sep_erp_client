@@ -28,6 +28,7 @@
             @themeChange="changeTheme"
             @languageSwitch="changeLanguage"
             :closeAfterClick="false"
+            :isBlackTheme="state.isBlackTheme"
           />
         </div>
       </div>
@@ -48,7 +49,7 @@ const router = useRouter();
 const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   isShowMenuLocal: computed(() => storeGlobal.getIsShowAsideNavBar),
-  blackTheme: false,
+  isBlackTheme: localStorage.getItem('dark-mode') === 'true' ? true : false,
   languages: {
     items: ['Ru', 'En'],
     defaultValue: localStorage.getItem('SELECT-LANG-LOCALE')
@@ -58,10 +59,8 @@ const state = reactive({
 // Создает эмит для события "exit"
 const emits = defineEmits(['exit']);
 
-const iconMenu = (): void => {
+const iconMenu = (): void =>
   state.isShowMenuLocal === 'true' ? 'menuClose' : 'menuOpen';
-};
-
 // Перенаправляет на адрес с компонентом настройки
 const goToSettings = (): void => {
   router.push('/settings');
@@ -126,7 +125,9 @@ const showAsideBarNavigation = () => {
   iconMenu();
 };
 
-onMounted(() => iconMenu());
+onMounted(() => {
+  iconMenu();
+});
 </script>
 
 <style lang="scss" scoped>
