@@ -1,5 +1,6 @@
 import { PATH_TO_SOLIDWORKS } from '@/js/path';
 import { defineStore } from 'pinia';
+import * as signalR from '@microsoft/signalr';
 
 export const useSolidworksStore = defineStore('solidworks', {
   state: () => ({}),
@@ -12,13 +13,22 @@ export const useSolidworksStore = defineStore('solidworks', {
      */
     redirectToSolidWorks(token: string): void {
       // Не используем await потому что не ждем ответ
-      fetch(`${PATH_TO_SOLIDWORKS}/token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain'
-        },
-        body: token
-      }).catch(() => console.log('sync solidworks'));
+
+      const connection = new signalR.HubConnectionBuilder()
+        .withUrl(`${PATH_TO_SOLIDWORKS}/token`)
+        .build();
+      connection
+        .start()
+        .then(() => connection.send('token', token))
+        .catch(err => console.error(err));
+
+      // fetch(`${PATH_TO_SOLIDWORKS}/token`, {
+      //   method: 'POST',
+      //   headers: {
+      //     'Content-Type': 'text/plain'
+      //   },
+      //   body: token
+      // }).catch(() => console.log('sync solidworks'));
     }
   }
 });
