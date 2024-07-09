@@ -10,7 +10,7 @@
       >
       <unicon name="house-user" fill="black" icon-style="monochrome" />
     </span>
-    <!-- <YBreadCrumbs :items="state.getNav" @click="obj => pushNavigate(obj)" /> -->
+    <YBreadCrumbs :items="state.getNav" @click="obj => pushNavigate(obj)" />
 
     <!-- <div
       v-for="(nav, inx) in state.getNav"
@@ -60,11 +60,11 @@ const state = reactive({
 
 const firstSpan = ref(null);
 
-// const pushNavigate = (obj: { path: string; inx: number }) => {
-//   navigationStore.changeActivePath(obj.inx);
-//   state.toClick = true;
-//   router.push(obj.path);
-// };
+const pushNavigate = (obj: { path: string; inx: number }) => {
+  navigationStore.changeActivePath(obj.inx);
+  state.toClick = true;
+  router.push(obj.path);
+};
 
 const clearAllNav = (): void => {
   navigationStore.deleteAllNav();

@@ -8,8 +8,15 @@
     <div :class="classes" ref="menuLeftRef">
       <ul class="menu-ul scroll">
         <li
+          :class="classesLinksListItems"
+          @click="e => toRouter('/', e.target.closest('.item-lu'))"
+        >
+          <YIcon name="chartLine" />
+          <span :class="classesLinksList">{{ $tt('leftMenu.results') }}</span>
+        </li>
+        <li
           v-if="state.hasAcess('workResult', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/resultwork', e.target.closest('.item-lu'))"
         >
           <YIcon name="chartLine" />
@@ -17,7 +24,7 @@
         </li>
         <li
           v-if="state.hasAcess('library', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/library', e.target.closest('.item-lu'))"
         >
           <YIcon name="bookOpen" />
@@ -25,7 +32,7 @@
         </li>
         <li
           v-if="state.hasAcess('issue', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/issues', e.target.closest('.item-lu'))"
         >
           <YIcon name="document" viewBox="0 0 17 17" />
@@ -33,7 +40,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseDetal', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/basedetals', e.target.closest('.item-lu'))"
         >
           <YIcon name="baseDetail" />
@@ -43,7 +50,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseMaterial', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/basematerial', e.target.closest('.item-lu'))"
         >
           <YIcon name="theDatabaseOfMaterials" />
@@ -51,7 +58,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseTools', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/basetools', e.target.closest('.item-lu'))"
         >
           <YIcon name="theBaseOfTheTool" />
@@ -59,7 +66,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseEquipment', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/baseequipment', e.target.closest('.item-lu'))"
         >
           <YIcon name="equipmentBase" />
@@ -67,7 +74,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseTech', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/inventary', e.target.closest('.item-lu'))"
         >
           <YIcon name="baseOfEquipmentAndInventory" />
@@ -75,7 +82,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseProvider', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/baseprovider', e.target.closest('.item-lu'))"
         >
           <YIcon name="supplierDatabase" />
@@ -83,7 +90,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseBuyer', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/basebuyer', e.target.closest('.item-lu'))"
         >
           <YIcon name="usersGroup" />
@@ -91,7 +98,7 @@
         </li>
         <li
           v-if="state.hasAcess('baseFile', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/filebase', e.target.closest('.item-lu'))"
         >
           <YIcon name="fileDatabase" />
@@ -99,7 +106,7 @@
         </li>
         <li
           v-if="state.hasAcess('issueShipments', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/issueshipment', e.target.closest('.item-lu'))"
         >
           <YIcon name="shippingTasks" />
@@ -109,14 +116,14 @@
         </li>
         <li
           v-if="state.hasAcess('sclad', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/sclad', e.target.closest('.item-lu'))"
         >
           <YIcon name="warehouse" />
           <span :class="classesLinksList">{{ $tt('leftMenu.warehouse') }}</span>
         </li>
         <li
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/production', e.target.closest('.item-lu'))"
         >
           <YIcon name="production" />
@@ -124,25 +131,37 @@
             $tt('leftMenu.production')
           }}</span>
         </li>
-        <li v-if="state.hasAcess('brak', 'read')" class="item-lu">
+        <li
+          v-if="state.hasAcess('brak', 'read')"
+          :class="classesLinksListItems"
+        >
           <YIcon name="marriage" />
           <span :class="classesLinksList">{{ $tt('leftMenu.scrap') }}</span>
         </li>
-        <li v-if="state.hasAcess('trash', 'read')" class="item-lu">
+        <li
+          v-if="state.hasAcess('trash', 'read')"
+          :class="classesLinksListItems"
+        >
           <YIcon name="wastes" />
           <span :class="classesLinksList">{{ $tt('leftMenu.waste') }}</span>
         </li>
-        <li v-if="state.hasAcess('writeOff', 'read')" class="item-lu">
+        <li
+          v-if="state.hasAcess('writeOff', 'read')"
+          :class="classesLinksListItems"
+        >
           <YIcon name="writeDowns" />
           <span :class="classesLinksList">{{ $tt('leftMenu.writeOff') }}</span>
         </li>
-        <li v-if="state.hasAcess('raport', 'read')" class="item-lu">
+        <li
+          v-if="state.hasAcess('raport', 'read')"
+          :class="classesLinksListItems"
+        >
           <YIcon name="reports" />
           <span :class="classesLinksList">{{ $tt('leftMenu.reports') }}</span>
         </li>
         <li
           v-if="state.hasAcess('complaint', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/layot', e.target.closest('.item-lu'))"
         >
           <YIcon name="theComplaint" />
@@ -152,7 +171,7 @@
         </li>
         <li
           v-if="state.hasAcess('archive', 'read')"
-          class="item-lu"
+          :class="classesLinksListItems"
           @click="e => toRouter('/archive', e.target.closest('.item-lu'))"
         >
           <YIcon name="archive" viewBox="0 0 20 18" style="padding-left: 2px" />
@@ -201,6 +220,10 @@ const classesLinksList = computed(() => ({
   'close-menu': state.isShowMenuLocal == 'true'
 }));
 
+const classesLinksListItems = computed(() => ({
+  'item-lu': true
+}));
+
 /**
  * @param path: string,
     @param element: HTMLElement
@@ -211,6 +234,7 @@ const classesLinksList = computed(() => ({
 // Перенаправляет на путь с указанным компонентом
 const toRouter = (path: string, element: HTMLLIElement): void => {
   state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
+
   router.push(path);
 };
 
@@ -244,19 +268,20 @@ onMounted(() => {
   font-size: 12px;
   font-weight: bold;
   position: fixed;
-  height: 100vh;
+  min-height: 100vh;
   z-index: 1;
   transition: 0.3s ease-in-out;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
 }
 
 ul {
-  padding-top: 30px;
+  padding-top: 0px;
   padding-bottom: 50px;
-  margin-top: 0px;
+  margin-top: 69px;
   height: 100%;
   overflow: auto;
-  padding-left: 0px;
+  padding-left: 7px;
+  padding-right: 10px;
 }
 
 .icon-li {
@@ -268,23 +293,33 @@ ul {
 }
 
 .item-lu {
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-top: 4px;
+  padding-top: 7px;
   padding-bottom: 4px;
+  min-width: 56px;
+  margin-bottom: 4px;
 
   list-style-type: none;
   display: flex;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
   gap: 5px;
 
-  font-size: 12px;
-  line-height: 14px;
+  font-size: 14px;
+  line-height: 17px;
   font-weight: 300;
   position: relative;
 
-  border-bottom: 1px solid $BLUE-D5E5FF;
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    width: 100%;
+    height: 1px;
+    background-color: $BLUE-D5E5FF;
+    display: block;
+  }
+  // border-bottom: 1px solid $BLUE-D5E5FF;
 
   svg {
     flex-shrink: 0;
@@ -294,12 +329,14 @@ ul {
 .item-lu:hover {
   background-color: $BLUE-F2F7FF;
   color: $BLUE-77A6FF;
+}
 
+.item-lu--line {
   &:before {
     display: block;
     position: absolute;
     content: '';
-    left: 0;
+    left: -7px;
     top: 0;
     height: 100%;
     width: 3px;
@@ -316,17 +353,17 @@ ul {
   background-color: $BLUE-F2F7FF;
   color: $BLUE-77A6FF;
 
-  &:before {
-    display: block;
-    position: absolute;
-    content: '';
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 3px;
-    background-color: $BLUE-77A6FF;
-    border-radius: 0 5px 5px 0;
-  }
+  // &:before {
+  //   display: block;
+  //   position: absolute;
+  //   content: '';
+  //   left: -7px;
+  //   top: 0;
+  //   height: 100%;
+  //   width: 3px;
+  //   background-color: $BLUE-77A6FF;
+  //   border-radius: 0 5px 5px 0;
+  // }
 }
 
 .item-text.close-menu {
