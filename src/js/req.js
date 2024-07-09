@@ -1,7 +1,7 @@
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 
-function getAuthHeader() {
+export function getAuthHeader() {
   let auth = null;
   if (localStorage.getItem('auth'))
     auth = JSON.parse(localStorage.getItem('auth'));

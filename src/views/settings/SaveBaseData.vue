@@ -85,6 +85,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useSettingsStore } from '@/stores/settings';
 import { dateToFormat } from '@/js';
+import { getAuthHeader } from '@/js/req';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();
@@ -92,7 +93,7 @@ const state = reactive({
   select_db: null,
   loader: false,
   inaction: 0,
-
+  isDownloadInProgress: false,
   tr: null,
 
   getDB: computed(() => settingsStore.getDB),
@@ -102,11 +103,40 @@ const state = reactive({
 });
 
 const downloadDB = async () => {
+  if (!state.select_db || state.isDownloadInProgress) return;
+  state.isDownloadInProgress = true;
+
   if (!state.select_db)
     return showMessage('', 'Резервная копия не выбрана', 's');
-  window.open(
-    `${PATH_TO_SERVER}api/settings/db/download/${state.select_db.name}`
-  );
+  const authHeader = getAuthHeader();
+  const url = `${PATH_TO_SERVER}api/settings/db/download/${state.select_db.name}`;
+  const options = {
+    method: 'GET',
+    headers: {
+      ...authHeader
+    }
+  };
+  try {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const arrayBuffer = await response.arrayBuffer();
+    const blob = new Blob([arrayBuffer], {
+      type: response.headers.get('content-type')
+    });
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = state.select_db.name;
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+  } catch (error) {
+    console.error('Error during download:', error);
+  } finally {
+    state.isDownloadInProgress = false;
+  }
 };
 
 const fetchAllDump = async () => {
