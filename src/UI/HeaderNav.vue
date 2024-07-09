@@ -13,8 +13,10 @@
             <YIcon :name="iconMenu()" />
           </YButton>
         </div>
-        <!-- <YSearch /> -->
         <div class="header-menu">
+          <div class="search">
+            <YSearch />
+          </div>
           <button type="button" class="header-nav__pro-button">
             Улучшить до PRO
           </button>
@@ -131,6 +133,23 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.search {
+  width: 553px;
+  margin-right: 198px;
+
+  .history-yui-kit__button-text {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-yui-kit__dropdown {
+    width: inherit;
+    .history-yui-kit__list {
+      width: 100%;
+    }
+  }
+}
+
 .container {
   padding: 10px 15px;
   width: 100%;
@@ -198,6 +217,7 @@ onMounted(() => {
     line-height: 14px;
     border: none;
     margin-right: 5px;
+    flex-shrink: 0;
 
     &:active {
       background: linear-gradient(
