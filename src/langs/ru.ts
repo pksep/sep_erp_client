@@ -58,6 +58,7 @@ export default {
     action: 'История действий'
   },
   leftMenu: {
+    mainPage: 'Главная',
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
     library: 'Библиотека',

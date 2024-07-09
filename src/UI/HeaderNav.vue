@@ -136,18 +136,7 @@ onMounted(() => {
 .search {
   width: 553px;
   margin-right: 198px;
-
-  .history-yui-kit__button-text {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .search-yui-kit__dropdown {
-    width: inherit;
-    .history-yui-kit__list {
-      width: 100%;
-    }
-  }
+  display: flex;
 }
 
 .container {

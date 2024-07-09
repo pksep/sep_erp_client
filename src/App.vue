@@ -88,7 +88,6 @@ if (localStorage.getItem('dark-mode') == 'true') {
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style lang="scss">
 .base-color {
-  background-color: #f8f9fd;
   position: relative;
 
   &:before {

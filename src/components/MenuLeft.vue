@@ -12,7 +12,7 @@
           @click="e => toRouter('/', e.target.closest('.item-lu'))"
         >
           <YIcon name="mainPage" />
-          <span :class="classesLinksList">{{ $tt('leftMenu.results') }}</span>
+          <span :class="classesLinksList">{{ $tt('leftMenu.mainPage') }}</span>
         </li>
         <li
           v-if="state.hasAcess('workResult', 'read')"
