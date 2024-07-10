@@ -22,10 +22,8 @@ import BaseBuyer from '@/views/sidebar/BaseBuyer';
 import BaseProvider from '@/views/sidebar/BaseProvider';
 import BaseTools from '@/views/sidebar/BaseTools';
 import BaseEquipment from '@/views/sidebar/BaseEquipment';
-import BaseDetals from '@/views/sidebar/BaseDetals';
+import BaseDetalsAndCbedAndProducts from '@/views/sidebar/BaseDetalsAndCbedAndProducts';
 import Sclad from '@/views/sidebar/Sclad';
-import BaseCbEd from '@/views/sidebar/BaseCbEd';
-import Product from '@/views/sidebar/Product';
 import IssueShipment from '@/views/sidebar/IssueShipment';
 import Assembly from '@/views/sidebar/Assembly';
 import Metalloworking from '@/views/sidebar/Metalloworking';
@@ -50,10 +48,6 @@ import AddBaseEquipment from '@/components/Equipment/BaseEquipmentAdd';
 import EditBaseEquipment from '@/components/Equipment/BaseEquipmentEdit';
 import AddDetal from '@/components/BaseDetal/AddDetal';
 import EditDetal from '@/components/BaseDetal/EditDetal';
-import CreateCbEd from '@/components/CbEd/CreateCbed';
-import EditCbEd from '@/components/CbEd/EditCbed';
-import CreateProduct from '@/components/BaseProduct/CreateProduct';
-import EditProduct from '@/components/BaseProduct/EditProduct';
 import CreateBuyer from '@/components/BaseBuyer/AddBuyer';
 import EditBuyer from '@/components/BaseBuyer/EditBuyer';
 import NotFound from '@/UI/NotFound';
@@ -283,36 +277,6 @@ export const routes = [
     component: CreateBuyer
   },
   {
-    path: '/product/edit/:copy/:id',
-    name: 'Обновление Изделия',
-    component: EditProduct
-  },
-  {
-    path: '/cbed/edit/:copy/:id',
-    name: 'Обновление',
-    component: EditCbEd
-  },
-  {
-    path: '/createproduct',
-    name: 'Создать изделие',
-    component: CreateProduct
-  },
-  {
-    path: '/cbed/create',
-    name: 'Создать Сборочную Ед.',
-    component: CreateCbEd
-  },
-  {
-    path: '/product',
-    name: 'Продукция НПО Автомотив',
-    component: Product
-  },
-  {
-    path: '/cbed',
-    name: 'Сборочная Еденица',
-    component: BaseCbEd
-  },
-  {
     path: '/sclad',
     name: 'Склад',
     component: Sclad
@@ -370,8 +334,8 @@ export const routes = [
   },
   {
     path: '/basedetals',
-    name: 'База Деталей',
-    component: BaseDetals
+    name: 'База изделий, сборок и деталей',
+    component: BaseDetalsAndCbedAndProducts
   },
   {
     path: '/baseequipment',

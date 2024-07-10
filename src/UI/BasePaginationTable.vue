@@ -24,7 +24,7 @@
     />
     <MiniLoader v-if="state.loader" />
     <table class="table-base-detal">
-      <tr>
+      <tr class="">
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
           Без операций:
@@ -50,9 +50,10 @@
         <slot name="header"></slot>
         <tr>
           <td colspan="3">
-            <Search
+            <YSearch
               :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
               @unmount="keySearch"
+              :showHistory="true"
             />
           </td>
         </tr>

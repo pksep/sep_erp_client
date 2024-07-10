@@ -1,6 +1,12 @@
 <template>
   <div>
-    <h3>База деталей</h3>
+    <h3>База изделий, сборок и деталей</h3>
+    <div class="filter-buttons">
+      <YButton type="secondary">Сортировать по отметке</YButton>
+      <YButton type="secondary">Сортировать по дате создания</YButton>
+      <YButton type="secondary">Показать мои</YButton>
+      <YButton type="secondary">Сбросить</YButton>
+    </div>
     <div class="main">
       <div class="main_table_control">
         <div>
@@ -9,22 +15,6 @@
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"
             />
-          </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button class="btn-small btn-add" @click="createProduct">
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopyProduct">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editProduct">
-                Редактировать
-              </button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteProduct">В архив</button>
-            </p>
           </div>
         </div>
         <div>
@@ -35,20 +25,6 @@
               :listCbed="state.oneProductListCbed"
             />
           </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button class="btn-small btn-add" @click="createCbed">
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopyCbed">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editCbEd">Редактировать</button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteCbed">В архив</button>
-            </p>
-          </div>
         </div>
         <div>
           <TableDetal
@@ -56,26 +32,6 @@
             @unmount_db_set_detal="infoDetal"
             :listDetal="state.oneProductListDetal"
           />
-
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button
-                class="btn-small btn-add"
-                @click="router.push('/detal/add')"
-              >
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopy">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editDetal">
-                Редактировать
-              </button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteDetal">В архив</button>
-            </p>
-          </div>
         </div>
       </div>
     </div>
@@ -104,7 +60,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
-import { useRouter } from 'vue-router';
+// import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableDetal from '@/components/BaseDetal/TableDetal.vue';
@@ -118,7 +74,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const router = useRouter();
+// const router = useRouter();
 
 const state = reactive({
   selectedCbEd: null,
@@ -225,67 +181,88 @@ const setProduct = async ({ product, e }) => {
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 
-const editDetal = () => {
-  if (!state.selectedDetal) return 0;
-  router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
-};
+// const editDetal = () => {
+//   if (!state.selectedDetal) return 0;
+//   router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
+// };
 
-const createCopy = () => {
-  if (!state.selectedDetal) return 0;
-  router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
-};
+// const createCopy = () => {
+//   if (!state.selectedDetal) return 0;
+//   router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
+// };
 
-const createProduct = () => {
-  router.push('/createproduct');
-};
+// const createProduct = () => {
+//   router.push('/createproduct');
+// };
 
-const createCopyProduct = () => {
-  if (!state.selecteProduct) return 0;
-  router.push({
-    path: `/product/edit/true/${state.selecteProduct.id}`
-  });
-};
+// const createCopyProduct = () => {
+//   if (!state.selecteProduct) return 0;
+//   router.push({
+//     path: `/product/edit/true/${state.selecteProduct.id}`
+//   });
+// };
 
-const editProduct = () => {
-  if (!state.selecteProduct) return 0;
+// const editProduct = () => {
+//   if (!state.selecteProduct) return 0;
 
-  router.push({
-    path: `/product/edit/false/${state.selecteProduct.id}`
-  });
-};
+//   router.push({
+//     path: `/product/edit/false/${state.selecteProduct.id}`
+//   });
+// };
 
-const createCbed = () => {
-  router.push({ path: '/cbed/create' });
-};
+// const createCbed = () => {
+//   router.push({ path: '/cbed/create' });
+// };
 
-const createCopyCbed = () => {
-  if (!state.selectedCbEd?.id) return 0;
+// const createCopyCbed = () => {
+//   if (!state.selectedCbEd?.id) return 0;
 
-  router.push({ path: `/cbed/edit/true/${state.selectedCbEd?.id}` });
-};
+//   router.push({ path: `/cbed/edit/true/${state.selectedCbEd?.id}` });
+// };
 
-const editCbEd = () => {
-  if (!state.selectedCbEd) return 0;
-  router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
-};
+// const editCbEd = () => {
+//   if (!state.selectedCbEd) return 0;
+//   router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
+// };
 
-const deleteDetal = async () => {
-  if (!state.selectedDetal) return 0;
-  await detalStore.deleteDetelyId(state.selectedDetal.id);
-};
+// const deleteDetal = async () => {
+//   if (!state.selectedDetal) return 0;
+//   await detalStore.deleteDetelyId(state.selectedDetal.id);
+// };
 
-const deleteCbed = async () => {
-  if (!state.selectedCbEd) return 0;
-  await cbedStore.deleteCbedById(state.selectedCbEd.id);
-};
+// const deleteCbed = async () => {
+//   if (!state.selectedCbEd) return 0;
+//   await cbedStore.deleteCbedById(state.selectedCbEd.id);
+// };
 
-const deleteProduct = async () => {
-  if (!state.selecteProduct) return 0;
-  await productStore.fetchDeleteProduct(state.selecteProduct.id);
-};
+// const deleteProduct = async () => {
+//   if (!state.selecteProduct) return 0;
+//   await productStore.fetchDeleteProduct(state.selecteProduct.id);
+// };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+.filter-buttons {
+  display: flex;
+  gap: 10px;
+  padding: 20px 0 20px 0;
+
+  button {
+    background-color: $WHITE;
+    min-height: 40px;
+    padding: 5px 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 17px;
+    font-family: $PRIMARY-FONT;
+
+    &:last-of-type {
+      background-color: $GREY-E6E6E6;
+      color: $GREY-757D8A;
+    }
+  }
+}
+
 .main {
   width: fit-content;
 }
@@ -313,5 +290,6 @@ table {
 
 .main_table_control {
   display: flex;
+  gap: 10px;
 }
 </style>
