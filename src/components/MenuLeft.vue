@@ -182,16 +182,15 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth';
 import { computed, ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-// import { eSelectSpan } from '../js/methods';
 import { useResizeObserver } from '@vueuse/core';
 
-const storeAuth = useAuthStore();
 const storeGlobal = useGlobalStore();
+const storeAuth = useAuthStore();
 
 const router = useRouter();
 

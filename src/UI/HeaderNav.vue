@@ -4,7 +4,6 @@
       <div class="header-nav__wrapper">
         <div class="header-nav__logo">
           <img src="./../assets/logo2.png" alt="Логотип" />
-          <!-- <YSearch :placeholder="'Placeholder'" /> -->
           <YButton
             type="ghost"
             class="header-nav__burger"
@@ -35,7 +34,6 @@
         </div>
       </div>
     </div>
-  </header>
 </template>
 <script setup lang="ts">
 import { useGlobalStore } from '@/stores/global';
@@ -43,8 +41,9 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, reactive, nextTick, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
-const authStore = useAuthStore();
 const storeGlobal = useGlobalStore();
+
+const authStore = useAuthStore();
 
 const router = useRouter();
 
@@ -58,7 +57,6 @@ const state = reactive({
   }
 });
 
-// Создает эмит для события "exit"
 const emits = defineEmits(['exit']);
 
 const iconMenu = (): void =>
@@ -145,18 +143,18 @@ onMounted(() => {
   max-width: 1920px;
   margin: 0 auto;
 }
-
 .header-nav {
-  background-color: $WHITE;
-  color: $GREY-ECECEC;
-  min-width: 100%;
+  background-color: #262626;
+  color: #ececec;
+  width: 100vw;
   display: flex;
   justify-content: space-between;
-  height: 68px;
-  align-items: center;
+  height: 40px;
+  padding: 5px;
+  align-items: 10px;
   user-select: none;
   position: fixed;
-  top: 0;
+  top: 0px;
   z-index: 6;
 
   &__wrapper {
@@ -238,48 +236,39 @@ onMounted(() => {
 .rout-nav {
   overflow: hidden;
 }
-
 .logo-block {
   display: flex;
   margin-left: 30px;
 }
-
 .logo-block > div {
   display: flex;
   flex-wrap: wrap;
   font-size: 10px;
   flex-direction: column;
 }
-
 .logo-block > div > span {
   margin-left: 5px;
   padding: 0px;
 }
-
 .clock {
   display: flex;
   align-items: center;
   margin-left: 500px;
 }
-
 .clock > .data {
   text-align: center;
 }
-
 .setting-po {
   margin-right: 50px;
   cursor: pointer;
 }
-
 .initial {
   font-size: 14px;
   font-weight: bold;
 }
-
 .role {
   font-size: 12px;
 }
-
 .profile p {
   display: flex;
   flex-direction: column;
@@ -294,17 +283,14 @@ onMounted(() => {
   cursor: pointer;
   margin-right: 50px;
 }
-
 .profile > div {
   display: flex;
 }
-
 .profile > div:hover {
-  background: $GREY-4D4D4D;
+  background: #4d4d4d;
 }
-
 .profile a:hover {
-  background: $GREY-4D4D4D;
+  background: #4d4d4d;
   padding-left: 3px;
   padding-right: 3px;
 }
