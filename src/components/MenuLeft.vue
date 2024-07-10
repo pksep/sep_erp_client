@@ -182,7 +182,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth';
 import { computed, ref, reactive, onMounted } from 'vue';

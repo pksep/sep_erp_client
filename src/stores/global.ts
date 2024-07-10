@@ -6,6 +6,9 @@ export const useGlobalStore = defineStore('global', {
     _messageInform: '',
     _typeInform: '',
     _keyInform: 999,
+    _isShowAsideNavBar: localStorage.getItem('showAsideBar')
+      ? JSON.parse(localStorage.getItem('showAsideBar'))
+      : '',
 
     _historySearch: localStorage.getItem('historySearch')
       ? JSON.parse(localStorage.getItem('historySearch'))
@@ -16,7 +19,8 @@ export const useGlobalStore = defineStore('global', {
     getMessageInform: state => state._messageInform,
     getTypeInform: state => state._typeInform,
     getKeyInform: state => state._keyInform,
-    getHistorySearch: state => state._historySearch
+    getHistorySearch: state => state._historySearch,
+    getIsShowAsideNavBar: state => state._isShowAsideNavBar
   },
   actions: {
     addHistorySearch(search_item) {
@@ -31,6 +35,13 @@ export const useGlobalStore = defineStore('global', {
       localStorage.setItem(
         'historySearch',
         JSON.stringify(this._historySearch)
+      );
+    },
+    switchIsShowAsideNavBar(value) {
+      this._isShowAsideNavBar = value;
+      localStorage.setItem(
+        'showAsideBar',
+        JSON.stringify(this._isShowAsideNavBar)
       );
     }
   }
