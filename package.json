@@ -24,7 +24,7 @@
     "lodash": "^4.17.21",
     "pinia": "^2.1.7",
     "print-js": "^1.6.0",
-    "sep-yui": "^0.0.29",
+    "sep-yui": "^0.0.32",
     "socket.io-client": "^4.7.2",
     "uikit-vue-andrew": "^0.0.90",
     "uuid": "^9.0.1",
