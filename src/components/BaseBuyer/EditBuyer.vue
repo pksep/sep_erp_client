@@ -140,17 +140,14 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 
-const route = useRoute();
 const router = useRouter();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     id: null,
@@ -257,7 +254,6 @@ const addbuyer = async () => {
     );
     setTimeout(() => {
       router.push('/basebuyer');
-      navigationStore.delitPathNavigate(route.path);
     }, 3000);
   } catch (error) {
     console.error('Произошла ошибка при обновлении данных покупателя:', error);
@@ -307,7 +303,6 @@ const setBuyer = buyer => {
 
 const exit = () => {
   router.push('/basebuyer');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const unmount_filemodal = res => {

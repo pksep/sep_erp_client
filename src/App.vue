@@ -16,11 +16,11 @@
     <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
-      <NavigationPanel />
 
       <UserActionNotificationsVue />
 
-      <div class="container">
+      <div class="container base-color">
+        <NavigationPanel />
         <Suspense>
           <template #default>
             <router-view />
@@ -71,8 +71,9 @@ const state = reactive({
 
 const unAuth = () => authStore.unAuth();
 
-if (localStorage.getItem('dark-mode')) {
+if (localStorage.getItem('dark-mode') == 'true') {
   if (!DarkReader.isEnabled()) {
+    DarkReader.setFetchMethod(window.fetch);
     DarkReader.enable({
       brightness: 90,
       contrast: 90,
@@ -85,7 +86,27 @@ if (localStorage.getItem('dark-mode')) {
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
-<style>
+<style lang="scss">
+.base-color {
+  position: relative;
+
+  &:before {
+    width: 100%;
+    height: 4px;
+    background-color: rgba(0, 0, 0, 0.5);
+    filter: blur(10px);
+    content: '';
+    position: fixed;
+    top: 60px;
+    left: 0;
+    display: block;
+  }
+
+  &.container {
+    margin-top: 75px;
+  }
+}
+
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -93,12 +114,23 @@ if (localStorage.getItem('dark-mode')) {
   left: 0;
   top: 0;
 }
+
+#nav {
+  display: flex;
+}
+
 .btn-sub-group {
   display: flex;
   gap: 10px;
 }
+
 body {
-  margin: 0px;
+  margin: 0;
+  font-family: $PRIMARY-FONT;
+  font-weight: 400;
+  color: $GREY-1D2433;
+  font-size: 14px;
+  line-height: 17px;
 }
 
 h3 {

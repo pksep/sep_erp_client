@@ -168,16 +168,13 @@ import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useInstrumentStore } from '@/stores/instrument.ts';
 
 const instrumentStore = useInstrumentStore();
-const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 
 const state = reactive({
   TInstrument: null,
@@ -305,7 +302,6 @@ const serhPType = inst => {
 };
 const exit = () => {
   router.push('/basetools');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 onMounted(async () => {

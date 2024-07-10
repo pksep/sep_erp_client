@@ -302,17 +302,14 @@ import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
-const route = useRoute();
 const router = useRouter();
 const state = reactive({
   obj: {
@@ -477,7 +474,6 @@ const saveProduct = () => {
 
   setTimeout(() => {
     router.back();
-    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -553,7 +549,6 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const responsCbed = res => {

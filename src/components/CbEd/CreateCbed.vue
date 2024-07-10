@@ -264,18 +264,15 @@ import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const router = useRouter();
-const route = useRoute();
 
 const state = reactive({
   obj: {
@@ -435,7 +432,6 @@ const saveCbed = async () => {
   await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {
     router.back();
-    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -516,7 +512,6 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.back();
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const addFileModal = () => {

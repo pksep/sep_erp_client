@@ -347,14 +347,12 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { useNavigationStore } from '@/stores/navigation';
 import { InstansMaterial } from '@/utilits/enums/enums';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const materialStore = useMaterialStore();
-const navigationStore = useNavigationStore();
 
 const state = reactive({
   rootMaterial: null,
@@ -590,7 +588,6 @@ const save = async (id = null) => {
     showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
   setTimeout(() => {
     router.push('/basematerial');
-    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 

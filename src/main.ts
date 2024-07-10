@@ -17,6 +17,8 @@ import { createPinia } from 'pinia';
 import Unicon from './js/unicons';
 import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
+// import Ylibrary from 'uikit-vue-andrew';
+// import 'uikit-vue-andrew/styles';
 
 const app = createApp(App);
 const piniaStore = createPinia();

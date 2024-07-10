@@ -320,7 +320,6 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
@@ -328,7 +327,6 @@ import { ModuleInclude } from '@/lib/enum';
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -522,7 +520,6 @@ const saveProduct = async () => {
 
   setTimeout(() => {
     router.back();
-    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -605,7 +602,6 @@ const createTechProcess = () => {
 
 const exit = () => {
   router.back();
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const responsCbed = res => {

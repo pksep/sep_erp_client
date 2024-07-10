@@ -231,13 +231,11 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers.ts';
 import { useAuthStore } from '@/stores/auth.ts';
-import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
 const router = useRouter();
 const providerStore = useProvidersStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     id: null,
@@ -373,7 +371,6 @@ const addProvider = async () => {
 
   await providerStore.addOneProvider(state.formData);
   router.push('/baseprovider');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const file_unmount = e => {
@@ -408,7 +405,6 @@ const clickDoc = files => {
 
 const exit = () => {
   router.push('/baseprovider');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const addInstrument = () => {

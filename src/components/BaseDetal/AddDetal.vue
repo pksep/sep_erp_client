@@ -191,19 +191,16 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDetalStore } from '@/stores/detal';
-import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
-const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
     articl: '',
@@ -347,7 +344,6 @@ const routeToBaseDetal = (status = false) => {
 
   setTimeout(() => {
     router.push('/basedetals');
-    navigationStore.delitPathNavigate(route.path);
   }, 3000);
 };
 
@@ -406,7 +402,6 @@ const showTechProcess = () => {
 
 const exit = () => {
   router.push('/basedetals');
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const addFileModal = () => {
