@@ -1,6 +1,10 @@
 <template>
   <div class="rout-nav">
-    <YBreadCrumbs :items="crumbsItems" @click="breadCrumbsSelect" />
+    <YBreadCrumbs
+      :items="crumbsItems"
+      @click="breadCrumbsSelect"
+      :key="crumbsItems.length"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -62,7 +66,7 @@ const crumbsItems: Ref<ICrumbItem[]> = ref([
     title: 'Несуществующая База'
   },
   {
-    path: '/assembly9',
+    path: '/resultwork',
     title: 'База продавцов'
   }
 ]);
