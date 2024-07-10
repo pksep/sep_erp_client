@@ -313,28 +313,28 @@ ul {
 
   &::-webkit-scrollbar-track {
     border-radius: 5px;
-    background-color: $GREY-F8F9FD;
+    background-color: $WHITE-F8F9FD;
   }
 
   &::-webkit-scrollbar-track:hover {
-    background-color: $GREY-F8F9FD;
+    background-color: $WHITE-F8F9FD;
   }
 
   &::-webkit-scrollbar-track:active {
-    background-color: $GREY-F8F9FD;
+    background-color: $WHITE-F8F9FD;
   }
 
   &::-webkit-scrollbar-thumb {
     border-radius: 5px;
-    background-color: $BLUE-F2F7FF;
+    background-color: $BLUE-ECF3FF;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background-color: $BLUE-F2F7FF;
+    background-color: $BLUE-ECF3FF;
   }
 
   &::-webkit-scrollbar-thumb:active {
-    background-color: $BLUE-F2F7FF;
+    background-color: $BLUE-ECF3FF;
   }
 }
 
@@ -370,7 +370,7 @@ ul {
     bottom: -3px;
     width: 100%;
     height: 1px;
-    background-color: $BLUE-D5E5FF;
+    background-color: $GREY-F8F9FD;
     display: block;
   }
 

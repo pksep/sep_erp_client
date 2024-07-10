@@ -15,7 +15,7 @@
         </div>
         <div class="header-menu">
           <div class="search">
-            <YSearch />
+            <YSearch :global="true" />
           </div>
           <button type="button" class="header-nav__pro-button">
             Улучшить до PRO
@@ -194,7 +194,7 @@ onMounted(() => {
   }
 
   &__pro-button {
-    background: radial-gradient($BLUE-77A6FF, $GREEN-0ACED2, $GREEN-1AE4B6);
+    background-image: url('./../assets/img/button-pro-static.png');
     color: $WHITE;
     padding: 16px 13px;
     display: flex;
@@ -207,14 +207,12 @@ onMounted(() => {
     border: none;
     margin-right: 5px;
     flex-shrink: 0;
+    min-height: 40px;
+    border-radius: 10px;
+    transition: 0.3s ease-in-out;
 
     &:active {
-      background: linear-gradient(
-        7deg,
-        $BLUE-6096FB,
-        $GREEN-04DDE0,
-        $GREEN-00FFC5
-      );
+      background-image: url('./../assets/img/button-pro-active.png');
     }
 
     &:disabled {

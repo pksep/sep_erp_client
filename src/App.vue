@@ -103,7 +103,7 @@ if (localStorage.getItem('dark-mode') == 'true') {
   }
 
   &.container {
-    margin-top: 80px;
+    margin-top: 75px;
   }
 }
 

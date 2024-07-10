@@ -36,38 +36,6 @@ const crumbsItems: Ref<ICrumbItem[]> = ref([
   {
     path: '/assembly',
     title: 'Главная'
-  },
-  {
-    path: '/assembly2',
-    title: 'База деталей'
-  },
-  {
-    path: '/assembly3',
-    title: 'Редактор Детали '
-  },
-  {
-    path: '/assembly4',
-    title: 'База материалов'
-  },
-  {
-    path: '/assembly6',
-    title: 'База оборудования'
-  },
-  {
-    path: '/assembly7',
-    title: 'База инструментов'
-  },
-  {
-    path: '/',
-    title: 'База покупателей'
-  },
-  {
-    path: '',
-    title: 'Несуществующая База'
-  },
-  {
-    path: '/resultwork',
-    title: 'База продавцов'
   }
 ]);
 
@@ -97,10 +65,6 @@ onMounted(async () => {
   align-items: center;
   justify-content: left;
   width: 100%;
-  position: fixed;
   background: $TRANSPARENT;
-  z-index: 5;
-  top: 68px;
-  z-index: 7;
 }
 </style>
