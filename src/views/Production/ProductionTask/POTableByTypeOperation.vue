@@ -122,7 +122,7 @@ onMounted(async () => {
 });
 </script>
 
-<style soped>
+<style scoped>
 table {
   width: 100%;
 }
