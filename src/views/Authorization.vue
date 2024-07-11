@@ -233,6 +233,7 @@ h2 {
   color: #ffffff;
   margin: 2px;
   font-size: 36px;
+  line-height: 38px;
 }
 .conten {
   display: flex;
