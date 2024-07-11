@@ -1,5 +1,11 @@
 @import 'v-calendar/style.css';
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 .exclamation {
   background: whitesmoke;
   border-radius: 8px;
@@ -253,14 +259,14 @@
   justify-content: center;
   user-select: none;
 }
-
+/* 
 table td {
   font-size: 14px;
 }
 
 table th {
   font-size: 15px;
-}
+} */
 
 .select_span_href {
   padding-left: 5px;
@@ -728,8 +734,8 @@ textarea {
 
 .fixed_table_10 {
   position: sticky;
-  top: 10px;
-  background: #b6b6b6;
+  top: 40px;
+  background: white;
 }
 
 .fixed_table_20 {
@@ -1048,6 +1054,39 @@ textarea {
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.ttf') format('truetype');
   font-style: normal;
   font-weight: 700;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src:
+    url('../fonts/Inter/Inter-Bold.woff2') format('woff2'),
+    url('../fonts/Inter/Inter-Bold.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/Inter/Inter-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src:
+    url('../fonts/Inter/Inter-Regular.woff2') format('woff2'),
+    url('../fonts/Inter/Inter-Regular.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/Inter/Inter-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src:
+    url('../fonts/Inter/Inter-Light.woff2') format('woff2'),
+    url('../fonts/Inter/Inter-Light.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/Inter/Inter-Light.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
 }
 
 .th_showZagParam {

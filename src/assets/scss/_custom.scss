@@ -1,11 +1,114 @@
+// button menu
 button.button-yui-kit.menu-yui-kit__button {
   color: $BLACK;
 }
 
+// avatar menu
+.menu-yui-kit__avatar {
+  color: $GREY-757D8A !important;
+}
+
+// switch
 ul.switch-yui-kit-list {
   background-color: $BLUE-F2F7FF !important;
 }
 
-.menu-yui-kit__avatar {
-  color: $GREY-757D8A !important;
+// table 
+
+.table-yui-kit-inner {
+  padding: 12px;
+  background-color: $WHITE;
+  border-radius: 10px;
+  border: 1px solid $GREY-E0E0E0;
+}
+
+.table-yui-kit-inner-line {
+  background-color: $WHITE;
+  border-radius: 10px;
+  border: 1px solid $GREY-E0E0E0;
+}
+
+.table-yui-kit {
+  border-collapse: collapse;
+  width: calc(100% - 3px);
+
+  &-scroll {
+    height: 700px;
+    position: relative;
+    overflow: auto;
+  }
+
+  &-heading {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 20px;
+    justify-content: flex-start;
+    background-color: $WHITE;
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 0.5px solid $GREY-E7E7E7;
+
+    &__text {
+      display: flex;
+      gap: 10px;
+
+      span:first-of-type {
+        color: $GREY-757D8A;
+        font-size: 16px;
+        line-height: 19px;
+
+      }
+
+      span:last-of-type {
+        color: $GREY-282828;
+        font-size: 16px;
+        line-height: 19px;
+
+      }
+    }
+  }
+
+  &-main-title {
+    color: $BLUE-77A6FF;
+    font-size: 16px;
+    line-height: 20px;
+    border: none;
+    text-align: center;
+    font-weight: 700;
+    padding: 15px;
+  }
+
+  &-title {
+    font-size: 16px;
+    line-height: 20px;
+    min-height: 66px;
+    padding: 19px 0;
+    display: flex;
+    align-items: center;
+
+    span {
+      flex-grow: 1;
+      display: flex;
+      min-height: inherit;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid $GREY-E2E2E2;
+      border-bottom: none;
+      color: $GREY-1D2433;
+      font-weight: 700;
+    }
+  }
+
+  &__td {
+    border: 1px solid $GREY-E2E2E2;
+  }
+
+  &__tr {
+    border: 1px solid $GREY-F8F9FD;
+
+    &:hover {
+      background-color: $GREY-E2E2E2;
+      cursor: pointer;
+    }
+  }
 }

@@ -184,6 +184,7 @@ onMounted(() => {
 
   &__burger.ghost-yui-kit {
     color: $BLUE-9CBEFF;
+    margin-left: -6px;
   }
 
   &__notification {

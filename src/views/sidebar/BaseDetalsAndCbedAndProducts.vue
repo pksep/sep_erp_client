@@ -10,7 +10,7 @@
     <div class="main">
       <div class="main_table_control">
         <div>
-          <div class="scroll-table">
+          <div class="table-wrapper-yui-kit">
             <TableProduct
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"
@@ -18,7 +18,7 @@
           </div>
         </div>
         <div>
-          <div class="scroll-table">
+          <div class="table-wrapper-yui-kit">
             <TableCbed
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
@@ -26,7 +26,7 @@
             />
           </div>
         </div>
-        <div>
+        <div class="table-wrapper-yui-kit">
           <TableDetal
             @unmount_set_detal="setDetals"
             @unmount_db_set_detal="infoDetal"

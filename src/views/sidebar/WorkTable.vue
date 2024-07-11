@@ -92,21 +92,21 @@ onMounted(async () => {
   padding: 10px;
   margin-top: 60px;
 }
-table {
+/* table {
   border: 1px solid #d3d3d3;
   border-collapse: collapse;
   margin-top: 10px;
   font-size: 16px;
-}
+} */
 .wort-page-table {
   font-size: 16px;
 }
-th {
+/* th {
   border: 1px solid #d3d3d3;
 }
 td {
   border: 1px solid #d3d3d3;
-}
+} */
 .block-one {
   width: max-content;
 }

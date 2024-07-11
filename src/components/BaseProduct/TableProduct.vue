@@ -19,20 +19,21 @@
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
-      <tr>
-        <th colspan="3" scope="col">Изделие</th>
-      </tr>
-      <tr>
-        <th>Заводской номер</th>
-        <th>Артикул</th>
-        <th>Наименование</th>
-      </tr>
+      <div class="table-yui-kit-main-title">
+        <span>Изделие</span>
+      </div>
+      <div class="table-yui-kit-title">
+        <span class="table-yui-kit__th">Заводской сериал</span>
+        <span class="table-yui-kit__th">Артикул</span>
+        <span class="table-yui-kit__th">Наименование</span>
+      </div>
     </template>
+
     <template v-slot:table-body>
       <tr
         v-for="product in state.allProduct"
         :key="product"
-        class="td-row"
+        class="table-yui-kit__tr"
         @click="
           e =>
             emit('unmount_set_product', {
@@ -46,9 +47,9 @@
           }
         "
       >
-        <td>{{ product.fabricNumber }}</td>
-        <td>{{ product.articl }}</td>
-        <td>
+        <td class="table-yui-kit__td">{{ product.fabricNumber }}</td>
+        <td class="table-yui-kit__td">{{ product.articl }}</td>
+        <td class="table-yui-kit__td">
           {{ product.name }}
           <span class="exclamation_item" v-if="product.attention">!</span>
         </td>

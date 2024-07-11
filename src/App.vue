@@ -103,12 +103,13 @@ if (localStorage.getItem('dark-mode') == 'true') {
   }
 
   &.container {
-    margin-top: 75px;
+    margin-top: 67px;
+    padding-left: 20px;
   }
 }
 
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: $PRIMARY-FONT, 'Arial', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: subpixel-antialiased;
   left: 0;
@@ -134,8 +135,10 @@ body {
 }
 
 h3 {
-  font-weight: unset;
-  font-size: 21px;
+  font-size: 18px;
+  line-height: 21px;
+  font-weight: 400;
+  margin: 0;
 }
 
 .operation-block {
@@ -143,23 +146,23 @@ h3 {
   flex-wrap: wrap;
 }
 
-table {
-  border: 1px solid #d3d3d3;
-  border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 16px;
-}
+// table {
+//   border: 1px solid #d3d3d3;
+//   border-collapse: collapse;
+//   margin-top: 10px;
+//   font-size: 16px;
+// }
 
-th {
-  border: 1px solid #d3d3d3;
-  padding: 6px !important;
-}
+// th {
+//   border: 1px solid #d3d3d3;
+//   padding: 6px !important;
+// }
 
-td {
-  border: 1px solid #d3d3d3;
-  padding: 5px;
-  white-space: pre-wrap;
-}
+// td {
+//   border: 1px solid #d3d3d3;
+//   padding: 5px;
+//   white-space: pre-wrap;
+// }
 
 .result-work {
   margin: 10px;
