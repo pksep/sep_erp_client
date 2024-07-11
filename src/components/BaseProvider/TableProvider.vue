@@ -24,7 +24,7 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${state.allProvider.length} наименованиям`"
+            :placeholder="`Поиск по ${state.allProvider.length} наименованиям и ИНН`"
             @unmount="keySearch"
           />
         </td>
