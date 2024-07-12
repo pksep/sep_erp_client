@@ -29,7 +29,14 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(item, inx) of state.items" :key="item.id" class="td-row">
+        <tr
+          v-for="(item, inx) of state.items"
+          :key="item.id"
+          class="td-row"
+          :draggable="props.changePrioryIdx ? true : false"
+          @dragstart="e => dragstartPriory(e)"
+          @dragleave="e => dragleavePriory(e, inx)"
+        >
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
           <td class="center" v-if="props.typeWorking === WorkingType.ass">
@@ -85,7 +92,7 @@
         </tr>
       </tbody>
     </table>
-    <div class="footer">
+    <div class="footer" v-if="!props.changePrioryIdx">
       <button class="btn-small" @click="showAllItems">СМ Все</button>
       <button class="btn-small" @click="showOnlySelected">
         СМ. Только Отмеченные
@@ -123,6 +130,7 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import { movingPositionsInArray } from '@/js/moving';
 
 const usersStore = useUsersStore();
 
@@ -150,7 +158,9 @@ const state = reactive({
   selectEntityId: null,
   randomKeyDetalModal: null,
   randomKeyCbedModal: null,
-  randomKeyProductModal: null
+  randomKeyProductModal: null,
+
+  screenY: 0
 });
 
 const returnFirstDate = entity => {
@@ -244,6 +254,30 @@ const openInformationModal = item => {
   }
 
   state.randomKeyDetalModal = uuidv4();
+};
+
+const dragstartPriory = event => {
+  if (event.screenY) state.screenY = event.screenY;
+};
+
+const dragleavePriory = (event, inx: number) => {
+  const movingData = {
+    items: state.items,
+    inx,
+    positionTo: event.positionTo
+  };
+  if (state.screenY && event.screenY) {
+    if (state.screenY > event.screenY) {
+      movingData.positionTo = 'top';
+      state.items = movingPositionsInArray(movingData);
+    }
+    if (state.screenY < event.screenY) {
+      movingData.positionTo = 'bottom';
+      state.items = movingPositionsInArray(movingData);
+    }
+  }
+
+  state.screenY = 0;
 };
 </script>
 
