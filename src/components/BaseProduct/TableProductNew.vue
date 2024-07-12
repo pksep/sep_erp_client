@@ -1,6 +1,6 @@
 <template>
   <Loader v-if="state.loader" />
-  <BasePaginationTable
+  <BasePaginationTableNew
     :width="props.width"
     @paginationFetch="
       data => {
@@ -18,47 +18,66 @@
     :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
-    <template v-slot:header>
+    <template v-slot:table-title>
       <div class="table-yui-kit-main-title">
         <span>Изделие</span>
       </div>
-      <div class="table-yui-kit-title">
-        <span class="table-yui-kit__th">Заводской сериал</span>
-        <span class="table-yui-kit__th">Артикул</span>
-        <span class="table-yui-kit__th">Наименование</span>
-      </div>
     </template>
-
+    <template v-slot:table-header>
+      <thead>
+        <tr class="table-yui-kit__tr table-yui-kit__header">
+          <th class="table-yui-kit__th">Заводской сериал</th>
+          <th class="table-yui-kit__th">Артикул</th>
+          <th class="table-yui-kit__th">Наименование</th>
+        </tr>
+        <tr>
+          <td class="table-yui-kit__search" colspan="3">
+            <YSearch
+              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
+              @unmount="keySearch"
+              :showHistory="true"
+            />
+          </td>
+        </tr>
+      </thead>
+    </template>
     <template v-slot:table-body>
-      <tr
-        v-for="product in state.allProduct"
-        :key="product"
-        class="table-yui-kit__tr"
-        @click="
-          e =>
-            emit('unmount_set_product', {
-              product,
-              e: e.target.parentElement
-            })
-        "
-        @dblclick="
-          () => {
-            emit('unmount_db_set_product', product);
-          }
-        "
-      >
-        <td class="table-yui-kit__td">{{ product.fabricNumber }}</td>
-        <td class="table-yui-kit__td">{{ product.articl }}</td>
-        <td class="table-yui-kit__td">
-          {{ product.name }}
-          <span class="exclamation_item" v-if="product.attention">!</span>
-        </td>
-      </tr>
+      <tbody>
+        <tr
+          v-for="product in state.allProduct"
+          :key="product"
+          class="table-yui-kit__tr"
+          @click="
+            e =>
+              emit('unmount_set_product', {
+                product,
+                e: e.target.parentElement
+              })
+          "
+          @dblclick="
+            () => {
+              emit('unmount_db_set_product', product);
+            }
+          "
+        >
+          <td class="table-yui-kit__td">{{ product.fabricNumber }}</td>
+          <td class="table-yui-kit__td">{{ product.articl }}</td>
+          <td class="table-yui-kit__td">
+            {{ product.name }}
+            <span class="exclamation_item" v-if="product.attention">!</span>
+          </td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
     </template>
-  </BasePaginationTable>
+  </BasePaginationTableNew>
 </template>
 <script setup>
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTableNew from '@/UI/BasePaginationTableNew';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 

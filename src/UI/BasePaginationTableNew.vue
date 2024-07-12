@@ -1,22 +1,4 @@
 <template>
-  <!-- <QuickFilter
-    @attention="
-      () => {
-        state.isSortedByAttention = !state.isSortedByAttention;
-      }
-    "
-    @date_first="
-      () => {
-        state.isSortedByDate = !state.isSortedByDate;
-      }
-    "
-    @my_object="
-      () => {
-        state.isSortedByOwn = !state.isSortedByOwn;
-      }
-    "
-    :hide_filter_responsibil="props.isShowResponsibleFilter"
-  /> -->
   <MiniLoader v-if="state.loader" />
   <div class="table-yui-kit-heading">
     <div class="table-yui-kit-heading__text">
@@ -27,37 +9,34 @@
       <span>{{ props.withOperationsItemsCount }}</span>
     </div>
   </div>
-
   <div class="table-yui-kit-inner">
-    <div class="table-yui-kit-inner-line">
-      <div>
-        <slot name="header"></slot>
-        <div>
-          <div>
-            <YSearch
-              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
-              @unmount="keySearch"
-              :showHistory="true"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div
+    <slot name="table-title"></slot>
+    <div class="table-yui-kit-wrapper-all" :style="{ width: props.width }">
+      <table
+        class="table-yui-kit baseLeftSidebar-table-wrapper"
         :style="{ width: props.width }"
-        :class="`table-yui-kit-scroll ${props.type}`"
-        ref="scrollRef"
       >
-        <table class="table-base-detal table-yui-kit">
-          <slot name="table-body"> </slot>
-          <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-          </tr>
+        <slot name="table-header"></slot>
+        <table
+          :class="`table-yui-kit baseLeftSidebar-table table-yui-kit-scroll ${props.type}`"
+          ref="scrollRef"
+        >
+          <slot name="table-body"></slot>
         </table>
-      </div>
+      </table>
     </div>
+    <!-- <div
+      :style="{ width: props.width }"
+      :class="`table-yui-kit-scroll ${props.type}`"
+      ref="scrollRef"
+    >
+      <table class="table-yui-kit baseLeftSidebar-table-wrapper">
+        <table class="table-yui-kit baseLeftSidebar-table">
+          <slot name="table-header"></slot>
+          <slot name="table-body"></slot>
+        </table>
+      </table>
+    </div> -->
   </div>
 </template>
 <script setup>

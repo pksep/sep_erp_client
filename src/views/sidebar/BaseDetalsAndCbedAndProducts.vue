@@ -20,7 +20,7 @@
         </div>
         <div>
           <div class="table-wrapper-yui-kit">
-            <TableCbed
+            <TableCbedNew
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
@@ -28,7 +28,7 @@
           </div>
         </div>
         <div class="table-wrapper-yui-kit">
-          <TableDetal
+          <TableDetalNew
             @unmount_set_detal="setDetals"
             @unmount_db_set_detal="infoDetal"
             :listDetal="state.oneProductListDetal"
@@ -63,8 +63,8 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 // import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
-import TableCbed from '@/components/CbEd/TableCbed.vue';
-import TableDetal from '@/components/BaseDetal/TableDetal.vue';
+import TableCbedNew from '@/components/CbEd/TableCbedNew.vue';
+import TableDetalNew from '@/components/BaseDetal/TableDetalNew.vue';
 import TableProductNew from '@/components/BaseProduct/TableProductNew';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -244,7 +244,8 @@ const setProduct = async ({ product, e }) => {
 
 <style lang="scss" scoped>
 .title-base {
-  margin-bottom: 20px;
+  margin-bottom: 15px;
+  margin-top: 4px;
 }
 
 .filter-buttons {

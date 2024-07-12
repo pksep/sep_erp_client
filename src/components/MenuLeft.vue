@@ -172,7 +172,6 @@ import { useGlobalStore } from '@/stores/global';
 import { useAuthStore } from '@/stores/auth';
 import { computed, ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-// import { useResizeObserver } from '@vueuse/core';
 
 const storeGlobal = useGlobalStore();
 
@@ -270,7 +269,7 @@ onMounted(() => {
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
   padding: 0 10px 50px 10px;
   background-color: $WHITE;
-  min-height: 100vh;
+  height: calc(100vh - 100px);
 
   &.open-menu {
     width: 230px;
@@ -284,10 +283,12 @@ onMounted(() => {
 ul {
   max-width: 215px;
   padding: 0 4px 0 0;
+  padding-top: 15px;
   position: fixed;
+  top: 53px;
   overflow: auto;
   margin: 13px 0 0 0;
-  height: calc(100vh - 100px);
+  height: calc(100vh - 110px);
   color: $GREY-282828;
   background-color: $WHITE;
 

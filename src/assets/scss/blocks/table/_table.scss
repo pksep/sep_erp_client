@@ -1,0 +1,266 @@
+.table-wrapper-yui-kit {
+  overflow-x: scroll;
+  width: 100%;
+  padding-bottom: 15px;
+}
+
+.table-yui-kit {
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+table.table-yui-kit {
+  position: relative;
+  border-radius: 15px;
+  border-collapse: collapse;
+  text-align: center;
+  overflow: hidden;
+
+  th.table-yui-kit__th {
+    border: 1px solid $GREY-E0E0E0;
+    padding: 12px 8px;
+    background-color: $BLUE-F2F7FF;
+  }
+
+  tr.table-yui-kit__tr {
+    border-radius: 15px;
+
+    &:nth-of-type(odd) {
+      background-color: $WHITE-F8F9FD;
+    }
+
+    &:not(:last-of-type) {
+      border-bottom: 1px solid $GREY-E0E0E0;
+    }
+  }
+
+  td.table-yui-kit__td {
+    padding: 12px 8px;
+    border: 1px solid $GREY-E0E0E0;
+
+    img.link_img {
+      width: 20px;
+      cursor: pointer;
+      border-radius: 4px;
+      padding-bottom: 20px;
+      outline: none;
+      cursor: pointer;
+      padding: 5px;
+      box-shadow:
+        0 2px #b2b1b1,
+        0 3px #a5a5a5,
+        0 4px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    div {
+      margin: 0 auto;
+    }
+  }
+
+  .dropdown-yui-kit {
+    position: relative;
+
+    &__current {
+      background-color: $BLUE-F2F7FF;
+      margin-bottom: 0;
+
+      &.active-yui-kit {
+        border: none;
+      }
+    }
+  }
+
+  &__list {
+    position: absolute;
+    top: 58px;
+    left: 0;
+    border: none;
+
+    font-weight: 400;
+    text-align: left;
+    min-width: 200px;
+
+    border-radius: 0 0 5px 5px;
+  }
+}
+
+.table-yui-kit-inner {
+  padding: 12px;
+  background-color: $WHITE;
+  border-radius: 10px;
+  border: 1px solid $GREY-E0E0E0;
+}
+
+.table-yui-kit-inner-line {
+  background-color: $WHITE;
+  border-radius: 10px;
+  border: 1px solid $GREY-E0E0E0;
+}
+
+.table-yui-kit {
+  border-collapse: collapse;
+
+  &-scroll {
+    height: 700px;
+    position: relative;
+    overflow: auto;
+  }
+
+  &-heading {
+    display: flex;
+    margin-bottom: 5px;
+    gap: 20px;
+    justify-content: flex-start;
+    background-color: $WHITE;
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 0.5px solid $GREY-E7E7E7;
+
+    &__text {
+      display: flex;
+      gap: 10px;
+
+      span:first-of-type {
+        color: $GREY-757D8A;
+        font-size: 16px;
+        line-height: 19px;
+
+      }
+
+      span:last-of-type {
+        color: $GREY-282828;
+        font-size: 16px;
+        line-height: 19px;
+
+      }
+    }
+  }
+
+  &-main-title {
+    padding: 15px;
+    text-align: center;
+
+    span {
+      color: $BLUE-77A6FF;
+      font-size: 16px;
+      line-height: 20px;
+      border: none;
+      font-weight: 700;
+    }
+  }
+
+  &-title {
+    font-size: 16px;
+    line-height: 20px;
+    min-height: 66px;
+    padding: 19px 0;
+    display: flex;
+    align-items: center;
+
+
+    span {
+      flex-grow: 1;
+      display: flex;
+      min-height: inherit;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid $GREY-E2E2E2;
+      border-bottom: none;
+      color: $GREY-1D2433;
+      font-weight: 700;
+    }
+  }
+
+  &__td {
+    border: 1px solid $GREY-E2E2E2;
+  }
+
+  &__tr {
+    border: 1px solid $GREY-F8F9FD;
+
+    &:hover {
+      background-color: $GREY-E2E2E2;
+      cursor: pointer;
+    }
+  }
+
+  td {
+    &.table-yui-kit__search {
+      border: none;
+    }
+  }
+}
+
+table.table-yui-kit.baseLeftSidebar-table {
+  border: none;
+  width: auto;
+  text-align: left;
+  margin-top: 0;
+}
+
+table.table-yui-kit.baseLeftSidebar-table-wrapper {
+  table-layout: fixed;
+  width: 100%;
+  height: 700px;
+  // overflow: hidden;
+  margin: 0;
+
+  thead .table-yui-kit__header {
+    text-align: center;
+    height: 68px;
+    border-bottom: none !important;
+
+    th {
+      width: min-content;
+      border-bottom: none !important;
+      cursor: auto;
+    }
+  }
+}
+
+table.table-yui-kit.baseLeftSidebar-table.table-yui-kit-scroll {
+  max-height: 700px;
+  width: 511px;
+  overflow-y: auto;
+  display: block;
+  padding-right: 3px;
+  margin: 0;
+  border-radius: 0;
+
+  td {
+    border: none;
+
+    &:first-of-type {
+      border-left: none;
+      border-right: 1px solid $GREY-E2E2E2;
+    }
+
+    &:last-of-type {
+      border-left: 1px solid $GREY-E2E2E2;
+      border-right: none;
+    }
+  }
+
+  tr:nth-of-type(odd) {
+    background-color: $WHITE;
+
+    &:hover {
+      background-color: $GREY-E2E2E2;
+      cursor: pointer;
+    }
+  }
+
+  tbody {
+    border: 1px solid $GREY-E2E2E2;
+    border-left: none;
+    border-top: none;
+    display: block;
+  }
+}
+
+.table-yui-kit-wrapper-all {
+  overflow: hidden;
+  border: 1px solid $GREY-E2E2E2;
+  border-radius: 15px;
+  height: inherit;
+}

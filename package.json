@@ -26,7 +26,7 @@
     "print-js": "^1.6.0",
     "sep-yui": "^0.0.32",
     "socket.io-client": "^4.7.2",
-    "uikit-vue-andrew": "^0.0.90",
+    "uikit-vue-andrew": "^0.0.99",
     "uuid": "^9.0.1",
     "v-calendar": "^3.0.0-alpha.5",
     "vue": "^3.3.7",
