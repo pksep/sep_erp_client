@@ -14,13 +14,14 @@
             <TableProductNew
               :width="'517px'"
               @unmount_set_product="setProduct"
-              @unmount_db_set_product="infoModalProduct"
+              @unmount_db_set_product="infoOpenModal"
             />
           </div>
         </div>
         <div>
           <div class="table-wrapper-yui-kit">
             <TableCbedNew
+              :width="'517px'"
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
@@ -29,14 +30,35 @@
         </div>
         <div class="table-wrapper-yui-kit">
           <TableDetalNew
+            :width="'517px'"
             @unmount_set_detal="setDetals"
             @unmount_db_set_detal="infoDetal"
             :listDetal="state.oneProductListDetal"
           />
         </div>
       </div>
+      <div class="control-buttons">
+        <YButton type="primary" @click="infoOpenModal"
+          ><slot name="left-icon"><YIcon name="plusSmall" /></slot
+          >Создать</YButton
+        >
+        <YButton type="primary"
+          ><slot name="left-icon"><YIcon name="plusSmall" /></slot>Создать
+          копированием</YButton
+        >
+        <YButton type="primary"
+          ><slot name="left-icon"
+            ><YIcon name="editing" viewBox="0 0 16 16" /></slot
+          >Редактировать</YButton
+        >
+        <YButton type="primary"
+          ><slot name="left-icon"
+            ><YIcon name="archive" viewBox="0 0 16 16" /></slot
+          >Архив</YButton
+        >
+      </div>
     </div>
-    <ModalDetal
+    <!-- <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -50,18 +72,48 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-    />
+    /> -->
+
+    <!-- <InfoModal :key="state.modalKey" v-if="state.parametrs" /> -->
+    <div :key="state.modalKey" v-if="state.modalShow" class="modal-wrapper">
+      <div class="modal-overlay"></div>
+      <ul class="modal modal-list">
+        <li class="modal-item" @click="editDetal">
+          <p>
+            <YIcon name="baseDetail" width="40" height="40" /><span
+              >Изделие</span
+            >
+          </p>
+        </li>
+        <li class="modal-item">
+          <p>
+            <YIcon
+              name="baseOfEquipmentAndInventory"
+              width="40"
+              height="40"
+            /><span>Сборочную единицу</span>
+          </p>
+        </li>
+        <li class="modal-item">
+          <p>
+            <YIcon name="baseDetail" width="40" height="40" /><span
+              >Деталь</span
+            >
+          </p>
+        </li>
+      </ul>
+    </div>
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+// import ModalCbed from '@/components/CbEd/ModalCbed';
+// import ModalDetal from '@/components/BaseDetal/ModalDetal';
+// import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
-// import { useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import TableCbedNew from '@/components/CbEd/TableCbedNew.vue';
 import TableDetalNew from '@/components/BaseDetal/TableDetalNew.vue';
@@ -75,7 +127,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-// const router = useRouter();
+const router = useRouter();
 
 const state = reactive({
   selectedCbEd: null,
@@ -84,13 +136,15 @@ const state = reactive({
   tr_product: null,
   selectedDetal: null,
   tr: null,
+
   detalModalKey: random(1, 999),
   cbedModalKey: random(1, 999),
   parametrs_cbed: null,
   parametrs_detal: null,
   parametrs_product: null,
+  modalShow: false,
   productModalKey: random(1, 999),
-
+  modalKey: reactive(1, 999),
   productOperation: [],
   cbedOperation: [],
   detalOperation: [],
@@ -110,11 +164,15 @@ const infoModalCbed = ({ cb }) => {
   state.cbedModalKey = random(1, 999);
 };
 
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+const infoOpenModal = () => {
+  state.modalShow = true;
 };
+
+// const infoModalProduct = product => {
+//   if (!product) return false;
+//   state.parametrs_product = product.id;
+//   state.productModalKey = random(1, 999);
+// };
 
 const setDetals = async ({ detal, e }) => {
   if (state.selectedDetal?.id === detal.id) return;
@@ -182,10 +240,11 @@ const setProduct = async ({ product, e }) => {
   state.tr_product = eSelectSpan(state.tr_product, e);
 };
 
-// const editDetal = () => {
-//   if (!state.selectedDetal) return 0;
-//   router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
-// };
+const editDetal = () => {
+  if (!state.selectedDetal) return 0;
+  state.modalShow = false;
+  router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
+};
 
 // const createCopy = () => {
 //   if (!state.selectedDetal) return 0;
@@ -243,6 +302,88 @@ const setProduct = async ({ product, e }) => {
 </script>
 
 <style lang="scss" scoped>
+.modal-overlay {
+  width: 100vw;
+  height: 100vh;
+  opacity: 0.39;
+  background-color: #1c263563;
+}
+
+.modal-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 111;
+}
+
+.modal {
+  position: fixed;
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 64px 41px;
+  background-color: $BLUE-F2F7FF;
+  border-radius: 15px;
+}
+
+.modal-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  gap: 20px;
+  color: $BLUE-77A6FF;
+
+  span {
+    color: $GREY-282828;
+  }
+}
+
+.modal-item {
+  p {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background-color: $WHITE;
+    padding: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
+    border: 1px solid $TRANSPARENT;
+    border-radius: 15px;
+    width: 162px;
+    min-height: 135px;
+    text-align: center;
+    justify-content: center;
+
+    &:hover {
+      border: 1px solid $BLUE-9CBEFF;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.control-buttons {
+  display: flex;
+  gap: 20px;
+  padding: 10px;
+  justify-content: flex-end;
+  align-items: center;
+
+  button {
+    padding: 10px;
+    height: 40px;
+    font-size: 14px;
+
+    &:not(:first-of-type) {
+      color: $GREY-757D8A;
+      background-color: $WHITE-F5F5F5;
+    }
+  }
+}
+
 .title-base {
   margin-bottom: 15px;
   margin-top: 4px;

@@ -137,8 +137,9 @@ table.table-yui-kit {
   }
 
   &-main-title {
-    padding: 15px;
     text-align: center;
+    padding: 3px;
+    min-height: 36px;
 
     span {
       color: $BLUE-77A6FF;
@@ -187,6 +188,14 @@ table.table-yui-kit {
   td {
     &.table-yui-kit__search {
       border: none;
+
+      .search-yui-kit {
+        height: 40px;
+      }
+
+      .search-yui-kit__icon-wrapper.show-icon {
+        height: 40px;
+      }
     }
   }
 }
@@ -214,6 +223,7 @@ table.table-yui-kit.baseLeftSidebar-table-wrapper {
       width: min-content;
       border-bottom: none !important;
       cursor: auto;
+      font-size: 14px;
     }
   }
 }
@@ -228,7 +238,8 @@ table.table-yui-kit.baseLeftSidebar-table.table-yui-kit-scroll {
   border-radius: 0;
 
   td {
-    border: none;
+    border-top: none;
+    padding: 11px 8px;
 
     &:first-of-type {
       border-left: none;

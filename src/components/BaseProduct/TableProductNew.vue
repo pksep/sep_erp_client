@@ -26,9 +26,11 @@
     <template v-slot:table-header>
       <thead>
         <tr class="table-yui-kit__tr table-yui-kit__header">
-          <th class="table-yui-kit__th">Заводской сериал</th>
-          <th class="table-yui-kit__th">Артикул</th>
-          <th class="table-yui-kit__th">Наименование</th>
+          <th class="table-yui-kit__th" style="width: 112px">
+            Заводской сериал
+          </th>
+          <th class="table-yui-kit__th" style="width: 112px">Артикул</th>
+          <th class="table-yui-kit__th" style="width: 302px">Наименование</th>
         </tr>
         <tr>
           <td class="table-yui-kit__search" colspan="3">
@@ -60,8 +62,12 @@
             }
           "
         >
-          <td class="table-yui-kit__td">{{ product.fabricNumber }}</td>
-          <td class="table-yui-kit__td">{{ product.articl }}</td>
+          <td class="table-yui-kit__td">
+            {{ product.fabricNumber }}
+          </td>
+          <td class="table-yui-kit__td">
+            {{ product.articl }}
+          </td>
           <td class="table-yui-kit__td">
             {{ product.name }}
             <span class="exclamation_item" v-if="product.attention">!</span>
