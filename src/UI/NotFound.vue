@@ -12,22 +12,22 @@
         alt="404 not found"
       />
       <div class="button-notfound">
-        <Button @click="goBack">
-          <Icon name="arrowLeft" />
+        <YButton @click="goBack">
+          <YIcon name="arrowLeft" />
           <span>Вернуться</span>
-        </Button>
+        </YButton>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
-const goBack = () => {
+<script setup lang="ts">
+const goBack = (): void => {
   window.history.back();
 };
 </script>
 
-<style scope>
+<style lang="scss" scope>
 .wrapper {
   width: 100vw;
   height: 100vh;
@@ -36,7 +36,7 @@ const goBack = () => {
   scroll-y: auto;
   top: 0;
   left: 0;
-  background-color: #ffffff;
+  background-color: $WHITE;
 }
 
 .inner {
@@ -54,31 +54,15 @@ const goBack = () => {
   min-width: 430px;
   justify-self: center;
 
-  button.button-ui-kit {
+  button.button-yui-kit {
     width: 100%;
     min-height: 70px;
     padding: 21px 21px;
     justify-content: center;
-    color: white;
+    color: $WHITE;
     font-size: 24px;
-    font-family: Inter, sans-serif;
+    font-family: $PRIMARY-FONT;
     gap: 11px;
   }
-}
-
-.text {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 9px;
-  font-family: 'UniversLTCYR-55Roman', sans-serif;
-  font-size: 25px;
-}
-
-.text img {
-  width: 25px;
-  height: 25px;
-  object-fit: contain;
-  margin-top: 4px;
 }
 </style>

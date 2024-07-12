@@ -75,34 +75,43 @@
     /> -->
 
     <!-- <InfoModal :key="state.modalKey" v-if="state.parametrs" /> -->
-    <div :key="state.modalKey" v-if="state.modalShow" class="modal-wrapper">
-      <div class="modal-overlay"></div>
-      <ul class="modal modal-list">
-        <li class="modal-item" @click="editDetal">
-          <p>
-            <YIcon name="baseDetail" width="40" height="40" /><span
-              >Изделие</span
-            >
-          </p>
-        </li>
-        <li class="modal-item">
-          <p>
-            <YIcon
-              name="baseOfEquipmentAndInventory"
-              width="40"
-              height="40"
-            /><span>Сборочную единицу</span>
-          </p>
-        </li>
-        <li class="modal-item">
-          <p>
-            <YIcon name="baseDetail" width="40" height="40" /><span
-              >Деталь</span
-            >
-          </p>
-        </li>
-      </ul>
-    </div>
+    <Modal
+      v-if="state.modalShow"
+      @showModal="
+        value => {
+          state.modalShow = value;
+        }
+      "
+      ><template v-slot:modal-body>
+        <div class="modal-content">
+          <ul class="modal modal-list">
+            <li class="modal-item" @click="createProduct">
+              <p>
+                <YIcon name="baseDetail" width="40" height="40" /><span
+                  >Изделие</span
+                >
+              </p>
+            </li>
+            <li class="modal-item" @click="createCbed">
+              <p>
+                <YIcon
+                  name="baseOfEquipmentAndInventory"
+                  width="40"
+                  height="40"
+                /><span>Сборочную единицу</span>
+              </p>
+            </li>
+            <li class="modal-item" @click="editDetal">
+              <p>
+                <YIcon name="baseDetail" width="40" height="40" /><span
+                  >Деталь</span
+                >
+              </p>
+            </li>
+          </ul>
+        </div>
+      </template>
+    </Modal>
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -112,6 +121,8 @@ import { eSelectSpan } from '@/js/methods';
 // import ModalCbed from '@/components/CbEd/ModalCbed';
 // import ModalDetal from '@/components/BaseDetal/ModalDetal';
 // import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import Modal from '@/UI/Modal';
+import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -241,7 +252,12 @@ const setProduct = async ({ product, e }) => {
 };
 
 const editDetal = () => {
-  if (!state.selectedDetal) return 0;
+  if (!state.selectedDetal)
+    return showMessage(
+      '',
+      'Нужно выбрать изделие/сборочную единицу/деталь',
+      'w'
+    );
   state.modalShow = false;
   router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
 };
@@ -251,9 +267,10 @@ const editDetal = () => {
 //   router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
 // };
 
-// const createProduct = () => {
-//   router.push('/createproduct');
-// };
+const createProduct = () => {
+  state.modalShow = false;
+  router.push('/createproduct');
+};
 
 // const createCopyProduct = () => {
 //   if (!state.selecteProduct) return 0;
@@ -270,9 +287,10 @@ const editDetal = () => {
 //   });
 // };
 
-// const createCbed = () => {
-//   router.push({ path: '/cbed/create' });
-// };
+const createCbed = () => {
+  state.modalShow = false;
+  router.push({ path: '/cbed/create' });
+};
 
 // const createCopyCbed = () => {
 //   if (!state.selectedCbEd?.id) return 0;
@@ -302,26 +320,7 @@ const editDetal = () => {
 </script>
 
 <style lang="scss" scoped>
-.modal-overlay {
-  width: 100vw;
-  height: 100vh;
-  opacity: 0.39;
-  background-color: #1c263563;
-}
-
-.modal-wrapper {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 111;
-}
-
-.modal {
-  position: fixed;
-  z-index: 10;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.modal-content {
   padding: 64px 41px;
   background-color: $BLUE-F2F7FF;
   border-radius: 15px;
@@ -355,7 +354,9 @@ const editDetal = () => {
     text-align: center;
     justify-content: center;
 
-    &:hover {
+    &:hover,
+    &:active,
+    &:focus {
       border: 1px solid $BLUE-9CBEFF;
     }
 
