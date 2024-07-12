@@ -1,0 +1,86 @@
+<template>
+  <Loader v-if="state.loader" />
+  <BasePaginationTable
+    :width="props.width"
+    @paginationFetch="
+      data => {
+        productStore.getAllProductPagination(data);
+      }
+    "
+    :isShowResponsibleFilter="false"
+    type="product"
+    :itemsLength="state.allProduct?.length || 0"
+    @clearAllItemsMutation="
+      () => {
+        productStore.clearProduct();
+      }
+    "
+    :totalItemsCount="productStore.allProductsCount"
+    :withOperationsItemsCount="state.withOperationsProductsCount.length"
+  >
+    <template v-slot:header>
+      <div class="table-yui-kit-main-title">
+        <span>Изделие</span>
+      </div>
+      <div class="table-yui-kit-title">
+        <span class="table-yui-kit__th">Заводской сериал</span>
+        <span class="table-yui-kit__th">Артикул</span>
+        <span class="table-yui-kit__th">Наименование</span>
+      </div>
+    </template>
+
+    <template v-slot:table-body>
+      <tr
+        v-for="product in state.allProduct"
+        :key="product"
+        class="table-yui-kit__tr"
+        @click="
+          e =>
+            emit('unmount_set_product', {
+              product,
+              e: e.target.parentElement
+            })
+        "
+        @dblclick="
+          () => {
+            emit('unmount_db_set_product', product);
+          }
+        "
+      >
+        <td class="table-yui-kit__td">{{ product.fabricNumber }}</td>
+        <td class="table-yui-kit__td">{{ product.articl }}</td>
+        <td class="table-yui-kit__td">
+          {{ product.name }}
+          <span class="exclamation_item" v-if="product.attention">!</span>
+        </td>
+      </tr>
+    </template>
+  </BasePaginationTable>
+</template>
+<script setup>
+import BasePaginationTable from '@/UI/BasePaginationTable';
+import { computed, onMounted, reactive } from 'vue';
+import { useProductStore } from '@/stores/product';
+
+const productStore = useProductStore();
+
+const props = defineProps({
+  width: {
+    type: String,
+    default: '470px'
+  }
+});
+const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
+const state = reactive({
+  loader: false,
+  withOperationsProductsCount: 0,
+  allProduct: computed(() => productStore.allProduct)
+});
+
+onMounted(async () => {
+  state.loader = true;
+  state.withOperationsProductsCount =
+    await productStore.fetchAllProductOperation();
+  state.loader = false;
+});
+</script>

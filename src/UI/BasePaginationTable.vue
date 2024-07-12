@@ -1,63 +1,69 @@
 <template>
-  <!-- <QuickFilter
-    @attention="
-      () => {
-        state.isSortedByAttention = !state.isSortedByAttention;
-      }
-    "
-    @date_first="
-      () => {
-        state.isSortedByDate = !state.isSortedByDate;
-      }
-    "
-    @my_object="
-      () => {
-        state.isSortedByOwn = !state.isSortedByOwn;
-      }
-    "
-    :hide_filter_responsibil="props.isShowResponsibleFilter"
-  /> -->
-  <MiniLoader v-if="state.loader" />
-  <div class="table-yui-kit-heading">
-    <div class="table-yui-kit-heading__text">
-      <span>Кол-во: </span><span>{{ props.totalItemsCount }}</span>
-    </div>
-    <div class="table-yui-kit-heading__text">
-      <span>Без операций:</span>
-      <span>{{ props.withOperationsItemsCount }}</span>
-    </div>
-  </div>
-
-  <div class="table-yui-kit-inner">
-    <div class="table-yui-kit-inner-line">
-      <div>
+  <div
+    :style="{ width: props.width }"
+    :class="`scroll-table ${props.type}`"
+    ref="scrollRef"
+  >
+    <QuickFilter
+      @attention="
+        () => {
+          state.isSortedByAttention = !state.isSortedByAttention;
+        }
+      "
+      @date_first="
+        () => {
+          state.isSortedByDate = !state.isSortedByDate;
+        }
+      "
+      @my_object="
+        () => {
+          state.isSortedByOwn = !state.isSortedByOwn;
+        }
+      "
+      :hide_filter_responsibil="props.isShowResponsibleFilter"
+    />
+    <MiniLoader v-if="state.loader" />
+    <table class="table-base-detal">
+      <tr>
+        <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
+        <th style="font-size: 12px">
+          Без операций:
+          {{ props.withOperationsItemsCount }}
+        </th>
+        <th style="font-size: 12px">
+          <span
+            class="hover tooltip"
+            @click="
+              () => {
+                state.isSortedByOperations = !state.isSortedByOperations;
+              }
+            "
+            >Сортировать
+            <span class="tooltiptext"
+              >Показать
+              {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
+            ></span
+          >
+        </th>
+      </tr>
+      <tbody class="fixed_table_10">
         <slot name="header"></slot>
-        <div>
-          <div>
-            <YSearch
+        <tr>
+          <td colspan="3">
+            <Search
               :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
               @unmount="keySearch"
-              :showHistory="true"
             />
-          </div>
-        </div>
-      </div>
-
-      <div
-        :style="{ width: props.width }"
-        :class="`table-yui-kit-scroll ${props.type}`"
-        ref="scrollRef"
-      >
-        <table class="table-base-detal table-yui-kit">
-          <slot name="table-body"> </slot>
-          <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-          </tr>
-        </table>
-      </div>
-    </div>
+          </td>
+        </tr>
+      </tbody>
+      <slot name="table-body"> </slot>
+      <tr>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </table>
   </div>
 </template>
 <script setup>
@@ -224,21 +230,23 @@ onUnmounted(() => {
     }
   });
 });
-
-// <div style="font-size: 12px">
-//     <span
-//       class="hover tooltip"
-//       @click="
-//         () => {
-//           state.isSortedByOperations = !state.isSortedByOperations;
-//         }
-//       "
-//       >Сортировать
-//       <span class="tooltiptext"
-//         >Показать
-//         {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
-//       ></span
-//     >
-//   </div>
 </script>
-<style scoped></style>
+<style scoped>
+.table-base-detal {
+  float: left;
+  width: 100%;
+}
+
+td {
+  height: 10px;
+}
+
+.scroll-table {
+  height: 700px;
+  position: relative;
+}
+
+table {
+  font-size: 14px;
+}
+</style>

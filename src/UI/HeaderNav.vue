@@ -135,14 +135,26 @@ onMounted(() => {
 <style lang="scss" scoped>
 .search {
   width: 553px;
-  margin-right: 198px;
+  margin-right: 211px;
   display: flex;
+
+  @media screen and (max-width: $desktop-fullHD) {
+    margin-right: 211px;
+  }
+
+  @media screen and (max-width: $desktop-full) {
+    margin-right: 0;
+  }
+
+  @media screen and (max-width: $desktop-lg) {
+    width: 500px;
+  }
 }
 
 .container {
   padding: 10px 15px;
   width: 100%;
-  max-width: 1920px;
+  max-width: $desktop-fullHD;
   margin: 0 auto;
 }
 
@@ -158,6 +170,7 @@ onMounted(() => {
   position: fixed;
   top: 0;
   z-index: 6;
+  left: 0;
 
   &__wrapper {
     display: flex;
@@ -165,6 +178,7 @@ onMounted(() => {
     align-items: center;
     justify-content: space-between;
     width: inherit;
+    height: 49px;
   }
 
   &__logo {
@@ -191,13 +205,22 @@ onMounted(() => {
     display: flex;
     justify-content: center;
     align-content: center;
-    min-height: 100%;
+    height: inherit;
+    margin-right: -14px;
+
+    svg {
+      width: 28px;
+      height: 28px;
+    }
   }
 
   &__pro-button {
     background-image: url('./../assets/img/button-pro-static.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
     color: $WHITE;
-    padding: 16px 13px;
+    padding: 5px 18px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -206,7 +229,6 @@ onMounted(() => {
     font-family: $PRIMARY-FONT;
     line-height: 14px;
     border: none;
-    margin-right: 5px;
     flex-shrink: 0;
     min-height: 40px;
     border-radius: 10px;
@@ -230,6 +252,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 25px;
+  height: 100%;
 }
 
 .name_sep_container {

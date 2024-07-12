@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>База изделий, сборок и деталей</h3>
+    <h3 class="title-base">База изделий, сборок и деталей</h3>
     <div class="filter-buttons">
       <YButton type="secondary">Сортировать по отметке</YButton>
       <YButton type="secondary">Сортировать по дате создания</YButton>
@@ -11,7 +11,8 @@
       <div class="main_table_control">
         <div>
           <div class="table-wrapper-yui-kit">
-            <TableProduct
+            <TableProductNew
+              :width="'517px'"
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"
             />
@@ -64,7 +65,7 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableDetal from '@/components/BaseDetal/TableDetal.vue';
-import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableProductNew from '@/components/BaseProduct/TableProductNew';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -242,10 +243,14 @@ const setProduct = async ({ product, e }) => {
 </script>
 
 <style lang="scss" scoped>
+.title-base {
+  margin-bottom: 20px;
+}
+
 .filter-buttons {
   display: flex;
   gap: 10px;
-  padding: 20px 0 20px 0;
+  margin-bottom: 10px;
 
   button {
     background-color: $WHITE;

@@ -270,6 +270,7 @@ onMounted(() => {
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
   padding: 0 10px 50px 10px;
   background-color: $WHITE;
+  min-height: 100vh;
 
   &.open-menu {
     width: 230px;

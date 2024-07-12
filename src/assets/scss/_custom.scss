@@ -1,6 +1,12 @@
 // button menu
 button.button-yui-kit.menu-yui-kit__button {
   color: $BLACK;
+  margin-right: -12px;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 // avatar menu
@@ -40,7 +46,7 @@ ul.switch-yui-kit-list {
 
   &-heading {
     display: flex;
-    margin-bottom: 20px;
+    margin-bottom: 5px;
     gap: 20px;
     justify-content: flex-start;
     background-color: $WHITE;

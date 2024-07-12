@@ -259,14 +259,14 @@
   justify-content: center;
   user-select: none;
 }
-/* 
+
 table td {
   font-size: 14px;
 }
 
 table th {
   font-size: 15px;
-} */
+}
 
 .select_span_href {
   padding-left: 5px;
@@ -734,8 +734,8 @@ textarea {
 
 .fixed_table_10 {
   position: sticky;
-  top: 40px;
-  background: white;
+  top: 10px;
+  background: #b6b6b6;
 }
 
 .fixed_table_20 {

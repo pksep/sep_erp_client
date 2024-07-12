@@ -114,6 +114,8 @@ if (localStorage.getItem('dark-mode') == 'true') {
   -moz-osx-font-smoothing: subpixel-antialiased;
   left: 0;
   top: 0;
+  max-width: $desktop-fullHD;
+  margin: 0 auto;
 }
 
 #nav {
@@ -146,23 +148,23 @@ h3 {
   flex-wrap: wrap;
 }
 
-// table {
-//   border: 1px solid #d3d3d3;
-//   border-collapse: collapse;
-//   margin-top: 10px;
-//   font-size: 16px;
-// }
+table {
+  border: 1px solid #d3d3d3;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 16px;
+}
 
-// th {
-//   border: 1px solid #d3d3d3;
-//   padding: 6px !important;
-// }
+th {
+  border: 1px solid #d3d3d3;
+  padding: 6px !important;
+}
 
-// td {
-//   border: 1px solid #d3d3d3;
-//   padding: 5px;
-//   white-space: pre-wrap;
-// }
+td {
+  border: 1px solid #d3d3d3;
+  padding: 5px;
+  white-space: pre-wrap;
+}
 
 .result-work {
   margin: 10px;
