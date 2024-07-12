@@ -45,6 +45,21 @@ export const useUsersStore = defineStore('users', {
       if (!res.ok) return false;
       return res;
     },
+    async changeRoleById(id: number, oldId: number) {
+      const res = await Req(`api/users/role/${id}/${oldId}`, {
+        method: 'post'
+      });
+      if (!res.ok) return false;
+
+      return res.json();
+    },
+
+    async getUserWithRole(id: number) {
+      const res = await Req(`api/users/role/${id}`);
+      if (!res.ok) return [];
+
+      return res.json();
+    },
     /**
      * Получаем и возвращаем всех актуальных пользователей
      * @param {*} data : {

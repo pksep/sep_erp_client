@@ -12,7 +12,7 @@
           class="role-select"
         >
           <option v-for="role in state.allRoles" :key="role" :value="role.id">
-            {{ role.description }}
+            {{ role.name }}
           </option>
         </select>
       </div>

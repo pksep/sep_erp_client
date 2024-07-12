@@ -33,8 +33,8 @@ export const useRolesStore = defineStore('roles', {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          description: param.dolzn,
-          value: param.short_dolzn
+          name: param.dolzn,
+          description: param.description
         })
       });
 
@@ -50,8 +50,8 @@ export const useRolesStore = defineStore('roles', {
         },
         body: JSON.stringify({
           id: param.id,
-          description: param.dolzn,
-          value: param.short_dolzn
+          description: param.description,
+          name: param.dolzn
         })
       });
 

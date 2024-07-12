@@ -27,7 +27,7 @@
       @click="e => setObject(user, e.target.parentElement)"
     >
       <td style="width: 10%">{{ user.tabel }}</td>
-      <td style="width: 20%">{{ user.role ? user.role.description : '' }}</td>
+      <td style="width: 20%">{{ user.role ? user.role.name : '' }}</td>
       <td>{{ user.initial }}</td>
     </tr>
   </table>
