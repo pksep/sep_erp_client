@@ -85,7 +85,7 @@
       ><template v-slot:modal-body>
         <div class="modal-content">
           <ul class="modal modal-list">
-            <li class="modal-item" @click="createProduct">
+            <li class="modal-item" @click="operationWithProduct">
               <p>
                 <YIcon name="baseDetail" width="40" height="40" /><span
                   >Изделие</span
@@ -166,7 +166,9 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
-  )
+  ),
+
+  choosenButton: null
 });
 
 const infoModalCbed = ({ cb }) => {
@@ -177,6 +179,23 @@ const infoModalCbed = ({ cb }) => {
 
 const infoOpenModal = () => {
   state.modalShow = true;
+};
+
+const operationWithProduct = () => {
+  switch (state.choosenButton) {
+    case 'createProduct':
+      createProduct();
+      break;
+    case 'createCbed':
+      createCbed();
+      break;
+    case 'createDetal':
+      editDetal();
+      break;
+
+    default:
+      break;
+  }
 };
 
 // const infoModalProduct = product => {
@@ -273,7 +292,8 @@ const createProduct = () => {
 };
 
 // const createCopyProduct = () => {
-//   if (!state.selecteProduct) return 0;
+//   return showMessage('', 'Нужно выбрать изделие/сборочную единицу/деталь', 'w');
+//   state.modalShow = false;
 //   router.push({
 //     path: `/product/edit/true/${state.selecteProduct.id}`
 //   });
