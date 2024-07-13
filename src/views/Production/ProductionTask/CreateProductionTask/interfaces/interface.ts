@@ -1,4 +1,4 @@
-import { WorkingType } from '@/stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task/';
 import { OrderTypeEnum } from '../../enums/enum';
 
 export interface IFilterObjectProdTask {
@@ -19,4 +19,16 @@ export interface IFilterObjectProdTask {
 export interface IProdTaskState {
   filterObject: IFilterObjectProdTask;
   shipmentsModalKey: string | null;
+}
+
+export interface IDescriptionFilters {
+  byOrder: {
+    customer: OrderTypeEnum;
+    orderId: number | null | number[];
+  };
+  onlyDeficit: boolean;
+  byParents: {
+    cbedIds: number[];
+    productIds: number[];
+  };
 }

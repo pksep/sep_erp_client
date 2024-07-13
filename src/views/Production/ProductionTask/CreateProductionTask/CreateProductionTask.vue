@@ -22,6 +22,7 @@
         <CommonTable
           v-if="state.selectedPositionPO.length"
           :items="state.selectedPositionPO"
+          :key="state.selectTypeForCreatePZ.length"
           :type-working="state.selectTypeForCreatePZ"
           :changePrioryIdx="true"
         />
@@ -70,18 +71,19 @@ import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/
 import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter';
-import {
-  ICreateProductionTaskData,
-  useProductionTaskStore,
-  WorkingType
-} from '@/stores/production-task';
+import { useProductionTaskStore } from '@/stores/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import { useUsersStore } from '@/stores/users';
-import { IFilterObjectProdTask } from './interfaces/interface';
+import {
+  IFilterObjectProdTask,
+  IDescriptionFilters
+} from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/js/';
 import { copyObject } from '@/js/methods';
+import { WorkingType } from '@/stores/enums/production-task';
+import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -114,7 +116,8 @@ const state = reactive({
   keyOperationsTableAss: null,
   keyOperationsTableMo: null,
 
-  productionOperationType: WorkingType.metall
+  productionOperationType: WorkingType.metall,
+  historySearch: null
 });
 
 const arrayByWorkType = (typeWork: WorkingType) =>
@@ -187,6 +190,16 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     searchStr: filters.searchStr
   };
 
+  const detailSorting: IDescriptionFilters = {
+    byOrder: filters.byOrder,
+    onlyDeficit: filters.onlyDeficit,
+    byParents: {
+      cbedIds: filters.byParents.cbedIds,
+      productIds: filters.byParents.productIds
+    }
+  };
+  state.historySearch = detailSorting;
+
   state.productionOperationType = filters.productionOperationType;
 
   await productionTaskStore.fetchPlanForProductionTask(parametrs);
@@ -228,6 +241,7 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   const data: ICreateProductionTaskData = {
     dueDate,
     typeWork,
+    details_filters: state.historySearch,
     productionOperationPos: productionOperations.map(el => ({
       id: el.id,
       idx: el.idx,
@@ -237,7 +251,7 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   };
 
   state.loader = true;
-  const result = await productionTaskStore.createProductionTask(data);
+  const result = await productionTaskStore.fetchCreateProductionTask(data);
 
   result
     ? showMessage('', 'Производственное задание успешно создано', 's')

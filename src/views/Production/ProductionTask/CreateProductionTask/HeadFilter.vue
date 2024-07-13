@@ -43,7 +43,7 @@ import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
-import { WorkingType } from '@/stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task/';
 import { IProdTaskState } from './interfaces/interface';
 
 const emit = defineEmits(['unmount']);

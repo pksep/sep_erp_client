@@ -1,77 +1,15 @@
 import { Reqi } from '@/js/req';
-import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { defineStore } from 'pinia';
-
-export enum WorkingType {
-  ass = 'ass',
-  metall = 'metall'
-}
-
-interface IFiltersByParents {
-  productIds: number[];
-  cbedIds: number[];
-  detalIds: number[];
-}
-
-interface IFiltersByByOrder {
-  orderId: number | number[];
-  customer: OrderTypeEnum;
-}
-
-interface IOnlineBoardData {
-  workingType: WorkingType;
-  typeOperationId: number;
-  employeId: number;
-  searchStr: string;
-  byParents?: IFiltersByParents;
-  byOrder?: IFiltersByByOrder;
-}
-
-interface IPlanProductionTaskData {
-  workingType: WorkingType;
-  onlyDeficit?: boolean;
-  searchStr?: string;
-  byParents?: IFiltersByParents;
-  byOrder?: IFiltersByByOrder;
-}
-
-export enum StatusProductionTask {
-  active = 'Действующee',
-  inactive = 'Не действующee',
-  archive = 'Архив'
-}
-
-export interface IUpdateStatusProductionTaskData {
-  productionTaskId: number;
-  status: StatusProductionTask;
-}
-
-interface IOperationPosition {
-  id: number;
-  tOperationId: number;
-  employeeIds: number[];
-}
-
-export interface IProductionTaskPositions {
-  quantity: number;
-  id: number;
-  operationPositions: IOperationPosition[];
-}
-
-export interface ICreateProductionTaskData {
-  readonly dueDate: Date;
-  readonly typeWork: WorkingType;
-  readonly productionOperationPos: IProductionTaskPositions[];
-}
-interface IGetProductionTaskPafination {
-  page: number;
-  status?: StatusProductionTask;
-}
-
-interface IGetTaskByUser {
-  taskId: number;
-  userId: number;
-}
+import {
+  ICreateProductionTaskData,
+  IGetProductionTaskPafination,
+  IGetTaskByUser,
+  IOnlineBoardData,
+  IPlanProductionTaskData,
+  IUpdateProductionTaskData,
+  IUpdateStatusProductionTaskData
+} from './interfaces/production-task';
+import { WorkingType } from './enums/production-task';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -119,7 +57,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.refreshPlanProductionTask(result, data.workingType);
       return result;
     },
-    async createProductionTask(data: ICreateProductionTaskData) {
+    async fetchCreateProductionTask(data: ICreateProductionTaskData) {
       const result = await Reqi(`api/production-task/create`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -132,11 +70,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    /**
-     * @fix не работает. возвращает 500 ошибку
-     * @date 21.06.2024
-     */
-    async getProductionTaskPagination(data: IGetProductionTaskPafination) {
+    async fetchGetProductionTaskPagination(data: IGetProductionTaskPafination) {
       const result = await Reqi(`api/production-task/get-list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -149,7 +83,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!result) return false;
       this.refreshProductionTask(result);
     },
-    async updateStatusProductionTask(data: IUpdateStatusProductionTaskData) {
+    async fetchUpdateStatusProductionTask(
+      data: IUpdateStatusProductionTaskData
+    ) {
       const result = await Reqi(`api/production-task/update-status`, {
         method: 'PUT',
         body: JSON.stringify(data),
@@ -161,7 +97,19 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!result) return false;
       this.refreshStatusProductionTask(data);
     },
-    async getTaskByUser(data: IGetTaskByUser) {
+    async fetchUpdateProductionTask(data: IUpdateProductionTaskData) {
+      const result = await Reqi(`api/production-task/update`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return false;
+      this.refreshStatusProductionTask(data);
+    },
+    async fetchGetTaskByUser(data: IGetTaskByUser) {
       const result = await Reqi(`api/production-task/get-by-user`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -176,8 +124,14 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.setSelectedPlan(workingPosition);
       return result;
     },
-    async getTaskCount() {
+    async fetchGetTaskCount() {
       const result = await Reqi(`api/production-task/get-count`);
+      return result;
+    },
+    async fetchProductionTaskById(productionTaskId: number) {
+      const result = await Reqi(
+        `api/production-task/get-by-id/${productionTaskId}`
+      );
       return result;
     },
     refreshPlanProductionTask(result, wType: WorkingType) {

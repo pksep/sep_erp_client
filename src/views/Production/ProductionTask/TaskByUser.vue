@@ -79,7 +79,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import { reactive, computed } from 'vue';
-import { useProductionTaskStore } from '../../../stores/production-task';
+import { useProductionTaskStore } from '@/stores/production-task';
 import { dateToFormat, showMessage } from '@/js';
 import print from 'print-js';
 
@@ -122,7 +122,7 @@ const printPage = () => {
     return router.go(-1);
   }
   if (taskId) {
-    state.task = await productionTaskStore.getTaskByUser({
+    state.task = await productionTaskStore.fetchGetTaskByUser({
       userId,
       taskId
     });
