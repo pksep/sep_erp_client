@@ -1,84 +1,86 @@
 <template>
-  <h3>База Оборудования</h3>
-  <div class="main_content">
-    <div class="body_table">
-      <TableEquipmentList />
-      <div
-        class="btn-control btn-control-eq-w"
-        style="margin-top: 10px"
-        v-if="state.hasAcess"
-      >
-        <button
-          class="btn-small btn-add"
-          @click="$router.push({ path: '/equipment/add' })"
+  <div>
+    <h3 class="title-base">База Оборудования</h3>
+    <div class="main_content">
+      <div class="body_table">
+        <TableEquipmentList />
+        <div
+          class="btn-control btn-control-eq-w"
+          style="margin-top: 10px"
+          v-if="state.hasAcess"
         >
-          Создать
-        </button>
-        <button class="btn-small btn-add" @click="copyEquipment">
-          Создать копированием
-        </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
-      </div>
-      <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
-      </div>
-    </div>
-
-    <div class="right_info_block" v-if="state.equipment.name">
-      <div class="block">
-        <h3>Краткая Информация об оборудовании</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span>{{ state.equipment.name }}</span>
-        </p>
-        <MediaSlider
-          v-if="state.equipment.documents.length"
-          :data="state.equipment.documents"
-          :key="state.equipment.documents"
-        />
-        <div>
-          <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="state.equipment.description"
+          <button
+            class="btn-small btn-add"
+            @click="$router.push({ path: '/equipment/add' })"
           >
-          </textarea>
+            Создать
+          </button>
+          <button class="btn-small btn-add" @click="copyEquipment">
+            Создать копированием
+          </button>
+          <button class="btn-small" @click="edit">Редактировать</button>
         </div>
-        <div v-if="state.equipment.documents.length > 0">
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.equipment.documents"
-              :key="doc"
-              @click="setDocs(doc)"
+        <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
+          <button class="btn-small" @click="banned">В архив</button>
+        </div>
+      </div>
+
+      <div class="right_info_block" v-if="state.equipment.name">
+        <div class="block">
+          <h3>Краткая Информация об оборудовании</h3>
+          <p>
+            <span class="title_span">Наименование: </span
+            ><span>{{ state.equipment.name }}</span>
+          </p>
+          <MediaSlider
+            v-if="state.equipment.documents.length"
+            :data="state.equipment.documents"
+            :key="state.equipment.documents"
+          />
+          <div>
+            <span>Описание / Примечание</span>
+            <textarea
+              maxlength="250"
+              style="width: 90%; height: 120px"
+              cols="30"
+              rows="10"
+              :value="state.equipment.description"
             >
-              <td>{{ doc.name }}</td>
-            </tr>
-          </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
+            </textarea>
           </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.showFile"
-            :key="state.keyWhenModalGenerateFileOpen"
+          <div v-if="state.equipment.documents.length > 0">
+            <h3>Документы</h3>
+            <table style="width: 100%">
+              <tr>
+                <th>Файл</th>
+              </tr>
+              <tr
+                class="td-row"
+                v-for="doc in state.equipment.documents"
+                :key="doc"
+                @click="setDocs(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </table>
+            <div class="btn-control">
+              <button class="btn-small" @click="openDock">Открыть</button>
+            </div>
+            <ModalOpenFile
+              :parametrs="state.itemFiles"
+              v-if="state.showFile"
+              :key="state.keyWhenModalGenerateFileOpen"
+            />
+          </div>
+          <h3 @click="providershow" style="cursor: pointer">
+            Поставищики {{ state.equipment.providers.length }}
+          </h3>
+          <ModalProvider
+            :allProvider="state.equipment.providers"
+            :key="state.keyProvidersModal"
+            v-if="state.showProviders"
           />
         </div>
-        <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.equipment.providers.length }}
-        </h3>
-        <ModalProvider
-          :allProvider="state.equipment.providers"
-          :key="state.keyProvidersModal"
-          v-if="state.showProviders"
-        />
       </div>
     </div>
   </div>

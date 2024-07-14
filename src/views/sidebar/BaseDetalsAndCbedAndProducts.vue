@@ -83,25 +83,25 @@
         <div class="modal-content">
           <ul class="modal modal-list">
             <li class="modal-item">
-              <a @click="operationWithProduct" id="product-link">
+              <p @click="operationWithProduct" id="product-link">
                 <YIcon name="baseDetail" width="40" height="40" /><span
                   >Изделие</span
                 >
-              </a>
+              </p>
             </li>
             <li class="modal-item">
-              <a @click="operationWithProduct" id="cbed-link">
+              <p @click="operationWithProduct" id="cbed-link">
                 <YIcon name="baseOfAssemblyUnits" width="40" height="40" /><span
                   >Сборочную единицу</span
                 >
-              </a>
+              </p>
             </li>
             <li class="modal-item">
-              <a @click="operationWithProduct" id="detal-link">
+              <p @click="operationWithProduct" id="detal-link">
                 <YIcon name="baseDetail" width="40" height="40" /><span
                   >Деталь</span
                 >
-              </a>
+              </p>
             </li>
           </ul>
         </div>
@@ -179,7 +179,7 @@ const infoModalCbed = ({ cb }) => {
 };
 
 const infoOpenModal = (e: MouseEvent) => {
-  const target = e.target as HTMLElement;
+  const target = e.currentTarget as HTMLElement;
   if (target.id) {
     state.nameOfOperation = target.id;
   } else {
@@ -190,10 +190,32 @@ const infoOpenModal = (e: MouseEvent) => {
 
 // Проверяет из какой таблицы был выбран элемент, затем проверяет какая операция должна произойти и выполняет соответсвующую функцию
 const operationWithProduct = (e: MouseEvent) => {
-  const targetElement = e.target as HTMLElement;
+  const targetElement = e.currentTarget as HTMLElement;
+
+  console.log(targetElement.id, 'ID');
+  console.log(state.nameOfOperation, 'state.nameOfOperation');
+
+  if (
+    state.nameOfOperation === 'createElement' &&
+    targetElement.id === 'product-link'
+  ) {
+    createProduct();
+  }
+  if (
+    state.nameOfOperation === 'createElement' &&
+    targetElement.id === 'cbed-link'
+  ) {
+    createCbed();
+    console.log(222);
+  }
+  if (
+    state.nameOfOperation === 'createElement' &&
+    targetElement.id === 'detal-link'
+  ) {
+    createDetal();
+  }
 
   if (state.choosenElement.type == 'type-product') {
-    if (state.nameOfOperation === 'createElement') createProduct();
     if (state.choosenElement.element) {
       state.selectedProduct = state.choosenElement.element;
 
@@ -216,8 +238,8 @@ const operationWithProduct = (e: MouseEvent) => {
       }
     }
   }
+
   if (state.choosenElement.type == 'type-cbed') {
-    if (state.nameOfOperation === 'createElement') createCbed();
     if (state.choosenElement.element) {
       state.selectedCbEd = state.choosenElement.element;
 
@@ -242,8 +264,8 @@ const operationWithProduct = (e: MouseEvent) => {
       state.selectedCbEd = null;
     }
   }
+
   if (state.choosenElement.type == 'type-detal') {
-    if (state.nameOfOperation === 'createElement') createDetal();
     if (state.choosenElement.element) {
       state.selectedDetal = state.choosenElement.element;
 
@@ -317,7 +339,6 @@ const setProduct = async ({ product, e }) => {
 const setCbed = async ({ cbed, e }) => {
   state.choosenElement.type = e.parentElement.id;
   state.choosenElement.element = cbed;
-
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('td-row-all');
@@ -343,8 +364,11 @@ const setCbed = async ({ cbed, e }) => {
 
 // Устанавливает выбранную из таблицы деталь
 const setDetals = async ({ detal, e }) => {
+  state.choosenElement.type = e.parentElement.id;
+  state.choosenElement.element = detal;
+
   if (state.selectedDetal?.id === detal.id) return;
-  state.choosenElement = { type: e.parentElement.id, element: detal };
+
   const res = await detalStore.getOneDetal({
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
@@ -453,105 +477,6 @@ const deleteDetal = async () => {
 </script>
 
 <style lang="scss" scoped>
-.modal-content {
-  padding: 64px 41px;
-  background-color: $BLUE-F2F7FF;
-  border-radius: 15px;
-}
-
-.modal-list {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  gap: 20px;
-  color: $BLUE-77A6FF;
-
-  span {
-    color: $GREY-282828;
-  }
-}
-
-.modal-item {
-  a {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background-color: $WHITE;
-    padding: 10px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
-    border: 1px solid $TRANSPARENT;
-    border-radius: 15px;
-    width: 162px;
-    min-height: 135px;
-    text-align: center;
-    justify-content: center;
-    color: $BLUE-77A6FF;
-
-    &:hover,
-    &:active,
-    &:focus {
-      border: 1px solid $BLUE-9CBEFF;
-    }
-
-    svg {
-      flex-shrink: 0;
-    }
-  }
-}
-
-.control-buttons {
-  display: flex;
-  gap: 20px;
-  padding: 10px;
-  justify-content: flex-end;
-  align-items: center;
-
-  button {
-    padding: 10px;
-    height: 40px;
-    font-size: 14px;
-  }
-}
-
-.title-base {
-  margin-bottom: 15px;
-  margin-top: 4px;
-}
-
-.filter-buttons {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
-
-  button {
-    background-color: $WHITE;
-    min-height: 40px;
-    padding: 5px 13px;
-    border-radius: 10px;
-    font-size: 14px;
-    line-height: 17px;
-    font-family: $PRIMARY-FONT;
-
-    &:last-of-type {
-      background-color: $GREY-E6E6E6;
-      color: $GREY-757D8A;
-    }
-  }
-}
-
-.main {
-  width: fit-content;
-}
-
-td {
-  height: 10px;
-}
-
-.scroll-table {
-  height: 700px;
-}
-
 .btn-control {
   flex-direction: column;
   align-items: flex-end;
@@ -559,14 +484,5 @@ td {
 
 .btn-control button {
   margin: 2px;
-}
-
-table {
-  font-size: 14px;
-}
-
-.main_table_control {
-  display: flex;
-  gap: 10px;
 }
 </style>

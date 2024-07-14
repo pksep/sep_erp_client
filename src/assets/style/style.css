@@ -775,7 +775,15 @@ textarea {
 }
 
 .td-row-all {
-  background: #b6b6b6;
+  background-color: #f5f5f5 !important;
+}
+
+#type-detal .td-row-all {
+  background-color: #eaf2ff !important;
+}
+
+#type-detal .table-yui-kit__tr:hover {
+  background-color: #eaf2ff !important;
 }
 
 .left-block-modal {

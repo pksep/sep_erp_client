@@ -18,3 +18,115 @@ button.button-yui-kit.menu-yui-kit__button {
 ul.switch-yui-kit-list {
   background-color: $BLUE-F2F7FF !important;
 }
+
+.title-base {
+  margin-bottom: 15px;
+  margin-top: 4px;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  button {
+    background-color: $WHITE;
+    min-height: 40px;
+    padding: 5px 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 17px;
+    font-family: $PRIMARY-FONT;
+
+    &:last-of-type {
+      background-color: $GREY-E6E6E6;
+      color: $GREY-757D8A;
+    }
+  }
+}
+
+
+
+.modal-content {
+  padding: 64px 41px;
+  background-color: $BLUE-F2F7FF;
+  border-radius: 15px;
+}
+
+.modal-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  gap: 20px;
+  color: $BLUE-77A6FF;
+
+  span {
+    color: $GREY-282828;
+  }
+}
+
+.modal-item {
+  p {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background-color: $WHITE;
+    padding: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
+    border: 1px solid $TRANSPARENT;
+    border-radius: 15px;
+    width: 162px;
+    min-height: 135px;
+    text-align: center;
+    justify-content: center;
+    color: $BLUE-77A6FF;
+
+    &:hover,
+    &:active,
+    &:focus {
+      border: 1px solid $BLUE-9CBEFF;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.control-buttons {
+  display: flex;
+  gap: 20px;
+  padding: 10px;
+  justify-content: flex-end;
+  align-items: center;
+
+  button {
+    padding: 10px;
+    height: 40px;
+    font-size: 14px;
+  }
+}
+
+
+.main {
+  width: fit-content;
+}
+
+td {
+  height: 10px;
+}
+
+.scroll-table {
+  height: 700px;
+}
+
+
+table {
+  font-size: 14px;
+}
+
+.main_table_control {
+  display: flex;
+  gap: 10px;
+}

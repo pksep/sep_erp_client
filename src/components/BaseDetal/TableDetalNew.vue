@@ -27,9 +27,11 @@
     <template v-slot:table-header>
       <thead>
         <tr class="table-yui-kit__tr table-yui-kit__header">
-          <th class="table-yui-kit__th">Артикул</th>
-          <th class="table-yui-kit__th">Наименование</th>
-          <th class="table-yui-kit__th" style="width: 134px">Кол-во Д на СБ</th>
+          <th class="table-yui-kit__th" style="width: 112px">Артикул</th>
+          <th class="table-yui-kit__th" style="width: 275px">Наименование</th>
+          <th class="table-yui-kit__th" style="width: 134px">
+            Кол-во СБ на изделие
+          </th>
         </tr>
         <tr>
           <td class="table-yui-kit__search" colspan="3">
@@ -57,12 +59,14 @@
             }
           "
         >
-          <td class="table-yui-kit__td">{{ detal.articl }}</td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 112px">
+            {{ detal.articl }}
+          </td>
+          <td class="table-yui-kit__td" style="width: 275px">
             {{ detal.name }}
             <span class="exclamation_item" v-if="detal.attention">!</span>
           </td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 134px">
             {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}
           </td>
         </tr>

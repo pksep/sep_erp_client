@@ -30,8 +30,8 @@
     <template v-slot:table-header>
       <thead>
         <tr class="table-yui-kit__tr table-yui-kit__header">
-          <th class="table-yui-kit__th">Артикул</th>
-          <th class="table-yui-kit__th">Наименование</th>
+          <th class="table-yui-kit__th" style="width: 112px">Артикул</th>
+          <th class="table-yui-kit__th" style="width: 275px">Наименование</th>
           <th class="table-yui-kit__th" style="width: 134px">
             Кол-во СБ на Изделие
           </th>
@@ -67,12 +67,14 @@
             }
           "
         >
-          <td class="table-yui-kit__td">{{ cb.articl }}</td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 112px">
+            {{ cb.articl }}
+          </td>
+          <td class="table-yui-kit__td" style="width: 275px">
             {{ cb.name }}
             <span class="exclamation_item" v-if="cb.attention">!</span>
           </td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 134px">
             {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
           </td>
         </tr>

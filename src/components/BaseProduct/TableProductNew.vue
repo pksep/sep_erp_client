@@ -48,7 +48,7 @@
         <tr
           v-for="product in state.allProduct"
           :key="product"
-          class="table-yui-kit__tr type-product"
+          class="table-yui-kit__tr"
           @click="
             e =>
               emit('unmount_set_product', {
@@ -62,13 +62,13 @@
             }
           "
         >
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 112px">
             {{ product.fabricNumber }}
           </td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 112px">
             {{ product.articl }}
           </td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" style="width: 302px">
             {{ product.name }}
             <span class="exclamation_item" v-if="product.attention">!</span>
           </td>

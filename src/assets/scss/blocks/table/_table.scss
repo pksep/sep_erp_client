@@ -89,6 +89,7 @@ table.table-yui-kit {
   background-color: $WHITE;
   border-radius: 10px;
   border: 1px solid $GREY-E0E0E0;
+  width: 545px;
 }
 
 .table-yui-kit-inner-line {
@@ -188,9 +189,13 @@ table.table-yui-kit {
   td {
     &.table-yui-kit__search {
       border: none;
+      width: 500px;
+      padding: 10px 0 10px 5px;
 
       .search-yui-kit {
         height: 40px;
+        width: 500px;
+        margin: 0;
       }
 
       .search-yui-kit__icon-wrapper.show-icon {

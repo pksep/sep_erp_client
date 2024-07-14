@@ -1,0 +1,33 @@
+<template>
+  <div class="main_filter exclamation">
+    <span class="tooltip" @click="emits('attention')">
+      <unicon name="exclamation" fill="red" />
+      <!-- <span class="tooltiptext">Соритировать по отметке</span> -->
+      <YButton type="secondary">Сортировать по отметке</YButton>
+    </span>
+    <span class="tooltip" @click="emits('date_first')">
+      <unicon name="align-center-v" fill="blue" width="20" />
+      <span class="tooltiptext">Соритировать по дате создания</span>
+    </span>
+    <span
+      class="tooltip"
+      @click="emits('my_object')"
+      v-if="!props.hide_filter_responsibil"
+    >
+      <unicon name="okta" fill="black" width="20" />
+      <span class="tooltiptext">Показать мои</span>
+    </span>
+  </div>
+</template>
+<script setup>
+const props = defineProps(['hide_filter_responsibil']);
+const emits = defineEmits(['attention', 'date_first', 'my_object']);
+</script>
+
+<style scoped>
+.main_filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>

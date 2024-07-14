@@ -7,7 +7,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({});
 
@@ -17,9 +17,24 @@ const state = reactive({
   modalShow: props.modalShow
 });
 
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    state.modalShow = false;
+    emit('showModal', state.modalShow);
+  }
+};
+
 const showModal = () => {
   emit('showModal', state.modalShow);
 };
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown);
+});
 </script>
 <style lang="scss" scoped>
 .modal-body {
