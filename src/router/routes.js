@@ -48,6 +48,10 @@ import AddBaseEquipment from '@/components/Equipment/BaseEquipmentAdd';
 import EditBaseEquipment from '@/components/Equipment/BaseEquipmentEdit';
 import AddDetal from '@/components/BaseDetal/AddDetal';
 import EditDetal from '@/components/BaseDetal/EditDetal';
+import CreateCbEd from '@/components/CbEd/CreateCbed';
+import EditCbEd from '@/components/CbEd/EditCbed';
+import CreateProduct from '@/components/BaseProduct/CreateProduct';
+import EditProduct from '@/components/BaseProduct/EditProduct';
 import CreateBuyer from '@/components/BaseBuyer/AddBuyer';
 import EditBuyer from '@/components/BaseBuyer/EditBuyer';
 import NotFound from '@/UI/NotFound';
@@ -277,6 +281,26 @@ export const routes = [
     component: CreateBuyer
   },
   {
+    path: '/product/edit/:copy/:id',
+    name: 'Обновление Изделия',
+    component: EditProduct
+  },
+  {
+    path: '/cbed/edit/:copy/:id',
+    name: 'Обновление',
+    component: EditCbEd
+  },
+  {
+    path: '/createproduct',
+    name: 'Создать изделие',
+    component: CreateProduct
+  },
+  {
+    path: '/cbed/create',
+    name: 'Создать Сборочную Ед.',
+    component: CreateCbEd
+  },
+  {
     path: '/sclad',
     name: 'Склад',
     component: Sclad
@@ -334,7 +358,7 @@ export const routes = [
   },
   {
     path: '/basedetals',
-    name: 'База изделий, сборок и деталей',
+    name: 'База Деталей',
     component: BaseDetalsAndCbedAndProducts
   },
   {

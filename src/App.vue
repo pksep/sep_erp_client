@@ -199,7 +199,7 @@ button {
 
 a {
   text-decoration: none;
-  color: #000 !important;
+  color: #000;
 }
 
 .width-350 {

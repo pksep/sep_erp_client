@@ -44,11 +44,11 @@
       </thead>
     </template>
     <template v-slot:table-body>
-      <tbody>
+      <tbody id="type-product">
         <tr
           v-for="product in state.allProduct"
           :key="product"
-          class="table-yui-kit__tr"
+          class="table-yui-kit__tr type-product"
           @click="
             e =>
               emit('unmount_set_product', {

@@ -49,32 +49,34 @@
     </template>
 
     <template v-slot:table-body>
-      <tr
-        v-for="cb in state.allCbed"
-        :key="cb"
-        class="td-row"
-        @click="
-          e =>
-            emit('unmount_set_cbed', {
-              cbed: cb,
-              e: e.target.parentElement
-            })
-        "
-        @dblclick="
-          () => {
-            emit('unmount_db_set_cbed', { cb });
-          }
-        "
-      >
-        <td>{{ cb.articl }}</td>
-        <td>
-          {{ cb.name }}
-          <span class="exclamation_item" v-if="cb.attention">!</span>
-        </td>
-        <td class="center">
-          {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-        </td>
-      </tr>
+      <tbody id="type-cbed">
+        <tr
+          v-for="cb in state.allCbed"
+          :key="cb"
+          class="table-yui-kit__tr"
+          @click="
+            e =>
+              emit('unmount_set_cbed', {
+                cbed: cb,
+                e: e.target.parentElement
+              })
+          "
+          @dblclick="
+            () => {
+              emit('unmount_db_set_cbed', { cb });
+            }
+          "
+        >
+          <td class="table-yui-kit__td">{{ cb.articl }}</td>
+          <td class="table-yui-kit__td">
+            {{ cb.name }}
+            <span class="exclamation_item" v-if="cb.attention">!</span>
+          </td>
+          <td class="table-yui-kit__td">
+            {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
+          </td>
+        </tr>
+      </tbody>
     </template>
   </BasePaginationTableNew>
 </template>

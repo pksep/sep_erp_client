@@ -43,7 +43,7 @@
       </thead>
     </template>
     <template v-slot:table-body>
-      <tbody>
+      <tbody id="type-detal">
         <tr
           v-for="detal in state.allDetal"
           :key="detal"
