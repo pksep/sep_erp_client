@@ -29,7 +29,7 @@
           @click="e => getUsersAllFolder(user, e.target.parentElement)"
         >
           <td class="tabel-td">{{ user.tabel }}</td>
-          <td>{{ user.role ? user.role.description : '' }}</td>
+          <td>{{ user.role ? user.role.name : '' }}</td>
           <td class="center_align">
             {{ user.initial }}
           </td>
