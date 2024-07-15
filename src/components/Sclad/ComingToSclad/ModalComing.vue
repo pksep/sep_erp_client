@@ -40,7 +40,7 @@
                 <tr>
                   <th
                     style="cursor: pointer"
-                    @click="allItemsAdd('provider', state.product)"
+                    @click.stop="allItemsAdd('provider', state.product)"
                   >
                     <unicon name="check" fill="royalblue" width="20" />
                   </th>
@@ -143,11 +143,11 @@
                   <tr>
                     <th
                       style="cursor: pointer"
-                      @click="allItemsAdd('sclad', state.scladArr)"
+                      @click.stop="allItemsAdd('sclad', state.scladArr)"
                     >
                       <unicon name="check" fill="royalblue" width="20" />
                     </th>
-                    <th>Артикул</th>
+                    <th>Артикул 222</th>
                     <th>Наименование</th>
                     <th>Заказано/Сделано/Осталось</th>
                     <th>ЕИ</th>
@@ -172,7 +172,6 @@
                   :class="
                     'td-row' + prod.ban === true ? 'delete_operation' : ''
                   "
-                  @click="showProd(prod)"
                 >
                   <td
                     class="center_block checkbox_parent"
@@ -680,7 +679,6 @@ const unmount = e => {
 };
 
 const unmount_provider = async provider => {
-  console.log(provider, 'provider111');
   if (provider && provider.product) {
     state.provider = provider;
     const { product } = provider;
@@ -735,10 +733,6 @@ const unmount_product = (arr, typeProd = '') => {
       ban: obj.ban
     });
   }
-};
-
-const showProd = prod => {
-  console.log(prod);
 };
 
 const formingMetatall = () => {
@@ -944,22 +938,23 @@ const toggleSelect = (prod, arr, select_arr) => {
   }
 
   arr.push(prod);
-
-  for (const inx in select_arr) {
-    const isFind =
-      select_arr[inx].id == prod.id && select_arr[inx].art == prod.art;
-    if (isFind) select_arr.splice(inx, 1);
+  const index = select_arr.findIndex(
+    item => item.id === prod.id && item.art === prod.art
+  );
+  if (index !== -1) {
+    select_arr.splice(index, 1);
   }
 };
 
-const allItemsAdd = (type, arr) => {
+const allItemsAdd = async (type, arr) => {
   for (const prod of arr) {
     if (type === 'provider') {
       state.selected_products.push(prod);
       continue;
     }
-
-    state.scladArrSelected.push(prod);
+    const result = await assembleStore.fetchAssembleKitByAssId(prod?.worker_id);
+    const sorted = result.filter(el => !el.ban);
+    if (sorted.length) state.scladArrSelected.push(prod);
   }
   type == 'provider' ? (state.product = []) : (state.scladArr = []);
 };
