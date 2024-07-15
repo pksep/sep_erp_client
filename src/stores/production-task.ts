@@ -18,14 +18,16 @@ export const useProductionTaskStore = defineStore('production_task', {
     _planProductionTaskAss: [],
     _planSelected: [],
     _productionTask: [],
-    _countProductionTask: 0
+    _countProductionTask: 0,
+    _allTaskForAllUser: []
   }),
   getters: {
     getOnlineBoardItems: state => state._onlineBoardItems,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTask: state => state._productionTask,
-    getPlanSelected: state => state._planSelected
+    getPlanSelected: state => state._planSelected,
+    getAllTaskForAllUser: state => state._allTaskForAllUser
   },
   actions: {
     async fetchOnlineBoardItems(data: IOnlineBoardData) {
@@ -106,8 +108,9 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      if (!result) return false;
-      this.refreshStatusProductionTask(data);
+      if (result) this.refreshStatusProductionTask(data);
+
+      return result;
     },
     async fetchGetTaskByUser(data: IGetTaskByUser) {
       const result = await Reqi(`api/production-task/get-by-user`, {
@@ -134,18 +137,24 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       return result;
     },
-    refreshPlanProductionTask(result, wType: WorkingType) {
+    async fetchGetTaskForAllUser() {
+      const result = await Reqi(`api/production-task/get-for-all-users`);
+      if (result) this.refreshAllTaskForAllUser(result);
+
+      return result;
+    },
+    refreshPlanProductionTask(result: any, wType: WorkingType) {
       wType === WorkingType.ass
         ? (this._planProductionTaskAss = result)
         : (this._planProductionTaskMo = result);
     },
-    refreshOnlineBoardItems(result) {
+    refreshOnlineBoardItems(result: any) {
       this._onlineBoardItems = result || [];
     },
     cleanProductionTask() {
       this._productionTask = [];
     },
-    refreshProductionTask(result) {
+    refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
       this._countProductionTask = result.count;
     },
@@ -156,8 +165,11 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!findProductionTask) return;
       findProductionTask.status = result.status;
     },
-    setSelectedPlan(selectedPlan) {
+    setSelectedPlan(selectedPlan: any) {
       this._planSelected = selectedPlan;
+    },
+    refreshAllTaskForAllUser(result: any) {
+      this._allTaskForAllUser = result;
     }
   }
 });

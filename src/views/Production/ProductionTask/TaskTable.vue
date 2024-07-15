@@ -29,7 +29,7 @@
           <td class="center">
             {{ item.working_type === WorkingType.metall ? 'М' : 'Сб' }}
           </td>
-          <td class="center"></td>
+          <td class="center">{{ item.commonTimeExecution }}</td>
           <td class="center"></td>
           <td class="center">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}

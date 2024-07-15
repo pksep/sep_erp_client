@@ -37,8 +37,8 @@
 </template>
 
 <script setup>
-import TaskTable from './TaskTable';
-import TaskByUsersTable from './TaskByUsersTable';
+import TaskTable from '@/views/Production/ProductionTask/TaskTable';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import { onMounted, reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';

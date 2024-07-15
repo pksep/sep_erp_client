@@ -23,7 +23,15 @@
           <th>воемя мин/часы</th>
         </tr>
       </thead>
-      <tbody></tbody>
+      <tbody>
+        <tr v-for="item of props.items" :key="item.userId">
+          <td class="center">{{ item.tabel }}</td>
+          <td class="center">{{ item.login }}</td>
+          <td class="center">{{ item.operation }}</td>
+          <td class="center">{{ item.positions.length }}</td>
+          <td class="center">{{ commonExecutionTime(item) }}</td>
+        </tr>
+      </tbody>
       <tfoot>
         <tr>
           <td colspan="2">ОБЩЕЕ КОЛ-ВО:</td>
@@ -40,3 +48,12 @@
     </table>
   </div>
 </template>
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { IEmploymentTableProps } from '@/views/Production/interface/employment';
+
+const props = withDefaults(defineProps<IEmploymentTableProps>(), {});
+
+const commonExecutionTime = ({ positions }) =>
+  positions.reduce((previous, current) => previous + current.executionTime, 0);
+</script>

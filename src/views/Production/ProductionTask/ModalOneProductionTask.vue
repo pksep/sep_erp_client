@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Производственное задание №</h3>
+        <h3>Производственное задание № {{ state.productionTask?.id }}</h3>
 
         <div v-if="state.productionTask">
           <h3>Выбранные позиции</h3>
