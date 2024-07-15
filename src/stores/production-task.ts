@@ -161,7 +161,23 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!result) return false;
       this.refreshStatusProductionTask(data);
     },
+<<<<<<< Updated upstream
     async getTaskByUser(data: IGetTaskByUser) {
+=======
+    async fetchUpdateProductionTask(data: IUpdateProductionTaskData) {
+      const result = await Reqi(`api/production-task/update`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      return result;
+    },
+    async fetchGetTaskByUser(data: IGetTaskByUser) {
+>>>>>>> Stashed changes
       const result = await Reqi(`api/production-task/get-by-user`, {
         method: 'POST',
         body: JSON.stringify(data),
