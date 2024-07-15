@@ -70,9 +70,7 @@
                           state.product
                         )
                       "
-                    >
-                      111
-                    </p>
+                    ></p>
                   </td>
                   <td
                     contenteditable="true"
