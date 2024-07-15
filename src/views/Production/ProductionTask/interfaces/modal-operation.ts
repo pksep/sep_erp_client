@@ -1,4 +1,4 @@
-import { WorkingType } from '@/stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task/';
 
 export interface IModalOperationProps {
   operation: any;

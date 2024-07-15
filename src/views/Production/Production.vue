@@ -54,10 +54,8 @@ import EmploymentTable from './EmploymentTable.vue';
 import TaskTable from './ProductionTask/TaskTable.vue';
 import { computed, reactive, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
-import {
-  useProductionTaskStore,
-  StatusProductionTask
-} from '../../stores/production-task';
+import { useProductionTaskStore } from '@/stores/production-task';
+import { StatusProductionTask } from '@/stores/enums/production-task';
 
 const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
@@ -69,7 +67,7 @@ const state = reactive({
 
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();
-  await productionTaskStore.getProductionTaskPagination({
+  await productionTaskStore.fetchGetProductionTaskPagination({
     page: 1,
     status: StatusProductionTask.active
   });

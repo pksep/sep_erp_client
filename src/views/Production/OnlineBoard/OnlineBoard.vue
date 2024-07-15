@@ -22,11 +22,11 @@
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
-import BoardFilters from './BoardFilters';
-import OperationTable from './OperationTable';
+import BoardFilters from '@/views/Production/OnlineBoard/BoardFilters';
+import OperationTable from '@/views/Production/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
-import { WorkingType } from '../../../stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({

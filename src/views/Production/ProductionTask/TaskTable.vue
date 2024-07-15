@@ -9,8 +9,9 @@
           <th>Общее время выполнения ПЗ, мин./часы</th>
           <th>Общий % выполнения ПЗ</th>
           <th>Дата выполнения</th>
-          <th v-if="props.showStatus">Статус</th>
           <!-- Действующее не действующее  -->
+          <th v-if="props.showStatus">Статус</th>
+          <th>Информация о сортировке</th>
         </tr>
       </thead>
       <tbody>
@@ -18,7 +19,8 @@
           v-for="(item, inx) of props.items"
           :key="inx"
           class="td-row"
-          @click="emits('click', item)"
+          @dblclick="emits('unmountDbclick', item)"
+          @click="emits('unmountClick', item)"
         >
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">
@@ -47,6 +49,14 @@
               </option>
             </select>
           </td>
+          <td class="center">
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openDetilsSorting(item)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
         </tr>
       </tbody>
     </table>
@@ -54,11 +64,11 @@
 </template>
 
 <script setup lang="ts">
-import {
-  WorkingType,
-  StatusProductionTask
-} from '../../../stores/production-task';
 import { defineEmits } from 'vue';
+import {
+  StatusProductionTask,
+  WorkingType
+} from '@/stores/enums/production-task/index';
 
 interface ITaskTableProps {
   items: any[];
@@ -68,9 +78,13 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true
 });
 
-const emits = defineEmits(['click', 'changeStatus']);
+const emits = defineEmits(['unmountClick', 'changeStatus', 'unmountDbclick']);
 
 const changeStatus = item => emits('changeStatus', item);
+
+const openDetilsSorting = ({ details_filters }) => {
+  console.log(details_filters);
+};
 </script>
 
 <style soped>

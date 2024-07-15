@@ -79,7 +79,7 @@ import { showMessage } from '@/js/';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
-import { WorkingType } from '../../stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task';
 
 const workingsStore = useWorkingStore();
 

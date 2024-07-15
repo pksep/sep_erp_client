@@ -25,7 +25,8 @@
           <th>Время изготовления 1шт</th>
           <th>Свое кол-во</th>
           <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th style="cursor: pointer">Выбрать</th>
+          <th style="cursor: pointer" v-if="props.delitePosition">Удалить</th>
+          <th style="cursor: pointer" v-else>Выбрать</th>
         </tr>
       </thead>
       <tbody>
@@ -125,7 +126,7 @@ import { dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../../stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task';
 import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -210,10 +211,11 @@ const changeMyQuntity = (item, element) => {
 const toggleEntity = (item, e) => {
   e.classList.toggle('checkbox_block_select');
 
+  console.log('item: ', item);
   const findItem = state.selectedEntityes.find(el => el.id === item.id);
   if (findItem) {
     state.selectedEntityes = state.selectedEntityes.filter(
-      item => item.id != item.id
+      el => el.id != item.id
     );
 
     return changePositionEvent();
@@ -228,6 +230,8 @@ const changePositionEvent = () => {
     items: state.selectedEntityes,
     typeWorking: props.typeWorking
   });
+
+  if (props.delitePosition) state.selectedEntityes = [];
 };
 
 const emitSelectedList = () => {
