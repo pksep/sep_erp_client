@@ -27,7 +27,7 @@
       :key="state.shipmentKey"
       :is_change_komplit="true"
       :shipments_id="state.selectShipments.id"
-      @unmount="shipmentComplit"
+      @unmount="state.shipmentComplit"
     />
   </div>
 </template>
