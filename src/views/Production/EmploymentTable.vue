@@ -49,7 +49,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { reactive } from 'vue';
 import { IEmploymentTableProps } from '@/views/Production/interface/employment';
 
 const props = withDefaults(defineProps<IEmploymentTableProps>(), {});
