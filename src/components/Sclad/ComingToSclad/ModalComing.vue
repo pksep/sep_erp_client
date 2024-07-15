@@ -40,7 +40,7 @@
                 <tr>
                   <th
                     style="cursor: pointer"
-                    @click.stop="allItemsAdd('provider', state.product)"
+                    @click="allItemsAdd('provider', state.product)"
                   >
                     <unicon name="check" fill="royalblue" width="20" />
                   </th>
@@ -70,7 +70,9 @@
                           state.product
                         )
                       "
-                    ></p>
+                    >
+                      111
+                    </p>
                   </td>
                   <td
                     contenteditable="true"
@@ -143,7 +145,7 @@
                   <tr>
                     <th
                       style="cursor: pointer"
-                      @click.stop="allItemsAdd('sclad', state.scladArr)"
+                      @click="allItemsAdd('sclad', state.scladArr)"
                     >
                       <unicon name="check" fill="royalblue" width="20" />
                     </th>
@@ -947,14 +949,13 @@ const toggleSelect = (prod, arr, select_arr) => {
 };
 
 const allItemsAdd = async (type, arr) => {
+  if (state.typeComing === 'Сборка') return;
   for (const prod of arr) {
     if (type === 'provider') {
       state.selected_products.push(prod);
       continue;
     }
-    const result = await assembleStore.fetchAssembleKitByAssId(prod?.worker_id);
-    const sorted = result.filter(el => !el.ban);
-    if (sorted.length) state.scladArrSelected.push(prod);
+    state.scladArrSelected.push(prod);
   }
   type == 'provider' ? (state.product = []) : (state.scladArr = []);
 };
