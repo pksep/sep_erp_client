@@ -26,7 +26,7 @@
             </span>
           </span>
           <span class="role">
-            {{ state.getAuth?.role?.description || '' }}
+            {{ state.getAuth?.role?.name || '' }}
           </span>
         </p>
       </div>
