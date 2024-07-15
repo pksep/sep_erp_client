@@ -266,8 +266,9 @@ const state = reactive({
   table_key: null
 });
 
-watch(() => state.workpiece_characterization, {
-  handler(newValue) {
+watch(
+  () => state.workpiece_characterization,
+  newValue => {
     const mass =
       newValue.density * (newValue.areaCrossSectional * newValue.length);
 
@@ -276,8 +277,8 @@ watch(() => state.workpiece_characterization, {
     state.workpiece_characterization.trash = moreMinusNum(trash) || 0;
     doemits();
   },
-  deep: true
-});
+  { deep: true }
+);
 
 const unmount_material = ({ material }) => {
   if (state.getIsZagZam) {
