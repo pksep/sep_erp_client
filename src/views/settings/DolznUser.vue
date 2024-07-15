@@ -125,11 +125,12 @@ const unmountModalData = async param => {
       : showMessage('', 'Новая роль добавлена', 's');
   } else if (param.type == 'edit') {
     const message = await rolesStore.editRoleById(param);
-    message === 'error'
+    message?.length
       ? showMessage('', 'Не удалось обновить роль', 'e')
       : showMessage('', 'Роль успешно обновлена', 's');
   } else if (param.type == 'error') showMessage('', param.message, 'e');
-
+  state.role = null;
+  state.element.classList.remove('td-row-all');
   state.loader = false;
 };
 

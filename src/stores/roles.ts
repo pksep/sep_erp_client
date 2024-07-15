@@ -55,8 +55,9 @@ export const useRolesStore = defineStore('roles', {
         })
       });
 
-      if (res.status != 201) return 'error';
-      this.fetchRoles();
+      if (res.status != 201) return false;
+
+      this.changeRole(await res.json());
     },
     async fetchUpdateAccessesRole(data) {
       const res = await Reqi(`api/roles/accesses`, {
@@ -71,6 +72,11 @@ export const useRolesStore = defineStore('roles', {
       if (!res) return false;
       this.fetchRoles();
       return true;
+    },
+    changeRole(role) {
+      this._roles = this._roles.map(currentRole =>
+        currentRole.id === role.id ? role : currentRole
+      );
     },
     updateRoles(roles) {
       this._roles = roles;
