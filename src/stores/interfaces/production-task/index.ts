@@ -70,3 +70,8 @@ export interface IPlanProductionTaskData {
   byParents?: IFiltersByParents;
   byOrder?: IFiltersByByOrder;
 }
+
+export interface IUpdateMarks {
+  productionTaskId: number;
+  employeePositions: any[];
+}

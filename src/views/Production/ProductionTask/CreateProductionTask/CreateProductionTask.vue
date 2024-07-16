@@ -229,6 +229,7 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
 
         return filtersMyPositions.map(el => ({
           id: operation.id,
+          // TODO: remove full_name field
           full_name: operation.full_name,
           tOperationId: operation.tOperationId,
           employeeIds: el.selectedUsers

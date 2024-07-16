@@ -6,6 +6,7 @@ import {
   IGetTaskByUser,
   IOnlineBoardData,
   IPlanProductionTaskData,
+  IUpdateMarks,
   IUpdateProductionTaskData,
   IUpdateStatusProductionTaskData
 } from './interfaces/production-task';
@@ -140,6 +141,18 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchGetTaskForAllUser() {
       const result = await Reqi(`api/production-task/get-for-all-users`);
       if (result) this.refreshAllTaskForAllUser(result);
+
+      return result;
+    },
+    async fetchUpdateMarks(data: IUpdateMarks) {
+      const result = await Reqi(`api/production-task/update-marks`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
 
       return result;
     },

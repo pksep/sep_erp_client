@@ -73,7 +73,9 @@ const selectRows = item => {
     const unicalsUsers = new Set();
 
     operationPositions.forEach(operation =>
-      operation.employeeIds.forEach(userId => unicalsUsers.add(userId))
+      operation.employeePositions.forEach(userPosition =>
+        unicalsUsers.add(userPosition.userId)
+      )
     );
 
     for (const userId of Array.from(unicalsUsers)) {
@@ -120,9 +122,11 @@ onMounted(async () => {
 .btn-control {
   height: auto;
 }
+
 .btn-control > button {
   margin-top: 0px;
 }
+
 .table-container {
   display: flex;
   height: fit-content;

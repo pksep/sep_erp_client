@@ -10,10 +10,10 @@ import {
  * @param {*} operation_id 
  * @param {*} type 
  * @returns {
-			before: beforeOperation,
-			after: afterOperation,
-			current: currentOperation
-		} || {name: '', full_name: ''}
+      before: beforeOperation,
+      after: afterOperation,
+      current: currentOperation
+    } || {name: '', full_name: ''}
  */
 
 export function afterAndBeforeOperation(tp, operation_id, type = 'all') {
@@ -80,29 +80,29 @@ export async function getStatus(
 }
 
 export class OperationTime {
-  constructor(operation, kol_create_izd = 1) {
+  constructor(operation, quantity = 1) {
     if (!operation) return false;
 
-    this.pt = Number(operation.preTime);
-    this.mt = Number(operation.mainTime);
-    this.ht = Number(operation.helperTime);
-    this.kol_create_izd = Number(kol_create_izd);
+    this.preTime = Number(operation.preTime);
+    this.mainTime = Number(operation.mainTime);
+    this.helperTime = Number(operation.helperTime);
+    this.quantity = quantity;
 
     return {
       count: Number(this.timeKolvo()),
-      pt: (this.pt / 60).toFixed(2),
-      mt: (this.mt / 60).toFixed(2),
-      ht: (this.ht / 60).toFixed(2)
+      preTime: this.preTime,
+      mainTime: this.mainTime,
+      helperTime: this.helperTime
     };
   }
-  static pt;
-  static mt;
-  static ht;
-  static kol_create_izd;
+
+  static preTime;
+  static mainTime;
+  static helperTime;
+  static quantity;
 
   timeKolvo() {
-    const num = (this.pt + (this.mt + this.ht) * this.kol_create_izd) / 60;
-    return num.toFixed(2);
+    return this.preTime + (this.mainTime + this.helperTime) * this.quantity;
   }
 }
 
