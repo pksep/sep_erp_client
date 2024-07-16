@@ -22,8 +22,10 @@
   },
   "include": [
     "src/*.ts",
+    "src/*.js",
     "src/**/*.ts",
     "src/**/*.tsx",
+    "src/**/*.js",
     "src/**/*.d.ts",
     "src/**/*.vue",
     "tests/**/*.ts",

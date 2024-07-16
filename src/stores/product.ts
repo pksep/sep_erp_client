@@ -1,6 +1,6 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { GetOneProductDto } from './dto/product.dto';
+import { GetOneProductDto, GetRemainsProductDto } from './dto/product.dto';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -51,7 +51,6 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     async getAllProduct(data) {
-      console.log(data, 'data');
       const light = data.light || false;
       const attributes = data.attributes || '[]';
 
@@ -102,7 +101,23 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
       return result;
     },
-
+    async getProductRemains(data: GetRemainsProductDto) {
+      const res = await Req(`api/product/sclad/remains`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          page: data.page,
+          searchString: data.searchString
+        })
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.addProductsPagination(result);
+      return result;
+    },
     async getAllProductById(data: GetOneProductDto) {
       const res = await Req(`api/product/one`, {
         method: 'POST',
