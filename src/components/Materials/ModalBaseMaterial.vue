@@ -39,15 +39,40 @@
               </td>
               <td>{{ item.name }}</td>
               <td v-if="!props.matLightList" class="center">
-                <select
-                  class="select-small"
-                  @change="e => selecter(e.target, item)"
-                >
-                  <option :value="1" v-if="showUnitByInx(item, 0)">шт</option>
-                  <option :value="2" v-if="showUnitByInx(item, 1)">л</option>
-                  <option :value="3" v-if="showUnitByInx(item, 2)">кг</option>
-                  <option :value="4" v-if="showUnitByInx(item, 3)">м</option>
-                  <option :value="5" v-if="showUnitByInx(item, 4)">
+                <select class="select-small" @change="e => item.units">
+                  <option
+                    :value="1"
+                    :selected="item.units == 1"
+                    v-if="showUnitByInx(item, 0)"
+                  >
+                    шт
+                  </option>
+                  <option
+                    :value="2"
+                    :selected="item.units == 2"
+                    v-if="showUnitByInx(item, 1)"
+                  >
+                    л
+                  </option>
+                  <option
+                    :value="3"
+                    :selected="item.units == 3"
+                    v-if="showUnitByInx(item, 2)"
+                  >
+                    кг
+                  </option>
+                  <option
+                    :value="4"
+                    :selected="item.units == 4"
+                    v-if="showUnitByInx(item, 3)"
+                  >
+                    м
+                  </option>
+                  <option
+                    :value="5"
+                    :selected="item.units == 5"
+                    v-if="showUnitByInx(item, 4)"
+                  >
                     м.куб
                   </option>
                 </select>
@@ -143,10 +168,11 @@ const state = reactive({
 
 const unmount_set_material = newMaterial => {
   state.material = newMaterial;
+  console.log('unomuntSetMaterial: ', newMaterial);
 };
 
 const addMaterialToList = () => {
-  if (!state.material) return 0;
+  if (!state.material) return showMessage('', 'Сначала выберите материал', 'w');
 
   // Проверяем на дублирование
   let add = true;
@@ -170,11 +196,13 @@ const addMaterialToList = () => {
     id: state.material.id,
     name: state.material?.name,
     quantity: 1,
-    units: ez
+    units: ez,
+    units_measurement
   });
 };
 
 const showUnitByInx = (item, _inx) => {
+  console.log('showUnitByInx: ', item, _inx);
   const units_measurement = item?.units_measurement;
   if (!units_measurement || !units_measurement[_inx]) return false;
 
@@ -234,6 +262,7 @@ const selecter = (val, mat) => {
 };
 
 onMounted(async () => {
+  console.log('allMaterial: ', props.allMaterial);
   if (props.allMaterial) {
     for (const item of props.allMaterial) {
       if (!item?.units_measurement) {
@@ -260,76 +289,94 @@ onMounted(async () => {
   max-width: 97%;
   text-align: center;
 }
+
 .body_table_instr {
   width: 1150px;
   display: flex;
 }
+
 .table_rek {
   width: 420px;
 }
+
 .table-filter-bproveder th {
   width: 158px;
 }
+
 .left-block-bprovider {
   width: 528px;
   float: left;
 }
+
 .left-block-bprovider .btn-control {
   margin-top: 20px;
 }
+
 .right-block-bprovider {
   margin-left: 20px;
   width: 1030px;
 }
+
 .block {
   display: flex;
   flex-direction: column;
 }
+
 .flex-box-main {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
 }
+
 .first-block-description p {
   margin-left: 5px;
   float: left;
   width: 30%;
 }
+
 .first-block-description input {
   width: 150px;
 }
+
 textarea {
   height: 90px;
   width: 350px;
   border: 1px solid #d3d3d3;
   border-radius: 4px;
 }
+
 .block-d-r {
   display: flex;
   flex-wrap: wrap;
   padding: 10px;
 }
+
 .block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
+
 .block-d-r > div {
   width: 50%;
 }
+
 .block-d-r th {
   text-align: start;
 }
+
 .btn-black {
   width: max-content;
   height: 45px;
 }
+
 .endgroup {
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
   align-items: flex-end;
 }
+
 .provider_table {
   width: 520px;
 }
@@ -339,27 +386,33 @@ textarea {
   flex-wrap: nowrap;
   align-items: center;
 }
+
 .main-fb-modal-block {
   display: flex;
   flex-wrap: wrap;
   width: 64%;
   justify-content: space-between;
 }
+
 .main-fb-modal-block > p * {
   margin-left: 10px;
 }
+
 .fb-img-block {
   width: 36%;
   float: left;
   height: 190px;
 }
+
 .scroll-table {
   width: 98%;
   height: 78vh;
 }
+
 .out-btn-control {
   margin-top: 10px;
 }
+
 .span-type-files {
   width: 100%;
   display: flex;
@@ -370,91 +423,114 @@ textarea {
   color: #606060;
   background: #a4a4a4;
 }
+
 .imgShow-modal {
   height: 100%;
   width: 100%;
 }
+
 .imgShow-modal-div {
   display: flex;
   justify-content: center;
   widows: 100%;
   height: 100%;
 }
+
 .content-modal-right-menu-hidden {
   animation: width-replace 1s 1 ease;
 }
+
 .content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
+
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
   width: 80%;
 }
+
 .left-block-modal {
   width: 20%;
   height: 10000px;
   animation: width-right 1s 1 ease;
 }
+
 .left-block-modal-hidden {
   animation: width-right-replace 1s 1 ease;
 }
+
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
+
 @keyframes width {
   from {
     width: 1%;
   }
+
   to {
     width: 80%;
   }
 }
+
 @keyframes width-right {
   from {
     width: 0%;
   }
+
   to {
     width: 20%;
   }
 }
+
 @keyframes hidden-content {
   from {
     opacity: 0;
   }
+
   80% {
     opacity: 0;
   }
+
   90% {
     opacity: 0.5;
   }
+
   to {
     opacity: 1;
   }
 }
+
 @keyframes width-replace {
   from {
     width: 20vw;
   }
+
   to {
     width: 00vw;
   }
 }
+
 @keyframes width-right-replace {
   from {
     width: 80vw;
   }
+
   to {
     width: 0vw;
   }
 }
+
 @keyframes hidden-content-replace {
   from {
     opacity: 1;
   }
+
   20% {
     opacity: 0;
   }
+
   to {
     opacity: 0;
   }
