@@ -134,7 +134,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-
+import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
@@ -257,12 +257,7 @@ const changeArt = (val, mat) => {
   mat.articl = val.value;
 };
 
-const selecter = (val, mat) => {
-  mat.units = val.value;
-};
-
 onMounted(async () => {
-  console.log('allMaterial: ', props.allMaterial);
   if (props.allMaterial) {
     for (const item of props.allMaterial) {
       if (!item?.units_measurement) {
