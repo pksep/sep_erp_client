@@ -492,13 +492,15 @@ const state = reactive({
 watch(
   () => state.allTypeMaterials,
   () => {
-    state.typeMaterialToShow = state.allTypeMaterials;
+    if (state.allTypeMaterials.length)
+      state.typeMaterialToShow = state.allTypeMaterials;
   }
 );
 watch(
   () => state.allSubTypeMaterial,
   () => {
-    state.subtypeMaterialsToShow = state.allSubTypeMaterial;
+    if (state.allSubTypeMaterial.length)
+      state.subtypeMaterialsToShow = state.allSubTypeMaterial;
   }
 );
 
@@ -575,7 +577,7 @@ const save = async (id = null) => {
     'units_measurement',
     JSON.stringify(dat.units_measurement)
   );
-  state.formData.append('providers', state.providersId);
+  state.formData.append('providers', JSON.stringify(state.providersId));
   state.formData.append('description', dat.description);
   state.formData.append('attention', state.attention);
 
