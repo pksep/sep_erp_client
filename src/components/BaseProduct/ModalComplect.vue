@@ -324,9 +324,9 @@ const funConcatMaterial = () => {
 
 const pushAndCheck = (arr, item) => {
   let check = true;
-  for (const inx in arr) {
-    if (arr[inx].name == item?.obj?.material?.name || '') {
-      arr[inx].material.push(item);
+  for (const item of arr) {
+    if (item.name == item?.obj?.material?.name || '') {
+      item.material.push(item);
       check = false;
     }
   }
