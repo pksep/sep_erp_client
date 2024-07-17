@@ -573,6 +573,7 @@ import { useScladStore } from '@/stores/sclad.ts';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
+import { useMarkStore } from '@/stores/marks';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -582,6 +583,7 @@ const metalWorkingStore = useMetalworkingStore();
 const scladStore = useScladStore();
 const cbedStore = useCbedStore();
 const assembleStore = useAssembleStore();
+const markStore = useMarkStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
@@ -918,7 +920,7 @@ const initialAssembleTypeOperation = async () => {
     );
     if (!beforeOperation || !beforeOperation.id) continue;
     // Получаем все марки для текузей операции
-    const marks = await scladStore.fetchMarksByOperation(beforeOperation.id);
+    const marks = await markStore.fetchMarksByOperation(beforeOperation.id);
 
     if (marks && marks.length) {
       for (const mark of marks) {
@@ -954,46 +956,57 @@ onMounted(async () => {
 th {
   word-break: break-all;
 }
+
 .params_td {
   padding: 0px;
 }
+
 .header_block > p {
   margin: 5px;
 }
+
 .header_block label {
   margin: 0px;
   cursor: pointer;
   user-select: none;
 }
+
 .last_column {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
 }
+
 .last_column > span:last-child {
   font-size: 12px;
   margin-top: 5px;
 }
+
 .last_column > span:first-child {
   font-size: 14px;
   font-weight: bold;
 }
+
 .p_select_header {
   display: flex;
   width: 400px;
   align-items: center;
 }
+
 .p_select_header > select {
   width: 100px;
 }
+
 .shipments_block {
   width: min-content;
   margin-right: 21px;
 }
+
 .body_container {
   display: flex;
 }
+
 .select-responsible {
   width: 200px;
 }

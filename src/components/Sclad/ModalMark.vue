@@ -43,7 +43,7 @@
             <span style="font-weight: bold">Дата исполнения:</span>
             <DatePicterCustom
               :ket="state.date"
-              @unmount="change_date_picter"
+              @unmount="changeDatePicter"
               :dateStart="state.date"
               :classs="'select_big'"
             />
@@ -81,6 +81,50 @@
               <input type="checkbox" v-model="state.brak" />
             </span>
           </p>
+          <p>
+            <span style="font-weight: bold"
+              >Фактическое время выполнения в мин.:</span
+            >
+            <span style="font-weight: bold">
+              <input type="number" v-model="state.executionTime" />
+            </span>
+          </p>
+        </div>
+
+        <div>
+          <span style="font-weight: bold"
+            >Время выполнения 1 операции:
+            {{ state.timeExecutionOneOperation }} м.</span
+          >
+          <table class="table-time">
+            <thead>
+              <th>Подготовительное</th>
+              <th>Вспомогательное</th>
+              <th>Основное</th>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <input
+                    type="number"
+                    v-model="state.operationExecutionTime.preTime"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    v-model="state.operationExecutionTime.helperTime"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    v-model="state.operationExecutionTime.mainTime"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <h3>Примечание</h3>
@@ -101,9 +145,6 @@
               v-if="!props.update"
             >
               Сохранить Отметку
-            </button>
-            <button class="btn-status btn-black" @click="fethUpdate" v-else>
-              Обновить Отметку
             </button>
           </div>
         </div>
@@ -135,12 +176,12 @@ import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
-import { useScladStore } from '@/stores/sclad.ts';
+import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
-const scladStore = useScladStore();
+const marksStore = useMarkStore();
 
 const props = defineProps(['parametrs', 'type_izd', 'mark_id', 'update']);
 const emit = defineEmits(['unmount']);
@@ -165,16 +206,27 @@ const state = reactive({
   user_id: 1,
   kol: 1,
   brak: false,
+  executionTime: 0,
   date: new Date().toLocaleDateString('ru-RU'),
   operation_id: null,
   user_optaions: [],
+
+  operationExecutionTime: {
+    preTime: 0,
+    helperTime: 0,
+    mainTime: 0
+  },
+
+  timeExecutionOneOperation: computed(
+    () => _.round(state.executionTime / state.kol, 2) || 0
+  ),
 
   action_modal_key: null,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
-const change_date_picter = date => {
+const changeDatePicter = date => {
   state.date = date;
 };
 
@@ -200,10 +252,12 @@ const save = async () => {
     oper_id: state.operation_id,
     assemble_id: state.assemble_id,
     description: state.description,
-    metaloworking_id: state.metaloworking_id
+    metaloworking_id: state.metaloworking_id,
+    operation_execution_time: JSON.stringify(state.operationExecutionTime),
+    execution_time: state.executionTime
   };
 
-  const res = await scladStore.fetchCreateMarks(data);
+  const res = await marksStore.fetchCreateMarks(data);
   emit('unmount', res);
   destroyModalF();
 };
@@ -212,13 +266,15 @@ const fethUpdate = async () => {
   if (!props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
 
   state.loader = true;
-  const res = await scladStore.fetchUpdateMarks({
+  const res = await marksStore.fetchUpdateMarks({
     id: props.mark_id,
     kol: state.kol,
     date_build: state.date,
     description: state.description,
     user_id: state.user_id,
-    brak: state.brak
+    brak: state.brak,
+    operation_execution_time: state.operationExecutionTime,
+    execution_time: state.executionTime
   });
   state.loader = false;
   if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
@@ -257,7 +313,7 @@ onMounted(async () => {
 
   if (props.update) {
     if (!props.mark_id) return destroyModalF();
-    const mark = await scladStore.fetchOneMark(props.mark_id);
+    const mark = await marksStore.fetchOneMark(props.mark_id);
     state.loader = false;
     return updateVarilables(mark);
   }
@@ -332,46 +388,70 @@ textarea {
   flex-direction: column;
   border-radius: 3px;
 }
+
 .first_b {
   display: flex;
   justify-content: space-around;
 }
+
 .first_b > p {
   width: 50%;
 }
+
 .out-btn-control {
   position: fixed;
   bottom: 10px;
   width: 28%;
 }
+
 input[type='number'] {
   width: 30px;
 }
+
 input[type='text'] {
   width: 100px;
 }
+
 input {
   margin-left: 10px;
 }
+
 select {
   width: 148px;
 }
+
 .flex_p {
   display: flex;
   align-items: center;
 }
+
 input {
   font-size: 23px;
 }
+
 .picter {
   margin-left: 10px;
 }
+
 .small_hide {
   opacity: 0.6;
   font-weight: small;
   font-size: 13px;
 }
+
 input[type='number'] {
   width: 100px;
+}
+
+.block-update-time {
+  width: 100%;
+  display: flex;
+  align-items: end;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.table-time {
+  width: 100%;
 }
 </style>

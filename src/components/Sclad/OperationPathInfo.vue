@@ -144,9 +144,11 @@ import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useScladStore } from '@/stores/sclad.ts';
 import { useUsersStore } from '@/stores/users';
+import { useMarkStore } from '@/stores/marks';
 
 const usersStore = useUsersStore();
 const scladStore = useScladStore();
+const markStore = useMarkStore();
 
 const props = defineProps({
   tp: {},
@@ -211,7 +213,7 @@ const addMark = operation => {
 
 const deleteMarkChild = async markId => {
   state.loader = true;
-  const res = await scladStore.fetchBanMarks(markId);
+  const res = await markStore.fetchBanMarks(markId);
   state.loader = false;
   if (!res) {
     return showMessage('', 'Не получилось перенести отметку в архив', 'e');
@@ -297,9 +299,11 @@ defineExpose({
 .marks_done > span:hover {
   color: #797979;
 }
+
 .active-mark {
   background-color: #b3b3b3;
 }
+
 .marks_done > span {
   text-transform: uppercase;
   font-weight: bold;
@@ -310,6 +314,7 @@ defineExpose({
 .mark {
   cursor: pointer;
 }
+
 .mark:hover {
   background-color: #e7e7e7;
 }
