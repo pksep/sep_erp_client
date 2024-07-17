@@ -3,7 +3,7 @@ import { sortState } from '@/js/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { GetOneDetalDto } from './dto/detal.dto';
+import { GetOneDetalDto, GetRemainsDetalDto } from './dto/detal.dto';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
@@ -33,6 +33,24 @@ export const useDetalStore = defineStore('detal', {
       });
       if (!res.ok) return false;
 
+      const result = await res.json();
+      this.addDetalPagination(result);
+      return result;
+    },
+    async getDetalRemains(data: GetRemainsDetalDto) {
+      const res = await Req(`api/detal/sclad/remains`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          page: data.page,
+          searchString: data.searchString,
+          listDetalIds: JSON.stringify(data.listDetalIds)
+        })
+      });
+      if (!res.ok) return false;
       const result = await res.json();
       this.addDetalPagination(result);
       return result;
