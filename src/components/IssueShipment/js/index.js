@@ -22,10 +22,11 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   if (!state) return false;
   const scopedIzd = { ...izd };
   recursive = checkPath();
-
+  const { cbedList, detalList } = await parseListsToForamt(
+    scopedIzd?.listCbed,
+    scopedIzd?.listDetal
+  );
   if (scopedIzd.listCbed) {
-    const { cbedList } = await parseListsToForamt(scopedIzd.listCbed);
-
     // Если нет сборок в связях - берем их из списка сборок
     if (!scopedIzd.cbeds?.length) scopedIzd.cbeds = cbedList.slice();
 
@@ -53,18 +54,18 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   }
 
   // Проходим по деталям
-  if (scopedIzd?.detals?.length && scopedIzd?.listDetal) {
-    const list_detals = scopedIzd.listDetal;
-    for (const det in list_detals) {
+  if (scopedIzd.listDetal) {
+    if (!scopedIzd.detals?.length) scopedIzd.detals = detalList.slice();
+    for (const det of detalList) {
       const res = await store().detalStore.getOneDetalSpetification({
-        id: list_detals[det].id,
+        id: det.id,
         is_full: true
       });
       for (const item of scopedIzd.detals) {
         if (item.id == res.id) item.articl = res.articl;
       }
 
-      for (let i = 0; i < list_detals[det].quantity; i++) {
+      for (let i = 0; i < det.quantity; i++) {
         if (recursive) break;
 
         let mat_true = false;
@@ -75,7 +76,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
           if (material.id == res.mat_zag) {
             mat_true = true;
             material_find = material;
-            list_detals[det].zag = material;
+            det.zag = material;
             LEN = Number(res?.workpiece_characterization?.length) / 1000 || 0;
             MASS = Number(res?.workpiece_characterization?.mass || 0);
           }
@@ -109,10 +110,12 @@ async function checkedJsonList(izd, state, firstCalled = false) {
           await checkedJsonList({ ...res, materialList: parse_str }, state);
         } else await checkedJsonList(res, state);
       }
-      if (det == list_detals.length - 1)
+      const fineIndexOfDet = detalList.findIndex(detal => detal.id === det.id);
+
+      if (fineIndexOfDet === detalList.length - 1)
         await pushElement(
           scopedIzd.detals,
-          list_detals,
+          detalList,
           'detal',
           state,
           firstCalled
@@ -163,7 +166,7 @@ async function pushElement(
   firstCalled = false
 ) {
   if (!state) return false;
-  console.log(firstCalled, recursive, 'снаружи', elements, type);
+
   // Проходим по массиву полных объектов
   for (const element of elements) {
     let quantity = 1;
@@ -171,7 +174,7 @@ async function pushElement(
     element.type = type;
     element.obj = { id: element.id, articl: element?.articl || element?.art };
     // Проходим по распарсеному списку
-    console.log(firstCalled, recursive, find, 'внутри', type);
+
     for (const item of list_pars) {
       let id;
       switch (type) {
@@ -196,7 +199,7 @@ async function pushElement(
       }
     }
     if (!find) continue;
-    console.log(firstCalled, recursive, find, 'добавление');
+
     const arr =
       recursive && !firstCalled
         ? state.list_hidden_cbed_detal
