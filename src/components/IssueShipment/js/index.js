@@ -20,24 +20,19 @@ let recursive = false;
  */
 async function checkedJsonList(izd, state, firstCalled = false) {
   if (!state) return false;
-
+  const scopedIzd = { ...izd };
   recursive = checkPath();
 
-  if (izd.listCbed) {
-    const { cbedList } = await parseListsToForamt(izd.listCbed);
+  if (scopedIzd.listCbed) {
+    const { cbedList } = await parseListsToForamt(scopedIzd.listCbed);
 
     // Если нет сборок в связях - берем их из списка сборок
-    if (!izd.cbeds)
-      izd.cbeds = cbedList.map(el => {
-        return {
-          ...el
-        };
-      });
+    if (!scopedIzd.cbeds?.length) scopedIzd.cbeds = cbedList.slice();
 
     // Добавляем каждую сборку в список
-    await pushElement(izd.cbeds, cbedList, 'cbed', state, firstCalled);
+    await pushElement(scopedIzd.cbeds, cbedList, 'cbed', state, firstCalled);
 
-    // Пробегаемся по писку сборок и получаем для
+    // Пробегаемся по списку сборок и получаем для
     // них полные данне, чтобы рекурсивно получить содержимое
     for (const cb of cbedList) {
       const res = await store().cbedStore.getOneCbEdSpetification({
@@ -58,14 +53,14 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   }
 
   // Проходим по деталям
-  if (izd?.detals?.length && izd?.listDetal) {
-    const list_detals = izd.listDetal;
+  if (scopedIzd?.detals?.length && scopedIzd?.listDetal) {
+    const list_detals = scopedIzd.listDetal;
     for (const det in list_detals) {
       const res = await store().detalStore.getOneDetalSpetification({
         id: list_detals[det].id,
         is_full: true
       });
-      for (const item of izd.detals) {
+      for (const item of scopedIzd.detals) {
         if (item.id == res.id) item.articl = res.articl;
       }
 
@@ -115,16 +110,32 @@ async function checkedJsonList(izd, state, firstCalled = false) {
         } else await checkedJsonList(res, state);
       }
       if (det == list_detals.length - 1)
-        await pushElement(izd.detals, list_detals, 'detal', state, firstCalled);
+        await pushElement(
+          scopedIzd.detals,
+          list_detals,
+          'detal',
+          state,
+          firstCalled
+        );
     }
   }
 
   // Проходим по материалам
-  if (izd.materials && izd.materials.length && izd.materialList && !recursive)
-    await parseMaterialList(izd, izd.materialList, state);
+  if (
+    scopedIzd.materials &&
+    scopedIzd.materials.length &&
+    scopedIzd.materialList &&
+    !recursive
+  )
+    await parseMaterialList(scopedIzd, scopedIzd.materialList, state);
 
-  if (izd.materials && izd.materials.length && izd.listPokDet && !recursive)
-    await parseMaterialList(izd, izd.listPokDet, state);
+  if (
+    scopedIzd.materials &&
+    scopedIzd.materials.length &&
+    scopedIzd.listPokDet &&
+    !recursive
+  )
+    await parseMaterialList(scopedIzd, scopedIzd.listPokDet, state);
 }
 
 async function parseMaterialList(izd, materialJson, state) {
@@ -152,6 +163,7 @@ async function pushElement(
   firstCalled = false
 ) {
   if (!state) return false;
+  console.log(firstCalled, recursive, 'снаружи', elements, type);
   // Проходим по массиву полных объектов
   for (const element of elements) {
     let quantity = 1;
@@ -159,6 +171,7 @@ async function pushElement(
     element.type = type;
     element.obj = { id: element.id, articl: element?.articl || element?.art };
     // Проходим по распарсеному списку
+    console.log(firstCalled, recursive, find, 'внутри', type);
     for (const item of list_pars) {
       let id;
       switch (type) {
@@ -183,7 +196,7 @@ async function pushElement(
       }
     }
     if (!find) continue;
-
+    console.log(firstCalled, recursive, find, 'добавление');
     const arr =
       recursive && !firstCalled
         ? state.list_hidden_cbed_detal
