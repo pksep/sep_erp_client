@@ -23,7 +23,7 @@
               <td class="center">{{ inx + 1 }}</td>
               <td>{{ dateToFormat(db.date) }}</td>
               <td>{{ db.name }}</td>
-              <td class="center">{{ db.size }}</td>
+              <td class="center">{{ (db.size / 1000000).toFixed(2) }}МБ</td>
             </tr>
           </table>
         </div>
@@ -45,7 +45,7 @@
                 alt="db"
               />
               <span class="date-span-db">
-                {{ state.select_db.date }}
+                {{ new Date(state.select_db.date).toLocaleString('ru-RU') }}
               </span>
             </div>
             <div>
