@@ -146,6 +146,9 @@
             >
               Сохранить Отметку
             </button>
+            <button class="btn-status btn-black" @click="fethUpdate" v-else>
+              Обновить Отметку
+            </button>
           </div>
         </div>
       </div>
@@ -178,6 +181,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
+import * as _ from 'lodash';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

@@ -142,12 +142,10 @@ import { worksHors, workingForMarks } from '@/js/operation';
 import { showMessage } from '@/js';
 import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
-import { useScladStore } from '@/stores/sclad.ts';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 
 const usersStore = useUsersStore();
-const scladStore = useScladStore();
 const markStore = useMarkStore();
 
 const props = defineProps({
