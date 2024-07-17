@@ -215,12 +215,12 @@ const delMat = id => {
 };
 
 const addMaterials = () => {
-  for (const mat in state.materialList) {
-    if (!Number(state.materialList[mat].units)) {
+  for (const mat of state.materialList) {
+    if (!Number(mat.units)) {
       let count = 1;
-      for (const obj in state.materialList[mat].units) {
-        if (state.materialList[mat].units[obj]) {
-          state.materialList[mat].units = count;
+      for (const obj in mat.units) {
+        if (mat.units[obj]) {
+          mat.units = count;
           break;
         }
         count++;
