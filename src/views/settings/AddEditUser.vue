@@ -206,7 +206,7 @@
       :fileArrModal="state.file_base"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -318,10 +318,13 @@ const saveData = async () => {
   }
 
   state.loader = true;
-  const { type, message } = await usersStore.saveUser(state.formData);
+  const { type, message, result } = await usersStore.saveUser(state.formData);
   state.loader = false;
-
-  setTimeout(() => router.push('/employee/'), 1000);
+  setTimeout(() => {
+    router.push({
+      path: `/employee/edit/${result.id}`
+    });
+  }, 3000);
 
   if (type === 'error') return showMessage('Ошибка', message, 'e');
   showMessage('Успешно', 'Пользователь успешно создан', 's');
