@@ -119,12 +119,12 @@ const state = reactive({
 
 const edit = () => {
   if (!state.getOneInventary) return 0;
-  router.push({ path: '/inventary/edit' });
+  router.push({ path: `/inventary/edit/${state.getOneInventary.id}` });
 };
 
 const copy = () => {
   if (!state.getOneInventary) return 0;
-  router.push({ path: '/inventary/copy' });
+  router.push({ path: `/inventary/copy/${state.getOneInventary.id}` });
 };
 
 const banned = async () => {

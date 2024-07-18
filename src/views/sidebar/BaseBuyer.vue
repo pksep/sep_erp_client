@@ -247,7 +247,7 @@ const create = () => {
 
 const edit = () => {
   if (!state.buyer) return 0;
-  router.push({ path: '/buyer/edit' });
+  router.push({ path: `/buyer/edit/${state.buyer.id}` });
 };
 
 const ban = async () => {

@@ -283,7 +283,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import TableSpetification from './TableSptification';
+import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
@@ -296,7 +296,7 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
@@ -478,23 +478,14 @@ const saveCbed = async () => {
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
     await cbedStore.updateCbed(state.formData);
-    showMessage(
-      '',
-      'Сборочная единица усешно Обновлена. Перенаправление на главную страницу...',
-      's'
-    );
+    showMessage('', 'Сборочная единица усешно Обновлена.', 's');
   } else {
-    showMessage(
-      '',
-      'Сборочная единица усешно Создана. Перенаправление на главную страницу...',
-      's'
-    );
+    showMessage('', 'Сборочная единица усешно Создана.', 's');
     await cbedStore.createNewCbEd(state.formData);
   }
 
   setTimeout(() => {
-    router.back();
-    navigationStore.delitPathNavigate(route.path);
+    window.location.reload();
   }, 3000);
 };
 

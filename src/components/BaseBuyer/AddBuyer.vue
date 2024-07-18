@@ -219,7 +219,7 @@ const changeRek = (e, inx) => {
   });
 };
 
-const addbuyer = () => {
+const addbuyer = async () => {
   if (state.obj.name.length < 5)
     return showMessage('', 'Необходимо наименование больше 4 символов', 'w');
 
@@ -238,18 +238,13 @@ const addbuyer = () => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  buyerStore
-    .addOneBuyer(state.formData)
-    .then(() =>
-      showMessage(
-        '',
-        'Покупатель успешно создан. Перенаправление на главную страницу...',
-        's'
-      )
-    );
+  const result = await buyerStore.addOneBuyer(state.formData);
+
+  showMessage('', 'Покупатель успешно создан', 's');
   setTimeout(() => {
-    router.push('/basebuyer');
-    navigationStore.delitPathNavigate(route.path);
+    router.push({
+      path: `/buyer/edit/${result.id}`
+    });
   }, 3000);
 };
 

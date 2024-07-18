@@ -1,7 +1,13 @@
 <template>
   <div>
     <div>
-      <h3>Добавить технику/инвентарь</h3>
+      <h3>
+        {{
+          route.params.edit === 'edit'
+            ? 'Редактировать технику/инвентарь'
+            : 'Добавить технику/инвентарь'
+        }}
+      </h3>
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
@@ -181,6 +187,7 @@ import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import BaseFileModal from '@/components/FileBase/ModalAddFile';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -275,22 +282,20 @@ const create = async () => {
     fd.append('id', state.obj.id);
 
     await inventaryStore.fetchUpdateInventary(fd);
-    setTimeout(() => exit(), 3000);
-    return showMessage(
-      '',
-      'Успешно обновлено. Перенаправление на главную страницу...',
-      's'
-    );
+    setTimeout(() => window.location.reload(), 3000);
+    return showMessage('', 'Успешно обновлено.', 's');
   }
 
   if (route.params.edit != 'edit') {
-    await inventaryStore.createNewInventary(fd);
-    setTimeout(() => exit(), 3000);
-    return showMessage(
-      '',
-      'Успешно создан. Перенаправление на главную страницу...',
-      's'
+    const res = await inventaryStore.createNewInventary(fd);
+    setTimeout(
+      () =>
+        router.push({
+          path: `/inventary/edit/${res.id}`
+        }),
+      3000
     );
+    return showMessage('', 'Успешно создан', 's');
   }
 };
 const selectUser = () => {
@@ -406,6 +411,7 @@ onMounted(async () => {
     route.params.edit &&
     (route.params.edit == 'copy' || route.params.edit == 'edit')
   ) {
+    await inventaryStore.fetchOneInventary(route.params.id);
     if (isEmpty(state.getOneInventary)) return exit();
 
     updateVariable();

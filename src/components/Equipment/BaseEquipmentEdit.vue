@@ -291,7 +291,7 @@ const saveEquipment = () => {
     equipmentStore.createEquipment(state.formData);
   }
 
-  exit();
+  setTimeout(() => window.location.reload(), 3000);
 };
 
 const addInstrument = () => {

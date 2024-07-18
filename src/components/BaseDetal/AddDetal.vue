@@ -256,18 +256,25 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
-watch('obj.articl', async (val, last_val) => {
-  if (!last_val) return false;
-  for (const art of state.data_arr) {
-    if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) {
-      return showMessage(
-        '',
-        'Объект с такими характеристиками уже существует',
-        'w'
-      );
+watch(
+  () => state.obj.articl,
+  async (val, last_val) => {
+    if (!last_val) return false;
+    for (const art of state.data_arr) {
+      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) {
+        return showMessage(
+          '',
+          'Объект с такими характеристиками уже существует',
+          'w'
+        );
+      }
     }
   }
-});
+);
+
+const setDocs = doc => {
+  console.log(doc);
+};
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
@@ -336,18 +343,14 @@ const unmount_material = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 
-const routeToBaseDetal = (status = false) => {
-  if (status)
-    showMessage(
-      '',
-      'Деталь усешно создана. Перенаправление на главную страницу...',
-      's'
-    );
+const routeToBaseDetal = res => {
+  if (res.id) showMessage('', 'Деталь усешно создана.', 's');
   else showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
   setTimeout(() => {
-    router.push('/basedetals');
-    navigationStore.delitPathNavigate(route.path);
+    router.push({
+      path: `/detal/edit/false/${res.id}`
+    });
   }, 3000);
 };
 

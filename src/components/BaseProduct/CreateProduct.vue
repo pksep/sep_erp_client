@@ -381,7 +381,9 @@ watch(
     }
   }
 );
-
+const setDocs = doc => {
+  console.log(doc);
+};
 const unmount_tech_process = tp => {
   if (!tp?.id) return false;
 
@@ -432,7 +434,7 @@ const createTechProcess = () => {
   state.type_open_techprocess = 'create';
 };
 
-const saveProduct = () => {
+const saveProduct = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
       '',
@@ -467,17 +469,14 @@ const saveProduct = () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage(
-    '',
-    'Сборочная единица усешно создана. Перенаправление на главную страницу...',
-    's'
-  );
+  showMessage('', 'Сборочная единица усешно создана.', 's');
 
-  productStore.createNewProduct(state.formData);
+  const res = await productStore.createNewProduct(state.formData);
 
   setTimeout(() => {
-    router.back();
-    navigationStore.delitPathNavigate(route.path);
+    router.push({
+      path: `/product/edit/false/${res.id}`
+    });
   }, 3000);
 };
 

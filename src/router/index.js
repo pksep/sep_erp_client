@@ -15,7 +15,6 @@ const router = createRouter({
 const routerSseEvents = new RouterSseEvents();
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
-
   routerSseEvents.setStore();
 
   nextTick(() => routerSseEvents.removeListeners());

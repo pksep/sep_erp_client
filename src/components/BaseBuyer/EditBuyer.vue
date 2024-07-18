@@ -133,7 +133,7 @@
 </template>
 <script setup>
 import { showMessage } from '@/js/';
-import { random, isEmpty } from 'lodash';
+import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -250,14 +250,9 @@ const addbuyer = async () => {
   try {
     await buyerStore.updateOneBuyer(state.formData);
 
-    showMessage(
-      '',
-      'Покупатель успешно обновлен. Перенаправление на главную страницу...',
-      's'
-    );
+    showMessage('', 'Покупатель успешно обновлен.', 's');
     setTimeout(() => {
-      router.push('/basebuyer');
-      navigationStore.delitPathNavigate(route.path);
+      window.location.reload();
     }, 3000);
   } catch (error) {
     console.error('Произошла ошибка при обновлении данных покупателя:', error);
@@ -323,7 +318,8 @@ const addFileModal = () => {
 };
 
 onMounted(async () => {
-  if (isEmpty(state.getSetBuyer)) return router.push('/basebuyer');
+  if (!route.params.id) router.back();
+  await buyerStore.getById({ id: route.params.id });
   setBuyer(state.getSetBuyer);
 });
 </script>

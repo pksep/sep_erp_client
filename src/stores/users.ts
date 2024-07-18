@@ -29,11 +29,16 @@ export const useUsersStore = defineStore('users', {
       if (result.statusCode == 400)
         return { type: 'error', message: result.message };
       else if (result.id)
-        return { type: 'success', message: 'Пользователь успешно создан' };
+        return {
+          type: 'success',
+          message: 'Пользователь успешно создан',
+          result
+        };
 
       return {
         type: 'error',
-        message: 'Произошла ошика при добавлении пользователя'
+        message: 'Произошла ошика при добавлении пользователя',
+        result
       };
     },
     async updateUser(data) {

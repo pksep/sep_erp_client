@@ -9,7 +9,7 @@ export const useCbedStore = defineStore('cbed', {
     _cbedCount: 0,
     _middleware_state: [],
     _filterCbed: [],
-    _select_cbed: {},
+    _select_cbed: null,
 
     _tmp_attention: [],
     _tmp_operation: [],

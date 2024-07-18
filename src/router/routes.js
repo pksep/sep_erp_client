@@ -93,7 +93,7 @@ import MovementObject from '@/components/Sclad/MovementObject/MovementObject';
 
 export const routes = [
   {
-    path: '/inventary/:edit/',
+    path: '/inventary/:edit/:id',
     name: 'Редактировать Технику|Инвентарь',
     component: BaseInventaryEdit,
     props: true
@@ -273,7 +273,7 @@ export const routes = [
     component: DefcitDetal
   },
   {
-    path: '/buyer/edit',
+    path: '/buyer/edit/:id',
     name: 'Редактировать покупателя',
     component: EditBuyer
   },
@@ -349,6 +349,12 @@ export const routes = [
     path: '/instrument/add/:type',
     name: 'Добавить инструмент',
     component: AddBaseInstrument,
+    props: true
+  },
+  {
+    path: '/provider/edit/:id',
+    name: 'Редактировать Поставщика',
+    component: AddEditBaseProvider,
     props: true
   },
   {
