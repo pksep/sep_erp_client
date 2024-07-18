@@ -217,9 +217,9 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import ModalTechProcess from './ModalTechProcess';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { PATH_TO_FILE_CDN } from '@/js/path.js';
-import HaracteristicZag from './HaracteristicZag';
+import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -228,7 +228,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
