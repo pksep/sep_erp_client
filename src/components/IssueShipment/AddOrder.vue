@@ -770,16 +770,13 @@ const saveOrder = async () => {
       state.loader = false;
 
       if (res) {
-        showMessage(
-          '',
-          'Заказ успешно обновлен!, Перенаправление на страницу заказов.',
-          's'
-        );
+        showMessage('', 'Заказ успешно обновлен!', 's');
       } else {
         showMessage('', 'Произошла ошибка при создании заказа', 'e');
       }
 
-      return router.push('/issueshipment');
+      window.location.reload();
+      return;
     }
 
     if (Number(route.params.parent))
@@ -793,7 +790,7 @@ const saveOrder = async () => {
     state.loader = false;
 
     if (res) {
-      showMessage('', 'Заказ успешно создан!, Дождитесь обновления...', 's');
+      showMessage('', 'Заказ успешно создан!', 's');
       router.push(`/addorder/true/false/${res.id}`);
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');

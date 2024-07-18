@@ -323,7 +323,7 @@ const banProvider = async () => {
 
 const editProvider = () => {
   if (!state.provider) return 0;
-  router.push({ path: '/baseprovider/addedit/edit' });
+  router.push({ path: `/provider/edit/${state.provider.id}` });
 };
 
 const clearFilterByNode = () => {

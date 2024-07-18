@@ -1,7 +1,7 @@
 <template>
   <div>
     <h3>
-      {{ route.params.type == 'edit' ? 'Редактировать' : 'Создать' }}
+      {{ route.params.id ? 'Редактировать' : 'Создать' }}
       поставщика
     </h3>
     <div class="block">
@@ -371,9 +371,16 @@ const addProvider = async () => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  await providerStore.addOneProvider(state.formData);
-  router.push('/baseprovider');
-  navigationStore.delitPathNavigate(route.path);
+  const res = await providerStore.addOneProvider(state.formData);
+  if (route.params.id) {
+    setTimeout(() => window.location.reload(), 3000);
+  } else {
+    setTimeout(() => {
+      router.push({
+        path: `/provider/edit/${res.id}`
+      });
+    }, 3000);
+  }
 };
 
 const file_unmount = e => {
@@ -433,8 +440,9 @@ const addFileModal = () => {
   state.showModalFile = true;
 };
 
-onMounted(() => {
-  if (route.params.type == 'edit') {
+onMounted(async () => {
+  if (route.params.id) {
+    await providerStore.fetchGetOneProvider(route.params.id);
     if (isEmpty(state.getSetProvider)) router.push('/baseprovider');
 
     const provider = state.getSetProvider;

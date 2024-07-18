@@ -460,7 +460,7 @@ const saveDetal = async () => {
 };
 
 const clearData = () => {
-  setTimeout(() => router.push('/basedetals'), 3000);
+  setTimeout(() => window.location.reload(), 3000);
   navigationStore.delitPathNavigate(route.path);
 };
 

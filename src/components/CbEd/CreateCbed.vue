@@ -370,6 +370,10 @@ const unmount_material = mat => {
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
 
+const setDocs = doc => {
+  console.log(doc);
+};
+
 const unmount_tech_process = tp => {
   if (!tp?.id) return false;
 
@@ -432,10 +436,11 @@ const saveCbed = async () => {
     's'
   );
 
-  await cbedStore.createNewCbEd(state.formData);
+  const res = await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {
-    router.back();
-    navigationStore.delitPathNavigate(route.path);
+    router.push({
+      path: `/cbed/edit/false/${res.id}`
+    });
   }, 3000);
 };
 

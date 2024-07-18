@@ -52,6 +52,14 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllProvider(result);
       return result;
     },
+    async fetchGetOneProvider(id: number) {
+      const res = await Req(`api/provider/${id}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setProviderState(result);
+      return result;
+    },
     async fetchAllProvidersPaginatoin(data) {
       const res = await Req(`api/provider/pagination`, {
         method: 'post',
@@ -82,7 +90,10 @@ export const useProvidersStore = defineStore('providers', {
       });
       if (!res.ok) return false;
 
-      this.fetchGetProviders();
+      const result = await res.json();
+      this.setProviderState(result);
+      await this.fetchGetProviders();
+      return result;
     },
     async fetchProviderBan(id) {
       const res = await Req(`api/provider/ban/${id}`);

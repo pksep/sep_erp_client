@@ -242,7 +242,7 @@ const addInstrument = () => {
   state.instrumentIsShow = true;
 };
 
-const addEquipment = () => {
+const addEquipment = async () => {
   if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
   if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
@@ -269,8 +269,16 @@ const addEquipment = () => {
   const files = state.docFiles.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  equipmentStore.createEquipment(state.formData);
-  exit();
+  const res = await equipmentStore.createEquipment(state.formData);
+  setTimeout(() => {
+    router.push({
+      path: `/equipment/edit/false/${res.id}`
+    });
+  }, 3000);
+};
+
+const setDocs = doc => {
+  console.log(doc);
 };
 
 const clickEquipment = eq => {

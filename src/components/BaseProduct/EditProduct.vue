@@ -319,7 +319,7 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
@@ -521,8 +521,7 @@ const saveProduct = async () => {
   }
 
   setTimeout(() => {
-    router.back();
-    navigationStore.delitPathNavigate(route.path);
+    window.location.reload();
   }, 3000);
 };
 
