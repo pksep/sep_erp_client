@@ -289,7 +289,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
-import { IModalTechProcess } from '@/components/BaseDetal/interfaces/interfaces';
+import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -299,7 +299,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalTechProcess>(), {});
+const props = withDefaults(defineProps<IModalTechProcessProps>(), {});
 
 const state = reactive({
   docFiles: [],

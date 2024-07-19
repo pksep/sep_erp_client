@@ -51,9 +51,9 @@ import { photoPreloadUrl, showMessage } from '@/js';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
-import { ITableDocument } from '@/components/FileBase/interfaces/interfaces';
+import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = defineProps<ITableDocument>();
+const props = defineProps<ITableDocumentProps>();
 
 const state = reactive({
   itemFiles: null,

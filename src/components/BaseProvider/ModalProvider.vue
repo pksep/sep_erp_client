@@ -133,10 +133,10 @@ import { eSelectSpan } from '@/js/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';
-import { IModalProvider } from '@/components/BaseProvider/interfaces/interfaces';
+import { IModalProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalProvider>(), {
+const props = withDefaults(defineProps<IModalProviderProps>(), {
   getProvider: false
 });
 

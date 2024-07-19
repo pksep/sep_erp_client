@@ -56,12 +56,12 @@ import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
 import { useProvidersStore } from '@/stores/providers';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { ITableProvider } from '@/components/BaseProvider/interfaces/interfaces';
+import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
-const props = withDefaults(defineProps<ITableProvider>(), {
+const props = withDefaults(defineProps<ITableProviderProps>(), {
   hide_filter_responsibil: true,
   attention: false,
   materialProviders: () => []

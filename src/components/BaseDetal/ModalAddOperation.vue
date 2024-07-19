@@ -279,12 +279,12 @@ import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
-import { IModalAddOperation } from '@/components/BaseDetal/interfaces/interfaces';
+import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalAddOperation>(), {});
+const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

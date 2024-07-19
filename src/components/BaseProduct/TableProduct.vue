@@ -60,11 +60,11 @@
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
-import { ITableProduct } from '@/components/BaseProduct/interfaces/interfaces';
+import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 
-const props = withDefaults(defineProps<ITableProduct>(), {
+const props = withDefaults(defineProps<ITableProductProps>(), {
   width: '470px'
 });
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);

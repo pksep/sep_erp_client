@@ -55,11 +55,11 @@
  */
 
 import { useModal } from '@/extensions/use-modal';
-import { IModalProductList } from '@/components/BaseProduct/interfaces/interfaces';
+import { IModalProductListProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 
-const props = withDefaults(defineProps<IModalProductList>(), {
+const props = withDefaults(defineProps<IModalProductListProps>(), {
   cbeds: () => [],
   products: () => [],
   childId: null

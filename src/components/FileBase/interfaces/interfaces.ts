@@ -1,43 +1,43 @@
-export interface IAssign {
+export interface IAssignProps {
   itemFiles: {
     id: number;
   };
 }
 
-export interface IMediaSlider {
+export interface IMediaSliderProps {
   data: any[];
   width: string;
   static: boolean;
   width_main: string;
 }
 
-export interface IMiniTable {
+export interface IMiniTableProps {
   arrFileGet: any[];
 }
 
-export interface IModalAddFile {
+export interface IModalAddFileProps {
   typeGetFile: string;
   parametrs: any;
 }
 
-export interface IModalBaseFiles {
+export interface IModalBaseFilesProps {
   fileArrModal: any[];
 }
 
-export interface IModalOpenFile {
+export interface IModalOpenFileProps {
   parametrs: any;
 }
 
-export interface INodeTable {
+export interface INodeTableProps {
   file: any;
 }
 
-export interface ITableDocument {
+export interface ITableDocumentProps {
   documents: any[];
   title: string;
 }
 
-export interface ITables {
+export interface ITablesProps {
   documents: any[];
   search_data: string;
 }

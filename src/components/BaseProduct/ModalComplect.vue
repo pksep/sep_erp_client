@@ -235,7 +235,7 @@ import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { IModalComplect } from '@/components/BaseProduct/interfaces/interfaces';
+import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -244,7 +244,9 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalComplect>(), { parametrs: null });
+const props = withDefaults(defineProps<IModalComplectProps>(), {
+  parametrs: null
+});
 
 const state = reactive({
   list_cbed_detal: [],

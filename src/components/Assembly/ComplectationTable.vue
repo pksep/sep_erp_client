@@ -38,13 +38,13 @@ import { onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
-import { IComplectationTable } from '@/components/Assembly/interfaces/interfaces';
+import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 
-const props = withDefaults(defineProps<IComplectationTable>(), {});
+const props = withDefaults(defineProps<IComplectationTableProps>(), {});
 
 const state = reactive({
   load: false,

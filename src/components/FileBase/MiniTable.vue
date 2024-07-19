@@ -28,10 +28,10 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive } from 'vue';
-import { IMiniTable } from '@/components/FileBase/interfaces/interfaces';
+import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IMiniTable>(), {
+const props = withDefaults(defineProps<IMiniTableProps>(), {
   arrFileGet: () => []
 });
 

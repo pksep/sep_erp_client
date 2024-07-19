@@ -29,9 +29,9 @@ import { isEmpty } from 'lodash';
 import { photoPreloadUrl } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { onMounted, reactive } from 'vue';
-import { IMediaSlider } from '@/components/FileBase/interfaces/interfaces';
+import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = withDefaults(defineProps<IMediaSlider>(), {});
+const props = withDefaults(defineProps<IMediaSliderProps>(), {});
 
 const state = reactive({
   files: [],

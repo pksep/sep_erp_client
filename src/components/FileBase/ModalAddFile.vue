@@ -196,7 +196,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
-import { IModalAddFile } from './interfaces/interfaces';
+import { IModalAddFileProps } from './interfaces/interfaces';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -204,7 +204,7 @@ const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = withDefaults(defineProps<IModalAddFile>(), {});
+const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
   typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],

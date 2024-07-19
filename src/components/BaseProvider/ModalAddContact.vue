@@ -45,12 +45,12 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
-import { IModalAddContact } from '@/components/BaseProvider/interfaces/interfaces';
+import { IModalAddContactProps } from '@/components/BaseProvider/interfaces/interfaces';
 
 const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalAddContact>(), {});
+const props = withDefaults(defineProps<IModalAddContactProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

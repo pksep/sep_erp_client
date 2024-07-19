@@ -119,7 +119,7 @@ import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
 import { useProvidersStore } from '@/stores/providers';
 import { useBuyerStore } from '@/stores/buyer';
-import { IAssign } from '@/components/FileBase/interfaces/interfaces';
+import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
@@ -133,7 +133,7 @@ const materialStore = useMaterialStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 
-const props = withDefaults(defineProps<IAssign>(), {});
+const props = withDefaults(defineProps<IAssignProps>(), {});
 const emit = defineEmits(['unmount']);
 
 const state = reactive({

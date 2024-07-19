@@ -12,35 +12,35 @@ type listDetalType = {
   quantity: number;
 };
 
-export interface IHaracteristicZag {
+export interface IHaracteristicZagProps {
   parent: any;
   mat_zag_props: any;
   mat_zag_zam_props: any;
   acess: boolean;
 }
 
-export interface IModalAddOperation {
+export interface IModalAddOperationProps {
   operation: any;
 }
 
-export interface IModalDetal {
+export interface IModalDetalProps {
   id: number;
 }
 
-export interface IModalTechProcess {
+export interface IModalTechProcessProps {
   techProcessID: number;
   izd: { id: number };
   izd_type: IzdType;
   documents: any[];
 }
 
-export interface IModalBaseDetal {
+export interface IModalBaseDetalProps {
   getListDetal: boolean;
   listDetal: listDetalType[];
   get_one: boolean;
 }
 
-export interface ITableDetal {
+export interface ITableDetalProps {
   width: string;
   listDetal: listDetalType[];
 }

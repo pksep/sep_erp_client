@@ -88,7 +88,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat, showMessage } from '@/js';
 import { useAssembleStore } from '@/stores/assemble';
-import { IModalOperationPath } from '@/components/Assembly/interfaces/interfaces';
+import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -97,7 +97,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalOperationPath>(), {
+const props = withDefaults(defineProps<IModalOperationPathProps>(), {
   assembleId: null
 });
 

@@ -50,12 +50,12 @@
 import { computed, reactive, ref } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useMaterialStore } from '@/stores/material';
-import { ITableMaterila } from '@/components/BaseProvider/interfaces/interfaces';
+import { ITableMaterilaProps } from '@/components/BaseProvider/interfaces/interfaces';
 import { useInventaryStore } from '@/stores/inventary';
 
 const materialStore = useMaterialStore();
 const inventaryStore = useInventaryStore();
-const props = withDefaults(defineProps<ITableMaterila>(), {
+const props = withDefaults(defineProps<ITableMaterilaProps>(), {
   width: 350,
   providerId: null
 });

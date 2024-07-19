@@ -48,11 +48,11 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
-import { IModalAddRoles } from '@/components/DolznUser/interfaces/interfaces';
+import { IModalAddRolesProps } from '@/components/DolznUser/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalAddRoles>(), {});
+const props = withDefaults(defineProps<IModalAddRolesProps>(), {});
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

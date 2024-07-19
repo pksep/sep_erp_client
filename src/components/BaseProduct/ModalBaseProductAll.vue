@@ -165,7 +165,7 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
 import { ModuleInclude } from '@/lib/enum';
-import { IModalBaseProductAll } from '@/components/BaseProduct/interfaces/interfaces';
+import { IModalBaseProductAllProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -175,7 +175,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalBaseProductAll>(), {
+const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
   enum: null,
   selectIsMany: false
 });

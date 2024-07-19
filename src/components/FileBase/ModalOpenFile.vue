@@ -233,12 +233,12 @@ import { useModal } from '@/extensions/use-modal';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { IModalOpenFile } from '@/components/FileBase/interfaces/interfaces';
+import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = withDefaults(defineProps<IModalOpenFile>(), {});
+const props = withDefaults(defineProps<IModalOpenFileProps>(), {});
 const emit = defineEmits(['unmount', 'unmount_ava']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

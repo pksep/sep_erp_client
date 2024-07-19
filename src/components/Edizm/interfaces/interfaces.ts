@@ -1,4 +1,4 @@
-export interface IModalAddEdizm {
+export interface IModalAddEdizmProps {
   parametrs: {
     type: 'create' | 'edit';
     obj: any;

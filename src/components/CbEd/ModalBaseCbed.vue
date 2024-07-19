@@ -126,7 +126,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct.vue';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
-import { IModalBaseCbed } from '@/components/CbEd/interfaces/interfaces';
+import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -135,7 +135,7 @@ const emits = defineEmits(['unmount', 'responsCbed']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalBaseCbed>(), {
+const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   getListCbed: false,
   listCbed: () => [],
   get_one: false,

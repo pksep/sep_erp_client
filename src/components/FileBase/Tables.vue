@@ -48,9 +48,9 @@
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
-import { ITables } from '@/components/FileBase/interfaces/interfaces';
+import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ITables>(), {});
+const props = withDefaults(defineProps<ITablesProps>(), {});
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
 
 const state = reactive({

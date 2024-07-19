@@ -93,12 +93,12 @@ import { computed, onMounted, reactive } from 'vue';
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
-import { IModalAddEditEquipment } from '@/components/Equipment/interfaces/interfaces';
+import { IModalAddEditEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 
 const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalAddEditEquipment>(), {});
+const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

@@ -58,10 +58,10 @@
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { IModalAddEdizm } from '@/components/Edizm/interfaces/interfaces';
+import { IModalAddEdizmProps } from '@/components/Edizm/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps<IModalAddEdizm>();
+const props = defineProps<IModalAddEdizmProps>();
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

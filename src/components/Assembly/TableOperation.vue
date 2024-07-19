@@ -573,7 +573,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
-import { ITableOperation } from '@/components/Assembly/interfaces/interfaces';
+import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -586,7 +586,7 @@ const markStore = useMarkStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
-const props = withDefaults(defineProps<ITableOperation>(), {
+const props = withDefaults(defineProps<ITableOperationProps>(), {
   filterByIds: () => [],
   userForResponsibles: () => []
 });

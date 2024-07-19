@@ -243,12 +243,12 @@ import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { onMounted, reactive, watch } from 'vue';
 import { useMaterialStore } from '@/stores/material';
-import { IHaracteristicZag } from '@/components/BaseDetal/interfaces/interfaces';
+import { IHaracteristicZagProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 
 const emits = defineEmits(['unmount_har_zam']);
-const props = withDefaults(defineProps<IHaracteristicZag>(), {
+const props = withDefaults(defineProps<IHaracteristicZagProps>(), {
   acess: false
 });
 

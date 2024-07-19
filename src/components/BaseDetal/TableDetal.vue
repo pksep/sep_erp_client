@@ -63,11 +63,11 @@
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
-import { ITableDetal } from './interfaces/interfaces';
+import { ITableDetalProps } from './interfaces/interfaces';
 
 const detalStore = useDetalStore();
 
-const props = withDefaults(defineProps<ITableDetal>(), {
+const props = withDefaults(defineProps<ITableDetalProps>(), {
   width: '470px',
   listDetal: () => []
 });

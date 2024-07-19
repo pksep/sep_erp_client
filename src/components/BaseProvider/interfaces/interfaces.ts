@@ -1,23 +1,23 @@
-export interface IModalAddContact {
+export interface IModalAddContactProps {
   parametrs: any;
 }
 
-export interface IModalProvider {
+export interface IModalProviderProps {
   allProvider: any[];
   getProvider: boolean;
 }
 
-export interface ITableMaterialFilter {
+export interface ITableMaterialFilterProps {
   providerId: number;
   width: number;
 }
 
-export interface ITableMaterila {
+export interface ITableMaterilaProps {
   providerId: number;
   width: number;
 }
 
-export interface ITableProvider {
+export interface ITableProviderProps {
   attention: boolean;
   hide_filter_responsibil: boolean;
   materialProviders: any[];

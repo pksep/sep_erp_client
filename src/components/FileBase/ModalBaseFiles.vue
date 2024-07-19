@@ -70,11 +70,11 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
-import { IModalBaseFiles } from '@/components/FileBase/interfaces/interfaces';
+import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = withDefaults(defineProps<IModalBaseFiles>(), {});
+const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

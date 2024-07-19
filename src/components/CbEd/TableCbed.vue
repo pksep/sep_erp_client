@@ -66,11 +66,11 @@
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
-import { ITableCbed } from '@/components/CbEd/interfaces/interfaces';
+import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 
-const props = withDefaults(defineProps<ITableCbed>(), {
+const props = withDefaults(defineProps<ITableCbedProps>(), {
   listCbed: () => [],
   idsToIgnore: () => [],
   width: '470px'

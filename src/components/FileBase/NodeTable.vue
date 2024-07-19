@@ -352,9 +352,9 @@ import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/js';
-import { INodeTable } from '@/components/FileBase/interfaces/interfaces';
+import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = withDefaults(defineProps<INodeTable>(), {});
+const props = withDefaults(defineProps<INodeTableProps>(), {});
 
 const state = reactive({
   showIzd: false,

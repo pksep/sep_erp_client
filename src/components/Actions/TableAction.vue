@@ -42,10 +42,10 @@ import {
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
 import { handleScroll } from '@/js/pagination';
-import { ITableAction } from '@/components/Actions/interfaces/interfaces';
+import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 
 const actionsStore = useActionsStore();
-const props = withDefaults(defineProps<ITableAction>(), {});
+const props = withDefaults(defineProps<ITableActionProps>(), {});
 
 const state = reactive({
   loader: false,

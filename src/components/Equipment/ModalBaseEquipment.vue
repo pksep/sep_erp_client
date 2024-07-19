@@ -100,7 +100,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useUsersStore } from '@/stores/users';
-import { IModalBaseEquipment } from '@/components/Equipment/interfaces/interfaces';
+import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
@@ -109,7 +109,7 @@ const authStore = useAuthStore();
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps<IModalBaseEquipment>();
+const props = defineProps<IModalBaseEquipmentProps>();
 
 const state = reactive({
   loader: false,

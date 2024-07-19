@@ -151,14 +151,14 @@ import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { ModuleInclude } from '@/lib/enum';
 import { openInNewTab } from '@/js/methods';
-import { IModalCbed } from '@/components/CbEd/interfaces/interfaces';
+import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = withDefaults(defineProps<IModalCbed>(), {});
+const props = withDefaults(defineProps<IModalCbedProps>(), {});
 
 const state = reactive({
   loader: false,

@@ -99,7 +99,7 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useEquipmentStore } from '@/stores/equipment';
-import { IModalInformation } from '@/components/Equipment/interfaces/interfaces';
+import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
 import { useInstrumentStore } from '@/stores/instrument';
 
 const equipmentStore = useEquipmentStore();
@@ -108,7 +108,7 @@ const instrumentStore = useInstrumentStore();
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = withDefaults(defineProps<IModalInformation>(), {});
+const props = withDefaults(defineProps<IModalInformationProps>(), {});
 
 const state = reactive({
   inputs: '',

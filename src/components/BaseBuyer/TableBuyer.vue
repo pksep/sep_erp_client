@@ -53,12 +53,12 @@ import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { handleScroll } from '@/js/pagination';
-import { ITableBuyer } from '@/components/BaseBuyer/interfaces/interfaces';
+import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 
 const buyerStore = useBuyerStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
-const props = withDefaults(defineProps<ITableBuyer>(), {
+const props = withDefaults(defineProps<ITableBuyerProps>(), {
   attention: false,
   hide_filter_responsibil: false
 });

@@ -138,14 +138,14 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
-import { IModalBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['responsDetal']);
-const props = withDefaults(defineProps<IModalBaseDetal>(), {
+const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
   listDetal: () => []
 });
 

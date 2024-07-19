@@ -1,4 +1,4 @@
-export interface IModalAddRoles {
+export interface IModalAddRolesProps {
   parametrs: {
     type: 'create' | 'edit';
     id: number;

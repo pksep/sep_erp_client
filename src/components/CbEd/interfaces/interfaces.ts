@@ -6,28 +6,28 @@ type listCbedType = {
   quantity: number;
 };
 
-export interface IModalBaseCbed {
+export interface IModalBaseCbedProps {
   getListCbed: boolean;
   listCbed: listCbedType[];
   get_one: boolean;
   relativeCbedId: number;
 }
 
-export interface IModalCbed {
+export interface IModalCbedProps {
   id: number;
 }
 
-export interface ITableCbed {
+export interface ITableCbedProps {
   listCbed: listCbedType[];
   idsToIgnore: number[];
   width: string;
 }
 
-export interface IModalCbed {
+export interface ITableSptificationProps {
   listCbed: listCbedType[];
   listDetal: listCbedType[];
   listPokDet: listCbedType[];
   materialList: listCbedType[];
-  izd: any;
+  izd;
   type_izd: 'cbed' | 'izd';
 }

@@ -1,4 +1,4 @@
-export interface IModalAddEditEquipment {
+export interface IModalAddEditEquipmentProps {
   parametrs: {
     type: 'create' | 'edit';
     parent: any;
@@ -7,11 +7,11 @@ export interface IModalAddEditEquipment {
   };
 }
 
-export interface IModalBaseEquipment {
+export interface IModalBaseEquipmentProps {
   listEquipment: any[];
   get_one: boolean;
 }
 
-export interface IModalInformation {
+export interface IModalInformationProps {
   id: number;
 }

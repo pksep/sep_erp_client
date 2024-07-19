@@ -1,26 +1,26 @@
-export interface IModalBaseProductAll {
+export interface IModalBaseProductAllProps {
   enum: string;
   selectIsMany: boolean;
 }
 
-export interface IModalComplect {
+export interface IModalComplectProps {
   parametrs: {
     type: 'cbed' | 'izd';
     obj: any;
   };
 }
 
-export interface IModalProduct {
+export interface IModalProductProps {
   id: number;
 }
 
-export interface IModalProductList {
+export interface IModalProductListProps {
   cbeds: any[];
   products: any[];
   typeInSpetifications: 'cb' | 'det';
   childId: number;
 }
 
-export interface ITableProduct {
+export interface ITableProductProps {
   width: string;
 }
