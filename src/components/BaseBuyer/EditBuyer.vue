@@ -21,7 +21,7 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
+            <tr v-for="(rek, index) in state.obj.rekvisit" :key="index">
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
@@ -131,7 +131,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -142,7 +142,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path.js';
 
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 
@@ -174,7 +174,7 @@ const state = reactive({
 
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
-
+  buyer: null,
   attention: false,
   showModalFile: false,
   fileModalKey: random(1, 999),
@@ -319,7 +319,7 @@ const addFileModal = () => {
 
 onMounted(async () => {
   if (!route.params.id) router.back();
-  await buyerStore.getById({ id: route.params.id });
+  await buyerStore.getById({ id: Number(route.params.id) });
   setBuyer(state.getSetBuyer);
 });
 </script>

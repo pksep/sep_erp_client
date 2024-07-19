@@ -161,10 +161,11 @@ import { onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import TableProduct from './TableProduct.vue';
-import TableCbed from '../CbEd/TableCbed.vue';
-import TableDetal from '../BaseDetal/TableDetal.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableCbed from '@/components/CbEd/TableCbed';
+import TableDetal from '@/components/BaseDetal/TableDetal';
 import { ModuleInclude } from '@/lib/enum';
+import { IModalBaseProductAll } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -174,15 +175,9 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  enum: {
-    type: String,
-    default: null
-  },
-  selectIsMany: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IModalBaseProductAll>(), {
+  enum: null,
+  selectIsMany: false
 });
 
 const state = reactive({

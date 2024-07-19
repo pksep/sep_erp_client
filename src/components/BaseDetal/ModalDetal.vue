@@ -155,13 +155,14 @@ import { useModal } from '@/extensions/use-modal';
 import { ModuleInclude } from '@/lib/enum';
 import { useDetalStore } from '@/stores/detal';
 import { openInNewTab } from '@/js/methods';
+import { IModalDetal } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({ id: Number });
+const props = withDefaults(defineProps<IModalDetal>(), {});
 
 const state = reactive({
   inputs: '',

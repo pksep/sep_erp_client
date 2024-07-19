@@ -216,7 +216,7 @@
     <Loader v-if="state.loader" :key="state.loader_key" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -225,7 +225,7 @@
  */
 
 import print from 'print-js';
-import { showMessage } from '../../js';
+import { showMessage } from '@/js';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
@@ -235,6 +235,7 @@ import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { IModalComplect } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -243,12 +244,12 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({ parametrs: {} });
+const props = withDefaults(defineProps<IModalComplect>(), { parametrs: null });
 
 const state = reactive({
   list_cbed_detal: [],
   list_material: [],
-
+  loader: false,
   parametrs_cbed: null,
   cbedModalKey: random(1, 999),
   parametrs_detal: null,

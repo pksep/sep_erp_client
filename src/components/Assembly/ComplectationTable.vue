@@ -33,17 +33,18 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
+import { IComplectationTable } from '@/components/Assembly/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 
-const props = defineProps({ izdel: {} });
+const props = withDefaults(defineProps<IComplectationTable>(), {});
 
 const state = reactive({
   load: false,

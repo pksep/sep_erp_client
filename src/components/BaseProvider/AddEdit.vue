@@ -24,14 +24,19 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
+            <tr
+              v-for="(rek, index) in state.obj.rekvisit"
+              :key="rek.name + index"
+            >
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="e => changeRek(e.target.value, index)"
+                  @change="
+                    e => changeRek((e.target as HTMLInputElement).value, index)
+                  "
                 />
               </td>
             </tr>
@@ -215,8 +220,8 @@
     />
   </div>
 </template>
-<script setup>
-import ModalAddContact from './ModalAddContact';
+<script setup lang="ts">
+import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
 import { random, isEmpty } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
@@ -229,8 +234,8 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useProvidersStore } from '@/stores/providers.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useProvidersStore } from '@/stores/providers';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 
 const route = useRoute();
@@ -303,7 +308,6 @@ const unmount_material = res => {
 };
 
 const unmount_eq = eqs => {
-  state.eqs = [];
   if (!eqs) return false;
   state.equipmentList = eqs.equipmentList;
   state.equipmentListId = eqs.equipmentListId;
@@ -442,7 +446,7 @@ const addFileModal = () => {
 
 onMounted(async () => {
   if (route.params.id) {
-    await providerStore.fetchGetOneProvider(route.params.id);
+    await providerStore.fetchGetOneProvider(Number(route.params.id));
     if (isEmpty(state.getSetProvider)) router.push('/baseprovider');
 
     const provider = state.getSetProvider;

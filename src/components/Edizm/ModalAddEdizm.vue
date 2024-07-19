@@ -31,14 +31,23 @@
             <button class="btn-status btn-black" @click="addEditEdizm">
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /edizm
@@ -48,10 +57,11 @@
 
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddEdizm } from '@/components/Edizm/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
+const props = defineProps<IModalAddEdizm>();
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -70,7 +80,7 @@ const addEditEdizm = () => {
   if (typeof state.selecter != 'number' && props.parametrs.type == 'create')
     return 0;
 
-  if (state.inputs.length > 1 && state.inputs_short.length != '') {
+  if (state.inputs.length > 1 && state.inputs_short != '') {
     if (props.parametrs.type == 'create') {
       emits('unmount', {
         type: 'create',

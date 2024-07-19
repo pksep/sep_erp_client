@@ -11,7 +11,7 @@ export const useEquipmentStore = defineStore('equipment', {
     _equipmentSubtypeCount: 0,
     _equipmentTypeCount: 0,
 
-    _equipment: {},
+    _equipment: null,
 
     _tmpAttention: [],
     _tmpResponsible: [],
@@ -186,7 +186,7 @@ export const useEquipmentStore = defineStore('equipment', {
       this.addOneEquipment(result);
       return result;
     },
-    async fetchAllEquipment(light = 'false') {
+    async fetchAllEquipment(light = false) {
       const res = await Req(`api/equipment/eq/all/${light}`);
       if (!res.ok) return false;
 

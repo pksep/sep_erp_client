@@ -49,7 +49,14 @@
                 v-if="operation.eqList"
                 class="select-small operation_select"
                 v-model="operation.eqID"
-                @change="e => changeOperation(e.target.value, operation, 'eq')"
+                @change="
+                  e =>
+                    changeOperation(
+                      (e.target as HTMLInputElement).value,
+                      operation,
+                      'eq'
+                    )
+                "
               >
                 <option
                   v-for="eq in JSON.parse(operation.eqList)"
@@ -67,7 +74,12 @@
                 class="select-small operation_select"
                 v-model="operation.instrumentID"
                 @change="
-                  e => changeOperation(e.target.value, operation, 'inst')
+                  e =>
+                    changeOperation(
+                      (e.target as HTMLInputElement).value,
+                      operation,
+                      'inst'
+                    )
                 "
               >
                 <option
@@ -85,7 +97,14 @@
                 v-if="operation.instrumentOsnList"
                 class="select-small operation_select"
                 v-model="operation.instrumentOsnID"
-                @change="e => changeOperation(e.target.value, operation, 'osn')"
+                @change="
+                  e =>
+                    changeOperation(
+                      (e.target as HTMLInputElement).value,
+                      operation,
+                      'osn'
+                    )
+                "
               >
                 <option
                   v-for="inst in JSON.parse(operation.instrumentOsnList)"
@@ -102,7 +121,14 @@
                 v-if="operation.instrumentMerList"
                 class="select-small operation_select"
                 v-model="operation.instrumentMerID"
-                @change="e => changeOperation(e.target.value, operation, 'mer')"
+                @change="
+                  e =>
+                    changeOperation(
+                      (e.target as HTMLInputElement).value,
+                      operation,
+                      'mer'
+                    )
+                "
               >
                 <option
                   v-for="inst in JSON.parse(operation.instrumentMerList)"
@@ -241,7 +267,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -260,9 +286,10 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
+import { IModalTechProcess } from '@/components/BaseDetal/interfaces/interfaces';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -272,13 +299,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps([
-  'techProcessID',
-  'izd',
-  'type_open',
-  'izd_type',
-  'documents'
-]);
+const props = withDefaults(defineProps<IModalTechProcess>(), {});
 
 const state = reactive({
   docFiles: [],

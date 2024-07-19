@@ -46,7 +46,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /complectmetall Комплектация Металлообработки
@@ -55,25 +55,14 @@
  */
 
 import { useModal } from '@/extensions/use-modal';
+import { IModalProductList } from '@/components/BaseProduct/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 
-const props = defineProps({
-  cbeds: {
-    type: Array,
-    default: () => []
-  },
-  products: {
-    type: Array,
-    default: () => []
-  },
-  typeInSpetifications: {
-    type: String
-  },
-  childId: {
-    type: Number,
-    default: null
-  }
+const props = withDefaults(defineProps<IModalProductList>(), {
+  cbeds: () => [],
+  products: () => [],
+  childId: null
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

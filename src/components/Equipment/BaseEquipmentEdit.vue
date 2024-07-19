@@ -182,7 +182,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
@@ -193,10 +193,10 @@ import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useEquipmentStore } from '@/stores/equipment';
 import { reactive, computed, onMounted, onUpdated } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
@@ -264,13 +264,12 @@ const saveEquipment = () => {
 
   if (!state.formData) state.formData = new FormData();
 
-  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('invNymber', state.obj.invNymber);
   state.formData.append('description', state.obj.description);
-  state.formData.append('providers', state.providersId);
+  state.formData.append('providers', JSON.stringify(state.providersId));
   state.formData.append(
     'instrumentIdList',
     JSON.stringify(state.obj.instrumentIdList)

@@ -73,7 +73,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -81,13 +81,14 @@
  * Кликнул на ячейку в колонке Операции "Иконка крестика"
  */
 
-import ComplectationCbed from './ComplectationTable';
+import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { useModal } from '@/extensions/use-modal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat, showMessage } from '@/js';
 import { useAssembleStore } from '@/stores/assemble';
+import { IModalOperationPath } from '@/components/Assembly/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -96,11 +97,8 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  assembleId: {
-    type: Number,
-    default: null
-  }
+const props = withDefaults(defineProps<IModalOperationPath>(), {
+  assembleId: null
 });
 
 const refsOperationTable = ref(null);

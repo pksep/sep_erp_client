@@ -32,14 +32,23 @@
             >
               Выбрать
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /dolznuser
@@ -49,8 +58,8 @@
 
 import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useRolesStore } from '@/stores/roles.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useRolesStore } from '@/stores/roles';
 import { eSelectSpan } from '@/js/methods';
 
 const authStore = useAuthStore();
@@ -62,6 +71,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   role: null,
+  element: null,
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',

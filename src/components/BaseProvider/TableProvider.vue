@@ -33,7 +33,9 @@
         v-for="provider in state.allProvider"
         :key="provider"
         class="td-row"
-        @click="e => setProvider(provider, e.target.parentElement)"
+        @click="
+          e => setProvider(provider, (e.target as HTMLElement).parentElement)
+        "
       >
         <td>{{ provider.inn }}</td>
         <td>
@@ -49,34 +51,27 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
-import { useProvidersStore } from '@/stores/providers.ts';
+import { useProvidersStore } from '@/stores/providers';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { ITableProvider } from '@/components/BaseProvider/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
-const props = defineProps({
-  attention: {
-    type: Boolean,
-    default: false
-  },
-  hide_filter_responsibil: {
-    type: Boolean,
-    default: true
-  },
-  materialProviders: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<ITableProvider>(), {
+  hide_filter_responsibil: true,
+  attention: false,
+  materialProviders: () => []
 });
 
 const state = reactive({
   span_provider: null,
   currentPage: 1,
   searchString: '',
+  loader: false,
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
