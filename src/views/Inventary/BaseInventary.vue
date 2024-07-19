@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <div class="right_info_block" v-if="state.getOneInventary.name">
+    <div class="right_info_block" v-if="state.getOneInventary?.name">
       <div class="block">
         <h3>Краткая Информация</h3>
         <p>
