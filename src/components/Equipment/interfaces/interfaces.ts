@@ -11,3 +11,7 @@ export interface IModalBaseEquipment {
   listEquipment: any[];
   get_one: boolean;
 }
+
+export interface IModalInformation {
+  id: number;
+}
