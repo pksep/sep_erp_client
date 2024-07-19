@@ -11,22 +11,33 @@
           class="td-row"
           v-for="role in state.allRoles"
           :key="role.id"
-          @click="clickRole(role)"
+          @click="e => clickRole(role, e.currentTarget)"
         >
           <td>{{ role.id }}</td>
-          <td>{{ role.description }}</td>
+          <td>{{ role.name }}</td>
         </tr>
       </table>
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="addRole">Создать</button>
-        <button class="btn-small" @click="editRole">Редактировать</button>
-        <button class="btn-small" @click="delitRole">Удалить</button>
+        <span v-if="state.role">
+          <button class="btn-small" @click="editRole">Редактировать</button>
+          <button class="btn-small" @click="deleteRoleReq">В архив</button>
+        </span>
       </div>
     </div>
     <ModalAddRoles
       v-if="state.addPanel"
       :parametrs="state.parametrs"
       @unmount="unmountModalData"
+    />
+    <ChangeRolesModal
+      v-if="state.showChangeRoleModal"
+      :parametrs="state.parametrs"
+      @unmount="unmountChangeRoleData"
+    />
+    <ModalChangeRoleVotiong
+      v-if="state.showChangeModal"
+      @unmount="unmountModalVotingData"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -39,15 +50,23 @@ import ModalAddRoles from '@/components/DolznUser/ModalAddRoles';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useRolesStore } from '@/stores/roles.ts';
+import { eSelectSpan } from '@/js/methods';
+import { useUsersStore } from '@/stores/users';
+import ChangeRolesModal from '@/components/DolznUser/ChangeRolesModal.vue';
+import ModalChangeRoleVotiong from '@/components/DolznUser/ModalChangeRoleVotiong.vue';
 
 const authStore = useAuthStore();
+const usersStore = useUsersStore();
 const rolesStore = useRolesStore();
 const state = reactive({
-  role: Object,
+  role: null,
+  element: null,
   addPanel: false,
   parametrs: '',
   loader: false,
-
+  usersWithRole: [],
+  showChangeModal: false,
+  showChangeRoleModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -64,6 +83,21 @@ const addRole = () => {
   state.addPanel = true;
 };
 
+const unmountModalVotingData = data => {
+  state.showChangeModal = false;
+  state.showChangeRoleModal = data;
+};
+const unmountChangeRoleData = async role => {
+  state.loader = true;
+  state.showChangeRoleModal = false;
+  if (state.role.id !== role.id) {
+    const responce = await usersStore.changeRoleById(role.id, state.role.id);
+    if (responce) {
+      await deleteRole();
+    }
+  }
+  state.loader = false;
+};
 const editRole = () => {
   if (isEmpty(state.role)) {
     return showMessage('Ошибка', 'Выберите объект для редактирования', 'e');
@@ -71,8 +105,8 @@ const editRole = () => {
   state.parametrs = {
     type: 'edit',
     id: state.role.id,
-    value: state.role.value,
-    description: state.role.description
+    description: state.role.description,
+    name: state.role.name
   };
   state.addPanel = true;
 };
@@ -91,28 +125,40 @@ const unmountModalData = async param => {
       : showMessage('', 'Новая роль добавлена', 's');
   } else if (param.type == 'edit') {
     const message = await rolesStore.editRoleById(param);
-    message === 'error'
+    message?.length
       ? showMessage('', 'Не удалось обновить роль', 'e')
       : showMessage('', 'Роль успешно обновлена', 's');
   } else if (param.type == 'error') showMessage('', param.message, 'e');
-
+  state.role = null;
+  state.element.classList.remove('td-row-all');
   state.loader = false;
 };
 
-const clickRole = role => {
+const clickRole = (role, e) => {
+  state.element = eSelectSpan(state.element, e);
   state.role = role;
 };
-
-const delitRole = async () => {
-  if (isEmpty(state.role)) return 0;
-
+const deleteRole = async () => {
   state.loader = true;
   const result = await rolesStore.removeRole({ id: state.role.id });
-  state.loader = false;
-
   if (result == 'error')
-    return showMessage('', 'Не получилось удалить роль', 'e');
+    return showMessage('', 'Не получилось перенести роль в архив', 'e');
   showMessage('', 'Роль успешно удалена', 's');
+  state.loader = false;
+};
+
+const deleteRoleReq = async () => {
+  if (isEmpty(state.role)) return 0;
+  state.loader = true;
+
+  state.usersWithRole = await usersStore.getUserWithRole(state.role.id);
+  if (!state.usersWithRole.length) {
+    await deleteRole();
+  } else {
+    state.showChangeModal = true;
+  }
+
+  state.loader = false;
 };
 
 onMounted(async () => {

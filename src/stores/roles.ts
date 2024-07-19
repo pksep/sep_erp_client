@@ -33,8 +33,8 @@ export const useRolesStore = defineStore('roles', {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          description: param.dolzn,
-          value: param.short_dolzn
+          name: param.dolzn,
+          description: param.description
         })
       });
 
@@ -50,13 +50,14 @@ export const useRolesStore = defineStore('roles', {
         },
         body: JSON.stringify({
           id: param.id,
-          description: param.dolzn,
-          value: param.short_dolzn
+          description: param.description,
+          name: param.dolzn
         })
       });
 
-      if (res.status != 201) return 'error';
-      this.fetchRoles();
+      if (res.status != 201) return false;
+
+      this.changeRole(await res.json());
     },
     async fetchUpdateAccessesRole(data) {
       const res = await Reqi(`api/roles/accesses`, {
@@ -71,6 +72,11 @@ export const useRolesStore = defineStore('roles', {
       if (!res) return false;
       this.fetchRoles();
       return true;
+    },
+    changeRole(role) {
+      this._roles = this._roles.map(currentRole =>
+        currentRole.id === role.id ? role : currentRole
+      );
     },
     updateRoles(roles) {
       this._roles = roles;

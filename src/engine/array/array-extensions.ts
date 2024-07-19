@@ -1,10 +1,9 @@
 /**
  * Возвращает новый массив, содержащий только уникальные элементы исходного массива.
  *
- * @template T Тип элементов в массиве.
- * @this {T[]} Исходный массив, из которого будут удалены дубликаты.
- * @returns {T[]} Новый массив с уникальными элементами.
- */
-Array.prototype.unique = function <T>(this: T[]): T[] {
-  return [...new Set(this)];
-};
+ **/
+Object.defineProperty(Array.prototype, 'unique', {
+  value: function() {
+    return [...new Set(this)];
+  }
+});

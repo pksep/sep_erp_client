@@ -1,6 +1,10 @@
+import { WorkingType } from '@/stores/enums/production-task';
+import { OrderTypeEnum } from '../../ProductionTask/enums/enum';
+
 export interface IFilterObject {
-  productionWorkType: WorkerType;
+  productionWorkType: WorkingType;
   typeOperationId: number | null;
+  employeId: number;
   searchStr: string;
   byParents: {
     productIds: number[];
@@ -8,12 +12,10 @@ export interface IFilterObject {
     detalIds: number[];
   };
   byOrder: {
-    customer: string | null;
+    customer: OrderTypeEnum | null;
     orderId: number | null;
   };
-  onlyDeficit: boolean;
-  shipmentsModalKey: string | null;
-  shipmentsCustomer: string[];
+  onlyDeficit?: boolean;
 }
 
 export interface IStateBoardFilter {

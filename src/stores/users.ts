@@ -29,11 +29,16 @@ export const useUsersStore = defineStore('users', {
       if (result.statusCode == 400)
         return { type: 'error', message: result.message };
       else if (result.id)
-        return { type: 'success', message: 'Пользователь успешно создан' };
+        return {
+          type: 'success',
+          message: 'Пользователь успешно создан',
+          result
+        };
 
       return {
         type: 'error',
-        message: 'Произошла ошика при добавлении пользователя'
+        message: 'Произошла ошика при добавлении пользователя',
+        result
       };
     },
     async updateUser(data) {
@@ -44,6 +49,21 @@ export const useUsersStore = defineStore('users', {
 
       if (!res.ok) return false;
       return res;
+    },
+    async changeRoleById(id: number, oldId: number) {
+      const res = await Req(`api/users/role/${id}/${oldId}`, {
+        method: 'post'
+      });
+      if (!res.ok) return false;
+
+      return res.json();
+    },
+
+    async getUserWithRole(id: number) {
+      const res = await Req(`api/users/role/${id}`);
+      if (!res.ok) return [];
+
+      return res.json();
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей

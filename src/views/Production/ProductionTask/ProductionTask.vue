@@ -15,7 +15,8 @@
     <div class="table-container">
       <TaskTable
         :items="state.getProductionTask"
-        @click="selectRows"
+        @unmount-click="selectRows"
+        @unmount-dbclick="dbClickRows"
         @changeStatus="changeStatus"
       />
       <div>
@@ -25,17 +26,25 @@
           :key="state.userPositionTableKey"
         />
       </div>
+      <ModalOneProductionTask
+        :production-task-id="state.selectProductionTaskId"
+        v-if="state.selectProductionTaskId"
+        :key="state.modalProductionTaskKey"
+      />
     </div>
     <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup>
-import TaskTable from './TaskTable';
-import TaskByUsersTable from './TaskByUsersTable';
+import TaskTable from '@/views/Production/ProductionTask/TaskTable';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import { onMounted, reactive, computed } from 'vue';
-import { useProductionTaskStore } from '../../../stores/production-task';
+import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
+import { showMessage } from '@/js';
+import { v4 as uuidv4 } from 'uuid';
+import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
@@ -48,7 +57,9 @@ const state = reactive({
   getUsers: computed(() => {
     return usersStore.getUsers;
   }),
-  loader: true
+  loader: true,
+  selectProductionTaskId: null,
+  modalProductionTaskKey: null
 });
 
 const selectRows = item => {
@@ -62,7 +73,9 @@ const selectRows = item => {
     const unicalsUsers = new Set();
 
     operationPositions.forEach(operation =>
-      operation.employeeIds.forEach(userId => unicalsUsers.add(userId))
+      operation.employeePositions.forEach(userPosition =>
+        unicalsUsers.add(userPosition.userId)
+      )
     );
 
     for (const userId of Array.from(unicalsUsers)) {
@@ -81,16 +94,23 @@ const selectRows = item => {
 };
 
 const changeStatus = async item => {
-  await productionTaskStore.updateStatusProductionTask({
+  await productionTaskStore.fetchUpdateStatusProductionTask({
     productionTaskId: item.id,
     status: item.status
   });
 };
 
+const dbClickRows = item => {
+  const { id: _id } = item;
+  if (!_id) return showMessage('', 'Произошла ошибка', 'w');
+  state.selectProductionTaskId = _id;
+  state.modalProductionTaskKey = uuidv4();
+};
+
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();
   state.loader = true;
-  await productionTaskStore.getProductionTaskPagination({
+  await productionTaskStore.fetchGetProductionTaskPagination({
     page: 1
   });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
@@ -102,9 +122,11 @@ onMounted(async () => {
 .btn-control {
   height: auto;
 }
+
 .btn-control > button {
   margin-top: 0px;
 }
+
 .table-container {
   display: flex;
   height: fit-content;

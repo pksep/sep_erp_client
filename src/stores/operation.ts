@@ -1,3 +1,4 @@
+import { movingPositionsInArray } from '@/js/moving';
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 
@@ -155,27 +156,15 @@ export const useOperationStore = defineStore('operation', {
     },
     /**
      * parametrs.inx: number;
-     * parametrs.positionTo: "top" || "bottom"
+     * parametrs.positionTo: "top" | "bottom"
      */
     movingOperation(parametrs) {
-      const variable = this._operationNewList[parametrs.inx];
-      if (!variable) return false;
-      if (
-        parametrs.positionTo == 'top' &&
-        this._operationNewList[parametrs.inx - 1]
-      ) {
-        this._operationNewList[parametrs.inx] =
-          this._operationNewList[parametrs.inx - 1];
-        this._operationNewList[parametrs.inx - 1] = variable;
-      }
-      if (
-        parametrs.positionTo == 'bottom' &&
-        this._operationNewList[parametrs.inx + 1]
-      ) {
-        this._operationNewList[parametrs.inx] =
-          this._operationNewList[parametrs.inx + 1];
-        this._operationNewList[parametrs.inx + 1] = variable;
-      }
+      this._operationNewList = movingPositionsInArray({
+        items: this._operationNewList,
+        inx: parametrs.inx,
+        positionTo: parametrs.positionTo
+      });
+
       localStorage.setItem(
         'newOperationItem',
         JSON.stringify(this._operationNewList)

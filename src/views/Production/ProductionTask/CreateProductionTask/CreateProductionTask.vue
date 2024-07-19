@@ -17,6 +17,16 @@
         @unmount-save-position="unmountSavePosition"
       />
 
+      <div>
+        <h3>Выбранные позиции</h3>
+        <CommonTable
+          v-if="state.selectedPositionPO.length"
+          :items="state.selectedPositionPO"
+          :key="state.selectTypeForCreatePZ.length"
+          :type-working="state.selectTypeForCreatePZ"
+          :changePrioryIdx="true"
+        />
+      </div>
       <div class="operation-block">
         <div v-if="state.uniqueOperationsAss.length">
           <OperationTable
@@ -57,22 +67,23 @@
 </template>
 
 <script setup lang="ts">
-import CommonTable from './CommonTable.vue';
+import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable';
 import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
-import HeadFilter from './HeadFilter.vue';
-import {
-  ICreateProductionTaskData,
-  useProductionTaskStore,
-  WorkingType
-} from '@/stores/production-task';
-import TaskByUsersTable from '../TaskByUsersTable.vue';
+import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter';
+import { useProductionTaskStore } from '@/stores/production-task';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import { useUsersStore } from '@/stores/users';
-import { IFilterObjectProdTask } from './interfaces/interface';
-import OperationTable from '../OperationTable.vue';
-import CreateProductionTaskFooter from './CreateProductionTaskFooter.vue';
+import {
+  IFilterObjectProdTask,
+  IDescriptionFilters
+} from './interfaces/interface';
+import OperationTable from '@/views/Production/ProductionTask/OperationTable';
+import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/js/';
 import { copyObject } from '@/js/methods';
+import { WorkingType } from '@/stores/enums/production-task';
+import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -97,10 +108,16 @@ const state = reactive({
   metaloworkingPositions: [],
   // Выбранные Сборки для ПЗ
   assemblyPositions: [],
+  // Выбранные сборки / МО для приоритизации
+  selectedPositionPO: [],
+  // ВЫбранный тип для ПЗ
+  selectTypeForCreatePZ: null,
+
   keyOperationsTableAss: null,
   keyOperationsTableMo: null,
 
-  productionOperationType: WorkingType.metall
+  productionOperationType: WorkingType.metall,
+  historySearch: null
 });
 
 const arrayByWorkType = (typeWork: WorkingType) =>
@@ -109,6 +126,8 @@ const arrayByWorkType = (typeWork: WorkingType) =>
     : state.uniqueOperationsMo;
 
 const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
+  state.selectedPositionPO = [];
+
   if (typeWork === WorkingType.ass) {
     state.uniqueOperationsAss = [];
     state.assemblyPositions = [];
@@ -150,8 +169,15 @@ const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
   }
 
   // Отображаем список операций
-  if (typeWork === WorkingType.ass) state.keyOperationsTableAss = uuidv4();
-  if (typeWork === WorkingType.metall) state.keyOperationsTableMo = uuidv4();
+  if (typeWork === WorkingType.ass) {
+    state.keyOperationsTableAss = uuidv4();
+    state.selectedPositionPO = state.assemblyPositions;
+    state.selectTypeForCreatePZ = WorkingType.ass;
+  } else if (typeWork === WorkingType.metall) {
+    state.keyOperationsTableMo = uuidv4();
+    state.selectedPositionPO = state.metaloworkingPositions;
+    state.selectTypeForCreatePZ = WorkingType.metall;
+  }
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
@@ -164,6 +190,16 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     searchStr: filters.searchStr
   };
 
+  const detailSorting: IDescriptionFilters = {
+    byOrder: filters.byOrder,
+    onlyDeficit: filters.onlyDeficit,
+    byParents: {
+      cbedIds: filters.byParents.cbedIds,
+      productIds: filters.byParents.productIds
+    }
+  };
+  state.historySearch = detailSorting;
+
   state.productionOperationType = filters.productionOperationType;
 
   await productionTaskStore.fetchPlanForProductionTask(parametrs);
@@ -175,6 +211,9 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
     typeWork === WorkingType.metall
       ? state.metaloworkingPositions
       : state.assemblyPositions;
+
+  // Добавляем приоритет
+  productionOperations.forEach((el, inx) => (el.idx = inx));
 
   const operations =
     typeWork === WorkingType.metall
@@ -190,6 +229,7 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
 
         return filtersMyPositions.map(el => ({
           id: operation.id,
+          // TODO: remove full_name field
           full_name: operation.full_name,
           tOperationId: operation.tOperationId,
           employeeIds: el.selectedUsers
@@ -202,15 +242,17 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   const data: ICreateProductionTaskData = {
     dueDate,
     typeWork,
+    details_filters: state.historySearch,
     productionOperationPos: productionOperations.map(el => ({
       id: el.id,
+      idx: el.idx,
       quantity: el.myQuantity,
       operationPositions: el.operationPositions
     }))
   };
 
   state.loader = true;
-  const result = await productionTaskStore.createProductionTask(data);
+  const result = await productionTaskStore.fetchCreateProductionTask(data);
 
   result
     ? showMessage('', 'Производственное задание успешно создано', 's')

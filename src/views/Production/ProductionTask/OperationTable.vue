@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
-import ModalOperation from './ModalOperation.vue';
+import ModalOperation from '@/views/Production/ProductionTask/ModalOperation';
 import { IOperationTableProps } from './interfaces/operation-table';
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});

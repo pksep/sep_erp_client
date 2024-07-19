@@ -1,6 +1,7 @@
 import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { defineStore } from 'pinia';
+import { GetOneBuyerDto } from './dto/buyer.dto';
 
 export const useBuyerStore = defineStore('buyer', {
   state: () => ({
@@ -57,6 +58,8 @@ export const useBuyerStore = defineStore('buyer', {
       if (!res) return false;
 
       this.fetchAllBuyers();
+      const result = await res.json();
+      return result;
     },
     async fetchBuyerBan(id) {
       const res = await Req(`api/buyer/${id}`, {
@@ -82,14 +85,8 @@ export const useBuyerStore = defineStore('buyer', {
       const result = await res.json();
       return result;
     },
-    /**
-     * @param {*} dto : {
-     *   id: number
-     *   light?: string
-     * }
-     * @returns
-     */
-    async getById(dto) {
+
+    async getById(dto: GetOneBuyerDto) {
       const res = await Req(`api/buyer/by_id/${dto.id}`);
       if (!res.ok) return false;
 

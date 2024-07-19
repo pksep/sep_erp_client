@@ -15,6 +15,8 @@ import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from './js/unicons';
+import Ylibrary from 'sep-yui';
+import 'sep-yui/styles';
 
 const app = createApp(App);
 const piniaStore = createPinia();
@@ -35,6 +37,7 @@ app
   .use(piniaStore)
   .use(i18n)
   .use(router)
+  .use(Ylibrary)
   .use(setupCalendar, {})
   // @ts-ignore
   .use(Unicon, {

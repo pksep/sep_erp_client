@@ -1,0 +1,429 @@
+<template>
+  <div>
+    <h3>Заказано у поставщиков</h3>
+    <div>
+      <div class="block header_block">
+        <DatePicterRange
+          @unmount_handler="changeDatePicterRange"
+          :fromTodayTime="true"
+        />
+      </div>
+    </div>
+
+    <MiniNavigation
+      @unmount="filterType"
+      :key="state.update_mini_nav"
+      :arrData="[
+        'От Поставщика',
+        'Только Сборки',
+        'Только Металлообработка',
+        !state.arhives ? 'Архив' : 'Не Архив'
+      ]"
+    />
+
+    <div style="width: fit-content">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="width: 99%; height: 550px"
+      >
+        <table>
+          <tr class="fixed_table_10">
+            <th>№ Заказа</th>
+            <th>Дата создания</th>
+            <th>Наименование поставщика</th>
+            <th>№ счета и Дата</th>
+            <th>Сумма, руб.</th>
+            <th>Дата прихода</th>
+            <th>Статус</th>
+            <th>Подробнее</th>
+          </tr>
+          <tr>
+            <td colspan="4">
+              <Search
+                :placeholder="'Поиск по Наименованию или Артиклу'"
+                @unmount="keySearch"
+              />
+            </td>
+          </tr>
+          <tbody v-for="order of state.getAllDeliveries" :key="order">
+            <tr
+              class="td-row"
+              v-if="state.show_dev"
+              @click="e => selectOrder(order, e.target.parentElement)"
+            >
+              <td class="center">{{ order.name }}</td>
+              <td class="center">
+                {{ new Date(order.createdAt).toLocaleDateString('ru-RU') }}
+              </td>
+              <td>
+                {{ order.provider ? order.provider.name : 'Нет поставщика' }}
+              </td>
+              <td class="center">{{ order.number_check }}</td>
+              <td class="center">{{ order.count }}</td>
+              <td class="center">
+                {{ new Date(order.date_shipments).toLocaleDateString('ru-RU') }}
+              </td>
+              <td>{{ order.status }}</td>
+              <td class="center tooltip" @mousemove="getDetals(order)">
+                <div class="tooltiptext">
+                  <table>
+                    <tr>
+                      <th>Артикул</th>
+                      <th>Наименование</th>
+                      <th>ЕИ</th>
+                      <th>Кол-во</th>
+                      <th>Сумма, руб (за шт.)</th>
+                      <th>Примечание</th>
+                    </tr>
+                    <tr
+                      v-for="pos of state.detals_order"
+                      :key="pos?.id"
+                      class="td-row"
+                    >
+                      <td class="center">{{ pos.art }}</td>
+                      <td class="center">{{ pos.name }}</td>
+                      <td class="center">
+                        <span v-if="pos.units_type == 1">шт</span>
+                        <span v-if="pos.units_type == 2">л</span>
+                        <span v-if="pos.units_type == 3">кг</span>
+                        <span v-if="pos.units_type == 4">м</span>
+                        <span v-if="pos.units_type == 5">м.куб</span>
+                      </td>
+                      <td class="center">{{ pos.kol }}</td>
+                      <td class="tooltip center">
+                        {{ pos.sum }}
+                        <span class="tooltiptext"
+                          >Общая сумма:
+                          {{ Number(pos.kol) * Number(pos.sum) }}</span
+                        >
+                      </td>
+                      <td>{{ pos.description }}</td>
+                    </tr>
+                  </table>
+                </div>
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
+
+          <!-- Workers-->
+          <tbody v-for="work of state.getWorkings" :key="work">
+            <tr class="td-row" @click="openWorkers(work)">
+              <td class="center">
+                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+              </td>
+              <!-- Номер заказа -->
+              <td class="center">{{ work.date_order }}</td>
+              <!-- Дата заказа -->
+              <td class="center">
+                {{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
+              </td>
+              <!-- Поставщик -->
+              <td class="center">{{ work.date_order }}</td>
+              <!-- Номер счета и дата -->
+              <td class="center">-</td>
+              <!-- Сумма -->
+              <td class="center">-</td>
+              <!-- Дата прихода -->
+              <td>В работе</td>
+              <!-- Статус -->
+              <td class="center tooltip">
+                <!-- Подробнее -->
+                <div class="tooltiptext">
+                  <table>
+                    <tr>
+                      <th>Артикул</th>
+                      <th>Наименование</th>
+                      <th>Кол-во</th>
+                      <th>Примечание</th>
+                    </tr>
+                    <tbody v-for="item of work.items" :key="item">
+                      <tr>
+                        <td>
+                          {{
+                            item.detal?.articl ||
+                            item.cbed?.articl ||
+                            item.product?.articl
+                          }}
+                        </td>
+                        <td>
+                          {{
+                            item.detal?.name ||
+                            item.cbed?.name ||
+                            item.product?.name
+                          }}
+                        </td>
+                        <td>{{ item.count_shipments }}</td>
+                        <td>{{ item.description }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-small btn-add" @click="addOrder">
+          Создать заказ
+        </button>
+      </div>
+    </div>
+    <ModalAddOrder
+      v-if="state.showAddOrder"
+      :key="state.AddOrderKey"
+      @unmount="unmount_order"
+      :order_parametr="state.order_parametr"
+    />
+    <ModalWorker
+      :select_worker_id="state.select_worker_id"
+      v-if="state.show_worker && state.select_worker_id"
+      :acess="state.hasAcess"
+      :key="state.key_worker"
+      @unmount_working="unmount_working"
+    />
+    <Loader v-if="state.loader" />
+  </div>
+</template>
+<script setup>
+import { random } from 'lodash';
+import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
+import ModalWorker from '@/components/Sclad/ModalWorker';
+import { eSelectSpan } from '@/js/methods';
+import DatePicterRange from '@/UI/DatePicterRange';
+import { useProvidersStore } from '@/stores/providers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { reactive, computed, watch, onMounted } from 'vue';
+import { useWorkingStore } from '@/stores/working';
+import { dateToTimestampFormat } from '@/js';
+import { handleScroll } from '@/js/pagination';
+
+const workingsStore = useWorkingStore();
+const authStore = useAuthStore();
+const providerStore = useProvidersStore();
+const state = reactive({
+  currentPage: 1,
+  searchString: '',
+  dateRange: {
+    start: dateToTimestampFormat(new Date(new Date().setHours(12, 0, 0, 0))),
+    end: dateToTimestampFormat(new Date(new Date().setHours(23, 59, 59, 999)))
+  },
+  select_nav: 1,
+  isScrolling: false,
+
+  showAddOrder: false,
+  AddOrderKey: random(1, 999),
+
+  detals_order: [],
+  span: null,
+  order: null,
+  order_parametr: null,
+
+  loader: false,
+
+  show_dev: true,
+  show_work: true,
+
+  select_worker_id: null,
+  show_worker: false,
+  key_worker: random(1, 999),
+  arhives: false,
+
+  update_mini_nav: 0,
+  getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
+  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getWorkings: computed(() => workingsStore.getWorkings),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess(
+      'sclad',
+      'changeEverything',
+      'orderingSuppliers',
+      true
+    )
+  )
+});
+watch(
+  () => state.dateRange,
+  async (newVal, oldVal) => {
+    if (
+      String(newVal.end) !== String(oldVal?.end) ||
+      String(newVal.start) !== String(oldVal?.start)
+    ) {
+      state.loader = true;
+      clearPaginationData();
+      state.arhives = false;
+      providerStore.clearDelivery();
+      workingsStore.clearWorkings();
+      await updateData();
+      state.loader = false;
+    }
+  }
+);
+const unmount_order = async () => {
+  state.loader = true;
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+  await updateData();
+  state.order_parametr = null;
+  state.loader = false;
+};
+
+const unmount_working = async _id => {
+  if (!_id) return false;
+  workingsStore.deleteOneWorkign(_id);
+  await workingsStore.fetchOneWorking(_id);
+};
+
+const addOrder = () => {
+  state.showAddOrder = true;
+  state.AddOrderKey = random(1, 999);
+
+  state.order_parametr = null;
+};
+
+const getDetals = order => {
+  if (order.delivery_position_list)
+    state.detals_order = order.delivery_position_list;
+};
+
+const selectOrder = (order, span) => {
+  state.order = order;
+  state.span = eSelectSpan(state.span, span);
+};
+
+const changeDatePicterRange = async val => {
+  state.dateRange = {
+    start: dateToTimestampFormat(val.start),
+    end: dateToTimestampFormat(val.end)
+  };
+};
+
+const clearPaginationData = () => {
+  state.currentPage = 1;
+  state.searchString = '';
+};
+
+const filterType = async number => {
+  if (number === state.select_nav && number !== 5) return;
+  state.show_work = false;
+  state.show_dev = false;
+  state.loader = true;
+  if (number !== 5) {
+    state.arhives = false;
+  }
+  clearPaginationData();
+
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+
+  if (number === 1) {
+    state.show_work = true;
+    state.show_dev = true;
+  } else if (number === 2) {
+    state.show_dev = true;
+  } else if (number < 5) {
+    state.show_work = true;
+  } else if (number === 5) {
+    state.arhives = !state.arhives;
+  }
+  state.select_nav = number;
+  await updateData();
+  state.loader = false;
+};
+const updateData = async () => {
+  state.loader = true;
+  if (state.select_nav <= 2 || state.select_nav === 5) {
+    await providerStore.fetchGetDeliveriesPagination({
+      dateRange: state.dateRange,
+      page: state.currentPage
+    });
+  }
+
+  if (state.select_nav === 1 || state.select_nav > 2) {
+    await workingsStore.fetchAllWorkingsWithPagination({
+      page: state.currentPage,
+      searchString: state.searchString,
+      typeFilter: state.select_nav,
+      isArchive: state.arhives,
+      dateRange: state.dateRange
+    });
+  }
+
+  state.loader = false;
+};
+
+const openWorkers = obj => {
+  state.select_worker_id = obj.id;
+  state.show_worker = true;
+  state.key_worker = random(1, 999);
+};
+
+const keySearch = async str => {
+  state.loader = true;
+  clearPaginationData();
+  state.arhives = false;
+  state.searchString = str;
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+  await updateData();
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await updateData();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  state.loader = true;
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAllDeliveriesCount + state.getWorkingsCount,
+    state.getAllDeliveries.length + state.getWorkings.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+  state.loader = false;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  providerStore.clearDelivery();
+  workingsStore.clearWorkings();
+  await updateData();
+  state.loader = false;
+});
+</script>
+
+<style scoped>
+.tooltiptext {
+  margin-top: 40px;
+}
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 70vh !important;
+  overflow-y: scroll;
+}
+</style>

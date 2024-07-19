@@ -16,7 +16,7 @@
       :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <Loader v-if="state.loader" />
-    <table v-else class="provider_table">
+    <table class="provider_table">
       <tr>
         <th>ИНН</th>
         <th style="width: 440px">Наименование покупателя</th>
@@ -24,7 +24,7 @@
       <tr>
         <td colspan="2">
           <Search
-            :placeholder="`Поиск по ${state.allBuyer?.length} наименованиям`"
+            :placeholder="`Поиск по наименованиям и ИНН`"
             @unmount="keySearch"
           />
         </td>

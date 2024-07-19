@@ -69,8 +69,8 @@
                 <tr>
                   <td>
                     {{
-                      state.file[file_increment]
-                        ? state.file[file_increment].name
+                      state.file[state.file_increment]
+                        ? state.file[state.file_increment].name
                         : ''
                     }}
                   </td>

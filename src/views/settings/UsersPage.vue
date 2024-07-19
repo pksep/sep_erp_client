@@ -205,7 +205,7 @@ const userShow = async ({ id: _id }) => {
   const user = await usersStore.getUserById(_id);
   state.loader = false;
 
-  state.roles = user.role ? user.role.description : '';
+  state.roles = user.role ? user.role.name : '';
   state.initial = user.initial;
   state.tabel = user.tabel;
   state.adress = user.adress;

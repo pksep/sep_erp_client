@@ -220,12 +220,10 @@ onMounted(async () => {
     el.users = el.users.map(user => user.id);
   }
 
-  console.log('getUsers: ', state.getUsers);
-
   state.getUsers.forEach(element => {
     state.optionsUsers.push({
       value: element.id,
-      label: `${element.tabel + ' ' + element.login + ' ' + element.role.description}`
+      label: `${element.tabel + ' ' + element.login + ' ' + element.role.name}`
     });
   });
 

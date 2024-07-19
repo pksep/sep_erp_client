@@ -23,7 +23,7 @@ export default function accessesFunction(path, accesses) {
     // BASE PROVIDER
     case '/baseprovider':
       return accesses.baseProvider.read;
-    case '/baseprovider/addedit/edit' || '/baseprovider/addedit/add':
+    case '/provider/edit' || '/baseprovider/addedit/add':
       return accesses.baseProvider.changeEverything;
     // BASE TOOLS
     case '/basetools':

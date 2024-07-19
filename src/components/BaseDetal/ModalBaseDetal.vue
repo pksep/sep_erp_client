@@ -131,13 +131,13 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '../BaseProduct/TableProduct.vue';
-import TableCbed from '../CbEd/TableCbed.vue';
-import TableDetal from './TableDetal.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableCbed from '@/components/CbEd/TableCbed';
+import TableDetal from '@/components/BaseDetal/TableDetal';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

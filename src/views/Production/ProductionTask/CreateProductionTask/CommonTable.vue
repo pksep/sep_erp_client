@@ -25,11 +25,19 @@
           <th>Время изготовления 1шт</th>
           <th>Свое кол-во</th>
           <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th style="cursor: pointer">Выбрать</th>
+          <th style="cursor: pointer" v-if="props.delitePosition">Удалить</th>
+          <th style="cursor: pointer" v-else>Выбрать</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(item, inx) of state.items" :key="item.id" class="td-row">
+        <tr
+          v-for="(item, inx) of state.items"
+          :key="item.id"
+          class="td-row"
+          :draggable="props.changePrioryIdx ? true : false"
+          @dragstart="e => dragstartPriory(e)"
+          @dragleave="e => dragleavePriory(e, inx)"
+        >
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
           <td class="center" v-if="props.typeWorking === WorkingType.ass">
@@ -85,7 +93,7 @@
         </tr>
       </tbody>
     </table>
-    <div class="footer">
+    <div class="footer" v-if="!props.changePrioryIdx">
       <button class="btn-small" @click="showAllItems">СМ Все</button>
       <button class="btn-small" @click="showOnlySelected">
         СМ. Только Отмеченные
@@ -118,11 +126,12 @@ import { dateToFormat, showMessage } from '@/js';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '../../../../stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task';
 import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import { movingPositionsInArray } from '@/js/moving';
 
 const usersStore = useUsersStore();
 
@@ -150,7 +159,9 @@ const state = reactive({
   selectEntityId: null,
   randomKeyDetalModal: null,
   randomKeyCbedModal: null,
-  randomKeyProductModal: null
+  randomKeyProductModal: null,
+
+  screenY: 0
 });
 
 const returnFirstDate = entity => {
@@ -200,10 +211,11 @@ const changeMyQuntity = (item, element) => {
 const toggleEntity = (item, e) => {
   e.classList.toggle('checkbox_block_select');
 
+  console.log('item: ', item);
   const findItem = state.selectedEntityes.find(el => el.id === item.id);
   if (findItem) {
     state.selectedEntityes = state.selectedEntityes.filter(
-      item => item.id != item.id
+      el => el.id != item.id
     );
 
     return changePositionEvent();
@@ -218,6 +230,8 @@ const changePositionEvent = () => {
     items: state.selectedEntityes,
     typeWorking: props.typeWorking
   });
+
+  if (props.delitePosition) state.selectedEntityes = [];
 };
 
 const emitSelectedList = () => {
@@ -244,6 +258,30 @@ const openInformationModal = item => {
   }
 
   state.randomKeyDetalModal = uuidv4();
+};
+
+const dragstartPriory = event => {
+  if (event.screenY) state.screenY = event.screenY;
+};
+
+const dragleavePriory = (event, inx: number) => {
+  const movingData = {
+    items: state.items,
+    inx,
+    positionTo: event.positionTo
+  };
+  if (state.screenY && event.screenY) {
+    if (state.screenY > event.screenY) {
+      movingData.positionTo = 'top';
+      state.items = movingPositionsInArray(movingData);
+    }
+    if (state.screenY < event.screenY) {
+      movingData.positionTo = 'bottom';
+      state.items = movingPositionsInArray(movingData);
+    }
+  }
+
+  state.screenY = 0;
 };
 </script>
 

@@ -18,7 +18,7 @@
           v-model="obj.roles"
         >
           <option v-for="role in state.allRoles" :key="role" :value="role.id">
-            {{ role.description }}
+            {{ role.name }}
           </option>
         </select>
         <select class="select-small" v-else>
@@ -49,7 +49,7 @@
         <span>Логин: </span>
         <input type="text" v-model.trim="obj.login" />
       </p>
-      <p class="flex" v-if="$route.params.action !== 'edit'">
+      <p class="flex" v-if="route.params.action !== 'edit'">
         <span>Пароль: </span>
         <input type="text" v-model.trim="obj.password" />
       </p>
@@ -185,7 +185,7 @@
     <div class="edit-save-block block" v-if="state.hasAcess">
       <button
         class="btn-status"
-        v-if="$route.params.action == 'edit'"
+        v-if="route.params.action == 'edit'"
         @click="bannedUser"
       >
         В архив
@@ -206,7 +206,7 @@
       :fileArrModal="state.file_base"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -318,10 +318,13 @@ const saveData = async () => {
   }
 
   state.loader = true;
-  const { type, message } = await usersStore.saveUser(state.formData);
+  const { type, message, result } = await usersStore.saveUser(state.formData);
   state.loader = false;
-
-  setTimeout(() => router.push('/employee/'), 1000);
+  setTimeout(() => {
+    router.push({
+      path: `/employee/edit/${result.id}`
+    });
+  }, 3000);
 
   if (type === 'error') return showMessage('Ошибка', message, 'e');
   showMessage('Успешно', 'Пользователь успешно создан', 's');

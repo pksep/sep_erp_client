@@ -20,24 +20,20 @@ let recursive = false;
  */
 async function checkedJsonList(izd, state, firstCalled = false) {
   if (!state) return false;
-
+  const scopedIzd = { ...izd };
   recursive = checkPath();
-
-  if (izd.listCbed) {
-    const { cbedList } = await parseListsToForamt(izd.listCbed);
-
+  const { cbedList, detalList } = await parseListsToForamt(
+    scopedIzd?.listCbed,
+    scopedIzd?.listDetal
+  );
+  if (scopedIzd.listCbed) {
     // Если нет сборок в связях - берем их из списка сборок
-    if (!izd.cbeds)
-      izd.cbeds = cbedList.map(el => {
-        return {
-          ...el
-        };
-      });
+    if (!scopedIzd.cbeds?.length) scopedIzd.cbeds = cbedList.slice();
 
     // Добавляем каждую сборку в список
-    await pushElement(izd.cbeds, cbedList, 'cbed', state, firstCalled);
+    await pushElement(scopedIzd.cbeds, cbedList, 'cbed', state, firstCalled);
 
-    // Пробегаемся по писку сборок и получаем для
+    // Пробегаемся по списку сборок и получаем для
     // них полные данне, чтобы рекурсивно получить содержимое
     for (const cb of cbedList) {
       const res = await store().cbedStore.getOneCbEdSpetification({
@@ -58,18 +54,18 @@ async function checkedJsonList(izd, state, firstCalled = false) {
   }
 
   // Проходим по деталям
-  if (izd?.detals?.length && izd?.listDetal) {
-    const list_detals = izd.listDetal;
-    for (const det in list_detals) {
+  if (scopedIzd.listDetal) {
+    if (!scopedIzd.detals?.length) scopedIzd.detals = detalList.slice();
+    for (const det of detalList) {
       const res = await store().detalStore.getOneDetalSpetification({
-        id: list_detals[det].id,
+        id: det.id,
         is_full: true
       });
-      for (const item of izd.detals) {
+      for (const item of scopedIzd.detals) {
         if (item.id == res.id) item.articl = res.articl;
       }
 
-      for (let i = 0; i < list_detals[det].quantity; i++) {
+      for (let i = 0; i < det.quantity; i++) {
         if (recursive) break;
 
         let mat_true = false;
@@ -80,7 +76,7 @@ async function checkedJsonList(izd, state, firstCalled = false) {
           if (material.id == res.mat_zag) {
             mat_true = true;
             material_find = material;
-            list_detals[det].zag = material;
+            det.zag = material;
             LEN = Number(res?.workpiece_characterization?.length) / 1000 || 0;
             MASS = Number(res?.workpiece_characterization?.mass || 0);
           }
@@ -114,17 +110,35 @@ async function checkedJsonList(izd, state, firstCalled = false) {
           await checkedJsonList({ ...res, materialList: parse_str }, state);
         } else await checkedJsonList(res, state);
       }
-      if (det == list_detals.length - 1)
-        await pushElement(izd.detals, list_detals, 'detal', state, firstCalled);
+      const fineIndexOfDet = detalList.findIndex(detal => detal.id === det.id);
+
+      if (fineIndexOfDet === detalList.length - 1)
+        await pushElement(
+          scopedIzd.detals,
+          detalList,
+          'detal',
+          state,
+          firstCalled
+        );
     }
   }
 
   // Проходим по материалам
-  if (izd.materials && izd.materials.length && izd.materialList && !recursive)
-    await parseMaterialList(izd, izd.materialList, state);
+  if (
+    scopedIzd.materials &&
+    scopedIzd.materials.length &&
+    scopedIzd.materialList &&
+    !recursive
+  )
+    await parseMaterialList(scopedIzd, scopedIzd.materialList, state);
 
-  if (izd.materials && izd.materials.length && izd.listPokDet && !recursive)
-    await parseMaterialList(izd, izd.listPokDet, state);
+  if (
+    scopedIzd.materials &&
+    scopedIzd.materials.length &&
+    scopedIzd.listPokDet &&
+    !recursive
+  )
+    await parseMaterialList(scopedIzd, scopedIzd.listPokDet, state);
 }
 
 async function parseMaterialList(izd, materialJson, state) {
@@ -152,6 +166,7 @@ async function pushElement(
   firstCalled = false
 ) {
   if (!state) return false;
+
   // Проходим по массиву полных объектов
   for (const element of elements) {
     let quantity = 1;
@@ -159,6 +174,7 @@ async function pushElement(
     element.type = type;
     element.obj = { id: element.id, articl: element?.articl || element?.art };
     // Проходим по распарсеному списку
+
     for (const item of list_pars) {
       let id;
       switch (type) {
@@ -242,7 +258,11 @@ async function pushElement(
         if (!check_dublecate) {
           arr.push({
             type,
-            obj: { ...element },
+            obj: {
+              id: element.id,
+              name: element.name,
+              articl: element.articl
+            },
             kol: Number(quantity),
             ava_path
           });
@@ -250,7 +270,11 @@ async function pushElement(
       } else {
         arr.push({
           type,
-          obj: { ...element },
+          obj: {
+            id: element.id,
+            name: element.name,
+            articl: element.articl
+          },
           kol: Number(quantity),
           ava_path
         });

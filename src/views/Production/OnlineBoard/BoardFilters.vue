@@ -77,7 +77,7 @@ import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
-import { WorkingType } from '../../../stores/production-task';
+import { WorkingType } from '@/stores/enums/production-task';
 
 enum ShipmentsType {
   sclad = 'sclad',
@@ -102,12 +102,12 @@ const state = reactive<IStateBoardFilter>({
     byOrder: {
       customer: null,
       orderId: null
-    },
+    }
+  },
 
-    shipmentsModalKey: null,
-    shipmentsInclude: [],
-    shipmentsCustomer: [ShipmentsType.sclad, ShipmentsType.buyer]
-  }
+  shipmentsModalKey: null,
+  shipmentsInclude: [],
+  shipmentsCustomer: [ShipmentsType.sclad, ShipmentsType.buyer]
 });
 
 const randomUUID = () => uuidv4();
@@ -147,7 +147,10 @@ const unmounEmployeOrOperation = result => {
 };
 
 const unmountByProductionType = result => {
-  state.filterObject.productionWorkType = ['metall', 'ass'][--result];
+  state.filterObject.productionWorkType = [
+    WorkingType.metall,
+    WorkingType.metall
+  ][--result];
 
   emit('unmount', state.filterObject);
 };

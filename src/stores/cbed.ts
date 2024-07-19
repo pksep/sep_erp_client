@@ -1,7 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from './interfaces/cbed/interfaces';
-import { GetOneCbedDto } from './dto/cbed.dto';
+import { GetOneCbedDto, GetRemainsCbedDto } from './dto/cbed.dto';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -9,7 +9,7 @@ export const useCbedStore = defineStore('cbed', {
     _cbedCount: 0,
     _middleware_state: [],
     _filterCbed: [],
-    _select_cbed: {},
+    _select_cbed: null,
 
     _tmp_attention: [],
     _tmp_operation: [],
@@ -50,7 +50,24 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbedPagination(result);
       return result;
     },
-
+    async getCbedRemains(data: GetRemainsCbedDto) {
+      const res = await Req(`api/cbed/sclad/remains`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          page: data.page,
+          searchString: data.searchString,
+          listCbedIds: JSON.stringify(data.listCbedIds)
+        })
+      });
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.addAllCbedPagination(result);
+      return result;
+    },
     async getAllCbed(data: GetAllCbedData) {
       const light = data.light || false;
       const relativeId = data?.relativeId || 0;

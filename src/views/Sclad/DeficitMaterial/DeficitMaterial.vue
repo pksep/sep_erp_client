@@ -1,0 +1,225 @@
+<template>
+  <div>
+    <h3>Дефицит материалов</h3>
+    <div class="header_block">
+      <p>
+        <label for="order1">Все: </label>
+        <input
+          type="radio"
+          id="order1"
+          name="order"
+          @click="e => filterAll(e.target.checked)"
+        />
+        <label for="order2">Заказано: </label>
+        <input
+          type="radio"
+          id="order2 "
+          name="order"
+          @click="e => filterOrder(e.target.checked, 'yes')"
+        />
+        <label for="order3">Не Заказано: </label>
+        <input
+          type="radio"
+          id="order3"
+          name="order"
+          @click="e => filterOrder(e.target.checked, 'no')"
+        />
+        <label for="order4">Дефицит общий: </label>
+        <input
+          type="radio"
+          id="order4"
+          name="order"
+          @click="e => filterOrder(e.target.checked, 'def')"
+        />
+        <label for="order5">Дефицит по заказам покупателя: </label>
+        <input
+          type="radio"
+          id="order5"
+          name="order"
+          @click="e => filterOrder(e.target.checked, 'ship')"
+        />
+        <label for="order6">Все Дефициты: </label>
+        <input
+          type="radio"
+          id="order6"
+          name="order"
+          @click="e => filterOrder(e.target.checked, 'all_def')"
+        />
+      </p>
+    </div>
+
+    <div style="width: max-content">
+      <div class="scroll-table table_material">
+        <ShipmentList
+          :modelsInclude="['product', 'cbed', 'detal']"
+          @unmount_set="unmount_order"
+          @unmount_clear="unmount_clear"
+          @update_data="clearAllMaterial"
+          :byCustomer="['buyer']"
+        />
+
+        <div class="typemateiral-body">
+          <h4>Фильтр по категориям</h4>
+          <div class="menu_span" @click="isShowTableFilter">
+            <span>{{
+              state.is_show_table_filter ? 'Скрыть' : 'Показать'
+            }}</span>
+          </div>
+          <TableTypeMaterial
+            v-if="!state.loader && state.is_show_table_filter"
+          />
+        </div>
+        <TableMaterial :type_view="'def'" v-if="!state.loader" />
+      </div>
+      <div class="container__out-btn-control">
+        <div class="btn-control out-btn-control wh_80p">
+          <button class="btn-small" @click="exportExcel">
+            Выгрузка в Excel
+          </button>
+          <button class="btn-small" @click="printPage">Печать отчета</button>
+        </div>
+      </div>
+    </div>
+    <Loader v-if="state.loader" />
+  </div>
+</template>
+<script setup>
+import * as XLSX from 'xlsx';
+import print from 'print-js';
+import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
+import TableTypeMaterial from '@/components/Sclad/DeficitMaterial/TableTypeMaterial';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import { reactive } from 'vue';
+import { useMaterialStore } from '@/stores/material';
+import { useDeficitStore } from '@/stores/deficit';
+
+const deficitStore = useDeficitStore();
+const materialStore = useMaterialStore();
+
+const state = reactive({
+  filter_order: false,
+  all_type_order: true,
+  loader: false,
+
+  is_show_table_filter: true
+});
+
+const unmount_order = order => {
+  materialStore.filterMaterialBySpetification([
+    ...order.cbed_ids,
+    order.product_id,
+    order.detal_ids
+  ]);
+};
+
+const unmount_clear = async () => {
+  state.loader = true;
+  setTimeout(() => (state.loader = false), 1000);
+};
+
+const printPage = () => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Дефицит материалов',
+    ignoreElements: ['operation', 'doc', 'discription'],
+    font_size: '10pt'
+  });
+};
+
+const clearAllMaterial = async () => {
+  state.loader = true;
+  materialStore.clearMaterial();
+  await deficitStore.fetchGetAllDeficitPPM({ default: 'all' });
+  state.loader = false;
+};
+
+const exportExcel = () => {
+  const workbook = XLSX.utils.table_to_book(
+    document.getElementById('tablebody'),
+    {
+      header: ['dsf', 'fdg'],
+      sheet: 'Дефицит Материалов'
+    }
+  );
+
+  const wscols = [{ wch: 1 }, { wch: 40 }];
+  workbook.Sheets['Дефицит Материалов']['!cols'] = wscols;
+  workbook.Sheets['Дефицит Материалов']['!cols'][0] = { hidden: true };
+  workbook.Sheets['Дефицит Материалов']['!cols'][2] = { hidden: true };
+  workbook.Sheets['Дефицит Материалов']['!cols'][3] = { hidden: true };
+  workbook.Sheets['Дефицит Материалов']['!cols'][17] = { wch: 15 };
+  workbook.Sheets['Дефицит Материалов']['!cols'][18] = { hidden: true };
+
+  const wopts = {
+    bookType: 'xlsx',
+    bookSST: false,
+    type: 'base64'
+  };
+
+  const wbout = XLSX.write(workbook, wopts);
+
+  const mediaType =
+    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+    wbout;
+  window.location.href = mediaType;
+};
+
+const filterOrder = (check, val) => {
+  state.all_type_order = !check;
+  materialStore.filterMaterialStatus({ status: 'order', val });
+};
+
+const filterAll = val => {
+  state.filter_order = false;
+  materialStore.filterMaterialStatus({ status: 'all', val });
+};
+
+const isShowTableFilter = () => {
+  state.is_show_table_filter = !state.is_show_table_filter;
+};
+</script>
+
+<style scoped>
+.table_material {
+  display: flex;
+  width: fit-content;
+}
+.table_material > div:first-child {
+  display: flex;
+  margin-top: 10px;
+}
+table {
+  height: fit-content;
+}
+
+.header_block {
+  display: flex;
+}
+label {
+  cursor: pointer;
+  user-select: none;
+}
+.typemateiral-body {
+  position: relative;
+  width: fit-content;
+  margin-left: 10px;
+  background: #fff;
+}
+.typemateiral-body > div {
+  background: #fff;
+}
+.typemateiral-body > .menu_span span {
+  font-weight: bold;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.typemateiral-body > .menu_span {
+  margin: 0px;
+}
+
+.typemateiral-body > h4 {
+  margin: 0px;
+}
+</style>
