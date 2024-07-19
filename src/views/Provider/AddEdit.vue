@@ -1,0 +1,532 @@
+<template>
+  <div>
+    <h3>
+      {{ route.params.id ? 'Редактировать' : 'Создать' }}
+      поставщика
+    </h3>
+    <div class="block">
+      <span>Наименование:</span>
+      <input class="input_name" type="text" v-model="state.obj.name" />
+      <span>ИНН:</span>
+      <input type="text" v-model="state.obj.inn" />
+      <span>КПП:</span>
+      <input type="text" v-model="state.obj.cpp" />
+      <label class="label" style="margin: 3px" for="attention">Выделить</label>
+      <input
+        style="width: 10px"
+        type="checkbox"
+        id="attention"
+        v-model="state.attention"
+      />
+    </div>
+    <div class="main_content">
+      <div class="left_content">
+        <div>
+          <h3>Реквизиты</h3>
+          <table class="recvizits">
+            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
+              <th>{{ rek.name }}</th>
+              <td class="td-row">
+                <input
+                  type="text"
+                  class="rek"
+                  :value="rek.description"
+                  @change="e => changeRek(e.target.value, index)"
+                />
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div>
+          <h3>Контакты</h3>
+          <table class="recvizits">
+            <tr
+              class="td-row"
+              v-for="(cont, index) in state.obj.contact"
+              :key="cont"
+              @click="getContact(cont, index)"
+            >
+              <th v-text="cont.initial"></th>
+              <td v-text="cont.description"></td>
+            </tr>
+          </table>
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small" @click="delContact" v-if="state.contact">
+              Удалить
+            </button>
+            <button class="btn-small" @click="editContact" v-if="state.contact">
+              Редактировать
+            </button>
+            <button class="btn-small btn-add" @click="addContact">
+              Добавить
+            </button>
+          </div>
+        </div>
+        <div>
+          <h3>Описание / Примечание</h3>
+          <textarea
+            maxlength="250"
+            v-model="state.obj.description"
+            cols="30"
+            rows="10"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="right_content">
+        <div>
+          <div v-if="state.dataMedia">
+            <h3>Медиа файлы</h3>
+            <MediaSlider
+              v-if="state.dataMedia"
+              :static="true"
+              :data="state.dataMedia"
+              :key="state.dataMedia.length"
+              :width="'width: 30%;'"
+              :width_main="'width: 97%;'"
+            />
+          </div>
+          <h3>Документы</h3>
+          <table style="width: 100%">
+            <tr>
+              <th>Файл</th>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="doc in state.obj.documents"
+              :key="doc"
+              @click="clickDoc(doc)"
+            >
+              <td>{{ doc.name }}</td>
+            </tr>
+          </table>
+          <div style="height: 50px">
+            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          </div>
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
+              Добавить из базы
+            </button>
+          </div>
+        </div>
+        <h3 class="link_h3" @click="openMaterial" style="margin-top: 30px">
+          Поставляемый материал
+        </h3>
+        <TableMaterialFilter :id_product="state.id_product" />
+
+        <div v-if="state.materialList.length">
+          <h3>Добавленные материалы</h3>
+          <div>
+            <table style="width: 100%">
+              <tr>
+                <th>Наименование</th>
+              </tr>
+              <tr
+                v-for="material of state.materialList"
+                :key="material"
+                class="td-row"
+              >
+                <td>{{ material.name }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="link_h3" @click="addInstrument" style="margin-top: 30px">
+            Поставляемый Инструмент
+          </h3>
+          <div>
+            <table style="width: 100%">
+              <tr>
+                <th>Наименование</th>
+              </tr>
+              <tr v-for="tool of state.toolList" :key="tool" class="td-row">
+                <td>{{ tool.name }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="link_h3" @click="addEquipment" style="margin-top: 30px">
+            Поставляемое оборудование
+          </h3>
+          <div>
+            <table style="width: 100%">
+              <tr>
+                <th>Наименование</th>
+              </tr>
+              <tr
+                v-for="equipment of state.equipmentList"
+                :key="equipment"
+                class="td-row"
+              >
+                <td>{{ equipment.name }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="edit-save-block block" v-if="state.hasAcess">
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="addProvider">
+        Сохранить
+      </button>
+    </div>
+    <ModalAddContact
+      :key="state.keyModal"
+      @unmount="unmount"
+      :parametrs="state.contact"
+      v-if="state.isShow"
+    />
+    <ModalBaseMaterial
+      :key="state.modalMaterialKey"
+      v-if="state.modalMaterialIsShow"
+      @unmount_material="unmount_material"
+      :instanMaterial="3"
+      :getOneMaterial="false"
+      :matLightList="true"
+      :allMaterial="state.materialList"
+    />
+    <ModalOpenFile
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+    <BaseTools
+      :key="state.instrumentKey"
+      v-if="state.instrumentMerIsShow"
+      @unmount_instrument="unmount_instrument"
+      :listInstrument="state.toolList"
+    />
+    <ModalBaseEquipment
+      :key="state.eqKey"
+      v-if="state.eqIsShow"
+      @unmount_eq="unmount_eq"
+      :listEquipment="state.equipmentList"
+    />
+    <ModalBaseFiles
+      v-if="state.showModalFile"
+      :key="state.fileModalKey"
+      :fileArrModal="state.obj.documents"
+      @unmount="unmount_filemodal"
+    />
+  </div>
+</template>
+<script setup>
+import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
+import { random, isEmpty } from 'lodash';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import BaseTools from '@/components/Instrument/ModalBaseTool';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import { PATH_TO_FILE_CDN } from '@/js/path';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+
+import { computed, onMounted, reactive } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useProvidersStore } from '@/stores/providers.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useNavigationStore } from '@/stores/navigation';
+
+const route = useRoute();
+const router = useRouter();
+const providerStore = useProvidersStore();
+const authStore = useAuthStore();
+const navigationStore = useNavigationStore();
+const state = reactive({
+  obj: {
+    id: null,
+    name: '',
+    inn: '',
+    cpp: '',
+    description: '',
+    contact: [],
+    rekvisit: [
+      { name: 'Юр. адрес', description: '' },
+      { name: 'Телефон', description: '' },
+      { name: 'Сайт', description: '' },
+      { name: 'Эл.почта', description: '' }
+    ],
+    materials: [],
+    documents: []
+  },
+  keyModal: random(1, 999),
+  isShow: false,
+  contact: null,
+  formData: null,
+  materials: [],
+  id_product: null,
+
+  modalMaterialKey: random(1, 999),
+  modalMaterialIsShow: false,
+  materialList: [],
+  toolList: [],
+  equipmentList: [],
+  toolListId: [],
+  equipmentListId: [],
+
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  instrumentKey: random(1, 999),
+  instrumentMerIsShow: false,
+  eqKey: random(1, 999),
+  eqIsShow: false,
+  attention: false,
+  showModalFile: false,
+  fileModalKey: random(1, 999),
+  dataMedia: [],
+  getSetProvider: computed(() => providerStore.getSetProvider),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('baseProvider', 'changeEverything')
+  )
+});
+
+const unmount = data => {
+  if (!data) return 0;
+  if (state.contact)
+    return (state.obj.contact[state.contact.index] = { ...data });
+  state.obj.contact.push({ ...data });
+};
+
+const unmount_material = res => {
+  if (res.materialList) {
+    state.obj.materials = res.materialList.map(
+      currentMaterial => currentMaterial.id
+    );
+    state.materialList = res.materialList;
+  }
+};
+
+const unmount_eq = eqs => {
+  state.eqs = [];
+  if (!eqs) return false;
+  state.equipmentList = eqs.equipmentList;
+  state.equipmentListId = eqs.equipmentListId;
+};
+
+const unmount_instrument = instrs => {
+  state.toolList = [];
+  if (!instrs) return false;
+
+  state.toolList = instrs.instrumentList;
+  state.toolListId = instrs.instrumentListId;
+};
+
+const addContact = () => {
+  state.contact = null;
+  state.keyModal = random(1, 999);
+  state.isShow = true;
+};
+
+const getContact = (cont, index) => {
+  state.contact = { cont, index };
+};
+
+const delContact = () => {
+  if (!state.contact) return 0;
+  state.obj.contact = state.obj.contact.filter(
+    (a, index) => index != state.contact.index
+  );
+};
+
+const editContact = () => {
+  if (!state.contact) return 0;
+  state.keyModal = random(1, 999);
+  state.isShow = true;
+};
+
+const changeRek = (e, inx) => {
+  state.obj.rekvisit.forEach((rek, index) => {
+    if (index == inx) state.obj.rekvisit[index].description = e.trim();
+  });
+};
+
+const addProvider = async () => {
+  if (state.obj.name.length < 5) return 0;
+
+  if (!state.formData) state.formData = new FormData();
+
+  state.formData.append('name', state.obj.name);
+  const rekvisit = JSON.stringify(state.obj.rekvisit);
+  state.formData.append('rekvisit', rekvisit);
+  const contact = JSON.stringify(state.obj.contact);
+  state.formData.append('contacts', contact);
+  state.formData.append('inn', state.obj.inn);
+  state.formData.append('cpp', state.obj.cpp);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('id', state.obj.id);
+  state.formData.append('attention', state.attention);
+  state.formData.append('materialList', JSON.stringify(state.obj.materials));
+  state.formData.append('toolListId', JSON.stringify(state.toolListId));
+  state.formData.append(
+    'equipmentListId',
+    JSON.stringify(state.equipmentListId)
+  );
+
+  const files = state.obj.documents.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  const res = await providerStore.addOneProvider(state.formData);
+  if (route.params.id) {
+    setTimeout(() => window.location.reload(), 3000);
+  } else {
+    setTimeout(() => {
+      router.push({
+        path: `/provider/edit/${res.id}`
+      });
+    }, 3000);
+  }
+};
+
+const file_unmount = e => {
+  if (!e) return 0;
+  state.formData = e.formData;
+  if (
+    state.formData.getAll('document') &&
+    state.formData.getAll('document').length
+  ) {
+    for (const file of e.formData.getAll('document')) {
+      state.obj.documents.push(file);
+      const sliderData = {
+        path: file.url,
+        type: file.typefile,
+        name: file.name
+      };
+      state.dataMedia.push(sliderData);
+    }
+  }
+};
+
+const openMaterial = () => {
+  state.modalMaterialKey = random(10, 999);
+  state.modalMaterialIsShow = true;
+};
+
+const clickDoc = files => {
+  if (!files) return false;
+  state.itemFiles = files;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
+
+const exit = () => {
+  router.push('/baseprovider');
+  navigationStore.delitPathNavigate(route.path);
+};
+
+const addInstrument = () => {
+  state.instrumentKey = random(1, 999);
+  state.instrumentMerIsShow = true;
+};
+
+const addEquipment = () => {
+  state.eqIsShow = true;
+  state.eqKey = random(10, 999);
+};
+
+const unmount_filemodal = res => {
+  if (res) state.obj.documents = res;
+  state.obj.documents.forEach(file =>
+    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  );
+};
+
+const addFileModal = () => {
+  state.fileModalKey = random(1, 999);
+  state.showModalFile = true;
+};
+
+onMounted(async () => {
+  if (route.params.id) {
+    await providerStore.fetchGetOneProvider(route.params.id);
+    if (isEmpty(state.getSetProvider)) router.push('/baseprovider');
+
+    const provider = state.getSetProvider;
+    if (provider.equipments && provider.equipments.length) {
+      state.equipmentList = provider.equipments;
+      state.equipmentListId = provider.equipments.map(eq => eq.id);
+    }
+    if (provider.nameInstans && provider.nameInstans.length) {
+      state.toolList = provider.nameInstans;
+      state.toolListId = provider.nameInstans.map(tool => tool.id);
+    }
+    state.materials = provider.materials;
+    state.obj.id = provider.id;
+    state.obj.name = provider.name;
+    state.obj.inn = provider.inn;
+    state.obj.cpp = provider.cpp;
+    state.attention = provider.attention;
+    state.obj.description = provider.description;
+
+    if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
+
+    if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
+    if (provider.documents) state.obj.documents = provider.documents;
+    state.obj.documents.forEach(file =>
+      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+    );
+
+    if (provider.materials.length) state.id_product = provider.id;
+  }
+});
+</script>
+
+<style scoped>
+.pointer-files-to-add {
+  margin: 10px;
+  height: 120px;
+  display: flex;
+}
+.pointer-files-to-add label {
+  display: flex;
+  align-items: center;
+}
+.rek {
+  border: none;
+  width: 95%;
+}
+.block {
+  width: 1050px;
+}
+.block * {
+  margin: 5px;
+}
+.input_name {
+  width: 310px;
+}
+.recvizits td {
+  width: 400px;
+}
+.recvizits th {
+  width: 169px;
+}
+textarea {
+  width: 100%;
+}
+.left_content {
+  width: 600px;
+}
+.right_content {
+  width: 600px;
+  margin-left: 40px;
+}
+.main_content {
+  display: flex;
+  margin-bottom: 50px;
+}
+.material_post_table th,
+td {
+  width: 33%;
+}
+.material_post_table {
+  width: 100%;
+}
+.scroll-table {
+  width: 100%;
+  height: 450px;
+}
+</style>
