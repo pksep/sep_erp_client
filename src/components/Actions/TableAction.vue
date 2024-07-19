@@ -29,7 +29,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {
   computed,
   nextTick,
@@ -39,8 +39,8 @@ import {
   ref,
   watch
 } from 'vue';
-import { formatForTable } from './js/methods';
-import { useActionsStore } from '@/stores/actions.ts';
+import { formatForTable } from '@/components/Actions/js/methods';
+import { useActionsStore } from '@/stores/actions';
 import { handleScroll } from '@/js/pagination';
 
 const actionsStore = useActionsStore();
