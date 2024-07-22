@@ -120,7 +120,7 @@
         class="btn-control out-btn-control control-save"
         v-if="state.hasAcess"
       >
-        <button class="btn-status" @click="exit">Отменить</button>
+        <button class="btn-status" @click="exit">В базу</button>
         <button
           class="btn-status btn-black"
           style="height: 0px"
