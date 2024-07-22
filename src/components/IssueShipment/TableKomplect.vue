@@ -43,7 +43,9 @@
         :class="
           'td-row ' + (shipments.id == props.select_sh ? 'td-row-all' : '')
         "
-        @click="e => setShipments(shipments, e.target.parentElement)"
+        @click="
+          e => setShipments(shipments, (e.target as HTMLElement).parentElement)
+        "
         @dblclick="openShipmentsModal(shipments)"
       >
         <td v-if="props.cheked_show" id="check">
@@ -195,7 +197,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -209,6 +211,7 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
+import { ITableKomplectProps } from './interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 
@@ -216,33 +219,15 @@ const emit = defineEmits([
   'unmount',
   'unmount_dbclick',
   'unmount_sh',
-  'unmount_sh_remove'
+  'unmount_sh_remove',
+  'unmount_search'
 ]);
-const props = defineProps({
-  shipmentsArr: {
-    type: Array,
-    default: () => []
-  },
-  no_set: {},
-  fixed_table: {
-    type: String,
-    default: 'fixed_table_85'
-  },
-  cheked_show: {},
-  remove_show: {},
-  select_sh: {},
-  return_dbclick: {},
-  is_print: {
-    type: Boolean,
-    default: false
-  },
-  is_search: {
-    type: Boolean,
-    default: true
-  },
-  pagination_offset: {
-    default: 0
-  }
+const props = withDefaults(defineProps<ITableKomplectProps>(), {
+  shipmentsArr: () => [],
+  fixed_table: 'fixed_table_85',
+  is_print: false,
+  is_search: false,
+  pagination_offset: 0
 });
 
 const state = reactive({

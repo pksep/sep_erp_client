@@ -200,7 +200,7 @@
             {{ getDateComing(item, it) }}
           </td>
           <!-- Дата планируемого прихода -->
-          <td class="center min_width" v-if="props.props.type_view == 'def'">
+          <td class="center min_width" v-if="props.type_view == 'def'">
             {{ getPlanBalabceAfterIncomePlan(item, it) }}
           </td>
           <!-- Остаток с учетом заказов покупателя и прихода -->
@@ -224,48 +224,45 @@
     </table>
 
     <ModalMaterialParent
-      :mat_id="mat_id"
-      v-if="mat_id"
-      :key="materialParentKey"
+      :mat_id="state.mat_id"
+      v-if="state.mat_id"
+      :key="state.materialParentKey"
     />
     <ModalShipmentsToMaterial
-      :shipments="shipments"
-      :shipments_key="shipments_key"
-      :izd="material"
-      :key="shipments_key"
-      v-if="shipments_key"
+      :shipments="state.shipments"
+      :shipments_key="state.shipments_key"
+      :izd="state.material"
+      :key="state.shipments_key"
+      v-if="state.shipments_key"
     />
     <ModalDescription
-      v-if="descriptionKey"
-      :key="descriptionKey"
-      :parametrs="description"
+      v-if="state.descriptionKey"
+      :key="state.descriptionKey"
+      :parametrs="state.description"
     />
-    <Loader v-if="loader" :description="'Получение Материала'" />
+    <Loader v-if="state.loader" :description="'Получение Материала'" />
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import ModalShipmentsToMaterial from './ModalShipmentsToMaterial';
-import ModalMaterialParent from './ModalMaterialParent';
+import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial';
+import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent';
 import ModalDescription from '@/UI/ModalDescription';
 import { reactive, onMounted, computed } from 'vue';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
+import { ITableMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 
 const emits = defineEmits(['unmount_material']);
 const deficitStore = useDeficitStore();
 const materialStore = useMaterialStore();
 
-const props = defineProps({
-  type_view: {
-    default: 'def' // mini, ostat
-  },
-  sortByWorkings: {
-    default: 'all'
-  }
+const props = withDefaults(defineProps<ITableMaterialProps>(), {
+  type_view: 'def',
+  sortByWorkings: 'all'
 });
 
 const state = reactive({

@@ -1,10 +1,10 @@
 <template>
-  <div id="tablebody2" v-if="ptops.shipments">
+  <div id="tablebody2" v-if="props.shipments">
     <div class="block" v-if="state.getOneShipments">
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :dateStart="dateToFormat(state.getOneShipments.date_order)"
+          :dateStart="dateToFormat(state.getOneShipments?.date_order)"
         />
         <span>Выбранное изделие: </span>
         <span
@@ -20,13 +20,13 @@
           v-model="state.is_not_product"
           disabled
         />
-        <span>Количество: {{ state.getOneShipments.kol }}</span>
+        <span>Количество: {{ state.getOneShipments?.kol }}</span>
       </p>
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="state.getOneShipments.date_shipments"
-          :dateStart="dateToFormat(state.getOneShipments.date_shipments)"
+          :key="state.getOneShipments?.date_shipments"
+          :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input
@@ -44,11 +44,11 @@
           disabled
         />
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          state.getOneShipments.base
+          state.getOneShipments?.base
         }}</span>
 
         <span class="hover"
-          >Покупатель: {{ state.getOneShipments.buyerId }}
+          >Покупатель: {{ state.getOneShipments?.buyerId }}
         </span>
         <span v-if="state.getOneShipments?.buyer?.name">{{
           state.getOneShipments?.buyer?.name
@@ -75,11 +75,11 @@
     <div v-if="state.childrens && state.childrens.length">
       <h4>Позиции по Счету:</h4>
       <TableShipments
-        v-if="childrens.length"
+        v-if="state.childrens.length"
         :fixed_table="'fixed_table_10'"
         :shipmentsArr="state.childrens"
         :cheked_show="true"
-        :select_sh="state.getOneShipments.id"
+        :select_sh="state.getOneShipments?.id"
         :return_dbclick="true"
         :no_set="true"
       />
@@ -87,7 +87,7 @@
 
     <h4>
       Комплектация для заказа
-      {{ shipmentsNullOneHandle(state.getOneShipments.number_order) }}
+      {{ shipmentsNullOneHandle(state.getOneShipments?.number_order) }}
     </h4>
     <table>
       <tr>
@@ -96,7 +96,7 @@
         <th class="center">Наименование СБ или Детали</th>
         <th class="center">Кол-во</th>
       </tr>
-      <tr v-for="(ko, inx) of list_cbed_detal" :key="inx">
+      <tr v-for="(ko, inx) of state.list_cbed_detal" :key="inx">
         <td class="center">{{ inx + 1 }}</td>
         <td class="center">{{ ko.obj.articl }}</td>
         <td class="center">{{ ko.obj.name }}</td>
@@ -111,8 +111,8 @@
   </div>
 </template>
 
-<script setup>
-import random from 'lodash';
+<script setup lang="ts">
+import { random } from 'lodash';
 import { sliceName } from '@/js/methods';
 import { differencesShipments } from '@/js/';
 import print from 'print-js';
@@ -125,14 +125,13 @@ import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js';
+import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const buyerStore = useBuyerStore();
 
-const props = defineProps({
-  shipments: {}
-});
+const props = withDefaults(defineProps<IPrintComplectProps>(), {});
 const emit = defineEmits(['unmount_print']);
 
 const { destroyModalF } = useModal(emit);
@@ -151,6 +150,22 @@ const state = reactive({
 
 const shipmentsNullOneHandle = str => {
   return shipmentsNullOne(str);
+};
+
+/**
+ * @TODO не реализована функция.
+ * @date 22.07.2024
+ */
+const addDock = (...data) => {
+  console.log(data);
+};
+
+/**
+ * @TODO не реализована функция.
+ * @date 22.07.2024
+ */
+const returnObj = () => {
+  console.log('reaiize me');
 };
 
 const openIzd = izd => {
@@ -209,7 +224,7 @@ onMounted(async () => {
   if (props.shipments && props.shipments.id)
     await childrenSord(props.shipments.id);
 
-  if (state.getOneShipments.productId) {
+  if (state.getOneShipments?.productId) {
     const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );

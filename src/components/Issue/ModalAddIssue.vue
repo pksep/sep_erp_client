@@ -29,7 +29,7 @@
           </p>
           <p>
             <span>Источник: </span>
-            <input type="text" :value="state.sourse.login" />
+            <input type="text" :value="state.sourse?.login" />
           </p>
           <p>
             <span>Исполнитель: </span>
@@ -180,7 +180,16 @@
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button class="btn-status btn-black" @click="addIssue">
               {{ props.editIssue ? 'Обновить' : 'Дать задачу' }}
             </button>
@@ -208,7 +217,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /issues Задачи
@@ -224,14 +233,14 @@ import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { computed, onMounted, reactive } from 'vue';
-import { useIssueStore } from '@/stores/issue.ts';
+import { useIssueStore } from '@/stores/issue';
+import { IModalAddIssueProps } from '@/components/Issue/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();
-const props = defineProps(['parametrs', 'editIssue', 'is_me']);
+const props = defineProps<IModalAddIssueProps>();
 const emits = defineEmits(['unmount', 'test']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -258,7 +267,7 @@ const state = reactive({
   description: '',
   dateUse: '',
   normTime: '',
-  sourse: '',
+  sourse: null,
   srok: '0',
   srok_control: '',
   status: 'Новое',

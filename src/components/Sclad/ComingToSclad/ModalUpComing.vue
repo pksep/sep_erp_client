@@ -73,7 +73,12 @@
                   <input
                     type="number"
                     @change="
-                      e => editKol(inx, e.target.value, state.scladArrSelected)
+                      e =>
+                        editKol(
+                          inx,
+                          (e.target as HTMLInputElement).value,
+                          state.scladArrSelected
+                        )
                     "
                     min="1"
                     :value="prod.kol"
@@ -124,7 +129,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -142,14 +147,12 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProvidersStore } from '@/stores/providers';
+import { IModalUpComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 const emits = defineEmits(['unmount']);
 
-const props = defineProps({
-  order: {},
-  waybill_id: Number
-});
+const props = withDefaults(defineProps<IModalUpComingProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -204,7 +207,7 @@ const editVariable = () => {
     const pars = JSON.parse(state.waybill.product);
     if (state.sclad) state.scladArrSelected = pars;
   } catch (err) {
-    return state.destroyModalF();
+    return destroyModalF();
   }
 };
 

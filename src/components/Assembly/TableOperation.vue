@@ -424,7 +424,7 @@
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).pt }}
+                {{ getTime(ass).preTime }}
               </td>
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
@@ -432,7 +432,7 @@
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).ht }}
+                {{ getTime(ass).helperTime }}
               </td>
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
@@ -440,7 +440,7 @@
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).mt }}
+                {{ getTime(ass).mainTime }}
               </td>
               <td
                 v-if="!ass?.marks?.length"

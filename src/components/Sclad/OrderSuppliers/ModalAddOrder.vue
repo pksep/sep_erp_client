@@ -49,7 +49,7 @@
             </p>
           </div>
 
-          <div class="block" style="padding: 5px" v-if="!state.only_view">
+          <div class="block" style="padding: 5px" v-if="!props.only_view">
             <p style="margin: 5px">
               <label for="docsFileSelected" class="btn-small btn_file"
                 >Загрузить счет</label
@@ -73,7 +73,7 @@
             <TableObjects @unmount="unmount_table" />
           </div>
 
-          <div class="btn-control" v-if="state.hasAcess && !state.only_view">
+          <div class="btn-control" v-if="state.hasAcess && !props.only_view">
             <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
@@ -89,7 +89,7 @@
             />
           </div>
 
-          <div class="btn-control" v-if="state.hasAcess && !state.only_view">
+          <div class="btn-control" v-if="state.hasAcess && !props.only_view">
             <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
@@ -115,7 +115,9 @@
                   @click="setSelected(pos)"
                 >
                   <td
-                    @keyup="e => editArt(inx, e.target.innerText)"
+                    @keyup="
+                      e => editArt(inx, (e.target as HTMLElement).innerText)
+                    "
                     contenteditable="true"
                   >
                     {{ pos.art }}
@@ -142,7 +144,9 @@
                     ></span>
                   </td>
                   <td
-                    @keyup="e => editKol(inx, e.target.innerText)"
+                    @keyup="
+                      e => editKol(inx, (e.target as HTMLElement).innerText)
+                    "
                     @click="editKol(inx, null)"
                     contenteditable="true"
                   >
@@ -151,7 +155,9 @@
                   <td class="tooltip">
                     <input
                       type="number"
-                      @change="e => editSum(inx, e.target.value)"
+                      @change="
+                        e => editSum(inx, (e.target as HTMLInputElement).value)
+                      "
                       @click="editSum(inx, null)"
                       min="0"
                       :value="pos.sum"
@@ -161,7 +167,13 @@
                     }}</span>
                   </td>
                   <td
-                    @keyup="e => editDescription(inx, e.target.innerText)"
+                    @keyup="
+                      e =>
+                        editDescription(
+                          inx,
+                          (e.target as HTMLElement).innerText
+                        )
+                    "
                     contenteditable="true"
                   >
                     {{ pos.description }}
@@ -170,7 +182,7 @@
                 </tr>
               </table>
             </div>
-            <div class="btn-control" v-if="state.hasAcess && !state.only_view">
+            <div class="btn-control" v-if="state.hasAcess && !props.only_view">
               <button class="btn-small" @click="clear">Очистить</button>
               <button class="btn-small" @click="clearToSelect">
                 Удалить выбранное
@@ -220,7 +232,7 @@
               <tr
                 v-for="(obj, inx) of getArraysObject()"
                 :key="obj.id"
-                :class="'td-row' + obj.ban === true ? 'delete_operation' : ''"
+                :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
               >
                 <td
                   class="center_block checkbox_parent"
@@ -258,7 +270,13 @@
                   <input
                     class="min_width-50"
                     type="number"
-                    @change="el => changeCountForObject(el.target.value, obj)"
+                    @change="
+                      el =>
+                        changeCountForObject(
+                          (el.target as HTMLInputElement).value,
+                          obj
+                        )
+                    "
                   />
                 </td>
                 <!-- Свое кол-во -->
@@ -279,9 +297,18 @@
         <div class="container__out-btn-control" style="width: 35%">
           <div
             class="btn-control out-btn-control"
-            v-if="state.hasAcess && !state.only_view"
+            v-if="state.hasAcess && !props.only_view"
           >
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button class="btn-status btn-black" @click="save">Заказать</button>
           </div>
         </div>
@@ -344,11 +371,11 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage, dateToTimestampFormat } from '@/js/';
 import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
-import SelectTypeObject from './SelectTypeObject';
+import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -364,14 +391,15 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { useScladStore } from '@/stores/sclad.ts';
+import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
+import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();
@@ -382,7 +410,7 @@ const materialStore = useMaterialStore();
 const scladStore = useScladStore();
 const authStore = useAuthStore();
 
-const props = defineProps(['parametrs', 'order_parametr', 'only_view']);
+const props = withDefaults(defineProps<IModalAddOrderProps>(), {});
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -670,8 +698,8 @@ const save = async () => {
 
   state.formData.append('provider_id', state.provider.id);
   state.formData.append('number_check', state.number_check);
-  state.formData.append('nds', state.nds);
-  state.formData.append('count', state.count);
+  state.formData.append('nds', `${state.nds}`);
+  state.formData.append('count', `${state.count}`);
   state.formData.append(
     'delivery_position_list',
     JSON.stringify(state.position_lists)

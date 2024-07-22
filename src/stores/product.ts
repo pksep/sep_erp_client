@@ -50,7 +50,7 @@ export const useProductStore = defineStore('product', {
       const result = res.json();
       return result;
     },
-    async getAllProduct(data) {
+    async getAllProduct(data?) {
       const light = data.light || false;
       const attributes = data.attributes || '[]';
 

@@ -85,7 +85,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -93,16 +93,14 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import { dateToFormat } from '@/js';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
+import { IShComplitProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const props = defineProps({
-  sh_complit_id: {
-    type: Number
-  },
-  ship: {}
+const props = withDefaults(defineProps<IShComplitProps>(), {
+  sh_complit_id: null
 });
 
 const state = reactive({
@@ -117,7 +115,7 @@ const state = reactive({
   komplect_generate_key: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
-
+  change_complect: null,
   shipments: null,
 
   date_order: new Date().toLocaleDateString('ru-RU'),
@@ -128,8 +126,8 @@ const state = reactive({
 
   name_check: '',
 
-  responsible_user: '',
-  creater_user: '',
+  responsible_user: null,
+  creater_user: null,
   typeOpen: '',
   btn_update: true,
 
@@ -168,7 +166,7 @@ const update = complite => {
 
 const updateShComplite = async () => {
   if (!props.sh_complit_id) return false;
-  state.formData.append('id', props.sh_complit_id);
+  state.formData.append('id', props.sh_complit_id.toString());
   state.formData.append('description', state.description);
 
   await shipmentsStore.fetchCreateShUpdate(state.formData);

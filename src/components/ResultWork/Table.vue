@@ -58,16 +58,23 @@
           <td class="center">{{ met?.number_order }}</td>
           <td>{{ met?.mark.description }}</td>
           <td class="center">{{ met?.mark.kol }}</td>
-          <td class="center">{{ getTime(met).pt }}</td>
-          <td class="center">{{ getTime(met).ht }}</td>
-          <td class="center">{{ getTime(met).mt }}</td>
-          <td class="center">{{ getTime(met).pt * met.kolvo_shipments }}</td>
-          <td class="center">{{ getTime(met).ht * met.kolvo_shipments }}</td>
-          <td class="center">{{ getTime(met).mt * met.kolvo_shipments }}</td>
+          <td class="center">{{ getTime(met).preTime }}</td>
+          <td class="center">{{ getTime(met).helperTime }}</td>
+          <td class="center">{{ getTime(met).mainTime }}</td>
+          <td class="center">
+            {{ getTime(met).preTime * met.kolvo_shipments }}
+          </td>
+          <td class="center">
+            {{ getTime(met).helperTime * met.kolvo_shipments }}
+          </td>
+          <td class="center">
+            {{ getTime(met).mainTime * met.kolvo_shipments }}
+          </td>
           <td class="center">
             {{
-              getTime(met).pt +
-              (Number(getTime(met).ht) + Number(getTime(met).mt)) *
+              getTime(met).preTime +
+              (Number(getTime(met).helperTime) +
+                Number(getTime(met).mainTime)) *
                 met?.mark.kol
             }}
           </td>
@@ -90,24 +97,19 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { OperationTime } from '@/js/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onMounted, reactive } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
+import { ITableProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const metalWorkingStore = useMetalworkingStore();
-const props = defineProps({
-  metall: {
-    type: Array,
-    default: () => []
-  },
-  assemply: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<ITableProps>(), {
+  assemply: () => [],
+  metall: () => []
 });
 
 const state = reactive({
@@ -123,7 +125,7 @@ const userObject = id => {
 };
 
 const getTime = operation => {
-  if (!operation) return { pt: 0, ht: 0, mt: 0 };
+  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
   const ot = new OperationTime(operation);
   return ot;
 };

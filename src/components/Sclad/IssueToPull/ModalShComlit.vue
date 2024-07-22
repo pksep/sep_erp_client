@@ -176,7 +176,16 @@
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModal">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               @click="save"
@@ -220,7 +229,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Склад Задачи на отгрузку
@@ -238,23 +247,20 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { dateToFormat, showMessage } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 import { dateToTimestampFormat } from '@/js';
+import { IModalShComlitProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  shipments_id: {
-    type: Number
-  },
-  change_complect: {},
-  selected_sh: []
+const props = withDefaults(defineProps<IModalShComlitProps>(), {
+  selected_sh: () => []
 });
 
 const state = reactive({
@@ -310,6 +316,14 @@ const destroyModal = (is_true = false) => {
   state.loader = false;
 
   return destroyModalF();
+};
+
+/**
+ * @TODO функция не определена.
+ * @date 22.07.2024
+ */
+const unmount = data => {
+  console.log(data);
 };
 
 const unmount_user_modal = data => {

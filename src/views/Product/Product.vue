@@ -143,7 +143,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@/lib/enum';

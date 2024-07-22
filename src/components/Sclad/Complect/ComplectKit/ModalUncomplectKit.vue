@@ -68,7 +68,7 @@
 
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /complect_kit/0 Скомплектованные наборы
@@ -79,14 +79,15 @@
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
+import { IModalUncomplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
-const props = defineProps({
-  arr: []
+const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {
+  arr: () => []
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

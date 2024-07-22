@@ -38,7 +38,9 @@
         v-for="(shipments, index) of state.getShipments"
         :key="shipments"
         class="td-row"
-        @click="e => toSelect(shipments, e.target.parentElement)"
+        @click="
+          e => toSelect(shipments, (e.target as HTMLElement).parentElement)
+        "
         @dblclick="shipmentsModal"
       >
         <td v-if="props.isShowPlus" id="check">
@@ -179,7 +181,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -195,34 +197,18 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
 import { handleScroll } from '@/js/pagination';
+import { IShipmentsTableProps } from './interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
-const props = defineProps({
-  range: {},
-  shipment_sclad: {},
-  is_print: {
-    type: Boolean,
-    default: false
-  },
-  isShowKitRemnants: {
-    type: Boolean,
-    default: false
-  },
-  shipmentStatus: {
-    type: String,
-    default: 'Просрочено,Заказано'
-  },
-  buyer_id: {
-    type: Number,
-    default: 0
-  },
-  isShowPlus: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IShipmentsTableProps>(), {
+  is_print: false,
+  isShowKitRemnants: false,
+  shipmentStatus: 'Просрочено,Заказано',
+  buyer_id: 0,
+  isShowPlus: false
 });
 
 const state = reactive({
@@ -247,9 +233,9 @@ const state = reactive({
 
   key_modal_shipments: random(1, 999),
   show_modal_shipments: false,
-
+  isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-
+  sortStatusFromProps: 'Просрочено,Заказано',
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
@@ -317,6 +303,8 @@ watch(
   }
 );
 
+const unmount_sh_complit = () => {};
+
 const unmount_shpment = async () => {
   emit('unmount');
   shipmentsStore.pushAddShipments(state.arrShipmentsState);
@@ -329,12 +317,12 @@ const updateClearPagination = async () => {
 };
 
 const keySearch = async str => {
-  state.lader = true;
+  state.loader = true;
   shipmentsStore.clearShipments();
   state.currentPage = 0;
   state.searchString = str;
   await updateData();
-  state.lader = false;
+  state.loader = false;
 };
 const openWaybillModal = async shipments => {
   state.loader = true;
@@ -360,8 +348,8 @@ const shipmentsNullOneHandle = sh => {
 };
 
 const _select = shipments => {
-  if (state.selectShipments && state.selectShipments.id == shipments.id);
-  state.selectShipments = null;
+  if (state.selectShipments && state.selectShipments.id == shipments.id)
+    state.selectShipments = null;
 
   state.selectShipments = shipments;
   emit('unmount', state.selectShipments);

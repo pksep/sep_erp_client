@@ -8,7 +8,11 @@
         <th>Наименование СБ или детали</th>
         <th>Кол-во</th>
       </tr>
-      <tr v-for="(obj, inx) of props.list_cbed_detal" :key="obj" class="td-row">
+      <tr
+        v-for="(obj, inx) of props.list_cbed_detal"
+        :key="obj.obj?.id"
+        class="td-row"
+      >
         <td class="center">{{ inx + 1 }}</td>
         <td>{{ obj.obj?.articl }}</td>
         <td>{{ obj.obj?.name }}</td>
@@ -25,9 +29,8 @@
   </div>
 </template>
 
-<script setup>
-const props = defineProps({
-  show: {},
-  list_cbed_detal: {}
-});
+<script setup lang="ts">
+import { IComplectIzdProps } from '@/components/IssueShipment/interfaces/interfaces';
+
+const props = withDefaults(defineProps<IComplectIzdProps>(), {});
 </script>

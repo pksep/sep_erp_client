@@ -46,7 +46,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /consumptionsclad Расход со склада
@@ -56,15 +56,14 @@
 
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted } from 'vue';
+import { IModalKomplectConProps } from '@/components/Sclad/ConsumptionSclad/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
-const props = defineProps({
-  sh: Object
-});
+const props = defineProps<IModalKomplectConProps>();
 
 const state = reactive({
   detal: [],

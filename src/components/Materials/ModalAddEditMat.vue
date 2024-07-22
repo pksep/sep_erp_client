@@ -212,7 +212,6 @@
               <input type="text" v-model.trim="state.objectName" />
             </p>
           </div>
-          {{ console.log(props.instance) }}
           <div v-if="props.instance == 1">
             <h4>Характеристики</h4>
             <table style="width: 100%">
@@ -252,7 +251,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /materials/3 5. Расходные материалы (типы и подтипы)
@@ -263,23 +262,12 @@
 import { reactive, computed, onMounted } from 'vue';
 import { showMessage } from '@/js';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddEditMatProps } from '@/components/Materials/interfaces/interfaces';
 
 const authStore = useAuthStore();
 
-const props = defineProps({
-  typeObject: {
-    type: String
-  },
-  typeMaterial: {},
-  instance: {
-    type: Number
-  },
-  type_open: {
-    type: String,
-    default: 'create'
-  }
-});
+const props = withDefaults(defineProps<IModalAddEditMatProps>(), {});
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

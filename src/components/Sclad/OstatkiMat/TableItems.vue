@@ -1,3 +1,4 @@
+<!-- @TODO компонент не работает. нужно объявить функции getRowspanCount getUnit getBalanceDate и тд из миксина -->
 <template>
   <div class="table_body">
     <table style="margin-left: 20px">
@@ -99,20 +100,12 @@
   </div>
 </template>
 
-<script setup>
-import { eSelectSpan } from '../../../js/methods';
+<script setup lang="ts">
+import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
+import { ISelectTypeObjectProps } from '@/components/Sclad/OstatkiMat/interfaces/interfaces';
 
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  typeCategory: {
-    type: String,
-    default: 'mat'
-  }
-});
+const props = defineProps<ISelectTypeObjectProps>();
 
 const state = reactive({
   tr: null

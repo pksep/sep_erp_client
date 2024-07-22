@@ -31,7 +31,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Библиотека
@@ -41,12 +41,13 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useLibraryStore } from '@/stores/library.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useLibraryStore } from '@/stores/library';
+import { IModalAddEditProps } from '@/components/Library/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const libraryStore = useLibraryStore();
-const props = defineProps(['chapter', 'type']);
+const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 const emits = defineEmits(['unmount']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

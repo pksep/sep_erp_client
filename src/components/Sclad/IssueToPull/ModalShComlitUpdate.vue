@@ -129,10 +129,6 @@
               :no_set="true"
               :is_search="false"
             />
-            <ComplectIzd
-              v-if="state.print_click"
-              :list_cbed_detal="state.list_cbed_detal"
-            />
           </div>
         </div>
 
@@ -149,8 +145,8 @@
             <h3>Документы</h3>
             <div
               v-if="
-                state.getOneShipments.documents &&
-                state.getOneShipments.documents.length
+                state.getOneShipments?.documents &&
+                state.getOneShipments?.documents?.length
               "
             >
               <table>
@@ -213,7 +209,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Расход со склада
@@ -233,9 +229,10 @@ import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { differencesShipments } from '@/js/';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
+import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -245,9 +242,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  complit: {}
-});
+const props = withDefaults(defineProps<IModalShComlitUpdateProps>(), {});
 
 const state = reactive({
   docFiles: [],
@@ -256,7 +251,7 @@ const state = reactive({
   showModalFiles: false,
   isChangeFolderFile: false,
   formData: new FormData(),
-
+  change_complect: null,
   parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
   showModalUser: false,
@@ -270,8 +265,8 @@ const state = reactive({
 
   name_check: '',
 
-  responsible_user: '',
-  creater_user: '',
+  responsible_user: null,
+  creater_user: null,
   typeOpen: '',
 
   loader: false,
@@ -299,6 +294,38 @@ const unmount_user_modal = data => {
   if (state.typeOpen == 'executor') state.creater_user = data;
   if (state.typeOpen == 'controller') state.responsible_user = data;
   state.typeOpen = '';
+};
+
+/**
+ * @TODO функция не определена.
+ * @date 22.07.2024
+ */
+const unmount = data => {
+  console.log(data);
+};
+
+/**
+ * @TODO функция не определена.
+ * @date 22.07.2024
+ */
+const unmount_sh = data => {
+  console.log(data);
+};
+
+/**
+ * @TODO функция не определена.
+ * @date 22.07.2024
+ */
+const unmount_dbclick = data => {
+  console.log(data);
+};
+
+/**
+ * @TODO функция не определена.
+ * @date 22.07.2024
+ */
+const setDocs = data => {
+  console.log(data);
 };
 
 const file_unmount = e => {

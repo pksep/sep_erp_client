@@ -25,15 +25,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
+import { ISelectTypeObjectProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps({
-  typeComing: {
-    type: String,
-    default: ''
-  }
+const props = withDefaults(defineProps<ISelectTypeObjectProps>(), {
+  typeComing: ''
 });
 
 const state = reactive({

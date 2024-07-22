@@ -161,7 +161,7 @@ const parseDate = (dat = new Date()) => {
 };
 
 const dateIncrementHors = (date, hors) => {
-  if (!date || date.split('.').length != 3) return '';
+  if (!date || date.split('.').length != 3) return null;
   let day = Number(date.split('.')[0]);
   let mount = Number(date.split('.')[1]);
   let year = Number(date.split('.')[2]);

@@ -266,7 +266,7 @@ export const statusWorkings = [
   'Проведено'
 ];
 
-export function returnStatus(status, precent = 0) {
+export function returnStatus(status, precent = '0') {
   if (!status) return 'work_operation';
   if (
     status == statusWorkings[1] ||

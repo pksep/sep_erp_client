@@ -1,0 +1,97 @@
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+
+type SHIPMENTS_LIST_SPETIFICATION_CBED = {
+  type: 'cbed' | 'detal';
+  obj: {
+    id: number;
+    name: string;
+    articl: string;
+  };
+  kol: number;
+};
+
+export type modelsInclude = 'cbed' | 'product' | 'detal';
+
+export interface IComplectIzdProps {
+  show: boolean;
+  list_cbed_detal: SHIPMENTS_LIST_SPETIFICATION_CBED[];
+}
+
+export interface IModalKomplectProps {
+  parametrs: any;
+  change_complect: any;
+  is_change_komplit: boolean;
+  shipments: any;
+}
+
+export interface IModalShipmentsProps {
+  id_shipments: number;
+  shipment_sclad: boolean;
+}
+
+export interface IModalShipmentsListProps {
+  modelsInclude: modelsInclude[];
+  byCustomer: OrderTypeEnum[];
+  showProductName: boolean;
+  showBuyerName: boolean;
+  musiltiselect: boolean;
+}
+
+export interface IPrintComplectProps {
+  shipments: any;
+}
+
+export interface IShComplitProps {
+  sh_complit_id: number;
+}
+
+export interface IShipmentsListTableProps {
+  modelsInclude: modelsInclude[];
+  byCustomer: OrderTypeEnum[];
+  showProductName: boolean;
+  showBuyerName: boolean;
+  width: string;
+  musiltiselect: boolean;
+}
+
+export interface IShipmentsTableProps {
+  range: {
+    start: string;
+    end: string;
+  };
+  shipment_sclad: any;
+  is_print: boolean;
+  isShowKitRemnants: boolean;
+  shipmentStatus: string;
+  buyer_id: number;
+  isShowPlus: boolean;
+}
+
+export interface IShipmentsTableBlockProps {
+  is_print: boolean;
+  isShowKitRemnants: boolean;
+  isShowPlus: boolean;
+}
+
+export interface ISortStatusProps {
+  status_on: string;
+}
+
+export interface ITableComplectScladProps {
+  shipmentsArr: any[];
+  shipment_sclad: boolean;
+  is_print: boolean;
+}
+
+export interface ITableKomplectProps {
+  shipmentsArr: any[];
+  no_set: boolean;
+  fixed_table: string;
+  cheked_show: boolean;
+  remove_show: boolean;
+  select_sh: number;
+  return_dbclick: boolean;
+  is_print: boolean;
+  is_search: boolean;
+  pagination_offset: number;
+}

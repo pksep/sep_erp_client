@@ -1,11 +1,15 @@
 <template>
   <div class="right-menu-modal">
     <div
-      :class="state.destroyModalLeft"
-      @click="destroyModalF('unmount')"
+      :class="destroyModalLeft"
+      @click="
+        () => {
+          destroyModalF('unmount');
+        }
+      "
     ></div>
-    <div :class="state.destroyModalRight">
-      <div :style="state.hiddens">
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
         <h3>Добавление Техники или инвентаря</h3>
         <div class="body_table_instr">
           <DynamicComponentTable
@@ -45,7 +49,16 @@
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
@@ -59,7 +72,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /filebase База Файлов
@@ -71,13 +84,17 @@ import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 
 import { computed, onMounted, reactive } from 'vue';
-import { useInventaryStore } from '@/stores/inventary.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useInventaryStore } from '@/stores/inventary';
+import { useAuthStore } from '@/stores/auth';
+import { useModal } from '@/extensions/use-modal';
+import { IModalBaseInventaryProps } from '@/components/Inventary/interfaces/interfaces';
 
 const authStore = useAuthStore();
-const props = defineProps(['get_one']);
+const props = withDefaults(defineProps<IModalBaseInventaryProps>(), {});
 const emits = defineEmits(['unmount']);
 const inventaryStore = useInventaryStore();
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emits);
 
 const state = reactive({
   inventaryT: null,
@@ -86,10 +103,6 @@ const state = reactive({
 
   showModalInformationEq: false,
   keyModalInformation: random(1, 999),
-
-  destroyModalLeft: 'left-block-modal',
-  destroyModalRight: 'content-modal-right-menu',
-  hiddens: 'opacity: 1;',
 
   inventaryList: [],
   inventaryListId: [],
@@ -106,11 +119,6 @@ const state = reactive({
   getInventary: computed(() => inventaryStore.getInventary),
   getOneInventary: computed(() => inventaryStore.getOneInventary)
 });
-const destroyModalF = () => {
-  state.destroyModalLeft = 'left-block-modal-hidden';
-  state.destroyModalRight = 'content-modal-right-menu-hidden';
-  state.hiddens = 'display: none;';
-};
 const search = val => {
   inventaryStore.searchInventary(val);
 };
@@ -127,15 +135,25 @@ const clickTInventary = inventary => {
   }
   state.inventaryT = inventary;
   inventaryStore.filterPTByTInvetary(inventary);
-  if (inventary.inventary)
+  if (inventary.inventary) {
+    /**
+     * @TODO функция не реализована.
+     * @date 22.07.2024
+     */
     inventaryStore.filterNameMaterialByPT(inventary.inventary);
+  }
 };
 const clickPTInventary = inventary => {
   if (state.inventaryPT && state.inventaryPT.id == inventary.id)
     return inventaryStore.resetFilterInventary();
   state.inventaryPT = inventary;
-  if (inventary.inventary)
+  if (inventary.inventary) {
+    /**
+     * @TODO функция не реализована.
+     * @date 22.07.2024
+     */
     inventaryStore.filterNameMaterialByPT(inventary.inventary);
+  }
 };
 const clickInventary = async inventary => {
   state.inventary = inventary;
@@ -144,15 +162,19 @@ const clickInventary = async inventary => {
 const addInventaryToList = () => {
   if (!state.inventary) return false;
 };
+/**
+ * @TODO функция не реализована.
+ * @date 22.07.2024
+ */
+const addInventary = data => {
+  console.log(data);
+};
 const returnOneInventary = () => {
   if (!state.inventary) return 0;
   emits('unmount', state.inventary);
   return destroyModalF();
 };
 onMounted(async () => {
-  state.destroyModalLeft = 'left-block-modal';
-  state.destroyModalRight = 'content-modal-right-menu';
-  state.hiddens = 'opacity: 1;';
   await inventaryStore.fetchAllInventary();
   await inventaryStore.fetchAllPInventary();
   await inventaryStore.fetchAllNameInventary();

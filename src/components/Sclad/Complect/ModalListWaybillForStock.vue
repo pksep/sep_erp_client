@@ -26,7 +26,7 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /complect_kit/0 Скомплектованные наборы
@@ -37,20 +37,14 @@
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProvidersStore } from '@/stores/providers';
+import { IModalListWaybillForStockProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  stock_id: {
-    type: Number
-  },
-  stock_type: {
-    type: String
-  }
-});
+const props = withDefaults(defineProps<IModalListWaybillForStockProps>(), {});
 
 const state = reactive({
   waybils: [],

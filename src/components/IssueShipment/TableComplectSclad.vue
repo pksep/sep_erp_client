@@ -37,7 +37,9 @@
         v-for="shipments of props.shipmentsArr"
         :key="shipments"
         class="td-row"
-        @click="e => toSelect(shipments, e.target.parentElement)"
+        @click="
+          e => toSelect(shipments, (e.target as HTMLElement).parentElement)
+        "
         @dblclick="shipmentsModal"
       >
         <td id="check">
@@ -170,14 +172,14 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { shipmentsNullOne } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import ModalKomplect from './ModalKomplect';
-import ModalShipments from './ModalShipments';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
@@ -185,21 +187,15 @@ import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
+import { ITableComplectScladProps } from './interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
-const props = defineProps({
-  shipmentsArr: {
-    type: Array,
-    default: () => []
-  },
-  shipment_sclad: {},
-  is_print: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<ITableComplectScladProps>(), {
+  shipmentsArr: () => [],
+  is_print: false
 });
 
 const state = reactive({
@@ -288,8 +284,8 @@ const shipmentsNullOneHandle = sh => {
 };
 
 const _select = shipments => {
-  if (state.selectShipments && state.selectShipments.id == shipments.id);
-  state.selectShipments = null;
+  if (state.selectShipments && state.selectShipments.id == shipments.id)
+    state.selectShipments = null;
 
   state.selectShipments = shipments;
   emit('unmount', state.selectShipments);

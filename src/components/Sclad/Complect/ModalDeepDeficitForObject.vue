@@ -448,7 +448,16 @@
 
         <div class="container__out-btn-control">
           <div id="btnelement" class="btn-control out-btn-control wh_70p">
-            <button class="btn-status" @click="destroyModalF">Закрыть</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Закрыть
+            </button>
             <button
               class="btn-status btn-black"
               @click="printConfiguration()"
@@ -521,7 +530,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -540,15 +549,16 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { useAssembleStore } from '@/stores/assemble.ts';
-import { useScladStore } from '@/stores/sclad.ts';
+import { useAssembleStore } from '@/stores/assemble';
+import { useScladStore } from '@/stores/sclad';
 import { useWorkingStore } from '@/stores/working';
+import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -560,17 +570,7 @@ const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 
-const props = defineProps({
-  assembly: {
-    type: Object
-  },
-  prevIzd: {
-    example: {
-      id: Number,
-      type: String
-    }
-  }
-});
+const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -1040,12 +1040,7 @@ const initFetch = async () => {
     if (shipments) {
       for (const item of shipments) {
         if (props.assembly.type_izd === 'cbed')
-          item.kol = returnCountIzd(
-            item,
-            state.izdel,
-            'cbed',
-            props.assembly.type_izd
-          );
+          item.kol = returnCountIzd(item, state.izdel, 'cbed');
 
         state.shipments_arr.push(item);
       }

@@ -18,7 +18,7 @@ export const useShipmentStore = defineStore('shipments', {
     _dateSortShipments: [],
     _strSortShipments: [],
 
-    _oneShipments: {}
+    _oneShipments: null
   }),
   getters: {
     getShipments: state => state._shipments,

@@ -28,7 +28,9 @@
             v-for="product in props.izd.products"
             :key="product"
             :class="product.ban ? 'del_background td-row' : 'td-row'"
-            @click="e => setProduct(product, e.target.parentElement)"
+            @click="
+              e => setProduct(product, (e.target as HTMLElement).parentElement)
+            "
           >
             <td>{{ product.articl }}</td>
             <td>{{ product.name }}</td>
@@ -58,7 +60,7 @@
           <tr
             v-for="cbed in props.izd.cbeds || props.izd.cbed"
             :key="cbed"
-            @click="e => setCbed(cbed, e.target.parentElement)"
+            @click="e => setCbed(cbed, (e.target as HTMLElement).parentElement)"
             :class="cbed.ban ? 'del_background td-row' : 'td-row'"
           >
             <td>{{ cbed.articl }}</td>
@@ -84,7 +86,9 @@
             v-for="detal in props.izd.detals"
             :key="detal"
             :class="detal.ban ? 'del_background td-row' : 'td-row'"
-            @click="e => setDetals(detal, e.target.parentElement)"
+            @click="
+              e => setDetals(detal, (e.target as HTMLElement).parentElement)
+            "
           >
             <td>{{ detal.articl }}</td>
             <td>{{ detal.name }}</td>
@@ -112,11 +116,12 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
+import { ITableNodeProps } from './interfaces/interfaces';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal')
@@ -128,15 +133,11 @@ const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct')
 );
 
-const props = defineProps({
-  izd: {},
-  border_show: {},
-  css: {},
-  no_show_izd: {},
-  no_show_cb: {},
-  no_show_det: {},
-  title: {},
-  type_izd: {}
+const props = withDefaults(defineProps<ITableNodeProps>(), {
+  no_show_cb: '',
+  no_show_det: '',
+  no_show_izd: '',
+  border_show: false
 });
 
 const state = reactive({
