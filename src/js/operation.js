@@ -83,10 +83,10 @@ export class OperationTime {
   constructor(operation, quantity = 1) {
     if (!operation) return false;
 
-    this.pt = Number(operation?.preTime) || 0;
-    this.mt = Number(operation?.mainTime) || 0;
-    this.ht = Number(operation?.helperTime) || 0;
-    this.kol_create_izd = Number(quantity);
+    this.preTime = Number(operation?.preTime) || 0;
+    this.mainTime = Number(operation?.mainTime) || 0;
+    this.helperTime = Number(operation?.helperTime) || 0;
+    this.quantity = Number(quantity);
 
     return {
       count: Number(this.timeKolvo()),
@@ -108,6 +108,7 @@ export class OperationTime {
 
 export function worksHors(operation, kolvo_all = 1) {
   const ot = new OperationTime(operation, kolvo_all);
+
   return ot.count;
 }
 
