@@ -1,10 +1,13 @@
+<!-- @TODO разобраться с глоабльной переменной $tt. компилятор ts её не воспринимает -->
 <template>
   <div class="nav-menu">
     <ul class="menu-ul scroll">
       <li
         v-if="state.hasAcess('baseProduct', 'read')"
         class="item-lu"
-        @click="e => toRouter('/product', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/product', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.products') }}</span>
@@ -12,7 +15,10 @@
       <li
         v-if="state.hasAcess('workResult', 'read')"
         class="item-lu"
-        @click="e => toRouter('/resultwork', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter('/resultwork', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Results.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.results') }}</span>
@@ -20,7 +26,9 @@
       <li
         v-if="state.hasAcess('library', 'read')"
         class="item-lu"
-        @click="e => toRouter('/library', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/library', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Library.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.library') }}</span>
@@ -28,7 +36,9 @@
       <li
         v-if="state.hasAcess('issue', 'read')"
         class="item-lu"
-        @click="e => toRouter('/issues', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/issues', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Personal.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
@@ -36,7 +46,9 @@
       <li
         v-if="state.hasAcess('baseCbed', 'read')"
         class="item-lu"
-        @click="e => toRouter('/cbed', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/cbed', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img
           src="@/assets/icons/AssemblyUnitsBase.png"
@@ -48,7 +60,10 @@
       <li
         v-if="state.hasAcess('baseDetal', 'read')"
         class="item-lu"
-        @click="e => toRouter('/basedetals', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter('/basedetals', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
@@ -56,7 +71,10 @@
       <li
         v-if="state.hasAcess('baseMaterial', 'read')"
         class="item-lu"
-        @click="e => toRouter('/basematerial', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter('/basematerial', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/MaterialsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.material') }}</span>
@@ -64,7 +82,9 @@
       <li
         v-if="state.hasAcess('baseTools', 'read')"
         class="item-lu"
-        @click="e => toRouter('/basetools', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/basetools', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/ToolsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
@@ -72,7 +92,13 @@
       <li
         v-if="state.hasAcess('baseEquipment', 'read')"
         class="item-lu"
-        @click="e => toRouter('/baseequipment', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter(
+              '/baseequipment',
+              (e.target as Element).closest('.item-lu')
+            )
+        "
       >
         <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.base') }}</span>
@@ -80,7 +106,9 @@
       <li
         v-if="state.hasAcess('baseTech', 'read')"
         class="item-lu"
-        @click="e => toRouter('/inventary', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/inventary', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/OperationsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
@@ -88,7 +116,10 @@
       <li
         v-if="state.hasAcess('baseProvider', 'read')"
         class="item-lu"
-        @click="e => toRouter('/baseprovider', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter('/baseprovider', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
@@ -96,7 +127,9 @@
       <li
         v-if="state.hasAcess('baseBuyer', 'read')"
         class="item-lu"
-        @click="e => toRouter('/basebuyer', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/basebuyer', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
@@ -104,7 +137,9 @@
       <li
         v-if="state.hasAcess('baseFile', 'read')"
         class="item-lu"
-        @click="e => toRouter('/filebase', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/filebase', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/FilesBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.file') }}</span>
@@ -112,7 +147,13 @@
       <li
         v-if="state.hasAcess('issueShipments', 'read')"
         class="item-lu"
-        @click="e => toRouter('/issueshipment', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter(
+              '/issueshipment',
+              (e.target as Element).closest('.item-lu')
+            )
+        "
       >
         <img src="@/assets/icons/Planning.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
@@ -120,14 +161,19 @@
       <li
         v-if="state.hasAcess('sclad', 'read')"
         class="item-lu"
-        @click="e => toRouter('/sclad', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/sclad', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Warehouse.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
       </li>
       <li
         class="item-lu"
-        @click="e => toRouter('/production', e.target.closest('.item-lu'))"
+        @click="
+          e =>
+            toRouter('/production', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.production') }}</span>
@@ -151,7 +197,9 @@
       <li
         v-if="state.hasAcess('complaint', 'read')"
         class="item-lu"
-        @click="e => toRouter('/layot', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/layot', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Complaint.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.reclamation') }}</span>
@@ -159,7 +207,9 @@
       <li
         v-if="state.hasAcess('archive', 'read')"
         class="item-lu"
-        @click="e => toRouter('/archive', e.target.closest('.item-lu'))"
+        @click="
+          e => toRouter('/archive', (e.target as Element).closest('.item-lu'))
+        "
       >
         <img src="@/assets/icons/Archive.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.archive') }}</span>
@@ -171,11 +221,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { eSelectSpan } from '../js/methods';
+import { eSelectSpan } from '@/js/methods';
 
 const storeAuth = useAuthStore();
 

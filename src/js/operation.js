@@ -81,7 +81,13 @@ export async function getStatus(
 
 export class OperationTime {
   constructor(operation, quantity = 1) {
-    if (!operation) return false;
+    if (!operation)
+      return {
+        count: 0,
+        preTime: 0,
+        mainTime: 0,
+        helperTime: 0
+      };
 
     this.preTime = Number(operation.preTime);
     this.mainTime = Number(operation.mainTime);

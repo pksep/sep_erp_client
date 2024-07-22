@@ -43,7 +43,16 @@
             style="margin-top: 100px"
             v-if="!props.get_one"
           >
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               v-if="state.hasAcess"
@@ -58,7 +67,7 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Действия пользователей => Выбрать сотрудника
@@ -70,12 +79,15 @@ import { eSelectSpan } from '@/js/methods';
 import UserTableList from './UserTableList.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
-const props = defineProps(['usersList', 'get_one']);
+const props = withDefaults(defineProps<IModalListUserProps>(), {
+  usersList: () => []
+});
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

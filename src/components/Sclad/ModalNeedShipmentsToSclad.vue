@@ -89,7 +89,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц
@@ -104,17 +104,13 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useScladStore } from '@/stores/sclad.ts';
+import { useScladStore } from '@/stores/sclad';
+import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
 
 const scladStore = useScladStore();
 
-const props = defineProps({
-  type: String,
-  id: Number,
-  acess: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {
+  acess: false
 });
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

@@ -52,7 +52,13 @@
                 style="width: 40px"
                 :min="work.count_create"
                 v-model="work.count_shipments"
-                @keyup.enter="e => changeKolShipments(e?.target?.value, inx)"
+                @keyup.enter="
+                  e =>
+                    changeKolShipments(
+                      (e.target as HTMLInputElement).value,
+                      inx
+                    )
+                "
               />
             </td>
             <td
@@ -68,7 +74,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Сборка Склад => Сборки
@@ -80,15 +86,14 @@ import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
 import { WorkingType } from '@/stores/enums/production-task';
+import { IModalWorkersForIzdProps } from '@/components/Sclad/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  metall: [],
-  ass: [],
+const props = withDefaults(defineProps<IModalWorkersForIzdProps>(), {
   izd: null
 });
 

@@ -56,7 +56,9 @@
                 <input
                   type="number"
                   v-model="izd.my_kolvo"
-                  @change="e => changeKolvo(idx, e.target.value)"
+                  @change="
+                    e => changeKolvo(idx, (e.target as HTMLInputElement).value)
+                  "
                 />
               </td>
             </tr>
@@ -64,11 +66,20 @@
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_30p">
-            <button class="btn-status" @click="destroyModalF">Отмена</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отмена
+            </button>
             <button
               class="btn-status btn-black"
               @click="start"
-              :disabled="state.loading"
+              :disabled="state.loader"
             >
               В производство
             </button>
@@ -77,13 +88,13 @@
       </div>
     </div>
     <Loader
-      v-if="state.loading"
+      v-if="state.loader"
       :key="state.description_loader"
       :description="state.description_loader"
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц => Запустить в производство
@@ -96,7 +107,7 @@ import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
 import { dateToFormat } from '@/js';
 import { useModal } from '@/extensions/use-modal';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 
 const workingsStore = useWorkingStore();
@@ -113,7 +124,7 @@ const state = reactive({
   date_shipments: new Date().toLocaleDateString('ru-RU'),
 
   komplect: [],
-  loading: false,
+  loader: false,
   description_loader: ''
 });
 
@@ -167,7 +178,7 @@ const start = async () => {
   if (!working.length)
     return showMessage('', 'Комплектация не определена', 'w');
 
-  state.loading = true;
+  state.loader = true;
   const res = await workingsStore.fetchCreateWorking({
     workers_complect: working,
     workers_data
@@ -182,11 +193,11 @@ const endResult = async res => {
 
   showMessage('', 'Запускаем процесс перерасчета дефицитов', 'i');
 
-  state.loading = true;
+  state.loader = true;
   state.description_loader = 'Обновление дефицитов';
   const resultUpdateDeficits = await deficitStore.fetchUpdateAllDeficit();
   state.description_loader = '';
-  state.loading = false;
+  state.loader = false;
 
   resultUpdateDeficits
     ? showMessage('', 'Дефициты обновлены', 's')

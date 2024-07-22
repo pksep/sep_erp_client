@@ -17,7 +17,7 @@
           <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
         </td>
       </tr>
-      <tr v-for="(item, key) of state.sort_revision" :key="key">
+      <tr v-for="(item, key) of props.sort_revision" :key="key">
         <td class="center">{{ key + 1 }}</td>
         <td v-if="isFabricNumber()">{{ item.fabric_number }}</td>
         <td v-if="isArticl()">{{ item.articl }}</td>
@@ -31,21 +31,18 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { getReversDate } from '@/js/';
 
 import { reactive, onMounted, computed } from 'vue';
 import { useUsersStore } from '@/stores/users';
+import { ITableRevisionProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
 
-const props = defineProps({
-  sort_revision: [],
-  type_object: {
-    type: String,
-    default: ''
-  }
+const props = withDefaults(defineProps<ITableRevisionProps>(), {
+  type_object: ''
 });
 
 const state = reactive({

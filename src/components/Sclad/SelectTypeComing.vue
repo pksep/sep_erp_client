@@ -1,15 +1,15 @@
 <template>
   <div class="select_type_coming" v-if="!state.tc">
-    <div class="type-operation" @click="state.tc = 'Поставщики'">
+    <div class="type-operation" @click="state.tc = TypeComing.provider">
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
       Поставщик
     </div>
     <div>
-      <div class="type-operation" @click="state.tc = 'Металлообработка'">
+      <div class="type-operation" @click="state.tc = TypeComing.metalloworking">
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         Металлообработка
       </div>
-      <div class="type-operation" @click="state.tc = 'Сборка'">
+      <div class="type-operation" @click="state.tc = TypeComing.assembly">
         <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
         Сборка
       </div>
@@ -17,7 +17,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства => создать приход
@@ -26,15 +26,14 @@
  */
 
 import { onMounted, reactive, watch } from 'vue';
+import {
+  ISelectTypeComingProps,
+  TypeComing
+} from '@/components/Sclad/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
 
-const props = defineProps({
-  typeComing: {
-    type: String,
-    default: ''
-  }
-});
+const props = withDefaults(defineProps<ISelectTypeComingProps>(), {});
 
 const state = reactive({
   tc: ''

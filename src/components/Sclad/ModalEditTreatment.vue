@@ -51,14 +51,23 @@
         <textarea maxlength="250" v-model="state.description"></textarea>
 
         <div class="btn-control out-btn-control" v-if="state.hasAcess">
-          <button class="btn-status" @click="destroyModalF">Отменить</button>
+          <button
+            class="btn-status"
+            @click="
+              () => {
+                destroyModalF();
+              }
+            "
+          >
+            Отменить
+          </button>
           <button class="btn-status btn-black" @click="save">Сохранить</button>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -69,22 +78,16 @@
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useWorkingStore } from '@/stores/working';
+import { IModalEditTreatmentProps } from '@/components/Sclad/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount_treatment', 'unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  treatment: {
-    type: Object
-  },
-  type_treatment: {
-    type: String
-  }
-});
+const props = withDefaults(defineProps<IModalEditTreatmentProps>(), {});
 
 const state = reactive({
   count_shipments: 0,

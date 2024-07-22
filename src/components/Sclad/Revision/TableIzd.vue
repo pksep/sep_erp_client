@@ -27,13 +27,25 @@
       </tr>
     </tbody>
     <tr v-for="prod in state.allProduct" :key="prod" class="td-row">
-      <td @dblclick="e => setObject(prod, e.target.parentElement)">
+      <td
+        @dblclick="
+          e => setObject(prod, (e.target as HTMLElement).parentElement)
+        "
+      >
         {{ prod.fabricNumber }}
       </td>
-      <td @dblclick="e => setObject(prod, e.target.parentElement)">
+      <td
+        @dblclick="
+          e => setObject(prod, (e.target as HTMLElement).parentElement)
+        "
+      >
         {{ prod.articl }}
       </td>
-      <td @dblclick="e => setObject(prod, e.target.parentElement)">
+      <td
+        @dblclick="
+          e => setObject(prod, (e.target as HTMLElement).parentElement)
+        "
+      >
         {{ prod.name }}
       </td>
       <td class="center">{{ prod?.update_kolvo || prod.quantity }}</td>
@@ -61,7 +73,7 @@
     @unmount="unmount_prompt"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalPromptMini from '@/UI/ModalPromptMini';

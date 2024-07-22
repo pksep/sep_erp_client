@@ -42,7 +42,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Склад => заказано у поставщиков => создать заказ => поставщик
@@ -51,7 +51,7 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { useActionsStore } from '@/stores/actions.ts';
+import { useActionsStore } from '@/stores/actions';
 import { handleScroll } from '@/js/pagination';
 import { parseDate } from '@/js/';
 import { formatForTable } from './Actions/js/methods';
@@ -62,11 +62,10 @@ const actionsStore = useActionsStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  type: { type: String },
-  object_id: { type: Number },
-  name: { type: String }
-});
+const props = withDefaults(
+  defineProps<{ type: string; object_id: number; name: string }>(),
+  {}
+);
 
 const state = reactive({
   loader: false,

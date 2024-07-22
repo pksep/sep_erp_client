@@ -27,7 +27,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Сборка => Сборка по операциям
@@ -39,23 +39,17 @@ import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
+import { IModalWorkingsOperationsProps } from '@/components/Sclad/interfaces/interfaces';
 
 const operationStore = useOperationStore();
 const router = useRouter();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  parametrs: {
-    default: () => []
-  },
-  is_type: String, // 'metall' : 'ass'
-  working_arr: {
-    default: () => []
-  },
-  onlySelected: {
-    default: false
-  }
+const props = withDefaults(defineProps<IModalWorkingsOperationsProps>(), {
+  parametrs: () => [],
+  working_arr: () => [],
+  onlySelected: false
 });
 
 const state = reactive({
