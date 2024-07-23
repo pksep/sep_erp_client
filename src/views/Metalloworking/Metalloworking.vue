@@ -877,12 +877,10 @@ td {
 .table_block_relative {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  align-items: flex-end;
 }
 
 .table_block_btn-control {
+  margin: 15px 0px 0px 70%;
   display: flex;
-  gap: 5px;
 }
 </style>
