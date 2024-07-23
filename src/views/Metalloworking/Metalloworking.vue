@@ -214,9 +214,7 @@
               :key="metalowork"
               @click="e => setObject(metalowork, e.target.parentElement)"
               :class="
-                metalowork?.detal.ban === true
-                  ? 'delete_operation td-row'
-                  : 'td-row'
+                metalowork?.detal?.ban ? 'delete_operation td-row' : 'td-row'
               "
             >
               <th id="th1">{{ inx + 1 }}</th>
@@ -599,6 +597,7 @@ const precentWorks = metal => {
 };
 
 const returnFirstDate = metall => {
+  if (!metall?.detal) return '-';
   const { shipments } = metall?.detal;
   return shipments && shipments.length
     ? dateToFormat(shipments[0].date_shipments)

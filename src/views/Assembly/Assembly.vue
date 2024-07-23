@@ -662,6 +662,7 @@ const openOperation = () => {
 };
 
 const returnFirstDate = ass => {
+  if (!ass?.cbed) return '-';
   const { shipments } = ass?.cbed;
 
   return shipments && shipments.length
