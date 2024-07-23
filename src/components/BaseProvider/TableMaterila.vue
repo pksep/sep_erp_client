@@ -56,8 +56,7 @@ import { useInventaryStore } from '@/stores/inventary';
 const materialStore = useMaterialStore();
 const inventaryStore = useInventaryStore();
 const props = withDefaults(defineProps<ITableMaterilaProps>(), {
-  width: 350,
-  providerId: null
+  width: 350
 });
 const emit = defineEmits(['unmount']);
 

@@ -50,7 +50,7 @@ import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ITablesProps>(), {});
+const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
 
 const state = reactive({

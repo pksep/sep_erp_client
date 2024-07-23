@@ -197,7 +197,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
 import { handleScroll } from '@/js/pagination';
-import { IShipmentsTableProps } from './interfaces/interfaces';
+import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

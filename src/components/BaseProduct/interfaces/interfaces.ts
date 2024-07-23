@@ -1,6 +1,6 @@
 export interface IModalBaseProductAllProps {
-  enum: string;
-  selectIsMany: boolean;
+  enum?: string;
+  selectIsMany?: boolean;
 }
 
 export interface IModalComplectProps {
@@ -11,16 +11,16 @@ export interface IModalComplectProps {
 }
 
 export interface IModalProductProps {
-  id: number;
+  id?: number;
 }
 
 export interface IModalProductListProps {
-  cbeds: any[];
-  products: any[];
-  typeInSpetifications: 'cb' | 'det';
-  childId: number;
+  cbeds?: any[];
+  products?: any[];
+  typeInSpetifications?: 'cb' | 'det';
+  childId?: number;
 }
 
 export interface ITableProductProps {
-  width: string;
+  width?: string;
 }

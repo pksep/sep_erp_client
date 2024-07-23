@@ -58,7 +58,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="obj.ava_path"
+                    v-if="isImage(obj?.CB?.ava_path)"
                     :src="obj.ava_path"
                   />
                   <img
@@ -98,7 +98,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="obj?.CB?.ava_path"
+                    v-if="isImage(obj?.CB?.ava_path)"
                     :src="obj.CB.ava_path"
                   />
                   <img
@@ -111,7 +111,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="obj.ava_path"
+                    v-if="isImage(obj?.CB?.ava_path)"
                     :src="obj.ava_path"
                   />
                   <img
@@ -225,7 +225,7 @@
  */
 
 import print from 'print-js';
-import { showMessage } from '@/js';
+import { showMessage, isImage } from '@/js';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';

@@ -6,9 +6,9 @@ export interface IAssignProps {
 
 export interface IMediaSliderProps {
   data: any[];
-  width: string;
-  static: boolean;
-  width_main: string;
+  width?: string;
+  static?: boolean;
+  width_main?: string;
 }
 
 export interface IMiniTableProps {
@@ -34,10 +34,10 @@ export interface INodeTableProps {
 
 export interface ITableDocumentProps {
   documents: any[];
-  title: string;
+  title?: string;
 }
 
 export interface ITablesProps {
   documents: any[];
-  search_data: string;
+  search_data?: string;
 }

@@ -240,7 +240,7 @@ import { IModalAddIssueProps } from '@/components/Issue/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();
-const props = defineProps<IModalAddIssueProps>();
+const props = withDefaults(defineProps<IModalAddIssueProps>(), {});
 const emits = defineEmits(['unmount', 'test']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

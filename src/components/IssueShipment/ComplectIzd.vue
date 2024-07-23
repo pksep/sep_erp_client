@@ -32,5 +32,8 @@
 <script setup lang="ts">
 import { IComplectIzdProps } from '@/components/IssueShipment/interfaces/interfaces';
 
-const props = withDefaults(defineProps<IComplectIzdProps>(), {});
+const props = withDefaults(defineProps<IComplectIzdProps>(), {
+  list_cbed_detal: () => [],
+  show: false
+});
 </script>

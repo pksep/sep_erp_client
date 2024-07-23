@@ -1,102 +1,102 @@
 type listItem = {
-  id: number;
-  name: string;
-  articl: string;
-  quantity: number;
-  units: number;
+  id?: number;
+  name?: string;
+  articl?: string;
+  quantity?: number;
+  units?: number;
 };
 
 export interface IBasePaginationTableProps {
-  type: string;
-  width: string;
-  itemsLength: number;
-  isShowResponsibleFilter: boolean;
-  totalItemsCount: number;
-  withOperationsItemsCount: number;
-  listCbed: listItem[];
-  listDetal: listItem[];
+  type?: string;
+  width?: string;
+  itemsLength?: number;
+  isShowResponsibleFilter?: boolean;
+  totalItemsCount?: number;
+  withOperationsItemsCount?: number;
+  listCbed?: listItem[];
+  listDetal?: listItem[];
 }
 
 export interface ICheckboxProps {
-  defaultValue: boolean;
-  item: any;
+  defaultValue?: boolean;
+  item?: any;
 }
 
 export interface IDatePicterProps {
   // Задается только 1 раз,
   // Формат DD.MM.YYYY
-  dateStart: string;
-  noFormat: boolean;
+  dateStart?: string;
+  noFormat?: boolean;
 }
 
 export interface IDatePicterRangeProps {
-  set_ranges: {
-    end: Date;
-    start: Date;
+  set_ranges?: {
+    end?: Date;
+    start?: Date;
   };
-  fromTodayTime: boolean;
+  fromTodayTime?: boolean;
 }
 
 export interface IDragDropFileProps {
-  typeGetFile: string;
-  is_one: boolean;
+  typeGetFile?: string;
+  is_one?: boolean;
 }
 
 export interface IDynamicComponentTableProps {
-  items: any[];
-  type: string;
-  title: string;
-  width: string;
-  attention: boolean;
-  hide_filter_responsibil: boolean;
+  items?: any[];
+  type?: string;
+  title?: string;
+  width?: string;
+  attention?: boolean;
+  hide_filter_responsibil?: boolean;
 }
 
 export interface ILoaderProps {
-  description: string;
+  description?: string;
 }
 
 export interface IMiniNavigationProps {
-  arrData: any[];
-  pos: 'x' | 'y';
-  default_item: boolean;
+  arrData?: any[];
+  pos?: 'x' | 'y';
+  default_item?: boolean;
 }
 
 export interface IModalDescriptionProps {
-  parametrs: string;
+  parametrs?: string;
 }
 
 export interface IModalPromptMiniProps {
-  text: any[];
+  text?: any[];
 }
 
 export interface IPaginationProps {
-  len: number;
+  len?: number;
 }
 
 export interface IPaginationTableProps {
-  items: any[];
-  type: string;
-  title: string;
-  width: number;
-  attention: boolean;
-  isTypeTable: boolean;
-  isMainTable: boolean;
-  hide_filter_responsibil: boolean;
-  count: number;
-  instans: number;
-  subTypeId: number | null;
-  typeId: number | null;
+  items?: any[];
+  type?: string;
+  title?: string;
+  width?: number;
+  attention?: boolean;
+  isTypeTable?: boolean;
+  isMainTable?: boolean;
+  hide_filter_responsibil?: boolean;
+  count?: number;
+  instans?: number;
+  subTypeId?: number | null;
+  typeId?: number | null;
 }
 
 export interface IQuickFilterProps {
-  hide_filter_responsibil: boolean;
+  hide_filter_responsibil?: boolean;
 }
 
 export interface ISearchProps {
-  placeholder: string;
-  search_data: string;
+  placeholder?: string;
+  search_data?: string;
 }
 
 export interface ISelectObjectProps {
-  selectIsMany: boolean;
+  selectIsMany?: boolean;
 }

@@ -308,7 +308,7 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { dateToFormat } from '@/js';
-import { ITableComplectProps } from './interfaces/interfaces';
+import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

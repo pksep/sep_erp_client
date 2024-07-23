@@ -227,7 +227,8 @@ const props = withDefaults(defineProps<ITableKomplectProps>(), {
   fixed_table: 'fixed_table_85',
   is_print: false,
   is_search: false,
-  pagination_offset: 0
+  pagination_offset: 0,
+  return_dbclick: false
 });
 
 const state = reactive({

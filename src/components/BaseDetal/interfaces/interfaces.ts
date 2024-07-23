@@ -14,9 +14,9 @@ type listDetalType = {
 
 export interface IHaracteristicZagProps {
   parent: any;
-  mat_zag_props: any;
-  mat_zag_zam_props: any;
-  acess: boolean;
+  mat_zag_props?: any;
+  mat_zag_zam_props?: any;
+  acess?: boolean;
 }
 
 export interface IModalAddOperationProps {
@@ -28,19 +28,19 @@ export interface IModalDetalProps {
 }
 
 export interface IModalTechProcessProps {
-  techProcessID: number;
-  izd: { id: number };
-  izd_type: IzdType;
-  documents: any[];
+  techProcessID?: number;
+  izd?: { id?: number };
+  izd_type?: IzdType;
+  documents?: any[];
 }
 
 export interface IModalBaseDetalProps {
-  getListDetal: boolean;
-  listDetal: listDetalType[];
-  get_one: boolean;
+  getListDetal?: boolean;
+  listDetal?: listDetalType[];
+  get_one?: boolean;
 }
 
 export interface ITableDetalProps {
-  width: string;
-  listDetal: listDetalType[];
+  width?: string;
+  listDetal?: listDetalType[];
 }

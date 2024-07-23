@@ -7,10 +7,10 @@ type listCbedType = {
 };
 
 export interface IModalBaseCbedProps {
-  getListCbed: boolean;
-  listCbed: listCbedType[];
-  get_one: boolean;
-  relativeCbedId: number;
+  getListCbed?: boolean;
+  listCbed?: listCbedType[];
+  get_one?: boolean;
+  relativeCbedId?: number;
 }
 
 export interface IModalCbedProps {
@@ -18,16 +18,16 @@ export interface IModalCbedProps {
 }
 
 export interface ITableCbedProps {
-  listCbed: listCbedType[];
-  idsToIgnore: number[];
-  width: string;
+  listCbed?: listCbedType[];
+  idsToIgnore?: number[];
+  width?: string;
 }
 
 export interface ITableSptificationProps {
-  listCbed: listCbedType[];
-  listDetal: listCbedType[];
-  listPokDet: listCbedType[];
-  materialList: listCbedType[];
-  izd;
-  type_izd: 'cbed' | 'izd';
+  listCbed?: listCbedType[];
+  listDetal?: listCbedType[];
+  listPokDet?: listCbedType[];
+  materialList?: listCbedType[];
+  izd?: any;
+  type_izd?: 'cbed' | 'izd';
 }

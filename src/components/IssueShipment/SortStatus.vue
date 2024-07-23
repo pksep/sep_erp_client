@@ -12,7 +12,7 @@
 import { onMounted, reactive, watch } from 'vue';
 import { ISortStatusProps } from '@/components/IssueShipment/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ISortStatusProps>(), {});
+const props = withDefaults(defineProps<ISortStatusProps>(), { status_on: '' });
 const emit = defineEmits(['unmount']);
 
 const state = reactive({

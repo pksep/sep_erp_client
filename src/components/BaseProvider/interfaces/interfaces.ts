@@ -4,21 +4,20 @@ export interface IModalAddContactProps {
 
 export interface IModalProviderProps {
   allProvider: any[];
-  getProvider: boolean;
+  getProvider?: boolean;
 }
 
 export interface ITableMaterialFilterProps {
   providerId: number;
-  width: number;
+  width?: number;
 }
 
 export interface ITableMaterilaProps {
-  providerId: number;
-  width: number;
+  width?: number;
 }
 
 export interface ITableProviderProps {
-  attention: boolean;
-  hide_filter_responsibil: boolean;
-  materialProviders: any[];
+  attention?: boolean;
+  hide_filter_responsibil?: boolean;
+  materialProviders?: any[];
 }

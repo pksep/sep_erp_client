@@ -34,7 +34,11 @@ const getReversDate = DAT => {
   const time = DAT.split('T')[1].split('.')[0];
   return { date, time };
 };
-
+const isImage = path => {
+  if (!path) return false;
+  const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|svg)$/i;
+  return imageExtensions.test(path);
+};
 const showMessage = (title, message, type = 'i', id = v4()) => {
   const notificationStore = useNotificationsStore();
 
@@ -380,5 +384,6 @@ export {
   parseDate,
   dateToFormat,
   dateToTimestampFormat,
+  isImage,
   comparisonTimestamp
 };

@@ -130,7 +130,9 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import { reactive, defineAsyncComponent } from 'vue';
 import { ITableSptificationProps } from '@/components/CbEd/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ITableSptificationProps>(), {});
+const props = withDefaults(defineProps<ITableSptificationProps>(), {
+  listDetal: () => []
+});
 
 const state = reactive({
   parametrs_detal: null,

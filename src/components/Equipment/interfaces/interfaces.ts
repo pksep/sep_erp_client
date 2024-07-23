@@ -8,7 +8,7 @@ export interface IModalAddEditEquipmentProps {
 }
 
 export interface IModalBaseEquipmentProps {
-  listEquipment: any[];
+  listEquipment?: any[];
   get_one: boolean;
 }
 
