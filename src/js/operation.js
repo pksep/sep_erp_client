@@ -80,7 +80,7 @@ export async function getStatus(
 }
 
 export class OperationTime {
-  constructor(operation, quantity = 1) {
+  constructor(operation, count = 1) {
     if (!operation)
       return {
         count: 0,
@@ -92,7 +92,7 @@ export class OperationTime {
     this.preTime = Number(operation.preTime);
     this.mainTime = Number(operation.mainTime);
     this.helperTime = Number(operation.helperTime);
-    this.quantity = quantity;
+    this.count = count;
 
     return {
       count: Number(this.timeKolvo()),
@@ -105,10 +105,10 @@ export class OperationTime {
   static preTime;
   static mainTime;
   static helperTime;
-  static quantity;
+  static count;
 
   timeKolvo() {
-    return this.preTime + (this.mainTime + this.helperTime) * this.quantity;
+    return this.preTime + (this.mainTime + this.helperTime) * this.count;
   }
 }
 

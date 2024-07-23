@@ -86,15 +86,15 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
-import { useInstrumentStore } from '@/stores/instrument.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useInstrumentStore } from '@/stores/instrument';
+import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
 const router = useRouter();
 

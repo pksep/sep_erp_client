@@ -210,7 +210,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -219,8 +219,8 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useRolesStore } from '@/stores/roles.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useRolesStore } from '@/stores/roles';
 import { useUsersStore } from '@/stores/users';
 
 const usersStore = useUsersStore();
@@ -239,6 +239,8 @@ const state = reactive({
   file_base: [],
   fileModalKe: null,
   loader: false,
+  fileModalKey: 0,
+  keyWhenModalGenerateFileOpen: 0,
   allRoles: computed(() => rolesStore.allRoles),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
@@ -280,7 +282,7 @@ const saveData = async () => {
 
   if (obj.tabel && obj.tabel.length > 4)
     return showMessage('', 'Тебель не может быть больше 4-х символов', 'w');
-  if (!action != 'edit' && obj.password?.length < 5)
+  if (!(action != 'edit') && obj.password?.length < 5)
     return showMessage('', 'Пароль не может быть меньше 5 символов', 'w');
   if (obj.login && obj.login.length < 3)
     return showMessage('', 'Логин не может быть менее 3-х символов', 'w');
@@ -307,7 +309,7 @@ const saveData = async () => {
   if (action === 'edit') {
     state.formData.append('id', state.id);
 
-    const res = await usersStore.updateUser(state.formData);
+    const res: any = await usersStore.updateUser(state.formData);
 
     setTimeout(() => router.push('/employee/'), 4000);
     if (res.ok) {

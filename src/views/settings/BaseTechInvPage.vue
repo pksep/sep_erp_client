@@ -64,12 +64,12 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit';
 import { showMessage } from '@/js';
 import { computed, reactive, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useInventaryStore } from '@/stores/inventary';
 import PaginationTable from '@/UI/PaginationTable.vue';
 

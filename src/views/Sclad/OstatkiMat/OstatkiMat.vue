@@ -135,13 +135,13 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import TableItems from '@/components/Sclad/OstatkiMat/TableItems';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed, watch } from 'vue';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 
 const inventaryStore = useInventaryStore();
@@ -198,7 +198,7 @@ const clickMat = (mat, type) => {
       state.instansLet != 1
     )
       materialStore.filterMaterialBySubtype(mat.subtypeMaterials);
-    else materialStore.getAllSubtypeMaterial(1);
+    else materialStore.getAllSubtypeMaterial('1');
   }
   if (type == 'subtypeMaterial') materialStore.filterByNameMaterialById(mat);
 };

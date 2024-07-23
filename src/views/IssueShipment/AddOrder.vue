@@ -113,7 +113,7 @@
               class="td-row"
               @click="
                 e => {
-                  selectTr(inx, e.target.parentElement);
+                  selectTr(inx, (e.target as HTMLElement).parentElement);
                 }
               "
             >
@@ -130,7 +130,12 @@
                   class="input_kol center"
                   min="1"
                   @change="
-                    e => editKolVo(inx, e.target.value, state.list_cbed_detal)
+                    e =>
+                      editKolVo(
+                        inx,
+                        (e.target as HTMLInputElement).value,
+                        state.list_cbed_detal
+                      )
                   "
                 />
               </td>
@@ -320,7 +325,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0
@@ -350,7 +355,7 @@ import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';

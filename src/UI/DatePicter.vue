@@ -12,26 +12,19 @@
     </DatePicker>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, watch, defineProps } from 'vue';
-import { toFormatString } from '../js';
+import { toFormatString } from '@/js';
+import { IDatePicterProps } from '@/UI/interfaces/interfaces';
 
-const props = defineProps({
-  // Задается только 1 раз,
-  // Формат DD.MM.YYYY
-  dateStart: {
-    type: String
-  },
-  noFormat: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IDatePicterProps>(), {
+  noFormat: false
 });
 
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
-  date: new Date().toLocaleDateString('ru-RU'),
+  date: new Date().toLocaleDateString('ru-RU') as Date | string,
   modelAttribute: {
     dot: true
   },

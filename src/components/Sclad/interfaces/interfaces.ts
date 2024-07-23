@@ -33,7 +33,7 @@ export interface IModalShipmentsToIzedProps {
   acess: boolean;
 }
 
-export interface IModalShipmentsToIzedProps {
+export interface IModalStartProductionProps {
   parametrs: {
     izd: any;
     type: 'cbed' | 'detal' | 'prod';

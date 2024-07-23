@@ -22,7 +22,9 @@
           <tr
             class="td-row"
             v-for="order of state.getAllDeliveries"
-            @click="e => selectOrder(order, e.target.parentElement)"
+            @click="
+              e => selectOrder(order, (e.target as HTMLElement).parentElement)
+            "
             :key="order"
           >
             <td>{{ order.name }}</td>
@@ -86,13 +88,12 @@
     <ModalAddMoving v-if="state.showAddMoving" :key="state.keyAddMovind" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddMoving from '@/components/Sclad/MovingOrder/ModalAddMoving';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-
+import { useAuthStore } from '@/stores/auth';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();
@@ -115,8 +116,34 @@ const newMoving = () => {
   state.showAddMoving = true;
   state.keyAddMovind = random(1, 999);
 };
-
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
 const changeDatePicterRange = val => {
+  console.log(val);
+};
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
+const editOrder = val => {
+  console.log(val);
+};
+
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
+const getDetals = val => {
+  console.log(val);
+};
+
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
+const selectOrder = (...val) => {
   console.log(val);
 };
 

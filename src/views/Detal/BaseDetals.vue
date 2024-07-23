@@ -105,7 +105,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableDetal from '@/components/BaseDetal/TableDetal.vue';
 import TableProduct from '@/components/BaseProduct/TableProduct';

@@ -68,16 +68,14 @@
   />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
+import { ISelectObjectProps } from '@/UI/interfaces/interfaces';
 
-const props = defineProps({
-  selectIsMany: {
-    type: Boolean,
-    defaul: false
-  }
+const props = withDefaults(defineProps<ISelectObjectProps>(), {
+  selectIsMany: false
 });
 
 const emits = defineEmits(['unmount']);

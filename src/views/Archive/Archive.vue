@@ -28,7 +28,7 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 import TableIzd from '@/components/Archive/TableIzd';
 import TableFile from '@/components/Archive/TableFile';
 import TableUser from '@/components/Archive/TableUser';
@@ -46,8 +46,8 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
 import { useProvidersStore } from '@/stores/providers';

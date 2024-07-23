@@ -38,7 +38,9 @@
           <tr
             class="td-row"
             v-for="(waybill, inx) of state.getAllWaybills"
-            @dblclick="e => selectOrder(waybill, e.target.parentElement)"
+            @dblclick="
+              e => selectOrder(waybill, (e.target as HTMLElement).parentElement)
+            "
             :key="waybill"
           >
             <td class="center">{{ inx + 1 }}</td>
@@ -161,7 +163,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import { eSelectSpan } from '@/js/methods';
@@ -170,9 +172,8 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/js/pagination';
-
 import { reactive, computed, onMounted } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useProvidersStore } from '@/stores/providers';
 
 const providerStore = useProvidersStore();

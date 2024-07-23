@@ -28,7 +28,9 @@
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="e => changeRek(e.target.value, index)"
+                  @change="
+                    e => changeRek((e.target as HTMLInputElement).value, index)
+                  "
                 />
               </td>
             </tr>

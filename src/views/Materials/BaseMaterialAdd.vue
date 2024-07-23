@@ -733,7 +733,7 @@ const isShowCharacteristics = key => {
   return rootChars || matChars ? true : false;
 };
 onMounted(async () => {
-  if (['edit', 'copy'].includes(route.params.type)) {
+  if (['edit', 'copy'].includes(route.params.type as string)) {
     if (!route.params.id) return exit();
     await updateVariables();
   } else await changeTypeForEdit();

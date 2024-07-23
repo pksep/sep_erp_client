@@ -233,6 +233,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
+import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -240,7 +241,7 @@ const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
-const props = defineProps(['editAndCopt']);
+const props = withDefaults(defineProps<IEditDetalProps>(), {});
 
 const state = reactive({
   obj: {

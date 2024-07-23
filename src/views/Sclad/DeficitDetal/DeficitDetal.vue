@@ -298,7 +298,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { dateToFormat, showMessage } from '@/js';
 import { lessPlusNum } from '@/js/methods';

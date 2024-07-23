@@ -20,23 +20,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { onMounted, reactive, ref } from 'vue';
+import { IMiniNavigationProps } from '@/UI/interfaces/interfaces';
 
-const props = defineProps({
-  arrData: {
-    type: Array,
-    default: () => []
-  },
-  pos: {
-    type: String,
-    default: 'x' // 'x', 'y'
-  },
-  default_item: {
-    type: Boolean,
-    default: true
-  }
+const props = withDefaults(defineProps<IMiniNavigationProps>(), {
+  pos: 'x',
+  arrData: () => [],
+  default_item: true
 });
 const emits = defineEmits(['unmount']);
 

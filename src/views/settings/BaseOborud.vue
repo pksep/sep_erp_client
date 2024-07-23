@@ -58,12 +58,12 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
 import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useEquipmentStore } from '@/stores/equipment';
 import PaginationTable from '@/UI/PaginationTable';
 
 const equipmentStore = useEquipmentStore();

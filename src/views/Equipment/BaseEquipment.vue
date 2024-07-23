@@ -84,15 +84,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 
 const authStore = useAuthStore();

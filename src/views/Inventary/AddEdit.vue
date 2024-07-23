@@ -182,7 +182,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import ModalUsersList from '@/components/Users/ModalListUser';
@@ -194,8 +194,8 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
-import { useInventaryStore } from '@/stores/inventary.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useInventaryStore } from '@/stores/inventary';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
@@ -264,12 +264,12 @@ const create = async () => {
   fd.append('name', state.obj.name);
   fd.append('parent_t_id', state.inventaryT.id);
   fd.append('parent_pt_id', state.inventaryPT.id);
-  fd.append('delivery_time', state.obj.deliveryTime);
-  fd.append('mount_used', state.obj.mountUsed);
-  fd.append('min_remaining', state.obj.min_remaining);
+  fd.append('delivery_time', state.obj.deliveryTime.toString());
+  fd.append('mount_used', state.obj.mountUsed.toString());
+  fd.append('min_remaining', state.obj.min_remaining.toString());
   fd.append('description', state.obj.description);
   fd.append('providers', JSON.stringify(state.providersId));
-  fd.append('attention', state.attention);
+  fd.append('attention', state.attention.toString());
   state.formData.append(
     'responsible_user_id',
     state.responsible_user?.id || null

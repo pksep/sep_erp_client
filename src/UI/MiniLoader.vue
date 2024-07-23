@@ -72,9 +72,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
-import { checlMinusTd } from '../workers';
+import { checlMinusTd } from '@/workers';
 import { onBeforeUnmount, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const state = reactive({

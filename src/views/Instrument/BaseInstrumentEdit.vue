@@ -151,7 +151,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { isEmpty, random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
@@ -163,8 +163,8 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, onUpdated, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useInstrumentStore } from '@/stores/instrument.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useInstrumentStore } from '@/stores/instrument';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
@@ -231,14 +231,12 @@ const addInstrument = async () => {
 
   if (!state.formData) state.formData = new FormData();
 
-  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
-
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
   state.formData.append('mountUsed', state.obj.mountUsed);
   state.formData.append('min_remaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
-  state.formData.append('providers', state.providersId);
+  state.formData.append('providers', JSON.stringify(state.providersId));
   state.formData.append('attention', state.attention);
   state.formData.append(
     'responsible_user_id',

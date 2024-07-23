@@ -5,7 +5,10 @@ import {
   sortDateShipmentsWorkings
 } from '@/js/methods';
 import { defineStore } from 'pinia';
-import { GetByTypeOperationDto } from './dto/assembly/get-by-typeoperation.dto';
+import {
+  GetAllAssembleKitDto,
+  GetByTypeOperationDto
+} from './dto/assembly/get-by-typeoperation.dto';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -138,22 +141,7 @@ export const useAssembleStore = defineStore('assemble', {
      * }
      * @returns
      */
-    async fetchGetAssembleKit(
-      data = {
-        currentPage: 1,
-        offset: 0,
-        status: 'all',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        search_str: null,
-        sort_kit_count: 'all',
-        responsible_user: 0,
-        assembly_id: 0,
-        cbeds_ids: []
-      }
-    ) {
+    async fetchGetAssembleKit(data: GetAllAssembleKitDto) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
         headers: {

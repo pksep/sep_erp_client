@@ -8,7 +8,7 @@ export const useBuyerStore = defineStore('buyer', {
     _buyer: [],
     _buyerCount: 0,
     _buyerFilter: [],
-    _onebuyer: {},
+    _onebuyer: null,
     _searchBuyer: [],
     _tmpAttention: [],
     _dateIs: '<'

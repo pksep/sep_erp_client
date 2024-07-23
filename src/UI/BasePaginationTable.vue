@@ -66,45 +66,23 @@
     </table>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
 import { handleScroll } from '@/js/pagination';
+import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
-const props = defineProps({
-  type: {
-    type: String,
-    default: ''
-  },
-  width: {
-    type: String,
-    default: '470px'
-  },
-  itemsLength: {
-    type: Number,
-    default: 0
-  },
-  isShowResponsibleFilter: {
-    type: Boolean,
-    default: false
-  },
-  totalItemsCount: {
-    type: Number,
-    default: 0
-  },
-  withOperationsItemsCount: {
-    type: Number,
-    default: 0
-  },
-  listCbed: {
-    type: Array,
-    default: () => []
-  },
-  listDetal: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
+  type: '',
+  width: '470px',
+  itemsLength: 0,
+  isShowResponsibleFilter: false,
+  totalItemsCount: 0,
+  withOperationsItemsCount: 0,
+  listCbed: () => [],
+  listDetal: () => []
 });
+
 const state = reactive({
   currentPage: 1,
   searchData: '',

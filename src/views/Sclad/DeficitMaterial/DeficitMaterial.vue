@@ -8,42 +8,52 @@
           type="radio"
           id="order1"
           name="order"
-          @click="e => filterAll(e.target.checked)"
+          @click="e => filterAll((e.target as HTMLInputElement).checked)"
         />
         <label for="order2">Заказано: </label>
         <input
           type="radio"
           id="order2 "
           name="order"
-          @click="e => filterOrder(e.target.checked, 'yes')"
+          @click="
+            e => filterOrder((e.target as HTMLInputElement).checked, 'yes')
+          "
         />
         <label for="order3">Не Заказано: </label>
         <input
           type="radio"
           id="order3"
           name="order"
-          @click="e => filterOrder(e.target.checked, 'no')"
+          @click="
+            e => filterOrder((e.target as HTMLInputElement).checked, 'no')
+          "
         />
         <label for="order4">Дефицит общий: </label>
         <input
           type="radio"
           id="order4"
           name="order"
-          @click="e => filterOrder(e.target.checked, 'def')"
+          @click="
+            e => filterOrder((e.target as HTMLInputElement).checked, 'def')
+          "
         />
         <label for="order5">Дефицит по заказам покупателя: </label>
         <input
           type="radio"
           id="order5"
           name="order"
-          @click="e => filterOrder(e.target.checked, 'ship')"
+          @click="
+            e => filterOrder((e.target as HTMLInputElement).checked, 'ship')
+          "
         />
         <label for="order6">Все Дефициты: </label>
         <input
           type="radio"
           id="order6"
           name="order"
-          @click="e => filterOrder(e.target.checked, 'all_def')"
+          @click="
+            e => filterOrder((e.target as HTMLInputElement).checked, 'all_def')
+          "
         />
       </p>
     </div>
@@ -83,7 +93,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
@@ -131,7 +141,7 @@ const printPage = () => {
 const clearAllMaterial = async () => {
   state.loader = true;
   materialStore.clearMaterial();
-  await deficitStore.fetchGetAllDeficitPPM({ default: 'all' });
+  await deficitStore.fetchGetAllDeficitPPM();
   state.loader = false;
 };
 

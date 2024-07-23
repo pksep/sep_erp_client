@@ -249,7 +249,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalDescription from '@/UI/ModalDescription';
@@ -260,8 +260,8 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
 
 const productStore = useProductStore();

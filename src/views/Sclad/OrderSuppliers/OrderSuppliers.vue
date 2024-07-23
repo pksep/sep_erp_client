@@ -50,7 +50,9 @@
             <tr
               class="td-row"
               v-if="state.show_dev"
-              @click="e => selectOrder(order, e.target.parentElement)"
+              @click="
+                e => selectOrder(order, (e.target as HTMLElement).parentElement)
+              "
             >
               <td class="center">{{ order.name }}</td>
               <td class="center">
@@ -196,14 +198,14 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { eSelectSpan } from '@/js/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { useProvidersStore } from '@/stores/providers.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useProvidersStore } from '@/stores/providers';
+import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
 import { dateToTimestampFormat } from '@/js';

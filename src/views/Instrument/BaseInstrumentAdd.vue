@@ -157,7 +157,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalUsersList from '@/components/Users/ModalListUser';
@@ -169,9 +169,9 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInstrumentStore } from '@/stores/instrument';
 
 const instrumentStore = useInstrumentStore();
 const route = useRoute();
@@ -216,6 +216,14 @@ const state = reactive({
   )
 });
 
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
+const setDocs = data => {
+  console.log(data);
+};
+
 const unmount_filemodal = res => {
   if (res) state.arrFileGet = res;
   state.arrFileGet.forEach(file =>
@@ -252,8 +260,6 @@ const addInstrument = async () => {
 
   if (!state.formData) state.formData = new FormData();
 
-  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
-
   state.formData.append('rootParentId', state.TInstrument.id);
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
@@ -261,7 +267,7 @@ const addInstrument = async () => {
   state.formData.append('min_remaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
   state.formData.append('parentId', state.PTInstrument.id);
-  state.formData.append('providers', state.providersId);
+  state.formData.append('providers', JSON.stringify(state.providersId));
   state.formData.append('attention', state.attention);
   state.formData.append(
     'responsible_user_id',

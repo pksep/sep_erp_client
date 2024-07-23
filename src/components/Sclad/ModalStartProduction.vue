@@ -109,13 +109,14 @@ import { dateToFormat } from '@/js';
 import { useModal } from '@/extensions/use-modal';
 import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
+import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const deficitStore = useDeficitStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps(['parametrs']);
+const props = withDefaults(defineProps<IModalStartProductionProps>(), {});
 
 const state = reactive({
   date_order: new Date().toLocaleDateString('ru-RU'),
