@@ -150,7 +150,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/UI/DatePicterRange';
 import UserTableList from '@/components/Users/UserTableList.vue';
@@ -180,7 +180,8 @@ const state = reactive({
   birthday: '',
   roles: '',
   id: '',
-
+  documents: [],
+  last_online: '',
   remote_work: false,
 
   span: null,

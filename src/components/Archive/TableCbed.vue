@@ -26,7 +26,7 @@
       v-for="cb in state.allCbed"
       :key="cb"
       class="td-row"
-      @click="e => setObject(cb, e.target.parentElement)"
+      @click="e => setObject(cb, (e.target as HTMLElement).parentElement)"
     >
       <td>{{ cb.articl }}</td>
       <td>
@@ -41,7 +41,7 @@
     v-if="state.open_cbed"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';

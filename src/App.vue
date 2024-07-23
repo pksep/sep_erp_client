@@ -38,7 +38,7 @@
     <div class="garland_image"></div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import '@/assets/style/style.css';
 import PATH_TO_SERVER from '@/js/path';
 import HeadersNav from '@/UI/HeaderNav';
@@ -48,9 +48,9 @@ import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';
 import NavigationPanel from '@/components/NavigationPanel';
-import UserActionNotificationsVue from './UI/UserActionNotifications';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useGlobalStore } from '@/stores/global.ts';
+import UserActionNotificationsVue from '@/UI/UserActionNotifications';
+import { useAuthStore } from '@/stores/auth';
+import { useGlobalStore } from '@/stores/global';
 import { useRoute } from 'vue-router';
 
 const globalStore = useGlobalStore();

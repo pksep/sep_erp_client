@@ -3,7 +3,7 @@
     <h3>6. Операции технологического процесса</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
-        <table class="type-table" v-if="!loader">
+        <table class="type-table" v-if="!state.loader">
           <tr>
             <th rowspan="2" scope="rowgroup">№</th>
             <th rowspan="2" scope="rowgroup">Наименование операции</th>
@@ -25,7 +25,9 @@
             class="td-row"
             v-for="(operation, inx) in state.operations"
             :key="operation"
-            @click="e => selectedF(operation, e.target.parentElement)"
+            @click="
+              e => selectedF(operation, (e.target as HTMLElement).parentElement)
+            "
           >
             <td>{{ inx + 1 }}</td>
             <td>
@@ -120,10 +122,10 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 

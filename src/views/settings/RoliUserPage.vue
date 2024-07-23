@@ -8,7 +8,7 @@
         <select
           name="sel"
           v-model="state.selectModel"
-          @change="e => changeRole(e.target.value)"
+          @change="e => changeRole((e.target as HTMLInputElement).value)"
           class="role-select"
         >
           <option v-for="role in state.allRoles" :key="role" :value="role.id">
@@ -101,12 +101,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import Checkbox from '@/UI/Checkbox.vue';
 import { computed, watchEffect, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useRolesStore } from '@/stores/roles.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useRolesStore } from '@/stores/roles';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();

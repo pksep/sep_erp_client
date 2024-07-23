@@ -23,7 +23,7 @@
       v-for="mat in state.getAllMaterials"
       :key="mat"
       class="td-row"
-      @click="e => setObject(mat, e.target.parentElement)"
+      @click="e => setObject(mat, (e.target as HTMLElement).parentElement)"
     >
       <td v-if="mat?.subtypeMaterial?.instance_type == 1">Мат. для деталей</td>
       <td v-else-if="mat?.subtypeMaterial?.instance_type == 2">
@@ -37,7 +37,7 @@
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';

@@ -34,7 +34,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import ModalAddEdit from '@/components/Library/ModalAddEdit';

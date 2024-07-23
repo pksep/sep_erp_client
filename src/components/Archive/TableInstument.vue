@@ -23,7 +23,7 @@
       v-for="instr in state.allInstruments"
       :key="instr"
       class="td-row"
-      @click="e => setObject(instr, e.target.parentElement)"
+      @click="e => setObject(instr, (e.target as HTMLElement).parentElement)"
     >
       <td v-if="instr?.instrumentType?.instance_type == 1">Инструмент</td>
       <td v-else-if="instr?.instrumentType?.instance_type == 2">Оснастка</td>
@@ -35,10 +35,10 @@
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInstrumentStore } from '@/stores/instrument';
 
 const instrumentStore = useInstrumentStore();
 const state = reactive({
