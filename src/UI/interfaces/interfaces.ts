@@ -1,9 +1,9 @@
 type listItem = {
-  id?: number;
-  name?: string;
-  articl?: string;
-  quantity?: number;
-  units?: number;
+  id: number;
+  name: string;
+  articl: string;
+  quantity: number;
+  units: number;
 };
 
 export interface IBasePaginationTableProps {
@@ -31,9 +31,9 @@ export interface IDatePicterProps {
 
 export interface IDatePicterRangeProps {
   set_ranges?: {
-    end?: Date;
-    start?: Date;
-  };
+    end: Date;
+    start: Date;
+  } | null;
   fromTodayTime?: boolean;
 }
 

@@ -9,7 +9,7 @@ export interface IModalUncomplectKitProps {
 }
 
 export interface IModalAddWaybillProps {
-  assemblyId?: number;
+  assemblyId: number;
   type_open?: 'see' | 'add';
 }
 
@@ -24,14 +24,14 @@ export interface IModalDeepDeficitForObjectProps {
 export interface IModalDeficitForObjectProps {
   assemblyIdProps?: number;
   prevIzd?: {
-    id?: number;
-    type?: string;
+    id: number;
+    type: string;
   };
 }
 
 export interface IModalListWaybillForStockProps {
-  stock_id?: number;
-  stock_type?: string;
+  stock_id: number;
+  stock_type: string;
 }
 
 export interface ITableComplectProps {

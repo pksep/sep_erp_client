@@ -46,9 +46,9 @@ export interface IModalWorkerProps {
 }
 
 export interface IModalWorkersForIzdProps {
-  metall: any;
-  ass: any;
-  izd: any | null;
+  metall?: any;
+  ass?: any;
+  izd?: any | null;
 }
 
 export interface IModalWorkingsOperationsProps {

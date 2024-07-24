@@ -12,7 +12,7 @@ export interface IMediaSliderProps {
 }
 
 export interface IMiniTableProps {
-  arrFileGet: any[];
+  arrFileGet?: any[];
 }
 
 export interface IModalAddFileProps {

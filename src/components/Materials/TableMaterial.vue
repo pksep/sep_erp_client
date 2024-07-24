@@ -61,7 +61,16 @@ import { ITableMaterialProps } from '@/components/Materials/interfaces/interface
 
 const materialStore = useMaterialStore();
 const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
-const props = withDefaults(defineProps<ITableMaterialProps>(), {});
+const props = withDefaults(defineProps<ITableMaterialProps>(), {
+  items: () => [],
+  title: '',
+  count: 0,
+  subtypeMaterialId: null,
+  typeMaterialId: null,
+  attention: false,
+  hide_filter_responsibil: true,
+  instans: 0
+});
 const {
   items,
   type,

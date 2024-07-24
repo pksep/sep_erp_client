@@ -67,7 +67,11 @@ const emit = defineEmits([
 
 const props = withDefaults(defineProps<IDynamicComponentTableProps>(), {
   items: () => [],
-  width: 'width-350'
+  width: 'width-350',
+  hide_filter_responsibil: true,
+  attention: false,
+  title: '',
+  type: ''
 });
 
 const state = reactive({

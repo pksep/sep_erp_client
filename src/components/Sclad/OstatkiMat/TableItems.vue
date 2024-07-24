@@ -105,7 +105,9 @@ import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
 import { ISelectTypeObjectProps } from '@/components/Sclad/OstatkiMat/interfaces/interfaces';
 
-const props = defineProps<ISelectTypeObjectProps>();
+const props = withDefaults(defineProps<ISelectTypeObjectProps>(), {
+  items: () => []
+});
 
 const state = reactive({
   tr: null

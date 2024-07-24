@@ -63,7 +63,7 @@ const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
-const props = defineProps<IModalKomplectConProps>();
+const props = withDefaults(defineProps<IModalKomplectConProps>(), {});
 
 const state = reactive({
   detal: [],

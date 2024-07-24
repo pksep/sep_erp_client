@@ -7,5 +7,5 @@ export enum typeCategoryEnum {
 
 export interface ISelectTypeObjectProps {
   items: any[];
-  typeCategory: typeCategoryEnum;
+  typeCategory?: typeCategoryEnum;
 }

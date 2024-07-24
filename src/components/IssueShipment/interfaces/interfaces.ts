@@ -56,8 +56,8 @@ export interface IShipmentsListTableProps {
 
 export interface IShipmentsTableProps {
   range?: {
-    start?: string;
-    end?: string;
+    start: string;
+    end: string;
   } | null;
   shipment_sclad?: any;
   is_print?: boolean;

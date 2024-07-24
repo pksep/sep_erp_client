@@ -8,5 +8,5 @@ export interface IModalAddEditProps {
 }
 
 export interface IModalBaseInventaryProps {
-  get_one: boolean;
+  get_one?: boolean;
 }

@@ -1,4 +1,4 @@
 export interface ITableProps {
-  metall: any[];
-  assemply: any[];
+  metall?: any[];
+  assemply?: any[];
 }

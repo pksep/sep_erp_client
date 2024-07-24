@@ -4,7 +4,7 @@ export interface IModalMaterialParentProps {
 
 export interface IModalShipmentsToMaterialProps {
   izd: any;
-  shipments: any[];
+  shipments?: any[];
 }
 
 export interface ITableMaterialProps {

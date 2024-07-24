@@ -6,7 +6,7 @@ export interface IMaterialTableListProps {
 
 export interface IModalAddEditMatProps {
   typeObject?: 'TYPE' | 'SUBTYPE';
-  typeMaterial?: any;
+  typeMaterial: any;
   instance?: number;
 }
 
@@ -18,7 +18,7 @@ export interface IModalBaseMaterialProps {
 }
 
 export interface IModalMaterialInformationProps {
-  id?: string;
+  id: string;
 }
 
 export interface ITableMaterialProps {
@@ -29,7 +29,7 @@ export interface ITableMaterialProps {
   attention?: boolean;
   hide_filter_responsibil?: boolean;
   count?: number;
-  pagination_req?: string;
+  pagination_req: string;
   instans?: InstansMaterial;
   subtypeMaterialId?: number | null;
   typeMaterialId?: number | null;

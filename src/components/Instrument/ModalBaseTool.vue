@@ -119,7 +119,10 @@ const emits = defineEmits(['unmount', 'unmount_instrument']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalBaseToolProps>(), {});
+const props = withDefaults(defineProps<IModalBaseToolProps>(), {
+  typeInstrument: 0,
+  listInstrument: () => []
+});
 const authStore = useAuthStore();
 const instrumentStore = useInstrumentStore();
 

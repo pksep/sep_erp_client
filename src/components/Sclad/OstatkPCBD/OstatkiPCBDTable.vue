@@ -43,7 +43,7 @@
 import { reactive, onMounted, watch } from 'vue';
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
-import { IOstatkiPCBDTableProps } from './interfaces/interfaces';
+import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 
 const emit = defineEmits([
   'paginationFetch',

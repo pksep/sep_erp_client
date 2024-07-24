@@ -90,7 +90,9 @@ import { useModal } from '@/extensions/use-modal';
 import { IModalBaseInventaryProps } from '@/components/Inventary/interfaces/interfaces';
 
 const authStore = useAuthStore();
-const props = withDefaults(defineProps<IModalBaseInventaryProps>(), {});
+const props = withDefaults(defineProps<IModalBaseInventaryProps>(), {
+  get_one: true
+});
 const emits = defineEmits(['unmount']);
 const inventaryStore = useInventaryStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
