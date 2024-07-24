@@ -1,7 +1,7 @@
 import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { defineStore } from 'pinia';
-import { GetOneBuyerDto } from './dto/buyer.dto';
+import { GetOneBuyerDto } from '@/stores/dto/buyer.dto';
 
 export const useBuyerStore = defineStore('buyer', {
   state: () => ({

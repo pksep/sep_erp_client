@@ -140,7 +140,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';

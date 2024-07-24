@@ -335,7 +335,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';

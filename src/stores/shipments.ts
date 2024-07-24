@@ -1,7 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 import { defineStore } from 'pinia';
-import { ShipmentsListPagination } from './dto/shipments.dto';
+import { ShipmentsListPagination } from '@/stores/dto/shipments.dto';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({

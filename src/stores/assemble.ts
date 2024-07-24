@@ -8,7 +8,7 @@ import { defineStore } from 'pinia';
 import {
   GetAllAssembleKitDto,
   GetByTypeOperationDto
-} from './dto/assembly/get-by-typeoperation.dto';
+} from '@/stores/dto/assembly/get-by-typeoperation.dto';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({

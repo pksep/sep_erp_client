@@ -76,7 +76,7 @@
  */
 
 import { eSelectSpan } from '@/js/methods';
-import UserTableList from './UserTableList.vue';
+import UserTableList from '@/components/Users/UserTableList';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';

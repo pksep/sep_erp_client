@@ -4,7 +4,7 @@ document.addEventListener('watchRequest', () => {
 });
 // document.addEventListener('DOMContentLoaded', () => copyBufer());
 
-function forEachTd() {
+function forEachTd(): void {
   const td = document.getElementsByTagName('td');
   for (const item of td) {
     if (isNaN(Number(item.innerText))) continue;
@@ -13,11 +13,11 @@ function forEachTd() {
   }
 }
 
-function copyBufer() {
+function copyBufer(): boolean | void {
   const copys = document.querySelectorAll('*[npo-copy]');
   if (!copys) return false;
 
-  copys.forEach(item => {
+  copys.forEach((item: HTMLElement) => {
     item.addEventListener('click', () => {
       const { innerText } = item;
 

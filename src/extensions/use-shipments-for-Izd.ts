@@ -1,8 +1,13 @@
 import { comparisonTimestamp } from '@/js/';
 import { moreMinusNum } from '@/js/methods';
+import { returnCountIzdType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {
-  const returnCountIzd = (item, izd, type) => {
+  const returnCountIzd = (
+    item: any,
+    izd: any,
+    type: returnCountIzdType
+  ): number => {
     if (type == 'prod') return item.kol || 0;
     if (type == 'material') return item.shipments_material || 0;
 
@@ -27,7 +32,7 @@ const shipmentForIzd = state => {
    * и количество для каждого заказа индивидуально
    * @param {*} izd
    */
-  const counAllKolvoIzd = izd => {
+  const counAllKolvoIzd = (izd: any): void => {
     for (const item in state.shipments_arr) {
       state.shipments_arr[item].kolvoIzd = returnCountIzd(
         state.shipments_arr[item],
@@ -39,7 +44,10 @@ const shipmentForIzd = state => {
       }
     }
   };
-  const sortedShipmentsAndWorkings = (_, scladWodking = []) => {
+  const sortedShipmentsAndWorkings = (
+    _,
+    scladWodking: any[] = []
+  ): null | void => {
     // sorted by date
 
     let variables;

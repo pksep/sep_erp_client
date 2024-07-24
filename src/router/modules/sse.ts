@@ -40,7 +40,7 @@ export class RouterSseEvents {
     this.#eventSSEListeners.length = 0;
   }
 
-  updateListener(path) {
+  updateListener(path?) {
     this.#matchPathActNotified(path);
     for (const wp of this.#watchingPaths) {
       const el = this.#createWatchSSEvent(wp);

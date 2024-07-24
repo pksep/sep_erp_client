@@ -333,7 +333,7 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';

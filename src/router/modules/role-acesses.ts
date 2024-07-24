@@ -1,10 +1,15 @@
-import accessesFunction from '../../js/assets';
-import { showMessage } from '../../js';
+import accessesFunction from '@/js/assets';
+import { showMessage } from '@/js';
 import { useAuthStore } from '@/stores/auth';
+import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 
 let rolesLoaded = false;
 let authStore = null;
-const routesAcesses = async (to, from, next) => {
+const routesAcesses = async (
+  to: RouteLocationNormalized,
+  from: RouteLocationNormalized,
+  next: NavigationGuardNext
+): Promise<void> => {
   if (!authStore) authStore = useAuthStore();
   if (!rolesLoaded) {
     await authStore.loadRoleAccesses();

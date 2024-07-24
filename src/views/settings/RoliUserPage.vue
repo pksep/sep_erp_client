@@ -102,8 +102,8 @@
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/js/';
-import Checkbox from '@/UI/Checkbox.vue';
+import { showMessage } from '@/js';
+import Checkbox from '@/UI/Checkbox';
 import { computed, watchEffect, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';

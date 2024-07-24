@@ -16,7 +16,7 @@ function getAuthHeader() {
 }
 
 window.REQUEST_STATE = [];
-export default async function Req(path, options = {}) {
+export default async function Req(path: string, options: any = {}) {
   const authHeader = getAuthHeader();
 
   options.headers = options.headers
@@ -59,7 +59,7 @@ export default async function Req(path, options = {}) {
  * @param {*} options
  * @returns
  */
-export async function Reqi(path, options = {}) {
+export async function Reqi(path: string, options: any = {}) {
   const res = await Req(path, options);
   if (!res.ok) return null;
 

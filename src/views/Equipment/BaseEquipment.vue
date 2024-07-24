@@ -93,7 +93,7 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
-import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
+import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();

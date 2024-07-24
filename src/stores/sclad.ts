@@ -1,9 +1,9 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { useProductStore } from './product';
-import { useCbedStore } from './cbed';
-import { useMaterialStore } from './material';
-import { useDetalStore } from './detal';
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
+import { useMaterialStore } from '@/stores/material';
+import { useDetalStore } from '@/stores/detal';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({

@@ -71,7 +71,7 @@ import { showMessage } from '@/js';
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInventaryStore } from '@/stores/inventary';
-import PaginationTable from '@/UI/PaginationTable.vue';
+import PaginationTable from '@/UI/PaginationTable';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();

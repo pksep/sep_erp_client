@@ -218,7 +218,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';

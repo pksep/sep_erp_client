@@ -196,7 +196,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
-import { IModalAddFileProps } from './interfaces/interfaces';
+import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

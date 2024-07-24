@@ -103,7 +103,7 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onMounted, reactive } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import { ITableProps } from './interfaces/interfaces';
+import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const metalWorkingStore = useMetalworkingStore();

@@ -1,4 +1,4 @@
-export function formatForTable(actions) {
+export function formatForTable(actions: any[]): string {
   let paragraf = ``;
 
   if (actions?.length) {

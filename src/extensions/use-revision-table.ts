@@ -15,7 +15,7 @@ const revisionTable = (state, emit) => {
     state.selected.update_kolvo = state.update_kolvo;
     emit('unmount', data);
   };
-  const updateKolvo = (obj, e) => {
+  const updateKolvo = (obj, e): void => {
     e.target.innerText = e.target.innerText.replace(/\n/g, '');
     let it = e.target.innerText;
     it = Number(it);

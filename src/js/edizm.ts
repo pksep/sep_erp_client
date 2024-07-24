@@ -1,9 +1,11 @@
+import { IgetFirstUnits, listItem } from '@/js/interfaces/interfaces';
+
 /**
  * Получаем выбраную Единицу измерения из материала
  * @param {*} mat
  * @returns
  */
-const getFirstUnits = mat => {
+const getFirstUnits = (mat: IgetFirstUnits): number => {
   if (!mat?.units_measurement) return 1;
 
   let units_type = 1;
@@ -19,7 +21,7 @@ const getFirstUnits = mat => {
  * @param {*} units_type
  * @returns
  */
-function returnEzName(units_type) {
+function returnEzName(units_type: number): string {
   if (!units_type) return '';
 
   switch (units_type) {
@@ -38,7 +40,10 @@ function returnEzName(units_type) {
   }
 }
 
-function parsMaterialFromSpetification(materialList, listPokDet = []) {
+function parsMaterialFromSpetification(
+  materialList: listItem[],
+  listPokDet: listItem[] = []
+): listItem[] {
   const concats = materialList.concat(listPokDet);
 
   return concats;
@@ -49,7 +54,7 @@ function parsMaterialFromSpetification(materialList, listPokDet = []) {
  * @param {*} detals[]
  * @return [{id: number}]
  */
-function parsMaterialFromDetal(detals) {
+function parsMaterialFromDetal(detals: any): { id: number }[] {
   try {
     const materials = [];
     for (const detal of detals) {
@@ -73,7 +78,7 @@ function parsMaterialFromDetal(detals) {
  * @param {*} cbeds[]products[]
  * @return [{id: number}]
  */
-function parsMaterialFromCbedAndProduct(objects) {
+function parsMaterialFromCbedAndProduct(objects: any): { id: number }[] {
   try {
     const materials = [];
     for (const item of objects) {

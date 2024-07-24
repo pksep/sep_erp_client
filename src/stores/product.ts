@@ -1,6 +1,9 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { GetOneProductDto, GetRemainsProductDto } from './dto/product.dto';
+import {
+  GetOneProductDto,
+  GetRemainsProductDto
+} from '@/stores/dto/product.dto';
 
 export const useProductStore = defineStore('product', {
   state: () => ({

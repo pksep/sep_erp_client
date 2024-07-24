@@ -3,7 +3,7 @@ import { lessPlusNum, moreMinusNum } from '@/js/methods';
 
 export function getMaterialDeficit() {
   // Получаем количество строк = кол-во единиц измерения у объекта
-  const getRowspanCount = item => {
+  const getRowspanCount = (item): number => {
     let rowspan = 2;
     if (this.typeCategory == 'mat') {
       let useds = 0;
@@ -16,7 +16,7 @@ export function getMaterialDeficit() {
     return rowspan;
   };
 
-  const getUsedUnitsMeasurement = (item, inx) => {
+  const getUsedUnitsMeasurement = (item: any, inx: number) => {
     const filtered_used_unit = item.units_measurement.filter(el => el.used);
     const find_item = filtered_used_unit[inx - 1];
     return {
@@ -32,7 +32,7 @@ export function getMaterialDeficit() {
   };
 
   // Получаем остаток
-  const getQuantity = (item, inx) => {
+  const getQuantity = (item: any, inx: number): number => {
     if (this.typeCategory == 'mat') {
       const { quantity } = this.getUsedUnitsMeasurement(item, inx);
       return quantity;
@@ -42,7 +42,7 @@ export function getMaterialDeficit() {
   };
 
   // Получаем единицу измерения
-  const getUnit = (item, inx) => {
+  const getUnit = (item: any, inx: number): string => {
     if (this.typeCategory == 'mat') {
       const { units_type } = this.getUsedUnitsMeasurement(item, inx);
       if (units_type) return returnEzName(units_type);
@@ -52,7 +52,7 @@ export function getMaterialDeficit() {
   };
 
   // Дефицит
-  const getDeficit = (item, inx) => {
+  const getDeficit = (item: any, inx: number): number => {
     if (this.typeCategory == 'mat') {
       const { shipments, min_remaining, quantity } =
         this.getUsedUnitsMeasurement(item, inx);
@@ -68,7 +68,7 @@ export function getMaterialDeficit() {
   /**
    * Потребность по заказам склада
    */
-  const warehouseRequirement = (item, inx) => {
+  const warehouseRequirement = (item: any, inx: number): number => {
     if (this.typeCategory == 'mat') {
       const { working_quantity } = this.getUsedUnitsMeasurement(item, inx);
 
@@ -83,7 +83,7 @@ export function getMaterialDeficit() {
    * @param {*} item
    * @param {*} inx
    */
-  const getCostForItem = (item, inx) => {
+  const getCostForItem = (item: any, inx: number): number => {
     if (this.typeCategory == 'mat') {
       const { price } = this.getUsedUnitsMeasurement(item, inx);
 
@@ -96,34 +96,34 @@ export function getMaterialDeficit() {
   };
 
   // Дефицит в рублях
-  const getDeficitInPrice = (item, inx) => {
+  const getDeficitInPrice = (item: any, inx: number): number => {
     const deficit = -this.getDeficit(item, inx);
 
     return deficit * this.getCostForItem(item, inx);
   };
 
   // Расход на план
-  const getPlanResidue = (item, inx) => {
+  const getPlanResidue = (item: any, inx: number): number => {
     return this.getDeficit(item, inx);
   };
 
   // Остаток на дату
-  const getBalanceDate = (item, inx) => {
+  const getBalanceDate = (item: any, inx: number): number => {
     return this.getDeficit(item, inx);
   };
 
   // План Остаток
-  const getPlanBalance = (item, inx) => {
+  const getPlanBalance = (item: any, inx: number): number => {
     return this.getDeficit(item, inx);
   };
 
   // Cреднестат расход
-  const getAverageConsumption = (item, inx) => {
+  const getAverageConsumption = (item: any, inx: number): number => {
     return this.getDeficit(item, inx);
   };
 
   // Мин остаток
-  const getMinRemaining = (item, inx) => {
+  const getMinRemaining = (item: any, inx: number): number => {
     if (this.typeCategory == 'mat') {
       const { min_remaining } = this.getUsedUnitsMeasurement(item, inx);
       return min_remaining;
@@ -133,7 +133,7 @@ export function getMaterialDeficit() {
   };
 
   // Рекомендуемый остаток
-  const getRecommendedResidual = (item, inx) => {
+  const getRecommendedResidual = (item: any, inx: number): number => {
     return this.getMinRemaining(item, inx) * 3;
   };
 
@@ -143,7 +143,7 @@ export function getMaterialDeficit() {
    * @param {*} inx
    * @returns
    */
-  const getRecommendedOrder = (item, inx) => {
+  const getRecommendedOrder = (item: any, inx: number): number => {
     return -this.getDeficit(item, inx);
   };
 
@@ -156,7 +156,7 @@ export function getMaterialDeficit() {
    * TODO:
    * 	- Искать приходы по конкретной ЕИ
    */
-  const getDateComing = (item, inx) => {
+  const getDateComing = (item: any, inx: number): string => {
     if (!item?.deliveries?.length) return '-';
     console.log(inx);
 
@@ -168,7 +168,7 @@ export function getMaterialDeficit() {
   };
 
   // План остаток после план прихода
-  const getPlanBalabceAfterIncomePlan = (item, inx) => {
+  const getPlanBalabceAfterIncomePlan = (item: any, inx: number): number => {
     const deficit = this.getDeficit(item, inx);
 
     if (this.typeCategory == 'mat') {
@@ -186,7 +186,7 @@ export function getMaterialDeficit() {
   };
 
   // Статус
-  const getStatus = (item, inx) => {
+  const getStatus = (item: any, inx: number): boolean => {
     const balance = this.getPlanBalabceAfterIncomePlan(item, inx);
 
     if (!balance || balance < 0) return false;

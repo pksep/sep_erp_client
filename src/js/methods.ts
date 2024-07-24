@@ -1,6 +1,7 @@
-import { toFormatString } from '.';
-import { getFirstUnits } from './edizm';
-import { returnShipmentsDate } from './operation';
+import { toFormatString } from '@/js';
+import { getFirstUnits } from '@/js/edizm';
+import { IPosToDeliveries, typeCategoryEnum } from '@/js/interfaces/interfaces';
+import { returnShipmentsDate } from '@/js/operation';
 import { useBuyerStore } from '@/stores/buyer';
 
 /**
@@ -10,7 +11,11 @@ import { useBuyerStore } from '@/stores/buyer';
  * @param {*} classs
  * @returns
  */
-function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
+function eSelectSpan(
+  e_last: HTMLElement | null,
+  e_now: HTMLElement | null,
+  classs = 'td-row-all'
+) {
   if (e_last && e_last?.classList) e_last.classList.remove(classs);
   e_last = e_now;
   if (e_last && e_last?.classList) e_last.classList.add(classs);
@@ -24,8 +29,11 @@ function eSelectSpan(e_last, e_now, classs = 'td-row-all') {
  * @param {*} position_list
  * @returns
  */
-function posToDeliveries(position, position_list) {
-  if (!position) return false;
+function posToDeliveries(
+  position,
+  position_list: any[]
+): IPosToDeliveries | null {
+  if (!position) return null;
 
   // Проверка на дублеэ
   for (const item of position_list) {
@@ -55,7 +63,7 @@ function posToDeliveries(position, position_list) {
 }
 
 // Возвращаем массив с типом Позиции
-function returnTypePosition(type) {
+function returnTypePosition(type: typeCategoryEnum): string[] {
   const arr_type = [
     ['Материал', 'Мат'],
     ['Инструмент', 'Инстр.'],
@@ -66,20 +74,20 @@ function returnTypePosition(type) {
   if (!type) return arr_type[0];
 
   switch (type) {
-    case 'mat':
+    case typeCategoryEnum.mat:
       return arr_type[0];
-    case 'tools':
+    case typeCategoryEnum.tools:
       return arr_type[1];
-    case 'eq':
+    case typeCategoryEnum.eq:
       return arr_type[2];
-    case 'inventary':
+    case typeCategoryEnum.inventary:
       return arr_type[3];
     default:
       return arr_type[0];
   }
 }
 
-function sliceName(str, len = 22) {
+function sliceName(str: string, len = 22): string {
   if (!str) return '-';
   if (str.length > len) {
     str = str.slice(0, 32);
@@ -88,7 +96,7 @@ function sliceName(str, len = 22) {
   return str;
 }
 
-function getBuyerFilter(_id) {
+function getBuyerFilter(_id: number): string {
   if (!_id) return 'На Склад';
   const buyerStore = useBuyerStore();
 
@@ -101,7 +109,7 @@ function getBuyerFilter(_id) {
  * @param {*} num
  * @returns
  */
-function moreMinusNum(num) {
+function moreMinusNum(num): number {
   const result = num < 0 ? 0 : num;
   return Number(result);
 }
@@ -110,12 +118,12 @@ function moreMinusNum(num) {
  * @param {*} num
  * @returns
  */
-function lessPlusNum(num) {
+function lessPlusNum(num): number {
   const result = num > 0 ? 0 : num;
   return Number(result);
 }
 
-function sortDateShipmentsWorkings(arr, type = 'detal') {
+function sortDateShipmentsWorkings(arr: any[], type = 'detal'): any[] {
   const noShipmentsData = arr.filter(
     el => returnShipmentsDate(el[type]?.shipments) == '-'
   );
@@ -137,7 +145,7 @@ function sortDateShipmentsWorkings(arr, type = 'detal') {
   return sort;
 }
 
-function sortDateShipments(arr) {
+function sortDateShipments(arr: any[]): any[] {
   const noShipmentsData = arr.filter(
     el => returnShipmentsDate(el?.shipments) == '-'
   );
@@ -166,7 +174,7 @@ function sortDateShipments(arr) {
  * @param {*} kol
  * @returns
  */
-function returnDificit(izd, kol) {
+function returnDificit(izd, kol: number): number {
   return lessPlusNum(kol - (izd.min_remaining + (izd.deficit_by_sclad || 0)));
 }
 
@@ -175,7 +183,7 @@ function returnDificit(izd, kol) {
  * @param object
  * @returns
  */
-export function copyObject(object) {
+export function copyObject(object): any {
   const len = Object.keys(object).length;
   let newObject;
 
@@ -200,12 +208,12 @@ export function copyObject(object) {
  * @param {*} work - metall || ass
  * @returns
  */
-function precentWorksAsOperation(work, brak = false) {
+function precentWorksAsOperation(work, brak = false): string {
   const tp =
     work?.detal?.techProcesses ||
     work?.cbed?.techProcesses ||
     work?.product?.techProcesses;
-  if (!tp || !tp.operations || !tp.operations.length) return 0;
+  if (!tp || !tp.operations || !tp.operations.length) return '0';
 
   let kolComplit = 0;
   for (const item of tp.operations) {
@@ -219,7 +227,7 @@ function precentWorksAsOperation(work, brak = false) {
   return precent;
 }
 
-function openInNewTab(url) {
+function openInNewTab(url: string): void {
   window.open(url, '_blank');
 }
 
@@ -228,7 +236,7 @@ function openInNewTab(url) {
  * @param {*} oper
  * @returns number
  */
-function returnKolvoCreate(oper, brak = true) {
+function returnKolvoCreate(oper, brak = true): number {
   if (!oper.marks || !oper.marks.length) return 0;
   // Брак не берем в учет
   const sortMarks = oper.marks.filter(el => el.brak == brak || el.ban);
@@ -240,7 +248,7 @@ function returnKolvoCreate(oper, brak = true) {
   return kol;
 }
 
-const computedClass = obj => {
+const computedClass = (obj): string => {
   return (
     Object.entries(obj)
       // eslint-disable-next-line @typescript-eslint/no-unused-vars

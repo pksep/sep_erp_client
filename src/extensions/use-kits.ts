@@ -1,15 +1,19 @@
 import { moreMinusNum } from '@/js/methods';
+import { StatusKitsEnum } from '@/extensions/interface/interface';
 
 export const statusKits = ['В работе', 'Выполняется', 'Готово'];
 
 export function useKits() {
-  const statusComplited = ({ KOLVO_COLLECTED, kolvo_shipments }) => {
+  const statusComplited = ({
+    KOLVO_COLLECTED,
+    kolvo_shipments
+  }): StatusKitsEnum => {
     if (KOLVO_COLLECTED === undefined || kolvo_shipments === undefined)
-      return statusKits[0];
+      return StatusKitsEnum.work;
 
-    if (!KOLVO_COLLECTED) return statusKits[0]; // В работе
-    if (KOLVO_COLLECTED > 0) return statusKits[1]; // Выполняется
-    if (KOLVO_COLLECTED >= kolvo_shipments) return statusKits[2]; // Готово
+    if (!KOLVO_COLLECTED) return StatusKitsEnum.work; // В работе
+    if (KOLVO_COLLECTED > 0) return StatusKitsEnum.processing; // Выполняется
+    if (KOLVO_COLLECTED >= kolvo_shipments) return StatusKitsEnum.ready; // Готово
   };
   /**
    *
@@ -20,7 +24,7 @@ export function useKits() {
     KOLVO_COLLECTED,
     KOLVO_SUBMITTED,
     kolvo_shipments
-  }) => {
+  }): string => {
     const left_collected = moreMinusNum(kolvo_shipments - KOLVO_COLLECTED); // Осталось соборать
     const left_submitted = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED); // Осталось передать
 
@@ -35,7 +39,7 @@ export function useKits() {
     KOLVO_COLLECTED,
     KOLVO_SUBMITTED,
     kolvo_shipments
-  }) => {
+  }): string => {
     const left_collected = moreMinusNum(kolvo_shipments - KOLVO_COLLECTED); // Осталось соборать
     // Осталось передать
     // = собранные - переданные

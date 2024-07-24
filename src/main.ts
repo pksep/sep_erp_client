@@ -1,10 +1,10 @@
-import App from './App.vue';
-import router from './router';
+import App from '@/App.vue';
+import router from '@/router';
 import { createApp } from 'vue';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
-import i18n from './langs/config';
-import './workers';
+import i18n from '@/langs/config';
+import '@/workers';
 import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import FileLoader from '@/UI/DragDropFile.vue';
@@ -14,7 +14,7 @@ import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
-import Unicon from './js/unicons';
+import Unicon from '@/js/unicons';
 import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
 

@@ -187,7 +187,7 @@ import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
-import { ITableComplectScladProps } from './interfaces/interfaces';
+import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

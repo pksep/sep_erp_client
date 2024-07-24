@@ -8,20 +8,20 @@ import { ref } from 'vue';
 export function usePrintTable(arrHideIds = []) {
   const hide_ths_print = ref(arrHideIds);
 
-  const showOrHiddenTh = id => {
+  const showOrHiddenTh = (id: number): boolean => {
     for (const item of hide_ths_print.value) {
       if (item === id) return false;
     }
     return true;
   };
 
-  const thToggleShow = id => {
+  const thToggleShow = (id: number): void => {
     let find = false;
     for (const inx in hide_ths_print.value) {
       if (hide_ths_print.value[inx] === id) {
         find = true;
 
-        hide_ths_print.value.splice(inx, 1);
+        hide_ths_print.value.splice(Number(inx), 1);
         break;
       }
     }

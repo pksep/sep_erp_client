@@ -33,10 +33,9 @@
 
 <script setup lang="ts">
 import { getReversDate } from '@/js/';
-
 import { reactive, onMounted, computed } from 'vue';
 import { useUsersStore } from '@/stores/users';
-import { ITableRevisionProps } from './interfaces/interfaces';
+import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);

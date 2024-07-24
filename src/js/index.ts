@@ -1,5 +1,6 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
+import { IDateIncrementHors } from '@/js/interfaces/interfaces';
 
 const FORMAT_IMG = [
   'bmp',
@@ -23,8 +24,8 @@ const FORMAT_MOVI = ['mp4', 'webm', 'ogv'];
  * @param {*} DAT
  * @returns {date: '29.11.2022', time: '16:39:16'}
  */
-const getReversDate = DAT => {
-  if (!DAT) return 0;
+const getReversDate = (DAT): { date: string; time: string } => {
+  if (!DAT) return { date: '-', time: '-' };
 
   const date = DAT.split('T')[0]
     .replaceAll('-', '.')
@@ -34,12 +35,17 @@ const getReversDate = DAT => {
   const time = DAT.split('T')[1].split('.')[0];
   return { date, time };
 };
-const isImage = path => {
+const isImage = (path: string): boolean => {
   if (!path) return false;
   const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|svg)$/i;
   return imageExtensions.test(path);
 };
-const showMessage = (title, message, type = 'i', id = v4()) => {
+const showMessage = (
+  title: string,
+  message: string,
+  type = 'i',
+  id = v4()
+): void => {
   const notificationStore = useNotificationsStore();
 
   if (message) {
@@ -116,7 +122,7 @@ const addNull = str => (str.length <= 1 ? '0' + str : str);
  * @param date
  * @returns
  */
-const dateToFormat = date =>
+const dateToFormat = (date: string | Date): string =>
   new Date(date).toLocaleString('ru-RU').split(',')[0];
 
 /**
@@ -124,7 +130,7 @@ const dateToFormat = date =>
  * @param  date = '22.05.2024'
  * @returns 2024-05-22 00:00:00.000+03'
  */
-const dateToTimestampFormat = date =>
+const dateToTimestampFormat = (date): string =>
   date.length === 10
     ? date.split('.').reverse().join('-') + ' 12:00:00.000+03'
     : new Date(date).toISOString().replace('T', ' ').replace('Z', '+03');
@@ -135,7 +141,7 @@ const dateToTimestampFormat = date =>
  * @param {*} dat
  * @returns
  */
-const dataFormat = (dat = new Date()) => {
+const dataFormat = (dat = new Date()): string => {
   const Day = addNull(String(dat.getUTCDate()));
   const Month = addNull(String(dat.getMonth() + 1));
   const Yeard = dat.getFullYear();
@@ -144,14 +150,14 @@ const dataFormat = (dat = new Date()) => {
   return splitData;
 };
 
-const timeFormat = (dat = new Date()) => {
+const timeFormat = (dat = new Date()): string => {
   const Hours = addNull(String(dat.getHours()));
   const Minute = addNull(String(dat.getMinutes()));
   const splitTime = `${Hours}:${Minute}`;
   return splitTime;
 };
 
-const parseDate = (dat = new Date()) => {
+const parseDate = (dat = new Date()): string => {
   const Year = dat.getFullYear();
   const Mount = addNull(String(dat.getMonth() + 1));
   const Weekly = addNull(String(dat.getDate()));
@@ -164,7 +170,7 @@ const parseDate = (dat = new Date()) => {
   return splitTime;
 };
 
-const dateIncrementHors = (date, hors) => {
+const dateIncrementHors = (date, hors): IDateIncrementHors | null => {
   if (!date || date.split('.').length != 3) return null;
   let day = Number(date.split('.')[0]);
   let mount = Number(date.split('.')[1]);
@@ -203,12 +209,12 @@ const dateIncrementHors = (date, hors) => {
  * @returns boolean
  */
 const comparisonTimestamp = (
-  one_date = new Date(),
-  two_date = new Date(),
+  one_date: string | Date = new Date(),
+  two_date: string | Date = new Date(),
   operation = '=='
-) => {
-  const d1 = new Date(dateToTimestampFormat(one_date));
-  const d2 = new Date(dateToTimestampFormat(two_date));
+): boolean => {
+  const d1 = dateToTimestampFormat(one_date);
+  const d2 = dateToTimestampFormat(two_date);
 
   let result;
   switch (operation) {
@@ -247,11 +253,11 @@ const comparison = (
   one_date = new Date().toLocaleDateString('ru-RU'),
   two_date = new Date().toLocaleDateString('ru-RU'),
   operation = '=='
-) => {
+): boolean => {
   const d1 = utfDate(one_date);
   const d2 = utfDate(two_date);
 
-  function utfDate(d) {
+  function utfDate(d: string) {
     if (!d) return '';
     const ds = d.split('.').reverse().join('-') + 'T10:10:10Z';
     return ds;
@@ -287,14 +293,14 @@ const comparison = (
  * @param {*} date
  * @returns
  */
-const toFormatString = date => {
+const toFormatString = (date): string => {
   if (!date || typeof date != 'string') return '';
 
   const spl = date?.split('.');
   return `${spl[2]}-${spl[1]}-${spl[0]}T10:20:30Z`;
 };
 
-const dateDifference = (date1, date2) => {
+const dateDifference = (date1: string | Date, date2: string | Date): number => {
   if (!date2) return 0;
   const formatedFirstDate = date1 ? new Date(date1) : new Date();
   const diffInMillis =
@@ -304,7 +310,7 @@ const dateDifference = (date1, date2) => {
   return Math.ceil(diffInDays);
 };
 
-const sortState = (arr, operation) => {
+const sortState = (arr: any[], operation: '<' | '>') => {
   for (const obj in arr) {
     for (const obj2 in arr) {
       if (operation == '<')
@@ -334,10 +340,10 @@ const sortState = (arr, operation) => {
  * @returns
  */
 const differencesShipments = (
-  noSortArr,
+  noSortArr: any[],
   field = 'date_shipments',
   firstIs = true
-) => {
+): any[] => {
   for (const ship of noSortArr) {
     if (ship[field]) ship.difference = dateDifference(undefined, ship[field]);
     else ship.difference = 0;
@@ -355,7 +361,7 @@ const shipmentsNull = data => {
   }
 };
 
-const shipmentsNullOne = item => {
+const shipmentsNullOne = (item): any => {
   if (!item) return item;
   const str = item.split('от');
   if (!str.length || str.length != 2) return item;

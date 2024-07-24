@@ -94,7 +94,7 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
-import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
+import TableInventaryList from '@/components/Inventary/TableInventaryList';
 
 const router = useRouter();
 const authStore = useAuthStore();

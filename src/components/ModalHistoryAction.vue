@@ -54,7 +54,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { handleScroll } from '@/js/pagination';
 import { parseDate } from '@/js/';
-import { formatForTable } from './Actions/js/methods';
+import { formatForTable } from '@/components/Actions/js/methods';
 import { useModal } from '@/extensions/use-modal';
 
 const actionsStore = useActionsStore();

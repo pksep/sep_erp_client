@@ -18,7 +18,11 @@ let recursive = false;
  * Сюда попадает очередное ИЗДЕЛИЕ
  * Рекурсивно подсчитывает количество СБ и Д в изделии или СБ
  */
-async function checkedJsonList(izd, state, firstCalled = false) {
+async function checkedJsonList(
+  izd: any,
+  state,
+  firstCalled: boolean = false
+): Promise<boolean | void> {
   if (!state) return false;
   const scopedIzd = { ...izd };
   recursive = checkPath();

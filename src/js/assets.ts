@@ -1,4 +1,4 @@
-export default function accessesFunction(path, accesses) {
+export default function accessesFunction(path: string, accesses: any) {
   switch (path) {
     case '/':
       return true;

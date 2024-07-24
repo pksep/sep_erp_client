@@ -153,8 +153,8 @@
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import DatePicterRange from '@/UI/DatePicterRange';
-import UserTableList from '@/components/Users/UserTableList.vue';
-import { showMessage, dataFormat, timeFormat } from '@/js/';
+import UserTableList from '@/components/Users/UserTableList';
+import { showMessage, dataFormat, timeFormat } from '@/js';
 import { reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUsersStore } from '@/stores/users';

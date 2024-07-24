@@ -211,7 +211,7 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
-import { ITableKomplectProps } from './interfaces/interfaces';
+import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 

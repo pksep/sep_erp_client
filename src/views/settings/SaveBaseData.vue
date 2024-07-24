@@ -80,7 +80,7 @@
 <script setup lang="ts">
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
-import PATH_TO_SERVER from '@/js/path.js';
+import PATH_TO_SERVER from '@/js/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';

@@ -121,7 +121,7 @@ import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
-import { ITableNodeProps } from './interfaces/interfaces';
+import { ITableNodeProps } from '@/components/Materials/interfaces/interfaces';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal')

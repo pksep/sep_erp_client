@@ -153,7 +153,7 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableCbed from '@/components/CbEd/TableCbed';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';

@@ -124,8 +124,8 @@ import { onBeforeMount, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct.vue';
-import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableCbed from '@/components/CbEd/TableCbed';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const productStore = useProductStore();

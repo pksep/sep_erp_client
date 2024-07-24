@@ -18,7 +18,7 @@ const calculateHaracteristics = (
     density
   },
   ctx
-) => {
+): void => {
   ctx.workpiece_characterization.dxl.d = oD?.znach;
   ctx.workpiece_characterization.dxl.l = lengt?.znach;
   //  Чтобы узнать массу нужно ПЛОТНОСТЬ * (ПЛОЩАДЬ СЕЧЕНИЯ * ДЛИНУ)
