@@ -10,6 +10,7 @@
         <strong style="margin-left: 10px">Фильтр по статусу: </strong>
         <SortStatus
           :key="state.status_sort_key"
+          :status_on="'Просрочено,Заказано'"
           @unmount="unmount_sort_status"
         />
         <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
@@ -62,7 +63,7 @@ const state = reactive({
   tr: null,
   sort_buyer_key: random(1, 999),
   status_sort_key: random(1, 999),
-  status: '',
+  status: 'Просрочено,Заказано',
 
   key_data_pickter: 0,
   range: null,
