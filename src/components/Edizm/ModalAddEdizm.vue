@@ -61,7 +61,7 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalAddEdizmProps } from '@/components/Edizm/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps<IModalAddEdizmProps>();
+const props = withDefaults(defineProps<IModalAddEdizmProps>(), {});
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

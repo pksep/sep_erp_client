@@ -131,7 +131,10 @@ import { reactive, defineAsyncComponent } from 'vue';
 import { ITableSptificationProps } from '@/components/CbEd/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ITableSptificationProps>(), {
-  listDetal: () => []
+  listDetal: () => [],
+  listCbed: () => [],
+  materialList: () => [],
+  listPokDet: () => []
 });
 
 const state = reactive({

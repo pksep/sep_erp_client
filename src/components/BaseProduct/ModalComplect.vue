@@ -246,9 +246,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalComplectProps>(), {
-  parametrs: null
-});
+const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
 const state = reactive({
   list_cbed_detal: [],
@@ -269,8 +267,7 @@ const state = reactive({
   cbeds: [],
   detals: [],
 
-  entity: null,
-  loader: true
+  entity: null
 });
 
 const ModalDetal = defineAsyncComponent(

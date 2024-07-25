@@ -93,9 +93,7 @@ const workingsStore = useWorkingStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = withDefaults(defineProps<IModalWorkersForIzdProps>(), {
-  izd: null
-});
+const props = withDefaults(defineProps<IModalWorkersForIzdProps>(), {});
 
 const state = reactive({
   komplect: [],

@@ -68,8 +68,7 @@ import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
-  width: '470px',
-  listDetal: () => []
+  width: '470px'
 });
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 const state = reactive({

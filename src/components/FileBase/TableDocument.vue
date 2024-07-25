@@ -53,9 +53,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { onMounted, reactive, watch } from 'vue';
 import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ITableDocumentProps>(), {
-  title: ''
-});
+const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
 const state = reactive({
   itemFiles: null,

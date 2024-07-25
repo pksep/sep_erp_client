@@ -106,6 +106,7 @@
           v-if="state.selecteProduct.documents.length"
           :documents="state.selecteProduct.documents"
           :key="state.selecteProduct.id"
+          :title="''"
         />
 
         <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>

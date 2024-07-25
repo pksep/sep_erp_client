@@ -9,7 +9,7 @@
         <th>Кол-во</th>
       </tr>
       <tr
-        v-for="(obj, inx) of props.list_cbed_detal"
+        v-for="(obj, inx) of props.list_cbed_detal || []"
         :key="obj.obj?.id"
         class="td-row"
       >
@@ -33,7 +33,6 @@
 import { IComplectIzdProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IComplectIzdProps>(), {
-  list_cbed_detal: () => [],
   show: false
 });
 </script>

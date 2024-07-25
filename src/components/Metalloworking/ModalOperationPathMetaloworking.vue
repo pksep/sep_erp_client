@@ -152,7 +152,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
-  { metaloworkingId: null }
+  {}
 );
 
 const state = reactive({

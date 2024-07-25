@@ -145,9 +145,7 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['responsDetal']);
-const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
-  listDetal: () => []
-});
+const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

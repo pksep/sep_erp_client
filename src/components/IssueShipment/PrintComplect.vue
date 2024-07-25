@@ -221,7 +221,7 @@ const childrenSord = async id => {
   }
 };
 onMounted(async () => {
-  if (props.shipments && props.shipments.id)
+  if (props.shipments && props.shipments?.id)
     await childrenSord(props.shipments.id);
 
   if (state.getOneShipments?.productId) {

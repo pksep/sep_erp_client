@@ -47,7 +47,7 @@ watch(
 );
 
 onMounted(() => {
-  state.tc = props.typeComing;
+  if (props.typeComing) state.tc = props.typeComing;
 });
 </script>
 

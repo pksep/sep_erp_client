@@ -82,9 +82,7 @@ import { IModalKitsListProps } from '@/components/Sclad/ComingToSclad/interfaces
 const usersStore = useUsersStore();
 
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalKitsListProps>(), {
-  assemblyId: null
-});
+const props = withDefaults(defineProps<IModalKitsListProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

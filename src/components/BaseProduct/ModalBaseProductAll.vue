@@ -176,7 +176,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
-  enum: null,
   selectIsMany: false
 });
 

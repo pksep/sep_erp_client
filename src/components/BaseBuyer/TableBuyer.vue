@@ -60,7 +60,7 @@ const buyerStore = useBuyerStore();
 const emit = defineEmits(['unmount', 'sortToMyObject']);
 const props = withDefaults(defineProps<ITableBuyerProps>(), {
   attention: false,
-  hide_filter_responsibil: false
+  hide_filter_responsibil: true
 });
 
 const state = reactive({

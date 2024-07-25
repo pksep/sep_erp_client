@@ -210,8 +210,24 @@
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_60p">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
-            <button class="btn-status" @click="destroyModalF">
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
               Печать технологического процесса
             </button>
             <button

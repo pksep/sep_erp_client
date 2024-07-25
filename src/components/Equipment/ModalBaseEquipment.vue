@@ -109,7 +109,7 @@ const authStore = useAuthStore();
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps<IModalBaseEquipmentProps>();
+const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
 
 const state = reactive({
   loader: false,

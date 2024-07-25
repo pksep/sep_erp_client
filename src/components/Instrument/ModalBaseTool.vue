@@ -120,8 +120,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = withDefaults(defineProps<IModalBaseToolProps>(), {
-  typeInstrument: 0,
-  listInstrument: () => []
+  typeInstrument: 0
 });
 const authStore = useAuthStore();
 const instrumentStore = useInstrumentStore();

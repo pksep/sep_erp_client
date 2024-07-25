@@ -259,9 +259,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalShComlitProps>(), {
-  selected_sh: () => []
-});
+const props = withDefaults(defineProps<IModalShComlitProps>(), {});
 
 const state = reactive({
   docFiles: [],
@@ -426,12 +424,12 @@ onMounted(async () => {
   state.loader = true;
 
   try {
-    if (!props.shipments_id && !props.selected_sh.length) {
+    if (!props.shipments_id && !props.selected_sh?.length) {
       showMessage('', 'Выберите задачу на отгрузку', 'w');
       return destroyModal();
     }
 
-    if (!props.selected_sh || !props.selected_sh.length) {
+    if (!props.selected_sh || !props.selected_sh?.length) {
       // Если заказов нет и только один переданный
       const result = await shipmentsStore.fetchAllShipmentsById({
         id: props.shipments_id,

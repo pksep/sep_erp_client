@@ -17,9 +17,7 @@ import { onMounted, reactive, watch, defineProps } from 'vue';
 import { toFormatString } from '@/js';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
 
-const props = withDefaults(defineProps<IDatePicterProps>(), {
-  noFormat: false
-});
+const props = withDefaults(defineProps<IDatePicterProps>(), {});
 
 const emits = defineEmits(['unmount']);
 

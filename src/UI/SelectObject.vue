@@ -74,9 +74,7 @@ import { computed, reactive } from 'vue';
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { ISelectObjectProps } from '@/UI/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ISelectObjectProps>(), {
-  selectIsMany: false
-});
+const props = withDefaults(defineProps<ISelectObjectProps>(), {});
 
 const emits = defineEmits(['unmount']);
 

@@ -109,9 +109,7 @@ import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/i
 
 const scladStore = useScladStore();
 
-const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {
-  acess: false
-});
+const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {});
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

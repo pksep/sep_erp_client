@@ -587,8 +587,7 @@ const markStore = useMarkStore();
 const emits = defineEmits(['unmountResponsibleUsers']);
 
 const props = withDefaults(defineProps<ITableOperationProps>(), {
-  filterByIds: () => [],
-  userForResponsibles: () => []
+  filterByIds: () => []
 });
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([

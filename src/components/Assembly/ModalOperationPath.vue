@@ -97,9 +97,7 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = withDefaults(defineProps<IModalOperationPathProps>(), {
-  assembleId: null
-});
+const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 
 const refsOperationTable = ref(null);
 

@@ -66,9 +66,7 @@ const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = withDefaults(defineProps<IModalShipmentsToMaterialProps>(), {
-  shipments: () => []
-});
+const props = withDefaults(defineProps<IModalShipmentsToMaterialProps>(), {});
 
 const state = reactive({
   key_modal_shipments: random(1, 999),

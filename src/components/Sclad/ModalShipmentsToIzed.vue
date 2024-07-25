@@ -130,10 +130,7 @@ const detalStore = useDetalStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
-  acess: false,
-  only_byer_order: false
-});
+const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 
 const state = reactive({
   key_modal_shipments: random(1, 999),

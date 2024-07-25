@@ -40,9 +40,7 @@ import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/inte
 const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
 
-const props = withDefaults(defineProps<ITableRevisionProps>(), {
-  type_object: ''
-});
+const props = withDefaults(defineProps<ITableRevisionProps>(), {});
 
 const state = reactive({
   getUsers: computed(() => usersStore.getUsers)

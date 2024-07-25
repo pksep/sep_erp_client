@@ -56,7 +56,6 @@ const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
   items: () => [],
   itemsCount: 0,
   isShowInKit: false,
-  title: '',
   keySearchText: '',
   listDetalIdsProps: () => [],
   listCbedIdsProps: () => []

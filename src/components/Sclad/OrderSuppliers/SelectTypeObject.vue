@@ -30,9 +30,7 @@ import { reactive, onMounted, watch } from 'vue';
 import { ISelectTypeObjectProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<ISelectTypeObjectProps>(), {
-  typeComing: ''
-});
+const props = withDefaults(defineProps<ISelectTypeObjectProps>(), {});
 
 const state = reactive({
   tc: ''
@@ -46,7 +44,7 @@ watch(
 );
 
 onMounted(async () => {
-  state.tc = props.typeComing;
+  if (props.typeComing) state.tc = props.typeComing;
 });
 </script>
 

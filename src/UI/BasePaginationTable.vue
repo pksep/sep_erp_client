@@ -73,10 +73,9 @@ import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
-  type: '',
   width: '470px',
   itemsLength: 0,
-  isShowResponsibleFilter: false,
+  isShowResponsibleFilter: true,
   totalItemsCount: 0,
   withOperationsItemsCount: 0,
   listCbed: () => [],

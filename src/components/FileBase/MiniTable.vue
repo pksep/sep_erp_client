@@ -31,9 +31,7 @@ import { reactive } from 'vue';
 import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IMiniTableProps>(), {
-  arrFileGet: () => []
-});
+const props = withDefaults(defineProps<IMiniTableProps>(), {});
 
 const state = reactive({
   tr: null,

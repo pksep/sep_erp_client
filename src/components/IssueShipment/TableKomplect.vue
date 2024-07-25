@@ -223,12 +223,9 @@ const emit = defineEmits([
   'unmount_search'
 ]);
 const props = withDefaults(defineProps<ITableKomplectProps>(), {
-  shipmentsArr: () => [],
   fixed_table: 'fixed_table_85',
   is_print: false,
-  is_search: false,
-  pagination_offset: 0,
-  return_dbclick: false
+  pagination_offset: 0
 });
 
 const state = reactive({

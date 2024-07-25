@@ -7,7 +7,7 @@ type listItem = {
 };
 
 export interface IBasePaginationTableProps {
-  type?: string;
+  type: string;
   width?: string;
   itemsLength?: number;
   isShowResponsibleFilter?: boolean;
@@ -44,8 +44,8 @@ export interface IDragDropFileProps {
 
 export interface IDynamicComponentTableProps {
   items?: any[];
-  type?: string;
-  title?: string;
+  type: string;
+  title: string;
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
@@ -66,7 +66,7 @@ export interface IModalDescriptionProps {
 }
 
 export interface IModalPromptMiniProps {
-  text?: any[];
+  text: string;
 }
 
 export interface IPaginationProps {

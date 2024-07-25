@@ -85,9 +85,7 @@ import { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalListUserProps>(), {
-  usersList: () => []
-});
+const props = withDefaults(defineProps<IModalListUserProps>(), {});
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -141,7 +139,7 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 
-  if (props.usersList && props.usersList.length)
+  if (props.usersList && props.usersList?.length)
     state.userListArr = props.usersList;
 });
 </script>

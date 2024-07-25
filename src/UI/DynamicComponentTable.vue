@@ -70,7 +70,6 @@ const props = withDefaults(defineProps<IDynamicComponentTableProps>(), {
   width: 'width-350',
   hide_filter_responsibil: true,
   attention: false,
-  title: '',
   type: ''
 });
 

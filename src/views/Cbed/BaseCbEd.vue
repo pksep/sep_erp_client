@@ -111,6 +111,7 @@
           Технологический процес
         </h3>
         <TableDocument
+          :title="''"
           v-if="state.selectedCbEd.documents.length"
           :key="state.selectedCbEd.id"
           :documents="state.selectedCbEd.documents"

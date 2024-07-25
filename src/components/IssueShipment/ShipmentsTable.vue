@@ -204,11 +204,8 @@ const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
-  is_print: false,
-  isShowKitRemnants: false,
   shipmentStatus: 'Просрочено,Заказано',
-  buyer_id: 0,
-  isShowPlus: false
+  buyer_id: 0
 });
 
 const state = reactive({

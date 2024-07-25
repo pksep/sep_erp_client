@@ -136,10 +136,8 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
-  getListCbed: false,
   listCbed: () => [],
-  get_one: false,
-  relativeCbedId: null
+  get_one: false
 });
 
 const state = reactive({

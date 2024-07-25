@@ -99,9 +99,7 @@ import { IShComplitProps } from '@/components/IssueShipment/interfaces/interface
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const props = withDefaults(defineProps<IShComplitProps>(), {
-  sh_complit_id: null
-});
+const props = withDefaults(defineProps<IShComplitProps>(), {});
 
 const state = reactive({
   docFiles: [],

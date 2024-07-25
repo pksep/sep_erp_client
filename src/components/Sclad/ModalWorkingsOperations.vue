@@ -47,9 +47,7 @@ const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = withDefaults(defineProps<IModalWorkingsOperationsProps>(), {
-  parametrs: () => [],
-  working_arr: () => [],
-  onlySelected: false
+  working_arr: () => []
 });
 
 const state = reactive({

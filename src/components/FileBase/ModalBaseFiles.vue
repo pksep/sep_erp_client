@@ -74,9 +74,7 @@ import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interface
 
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = withDefaults(defineProps<IModalBaseFilesProps>(), {
-  fileArrModal: () => []
-});
+const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

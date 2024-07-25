@@ -26,9 +26,7 @@ import { IModalPromptMiniProps } from '@/UI/interfaces/interfaces';
  * Кликнул на "В архив"
  */
 
-const props = withDefaults(defineProps<IModalPromptMiniProps>(), {
-  text: () => []
-});
+const props = withDefaults(defineProps<IModalPromptMiniProps>(), {});
 const emits = defineEmits(['unmount']);
 </script>
 

@@ -5,7 +5,7 @@
     type="cbed"
     @paginationFetch="
       data => {
-        if (props.idsToIgnore.length) {
+        if (props.idsToIgnore?.length) {
           data.idsToIgnore = props.idsToIgnore;
         }
         cbedStore.getAllCbedPagination(data);
@@ -71,8 +71,6 @@ import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  listCbed: () => [],
-  idsToIgnore: () => [],
   width: '470px'
 });
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
