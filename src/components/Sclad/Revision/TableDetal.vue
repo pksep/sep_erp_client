@@ -26,10 +26,18 @@
       </tr>
     </tbody>
     <tr v-for="detal in state.allDetal" :key="detal" class="td-row">
-      <td @dblclick="e => setObject(detal, e.target.parentElement)">
+      <td
+        @dblclick="
+          e => setObject(detal, (e.target as HTMLElement).parentElement)
+        "
+      >
         {{ detal.articl }}
       </td>
-      <td @dblclick="e => setObject(detal, e.target.parentElement)">
+      <td
+        @dblclick="
+          e => setObject(detal, (e.target as HTMLElement).parentElement)
+        "
+      >
         {{ detal.name }}
         <span class="exclamation_item" v-if="detal.attention">!</span>
       </td>
@@ -58,14 +66,14 @@
     @unmount="unmount_prompt"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 
 const detalStore = useDetalStore();

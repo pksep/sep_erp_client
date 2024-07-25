@@ -197,7 +197,10 @@
           <tr
             v-for="(metalowork, inx) of state.getMetaloworkings"
             :key="metalowork"
-            @click="e => setObject(metalowork, e.target.parentElement)"
+            @click="
+              e =>
+                setObject(metalowork, (e.target as HTMLElement).parentElement)
+            "
             :class="
               metalowork?.detal.ban === true
                 ? 'delete_operation td-row'
@@ -249,7 +252,7 @@
             <td id="th7" class="center">
               <img
                 src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(metalowork?.detal, metalowork)"
+                @click="returnShipmentsDateModal(metalowork?.detal)"
                 class="link_img"
                 atl="Показать"
               />
@@ -403,7 +406,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
@@ -424,8 +427,8 @@ import { usePrintTable } from '@/extensions/use-print-table';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { dateToFormat } from '@/js';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -658,7 +661,7 @@ const returnShipmentsDateModal = izd => {
 };
 
 const exportToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');

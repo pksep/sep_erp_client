@@ -5,8 +5,8 @@
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="state.getOneShipments.date_order"
-          :dateStart="dateToFormat(state.getOneShipments.date_order)"
+          :key="state.getOneShipments?.date_order"
+          :dateStart="dateToFormat(state.getOneShipments?.date_order)"
         />
         <span>Выбранное изделие: </span>
         <span
@@ -24,6 +24,7 @@
         />
         <span>Количество:</span>
         <input
+          v-if="state.getOneShipments?.kol"
           type="number"
           min="1"
           v-model="state.getOneShipments.kol"
@@ -33,11 +34,12 @@
       <p class="p_flex">
         <span>Дата План. отгрузки:</span>
         <DatePicterCustom
-          :key="state.getOneShipments.date_shipments"
-          :dateStart="dateToFormat(state.getOneShipments.date_shipments)"
+          :key="state.getOneShipments?.date_shipments"
+          :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
         />
         <label for="bran">Бронь:</label>
         <input
+          v-if="state.getOneShipments?.bron"
           id="bran"
           type="checkbox"
           v-model="state.getOneShipments.bron"
@@ -45,7 +47,7 @@
         />
         <label for="file_folder" class="hover">Основание:</label>
         <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          state.getOneShipments.base
+          state.getOneShipments?.base
         }}</span>
 
         <span class="hover">Покупатель:</span>
@@ -68,14 +70,14 @@
       </p>
     </div>
     <ModalProduct
-      :id="parametrs_product"
-      :key="productModalKey"
-      v-if="parametrs_product"
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { sliceName } from '@/js/methods';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -99,7 +101,7 @@ const state = reactive({
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   allBuyer: computed(() => buyerStore.allBuyer),
   pretterNumberOrder: computed(() => {
-    if (!state.getOneShipments || !state.getOneShipments.number_order)
+    if (!state.getOneShipments || !state.getOneShipments?.number_order)
       return '';
     let str = state.getOneShipments.number_order.split('/');
     if (str.length == 2) str = str[0].concat([str[1].substring(2)]);
@@ -128,9 +130,9 @@ const returnObj = () => {
 };
 
 onMounted(async () => {
-  if (state.getOneShipments.productId) {
+  if (state.getOneShipments?.productId) {
     const res = await productStore.getAllProductByIdLight(
-      state.getOneShipments.productId
+      state.getOneShipments?.productId
     );
     state.select_product = res;
   } else state.is_not_product = true;

@@ -21,7 +21,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц
@@ -36,13 +36,14 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useTechProcess } from '@/stores/techprocess';
+import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
 
 const techProcessesStore = useTechProcess();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 
-const props = defineProps(['type', 'izdelie']);
+const props = withDefaults(defineProps<IModalNormTimeOperationProps>(), {});
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -54,7 +55,7 @@ const state = reactive({
 
 const oneIzdTime = operation => {
   const ot = new OperationTime(operation);
-  return ot.count;
+  return ot?.count || 0;
 };
 
 onMounted(async () => {

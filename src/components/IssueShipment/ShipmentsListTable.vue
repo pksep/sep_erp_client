@@ -43,8 +43,9 @@
                 </th>
               </tr>
               <tr
-                v-for="order of props.byCustomer.includes('buyer') &&
-                state.getShipments
+                v-for="order of props.byCustomer.includes(
+                  OrderTypeEnum.buyer
+                ) && state.getShipments
                   ? state.getShipments
                   : []"
                 :key="order.number_order"
@@ -81,7 +82,7 @@
                 </td>
               </tr>
               <tr
-                v-for="work of props.byCustomer.includes('sclad') &&
+                v-for="work of props.byCustomer.includes(OrderTypeEnum.slad) &&
                 state.getWorkings
                   ? state.getWorkings
                   : []"
@@ -143,45 +144,29 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
-import ModalShipments from './ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { handleScroll } from '@/js/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { dateToFormat } from '@/js/';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
+import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
 
-const props = defineProps({
-  modelsInclude: {
-    type: Array,
-    default: () => []
-  },
-  byCustomer: {
-    type: Array,
-    default: () => ['sclad', 'buyer']
-  },
-  showProductName: {
-    type: Boolean,
-    default: false
-  },
-  showBuyerName: {
-    type: Boolean,
-    default: false
-  },
-  width: {
-    type: String,
-    default: '300px'
-  },
-  musiltiselect: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
+  modelsInclude: () => [],
+  byCustomer: () => [],
+  showBuyerName: false,
+  showProductName: false,
+  musiltiselect: false,
+  width: '300px'
 });
 
 const emit = defineEmits([
@@ -196,7 +181,7 @@ const state = reactive({
   currentPageShipments: 1,
   isShipmentsScroll: false,
   serchDataShipment: '',
-
+  metalloworing: [],
   loader: false,
   span_ship: null,
 

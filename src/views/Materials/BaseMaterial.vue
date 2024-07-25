@@ -35,12 +35,12 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import TableNode from '@/components/Materials/TableNode';
 import { computed, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 

@@ -26,7 +26,16 @@
             >
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
         <p v-if="props.parametrs.parent">
@@ -56,14 +65,23 @@
             >
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /baseoborud
@@ -72,13 +90,15 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { showMessage } from '../../js';
+import { showMessage } from '@/js';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddEditEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
+
+const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
-const authStore = useAuthStore();
+const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

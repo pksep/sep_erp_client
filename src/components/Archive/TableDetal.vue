@@ -26,7 +26,7 @@
       v-for="detal in state.allDetal"
       :key="detal"
       class="td-row"
-      @click="e => setObject(detal, e.target.parentElement)"
+      @click="e => setObject(detal, (e.target as HTMLElement).parentElement)"
     >
       <td>{{ detal.articl }}</td>
       <td>
@@ -42,7 +42,7 @@
     :id="state.parametrs_detal"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';

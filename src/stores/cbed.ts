@@ -1,7 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { GetAllCbedData } from './interfaces/cbed/interfaces';
-import { GetOneCbedDto, GetRemainsCbedDto } from './dto/cbed.dto';
+import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
+import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({

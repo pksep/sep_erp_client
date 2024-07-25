@@ -17,7 +17,13 @@
                     v-for="provider in props.allProvider"
                     :key="provider"
                     class="td-row"
-                    @click="e => setProvider(provider, e.target?.parentElement)"
+                    @click="
+                      e =>
+                        setProvider(
+                          provider,
+                          (e.target as HTMLElement).parentElement
+                        )
+                    "
                   >
                     <td>{{ provider.inn }}</td>
                     <td>{{ provider.name }}</td>
@@ -113,7 +119,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /basetools
@@ -121,15 +127,18 @@
  * Кликнул на 'наименование' -> на поставщики
  */
 
-import random from 'lodash';
+import { random } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';
+import { IModalProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const props = defineProps(['allProvider', 'getProvider']);
+const props = withDefaults(defineProps<IModalProviderProps>(), {
+  getProvider: false
+});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -150,20 +159,20 @@ const state = reactive({
   tr: null
 });
 
-// const clickDoc = files => {
-//   if (!files) return false;
+/**
+ * @TODO функция не была инициализирована
+ * @date 19.07.2024
+ */
+const openFile = data => {
+  console.log(data);
+};
 
-//   state.itemFiles = files;
-//   state.keyWhenModalGenerateFileOpen = random(10, 999);
-// };
-
-const setProvider = (provider, e) => {
+const setProvider = (provider, e?) => {
   if (!provider) {
     console.error('Provider is undefined or null');
     return;
   }
-  state.tr = eSelectSpan(state.tr, e);
-  console.log(provider, 'provider');
+  if (e) state.tr = eSelectSpan(state.tr, e);
   state.provider = provider;
   state.obj.name = provider.name || '';
   state.obj.inn = provider.inn || '';
@@ -179,22 +188,6 @@ const setProvider = (provider, e) => {
   if (provider.documents) state.obj.documents = provider.documents;
   else state.obj.documents = [];
 };
-// const setProvider = (provider, e) => {
-
-//   state.tr = eSelectSpan(state.tr, e);
-//   console.log(provider, 'provider');
-//   state.provider = provider;
-//   state.obj.name = provider.name;
-//   state.obj.inn = provider.inn;
-//   state.obj.cpp = provider.cpp;
-//   state.obj.description = provider.description;
-
-//   if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
-
-//   if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
-
-//   if (provider.documents) state.obj.documents = provider.documents;
-// };
 
 const returnProvider = () => {
   if (!state.provider) return 0;

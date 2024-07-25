@@ -210,8 +210,24 @@
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_60p">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
-            <button class="btn-status" @click="destroyModalF">
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
               Печать технологического процесса
             </button>
             <button
@@ -260,7 +276,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -277,15 +293,14 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
+import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const emit = defineEmits(['unmount']);
-const props = defineProps({
-  operation: {}
-});
+const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

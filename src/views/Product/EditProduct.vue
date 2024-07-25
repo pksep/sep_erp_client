@@ -89,7 +89,12 @@
                         :value="par.name"
                         class="inputs-small"
                         @change="
-                          e => changeParametrs(e.target.value, 'name', inx)
+                          e =>
+                            changeParametrs(
+                              (e.target as HTMLInputElement).value,
+                              'name',
+                              inx
+                            )
                         "
                       />
                     </td>
@@ -100,7 +105,12 @@
                         style="width: 50px; text-align: center"
                         class="inputs-small small"
                         @change="
-                          e => changeParametrs(e.target.value, 'ez', inx)
+                          e =>
+                            changeParametrs(
+                              (e.target as HTMLInputElement).value,
+                              'ez',
+                              inx
+                            )
                         "
                       />
                     </td>
@@ -111,7 +121,12 @@
                         style="width: 50px; text-align: center"
                         class="inputs-small"
                         @change="
-                          e => changeParametrs(e.target.value, 'znach', inx)
+                          e =>
+                            changeParametrs(
+                              (e.target as HTMLInputElement).value,
+                              'znach',
+                              inx
+                            )
                         "
                       />
                     </td>

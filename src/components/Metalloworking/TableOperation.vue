@@ -481,13 +481,13 @@
               <!-- Осталось шт. -->
               <td id="th16" v-if="!state.showNormTime"></td>
               <td id="th17" class="center" v-if="state.showNormTime">
-                {{ getTime(metal)?.pt }}
+                {{ getTime(metal)?.preTime }}
               </td>
               <td id="th18" class="center" v-if="state.showNormTime">
-                {{ getTime(metal)?.ht }}
+                {{ getTime(metal)?.helperTime }}
               </td>
               <td id="th19" class="center" v-if="state.showNormTime">
-                {{ getTime(metal)?.mt }}
+                {{ getTime(metal)?.mainTime }}
               </td>
               <td id="th20" class="center">
                 {{ manyIzdTime(metal, metal.kolvo_shipments) }}
@@ -607,7 +607,7 @@
 import { random } from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
-import TableZag from './TableZag';
+import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import {
   afterAndBeforeOperation,
@@ -641,6 +641,7 @@ import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
 import { ModuleInclude } from '@/lib/enum';
 import { useMarkStore } from '@/stores/marks';
+import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const usersStore = useUsersStore();
@@ -656,25 +657,8 @@ const markStore = useMarkStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
-const props = defineProps({
-  type_operation_id: {
-    type: Number
-  },
-  name_operaiton: {
-    type: Number
-  },
-  filterByIds: {
-    type: Array,
-    default: () => [] // number[]
-  },
-  setResponsibleUsers: {
-    type: Boolean,
-    default: false
-  },
-  userForResponsibles: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<ITableOperationProps>(), {
+  filterByIds: () => []
 });
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -1073,9 +1057,7 @@ const fetchMetallworking = async () => {
   state.loader = true;
   await metalWorkingStore.fetchAllMetalloworkingTypeOperation({
     typeOperationId: props.type_operation_id,
-    filterByIds: props.filterByIds as {
-      id: number;
-    }[]
+    filterByIds: props.filterByIds
   });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 

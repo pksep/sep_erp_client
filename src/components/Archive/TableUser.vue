@@ -24,7 +24,7 @@
       v-for="user in state.getUsers"
       :key="user"
       class="td-row"
-      @click="e => setObject(user, e.target.parentElement)"
+      @click="e => setObject(user, (e.target as HTMLElement).parentElement)"
     >
       <td style="width: 10%">{{ user.tabel }}</td>
       <td style="width: 20%">{{ user.role ? user.role.name : '' }}</td>
@@ -32,7 +32,7 @@
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';

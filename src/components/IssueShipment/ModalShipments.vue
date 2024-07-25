@@ -74,7 +74,9 @@
                   v-for="(obj, inx) of state.list_cbed_detal"
                   :key="obj"
                   class="td-row"
-                  @click="e => selectTr(inx, e.target.parentElement)"
+                  @click="
+                    e => selectTr(inx, (e.target as HTMLElement).parentElement)
+                  "
                 >
                   <td class="center">{{ inx + 1 }}</td>
                   <td>{{ obj.obj?.articl }}</td>
@@ -95,6 +97,7 @@
             <div style="margin: auto">
               <h3>Примечание</h3>
               <textarea
+                v-if="state.getOneShipments?.description"
                 maxlength="250"
                 v-model="state.getOneShipments.description"
                 disabled
@@ -113,8 +116,8 @@
               <h3>Документы</h3>
               <div
                 v-if="
-                  state.getOneShipments.documents &&
-                  state.getOneShipments.documents.length
+                  state.getOneShipments?.documents &&
+                  state.getOneShipments?.documents?.length
                 "
               >
                 <table>
@@ -122,7 +125,7 @@
                     <th>Файл</th>
                   </tr>
                   <tr
-                    v-for="fil of state.getOneShipments.documents"
+                    v-for="fil of state.getOneShipments?.documents || []"
                     :key="fil"
                     class="td-row"
                     @click="setDocs(fil)"
@@ -155,8 +158,8 @@
 
           <h3>Информация об отгрузке</h3>
           <ShComplit
-            v-if="state.getOneShipments.sh_complit_id"
-            :sh_complit_id="state.getOneShipments.sh_complit_id"
+            v-if="state.getOneShipments?.sh_complit_id"
+            :sh_complit_id="state.getOneShipments?.sh_complit_id"
             :ship="state.getOneShipments"
           />
           <ModalOpenFile
@@ -187,11 +190,11 @@
             @unmount="unmount_sh_complit_handle"
           />
           <ModalHistoryAction
-            v-if="state.action_modal_key && state.getOneShipments.number_order"
+            v-if="state.action_modal_key && state.getOneShipments?.number_order"
             :key="state.action_modal_key"
             :type="'shipment'"
-            :object_id="state.getOneShipments.id"
-            :name="`Номер заказа: ${state.getOneShipments.number_order}`"
+            :object_id="state.getOneShipments?.id"
+            :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
           />
           <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
@@ -199,7 +202,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -210,8 +213,8 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
-import ShComplit from './ShComplit';
-import ComplectIzd from './ComplectIzd';
+import ShComplit from '@/components/IssueShipment/ShComplit';
+import ComplectIzd from '@/components/IssueShipment/ComplectIzd';
 import { eSelectSpan } from '@/js/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -224,19 +227,15 @@ import { useModal } from '@/extensions/use-modal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
+import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
-const props = defineProps({
-  id_shipments: {},
-  shipment_sclad: {
-    type: Boolean
-  }
-});
+const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 
 const emit = defineEmits(['unmount_sh_complit']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
@@ -295,6 +294,14 @@ const unmount_sh = sh => {
 
 const unmount_sh_remove = sh => {
   state.selected_sh = state.selected_sh.filter(el => el.id != sh.id);
+};
+
+/**
+ * @TODO не реализована функция.
+ * @date 22.07.2024
+ */
+const unmount_filemodal = data => {
+  console.log(data);
 };
 
 const unmount_sh_complit_handle = async is_true => {

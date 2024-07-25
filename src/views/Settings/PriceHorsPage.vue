@@ -28,11 +28,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useNormHoursStore } from '@/stores/norm-hours.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useNormHoursStore } from '@/stores/norm-hours';
 
 const authStore = useAuthStore();
 const normHoursStore = useNormHoursStore();

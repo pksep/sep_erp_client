@@ -16,7 +16,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { IModalPromptMiniProps } from '@/UI/interfaces/interfaces';
+
 /**
  * [TemplateDiscovery]:
  * /filebase База файлов
@@ -24,12 +26,7 @@
  * Кликнул на "В архив"
  */
 
-const props = defineProps({
-  text: {
-    type: Array,
-    default: () => []
-  }
-});
+const props = withDefaults(defineProps<IModalPromptMiniProps>(), {});
 const emits = defineEmits(['unmount']);
 </script>
 

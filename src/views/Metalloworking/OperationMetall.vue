@@ -10,7 +10,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import TableOperation from '@/components/Metalloworking/TableOperation';
 import { onMounted, reactive } from 'vue';

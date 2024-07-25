@@ -18,8 +18,12 @@
     </span>
   </div>
 </template>
-<script setup>
-const props = defineProps(['hide_filter_responsibil']);
+<script setup lang="ts">
+import { IQuickFilterProps } from '@/UI/interfaces/interfaces';
+
+const props = withDefaults(defineProps<IQuickFilterProps>(), {
+  hide_filter_responsibil: true
+});
 const emits = defineEmits(['attention', 'date_first', 'my_object']);
 </script>
 

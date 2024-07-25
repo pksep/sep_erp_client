@@ -3,8 +3,8 @@ import { moreMinusNum, sortDateShipments } from '@/js/methods';
 import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
-import { useDetalStore } from './detal';
-import { useProductStore } from './product';
+import { useDetalStore } from '@/stores/detal';
+import { useProductStore } from '@/stores/product';
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({
@@ -130,8 +130,8 @@ export const useDeficitStore = defineStore('deficit', {
       const detalStore = useDetalStore();
       const productStore = useProductStore();
 
-      let prefix_kolvo = 'quantity';
-      let prefix_working = 'production_ordered';
+      const prefix_kolvo = 'quantity';
+      const prefix_working = 'production_ordered';
 
       for (const item of result) {
         const shipments_kolvo =

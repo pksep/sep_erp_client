@@ -27,7 +27,7 @@
       v-for="prod in state.allProduct"
       :key="prod"
       class="td-row"
-      @click="e => setObject(prod, e.target.parentElement)"
+      @click="e => setObject(prod, (e.target as HTMLElement).parentElement)"
     >
       <td>{{ prod.fabricNumber }}</td>
       <td>{{ prod.articl }}</td>
@@ -41,7 +41,7 @@
     v-if="state.parametrs_product"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';

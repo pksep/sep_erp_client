@@ -86,7 +86,16 @@
             class="btn-control out-btn-control wh_20p"
             v-if="props.type_open != 'read'"
           >
-            <button class="btn-status" @click="destroyModalF">Отмена</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отмена
+            </button>
             <button class="btn-status btn-black" @click="archeves">
               {{ state.worker?.ban ? 'Вернуть из Архива' : 'В Архив' }}
             </button>
@@ -104,7 +113,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Сборка => Левый сайдбар с задачами на отгрузку => задача с прочерком в графе дата
@@ -118,6 +127,7 @@ import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
+import { IModalWorkerProps } from '@/components/Sclad/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 
@@ -129,14 +139,7 @@ const emit = defineEmits([
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  select_worker_id: {
-    type: Number
-  },
-  type_open: {
-    type: String
-  }
-});
+const props = withDefaults(defineProps<IModalWorkerProps>(), {});
 
 const state = reactive({
   date_order: '',

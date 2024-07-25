@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <div class="right_info_block" v-if="state.getOneInventary.name">
+    <div class="right_info_block" v-if="state.getOneInventary?.name">
       <div class="block">
         <h3>Краткая Информация</h3>
         <p>
@@ -85,16 +85,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random, isEmpty } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
-import { useInventaryStore } from '@/stores/inventary.ts';
-import { useAuthStore } from '@/stores/auth.ts';
-import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
+import { useInventaryStore } from '@/stores/inventary';
+import { useAuthStore } from '@/stores/auth';
+import TableInventaryList from '@/components/Inventary/TableInventaryList';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -129,7 +129,7 @@ const copy = () => {
 
 const banned = async () => {
   if (!state.getOneInventary) return 0;
-  await useInventaryStore.banInventary(state.getOneInventary.id);
+  await inventaryStore.banInventary(state.getOneInventary.id);
 };
 
 const setDocs = dc => {

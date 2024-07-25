@@ -36,12 +36,12 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import assetsFunction from '@/js/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 
 const authStore = useAuthStore();

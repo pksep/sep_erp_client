@@ -37,7 +37,7 @@
           e =>
             emit('unmount_set_product', {
               product,
-              e: e.target.parentElement
+              e: (e.target as HTMLElement).parentElement
             })
         "
         @dblclick="
@@ -56,23 +56,21 @@
     </template>
   </BasePaginationTable>
 </template>
-<script setup>
+<script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
+import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 
-const props = defineProps({
-  width: {
-    type: String,
-    default: '470px'
-  }
+const props = withDefaults(defineProps<ITableProductProps>(), {
+  width: '470px'
 });
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
   loader: false,
-  withOperationsProductsCount: 0,
+  withOperationsProductsCount: [],
   allProduct: computed(() => productStore.allProduct)
 });
 

@@ -227,7 +227,7 @@
               <!-- Потребность -->
               <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
-                  :to="{ path: `/complect_kit/${assembly.id}` }"
+                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
                   <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
@@ -328,7 +328,16 @@
 
         <div class="container__out-btn-control">
           <div id="btnelement" class="btn-control out-btn-control wh_70p">
-            <button class="btn-status" @click="destroyModalF">Закрыть</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Закрыть
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -378,7 +387,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -395,14 +404,15 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
-import { useScladStore } from '@/stores/sclad.ts';
-import { useAssembleStore } from '@/stores/assemble.ts';
+import { useScladStore } from '@/stores/sclad';
+import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
+import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -413,17 +423,7 @@ const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 
-const props = defineProps({
-  assemblyIdProps: {
-    type: Number
-  },
-  prevIzd: {
-    example: {
-      id: Number,
-      type: String
-    }
-  }
-});
+const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

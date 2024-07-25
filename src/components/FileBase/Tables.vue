@@ -22,7 +22,7 @@
       v-for="(file, inx) in props.documents"
       :key="file"
       class="td-row"
-      @click="e => propEvent(file, e.target.parentElement)"
+      @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
       @dblclick="dbEvent(file)"
       :class="file.ban ? 'del_background' : ''"
       :style="file.ava ? 'background: orange;' : ''"
@@ -44,12 +44,13 @@
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
+import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = defineProps(['documents', 'search_data']);
+const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
 
 const state = reactive({

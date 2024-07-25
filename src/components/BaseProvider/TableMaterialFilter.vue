@@ -46,22 +46,19 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useMaterialStore } from '@/stores/material';
+import { useInventaryStore } from '@/stores/inventary';
+import { ITableMaterialFilterProps } from '@/components/BaseProvider/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
+const inventaryStore = useInventaryStore();
 
-const props = defineProps({
-  providerId: {
-    type: Number,
-    default: null
-  },
-  width: {
-    type: Number,
-    default: 350
-  }
+const props = withDefaults(defineProps<ITableMaterialFilterProps>(), {
+  width: 350,
+  providerId: null
 });
 const emit = defineEmits(['unmount']);
 
@@ -75,6 +72,7 @@ const state = reactive({
   allSubTypeMaterialProvider: computed(
     () => materialStore.allSubTypeMaterialProvider
   ),
+  getOneInventary: computed(() => inventaryStore.getOneInventary),
   getAllMaterialsProvider: computed(
     () => materialStore.getAllMaterialsProvider
   ),

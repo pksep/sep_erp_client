@@ -21,14 +21,16 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
+            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek.name">
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="e => changeRek(e.target.value, index)"
+                  @change="
+                    e => changeRek((e.target as HTMLInputElement).value, index)
+                  "
                 />
               </td>
             </tr>
@@ -131,7 +133,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -142,7 +144,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 
 import { computed, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 

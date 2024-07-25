@@ -23,14 +23,14 @@
       v-for="buyer in state.allBuyer"
       :key="buyer"
       class="td-row"
-      @click="e => setObject(buyer, e.target.parentElement)"
+      @click="e => setObject(buyer, (e.target as HTMLElement).parentElement)"
     >
       <td style="width: 10%">{{ buyer.inn }}</td>
       <td>{{ buyer.name }}</td>
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';

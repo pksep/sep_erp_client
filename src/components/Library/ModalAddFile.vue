@@ -58,7 +58,16 @@
         </div>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               @click="loadToServer"
@@ -80,7 +89,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /library Библиотека
@@ -93,12 +102,13 @@ import { showMessage } from '@/js/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useLibraryStore } from '@/stores/library.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useLibraryStore } from '@/stores/library';
+import { ModalAddFileProps } from '@/components/Library/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const libraryStore = useLibraryStore();
-const props = defineProps(['select_chapter', 'type_open', 'links']);
+const props = withDefaults(defineProps<ModalAddFileProps>(), {});
 const emit = defineEmits(['unmount']);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -110,7 +120,7 @@ const state = reactive({
   name: '',
   link: '',
   description: '',
-  id: '',
+  id: null,
   document: null,
   isShowFileModal: false,
   keyWhenModalGenerateFileOpen: random(10, 999),
@@ -129,7 +139,7 @@ const appendFormData = () => {
   if (!state.getAuth.id) return false;
   if (!state.name) return false;
   if (!state.link && state.is_link) return false;
-  state.formData.append('is_link', state.is_link);
+  state.formData.append('is_link', `${state.is_link}`);
   state.formData.append('name', state.name);
   state.formData.append('link', state.link);
   state.formData.append('description', state.description);
@@ -138,7 +148,7 @@ const appendFormData = () => {
 
 const loadToServer = () => {
   const res = appendFormData();
-  state.formData.append('chapter_id', props.select_chapter.id);
+  state.formData.append('chapter_id', props.select_chapter.id.toString());
   state.formData.append('user_id', state.getAuth.id);
   if (res) {
     libraryStore.saveNewLink(state.formData).then(() => destroyModalF());

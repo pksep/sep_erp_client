@@ -58,7 +58,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="cbed.ava_path"
+                    v-if="isImage(cbed?.CB?.ava_path)"
                     :src="PATH_TO_FILE_CDN + cbed.ava_path"
                   />
                   <img
@@ -98,7 +98,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="detal.parent_ava"
+                    v-if="isImage(detal.parent_ava)"
                     :src="PATH_TO_FILE_CDN + detal?.parent_ava"
                   />
                   <img
@@ -111,7 +111,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="detal.ava_path"
+                    v-if="isImage(detal?.CB?.ava_path)"
                     :src="PATH_TO_FILE_CDN + detal.ava_path"
                   />
                   <img
@@ -219,7 +219,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -228,7 +228,7 @@
  */
 
 import print from 'print-js';
-import { showMessage } from '../../js';
+import { showMessage, isImage } from '@/js';
 import _, { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
@@ -237,6 +237,7 @@ import { onMounted, reactive, defineAsyncComponent } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -245,9 +246,12 @@ const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({ parametrs: {} });
+const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
 const state = reactive({
+  list_cbed_detal: [],
+  list_material: [],
+  loader: false,
   parametrs_cbed: null,
   cbedModalKey: random(1, 999),
   parametrs_detal: null,
@@ -263,8 +267,7 @@ const state = reactive({
   cbeds: [],
   detals: [],
 
-  entity: null,
-  loader: true
+  entity: null
 });
 
 const ModalDetal = defineAsyncComponent(

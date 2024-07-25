@@ -55,7 +55,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /detal/add Добавление детали
@@ -68,12 +68,13 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useFilesStore } from '@/stores/files.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useFilesStore } from '@/stores/files';
+import { useAuthStore } from '@/stores/auth';
+import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = defineProps(['fileArrModal', 'search']);
+const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -90,6 +91,14 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+
+/**
+ * @TODO не определена функция.
+ * @date 19.07.2024
+ */
+const unmount = data => {
+  console.log(data);
+};
 
 const getFilesToClick = file => {
   state.itemFiles = file;

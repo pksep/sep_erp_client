@@ -14,9 +14,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import { useNotificationsStore } from '@/stores/notifications.ts';
+import { useNotificationsStore } from '@/stores/notifications';
 
 const notificationsStore = useNotificationsStore();
 const state = reactive({

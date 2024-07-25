@@ -11,7 +11,7 @@ export const useInstrumentStore = defineStore('instrument', {
     _instrumentCount: 0,
     _InstrumentTypeCount: 0,
 
-    _nameInstrument: {},
+    _nameInstrument: null,
     _tmpAttention: [],
     _instansTInstrument: [],
     _instansPTInstrument: [],

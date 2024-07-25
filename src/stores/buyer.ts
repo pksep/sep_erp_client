@@ -1,14 +1,14 @@
 import Req from '@/js/req';
 import { sortState } from '@/js/index';
 import { defineStore } from 'pinia';
-import { GetOneBuyerDto } from './dto/buyer.dto';
+import { GetOneBuyerDto } from '@/stores/dto/buyer.dto';
 
 export const useBuyerStore = defineStore('buyer', {
   state: () => ({
     _buyer: [],
     _buyerCount: 0,
     _buyerFilter: [],
-    _onebuyer: {},
+    _onebuyer: null,
     _searchBuyer: [],
     _tmpAttention: [],
     _dateIs: '<'
@@ -19,7 +19,7 @@ export const useBuyerStore = defineStore('buyer', {
     getSetBuyer: state => state._onebuyer
   },
   actions: {
-    async fetchAllBuyers(light = 'false') {
+    async fetchAllBuyers(light = false) {
       const res = await Req(`api/buyer/light/${light}`);
       if (!res.ok) return false;
 

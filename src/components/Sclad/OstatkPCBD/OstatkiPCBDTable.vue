@@ -24,7 +24,9 @@
         v-for="item in props.items"
         :key="item.id"
         class="td-row"
-        @click="e => setItem({ item, e: e.target.parentElement })"
+        @click="
+          e => setItem({ item, e: (e.target as HTMLElement).parentElement })
+        "
         @dblclick="emit('dblclickItem', item.id)"
       >
         <td v-if="!props.isShowInKit">{{ item.fabricNumber }}</td>
@@ -38,9 +40,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { reactive, onMounted, watch, PropType } from 'vue';
+import { reactive, onMounted, watch } from 'vue';
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
+import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 
 const emit = defineEmits([
   'paginationFetch',
@@ -49,39 +52,13 @@ const emit = defineEmits([
   'dblclickItem'
 ]);
 
-const props = defineProps({
-  type: {
-    type: String,
-    required: true
-  },
-  items: {
-    type: Array as PropType<any[]>,
-    default: () => []
-  },
-  itemsCount: {
-    type: Number,
-    default: 0
-  },
-  isShowInKit: {
-    type: Boolean,
-    default: false
-  },
-  title: {
-    type: String,
-    default: ''
-  },
-  keySearchText: {
-    type: String,
-    default: ''
-  },
-  listDetalIdsProps: {
-    type: Array as PropType<number[]>,
-    default: () => []
-  },
-  listCbedIdsProps: {
-    type: Array as PropType<number[]>,
-    default: () => []
-  }
+const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
+  items: () => [],
+  itemsCount: 0,
+  isShowInKit: false,
+  keySearchText: '',
+  listDetalIdsProps: () => [],
+  listCbedIdsProps: () => []
 });
 
 const state = reactive({

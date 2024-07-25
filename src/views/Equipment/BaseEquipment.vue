@@ -24,15 +24,15 @@
       </div>
     </div>
 
-    <div class="right_info_block" v-if="state.equipment.name">
+    <div class="right_info_block" v-if="state.equipment?.name">
       <div class="block">
         <h3>Краткая Информация об оборудовании</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.equipment.name }}</span>
+          ><span>{{ state.equipment?.name }}</span>
         </p>
         <MediaSlider
-          v-if="state.equipment.documents.length"
+          v-if="state.equipment?.documents?.length"
           :data="state.equipment.documents"
           :key="state.equipment.documents"
         />
@@ -43,11 +43,11 @@
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
-            :value="state.equipment.description"
+            :value="state.equipment?.description"
           >
           </textarea>
         </div>
-        <div v-if="state.equipment.documents.length > 0">
+        <div v-if="state.equipment?.documents?.length > 0">
           <h3>Документы</h3>
           <table style="width: 100%">
             <tr>
@@ -55,7 +55,7 @@
             </tr>
             <tr
               class="td-row"
-              v-for="doc in state.equipment.documents"
+              v-for="doc in state.equipment?.documents"
               :key="doc"
               @click="setDocs(doc)"
             >
@@ -72,10 +72,10 @@
           />
         </div>
         <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.equipment.providers.length }}
+          Поставищики {{ state.equipment?.providers?.length }}
         </h3>
         <ModalProvider
-          :allProvider="state.equipment.providers"
+          :allProvider="state.equipment?.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
         />
@@ -84,16 +84,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useAuthStore } from '@/stores/auth.ts';
-import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useAuthStore } from '@/stores/auth';
+import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();

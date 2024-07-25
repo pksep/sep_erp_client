@@ -43,17 +43,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/js';
 import ModalAddRoles from '@/components/DolznUser/ModalAddRoles';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useRolesStore } from '@/stores/roles.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useRolesStore } from '@/stores/roles';
 import { eSelectSpan } from '@/js/methods';
 import { useUsersStore } from '@/stores/users';
-import ChangeRolesModal from '@/components/DolznUser/ChangeRolesModal.vue';
-import ModalChangeRoleVotiong from '@/components/DolznUser/ModalChangeRoleVotiong.vue';
+import ChangeRolesModal from '@/components/DolznUser/ChangeRolesModal';
+import ModalChangeRoleVotiong from '@/components/DolznUser/ModalChangeRoleVotiong';
 
 const authStore = useAuthStore();
 const usersStore = useUsersStore();
@@ -62,7 +62,7 @@ const state = reactive({
   role: null,
   element: null,
   addPanel: false,
-  parametrs: '',
+  parametrs: null,
   loader: false,
   usersWithRole: [],
   showChangeModal: false,
@@ -124,7 +124,7 @@ const unmountModalData = async param => {
       ? showMessage('', 'Не удалось добавить роль', 'e')
       : showMessage('', 'Новая роль добавлена', 's');
   } else if (param.type == 'edit') {
-    const message = await rolesStore.editRoleById(param);
+    const message: any = await rolesStore.editRoleById(param);
     message?.length
       ? showMessage('', 'Не удалось обновить роль', 'e')
       : showMessage('', 'Роль успешно обновлена', 's');

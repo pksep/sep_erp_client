@@ -16,7 +16,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { sliceName } from '@/js/methods';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';

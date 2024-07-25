@@ -48,7 +48,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import IssueMy from '@/components/Issue/IssueMy';
 import ModalAddIssue from '@/components/Issue/ModalAddIssue';
@@ -56,8 +56,8 @@ import IssueForMe from '@/components/Issue/IssueForMe';
 import DatePicterRange from '@/UI/DatePicterRange';
 import IssueController from '@/components/Issue/IssueController';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useIssueStore } from '@/stores/issue.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useIssueStore } from '@/stores/issue';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();

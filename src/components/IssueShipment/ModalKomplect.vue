@@ -70,7 +70,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка далее модальное окно ShipmentsModal
@@ -79,23 +79,19 @@
  */
 
 import { random } from 'lodash';
-import PrintComplet from './PrintComplect';
+import PrintComplet from '@/components/IssueShipment/PrintComplect';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  parametrs: {},
-  change_complect: {},
-  is_change_komplit: {},
-  shipments: {}
-});
+const props = withDefaults(defineProps<IModalKomplectProps>(), {});
 
 const state = reactive({
   komplect: [],
@@ -134,9 +130,9 @@ const openModal = (id, type) => {
 };
 
 const delitComplect = obj => {
-  state.komplect = state.komplect.filter(
-    el => el.obj.id != obj.obj.id && el.type == obj.type
-  );
+  state.komplect =
+    state.komplect ||
+    [].filter(el => el.obj.id != obj.obj.id && el.type == obj.type);
 };
 
 const changeKolIzd = (inx, el) => {

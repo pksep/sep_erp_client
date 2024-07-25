@@ -147,15 +147,22 @@
           <tr
             class="tr_haracteristic td-row"
             v-for="(par, inx) in state.obj.parametrs"
-            :key="par"
-            @click="selectParametrs = { par, inx }"
+            :key="par.name + inx"
+            @click="state.selectParametrs = { par, inx }"
           >
             <td>
               <input
                 type="text"
                 :value="par.name"
                 class="inputs-small"
-                @change="e => changeParametrs(e.target.value, 'name', inx)"
+                @change="
+                  e =>
+                    changeParametrs(
+                      (e.target as HTMLInputElement).value,
+                      'name',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -164,7 +171,14 @@
                 :value="par.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="e => changeParametrs(e.target.value, 'ez', inx)"
+                @change="
+                  e =>
+                    changeParametrs(
+                      (e.target as HTMLInputElement).value,
+                      'ez',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -173,7 +187,14 @@
                 :value="par.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="e => changeParametrs(e.target.value, 'znach', inx)"
+                @change="
+                  e =>
+                    changeParametrs(
+                      (e.target as HTMLInputElement).value,
+                      'znach',
+                      inx
+                    )
+                "
               />
             </td>
           </tr>
@@ -196,15 +217,22 @@
           <tr
             class="tr_haracteristic td-row"
             v-for="(har, inx) in state.obj.characteristic"
-            :key="har"
-            @click="selectHaracteristic = { har, inx }"
+            :key="har.name + inx"
+            @click="state.selectHaracteristic = { har, inx }"
           >
             <td>
               <input
                 type="text"
                 :value="har.name"
                 class="inputs-small"
-                @change="e => changeHaracteristic(e.target.value, 'name', inx)"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'name',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -213,7 +241,14 @@
                 :value="har.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'ez',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -222,7 +257,14 @@
                 :value="har.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="e => changeHaracteristic(e.target.value, 'znach', inx)"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'znach',
+                      inx
+                    )
+                "
               />
             </td>
           </tr>
@@ -252,10 +294,10 @@
       @unmount="unmount_filemodal"
       :search="state.obj.articl"
     />
-    <Loader v-if="loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import TableSpetification from '@/components/CbEd/TableSptification';
@@ -266,7 +308,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -375,8 +417,8 @@ const unmount_tech_process = tp => {
         Number(state.obj.parametrs[0].znach) +
         (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
     });
-    state.obj.parametrs[0].znach = (state.obj.parametrs[0].znach / 60).toFixed(
-      2
+    state.obj.parametrs[0].znach = parseFloat(
+      (state.obj.parametrs[0].znach / 60).toFixed(2)
     );
   }
 };
@@ -442,22 +484,22 @@ const saveCbed = async () => {
 };
 
 const changeSelected = () => {
-  switch (state.select_model) {
-    case '2':
+  switch (Number(state.select_model)) {
+    case 2:
       state.showCbed = true;
       state.generateKeyCbed = random(1, 999);
       break;
-    case '3':
+    case 3:
       state.showBFM = true;
       state.generateKeyBFM = random(1, 999);
       break;
-    case '4':
+    case 4:
       state.instanMaterial = 2;
       state.listMaterials = state.listPokDet;
       state.modalMaterialKey = random(10, 999);
       state.modalMaterialIsShow = true;
       break;
-    case '5':
+    case 5:
       state.instanMaterial = 3;
       state.listMaterials = state.materialList;
       state.modalMaterialKey = random(10, 999);
@@ -476,11 +518,11 @@ const responsDetal = detal => {
 };
 
 const addHaracteristic = () => {
-  state.obj.characteristic.push({ name: '', ez: '', znach: '' });
+  state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
 };
 
 const addParametrs = () => {
-  state.obj.parametrs.push({ name: '', ez: '', znach: '' });
+  state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
 const removeHaracteristic = () => {

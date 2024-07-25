@@ -54,25 +54,22 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, toRefs, watch, PropType } from 'vue';
+import { onMounted, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@/utilits/enums/enums';
+import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
-const props = defineProps({
-  items: Array,
-  type: String,
-  title: String,
-  width: String,
-  attention: Boolean,
-  hide_filter_responsibil: Boolean,
-  count: Number,
-  pagination_req: String,
-  instans: Number as PropType<InstansMaterial>,
-  subtypeMaterialId: Number,
-  typeMaterialId: Number
+const props = withDefaults(defineProps<ITableMaterialProps>(), {
+  items: () => [],
+  title: '',
+  count: 0,
+  subtypeMaterialId: null,
+  typeMaterialId: null,
+  attention: false,
+  hide_filter_responsibil: true,
+  instans: 0
 });
 const {
   items,

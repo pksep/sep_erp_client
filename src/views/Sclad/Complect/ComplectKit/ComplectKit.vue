@@ -292,7 +292,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import { moreMinusNum } from '@/js/methods';
@@ -307,7 +307,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
 import { handleScroll } from '@/js/pagination';
-import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAssembleStore } from '@/stores/assemble';
 import {
   computed,
   onMounted,
@@ -318,7 +318,7 @@ import {
   watch
 } from 'vue';
 import { useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { dateToFormat } from '@/js';
 
@@ -592,7 +592,7 @@ const uncomplect = async () => {
 };
 
 const routerAssemblyId = () => {
-  return parseInt(route.params.assembly_id);
+  return Number(route.params.assembly_id);
 };
 
 const updateData = async () => {
@@ -610,7 +610,6 @@ const updateData = async () => {
     product_ids: state.productIds
   });
 
-  state.new_request_for_table = random(1, 999);
   state.loader = false;
 };
 

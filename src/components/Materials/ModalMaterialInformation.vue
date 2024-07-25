@@ -78,17 +78,13 @@
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
             />
-            <ModalInformation
-              v-if="showModalInformation"
-              :key="keyModalInformation"
-            />
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -104,6 +100,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
+import { IModalMaterialInformationProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 const router = useRouter();
@@ -111,9 +108,7 @@ const router = useRouter();
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps({
-  id: String
-});
+const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {});
 
 const state = reactive({
   itemFiles: null,

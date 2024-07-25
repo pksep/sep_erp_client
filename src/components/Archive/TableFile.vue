@@ -27,7 +27,7 @@
         v-for="(file, inx) in filesStore.filesByParams"
         :key="file"
         class="td-row"
-        @click="e => setObject(file, e.target.parentElement)"
+        @click="e => setObject(file, (e.target as HTMLElement).parentElement)"
         :class="file.ban ? 'del_background' : ''"
         :style="file.ava ? 'background: orange;' : ''"
       >
@@ -43,12 +43,12 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 import { getReversDate } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
-import { useFilesStore } from '@/stores/files.ts';
+import { useFilesStore } from '@/stores/files';
 
 const filesStore = useFilesStore();
 const state = reactive({

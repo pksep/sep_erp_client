@@ -56,9 +56,9 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInstrumentStore } from '@/stores/instrument';
 import PaginationTable from '@/UI/PaginationTable';
 
 const instrumentStore = useInstrumentStore();

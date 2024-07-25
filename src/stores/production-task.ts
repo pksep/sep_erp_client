@@ -9,8 +9,8 @@ import {
   IUpdateMarks,
   IUpdateProductionTaskData,
   IUpdateStatusProductionTaskData
-} from './interfaces/production-task';
-import { WorkingType } from './enums/production-task';
+} from '@/stores/interfaces/production-task';
+import { WorkingType } from '@/stores/enums/production-task';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({

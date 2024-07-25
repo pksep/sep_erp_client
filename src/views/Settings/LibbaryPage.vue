@@ -34,12 +34,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import ModalAddEdit from '@/components/Library/ModalAddEdit';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useLibraryStore } from '@/stores/library.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useLibraryStore } from '@/stores/library';
 
 const authStore = useAuthStore();
 const libraryStore = useLibraryStore();

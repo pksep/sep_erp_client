@@ -32,7 +32,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { computed, reactive, ref } from 'vue';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
