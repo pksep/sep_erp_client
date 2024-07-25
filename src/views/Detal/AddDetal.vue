@@ -125,7 +125,7 @@
       </div>
       <div class="container__out-btn-control" v-if="state.hasAcess">
         <div class="btn-control out-btn-control control-save">
-          <button class="btn-status" @click="exit">Отменить</button>
+          <button class="btn-status" @click="exit">В базу</button>
           <button
             class="btn-status btn-black"
             style="height: 0px"

@@ -3,14 +3,14 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="table_block">
+        <div class="table_block" v-if="!state.loader">
           <div id="spec_table">
             <div class="head_block">
               <div class="img_main_bloc">
                 <img
                   class="img_main"
-                  v-if="state.ava_path"
-                  :src="state.ava_path"
+                  v-if="state.entity.ava_path"
+                  :src="PATH_TO_FILE_CDN + state.entity.ava_path"
                 />
                 <img
                   class="img_main"
@@ -40,7 +40,7 @@
             </div>
             <hr />
 
-            <h3 class="center">Сборочная единицы</h3>
+            <h3 class="center">Сборочная единицы ({{ state.cbeds.length }})</h3>
             <table>
               <tr>
                 <th>№</th>
@@ -50,16 +50,16 @@
                 <th>Кол-во</th>
               </tr>
               <tr
-                v-for="(obj, inx) of state.izd_cbed_arr"
-                :key="obj"
+                v-for="(cbed, inx) of state.cbeds"
+                :key="cbed.id"
                 class="td-row"
               >
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="isImage(obj?.CB?.ava_path)"
-                    :src="obj.ava_path"
+                    v-if="isImage(cbed?.CB?.ava_path)"
+                    :src="PATH_TO_FILE_CDN + cbed.ava_path"
                   />
                   <img
                     class="img_preload"
@@ -67,15 +67,15 @@
                     src="@/assets/img/not_fount_img.jpg"
                   />
                 </td>
-                <td>{{ obj.obj.articl }}</td>
-                <td @click="showInformIzdel(obj.obj.id, obj.type)">
-                  {{ obj.obj.name }}
+                <td>{{ cbed.articl }}</td>
+                <td @click="showInformIzdel(cbed.id, 'cbed')">
+                  {{ cbed.name }}
                 </td>
-                <td class="center">{{ obj.kol }}</td>
+                <td class="center">{{ cbed.count_to_obj }}</td>
               </tr>
             </table>
 
-            <h3 class="center">Детали</h3>
+            <h3 class="center">Детали ({{ state.detals.length }})</h3>
             <table>
               <tr>
                 <th>№</th>
@@ -89,17 +89,17 @@
                 <th>Кол-во</th>
               </tr>
               <tr
-                v-for="(obj, inx) of state.detals"
-                :key="obj"
+                v-for="(detal, inx) of state.detals"
+                :key="detal.id"
                 class="td-row"
-                @click="showInformIzdel(obj.obj.id, obj.type)"
+                @click="showInformIzdel(detal.id, 'detal')"
               >
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="isImage(obj?.CB?.ava_path)"
-                    :src="obj.CB.ava_path"
+                    v-if="isImage(detal.parent_ava)"
+                    :src="PATH_TO_FILE_CDN + detal?.parent_ava"
                   />
                   <img
                     class="img_preload"
@@ -107,12 +107,12 @@
                     src="@/assets/img/not_fount_img.jpg"
                   />
                 </td>
-                <td>{{ obj?.CB?.articl || 'нет' }}</td>
+                <td>{{ detal?.parent_articl || 'нет' }}</td>
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="isImage(obj?.CB?.ava_path)"
-                    :src="obj.ava_path"
+                    v-if="isImage(detal?.CB?.ava_path)"
+                    :src="PATH_TO_FILE_CDN + detal.ava_path"
                   />
                   <img
                     class="img_preload"
@@ -120,76 +120,79 @@
                     src="@/assets/img/not_fount_img.jpg"
                   />
                 </td>
-                <td class="min_width-120">{{ obj.obj.articl }}</td>
-                <td class="min_width-120">{{ obj.obj.name }}</td>
-                <td>{{ obj?.obj?.zag?.name }}</td>
+                <td class="min_width-120">{{ detal.articl }}</td>
+                <td class="min_width-120">{{ detal.name }}</td>
+                <td>{{ detal?.zag?.name }}</td>
                 <td class="center">
                   <TableZag
-                    :characteristics="obj.obj?.workpiece_characterization"
-                    :key="obj.obj.id"
+                    :characteristics="detal?.workpiece_characterization"
+                    :key="detal.id"
                   />
                 </td>
-                <td class="center">{{ obj.kol }}</td>
+                <td class="center">{{ detal.count_to_obj }}</td>
               </tr>
             </table>
 
-            <h3 class="center">Материалы для деталей</h3>
+            <h3 class="center">
+              Материалы для деталей ({{ state.materials.one.length }})
+            </h3>
             <table>
               <tr>
+                <th>№</th>
                 <th>Наименование</th>
                 <th>кг</th>
                 <th>м</th>
               </tr>
-              <tbody v-for="obj of state.material_arr.one" :key="obj">
-                <th colspan="4">{{ obj?.name }}</th>
-                <tr
-                  v-for="mat of obj.material"
-                  :key="mat"
-                  class="td-row"
-                  @click="openMaterial(mat.obj.id)"
-                >
-                  <td>{{ mat.obj?.name }}</td>
-                  <td class="center">{{ mat?.obj?.MASS?.toFixed(3) }}</td>
-                  <td class="center">{{ mat?.obj?.LEN?.toFixed(3) }}</td>
-                </tr>
+              <tbody
+                v-for="(material, inx) of state.materials.one"
+                :key="material.id"
+                @click="openMaterial(material.id)"
+                class="td-row"
+              >
+                <td class="center">{{ inx + 1 }}</td>
+                <td>{{ material?.name }}</td>
+                <td class="center">{{ material?.mass || 0 }}</td>
+                <td class="center">{{ material?.len || 0 }}</td>
               </tbody>
             </table>
-            <h3 class="center">Покупные материалы</h3>
+            <h3 class="center">
+              Покупные материалы ({{ state.materials.two.length }})
+            </h3>
             <table>
               <tr>
+                <th>№</th>
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody v-for="obj of state.material_arr.two" :key="obj">
-                <th colspan="4">{{ obj?.name }}</th>
-                <tr
-                  v-for="mat of obj.material"
-                  :key="mat"
-                  class="td-row"
-                  @click="openMaterial(mat.obj.id)"
-                >
-                  <td>{{ mat.obj?.name }}</td>
-                  <td class="center">{{ mat?.kol }}</td>
-                </tr>
+              <tbody
+                v-for="(material, inx) of state.materials.two"
+                :key="material.id"
+                @click="openMaterial(material.id)"
+                class="td-row"
+              >
+                <td class="center">{{ inx + 1 }}</td>
+                <td>{{ material?.name }}</td>
+                <td class="center">{{ material.count_to_obj }}</td>
               </tbody>
             </table>
-            <h3 class="center">Расходные материалы</h3>
+            <h3 class="center">
+              Расходные материалы ({{ state.materials.three.length }})
+            </h3>
             <table>
               <tr>
+                <th>№</th>
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
-              <tbody v-for="obj of state.material_arr.free" :key="obj">
-                <th colspan="4">{{ obj?.name }}</th>
-                <tr
-                  v-for="mat of obj.material"
-                  :key="mat"
-                  class="td-row"
-                  @click="openMaterial(mat.obj.id)"
-                >
-                  <td>{{ mat.obj?.name }}</td>
-                  <td class="center">{{ mat?.kol }}</td>
-                </tr>
+              <tbody
+                v-for="(material, inx) of state.materials.three"
+                :key="material.id"
+                @click="openMaterial(material.id)"
+                class="td-row"
+              >
+                <td class="center">{{ inx + 1 }}</td>
+                <td>{{ material?.name }}</td>
+                <td class="center">{{ material.count_to_obj }}</td>
               </tbody>
             </table>
           </div>
@@ -213,7 +216,7 @@
       v-if="state.material_id"
       :id="state.material_id"
     />
-    <Loader v-if="state.loader" :key="state.loader_key" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -226,12 +229,11 @@
 
 import print from 'print-js';
 import { showMessage, isImage } from '@/js';
-import { isEmpty, random } from 'lodash';
+import _, { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import TableZag from '@/components/Metalloworking/TableZag';
-import { checkedJsonList } from '@/components/IssueShipment/js/index';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
-import { onMounted, reactive, defineAsyncComponent, watch } from 'vue';
+import { onMounted, reactive, defineAsyncComponent } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -259,17 +261,16 @@ const state = reactive({
   material_key: random(1, 999),
   material_id: null,
 
-  material_arr: {
+  materials: {
     one: [],
     two: [],
-    free: []
+    three: []
   },
-  izd_cbed_arr: [],
-  izd_detal_arr: [],
+  cbeds: [],
   detals: [],
-  loader_key: random(1, 999),
 
-  ava_path: ''
+  entity: null,
+  loader: true
 });
 
 const ModalDetal = defineAsyncComponent(
@@ -277,13 +278,6 @@ const ModalDetal = defineAsyncComponent(
 );
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed')
-);
-
-watch(
-  () => state.list_cbed_detal.length,
-  () => {
-    concatArrs();
-  }
 );
 
 const printPage = () => {
@@ -298,61 +292,17 @@ const printPage = () => {
   });
 };
 
-const concatArrs = () => {
-  state.izd_cbed_arr = state.list_cbed_detal.filter(el => el.type == 'cbed');
-  state.izd_detal_arr = state.list_cbed_detal.filter(el => el.type == 'detal');
-  funConcatMaterial();
-};
-
-const funConcatMaterial = () => {
-  state.material_arr.one = [];
-  state.material_arr.two = [];
-  state.material_arr.free = [];
-
-  for (const item of state.list_cbed_detal) {
-    if (item.type != 'material') continue;
-    switch (item?.obj?.typeMaterial?.instance_type || 3) {
-      case 1:
-        pushAndCheck(state.material_arr.one, item);
-        break;
-      case 2:
-        pushAndCheck(state.material_arr.two, item);
-        break;
-      case 3:
-        pushAndCheck(state.material_arr.free, item);
-        break;
-    }
-  }
-};
-
-const pushAndCheck = (arr, item) => {
-  let check = true;
-  for (const item of arr) {
-    if (item.name == item?.obj?.material?.name || '') {
-      item.material.push(item);
-      check = false;
-    }
-  }
-  if (check) {
-    arr.push({
-      name: item?.obj?.material?.name || '',
-      material: [item]
-    });
-  } else check = true;
-};
-
 const showInformIzdel = (id, type) => {
-  if (type == 'cbed') {
-    if (id) {
-      state.parametrs_cbed = id;
-      state.cbedModalKey = random(1, 999);
-    }
+  if (type === 'cbed') {
+    if (!id) return;
+    state.parametrs_cbed = id;
+    state.cbedModalKey = random(1, 999);
   }
-  if (type == 'detal') {
-    if (id) {
-      state.parametrs_detal = id;
-      state.detalModalKey = random(1, 999);
-    }
+
+  if (type === 'detal') {
+    if (!id) return;
+    state.parametrs_detal = id;
+    state.detalModalKey = random(1, 999);
   }
 };
 
@@ -361,100 +311,86 @@ const openMaterial = id => {
   state.material_id = id;
 };
 
-const sortDetals = () => {
-  state.detals = [];
-
-  try {
-    // Пробегаемся по всем сборкам
-    for (const item of state.izd_cbed_arr) {
-      // Парсим список деталей у борок чтобы добавить к неайденым фото сборки
-      const pars = item?.obj?.listDetal || [];
-      for (const det of state.izd_detal_arr) {
-        /**
-         * pars = [{
-         *  kol: Number,
-         *  det: {name: String, id: Number},
-         *  articl: String,
-         *  ez: Number,
-         * }]
-         */
-        for (const parsDetal of pars) {
-          if (parsDetal.id == det.obj.id) {
-            det.CB = {
-              ava_path: item.ava_path,
-              articl: item.obj.articl
-            };
-            det.kol = Number(parsDetal.quantity) * Number(item.kol);
-          }
-        }
-
-        const find = state.detals.find(el => el.obj.id === det.obj.id);
-        if (!find) state.detals.push(det);
-      }
-    }
-
-    if (!state.izd_cbed_arr.length) state.detals = state.izd_detal_arr;
-
-    // Ищем детали для открытого Продукта/Сборки
-    const pars = props?.parametrs?.obj?.listDetal || [];
-    for (const item of state.detals) {
-      const find = pars.find(el => el.id == item.obj.id);
-
-      if (find) {
-        item.CB = {
-          ava_path: state.ava_path,
-          articl: props.parametrs.obj.articl
-        };
-      }
-    }
-  } catch (err) {
-    console.error(err);
-  }
-};
-
 onMounted(async () => {
+  // TODO:
+  // Передавать только id и type - удалить parametrs
   if (isEmpty(props.parametrs)) return destroyModalF('unmount');
-  const obj = props.parametrs.obj;
+  const { obj, type } = props.parametrs;
+  if (!obj || !type)
+    return showMessage('', 'Не правильно переданы параметры', 'w');
 
-  const ava =
-    props.parametrs.type == 'cbed'
-      ? await cbedStore.fetchCbedAva(obj.id)
-      : await productStore.fetchProductAva(obj.id);
+  console.log(obj);
 
-  if (ava?.path) state.ava_path = PATH_TO_FILE_CDN + ava.path;
-  state.loader = true;
+  const incldes = {
+    is_appended_materials: true,
+    includes_detals: ['materials'],
+    attributes: ['id', 'name', 'articl', 'ava_path'],
+    attributes_cbeds: ['id', 'name', 'articl', 'ava_path'],
+    attributes_detals: [
+      'id',
+      'name',
+      'articl',
+      'ava_path',
+      'mat_zag',
+      'workpiece_characterization'
+    ],
+    attributes_materials: ['id', 'name', 'instance_type'],
+    is_appended_parent_attr: true
+  };
 
-  if (
-    (obj && props.parametrs.type == 'izd') ||
-    props.parametrs.type == 'cbed'
-  ) {
-    if (props.parametrs.type == 'cbed') {
-      // Получаем сборку
-      let izd_detals = await cbedStore.getOneCbEdField({
-        fields: 'detals',
-        id: obj.id
-      });
-      !izd_detals ? (izd_detals = []) : (izd_detals = izd_detals.detals);
-      let izd_materials = await cbedStore.getOneCbEdField({
-        fields: 'materials',
-        id: obj.id
-      });
-      !izd_materials
-        ? (izd_materials = [])
-        : (izd_materials = izd_materials.materials);
-      obj.detals = [...izd_detals];
-      obj.materials = [...izd_materials];
-      await checkedJsonList(obj, state);
-    } else await checkedJsonList(obj, state);
-  }
+  const deepSpetification =
+    type === 'cbed'
+      ? await cbedStore.getAllChildrensListCbed({
+          cbed_id: obj.id,
+          ...incldes
+        })
+      : await productStore.getAllChildrensListProduct({
+          product_id: obj.id,
+          ...incldes
+        });
 
-  showMessage('', 'Загрузка фотографий...', 'i');
-  setTimeout(() => {
-    sortDetals();
-    state.loader = false;
-  }, 3000);
+  console.log('deepSpetification: ', deepSpetification);
+  if (!deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
-  state.loader_key = random(1, 999);
+  state.entity = deepSpetification;
+
+  state.cbeds = deepSpetification.cbeds;
+  state.detals = deepSpetification.detals.map(detal => {
+    const findMaterial = deepSpetification.materials.find(
+      material => material.id === detal.mat_zag
+    );
+    if (findMaterial) {
+      detal.zag = findMaterial;
+      const { workpiece_characterization } = detal;
+      findMaterial.mass =
+        (findMaterial?.mass || 0) + workpiece_characterization.mass / 100;
+      findMaterial.mass = _.round(findMaterial.mass, 2);
+
+      findMaterial.len = findMaterial.len =
+        (findMaterial?.len || 0) + workpiece_characterization.length / 100;
+
+      findMaterial.len = _.round(findMaterial.len, 2);
+    }
+
+    const findParent = deepSpetification.cbeds.find(
+      cbed => cbed.id === detal.parent_id
+    );
+    if (findParent) detal.parent_ava = findParent.ava_path;
+
+    return detal;
+  });
+
+  state.materials.one = deepSpetification.materials.filter(
+    material => material.instance_type == 1
+  );
+  state.materials.two = deepSpetification.materials.filter(
+    material => material.instance_type == 2
+  );
+  state.materials.three = deepSpetification.materials.filter(
+    material => material.instance_type == 3
+  );
+
+  state.loader = false;
 });
 </script>
 
