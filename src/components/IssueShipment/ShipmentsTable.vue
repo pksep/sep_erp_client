@@ -68,13 +68,7 @@
           @click="openComplectation(shipments)"
           id="complect"
         >
-          <img
-            src="@/assets/img/link.jpg"
-            class="link_img"
-            atl="Показать"
-            v-if="shipments.list_cbed_detal"
-          />
-          <p v-else>Нет комплектации</p>
+          <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
         </td>
         <td class="center">{{ shipments.kol }}</td>
         <td class="center">
@@ -82,7 +76,9 @@
             dateDifferenceHandle(shipments.date_order, shipments.date_shipments)
           }}
         </td>
-        <td class="center">{{ shipments.difference }}</td>
+        <td class="center">
+          {{ daysToGo(shipments.date_shipments) }}
+        </td>
         <td
           style="width: 50px; word-break: break-all"
           class="center active"
@@ -370,18 +366,37 @@ const openDescription = description => {
   state.description = description;
 };
 
-const dateDifferenceHandle = (date1, date2) => {
+const dateDifferenceHandle = (date1: string, date2: string) => {
   const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
   const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
 
   return Math.ceil(diffInDays);
 };
 
-const openComplectation = sh => {
-  if (!sh.list_cbed_detal) return false;
+const daysToGo = (isoDateString: string) => {
+  const different = dateDifferenceHandle(
+    new Date().toISOString(),
+    isoDateString
+  );
+  return different;
+};
+
+const openComplectation = async sh => {
+  state.loader = true;
+  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment(
+    sh.id,
+    ['list_cbed_detal']
+  );
+  state.loader = false;
+  if (!list_cbed_detal)
+    return showMessage(
+      '',
+      'Не удалось получить комплектацию задачи на отгрузку',
+      'w'
+    );
 
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = sh.list_cbed_detal;
+  state.parametrs_komplect = list_cbed_detal;
   state.selectShipments = sh;
 };
 

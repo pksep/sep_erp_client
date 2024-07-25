@@ -1,6 +1,10 @@
 import { showMessage } from '@/js/';
 import PATH_TO_SERVER from '@/js/path';
 
+export interface IReqOptions extends RequestInit {
+  query?: any;
+}
+
 function getAuthHeader() {
   let auth = null;
   if (localStorage.getItem('auth'))
@@ -16,7 +20,7 @@ function getAuthHeader() {
 }
 
 window.REQUEST_STATE = [];
-export default async function Req(path: string, options: any = {}) {
+export default async function Req(path: string, options: IReqOptions = {}) {
   const authHeader = getAuthHeader();
 
   options.headers = options.headers
@@ -59,7 +63,7 @@ export default async function Req(path: string, options: any = {}) {
  * @param {*} options
  * @returns
  */
-export async function Reqi(path: string, options: any = {}) {
+export async function Reqi(path: string, options: IReqOptions = {}) {
   const res = await Req(path, options);
   if (!res.ok) return null;
 

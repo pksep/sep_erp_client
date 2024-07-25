@@ -88,18 +88,6 @@ export const useShipmentStore = defineStore('shipments', {
      * @todo удалить. нигде не используется
      * @date 20.05.2024
      */
-    async fetchAllShipments({ light = false }) {
-      const res = await Req(`api/shipments/all/${light}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
     async fetchAllShipmentsNoStatus(status = 2) {
       const res = await Req(`api/shipments/status/${status}`);
       if (!res.ok) return false;
@@ -299,6 +287,25 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+
+    /**
+     * Получаемм атрибуты для задачи на отгрузку по ID
+     * @param shipmentsId
+     * @param attributes
+     * @returns
+     */
+    async fetchAttributesForShipment(
+      shipmentsId: number,
+      attributes: string[]
+    ) {
+      const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
+        query: {
+          id: shipmentsId,
+          attributes: JSON.stringify(attributes)
+        }
+      });
       return result;
     },
 

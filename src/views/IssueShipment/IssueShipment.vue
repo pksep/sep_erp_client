@@ -4,6 +4,7 @@
     <ShipmentsTableBlock
       :isShowPlus="false"
       :is_print="state.is_print"
+      :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
     />
     <div class="container__out-btn-control">
