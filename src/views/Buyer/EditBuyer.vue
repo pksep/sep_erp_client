@@ -152,6 +152,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -186,6 +187,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   id: null,
+  hashObjet: {},
   dataMedia: [],
   getSetBuyer: computed(() => buyerStore.getSetBuyer),
   hasAcess: computed(() =>
@@ -211,8 +213,14 @@ const getContact = (cont, index) => {
 };
 
 const checkNameUniq = async () => {
-  const result = await buyerStore.checkNameUniq(state.obj.name);
-  state.idWithThisName = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await buyerStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
   if (
     state.idWithThisName !== Number(route.params.id) &&
     state.idWithThisName
