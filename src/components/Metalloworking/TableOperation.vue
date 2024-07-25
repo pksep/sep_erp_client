@@ -348,7 +348,7 @@
               {{ metal.entity ? metal.entity.name : 'Нет детали' }}
             </td>
             <!--  Кол-во, шт  -->
-            <td id="th5" class="center">{{ actualShipments(metal) }}</td>
+            <td id="th5" class="center">{{ metal.kolvo_shipments }}</td>
             <!--  Срок отгрузки  -->
             <td id="th6" class="center">
               {{ returnDateShipments(metal) }}
@@ -413,18 +413,14 @@
             </td>
             <td
               id="th13"
-              v-if="
-                metal.kolvo_shipments -
-                  returnKolvoCreateHandle(metal.current) <=
-                0
-              "
+              v-if="metal.kolvo_shipments - metal.current.createCount <= 0"
               class="success_operation center"
             >
               {{ returnStatus(metal) }}
             </td>
             <td
               id="th13"
-              v-else-if="returnKolvoCreateHandle(metal.current) > 0"
+              v-else-if="metal.current.createCount > 0"
               class="process_operation center"
             >
               {{ returnStatus(metal) }}
@@ -434,14 +430,12 @@
             </td>
             <!-- Статус -->
             <td id="th14" class="center">
-              {{ returnKolvoCreateHandle(metal.current) }}
+              {{ metal.current.createCount }}
             </td>
             <!-- Сделано шт. -->
             <td id="th15" class="center">
               {{
-                returnFloor(
-                  metal.kolvo_shipments - returnKolvoCreateHandle(metal.current)
-                )
+                moreMinusNum(metal.kolvo_shipments - metal.current.createCount)
               }}
             </td>
             <!-- Осталось шт. -->
@@ -467,6 +461,7 @@
             <td id="th23" class="center">
               {{ workingForMarksHandle(metal, metal.marks) }}
             </td>
+            <!-- Отработано, н. ч. -->
             <td
               id="th24"
               class="center hover success_operation"
@@ -552,11 +547,7 @@
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/js/path';
-import {
-  OperationTime,
-  returnKolvoCreate,
-  workingForMarks
-} from '@/js/operation';
+import { OperationTime, workingForMarks } from '@/js/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
@@ -779,7 +770,7 @@ const showOperation = (metal, type) => {
 const openOperation = (metal, type) => {
   if (!type) return false;
   const operation = metal[type];
-  if (!operation) return showMessage('', 'Нет операций 2', 'w');
+  if (!operation) return showMessage('', 'Нет операций', 'w');
   window.open(
     `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`
   );
@@ -802,7 +793,7 @@ const openDescription = description => {
 
 const getTime = metal => {
   if (!metal) {
-    showMessage('', 'Нет операций 1', 'w');
+    showMessage('', 'Нет операций', 'w');
     return null;
   }
 
@@ -814,24 +805,16 @@ const manyIzdTime = (operation, kol_create_detal) => {
   if (!operation) return;
 
   const ot = new OperationTime(operation, kol_create_detal);
-  return ot.count;
-};
-
-const returnKolvoCreateHandle = (operation, brak = false) => {
-  if (!operation) {
-    showMessage('', 'Нет операций 3', 'w');
-    return 0;
-  }
-  return returnKolvoCreate(operation, brak);
+  return ot.quantity;
 };
 
 const returnStatus = metal => {
-  const count_shipment = metal.kolvo_shipments;
+  const countShipment = metal.kolvo_shipments;
 
-  const count_create = returnKolvoCreateHandle(metal.current);
+  const countCreate = metal.current.createCount;
 
-  if (count_shipment - count_create <= 0) return 'Готово';
-  if (count_create) return 'Выполняется';
+  if (countShipment - countCreate <= 0) return 'Готово';
+  else if (countCreate) return 'Выполняется';
   else return 'В работе';
 };
 
@@ -848,10 +831,6 @@ const showParents = async ({ id }) => {
     modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
   });
   state.keyParentsModal = random(1, 999);
-};
-
-const returnFloor = number => {
-  return number < 0 ? 0 : number;
 };
 
 const returnShipmentsDateModal = async metal => {
@@ -929,9 +908,6 @@ const fetchMetallworking = async () => {
   state.loader = false;
 };
 
-const actualShipments = ({ kolvo_shipments, kolvo_create }) => {
-  return moreMinusNum(kolvo_shipments - kolvo_create);
-};
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;

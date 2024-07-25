@@ -109,7 +109,7 @@ export class OperationTime {
 export function worksHors(operation, kolvo_all = 1) {
   const ot = new OperationTime(operation, kolvo_all);
 
-  return ot.count;
+  return ot.quantity;
 }
 
 export function workingForMarks(operation, marks) {

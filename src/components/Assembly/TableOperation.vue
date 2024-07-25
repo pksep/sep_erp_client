@@ -248,26 +248,10 @@
             "
             @click="setObject(ass)"
           >
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th1"
-              class="center"
-            >
+            <td :rowspan="tdRowspan(ass)" id="th1" class="center">
               {{ inx + 1 }}
             </td>
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th2"
-              class="center"
-            >
+            <td :rowspan="tdRowspan(ass)" id="th2" class="center">
               <img
                 v-if="ass?.entity?.ava_path"
                 width="100"
@@ -283,61 +267,26 @@
                 alt=""
               />
             </td>
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th3"
-            >
-              {{ ass.entity ? ass.entity.articl : 'Нет детали' }}
+            <td :rowspan="tdRowspan(ass)" id="th3">
+              {{ ass.entity.articl }}
             </td>
             <td
               id="th4"
               class="td-row"
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               @click="openObject(ass.entity, ass.type_izd)"
             >
-              {{ ass.entity ? ass.entity.name : 'Нет детали' }}
+              {{ ass.entity.name }}
             </td>
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th5"
-              class="center"
-            >
-              {{ actualShipments(ass) }}
+            <td :rowspan="tdRowspan(ass)" id="th5" class="center">
+              {{ ass.kolvo_shipments }}
             </td>
             <!-- Кол-во, шт -->
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th6"
-              class="center"
-            >
+            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
               {{ returnDateShipments(ass) }}
             </td>
             <!-- Актуальная дата -->
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th7"
-              class="center"
-            >
+            <td :rowspan="tdRowspan(ass)" id="th7" class="center">
               <img
                 src="@/assets/img/link.jpg"
                 v-if="ass.entity"
@@ -347,15 +296,7 @@
               />
             </td>
             <!-- Заказ -->
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th8"
-              class="center"
-            >
+            <td :rowspan="tdRowspan(ass)" id="th8" class="center">
               <p>{{ showOperationLength(ass) }}</p>
               <img
                 src="@/assets/img/link.jpg"
@@ -366,35 +307,23 @@
             </td>
             <!-- Операции -->
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th9"
-              v-if="ass.kolvo_shipments - returnKolvoCreates(ass.current) <= 0"
+              v-if="ass.kolvo_shipments - ass.current.createCount <= 0"
               class="success_operation center"
             >
               {{ returnStatus(ass) }}
             </td>
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th9"
-              v-else-if="returnKolvoCreates(ass.current) > 0"
+              v-else-if="ass.current.createCount > 0"
               class="process_operation center"
             >
               {{ returnStatus(ass) }}
             </td>
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th9"
               v-else
               class="work_operation center"
@@ -402,49 +331,21 @@
               {{ returnStatus(ass) }}
             </td>
             <!-- Статус -->
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th10"
-              class="center"
-            >
-              {{ returnKolvoCreates(ass.current) }}
+            <td :rowspan="tdRowspan(ass)" id="th10" class="center">
+              {{ ass.current.createCount }}
             </td>
             <!-- Сделано шт. -->
-            <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
-              id="th11"
-              class="center"
-            >
-              {{
-                returnFloor(
-                  ass.kolvo_shipments - returnKolvoCreates(ass.current)
-                )
-              }}
+            <td :rowspan="tdRowspan(ass)" id="th11" class="center">
+              {{ moreMinusNum(ass.kolvo_shipments - ass.current.createCount) }}
             </td>
             <!-- Осталось шт. -->
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th12"
               v-if="!state.showNormTime"
             ></td>
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th13"
               class="center"
               v-if="state.showNormTime"
@@ -452,11 +353,7 @@
               {{ getTime(ass.current)?.pt || 0 }}
             </td>
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th14"
               class="center"
               v-if="state.showNormTime"
@@ -464,11 +361,7 @@
               {{ getTime(ass.current)?.ht || 0 }}
             </td>
             <td
-              :rowspan="
-                ass?.current?.marks?.length
-                  ? ass?.current?.marks?.length + 2
-                  : 1
-              "
+              :rowspan="tdRowspan(ass)"
               id="th15"
               class="center"
               v-if="state.showNormTime"
@@ -556,7 +449,7 @@
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { moreMinusNum } from '@/js/methods';
-import { OperationTime, returnKolvoCreate } from '@/js/operation';
+import { OperationTime } from '@/js/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/js/';
@@ -683,11 +576,16 @@ watch(
     await initialAssembleTypeOperation();
   }
 );
+
+const tdRowspan = (ass): number =>
+  ass?.current?.marks?.length ? ass?.current?.marks?.length + 2 : 1;
+
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
+
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
@@ -742,24 +640,12 @@ const getTime = operation => {
 };
 
 const returnStatus = ass => {
-  const count_shipments = ass.kolvo_shipments;
-  const count_create = returnKolvoCreates(ass.current);
+  const countShipments = ass.kolvo_shipments;
+  const countCreate = ass.current.createCount;
 
-  if (count_shipments - count_create <= 0) return 'Готово';
-  if (count_create) return 'Выполняется';
+  if (countShipments - countCreate <= 0) return 'Готово';
+  else if (countCreate) return 'Выполняется';
   else return 'В работе';
-};
-
-const returnKolvoCreates = (operation, brak = false) => {
-  if (!operation) {
-    showMessage('', 'Нет операций', 'w');
-    return 0;
-  }
-  return returnKolvoCreate(operation, brak);
-};
-
-const returnFloor = number => {
-  return number < 0 ? 0 : number;
 };
 
 const returnShipmentsDateModal = ass => {
@@ -774,7 +660,6 @@ const addMark = ass => {
   state.mark_key = random(1, 999);
 };
 
-// return 1 из 13
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
 };
@@ -785,10 +670,6 @@ const openOperationPath = assemble => {
 
   state.assemble_props = assemble;
   state.keyOperationPathModal = random(1, 999);
-};
-
-const actualShipments = ({ kolvo_shipments, kolvo_create }) => {
-  return moreMinusNum(kolvo_shipments - kolvo_create);
 };
 
 const getUserById = user_Id => {
@@ -810,12 +691,15 @@ const clearAllAssembly = async (data?: { cbedIds?: number[] }) => {
   await initialAssembleTypeOperation();
   state.loader = false;
 };
+
 const changeNormTime = parametr => {
   state.showNormTime = parametr;
 };
+
 const changeCss = parametr => {
   state.css.tbody_header = parametr;
 };
+
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
   await assembleStore.fetchAllAssembleTypeOperationPagination({
@@ -833,11 +717,13 @@ const initialAssembleTypeOperation = async () => {
 const changeScroll = parametr => {
   state.isScrolling = parametr;
 };
+
 const clearPaginationData = () => {
   state.selectStatusOperationFromProps = AssembleStatus.all;
   state.currentPage = 0;
   state.searchString = '';
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
@@ -857,6 +743,7 @@ const callPagination = event => {
     document
   );
 };
+
 onBeforeMount(async () => {
   if (!props.type_operation_id) return router.back();
   state.loader = true;

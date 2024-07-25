@@ -43,7 +43,7 @@
           <span v-else>Заказов нет </span>
         </div>
         <div style="margin: 10px">
-          <strong>Всего: {{ state.allKolvo }} 111</strong>
+          <strong>Всего: {{ state.allKolvo }}</strong>
         </div>
 
         <div v-if="!props.only_byer_order">

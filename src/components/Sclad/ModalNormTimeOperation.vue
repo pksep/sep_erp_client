@@ -54,7 +54,7 @@ const state = reactive({
 
 const oneIzdTime = operation => {
   const ot = new OperationTime(operation);
-  return ot.count;
+  return ot.quantity;
 };
 
 onMounted(async () => {
