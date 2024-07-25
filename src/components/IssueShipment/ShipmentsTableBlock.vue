@@ -10,6 +10,7 @@
         <strong style="margin-left: 10px">Фильтр по статусу: </strong>
         <SortStatus
           :key="state.status_sort_key"
+          :status_on="'Просрочено,Заказано'"
           @unmount="unmount_sort_status"
         />
         <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
@@ -26,9 +27,9 @@
           ref="shipmentsTableRef"
           :range="state.rangeToTable"
           :is_print="props.is_print"
-          :shipmentStatus="state.val_sort_status"
+          :shipmentStatus="state.status"
           :shipment_sclad="true"
-          :buyer_id="state.val_sort_buyer_id"
+          :buyer_id="state.buyerId"
           @unmount_sh_complit="unmount_sh_complit"
           @unmount="unmount_table_shipments"
         />
@@ -39,28 +40,20 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import DatePicterRange from '@/UI/DatePicterRange';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import SortStatus from '@/components/IssueShipment/SortStatus';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
 import { reactive, onMounted, watch, ref } from 'vue';
+import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const emit = defineEmits(['unmount_select_shipment']);
-const props = defineProps({
-  is_print: {
-    type: Boolean,
-    default: false
-  },
-  isShowKitRemnants: {
-    type: Boolean,
-    default: false
-  },
-  isShowPlus: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
+  is_print: false,
+  isShowKitRemnants: false,
+  isShowPlus: false
 });
 const state = reactive({
   showShipmentModal: false,
@@ -70,11 +63,12 @@ const state = reactive({
   tr: null,
   sort_buyer_key: random(1, 999),
   status_sort_key: random(1, 999),
-  status: '',
+  status: 'Просрочено,Заказано',
 
   key_data_pickter: 0,
   range: null,
-  rangeToTable: null
+  rangeToTable: null,
+  buyerId: null
 });
 
 const shipmentsTableRef = ref(null);
@@ -95,16 +89,25 @@ const unmount_table_shipments = sh => {
   emit('unmount_select_shipment', sh);
 };
 
+/**
+ * @TODO функция не реализована.
+ * @date 22.07.2024
+ */
+const unmount_sh_complit = date => {
+  console.log(date);
+};
+
 const unmount_datepicter_range = async range => {
   state.key_data_pickter = random(1, 999);
   state.range = range;
 };
+
 const unmount_sort_status = async val => {
-  state.val_sort_status = val;
+  state.status = val;
 };
 
 const unmount_sort_buyer = async num => {
-  state.val_sort_buyer_id = num;
+  state.buyerId = num;
 };
 
 const shipmentComplit = async (result = false) => {

@@ -157,7 +157,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import { returnShipmentsDate } from '@/js/operation';
@@ -191,8 +191,20 @@ const state = reactive({
   getWorkings: computed(() => workingsStore.getWorkings)
 });
 
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
 const setWorkers = workers => {
   console.log(workers);
+};
+
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
+const unmount_table = data => {
+  console.log(data);
 };
 
 const setMaterial = (material, span) => {

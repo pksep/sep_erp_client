@@ -32,12 +32,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useIssueStore } from '@/stores/issue.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useIssueStore } from '@/stores/issue';
 import { useOperationStore } from '@/stores/operation';
 
 const authStore = useAuthStore();

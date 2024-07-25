@@ -62,7 +62,7 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -77,15 +77,12 @@ import { useModal } from '@/extensions/use-modal';
 import { useAssembleStore } from '@/stores/assemble';
 const assembleStore = useAssembleStore();
 import { useUsersStore } from '@/stores/users';
+import { IModalKitsListProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 
 const emits = defineEmits(['unmount']);
-const props = defineProps({
-  assemblyId: {
-    type: Number
-  }
-});
+const props = withDefaults(defineProps<IModalKitsListProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

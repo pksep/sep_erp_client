@@ -35,7 +35,9 @@
               v-for="link of state.getLinks"
               :key="link"
               class="td-row"
-              @click="e => setLinks(link, e.target.parentElement)"
+              @click="
+                e => setLinks(link, (e.target as HTMLElement).parentElement)
+              "
             >
               <td>{{ link.name }}</td>
               <td class="center">
@@ -109,7 +111,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
@@ -117,8 +119,8 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { computed, onMounted, reactive } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalAddFile from '@/components/Library/ModalAddFile';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useLibraryStore } from '@/stores/library.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useLibraryStore } from '@/stores/library';
 
 const authStore = useAuthStore();
 const libraryStore = useLibraryStore();

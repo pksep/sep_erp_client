@@ -111,6 +111,7 @@
           Технологический процес
         </h3>
         <TableDocument
+          :title="''"
           v-if="state.selectedCbEd.documents.length"
           :key="state.selectedCbEd.id"
           :documents="state.selectedCbEd.documents"
@@ -152,8 +153,8 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
-import TableCbed from '@/components/CbEd/TableCbed.vue';
+import { useAuthStore } from '@/stores/auth';
+import TableCbed from '@/components/CbEd/TableCbed';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';

@@ -23,10 +23,10 @@
       </tr>
     </tbody>
     <tr v-for="mat in state.getAllMaterials" :key="mat" class="td-row">
-      <td @click="e => setObject(mat, e.target.parentElement)">
+      <td @click="e => setObject(mat, (e.target as HTMLElement).parentElement)">
         {{ mat?.material?.name }}
       </td>
-      <td @click="e => setObject(mat, e.target.parentElement)">
+      <td @click="e => setObject(mat, (e.target as HTMLElement).parentElement)">
         {{ mat.name }}
       </td>
       <td class="center">{{ mat?.update_kolvo || mat.quantity }}</td>
@@ -49,7 +49,7 @@
     @unmount="unmount_prompt"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';

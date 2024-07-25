@@ -20,16 +20,16 @@
       v-for="eq in state.allEquipment"
       :key="eq"
       class="td-row"
-      @click="e => setObject(eq, e.target.parentElement)"
+      @click="e => setObject(eq, (e.target as HTMLElement).parentElement)"
     >
       <td>{{ eq.name }}</td>
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
-import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useEquipmentStore } from '@/stores/equipment';
 
 const equipmentStore = useEquipmentStore();
 const state = reactive({

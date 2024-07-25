@@ -48,7 +48,12 @@
                   <select
                     class="select-small"
                     @change="
-                      e => fileRead(e.target.value, 'TypeDocument', index)
+                      e =>
+                        fileRead(
+                          (e.target as HTMLInputElement).value,
+                          'TypeDocument',
+                          index
+                        )
                     "
                   >
                     <option value="">Изменить тип</option>
@@ -75,7 +80,12 @@
                       )
                     "
                     @change="
-                      e => fileRead(e.target.value, 'NameDocument', index)
+                      e =>
+                        fileRead(
+                          (e.target as HTMLInputElement).value,
+                          'NameDocument',
+                          index
+                        )
                     "
                   />
                   <p v-if="!returnZnachName(file.name)">
@@ -99,7 +109,12 @@
                     disabled
                     placeholder="1"
                     @change="
-                      e => fileRead(e.target.value, 'VersionDocument', index)
+                      e =>
+                        fileRead(
+                          (e.target as HTMLInputElement).value,
+                          'VersionDocument',
+                          index
+                        )
                     "
                   />
                   <span>
@@ -120,7 +135,11 @@
                     placeholder="Описание файла"
                     @change="
                       e =>
-                        fileRead(e.target.value, 'DescriptionDocument', index)
+                        fileRead(
+                          (e.target as HTMLInputElement).value,
+                          'DescriptionDocument',
+                          index
+                        )
                     "
                   />
                 </p>
@@ -130,7 +149,16 @@
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               @click="addFiles('getfile')"
@@ -140,7 +168,11 @@
             </button>
             <button
               class="btn-status btn-black"
-              @click="addFiles"
+              @click="
+                async () => {
+                  await addFiles();
+                }
+              "
               v-if="props.typeGetFile !== 'getfile'"
             >
               Загрузить все файлы
@@ -151,7 +183,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -162,8 +194,9 @@
 import { photoPreloadUrl } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useFilesStore } from '@/stores/files.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useFilesStore } from '@/stores/files';
+import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -171,7 +204,7 @@ const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps(['parametrs', 'typeGetFile']);
+const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
   typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
@@ -244,10 +277,6 @@ const returnNamesExist = file_name => {
 onMounted(async () => {
   if (props.parametrs.type == 'create') {
     return 0;
-  } else {
-    state.titleapp = 'Редактирование';
-    state.inputs = props.parametrs.description;
-    state.inputs_short = props.parametrs.value;
   }
 
   const arr = props.parametrs;

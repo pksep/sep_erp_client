@@ -43,9 +43,9 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ModuleInclude } from '@/lib/enum';
 import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
-import TableProduct from './TableProduct.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();

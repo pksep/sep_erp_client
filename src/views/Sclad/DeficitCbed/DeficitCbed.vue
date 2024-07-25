@@ -166,7 +166,7 @@
             <td class="center min_width-100">
               {{
                 cbed.parametrs
-                  ? Number(cbed.parametrs[0]).znach * cbed.shipments_kolvo || 0
+                  ? Number(cbed.parametrs[0]?.znach) * cbed.shipments_kolvo || 0
                   : ''
               }}
             </td>
@@ -256,11 +256,11 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { returnShipmentsDate } from '../../../js/operation';
+import { returnShipmentsDate } from '@/js/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -268,8 +268,8 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useDeficitStore } from '@/stores/deficit';
 import { useCbedStore } from '@/stores/cbed';
 
 const cbedStore = useCbedStore();

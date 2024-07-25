@@ -57,7 +57,9 @@
             v-for="detal in props.file.detals"
             :key="detal"
             class="td-row"
-            @click="e => setDetals(detal, e.target.parentElement)"
+            @click="
+              e => setDetals(detal, (e.target as HTMLElement).parentElement)
+            "
           >
             <td>{{ detal.articl }}</td>
             <td>{{ detal.name }}</td>
@@ -81,7 +83,7 @@
             v-for="material in props.file.materials"
             :key="material"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ material.name }}</td>
           </tr>
@@ -104,7 +106,9 @@
             v-for="equipment in props.file.equipments"
             :key="equipment"
             class="td-row"
-            @click="e => setEq(equipment, e.target.parentElement)"
+            @click="
+              e => setEq(equipment, (e.target as HTMLElement).parentElement)
+            "
           >
             <td>{{ equipment.name }}</td>
           </tr>
@@ -127,7 +131,10 @@
             v-for="provider in props.file.providers"
             :key="provider"
             class="td-row"
-            @click="e => setProvider(provider, e.target.parentElement)"
+            @click="
+              e =>
+                setProvider(provider, (e.target as HTMLElement).parentElement)
+            "
           >
             <td>{{ provider.name }}</td>
           </tr>
@@ -149,7 +156,7 @@
             v-for="user in props.file.users"
             :key="user"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ user.initial }}</td>
           </tr>
@@ -172,7 +179,7 @@
             v-for="instr in props.file.instrument"
             :key="instr"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ instr.name }}</td>
           </tr>
@@ -195,7 +202,7 @@
             v-for="inv in props.file.inventary"
             :key="inv"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ inv.name }}</td>
           </tr>
@@ -218,7 +225,7 @@
             v-for="shipment in props.file.shipments"
             :key="shipment"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ shipment.number_order }}</td>
             <td>{{ dateToFormat(shipment.date_shipments) }}</td>
@@ -242,7 +249,7 @@
             v-for="(delivery, inx) in props.file.deliveries"
             :key="inx"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ delivery.number_check }}</td>
             <td>{{ delivery.date_shipments }}</td>
@@ -265,7 +272,7 @@
             v-for="issue in props.file.issues"
             :key="issue"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ issue.name }}</td>
           </tr>
@@ -286,7 +293,7 @@
             v-for="waybill in props.file.waybills"
             :key="waybill"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ waybill.name }}</td>
           </tr>
@@ -307,7 +314,7 @@
             v-for="buyer in props.file.buyers"
             :key="buyer"
             class="td-row"
-            @click="e => setTr(e.target.parentElement)"
+            @click="e => setTr((e.target as HTMLElement).parentElement)"
           >
             <td>{{ buyer.name }}</td>
           </tr>
@@ -337,7 +344,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -345,8 +352,9 @@ import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/js';
+import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = defineProps(['file']);
+const props = withDefaults(defineProps<INodeTableProps>(), {});
 
 const state = reactive({
   showIzd: false,

@@ -218,7 +218,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
@@ -233,6 +233,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
+import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -240,7 +241,7 @@ const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
-const props = defineProps(['editAndCopt']);
+const props = withDefaults(defineProps<IEditDetalProps>(), {});
 
 const state = reactive({
   obj: {

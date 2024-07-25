@@ -33,7 +33,7 @@
         v-for="buyer in state.allBuyer"
         :key="buyer"
         class="td-row"
-        @click="e => setBuyer(buyer, e.target.parentElement)"
+        @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
       >
         <td>{{ buyer.inn }}</td>
         <td>
@@ -48,16 +48,20 @@
     </table>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { handleScroll } from '@/js/pagination';
+import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 
 const buyerStore = useBuyerStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
-const props = defineProps(['attention', 'hide_filter_responsibil']);
+const props = withDefaults(defineProps<ITableBuyerProps>(), {
+  attention: false,
+  hide_filter_responsibil: true
+});
 
 const state = reactive({
   span_buyer: null,

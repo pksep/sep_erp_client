@@ -5,7 +5,7 @@
     type="cbed"
     @paginationFetch="
       data => {
-        if (props.idsToIgnore.length) {
+        if (props.idsToIgnore?.length) {
           data.idsToIgnore = props.idsToIgnore;
         }
         cbedStore.getAllCbedPagination(data);
@@ -41,7 +41,7 @@
           e =>
             emit('unmount_set_cbed', {
               cbed: cb,
-              e: e.target.parentElement
+              e: (e.target as HTMLElement).parentElement
             })
         "
         @dblclick="
@@ -62,31 +62,21 @@
     </template>
   </BasePaginationTable>
 </template>
-<script setup>
+<script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
+import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 
-const props = defineProps({
-  listCbed: {
-    type: Array,
-    default: () => []
-  },
-  idsToIgnore: {
-    type: Array,
-    default: () => []
-  },
-  width: {
-    type: String,
-    default: '470px'
-  }
+const props = withDefaults(defineProps<ITableCbedProps>(), {
+  width: '470px'
 });
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const state = reactive({
   loader: false,
-  withOperationsCbedCount: 0,
+  withOperationsCbedCount: [],
   allCbed: computed(() => cbedStore.allCbed)
 });
 

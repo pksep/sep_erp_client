@@ -20,13 +20,13 @@
       v-for="inv in state.getInventary"
       :key="inv"
       class="td-row"
-      @click="e => setObject(inv, e.target.parentElement)"
+      @click="e => setObject(inv, (e.target as HTMLElement).parentElement)"
     >
       <td>{{ inv.name }}</td>
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';

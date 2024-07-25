@@ -15,7 +15,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { reactive, ref } from 'vue';

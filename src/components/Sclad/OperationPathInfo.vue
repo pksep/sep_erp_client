@@ -22,7 +22,9 @@
       <tbody
         v-for="(operation, inx) of state.operation_list"
         :key="operation.id"
-        @click="e => setOperation(operation, e.target.parentElement)"
+        @click="
+          e => setOperation(operation, (e.target as HTMLElement).parentElement)
+        "
       >
         <tr :class="operation?.ban ? 'del_background' : '' + 'td-row'">
           <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
@@ -80,7 +82,9 @@
         <tr
           v-for="mark of operation.marks"
           :key="mark"
-          @click.stop="e => setMark(mark, e.target.parentElement)"
+          @click.stop="
+            e => setMark(mark, (e.target as HTMLElement).parentElement)
+          "
           :class="returnStatusMarks(mark) + ' td-row'"
         >
           <td class="center">
@@ -133,7 +137,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/js/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
@@ -144,14 +148,12 @@ import { eSelectSpan } from '@/js/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
+import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
 
-const props = defineProps({
-  tp: {},
-  izdeles: {}
-});
+const props = withDefaults(defineProps<IOperationPathInfoProps>(), {});
 const emit = defineEmits(['unmount_operation', 'unmount_mark']);
 
 const state = reactive({

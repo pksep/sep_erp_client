@@ -7,7 +7,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 </script>
 

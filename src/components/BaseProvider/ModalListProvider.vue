@@ -21,7 +21,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -30,10 +30,10 @@
  */
 
 import { useModal } from '@/extensions/use-modal';
-import TableProvider from './TableProvider';
+import TableProvider from '@/components/BaseProvider/TableProvider';
 import { computed, onMounted, reactive } from 'vue';
-import { useProvidersStore } from '@/stores/providers.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useProvidersStore } from '@/stores/providers';
+import { useAuthStore } from '@/stores/auth';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();

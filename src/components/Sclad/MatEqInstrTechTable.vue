@@ -161,12 +161,12 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 
 const inventaryStore = useInventaryStore();

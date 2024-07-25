@@ -6,7 +6,7 @@ import {
 } from '@/js/methods';
 import { returnKolvoCreate } from '@/js/operation';
 import { defineStore } from 'pinia';
-import { GetByTypeOperationDto } from './dto/metalloworking/get-by-typeoperation.dto';
+import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({

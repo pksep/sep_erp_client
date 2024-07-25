@@ -32,7 +32,16 @@
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button class="btn-status btn-black" @click="pushMaterial">
               Добавить выбранное
             </button>
@@ -42,7 +51,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -52,10 +61,9 @@
 
 import { returnTypePosition } from '@/js/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-
 import { reactive, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();

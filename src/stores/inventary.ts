@@ -11,7 +11,7 @@ export const useInventaryStore = defineStore('inventary', {
     _inventarySubtypeCount: 0,
     _inventaryCount: 0,
 
-    _nameInventary: {},
+    _nameInventary: null,
 
     _tmpAttention: [],
 

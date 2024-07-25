@@ -55,7 +55,16 @@
             >
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
         <p v-if="props.parametrs.parent">
@@ -86,7 +95,16 @@
             >
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
       </div>
@@ -94,7 +112,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /instrosn 7. База инструмента и оснастки (типы и подтипы)
@@ -104,13 +122,14 @@
 
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddEditInstrumentProps } from '@/components/Instrument/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps(['parametrs']);
+const props = withDefaults(defineProps<IModalAddEditInstrumentProps>(), {});
 const authStore = useAuthStore();
 const state = reactive({
   titleapp: 'Добавление',

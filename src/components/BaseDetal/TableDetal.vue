@@ -35,7 +35,11 @@
         :key="detal"
         class="td-row"
         @click="
-          e => emit('unmount_set_detal', { detal, e: e.target.parentElement })
+          e =>
+            emit('unmount_set_detal', {
+              detal,
+              e: (e.target as HTMLElement).parentElement
+            })
         "
         @dblclick="
           () => {
@@ -55,27 +59,21 @@
     </template>
   </BasePaginationTable>
 </template>
-<script setup>
+<script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
+import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 
-const props = defineProps({
-  width: {
-    type: String,
-    default: '470px'
-  },
-  listDetal: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<ITableDetalProps>(), {
+  width: '470px'
 });
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 const state = reactive({
   loader: false,
-  withOperationsDetalCount: 0,
+  withOperationsDetalCount: [],
   allDetal: computed(() => detalStore.allDetal)
 });
 

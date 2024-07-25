@@ -1,0 +1,47 @@
+import { InstansMaterial } from '@/utilits/enums/enums';
+
+export interface IMaterialTableListProps {
+  defaultInstans?: InstansMaterial;
+}
+
+export interface IModalAddEditMatProps {
+  typeObject?: 'TYPE' | 'SUBTYPE';
+  typeMaterial: any;
+  instance?: number;
+}
+
+export interface IModalBaseMaterialProps {
+  getOneMaterial?: boolean;
+  matLightList?: boolean;
+  instanMaterial?: InstansMaterial;
+  allMaterial?: any[];
+}
+
+export interface IModalMaterialInformationProps {
+  id: string;
+}
+
+export interface ITableMaterialProps {
+  items?: any[];
+  type?: string;
+  title?: string;
+  width?: string;
+  attention?: boolean;
+  hide_filter_responsibil?: boolean;
+  count?: number;
+  pagination_req: string;
+  instans?: InstansMaterial;
+  subtypeMaterialId?: number | null;
+  typeMaterialId?: number | null;
+}
+
+export interface ITableNodeProps {
+  izd?: any;
+  border_show?: boolean;
+  css?: string;
+  no_show_izd?: string;
+  no_show_cb?: string;
+  no_show_det?: string;
+  title?: string;
+  type_izd?: string;
+}

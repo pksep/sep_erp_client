@@ -141,7 +141,7 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import TableSpetification from './TableSptification';
+import TableSpetification from '@/components/CbEd/TableSptification';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -151,18 +151,14 @@ import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { ModuleInclude } from '@/lib/enum';
 import { openInNewTab } from '@/js/methods';
+import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps({
-  id: {
-    type: Number,
-    required: true
-  }
-});
+const props = withDefaults(defineProps<IModalCbedProps>(), {});
 
 const state = reactive({
   loader: false,

@@ -8,12 +8,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
+import { ISortStatusProps } from '@/components/IssueShipment/interfaces/interfaces';
 
-const props = defineProps({
-  status_on: {}
-});
+const props = withDefaults(defineProps<ISortStatusProps>(), {});
 const emit = defineEmits(['unmount']);
 
 const state = reactive({

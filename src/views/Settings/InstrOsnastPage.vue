@@ -62,13 +62,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive, ref } from 'vue';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useInstrumentStore } from '@/stores/instrument.ts';
-import PaginationTable from '@/UI/PaginationTable.vue';
+import { useAuthStore } from '@/stores/auth';
+import { useInstrumentStore } from '@/stores/instrument';
+import PaginationTable from '@/UI/PaginationTable';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();

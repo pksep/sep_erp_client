@@ -61,7 +61,7 @@
                 <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <ModalOpenFile
-                :parametrs="state.temFiles"
+                :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
               />
@@ -80,7 +80,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -88,13 +88,14 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useInstrumentStore } from '@/stores/instrument';
+import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps(['id']);
+const props = withDefaults(defineProps<IModalInformationProps>(), {});
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({

@@ -22,11 +22,11 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '@/components/Sclad/DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';

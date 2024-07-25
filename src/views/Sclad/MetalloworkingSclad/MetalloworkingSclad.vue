@@ -175,7 +175,10 @@
           <tr
             v-for="(metalowork, inx) of state.getMetaloworkings"
             :key="metalowork"
-            @click="e => setObject(metalowork, e.target.parentElement)"
+            @click="
+              e =>
+                setObject(metalowork, (e.target as HTMLElement).parentElement)
+            "
             :class="
               metalowork?.detal.ban === true
                 ? 'delete_operation td-row'
@@ -304,7 +307,7 @@
         <button
           class="btn-small"
           v-if="!state.starting_print"
-          @click="starting_print = true"
+          @click="state.starting_print = true"
         >
           Выбрать столбцы для печати
         </button>
@@ -367,7 +370,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -392,14 +395,15 @@ import { statusWorkings, returnStatus } from '@/js/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
+import { usePrintTable } from '@/extensions/use-print-table';
 
 const workingsStore = useWorkingStore();
 const shipmentsStore = useShipmentStore();
@@ -458,7 +462,7 @@ const state = reactive({
     )
   )
 });
-
+const { showOrHiddenTh, thToggleShow } = usePrintTable(state.hide_ths_print);
 const unmount_operation_path_metal = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
@@ -544,7 +548,7 @@ const setAllItemTr = () => {
   }
 };
 
-const returnAStatus = (status, precent = 0) => {
+const returnAStatus = (status, precent = '0') => {
   return returnStatus(status, precent);
 };
 
@@ -606,7 +610,7 @@ const exportToExcel = async () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
 
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   link.download = `Металлообработка_${dt}.xlsx`;

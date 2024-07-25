@@ -3,7 +3,7 @@ import { sortState } from '@/js/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { GetOneDetalDto, GetRemainsDetalDto } from './dto/detal.dto';
+import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({

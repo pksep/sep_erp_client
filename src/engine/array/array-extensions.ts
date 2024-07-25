@@ -3,7 +3,7 @@
  *
  **/
 Object.defineProperty(Array.prototype, 'unique', {
-  value: function() {
+  value: function () {
     return [...new Set(this)];
   }
 });

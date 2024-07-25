@@ -41,12 +41,10 @@
   <p v-else class="center">-</p>
 </template>
 
-<script setup>
-const props = defineProps({
-  characteristics: {
-    type: Object
-  }
-});
+<script setup lang="ts">
+import { ITableZagProps } from '@/components/Metalloworking/interfaces/interfaces';
+
+const props = withDefaults(defineProps<ITableZagProps>(), {});
 </script>
 
 <style scoped>

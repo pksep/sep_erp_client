@@ -181,7 +181,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
@@ -211,9 +211,9 @@ const state = reactive({
     responsible: '',
     description: '',
     parametrs: {
-      preTime: { ez: 'ч', znach: '' },
-      helperTime: { ez: 'ч', znach: '' },
-      mainTime: { ez: 'ч', znach: '' }
+      preTime: { ez: 'ч', znach: 0 },
+      helperTime: { ez: 'ч', znach: 0 },
+      mainTime: { ez: 'ч', znach: 0 }
     },
     characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }],
     workpiece_characterization: {
@@ -312,15 +312,15 @@ const unmount_tech_process = tp => {
       state.obj.parametrs.mainTime.znach =
         Number(state.obj.parametrs.mainTime.znach) + Number(op.mainTime);
     });
-    state.obj.parametrs.preTime.znach = (
-      state.obj.parametrs.preTime.znach / 60
-    ).toFixed(2);
-    state.obj.parametrs.helperTime.znach = (
-      state.obj.parametrs.helperTime.znach / 60
-    ).toFixed(2);
-    state.obj.parametrs.mainTime.znach = (
-      state.obj.parametrs.mainTime.znach / 60
-    ).toFixed(2);
+    state.obj.parametrs.preTime.znach = parseFloat(
+      (state.obj.parametrs.preTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.helperTime.znach = parseFloat(
+      (state.obj.parametrs.helperTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.mainTime.znach = parseFloat(
+      (state.obj.parametrs.mainTime.znach / 60).toFixed(2)
+    );
   }
 };
 

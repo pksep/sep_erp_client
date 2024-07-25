@@ -37,17 +37,16 @@
   </div>
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 import TableIzd from '@/components/Sclad/Revision/TableIzd';
 import { showMessage } from '@/js/';
 import TableCbed from '@/components/Sclad/Revision/TableCbed';
 import TableDetal from '@/components/Sclad/Revision/TableDetal';
 import TableRevision from '@/components/Sclad/Revision/TableRevision';
 import TableMaterial from '@/components/Sclad/Revision/TableMaterial';
-
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useScladStore } from '@/stores/sclad.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useScladStore } from '@/stores/sclad';
 
 const authStore = useAuthStore();
 const scladStore = useScladStore();

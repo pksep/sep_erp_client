@@ -45,19 +45,18 @@
         </tr>
       </table>
 
-      <div class="btn-control" v-if="hasAcess">
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small">Обновить</button>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
-
-reactive({
+const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   )

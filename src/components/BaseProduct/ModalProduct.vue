@@ -143,16 +143,12 @@ import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@/lib/enum';
 import { openInNewTab } from '@/js/methods';
+import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 
 const emits = defineEmits(['unmount']);
-const props = defineProps({
-  id: {
-    type: Number,
-    required: true
-  }
-});
+const props = withDefaults(defineProps<IModalProductProps>(), {});
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

@@ -42,7 +42,10 @@
             v-for="(sh_complit, inx) of state.getShComplits"
             :key="sh_complit"
             class="td-row"
-            @click="e => setComplit(sh_complit, e.target.parentElement)"
+            @click="
+              e =>
+                setComplit(sh_complit, (e.target as HTMLElement).parentElement)
+            "
             @dblclick="openComplitModal(sh_complit)"
           >
             <td class="center">{{ inx + 1 }}</td>
@@ -107,7 +110,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
@@ -160,7 +163,11 @@ const getNumberShipments = (ship = []) => {
 };
 
 const getProduct = (ship = []) => {
-  if (!ship.length) return '-';
+  if (!ship.length)
+    return {
+      name: '-',
+      articl: '-'
+    };
   return {
     name: ship[0]?.product?.name || '-',
     articl: ship[0]?.product?.articl || '-'

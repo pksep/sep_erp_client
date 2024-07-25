@@ -94,7 +94,7 @@
     @unmount="responsUser"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
@@ -108,17 +108,18 @@ import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useFilesStore } from '@/stores/files.ts';
-import { useInstrumentStore } from '@/stores/instrument.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useFilesStore } from '@/stores/files';
+import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
 import { useProvidersStore } from '@/stores/providers';
 import { useBuyerStore } from '@/stores/buyer';
+import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
 const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
@@ -132,7 +133,7 @@ const materialStore = useMaterialStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 
-const props = defineProps(['itemFiles']);
+const props = withDefaults(defineProps<IAssignProps>(), {});
 const emit = defineEmits(['unmount']);
 
 const state = reactive({

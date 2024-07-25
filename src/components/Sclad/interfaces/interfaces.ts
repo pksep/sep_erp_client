@@ -1,0 +1,68 @@
+export enum TypeComing {
+  metalloworking = 'Металлообработка',
+  provider = 'Поставщики',
+  assembly = 'Сборка'
+}
+
+export interface IModalEditTreatmentProps {
+  treatment: any;
+  type_treatment: string;
+}
+
+export interface IModalMarkProps {
+  parametrs: any;
+  type_izd: 'cb' | 'det';
+  mark_id: number;
+  update: boolean;
+}
+
+export interface IModalNeedShipmentsToScladProps {
+  type: string;
+  id: number;
+  acess: boolean;
+}
+
+export interface IModalNormTimeOperationProps {
+  type: 'cbed' | 'det' | 'prod';
+  izdelie: any;
+}
+
+export interface IModalShipmentsToIzedProps {
+  izd: any;
+  only_byer_order: boolean;
+  acess: boolean;
+}
+
+export interface IModalStartProductionProps {
+  parametrs: {
+    izd: any;
+    type: 'cbed' | 'detal' | 'prod';
+  };
+}
+
+export interface IModalWorkerProps {
+  select_worker_id: number;
+  type_open: string;
+}
+
+export interface IModalWorkersForIzdProps {
+  metall?: any;
+  ass?: any;
+  izd?: any | null;
+}
+
+export interface IModalWorkingsOperationsProps {
+  parametrs: any[];
+  is_type: 'metall' | 'ass';
+  working_arr: any[];
+  onlySelected: boolean;
+}
+
+export interface IOperationPathInfoProps {
+  tp: any;
+  izdeles: any;
+}
+
+export interface ISelectTypeComingProps {
+  typeComing: TypeComing;
+}

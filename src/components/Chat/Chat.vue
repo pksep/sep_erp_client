@@ -65,7 +65,13 @@
             class="menu__item"
             v-for="user of state.getUsers"
             :key="user?.id"
-            @click="e => selectedUser(user, e.target.closest('.menu__item'))"
+            @click="
+              e =>
+                selectedUser(
+                  user,
+                  (e.target as HTMLElement).closest('.menu__item')
+                )
+            "
           >
             <div class="content-block">
               <img :src="pathCDN + user?.image" />
@@ -140,12 +146,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { wsPathsEmit } from '@/js/ws';
 import { eSelectSpan } from '@/js/methods';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { computed, onMounted, reactive, nextTick } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useSocketStore } from '@/stores/socket';
 import { useUsersStore } from '@/stores/users';
 

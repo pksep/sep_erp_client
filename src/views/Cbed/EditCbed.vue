@@ -156,7 +156,7 @@
           <tr
             class="tr_haracteristic td-row"
             v-for="(par, inx) in state.obj.parametrs"
-            :key="par"
+            :key="par.name + inx"
             @click="state.selectParametrs = { par, inx }"
           >
             <td>
@@ -164,7 +164,14 @@
                 type="text"
                 :value="par.name"
                 class="inputs-small"
-                @change="e => changeParametrs(e.target.value, 'name', inx)"
+                @change="
+                  e =>
+                    changeParametrs(
+                      (e.target as HTMLInputElement).value,
+                      'name',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -173,7 +180,14 @@
                 :value="par.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="e => changeParametrs(e.target.value, 'ez', inx)"
+                @change="
+                  e =>
+                    changeParametrs(
+                      (e.target as HTMLInputElement).value,
+                      'ez',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -182,7 +196,14 @@
                 :value="par.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="e => changeParametrs(e.target.value, 'znach', inx)"
+                @change="
+                  e =>
+                    changeParametrs(
+                      (e.target as HTMLInputElement).value,
+                      'znach',
+                      inx
+                    )
+                "
               />
             </td>
           </tr>
@@ -205,7 +226,7 @@
           <tr
             class="tr_haracteristic td-row"
             v-for="(har, inx) in state.obj.characteristic"
-            :key="har"
+            :key="har.name + inx"
             @click="state.selectHaracteristic = { har, inx }"
           >
             <td>
@@ -213,7 +234,14 @@
                 type="text"
                 :value="har.name"
                 class="inputs-small"
-                @change="e => changeHaracteristic(e.target.value, 'name', inx)"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'name',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -222,7 +250,14 @@
                 :value="har.ez"
                 style="width: 50px; text-align: center"
                 class="inputs-small small"
-                @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'ez',
+                      inx
+                    )
+                "
               />
             </td>
             <td>
@@ -231,7 +266,14 @@
                 :value="har.znach"
                 style="width: 50px; text-align: center"
                 class="inputs-small"
-                @change="e => changeHaracteristic(e.target.value, 'znach', inx)"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'znach',
+                      inx
+                    )
+                "
               />
             </td>
           </tr>
@@ -293,7 +335,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -524,11 +566,11 @@ const responsCbed = res => {
 };
 
 const addHaracteristic = () => {
-  state.obj.characteristic.push({ name: '', ez: '', znach: '' });
+  state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
 };
 
 const addParametrs = () => {
-  state.obj.parametrs.push({ name: '', ez: '', znach: '' });
+  state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
 const removeHaracteristic = () => {
@@ -615,7 +657,7 @@ onMounted(async () => {
   if (!route.params?.id) return router.back();
 
   const res = await cbedStore.getOneCbEdById({
-    id: route.params.id,
+    id: Number(route.params.id),
     modelsInclude: [
       ModuleInclude.detal,
       ModuleInclude.product,

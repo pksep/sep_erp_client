@@ -15,10 +15,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import TableResultWorkers from '@/components/ResultWork/Table';
 import { computed, onMounted, reactive } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({

@@ -226,8 +226,8 @@
   </div>
 </template>
 
-<script setup>
-import random from 'lodash';
+<script setup lang="ts">
+import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import CustomTable from '@/components/BaseProvider/TableMaterila';
@@ -235,8 +235,8 @@ import TableProvider from '@/components/BaseProvider/TableProvider';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useProvidersStore } from '@/stores/providers.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useProvidersStore } from '@/stores/providers';
+import { useAuthStore } from '@/stores/auth';
 
 const providerStore = useProvidersStore();
 const authStore = useAuthStore();

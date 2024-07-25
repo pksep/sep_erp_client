@@ -424,7 +424,7 @@
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).pt }}
+                {{ getTime(ass).preTime }}
               </td>
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
@@ -432,7 +432,7 @@
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).ht }}
+                {{ getTime(ass).helperTime }}
               </td>
               <td
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
@@ -440,7 +440,7 @@
                 class="center"
                 v-if="state.showNormTime"
               >
-                {{ getTime(ass).mt }}
+                {{ getTime(ass).mainTime }}
               </td>
               <td
                 v-if="!ass?.marks?.length"
@@ -540,8 +540,8 @@
   </div>
 </template>
 
-<script setup>
-import random from 'lodash';
+<script setup lang="ts">
+import { random } from 'lodash';
 import print from 'print-js';
 import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/js/path';
@@ -566,13 +566,14 @@ import { usePrintTable } from '@/extensions/use-print-table';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';
-import { useAssembleStore } from '@/stores/assemble.ts';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAssembleStore } from '@/stores/assemble';
+import { useAuthStore } from '@/stores/auth';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
+import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -585,27 +586,8 @@ const markStore = useMarkStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
-const props = defineProps({
-  type_operation_id: Number,
-  name_operaiton: String,
-  /**
-   * [{
-   * typeIzd: 'cbed' | 'prod',
-   * id: number
-   * }]
-   */
-  filterByIds: {
-    type: Array,
-    default: () => []
-  },
-  setResponsibleUsers: {
-    type: Boolean,
-    default: false
-  },
-  userForResponsibles: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<ITableOperationProps>(), {
+  filterByIds: () => []
 });
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
@@ -780,7 +762,7 @@ const printPage = async () => {
 };
 
 const uploadToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');
@@ -835,7 +817,10 @@ const openDescription = description => {
 };
 
 const getTime = operation => {
-  if (!operation) return showMessage('', 'Нет оп =>ераций', 'w');
+  if (!operation) {
+    showMessage('', 'Нет оп =>ераций', 'w');
+    return null;
+  }
   const ot = new OperationTime(operation);
   return ot;
 };
@@ -850,7 +835,10 @@ const returnStatus = ass => {
 };
 
 const returnKolvoCreates = (operation, brak = false) => {
-  if (!operation) return showMessage('', 'Нет операций', 'w');
+  if (!operation) {
+    showMessage('', 'Нет операций', 'w');
+    return 0;
+  }
   return returnKolvoCreate(operation, brak);
 };
 

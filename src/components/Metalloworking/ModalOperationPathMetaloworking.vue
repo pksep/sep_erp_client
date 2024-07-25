@@ -131,7 +131,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -144,17 +144,16 @@ import { dateToFormat, showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useMetalworkingStore } from '@/stores/metaloworking';
+import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  metaloworkingId: {
-    type: Number,
-    default: null
-  }
-});
+const props = withDefaults(
+  defineProps<IModalOperationPathMetaloworkingProps>(),
+  {}
+);
 
 const state = reactive({
   fetchedMetaloworkingProcess: null,

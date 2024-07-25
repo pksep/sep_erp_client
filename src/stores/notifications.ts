@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { AddUserActionNotifiedDto } from '@/stores/dto/notifications/notifications.dto';
 
 export const useNotificationsStore = defineStore('notifications', {
   state: () => ({
@@ -8,7 +9,7 @@ export const useNotificationsStore = defineStore('notifications', {
     getUserActionNotified: state => state._userActionNotified
   },
   actions: {
-    addUserActionNotified(action) {
+    addUserActionNotified(action: AddUserActionNotifiedDto) {
       const lastItem = this._userActionNotified.at(-1);
       const existingIndex = this._userActionNotified.findIndex(
         item => item.id === action.id

@@ -21,18 +21,14 @@
     </DatePicker>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, onUpdated, reactive, watch, defineProps } from 'vue';
-import { comparison, dataFormat } from '../js';
+import { comparison, dataFormat } from '@/js';
+import { IDatePicterRangeProps } from '@/UI/interfaces/interfaces';
 
-const props = defineProps({
-  set_ranges: {
-    default: null
-  },
-  fromTodayTime: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
+  fromTodayTime: false,
+  set_ranges: null
 });
 
 const emits = defineEmits(['unmount', 'unmount_handler']);

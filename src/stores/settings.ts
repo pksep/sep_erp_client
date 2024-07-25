@@ -26,6 +26,7 @@ export const useSettingsStore = defineStore('settings', {
         method: 'delete'
       });
       if (res.ok) this.filterDB(name_dump);
+      return res;
     },
 
     async fetchLoadDb(name_dump: string) {

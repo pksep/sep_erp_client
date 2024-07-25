@@ -39,10 +39,10 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useDeficitStore } from '@/stores/deficit';
 
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
@@ -63,8 +63,8 @@ const update = () => {
   if (
     isNaN(state.minRemainder) ||
     isNaN(state.recommendedRemainder) ||
-    state.minRemainder.length > 1 ||
-    state.recommendedRemainder.length > 1
+    state.minRemainder > 1 ||
+    state.recommendedRemainder > 1
   ) {
     if (state.getDeficit) {
       state.minRemainder = state.getDeficit.minRemainder;

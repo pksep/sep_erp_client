@@ -11,8 +11,8 @@
           class="td-row"
           v-for="(doc, inx) in state.sort_documents"
           :key="doc"
-          @click="e => setDocs(doc, e.target.parentElement)"
-          @dblclick="openDocs(doc)"
+          @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
+          @dblclick="openDocs()"
         >
           <td class="center" :style="doc.ava ? 'background: orange;' : ''">
             {{ inx + 1 }}
@@ -42,7 +42,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
@@ -51,8 +51,9 @@ import { photoPreloadUrl, showMessage } from '@/js';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
+import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = defineProps(['documents', 'title']);
+const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
 const state = reactive({
   itemFiles: null,

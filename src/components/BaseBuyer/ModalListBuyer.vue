@@ -5,11 +5,7 @@
       <div :style="hiddens">
         <h3>Добавить покупателя</h3>
         <h4>База Покупателей</h4>
-        <TableBuyer
-          @unmount="setBuyer"
-          :attention="true"
-          @unmount_attention="unmount_attention"
-        />
+        <TableBuyer @unmount="setBuyer" :attention="true" />
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button class="btn-status" @click="destroyModalF('unmount')">
@@ -24,7 +20,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0 Создать заказ
@@ -32,13 +28,12 @@
  * Кликнул на ссылку "Покупатель селект"
  */
 
-import TableBuyer from './TableBuyer';
+import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { useModal } from '@/extensions/use-modal';
 import { computed, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 
 const emits = defineEmits(['unmount']);
-// const props = defineProps(['parametrs']);
 
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

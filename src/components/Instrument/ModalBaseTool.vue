@@ -76,7 +76,16 @@
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control" v-if="!props.get_one">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
@@ -96,20 +105,23 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useInstrumentStore } from '@/stores/instrument.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useInstrumentStore } from '@/stores/instrument';
+import { useAuthStore } from '@/stores/auth';
+import { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
 
 const emits = defineEmits(['unmount', 'unmount_instrument']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps(['listInstrument', 'typeInstrument', 'get_one']);
+const props = withDefaults(defineProps<IModalBaseToolProps>(), {
+  typeInstrument: 0
+});
 const authStore = useAuthStore();
 const instrumentStore = useInstrumentStore();
 

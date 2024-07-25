@@ -34,7 +34,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /baseprovider/addedit/add
@@ -44,13 +44,16 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddContactProps } from '@/components/BaseProvider/interfaces/interfaces';
 
-const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
 const authStore = useAuthStore();
+
+const emit = defineEmits(['unmount']);
+const props = withDefaults(defineProps<IModalAddContactProps>(), {});
+
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+  useModal(emit);
 
 const state = reactive({
   destroyModalLeft: 'left-block-modal',
@@ -66,7 +69,7 @@ const state = reactive({
 
 const addContact = () => {
   if (state.initial.length < 1) return 0;
-  emits('unmount', {
+  emit('unmount', {
     initial: state.initial,
     description: state.description
   });

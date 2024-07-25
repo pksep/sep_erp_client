@@ -71,14 +71,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { dateIncrementHors } from '@/js/';
-import { eSelectSpan } from '../../js/methods';
+import { eSelectSpan } from '@/js/methods';
 import ModalAddIssue from '@/components/Issue/ModalAddIssue';
-
 import { computed, onMounted, reactive } from 'vue';
-import { useIssueStore } from '@/stores/issue.ts';
+import { useIssueStore } from '@/stores/issue';
 
 const issueStore = useIssueStore();
 const state = reactive({
@@ -107,7 +106,7 @@ const showIssue = issue => {
 
 const dateIncrementHours = (date, hours) => {
   const dat = dateIncrementHors(date, hours);
-  return `${dat.day}.${dat.mount}.${dat.year}`;
+  return `${dat?.day}.${dat?.mount}.${dat?.year}`;
 };
 
 const incrementDay = (date, hours) => {

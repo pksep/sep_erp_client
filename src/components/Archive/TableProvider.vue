@@ -23,14 +23,14 @@
       v-for="provider in state.allProvider"
       :key="provider"
       class="td-row"
-      @click="e => setObject(provider, e.target.parentElement)"
+      @click="e => setObject(provider, (e.target as HTMLElement).parentElement)"
     >
       <td style="width: 10%">{{ provider.inn }}</td>
       <td>{{ provider.name }}</td>
     </tr>
   </table>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { computed, reactive } from 'vue';
 import { useProvidersStore } from '@/stores/providers';
