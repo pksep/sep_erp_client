@@ -5,7 +5,11 @@
       <div class="block title_block">
         <p>
           <span>Артикул: </span
-          ><input type="text" v-model.trim="state.obj.articl" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.articl"
+            @blur="checkArticulUniq"
+          />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
@@ -293,7 +297,7 @@ const state = reactive({
 
   action_modal_key: null,
   table_document_key: random(10, 999),
-
+  isarticulUniq: -1,
   data_arr: [],
   loader: false,
   show_harater_zag: false,
@@ -303,21 +307,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
-
-watch(
-  () => state.obj.articl,
-  function (val, last_val) {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-    }
-  }
-);
 
 watch(
   () => state.documentsData.length,
@@ -392,7 +381,13 @@ const unmount_tech_process = tp => {
     );
   }
 };
-
+const checkArticulUniq = async () => {
+  const result = await detalStore.checkArticlUniq(state.obj.articl);
+  state.isarticulUniq = result;
+  if (state.isarticulUniq !== Number(route.params.id) && state.isarticulUniq) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
 const saveDetal = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -400,6 +395,9 @@ const saveDetal = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  if (state.isarticulUniq !== Number(route.params.id) && state.isarticulUniq) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcessID || null);

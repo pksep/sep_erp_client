@@ -12,7 +12,11 @@
       <div class="block">
         <div>
           <span class="span-title">Наименование: </span
-          ><input type="text" v-model.trim="state.obj.name" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <span class="span-title">Материал: </span>
           <span v-if="state.getLinkId == 0">Все типы</span>
           <span v-if="state.getLinkId == 1">Материалы для деталей</span>
@@ -362,6 +366,7 @@ const state = reactive({
   arrFileGet: [],
   isEditTypeSubtype: false,
   itemFiles: null,
+  idWithThisArticl: -1,
   formData: null,
   showProvider: false,
   providers: [],
@@ -541,7 +546,23 @@ const addProvider = () => {
   state.showProvider = true;
   state.keyWhenModalListProvider = random(10, 999);
 };
-
+const checkNameUniq = async () => {
+  const result = await materialStore.checkNameUniq(state.obj.name);
+  state.idWithThisArticl = result;
+  if (route.params.type != 'edit') {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
+};
 const save = async (id = null) => {
   if (route.params.type != 'edit') {
     if (state.obj.name == '')
@@ -550,8 +571,16 @@ const save = async (id = null) => {
       return showMessage('', 'Выберите Подтип для материала', 'w');
     if (!state.rootMaterial)
       return showMessage('', 'Выберите Тип для материала', 'w');
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
   }
-
+  if (state.idWithThisArticl !== Number(id) && state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   const dat = state.obj;
 
   if (!state.formData) state.formData = new FormData();

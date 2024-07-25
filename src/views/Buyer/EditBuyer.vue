@@ -3,7 +3,12 @@
     <h3>Редактировать покупателя</h3>
     <div class="block">
       <span>Наименование:</span>
-      <input class="input_name" type="text" v-model="state.obj.name" />
+      <input
+        class="input_name"
+        type="text"
+        v-model="state.obj.name"
+        @blur="checkNameUniq"
+      />
       <span>ИНН:</span>
       <input type="text" v-model="state.obj.inn" />
       <span>КПП:</span>
@@ -173,7 +178,7 @@ const state = reactive({
   isShow: false,
   contact: null,
   formData: null,
-
+  idWithThisName: -1,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   buyer: null,
@@ -205,6 +210,17 @@ const getContact = (cont, index) => {
   state.contact = { cont, index };
 };
 
+const checkNameUniq = async () => {
+  const result = await buyerStore.checkNameUniq(state.obj.name);
+  state.idWithThisName = result;
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
+};
+
 const delContact = () => {
   if (!state.contact) return 0;
   state.obj.contact = state.obj.contact.filter(
@@ -231,7 +247,12 @@ const addbuyer = async () => {
       'Наименование должно быть от 5 символов и больше',
       'w'
     );
-
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('name', state.obj.name);

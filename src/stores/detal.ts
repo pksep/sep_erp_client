@@ -37,6 +37,20 @@ export const useDetalStore = defineStore('detal', {
       this.addDetalPagination(result);
       return result;
     },
+    async checkArticlUniq(articl: string) {
+      const res = await Req(`api/detal/articl/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ articl: articl.trim() })
+      });
+      if (!res.ok) return true;
+
+      const result = await res.json();
+      return result;
+    },
     async getDetalRemains(data: GetRemainsDetalDto) {
       const res = await Req(`api/detal/sclad/remains`, {
         method: 'POST',

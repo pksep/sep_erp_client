@@ -346,7 +346,7 @@ const state = reactive({
 
   selectHaracteristic: null,
   selectParametrs: null,
-  isarticulUniq: false,
+  isarticulUniq: -1,
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
   variableDensity: 0,
@@ -425,7 +425,7 @@ const unmount_tech_process = tp => {
 const checkArticulUniq = async () => {
   const result = await cbedStore.checkArticlUniq(state.obj.articl);
   state.isarticulUniq = result;
-  if (result) {
+  if (state.isarticulUniq) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };

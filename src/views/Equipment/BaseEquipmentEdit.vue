@@ -5,7 +5,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span
-          ><input type="text" v-model.trim="state.obj.name" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -234,7 +238,7 @@ const state = reactive({
     id: null,
     instrumentIdList: []
   },
-
+  idWithThisName: -1,
   loader: false,
   attention: false,
   showModalFile: false,
@@ -261,7 +265,12 @@ const saveEquipment = () => {
     return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('name', state.obj.name);
@@ -291,6 +300,17 @@ const saveEquipment = () => {
   }
 
   setTimeout(() => window.location.reload(), 3000);
+};
+
+const checkNameUniq = async () => {
+  const result = await equipmentStore.checkNameUniq(state.obj.name);
+  state.idWithThisName = result;
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
 };
 
 const addInstrument = () => {

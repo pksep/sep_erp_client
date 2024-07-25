@@ -11,7 +11,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="state.obj.name" />
+          <input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -238,6 +242,7 @@ const state = reactive({
   dataMedia: [],
   responsible_user: null,
   keyModalUser: 0,
+  idWithThisArticl: -1,
   getRoleAccesses: computed(() => authStore.getRoleAccesses),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
@@ -257,6 +262,19 @@ const unmount_user = async user => {
 const create = async () => {
   if (state.obj.name.length < 1)
     return showMessage('', 'Укажите наименование', 'w');
+  if (route.params.type != 'edit') {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.inventaryT) return showMessage('', 'Выберите тип', 'w');
   if (!state.inventaryPT) return showMessage('', 'Выберите подтип', 'w');
   const fd = state.formData;
@@ -296,6 +314,24 @@ const create = async () => {
       3000
     );
     return showMessage('', 'Успешно создан', 's');
+  }
+};
+
+const checkNameUniq = async () => {
+  const result = await inventaryStore.checkNameUniq(state.obj.name);
+  state.idWithThisArticl = result;
+  if (route.params.type != 'edit') {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }
 };
 const selectUser = () => {

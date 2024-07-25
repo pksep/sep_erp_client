@@ -23,6 +23,20 @@ export const useProductStore = defineStore('product', {
     getOneSelectProduct: state => state._select_product
   },
   actions: {
+    async checkArticlUniq(articl: string) {
+      const res = await Req(`api/product/articl/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ articl: articl.trim() })
+      });
+      if (!res.ok) return true;
+
+      const result = await res.json();
+      return result;
+    },
     async createNewProduct(data) {
       const res = await Req(`api/product`, {
         method: 'post',

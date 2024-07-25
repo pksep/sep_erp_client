@@ -5,7 +5,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="state.obj.name" />
+          <input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -214,7 +218,7 @@ const state = reactive({
     instrumentIdList: []
   },
   listInstrument: null,
-
+  idWithThisName: -1,
   loader: false,
   attention: false,
   dataMedia: [],
@@ -242,12 +246,20 @@ const addInstrument = () => {
   state.instrumentIsShow = true;
 };
 
+const checkNameUniq = async () => {
+  const result = await equipmentStore.checkNameUniq(state.obj.name);
+  state.idWithThisName = result;
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+};
+
 const addEquipment = async () => {
   if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
   if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
   state.obj.parentId = state.equipmentPT.id;
 

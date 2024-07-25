@@ -5,7 +5,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование (Марка/типоразмер): </span>
-          <input type="text" v-model.trim="state.obj.name" />
+          <input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -194,6 +198,7 @@ const state = reactive({
     description: '',
     id: null
   },
+  idWithThisName: -1,
   responsible_user: null,
   keyModalUser: 0,
   loader: false,
@@ -220,6 +225,18 @@ const unmount_filemodal = res => {
 const unmount_user = async user => {
   state.responsible_user = user;
 };
+
+const checkNameUniq = async () => {
+  const result = await instrumentStore.checkNameUniq(state.obj.name);
+  state.idWithThisName = result;
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
+};
+
 const addInstrument = async () => {
   if (route.params.copy == 'false' && !state.obj.id) return 0;
   if (route.params.copy != 'false' && !state.PTInstrument)
@@ -230,7 +247,12 @@ const addInstrument = async () => {
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
 
   if (!state.formData) state.formData = new FormData();
-
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
   state.formData.append('mountUsed', state.obj.mountUsed);

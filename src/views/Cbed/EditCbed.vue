@@ -402,7 +402,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   data_arr: [],
   loader: false,
-  isarticulUniq: true,
+  isarticulUniq: -1,
   action_modal_key: null,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -470,7 +470,7 @@ const historyAction = () => {
 const checkArticulUniq = async () => {
   const result = await cbedStore.checkArticlUniq(state.obj.articl);
   state.isarticulUniq = result;
-  if (result) {
+  if (state.isarticulUniq !== Number(route.params.id) && state.isarticulUniq) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
@@ -481,7 +481,7 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.isarticulUniq) {
+  if (state.isarticulUniq !== Number(route.params.id) && state.isarticulUniq) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();

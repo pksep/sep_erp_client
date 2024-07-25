@@ -5,7 +5,11 @@
       <div class="block title_block">
         <p>
           <span>Артикул: </span
-          ><input type="text" v-model.trim="state.obj.articl" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.articl"
+            @blur="checkArticulUniq"
+          />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
@@ -192,7 +196,7 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -249,28 +253,13 @@ const state = reactive({
   attention: false,
   data_arr: [],
   loader: false,
+  isarticulUniq: -1,
   dataMedia: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
   getUsers: computed(() => usersStore.getUsers)
 });
-
-watch(
-  () => state.obj.articl,
-  async (val, last_val) => {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) {
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-      }
-    }
-  }
-);
 
 const setDocs = doc => {
   console.log(doc);
@@ -353,7 +342,13 @@ const routeToBaseDetal = res => {
     });
   }, 3000);
 };
-
+const checkArticulUniq = async () => {
+  const result = await detalStore.checkArticlUniq(state.obj.articl);
+  state.isarticulUniq = result;
+  if (result) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
 const saveDetal = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -361,6 +356,9 @@ const saveDetal = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  if (state.isarticulUniq) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcessID || null);
