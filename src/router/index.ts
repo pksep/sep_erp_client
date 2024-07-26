@@ -37,7 +37,7 @@ router.beforeEach(
       solidworksStore.redirectToSolidWorks(authStore.getAuth.token);
     }
 
-    isAuth(to, from, next);
+    isAuth();
     await routesAcesses(to, from, next);
   }
 );

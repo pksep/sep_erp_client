@@ -17,22 +17,22 @@ const routesAcesses = async (
   }
 
   const { accesses } = authStore.getRoleAccesses;
-
   if (!accesses) {
     next(from.path);
-  }
-  const hasAccess = accessesFunction(to.path, accesses);
+  } else {
+    const hasAccess = accessesFunction(to.path, accesses);
 
-  if (!hasAccess) {
-    showMessage(
-      'Ограниченный доступ',
-      'У вас нет доступа к данной странице',
-      'w'
-    );
-    next(from.path);
+    if (!hasAccess) {
+      showMessage(
+        'Ограниченный доступ',
+        'У вас нет доступа к данной странице',
+        'w'
+      );
+      next(from.path);
+    } else {
+      next();
+    }
   }
-
-  next();
 };
 
 export default routesAcesses;

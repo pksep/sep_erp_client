@@ -46,7 +46,7 @@
         </tr>
         <tr v-for="(met, idx) of props.metall" :key="met.id">
           <td class="center">
-            <string>{{ idx + 1 }}</string>
+            <span>{{ idx + 1 }}</span>
           </td>
           <td class="center">{{ userObject(met?.mark?.user_id)?.tabel }}</td>
           <td>{{ userObject(met?.mark?.user_id)?.login }}</td>
