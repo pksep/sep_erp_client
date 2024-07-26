@@ -353,7 +353,7 @@ const route = useRoute();
 const router = useRouter();
 
 const state = reactive({
-  idWithThisArticl: -1,
+  idWithThisArticl: Number(route.params.id),
   obj: {
     articl: '',
     name: '',
@@ -474,7 +474,11 @@ const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 const checkArticulUniq = async () => {
-  const hash = sha256(state.obj.name);
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {

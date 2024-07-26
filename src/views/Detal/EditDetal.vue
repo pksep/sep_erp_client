@@ -298,7 +298,7 @@ const state = reactive({
   hashObjet: {},
   action_modal_key: null,
   table_document_key: random(10, 999),
-  idWithThisArticl: -1,
+  idWithThisArticl: Number(route.params.id),
   data_arr: [],
   loader: false,
   show_harater_zag: false,
@@ -383,7 +383,11 @@ const unmount_tech_process = tp => {
   }
 };
 const checkArticulUniq = async () => {
-  const hash = sha256(state.obj.name);
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {

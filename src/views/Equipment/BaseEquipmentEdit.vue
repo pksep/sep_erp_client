@@ -240,7 +240,7 @@ const state = reactive({
     instrumentIdList: []
   },
   hashObjet: {},
-  idWithThisName: -1,
+  idWithThisName: Number(route.params.id),
   loader: false,
   attention: false,
   showModalFile: false,

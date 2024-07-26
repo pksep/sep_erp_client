@@ -199,7 +199,7 @@ const state = reactive({
     description: '',
     id: null
   },
-  idWithThisName: -1,
+  idWithThisName: Number(route.params.id),
   responsible_user: null,
   keyModalUser: 0,
   loader: false,

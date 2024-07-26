@@ -403,7 +403,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   data_arr: [],
   loader: false,
-  idWithThisArticl: -1,
+  idWithThisArticl: Number(route.params.id),
   action_modal_key: null,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -469,7 +469,11 @@ const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 const checkArticulUniq = async () => {
-  const hash = sha256(state.obj.name);
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {

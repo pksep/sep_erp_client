@@ -424,7 +424,11 @@ const unmount_tech_process = tp => {
   }
 };
 const checkArticulUniq = async () => {
-  const hash = sha256(state.obj.name);
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {
