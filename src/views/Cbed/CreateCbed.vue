@@ -582,7 +582,6 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  // state.data_arr = await cbedStore.getAllCbedArticl();
   state.loader = false;
 });
 </script>
