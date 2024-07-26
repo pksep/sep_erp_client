@@ -32,7 +32,7 @@ router.beforeEach(
     await authStore.loadRoleAccesses();
 
     // Если мы авторизированы в сторонних приложениях, но просим заново
-    if (to.path === '/solidworks-oidc' && authStore.getAuth?.token) {
+    if (to.path === '/solidworks-oidc' && authStore?.getAuth?.token) {
       const solidworksStore = useSolidworksStore();
       solidworksStore.redirectToSolidWorks(authStore.getAuth.token);
       next();

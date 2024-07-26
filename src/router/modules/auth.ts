@@ -18,6 +18,8 @@ export async function isAuth(
       if (to.path !== from.path) {
         showMessage('', 'Пользователь не авторизирован', 'e');
         next('/');
+      } else {
+        next();
       }
     } else {
       await routesAcesses(to, from, next);
