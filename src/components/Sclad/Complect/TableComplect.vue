@@ -368,7 +368,7 @@ watch(
   () => props.parentType,
   async newParentType => {
     state.parentTypeFromProp = newParentType;
-    shipmentListRef.value.clearFilter();
+    await shipmentListRef.value.clearFilter();
     state.loader = true;
     await updateAssemble();
     state.loader = false;
