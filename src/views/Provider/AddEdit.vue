@@ -6,7 +6,12 @@
     </h3>
     <div class="block">
       <span>Наименование:</span>
-      <input class="input_name" type="text" v-model="state.obj.name" />
+      <input
+        class="input_name"
+        type="text"
+        v-model="state.obj.name"
+        @blur="checkNameUniq"
+      />
       <span>ИНН:</span>
       <input type="text" v-model="state.obj.inn" />
       <span>КПП:</span>
@@ -236,6 +241,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
+import { showMessage } from '@/js';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -273,7 +280,7 @@ const state = reactive({
   equipmentList: [],
   toolListId: [],
   equipmentListId: [],
-
+  idWithThisArticl: -1,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   instrumentKey: random(1, 999),
@@ -284,6 +291,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
+  hashObjet: {},
   getSetProvider: computed(() => providerStore.getSetProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
@@ -348,10 +356,44 @@ const changeRek = (e, inx) => {
     if (index == inx) state.obj.rekvisit[index].description = e.trim();
   });
 };
-
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await providerStore.checkNameUniq(state.obj.name);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (!route.params.id) {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
+};
 const addProvider = async () => {
   if (state.obj.name.length < 5) return 0;
-
+  if (!route.params.id) {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('name', state.obj.name);

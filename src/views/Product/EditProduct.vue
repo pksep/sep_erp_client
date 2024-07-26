@@ -8,7 +8,11 @@
       </p>
       <p>
         <span>Артикул: </span
-        ><input type="text" v-model.trim="state.obj.articl" />
+        ><input
+          type="text"
+          v-model.trim="state.obj.articl"
+          @blur="checkArticulUniq"
+        />
       </p>
       <p>
         <span>Наименование: </span
@@ -339,6 +343,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -348,6 +353,7 @@ const route = useRoute();
 const router = useRouter();
 
 const state = reactive({
+  idWithThisArticl: Number(route.params.id),
   obj: {
     articl: '',
     name: '',
@@ -401,7 +407,7 @@ const state = reactive({
   fileModalKey: random(1, 999),
   data_arr: [],
   loader: false,
-
+  hashObjet: {},
   action_modal_key: null,
   getUsers: computed(() => usersStore.getUsers),
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
@@ -411,21 +417,6 @@ const state = reactive({
 
   instanMaterial: 2
 });
-
-watch(
-  () => state.obj.articl,
-  function (val, last_val) {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-    }
-  }
-);
 
 watch(
   () => state.documentsData.length,
@@ -482,15 +473,41 @@ const unmount_material = mat => {
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
-
+const checkArticulUniq = async () => {
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await productStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
 const saveProduct = async () => {
-  if (state.obj.name.length < 3)
+  if (state.obj.name.length < 3) {
     return showMessage(
       '',
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  }
 
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcesses?.id || null);

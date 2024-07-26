@@ -5,7 +5,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование (Марка/типоразмер): </span>
-          <input type="text" v-model.trim="state.obj.name" />
+          <input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -172,6 +176,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useInstrumentStore } from '@/stores/instrument';
+import { sha256 } from 'js-sha256';
 
 const instrumentStore = useInstrumentStore();
 const route = useRoute();
@@ -203,10 +208,10 @@ const state = reactive({
   showModalFile: false,
   arrFileGet: [],
   dataMedia: [],
-
+  hashObjet: {},
   loader: false,
   attention: false,
-
+  idWithThisName: -1,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
@@ -249,6 +254,20 @@ const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
 };
+
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await instrumentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+};
+
 const addInstrument = async () => {
   if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
   if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
@@ -257,7 +276,8 @@ const addInstrument = async () => {
   if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('rootParentId', state.TInstrument.id);

@@ -5,7 +5,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="state.obj.name" />
+          <input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -181,6 +185,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -213,8 +218,9 @@ const state = reactive({
     responsible: '',
     instrumentIdList: []
   },
+  hashObjet: {},
   listInstrument: null,
-
+  idWithThisName: -1,
   loader: false,
   attention: false,
   dataMedia: [],
@@ -242,12 +248,26 @@ const addInstrument = () => {
   state.instrumentIsShow = true;
 };
 
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await equipmentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+};
+
 const addEquipment = async () => {
   if (!state.equipmentPT) return showMessage('', 'Выберите Подтип', 'w');
   if (!state.equipmentT) return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
   state.obj.parentId = state.equipmentPT.id;
 

@@ -3,7 +3,12 @@
     <h3>Редактировать покупателя</h3>
     <div class="block">
       <span>Наименование:</span>
-      <input class="input_name" type="text" v-model="state.obj.name" />
+      <input
+        class="input_name"
+        type="text"
+        v-model="state.obj.name"
+        @blur="checkNameUniq"
+      />
       <span>ИНН:</span>
       <input type="text" v-model="state.obj.inn" />
       <span>КПП:</span>
@@ -147,6 +152,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -173,7 +179,7 @@ const state = reactive({
   isShow: false,
   contact: null,
   formData: null,
-
+  idWithThisName: -1,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   buyer: null,
@@ -181,6 +187,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   id: null,
+  hashObjet: {},
   dataMedia: [],
   getSetBuyer: computed(() => buyerStore.getSetBuyer),
   hasAcess: computed(() =>
@@ -203,6 +210,23 @@ const addContact = () => {
 
 const getContact = (cont, index) => {
   state.contact = { cont, index };
+};
+
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await buyerStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
 };
 
 const delContact = () => {
@@ -231,7 +255,12 @@ const addbuyer = async () => {
       'Наименование должно быть от 5 символов и больше',
       'w'
     );
-
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('name', state.obj.name);

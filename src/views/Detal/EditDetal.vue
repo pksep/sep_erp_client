@@ -5,7 +5,11 @@
       <div class="block title_block">
         <p>
           <span>Артикул: </span
-          ><input type="text" v-model.trim="state.obj.articl" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.articl"
+            @blur="checkArticulUniq"
+          />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
@@ -234,6 +238,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -290,10 +295,10 @@ const state = reactive({
   documentsData: [],
   dataMedia: [],
   attention: false,
-
+  hashObjet: {},
   action_modal_key: null,
   table_document_key: random(10, 999),
-
+  idWithThisArticl: Number(route.params.id),
   data_arr: [],
   loader: false,
   show_harater_zag: false,
@@ -303,21 +308,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
-
-watch(
-  () => state.obj.articl,
-  function (val, last_val) {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-    }
-  }
-);
 
 watch(
   () => state.documentsData.length,
@@ -392,7 +382,26 @@ const unmount_tech_process = tp => {
     );
   }
 };
-
+const checkArticulUniq = async () => {
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await detalStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
 const saveDetal = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -400,6 +409,12 @@ const saveDetal = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcessID || null);

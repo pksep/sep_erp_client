@@ -68,6 +68,20 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbedPagination(result);
       return result;
     },
+    async checkArticlUniq(articl: string) {
+      const res = await Req(`api/cbed/articl/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ articl: articl.trim() })
+      });
+      if (!res.ok) return true;
+
+      const result = await res.json();
+      return result;
+    },
     async getAllCbed(data: GetAllCbedData) {
       const light = data.light || false;
       const relativeId = data?.relativeId || 0;

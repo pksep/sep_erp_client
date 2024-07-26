@@ -27,6 +27,21 @@ export const useBuyerStore = defineStore('buyer', {
       this.setAllBuyer(result);
       return result;
     },
+
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/buyer/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
+      const result = await res.json();
+      return result;
+    },
     async fetchAllBuyersPaginatoin(data) {
       const res = await Req(`api/buyer/pagination`, {
         method: 'post',

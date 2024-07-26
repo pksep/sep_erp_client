@@ -46,6 +46,20 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       this.pushAllInventaryTypePagination(result);
     },
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/inventary/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
+      const result = await res.json();
+      return result;
+    },
     async fetchInventarySubypePagination(data) {
       const res = await Req(`api/inventary/pagination/subtype`, {
         method: 'post',
