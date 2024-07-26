@@ -169,7 +169,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 

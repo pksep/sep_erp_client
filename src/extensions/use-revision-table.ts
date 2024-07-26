@@ -1,6 +1,6 @@
 import { isNaN } from 'lodash';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 
 const revisionTable = (state, emit) => {
   const unmount_prompt = async val => {

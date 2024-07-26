@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/js/req';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
 import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';

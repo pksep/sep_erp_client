@@ -147,9 +147,9 @@
 </template>
 
 <script setup lang="ts">
-import { wsPathsEmit } from '@/js/ws';
-import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { wsPathsEmit } from '@/utils/ws';
+import { eSelectSpan } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSocketStore } from '@/stores/socket';

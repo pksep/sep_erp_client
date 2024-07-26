@@ -191,7 +191,7 @@
  * Кликнул на 'Перенесите сюда файлы или кликните для добавления с вашего компьютера'
  */
 
-import { photoPreloadUrl } from '@/js/';
+import { photoPreloadUrl } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';

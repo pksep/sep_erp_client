@@ -34,7 +34,7 @@
 </template>
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 

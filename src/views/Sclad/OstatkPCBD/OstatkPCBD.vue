@@ -113,7 +113,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { reactive, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';

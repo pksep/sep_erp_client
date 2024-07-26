@@ -166,12 +166,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProvidersStore } from '@/stores/providers';

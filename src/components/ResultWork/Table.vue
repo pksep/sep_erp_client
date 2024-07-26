@@ -98,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { OperationTime } from '@/js/operation';
+import { OperationTime } from '@/utils/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onMounted, reactive } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';

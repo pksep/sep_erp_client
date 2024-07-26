@@ -40,7 +40,7 @@
 
 import { random } from 'lodash';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';

@@ -237,8 +237,8 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js';
-import { moreMinusNum } from '@/js/methods';
+import { showMessage } from '@/utils';
+import { moreMinusNum } from '@/utils/methods';
 import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { onMounted, reactive, watch } from 'vue';

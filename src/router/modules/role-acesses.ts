@@ -1,5 +1,5 @@
-import accessesFunction from '@/js/assets';
-import { showMessage } from '@/js';
+import accessesFunction from '@/utils/assets';
+import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 

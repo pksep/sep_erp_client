@@ -101,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { ISelectTypeObjectProps } from '@/components/Sclad/OstatkiMat/interfaces/interfaces';
 

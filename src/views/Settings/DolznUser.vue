@@ -45,12 +45,12 @@
 
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import ModalAddRoles from '@/components/DolznUser/ModalAddRoles';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { useUsersStore } from '@/stores/users';
 import ChangeRolesModal from '@/components/DolznUser/ChangeRolesModal';
 import ModalChangeRoleVotiong from '@/components/DolznUser/ModalChangeRoleVotiong';

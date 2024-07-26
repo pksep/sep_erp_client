@@ -40,7 +40,7 @@
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
-import PATH_TO_SERVER from '@/js/path';
+import PATH_TO_SERVER from '@/utils/path';
 import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Chat';

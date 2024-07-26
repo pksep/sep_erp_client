@@ -149,8 +149,8 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
-import { ModuleInclude } from '@/lib/enum';
-import { openInNewTab } from '@/js/methods';
+import { ModuleInclude } from '@/utils/enum';
+import { openInNewTab } from '@/utils/methods';
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const cbedStore = useCbedStore();

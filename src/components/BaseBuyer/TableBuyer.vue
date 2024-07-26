@@ -49,10 +49,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 
 const buyerStore = useBuyerStore();

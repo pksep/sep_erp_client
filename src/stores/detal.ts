@@ -1,7 +1,7 @@
-import Req from '@/js/req';
-import { sortState } from '@/js/index';
+import Req from '@/utils/req';
+import { sortState } from '@/utils/index';
 import { checlMinusTd } from '@/workers';
-import { Reqi } from '@/js/req';
+import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 

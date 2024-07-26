@@ -328,7 +328,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
@@ -337,7 +337,7 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';

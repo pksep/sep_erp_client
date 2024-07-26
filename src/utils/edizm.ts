@@ -1,4 +1,4 @@
-import { IgetFirstUnits, listItem } from '@/js/interfaces/interfaces';
+import { IgetFirstUnits, listItem } from '@/utils/interfaces/interfaces';
 
 /**
  * Получаем выбраную Единицу измерения из материала

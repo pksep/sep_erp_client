@@ -1,5 +1,5 @@
-import Req from '@/js/req';
-import { sortState } from '@/js/index';
+import Req from '@/utils/req';
+import { sortState } from '@/utils/index';
 import { defineStore } from 'pinia';
 import { GetOneBuyerDto } from '@/stores/dto/buyer.dto';
 

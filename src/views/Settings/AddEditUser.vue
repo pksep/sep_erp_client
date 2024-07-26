@@ -214,11 +214,11 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DatePicterCustom from '@/UI/DatePicter';
-import { photoPreloadUrl, showMessage } from '@/js/';
+import { photoPreloadUrl, showMessage } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { isEmpty, random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import { useUsersStore } from '@/stores/users';

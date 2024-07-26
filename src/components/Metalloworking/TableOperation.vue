@@ -608,24 +608,24 @@ import { random } from 'lodash';
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableZag from '@/components/Metalloworking/TableZag';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   afterAndBeforeOperation,
   OperationTime,
   returnKolvoCreate,
   workingForMarks
-} from '@/js/operation';
+} from '@/utils/operation';
 import SelectObject from '@/UI/SelectObject';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { moreMinusNum } from '@/js/methods';
+import { moreMinusNum } from '@/utils/methods';
 import { useRouter } from 'vue-router';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
@@ -638,8 +638,8 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import { useWorkingStore } from '@/stores/working';
-import { dateToFormat } from '@/js';
-import { ModuleInclude } from '@/lib/enum';
+import { dateToFormat } from '@/utils';
+import { ModuleInclude } from '@/utils/enum';
 import { useMarkStore } from '@/stores/marks';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 

@@ -54,6 +54,12 @@ interface IFiltersByByOrder {
   customer: OrderTypeEnum;
 }
 
+export interface IFiltersByUserProductionTask {
+  filterIt: boolean;
+  userId: number;
+  productionTaskIds: number[];
+}
+
 export interface IOnlineBoardData {
   workingType: WorkingType;
   typeOperationId: number;
@@ -61,6 +67,7 @@ export interface IOnlineBoardData {
   searchStr: string;
   byParents?: IFiltersByParents;
   byOrder?: IFiltersByByOrder;
+  userByProductioinTask?: IFiltersByUserProductionTask;
 }
 
 export interface IPlanProductionTaskData {

@@ -1,5 +1,5 @@
-import Req, { Reqi } from '@/js/req';
-import { sortState } from '@/js/';
+import Req, { Reqi } from '@/utils/req';
+import { sortState } from '@/utils/';
 import { defineStore } from 'pinia';
 
 export const useProvidersStore = defineStore('providers', {

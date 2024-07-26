@@ -252,17 +252,17 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { statusWorkings } from '@/js/operation';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { statusWorkings } from '@/utils/operation';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/js/operation';
+import { precentWorksAsOperation } from '@/utils/operation';
 import ModalPromptMini from '@/UI/ModalPromptMini';
-import { moreMinusNum, returnDificit } from '@/js/methods';
+import { moreMinusNum, returnDificit } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -271,7 +271,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 

@@ -38,7 +38,7 @@
   </table>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { computed, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 

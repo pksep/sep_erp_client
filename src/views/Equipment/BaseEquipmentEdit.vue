@@ -187,7 +187,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { isEmpty, random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -195,7 +195,7 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { useEquipmentStore } from '@/stores/equipment';
 import { reactive, computed, onMounted, onUpdated } from 'vue';

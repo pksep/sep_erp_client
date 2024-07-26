@@ -64,7 +64,7 @@
 import { random } from 'lodash';
 import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
 import TableMaterial from '@/components/Materials/TableMaterial';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';

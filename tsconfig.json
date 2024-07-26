@@ -32,7 +32,7 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "src/**/*.json",
-    "src/js/path.ts"
+    "src/utils/path.ts"
   ],
   "exclude": ["node_modules"]
 }

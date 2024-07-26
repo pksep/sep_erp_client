@@ -137,10 +137,10 @@
  *  Кликнул  на "номер накладной"
  */
 
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
-import { returnEzName } from '@/js/edizm';
-import { returnTypePosition } from '@/js/methods';
+import { returnEzName } from '@/utils/edizm';
+import { returnTypePosition } from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';

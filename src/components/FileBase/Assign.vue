@@ -96,7 +96,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import BaseTools from '@/components/Instrument/ModalBaseTool';

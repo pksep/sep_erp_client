@@ -187,7 +187,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { isEmpty, random } from 'lodash';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -195,7 +195,7 @@ import BaseFileModal from '@/components/FileBase/ModalAddFile';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { useInventaryStore } from '@/stores/inventary';

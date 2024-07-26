@@ -162,7 +162,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';

@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { sliceName } from '@/js/methods';
+import { sliceName } from '@/utils/methods';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 import { reactive } from 'vue';
 

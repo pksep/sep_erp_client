@@ -187,12 +187,12 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import { useRoute, useRouter } from 'vue-router';

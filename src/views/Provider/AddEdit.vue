@@ -234,14 +234,14 @@ import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { sha256 } from 'js-sha256';
 
 const route = useRoute();

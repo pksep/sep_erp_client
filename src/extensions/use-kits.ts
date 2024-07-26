@@ -1,4 +1,4 @@
-import { moreMinusNum } from '@/js/methods';
+import { moreMinusNum } from '@/utils/methods';
 import { StatusKitsEnum } from '@/extensions/interface/interface';
 
 export const statusKits = ['В работе', 'Выполняется', 'Готово'];

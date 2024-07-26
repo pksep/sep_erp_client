@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/stores/auth';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import routesAcesses from './role-acesses';
 

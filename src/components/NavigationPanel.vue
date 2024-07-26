@@ -37,8 +37,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/js/';
-import assetsFunction from '@/js/assets';
+import { showMessage } from '@/utils/';
+import assetsFunction from '@/utils/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';

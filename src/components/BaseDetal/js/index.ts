@@ -1,4 +1,4 @@
-import { moreMinusNum } from '@/js/methods';
+import { moreMinusNum } from '@/utils/methods';
 
 /**
  * Получаем материал и парсим параметры

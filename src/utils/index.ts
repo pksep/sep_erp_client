@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
-import { IDateIncrementHors } from '@/js/interfaces/interfaces';
+import { IDateIncrementHors } from '@/utils/interfaces/interfaces';
 
 const FORMAT_IMG = [
   'bmp',

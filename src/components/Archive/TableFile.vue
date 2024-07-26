@@ -44,9 +44,9 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { handleScroll } from '@/js/pagination';
+import { getReversDate } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { handleScroll } from '@/utils/pagination';
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
 import { useFilesStore } from '@/stores/files';
 

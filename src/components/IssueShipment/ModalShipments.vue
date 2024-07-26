@@ -212,10 +212,10 @@
 
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ShComplit from '@/components/IssueShipment/ShComplit';
 import ComplectIzd from '@/components/IssueShipment/ComplectIzd';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
@@ -225,7 +225,7 @@ import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/use-modal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import { differencesShipments } from '@/js/';
+import { differencesShipments } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';

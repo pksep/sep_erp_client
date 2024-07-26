@@ -56,8 +56,8 @@
  * Кликнул на "Активные пользователи" => "список пользователей"
  */
 
-import { eSelectSpan } from '@/js/methods';
-import { handleScroll } from '@/js/pagination';
+import { eSelectSpan } from '@/utils/methods';
+import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';

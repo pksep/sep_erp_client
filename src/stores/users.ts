@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/js/req';
+import Req, { Reqi } from '@/utils/req';
 
 import { defineStore } from 'pinia';
 
@@ -128,7 +128,7 @@ export const useUsersStore = defineStore('users', {
       this.updateUsersBan(result);
       return result;
     },
-    async banUserById(id) {
+    async banUserById(id: number) {
       const res = await Req(`api/users/ban`, {
         method: 'post',
         headers: {
@@ -162,7 +162,7 @@ export const useUsersStore = defineStore('users', {
         body: JSON.stringify({ ...data })
       });
     },
-    async getUserById(id) {
+    async getUserById(id: number) {
       const res = await Req(`api/users/${id}`);
       if (!res.ok) return false;
 

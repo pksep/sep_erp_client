@@ -2,8 +2,8 @@ import {
   comparisonTimestamp,
   dateToTimestampFormat,
   dateToFormat
-} from '@/js/index';
-import { statusWorkingsEnum } from '@/js/interfaces/interfaces';
+} from '@/utils/index';
+import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
 
 /**
  * 

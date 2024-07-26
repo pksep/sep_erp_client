@@ -54,8 +54,8 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { handleScroll } from '@/js/pagination';
-import { computedClass } from '@/js/methods';
+import { handleScroll } from '@/utils/pagination';
+import { computedClass } from '@/utils/methods';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([

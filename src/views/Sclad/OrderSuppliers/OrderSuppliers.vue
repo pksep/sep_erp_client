@@ -202,14 +202,14 @@
 import { random } from 'lodash';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
-import { dateToTimestampFormat } from '@/js';
-import { handleScroll } from '@/js/pagination';
+import { dateToTimestampFormat } from '@/utils';
+import { handleScroll } from '@/utils/pagination';
 
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();

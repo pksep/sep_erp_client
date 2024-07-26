@@ -544,17 +544,17 @@
 import { random } from 'lodash';
 import print from 'print-js';
 import * as XLSX from 'xlsx';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { moreMinusNum } from '@/js/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { moreMinusNum } from '@/utils/methods';
 import {
   afterAndBeforeOperation,
   OperationTime,
   returnKolvoCreate
-} from '@/js/operation';
+} from '@/utils/operation';
 import SelectObject from '@/UI/SelectObject';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -565,7 +565,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onMounted, reactive, computed, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
