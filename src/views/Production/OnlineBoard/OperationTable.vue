@@ -95,12 +95,14 @@
 <script setup>
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { eSelectSpan } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
+import { WorkingType } from '@/stores/enums/production-task';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const props = defineProps({
   items: {
@@ -157,17 +159,18 @@ const returnFirstDate = entity => {
 };
 
 const openModal = item => {
-  if (props.workingType === 'metall') {
+  if (props.workingType === WorkingType.metall) {
     state.selectDetal = item?.entity;
     state.detalModalKey = random(1, 999);
     return;
   }
 
-  if (item?.type_izd === 'cbed') {
+  if (item?.type_izd === IzdType.cbed) {
     state.selectCbed = item?.entity;
     state.cbedModalKey = random(1, 999);
   }
 
+  // TODO: change prod to product in enum type (IzdType or other)
   if (item?.type_izd === 'prod') {
     state.selectProduct = item?.entity;
     state.productModalKey = random(1, 999);

@@ -225,7 +225,7 @@
 import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 
 const storeAuth = useAuthStore();
 

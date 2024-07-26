@@ -102,10 +102,10 @@
  * Кликнул на "чекбокс выбрать сборку" => "Запустить в производство" => Запустить в производство
  */
 
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';

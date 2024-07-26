@@ -45,9 +45,9 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { photoPreloadUrl, showMessage } from '@/js';
+import { eSelectSpan } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { photoPreloadUrl, showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';

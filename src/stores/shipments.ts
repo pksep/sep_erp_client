@@ -1,5 +1,5 @@
-import Req, { Reqi } from '@/js/req';
-import { differencesShipments, comparison, shipmentsNull } from '@/js/';
+import Req, { Reqi } from '@/utils/req';
+import { differencesShipments, comparison, shipmentsNull } from '@/utils/';
 import { defineStore } from 'pinia';
 import { ShipmentsListPagination } from '@/stores/dto/shipments.dto';
 

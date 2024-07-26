@@ -122,7 +122,7 @@
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
 import { reactive, defineProps, computed } from 'vue';
-import { dateToFormat, showMessage } from '@/js';
+import { dateToFormat, showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
@@ -131,7 +131,7 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { movingPositionsInArray } from '@/js/moving';
+import { movingPositionsInArray } from '@/utils/moving';
 
 const usersStore = useUsersStore();
 

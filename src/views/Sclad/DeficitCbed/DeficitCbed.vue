@@ -258,9 +258,9 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { returnShipmentsDate } from '@/js/operation';
+import { returnShipmentsDate } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';

@@ -180,9 +180,9 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { shipmentsNullOne } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { shipmentsNullOne } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -191,8 +191,8 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@/js/';
-import { handleScroll } from '@/js/pagination';
+import { dateToFormat } from '@/utils/';
+import { handleScroll } from '@/utils/pagination';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();

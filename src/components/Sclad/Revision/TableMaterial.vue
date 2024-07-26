@@ -50,7 +50,7 @@
   />
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed } from 'vue';

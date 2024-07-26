@@ -220,9 +220,9 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
@@ -236,7 +236,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
 

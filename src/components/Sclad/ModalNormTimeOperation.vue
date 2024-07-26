@@ -29,7 +29,7 @@
  * Кликнул на "Норма времени по операциям"
  */
 
-import { OperationTime } from '@/js/operation';
+import { OperationTime } from '@/utils/operation';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useDetalStore } from '@/stores/detal';

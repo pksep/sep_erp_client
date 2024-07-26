@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import Req, { Reqi } from '@/js/req';
+import Req, { Reqi } from '@/utils/req';
 
 export const useMaterialStore = defineStore('material', {
   state: () => ({

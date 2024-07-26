@@ -1,5 +1,5 @@
-import Req, { Reqi } from '@/js/req';
-import { moreMinusNum, sortDateShipments } from '@/js/methods';
+import Req, { Reqi } from '@/utils/req';
+import { moreMinusNum, sortDateShipments } from '@/utils/methods';
 import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';

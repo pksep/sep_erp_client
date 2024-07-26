@@ -245,14 +245,14 @@ import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
-import { dateToFormat, showMessage } from '@/js';
+import { dateToFormat, showMessage } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-import { dateToTimestampFormat } from '@/js';
+import { dateToTimestampFormat } from '@/utils';
 import { IModalShComlitProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);

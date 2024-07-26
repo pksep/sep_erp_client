@@ -140,7 +140,7 @@
  */
 
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { dateToFormat, showMessage } from '@/js';
+import { dateToFormat, showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useMetalworkingStore } from '@/stores/metaloworking';

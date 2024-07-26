@@ -117,12 +117,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalKomplectCon from '@/components/Sclad/ConsumptionSclad/ModalKomplectCon';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { computed, onMounted, reactive } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import { dateToFormat } from '@/js/';
+import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
 
 const shipmentsStore = useShipmentStore();

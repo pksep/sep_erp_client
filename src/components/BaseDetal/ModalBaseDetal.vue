@@ -123,9 +123,9 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';

@@ -525,9 +525,10 @@ export const routes = [
     component: Production
   },
   {
-    path: '/online-board',
+    path: '/online-board/:userIdByProductionTask',
     name: 'Онлайн табло',
-    component: () => import('@/views/Production/OnlineBoard/OnlineBoard.vue')
+    component: () => import('@/views/Production/OnlineBoard/OnlineBoard.vue'),
+    props: true
   },
   {
     path: '/production-task',

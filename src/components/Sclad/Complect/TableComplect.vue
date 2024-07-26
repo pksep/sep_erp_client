@@ -280,12 +280,12 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { moreMinusNum } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { returnStatus } from '@/js/operation';
-import { statusWorkings } from '@/js/operation';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { returnStatus } from '@/utils/operation';
+import { statusWorkings } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -295,7 +295,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import {
   reactive,
   onMounted,
@@ -307,7 +307,7 @@ import {
 } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const usersStore = useUsersStore();

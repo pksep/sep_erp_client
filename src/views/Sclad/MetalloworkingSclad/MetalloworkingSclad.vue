@@ -380,18 +380,18 @@
 
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { moreMinusNum } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { returnDificit } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { returnDificit } from '@/utils/methods';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
-import { statusWorkings, returnStatus } from '@/js/operation';
+import { statusWorkings, returnStatus } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -402,7 +402,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { usePrintTable } from '@/extensions/use-print-table';
 
 const workingsStore = useWorkingStore();

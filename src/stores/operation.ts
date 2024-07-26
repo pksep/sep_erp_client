@@ -1,5 +1,5 @@
-import { movingPositionsInArray } from '@/js/moving';
-import Req, { Reqi } from '@/js/req';
+import { movingPositionsInArray } from '@/utils/moving';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {

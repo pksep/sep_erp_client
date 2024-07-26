@@ -246,8 +246,8 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
 import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial';
 import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent';
 import ModalDescription from '@/UI/ModalDescription';

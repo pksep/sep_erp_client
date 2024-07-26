@@ -45,8 +45,8 @@
   </table>
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
+import { getReversDate } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 

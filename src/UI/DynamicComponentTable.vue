@@ -52,7 +52,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { IDynamicComponentTableProps } from '@/UI/interfaces/interfaces';
 

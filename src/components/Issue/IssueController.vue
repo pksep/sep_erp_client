@@ -70,8 +70,8 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateIncrementHors } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
+import { dateIncrementHors } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
 import ModalAddIssue from '@/components/Issue/ModalAddIssue';
 import { computed, onMounted, reactive } from 'vue';
 import { useIssueStore } from '@/stores/issue';

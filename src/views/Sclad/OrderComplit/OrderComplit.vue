@@ -112,8 +112,8 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';

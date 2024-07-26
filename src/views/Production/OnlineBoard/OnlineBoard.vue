@@ -47,7 +47,8 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
     employeId: filters?.employeId,
     searchStr: filters?.searchStr,
     byParents: filters?.byParents,
-    byOrder: filters?.byOrder
+    byOrder: filters?.byOrder,
+    userByProductioinTask: filters?.userByProductioinTask
   };
 
   await productionTaskStore.fetchOnlineBoardItems(parametrs);

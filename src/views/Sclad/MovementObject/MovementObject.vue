@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import SelectObject from '@/UI/SelectObject';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';

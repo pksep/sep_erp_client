@@ -70,8 +70,8 @@
  * Кликнул на "создать приход" - "сборка"
  */
 
-import { showMessage } from '@/js';
-import { moreMinusNum } from '@/js/methods';
+import { showMessage } from '@/utils';
+import { moreMinusNum } from '@/utils/methods';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAssembleStore } from '@/stores/assemble';

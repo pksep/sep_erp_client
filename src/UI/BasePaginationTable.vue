@@ -68,7 +68,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);

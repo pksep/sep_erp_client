@@ -52,8 +52,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
-import { handleScroll } from '@/js/pagination';
+import { eSelectSpan } from '@/utils/methods';
+import { handleScroll } from '@/utils/pagination';
 import { useProvidersStore } from '@/stores/providers';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';

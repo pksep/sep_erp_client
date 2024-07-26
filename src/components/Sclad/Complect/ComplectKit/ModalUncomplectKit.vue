@@ -76,7 +76,7 @@
  * Кликнул на "отметку выбора" - "кнопка Разкомплектовать"
  */
 
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';

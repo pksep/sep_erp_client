@@ -227,8 +227,8 @@
 
 import { random, isEmpty } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { dataFormat, photoPreloadUrl } from '@/js/';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { dataFormat, photoPreloadUrl } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';

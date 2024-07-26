@@ -82,7 +82,7 @@
                 </td>
               </tr>
               <tr
-                v-for="work of props.byCustomer.includes(OrderTypeEnum.slad) &&
+                v-for="work of props.byCustomer.includes(OrderTypeEnum.sclad) &&
                 state.getWorkings
                   ? state.getWorkings
                   : []"
@@ -147,12 +147,12 @@
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { dateToFormat } from '@/js/';
+import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -162,7 +162,7 @@ const shipmentsStore = useShipmentStore();
 
 const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
   modelsInclude: () => [],
-  byCustomer: () => [OrderTypeEnum.buyer, OrderTypeEnum.slad],
+  byCustomer: () => [OrderTypeEnum.buyer, OrderTypeEnum.sclad],
   showBuyerName: false,
   showProductName: false,
   musiltiselect: false,

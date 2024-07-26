@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNormHoursStore } from '@/stores/norm-hours';

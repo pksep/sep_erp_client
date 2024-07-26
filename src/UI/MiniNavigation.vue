@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { onMounted, reactive, ref } from 'vue';
 import { IMiniNavigationProps } from '@/UI/interfaces/interfaces';
 

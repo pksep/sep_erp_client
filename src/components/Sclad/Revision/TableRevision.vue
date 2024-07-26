@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { getReversDate } from '@/js/';
+import { getReversDate } from '@/utils/';
 import { reactive, onMounted, computed } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';

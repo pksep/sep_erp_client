@@ -44,7 +44,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();

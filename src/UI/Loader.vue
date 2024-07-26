@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { checlMinusTd } from '@/workers';
 import { onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 import { ILoaderProps } from '@/UI/interfaces/interfaces';

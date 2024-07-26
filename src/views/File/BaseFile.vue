@@ -87,7 +87,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
 import ModalPromptMini from '@/UI/ModalPromptMini';

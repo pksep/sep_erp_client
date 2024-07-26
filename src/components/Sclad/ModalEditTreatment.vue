@@ -75,7 +75,7 @@
  * Кликнул на "Заказы" - "Заказы склада Планируемая дата отгрузки" - два раза клинкуть на "Кол-во в задании"
  */
 
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';

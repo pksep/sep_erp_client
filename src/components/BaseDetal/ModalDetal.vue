@@ -152,9 +152,9 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 import { useDetalStore } from '@/stores/detal';
-import { openInNewTab } from '@/js/methods';
+import { openInNewTab } from '@/utils/methods';
 import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();

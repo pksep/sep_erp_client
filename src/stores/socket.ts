@@ -1,4 +1,4 @@
-import { wsPathsOn } from '@/js/ws';
+import { wsPathsOn } from '@/utils/ws';
 import { defineStore } from 'pinia';
 
 export const useSocketStore = defineStore('socket', {

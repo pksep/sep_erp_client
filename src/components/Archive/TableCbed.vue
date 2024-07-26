@@ -43,7 +43,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { computed, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';

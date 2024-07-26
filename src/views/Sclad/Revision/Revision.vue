@@ -39,7 +39,7 @@
 </template>
 <script setup lang="ts">
 import TableIzd from '@/components/Sclad/Revision/TableIzd';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import TableCbed from '@/components/Sclad/Revision/TableCbed';
 import TableDetal from '@/components/Sclad/Revision/TableDetal';
 import TableRevision from '@/components/Sclad/Revision/TableRevision';
