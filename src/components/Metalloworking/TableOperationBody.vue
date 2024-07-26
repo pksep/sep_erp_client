@@ -100,6 +100,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
+import { ITableOperationBodyProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -107,22 +108,10 @@ const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 
-const props = defineProps({
-  type_operation_id: {
-    type: String
-  },
-  name_operaiton: {
-    type: String
-  },
-  filterByIds: {
-    type: Array,
-    default: () => [] // number[]
-  },
-  setResponsibleUsers: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<ITableOperationBodyProps>(), {
+  filterByIds: () => []
 });
+
 const { hide_ths_print } = usePrintTable([
   'th7',
   'th8',

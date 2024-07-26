@@ -104,6 +104,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import TableOperation from '@/components/Assembly/TableOperation';
+import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -112,17 +113,7 @@ const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
-
-const props = defineProps({
-  type_operation_id: { type: String },
-  name_operaiton: { type: String },
-
-  setResponsibleUsers: {
-    type: Boolean,
-    default: false
-  }
-});
-
+const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
 const { hide_ths_print } = usePrintTable(['th8', 'th9', 'th12', 'th14']);
 
 const state = reactive({
@@ -241,7 +232,7 @@ const printPage = async () => {
 };
 
 const uploadToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');

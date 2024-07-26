@@ -162,7 +162,7 @@ const shipmentsStore = useShipmentStore();
 
 const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
   modelsInclude: () => [],
-  byCustomer: () => [],
+  byCustomer: () => [OrderTypeEnum.buyer, OrderTypeEnum.slad],
   showBuyerName: false,
   showProductName: false,
   musiltiselect: false,

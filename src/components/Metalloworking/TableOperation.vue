@@ -578,36 +578,15 @@ const router = useRouter();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 
-const props = defineProps({
-  parentData: {
-    type: Object as () => {
-      parentType: string | null;
-      parentId: number | null;
-    },
-    default: () => ({
-      parentType: null,
-      parentId: null
-    })
-  },
-  selectStatusOperation: {
-    type: String as () => MetalloworkingStatus,
-    default: MetalloworkingStatus.all
-  },
-  starting_print: {
-    type: Boolean,
-    default: false
-  },
-  type_operation_id: {
-    type: String
-  },
-  name_operaiton: {
-    type: String
-  },
-  filterByIds: {
-    type: Array,
-    default: () => [] // number[]
-  }
+const props = withDefaults(defineProps<ITableOperationProps>(), {
+  parentData: () => ({
+    parentType: null,
+    parentId: null
+  }),
+  selectStatusOperation: MetalloworkingStatus.all,
+  filterByIds: () => []
 });
+
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
@@ -806,7 +785,7 @@ const manyIzdTime = (operation, kol_create_detal) => {
   if (!operation) return;
 
   const ot = new OperationTime(operation, kol_create_detal);
-  return ot.quantity;
+  return ot.count;
 };
 
 const returnStatus = metal => {

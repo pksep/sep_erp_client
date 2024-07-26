@@ -212,7 +212,10 @@
             <tr
               v-for="(metalowork, inx) of state.getMetaloworkings"
               :key="metalowork"
-              @click="e => setObject(metalowork, e.target.parentElement)"
+              @click="
+                e =>
+                  setObject(metalowork, (e.target as HTMLElement).parentElement)
+              "
               :class="
                 metalowork?.detal?.ban ? 'delete_operation td-row' : 'td-row'
               "
@@ -262,9 +265,7 @@
               <td id="th7" class="center">
                 <img
                   src="@/assets/img/link.jpg"
-                  @click="
-                    returnShipmentsDateModal(metalowork?.detal, metalowork)
-                  "
+                  @click="returnShipmentsDateModal(metalowork?.detal)"
                   class="link_img"
                   atl="Показать"
                 />
@@ -766,7 +767,7 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const clearAllMetallworking = async data => {
+const clearAllMetallworking = async (data?) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {

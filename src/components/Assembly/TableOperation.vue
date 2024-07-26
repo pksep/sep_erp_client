@@ -465,9 +465,6 @@ import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
-import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/js/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
@@ -478,28 +475,12 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount_clear_filters']);
-
-const props = defineProps({
-  parentData: {
-    type: Object as () => {
-      parentType: string | null;
-      parentId: number | null;
-    },
-    default: () => ({
-      parentType: null,
-      parentId: null
-    })
-  },
-  selectStatusOperation: {
-    type: String as () => AssembleStatus,
-    default: AssembleStatus.all
-  },
-
-  starting_print: {
-    type: Boolean,
-    default: false
-  },
-  type_operation_id: { type: String }
+const props = withDefaults(defineProps<ITableOperationProps>(), {
+  parentData: () => ({
+    parentType: null,
+    parentId: null
+  }),
+  selectStatusOperation: () => AssembleStatus.all
 });
 
 const { showOrHiddenTh, thToggleShow } = usePrintTable([
