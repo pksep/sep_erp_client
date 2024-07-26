@@ -7,7 +7,7 @@ export const useProvidersStore = defineStore('providers', {
     _providers: [],
     _providersCount: 0,
     _onTimeProvider: [],
-    _oneProvider: {},
+    _oneProvider: null,
 
     _tmpAttention: [],
 

@@ -55,7 +55,16 @@
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control" v-if="!props.get_one">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
@@ -75,7 +84,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /filebase База Файлов
@@ -84,13 +93,14 @@
  */
 
 import { random } from 'lodash';
-import ModalInformation from './ModalInformation';
+import ModalInformation from '@/components/Equipment/ModalInformation';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useEquipmentStore } from '@/stores/equipment';
 import { useUsersStore } from '@/stores/users';
+import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
@@ -99,7 +109,7 @@ const authStore = useAuthStore();
 const emits = defineEmits(['unmount_eq']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps(['listEquipment', 'get_one']);
+const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
 
 const state = reactive({
   loader: false,

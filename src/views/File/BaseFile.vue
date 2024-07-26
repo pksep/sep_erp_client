@@ -69,7 +69,6 @@
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
-      :return_files="state.push"
       :key="state.keyWhenModalGenerate"
     />
     <ModalOpenFile
@@ -86,7 +85,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { computed, reactive } from 'vue';
@@ -96,8 +95,8 @@ import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
-import { useFilesStore } from '@/stores/files.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useFilesStore } from '@/stores/files';
+import { useAuthStore } from '@/stores/auth';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

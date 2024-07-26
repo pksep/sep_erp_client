@@ -164,7 +164,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
@@ -177,8 +177,8 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useEquipmentStore } from '@/stores/equipment.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 
@@ -251,13 +251,12 @@ const addEquipment = async () => {
   if (!state.formData) state.formData = new FormData();
   state.obj.parentId = state.equipmentPT.id;
 
-  if (state.providersId) state.providersId = JSON.stringify(state.providersId);
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
   state.formData.append('invNymber', state.obj.invNymber);
   state.formData.append('description', state.obj.description);
   state.formData.append('parentId', state.obj.parentId);
-  state.formData.append('providers', state.providersId);
+  state.formData.append('providers', JSON.stringify(state.providersId));
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append(
     'instrumentIdList',

@@ -33,10 +33,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import DatePicterRange from '@/UI/DatePicterRange';
 import { onMounted } from 'vue';
-
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
 const changeDatePicterRange = val => {
   console.log(val);
 };

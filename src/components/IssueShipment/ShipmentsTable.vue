@@ -38,7 +38,9 @@
         v-for="(shipments, index) of state.getShipments"
         :key="shipments"
         class="td-row"
-        @click="e => toSelect(shipments, e.target.parentElement)"
+        @click="
+          e => toSelect(shipments, (e.target as HTMLElement).parentElement)
+        "
         @dblclick="shipmentsModal"
       >
         <td v-if="props.isShowPlus" id="check">
@@ -66,13 +68,7 @@
           @click="openComplectation(shipments)"
           id="complect"
         >
-          <img
-            src="@/assets/img/link.jpg"
-            class="link_img"
-            atl="Показать"
-            v-if="shipments.list_cbed_detal"
-          />
-          <p v-else>Нет комплектации</p>
+          <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
         </td>
         <td class="center">{{ shipments.kol }}</td>
         <td class="center">
@@ -80,7 +76,9 @@
             dateDifferenceHandle(shipments.date_order, shipments.date_shipments)
           }}
         </td>
-        <td class="center">{{ shipments.difference }}</td>
+        <td class="center">
+          {{ daysToGo(shipments.date_shipments) }}
+        </td>
         <td
           style="width: 50px; word-break: break-all"
           class="center active"
@@ -179,7 +177,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -195,34 +193,15 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/js/';
 import { handleScroll } from '@/js/pagination';
+import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
-const props = defineProps({
-  range: {},
-  shipment_sclad: {},
-  is_print: {
-    type: Boolean,
-    default: false
-  },
-  isShowKitRemnants: {
-    type: Boolean,
-    default: false
-  },
-  shipmentStatus: {
-    type: String,
-    default: 'Просрочено,Заказано'
-  },
-  buyer_id: {
-    type: Number,
-    default: 0
-  },
-  isShowPlus: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IShipmentsTableProps>(), {
+  shipmentStatus: 'Просрочено,Заказано',
+  buyer_id: 0
 });
 
 const state = reactive({
@@ -247,9 +226,9 @@ const state = reactive({
 
   key_modal_shipments: random(1, 999),
   show_modal_shipments: false,
-
+  isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-
+  sortStatusFromProps: 'Просрочено,Заказано',
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
@@ -317,6 +296,8 @@ watch(
   }
 );
 
+const unmount_sh_complit = () => {};
+
 const unmount_shpment = async () => {
   emit('unmount');
   shipmentsStore.pushAddShipments(state.arrShipmentsState);
@@ -329,12 +310,12 @@ const updateClearPagination = async () => {
 };
 
 const keySearch = async str => {
-  state.lader = true;
+  state.loader = true;
   shipmentsStore.clearShipments();
   state.currentPage = 0;
   state.searchString = str;
   await updateData();
-  state.lader = false;
+  state.loader = false;
 };
 const openWaybillModal = async shipments => {
   state.loader = true;
@@ -360,8 +341,8 @@ const shipmentsNullOneHandle = sh => {
 };
 
 const _select = shipments => {
-  if (state.selectShipments && state.selectShipments.id == shipments.id);
-  state.selectShipments = null;
+  if (state.selectShipments && state.selectShipments.id == shipments.id)
+    state.selectShipments = null;
 
   state.selectShipments = shipments;
   emit('unmount', state.selectShipments);
@@ -385,18 +366,37 @@ const openDescription = description => {
   state.description = description;
 };
 
-const dateDifferenceHandle = (date1, date2) => {
+const dateDifferenceHandle = (date1: string, date2: string) => {
   const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
   const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
 
   return Math.ceil(diffInDays);
 };
 
-const openComplectation = sh => {
-  if (!sh.list_cbed_detal) return false;
+const daysToGo = (isoDateString: string) => {
+  const different = dateDifferenceHandle(
+    new Date().toISOString(),
+    isoDateString
+  );
+  return different;
+};
+
+const openComplectation = async sh => {
+  state.loader = true;
+  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment(
+    sh.id,
+    ['list_cbed_detal']
+  );
+  state.loader = false;
+  if (!list_cbed_detal)
+    return showMessage(
+      '',
+      'Не удалось получить комплектацию задачи на отгрузку',
+      'w'
+    );
 
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = sh.list_cbed_detal;
+  state.parametrs_komplect = list_cbed_detal;
   state.selectShipments = sh;
 };
 

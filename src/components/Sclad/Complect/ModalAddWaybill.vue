@@ -120,7 +120,7 @@
                           e =>
                             addShipments(
                               item,
-                              e.target.closest('.checkbox_block')
+                              (e.target as Element).closest('.checkbox_block')
                             )
                         "
                       ></p>
@@ -144,7 +144,7 @@
                           e =>
                             addShipments(
                               null,
-                              e.target.closest('.checkbox_block')
+                              (e.target as Element).closest('.checkbox_block')
                             )
                         "
                       ></p>
@@ -777,7 +777,16 @@
             class="btn-control out-btn-control wh_70p"
             v-if="props.type_open != 'see'"
           >
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -887,7 +896,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Комплектация сборок на план
@@ -915,20 +924,21 @@ import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import ModalAddWaybill from './ModalAddWaybill';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
-import { useScladStore } from '@/stores/sclad.ts';
-import { useAssembleStore } from '@/stores/assemble.ts';
+import { useScladStore } from '@/stores/sclad';
+import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/js';
 import { useMetalworkingStore } from '@/stores/metaloworking';
+import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -940,14 +950,8 @@ const scladStore = useScladStore();
 const assembleStore = useAssembleStore();
 const metalWorkingStore = useMetalworkingStore();
 
-const props = defineProps({
-  assemblyId: {
-    type: Number
-  },
-  type_open: {
-    type: String,
-    default: 'see' // "see", "add"
-  }
+const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
+  type_open: 'see'
 });
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -1012,11 +1016,11 @@ const state = reactive({
   modal_need_ship_key: 0,
   select_izd: null,
   type_select_izd: 'detal',
-
+  parametrs: null,
   has_shipments_ids: [],
   tr_shipments: null,
   shipments_arr: [],
-
+  ava_path: '',
   setToScladKits: false,
 
   showZagParam: false,
@@ -1159,7 +1163,7 @@ const precentWorks = work => {
   return work.precentCreated + '%';
 };
 
-const returnStatusHandle = (status, precent = 0) => {
+const returnStatusHandle = (status, precent = '0') => {
   return returnStatus(status, precent);
 };
 
@@ -1375,12 +1379,7 @@ const initFetch = async () => {
     try {
       for (const item of shipments) {
         if (state.ass.type_izd === 'cbed')
-          item.kol = returnCountIzd(
-            item,
-            state.ass.cbed,
-            'cbed',
-            state.ass.type_izd
-          );
+          item.kol = returnCountIzd(item, state.ass.cbed, 'cbed');
 
         state.shipments_arr.push(item);
       }

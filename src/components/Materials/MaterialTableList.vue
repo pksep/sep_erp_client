@@ -88,20 +88,19 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, computed, onMounted, PropType } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@/utilits/enums/enums';
+import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 
-const { defaultInstans } = defineProps({
-  defaultInstans: {
-    type: Number as PropType<InstansMaterial>,
-    default: 0
-  }
-});
+const { defaultInstans } = withDefaults(
+  defineProps<IMaterialTableListProps>(),
+  { defaultInstans: 0 }
+);
 const emit = defineEmits(['set_material', 'unmount_db_click']);
 
 const allTypeMaterials = computed(() => materialStore.allTypeMaterials);

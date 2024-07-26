@@ -46,7 +46,13 @@
             >
               <tr
                 class="td-row"
-                @click="e => selectComplit(complit, e.target.parentElement)"
+                @click="
+                  e =>
+                    selectComplit(
+                      complit,
+                      (e.target as HTMLElement).parentElement
+                    )
+                "
               >
                 <td :rowspan="complit.shipments.length + 1 || 1" class="center">
                   {{ idx + 1 }}
@@ -108,7 +114,7 @@
   />
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalKomplectCon from '@/components/Sclad/ConsumptionSclad/ModalKomplectCon';
 import { eSelectSpan } from '@/js/methods';

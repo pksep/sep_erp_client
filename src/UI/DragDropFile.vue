@@ -11,7 +11,7 @@
     >
     <input
       id="docsFileSelected"
-      @change="e => addDock(e)"
+      @change="e => addDock()"
       type="file"
       style="display: none"
       required
@@ -29,12 +29,13 @@
   />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { reactive, ref } from 'vue';
+import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
 
-const props = defineProps(['typeGetFile', 'is_one']);
+const props = withDefaults(defineProps<IDragDropFileProps>(), {});
 const emits = defineEmits(['unmount']);
 
 const state = reactive({

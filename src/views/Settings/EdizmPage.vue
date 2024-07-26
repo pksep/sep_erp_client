@@ -49,11 +49,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddEdizm from '@/components/Edizm/ModalAddEdizm';
 import { computed, onMounted, reactive } from 'vue';
-import { useEdizmStore } from '@/stores/edizm.ts';
+import { useEdizmStore } from '@/stores/edizm';
 
 const edizmStore = useEdizmStore();
 const state = reactive({

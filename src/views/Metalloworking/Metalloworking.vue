@@ -428,7 +428,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
@@ -457,8 +457,8 @@ import { usePrintTable } from '@/extensions/use-print-table';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { dateToFormat } from '@/js';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { handleScroll } from '@/js/pagination';
 
@@ -706,7 +706,7 @@ const returnShipmentsDateModal = izd => {
 };
 
 const exportToExcel = () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');

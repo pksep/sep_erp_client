@@ -20,8 +20,8 @@
           </p>
 
           <div class="table_block">
-            <p><strong>Изделие</strong>: {{ products.length }}</p>
-            <table v-if="products.length">
+            <p><strong>Изделие</strong>: {{ state.products.length }}</p>
+            <table v-if="state.products.length">
               <tbody>
                 <tr>
                   <th colspan="3" rowspan="1">Изделие</th>
@@ -63,8 +63,8 @@
           </div>
 
           <div class="table_block">
-            <p><strong>Сборка</strong>: {{ cbeds.length }}</p>
-            <table v-if="cbeds.length">
+            <p><strong>Сборка</strong>: {{ state.cbeds.length }}</p>
+            <table v-if="state.cbeds.length">
               <tbody>
                 <tr>
                   <th colspan="3" rowspan="1">Сборочная единица</th>
@@ -118,8 +118,8 @@
           </div>
 
           <div class="table_block">
-            <p><strong>Деталь</strong>: {{ detals.length }}</p>
-            <table v-if="detals.length">
+            <p><strong>Деталь</strong>: {{ state.detals.length }}</p>
+            <table v-if="state.detals.length">
               <tbody>
                 <tr>
                   <th colspan="3" rowspan="1">Деталь</th>
@@ -176,7 +176,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Пока непонятно как проверить
@@ -187,17 +187,14 @@
 import { useModal } from '@/extensions/use-modal';
 
 import { reactive, onMounted } from 'vue';
-import { useDeficitStore } from '@/stores/deficit.ts';
+import { useDeficitStore } from '@/stores/deficit';
+import { IModalMaterialParentProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const deficitStore = useDeficitStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps({
-  mat_id: {
-    type: Number
-  }
-});
+const props = withDefaults(defineProps<IModalMaterialParentProps>(), {});
 
 const state = reactive({
   parents: [],

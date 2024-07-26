@@ -113,7 +113,7 @@
   />
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Скомплектованные наборы
@@ -127,16 +127,17 @@ import { useModal } from '@/extensions/use-modal';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
+import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
-const props = defineProps({
-  arr: []
+const props = withDefaults(defineProps<IModalComplectKitProps>(), {
+  arr: () => []
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -148,6 +149,7 @@ const state = reactive({
   selectUserIndex: 0,
   assembles: [],
   docFiles: [],
+  selectKit: null,
   keyWhenModalGenerate: 0,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)

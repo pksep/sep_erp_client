@@ -26,10 +26,14 @@
       </tr>
     </tbody>
     <tr v-for="cb in state.allCbed" :key="cb" class="td-row">
-      <td @dblclick="e => setObject(cb, e.target.parentElement)">
+      <td
+        @dblclick="e => setObject(cb, (e.target as HTMLElement).parentElement)"
+      >
         {{ cb.articl }}
       </td>
-      <td @dblclick="e => setObject(cb, e.target.parentElement)">
+      <td
+        @dblclick="e => setObject(cb, (e.target as HTMLElement).parentElement)"
+      >
         {{ cb.name }}
         <span class="exclamation_item" v-if="cb.attention">!</span>
       </td>
@@ -57,7 +61,7 @@
     @unmount="unmount_prompt"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';

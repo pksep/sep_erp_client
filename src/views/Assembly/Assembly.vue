@@ -202,7 +202,9 @@
           <tr
             v-for="(assemble, inx) of state.getAssembles"
             :key="assemble"
-            @click="e => setObject(assemble, e.target.parentElement)"
+            @click="
+              e => setObject(assemble, (e.target as HTMLElement).parentElement)
+            "
             @dblclick="openIzd(assemble)"
             class="td-row"
           >
@@ -399,7 +401,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
@@ -426,8 +428,8 @@ import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations'
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import { useAssembleStore } from '@/stores/assemble.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAssembleStore } from '@/stores/assemble';
+import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { handleScroll } from '@/js/pagination';
@@ -445,7 +447,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   keyOperationPathModal: null,
-  key_operation_m: false,
+  key_operation_m: 0,
 
   izdForSchipment: null,
   shipmentKey: null,
@@ -676,7 +678,7 @@ const returnShipmentsDateModal = (izd, type) => {
 };
 
 const exportToExcel = async () => {
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');

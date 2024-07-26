@@ -20,7 +20,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /create-production-task Создание производственного задания
@@ -31,32 +31,18 @@
 import { useModal } from '@/extensions/use-modal';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { reactive } from 'vue';
+import { IModalShipmentsListProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const emit = defineEmits(['unmount_set', 'update_data', 'unmount_set_work']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
 
-const props = defineProps({
-  modelsInclude: {
-    type: Array,
-    default: () => [] // [cbed, product, detal]
-  },
-  byCustomer: {
-    type: Array,
-    default: () => ['sclad', 'buyer']
-  },
-  showProductName: {
-    type: Boolean,
-    default: false
-  },
-  showBuyerName: {
-    type: Boolean,
-    default: false
-  },
-  musiltiselect: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IModalShipmentsListProps>(), {
+  modelsInclude: () => [],
+  byCustomer: () => [],
+  showBuyerName: false,
+  showProductName: false,
+  musiltiselect: false
 });
 
 const state = reactive({

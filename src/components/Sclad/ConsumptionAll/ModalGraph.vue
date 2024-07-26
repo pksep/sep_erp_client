@@ -20,7 +20,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /consumptionall Среднестатистическое потребление
@@ -35,6 +35,10 @@ const emit = defineEmits(['unmount']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
 
+/**
+ * @TODO функция не реализована.
+ * @date 22.07.2024
+ */
 const changeDatePicterRange = val => {
   console.log(val);
 };

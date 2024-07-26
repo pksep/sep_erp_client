@@ -75,7 +75,12 @@
                   <td
                     contenteditable="true"
                     @keyup="
-                      e => editArt(inx, e.target.innerText, state.product)
+                      e =>
+                        editArt(
+                          inx,
+                          (e.target as HTMLElement).innerText,
+                          state.product
+                        )
                     "
                   >
                     {{ prod.art }}
@@ -106,7 +111,14 @@
                   <td>
                     <input
                       type="number"
-                      @change="e => editKol(inx, e.target.value, state.product)"
+                      @change="
+                        e =>
+                          editKol(
+                            inx,
+                            (e.target as HTMLInputElement).value,
+                            state.product
+                          )
+                      "
                       min="1"
                       :value="prod.kol"
                     />
@@ -114,7 +126,9 @@
                   <td class="tooltip">
                     <input
                       type="number"
-                      @change="e => editSum(inx, e.target.value)"
+                      @change="
+                        e => editSum(inx, (e.target as HTMLInputElement).value)
+                      "
                       min="1"
                       :value="prod.sum"
                     />
@@ -169,9 +183,7 @@
                 <tr
                   v-for="(prod, inx) of state.scladArr"
                   :key="prod"
-                  :class="
-                    'td-row' + prod.ban === true ? 'delete_operation' : ''
-                  "
+                  :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
                 >
                   <td
                     class="center_block checkbox_parent"
@@ -221,7 +233,12 @@
                     <input
                       type="number"
                       @change="
-                        e => editKol(inx, e.target.value, state.scladArr)
+                        e =>
+                          editKol(
+                            inx,
+                            (e.target as HTMLInputElement).value,
+                            state.scladArr
+                          )
                       "
                       min="0"
                       :value="prod.kol"
@@ -390,7 +407,16 @@
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
             <button class="btn-status">Печать</button>
             <button
               class="btn-status btn-black"
@@ -478,7 +504,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -486,16 +512,16 @@
  * Кликнул на "создать приход"
  */
 
-import ModalKitsList from './ModalKitsList';
+import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
 import { showMessage } from '@/js/';
-import ModalNewPosition from './ModalNewPosition';
+import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/js/edizm';
 import { moreMinusNum } from '@/js/methods';
 import { returnStatus } from '@/js/operation';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { returnShipmentsDate } from '@/js/operation';
-import SelectTypeComing from '../SelectTypeComing.vue';
+import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
@@ -505,17 +531,18 @@ import { returnTypePosition, posToDeliveries } from '@/js/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
-import { useAssembleStore } from '@/stores/assemble.ts';
-import { useProvidersStore } from '@/stores/providers.ts';
+import { useAssembleStore } from '@/stores/assemble';
+import { useProvidersStore } from '@/stores/providers';
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
-import { useMetalworkingStore } from '@/stores/metaloworking.ts';
+import { useAuthStore } from '@/stores/auth';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
+import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -528,23 +555,11 @@ const providerStore = useProvidersStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
-const props = defineProps({
-  parametrs: {
-    type: Number,
-    default: 0
-  },
-  serch_in_array_detals: {
-    type: Array,
-    default: () => []
-  },
-  serch_in_array_cbeds: {
-    type: Array,
-    default: () => []
-  },
-  serch_in_array_materials: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<IModalComingProps>(), {
+  parametrs: 0,
+  serch_in_array_cbeds: () => [],
+  serch_in_array_detals: () => [],
+  serch_in_array_materials: () => []
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -664,7 +679,7 @@ const unmount_kits_list = data => {
     if (isFind) {
       state.selectAssembly.kol = count;
       state.scladArrSelected.push(state.selectAssembly);
-      state.scladArr.splice(inx, 1);
+      state.scladArr.splice(Number(inx), 1);
     }
   }
 

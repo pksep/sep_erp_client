@@ -21,6 +21,7 @@
     "typeRoots": ["./types", "./node_modules/@types"]
   },
   "include": [
+    "global.d.ts",
     "src/*.ts",
     "src/*.js",
     "src/**/*.ts",
@@ -30,7 +31,8 @@
     "src/**/*.vue",
     "tests/**/*.ts",
     "tests/**/*.tsx",
-    "src/**/*.json"
+    "src/**/*.json",
+    "src/js/path.ts"
   ],
   "exclude": ["node_modules"]
 }

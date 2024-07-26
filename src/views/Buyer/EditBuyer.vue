@@ -21,14 +21,16 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek">
+            <tr v-for="(rek, index) in state.obj.rekvisit" :key="index">
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
                   type="text"
                   class="rek"
                   :value="rek.description"
-                  @change="e => changeRek(e.target.value, index)"
+                  @change="
+                    e => changeRek((e.target as HTMLInputElement).value, index)
+                  "
                 />
               </td>
             </tr>
@@ -131,18 +133,18 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { showMessage } from '@/js/';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalAddContact from '@/components/BaseProvider/ModalAddContact';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path.js';
+import { PATH_TO_FILE_CDN } from '@/js/path';
 
 import { useRoute, useRouter } from 'vue-router';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 
@@ -174,7 +176,7 @@ const state = reactive({
 
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
-
+  buyer: null,
   attention: false,
   showModalFile: false,
   fileModalKey: random(1, 999),
@@ -284,17 +286,17 @@ const clickDoc = files => {
 
 const setBuyer = buyer => {
   state.buyer = buyer;
-  state.obj.name = buyer.name;
-  state.obj.inn = buyer.inn;
-  state.obj.cpp = buyer.cpp;
-  state.obj.description = buyer.description;
-  state.attention = buyer.attention;
-  state.id = buyer.id;
-  if (buyer.contacts) state.obj.contact = JSON.parse(buyer.contacts);
+  state.obj.name = buyer?.name;
+  state.obj.inn = buyer?.inn;
+  state.obj.cpp = buyer?.cpp;
+  state.obj.description = buyer?.description;
+  state.attention = buyer?.attention;
+  state.id = buyer?.id;
+  if (buyer?.contacts) state.obj.contact = JSON.parse(buyer.contacts);
 
-  if (buyer.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
+  if (buyer?.rekvisit) state.obj.rekvisit = JSON.parse(buyer.rekvisit);
 
-  if (buyer.documents) state.obj.documents = buyer.documents;
+  if (buyer?.documents) state.obj.documents = buyer.documents;
   state.obj.documents.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
@@ -319,7 +321,7 @@ const addFileModal = () => {
 
 onMounted(async () => {
   if (!route.params.id) router.back();
-  await buyerStore.getById({ id: route.params.id });
+  await buyerStore.getById({ id: Number(route.params.id) });
   setBuyer(state.getSetBuyer);
 });
 </script>

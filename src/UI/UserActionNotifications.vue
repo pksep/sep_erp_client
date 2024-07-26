@@ -12,7 +12,7 @@
             <span @click="destroyInformFolder(item.id)">
               <unicon name="times" fill="black" width="18px" />
             </span>
-            <span @click="reloadPage(item)" style="margin-right: 10px">
+            <span @click="reloadPage()" style="margin-right: 10px">
               <unicon name="sync" fill="green" width="18px" />
             </span>
           </div>
@@ -29,26 +29,22 @@
     </div>
   </div>
 </template>
-<script setup>
-import { useNotificationsStore } from '@/stores/notifications';
+<script setup lang="ts">
 import { useSSEStore } from '@/stores/sse-notifications';
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-const notificationStore = useNotificationsStore();
 const sseStore = useSSEStore();
 const router = useRouter();
 const state = reactive({
   messages: [],
-
   userActionNotified: computed(() => sseStore.getSseNotified)
 });
 
 watch(
-  () => notificationStore.userActionNotified,
+  () => state.userActionNotified,
   newVal => {
     state.messages = newVal;
-    console.log(newVal);
     newVal.forEach(message => {
       setTimeout(() => destroyInformFolder(message), 7000);
     });

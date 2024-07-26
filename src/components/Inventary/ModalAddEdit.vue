@@ -17,7 +17,7 @@
           <span>{{ parametrs.parent.name }}</span>
         </p>
         <div v-if="parametrs.inventary == 'PODTYPE'">
-          <h3>{{ titleapp }} подтипа непроизв. техники и инвентаря</h3>
+          <h3>{{ state.titleapp }} подтипа непроизв. техники и инвентаря</h3>
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
@@ -41,14 +41,23 @@
             >
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /basetech 9. База непосредственной техники и инвентаря ( типы и подтипы )
@@ -57,16 +66,17 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { showMessage } from '../../js';
+import { showMessage } from '@/js';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddEditProps } from '@/components/Inventary/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const authStore = useAuthStore();
 
-const props = defineProps(['parametrs']);
+const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 const state = reactive({
   titleapp: 'Добавление',
   inputs: '',

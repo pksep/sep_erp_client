@@ -4,6 +4,7 @@
     <ShipmentsTableBlock
       :isShowPlus="false"
       :is_print="state.is_print"
+      :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
     />
     <div class="container__out-btn-control">
@@ -35,11 +36,11 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';

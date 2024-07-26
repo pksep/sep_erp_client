@@ -14,7 +14,7 @@
       <tr
         v-for="(cb, inx) in props.listCbed"
         class="td-row"
-        :key="cb"
+        :key="cb.id"
         @click="openCbed(cb.id)"
       >
         <td>{{ inx + 1 }}</td>
@@ -34,7 +34,7 @@
       </tr>
       <tr
         v-for="(detal, inx) in props.listDetal"
-        :key="detal"
+        :key="detal.id"
         @click="openDetal(detal.id)"
         class="td-row"
       >
@@ -57,7 +57,7 @@
         v-for="(material, inx) in props.listPokDet"
         class="td-row"
         @click="openMaterial(material.id)"
-        :key="material"
+        :key="material.id"
       >
         <td>{{ inx + 1 }}</td>
         <td>{{ material.articl }}</td>
@@ -78,7 +78,7 @@
         v-for="(material, inx) in props.materialList"
         class="td-row"
         @click="openMaterial(material.id)"
-        :key="material"
+        :key="material.id"
       >
         <td>{{ inx + 1 }}</td>
         <td>{{ material.articl }}</td>
@@ -123,20 +123,19 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { reactive, defineAsyncComponent } from 'vue';
+import { ITableSptificationProps } from '@/components/CbEd/interfaces/interfaces';
 
-const props = defineProps([
-  'listCbed',
-  'listDetal',
-  'listPokDet',
-  'materialList',
-  'izd',
-  'type_izd'
-]);
+const props = withDefaults(defineProps<ITableSptificationProps>(), {
+  listDetal: () => [],
+  listCbed: () => [],
+  materialList: () => [],
+  listPokDet: () => []
+});
 
 const state = reactive({
   parametrs_detal: null,

@@ -23,15 +23,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-const props = defineProps({
-  len: {
-    type: Number,
-    default: 0
-  }
+import { IPaginationProps } from '@/UI/interfaces/interfaces';
+const props = withDefaults(defineProps<IPaginationProps>(), {
+  len: 0
 });
-
 const emits = defineEmits(['unmount']);
 
 const state = reactive({

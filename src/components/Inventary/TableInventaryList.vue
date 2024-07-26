@@ -44,7 +44,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useInventaryStore } from '@/stores/inventary';

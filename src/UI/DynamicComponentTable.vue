@@ -10,7 +10,7 @@
     <table class="type-table">
       <tbody class="fixed_table_10">
         <tr>
-          <th :class="props.width ? props.width : 'width-350'">
+          <th :class="props.width">
             {{ props.title }}
           </th>
         </tr>
@@ -51,9 +51,10 @@
     </table>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { eSelectSpan } from '@/js/methods';
 import { reactive } from 'vue';
+import { IDynamicComponentTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([
   'search',
@@ -64,14 +65,13 @@ const emit = defineEmits([
   'dbClickMat'
 ]);
 
-const props = defineProps([
-  'items',
-  'type',
-  'title',
-  'width',
-  'attention',
-  'hide_filter_responsibil'
-]);
+const props = withDefaults(defineProps<IDynamicComponentTableProps>(), {
+  items: () => [],
+  width: 'width-350',
+  hide_filter_responsibil: true,
+  attention: false,
+  type: ''
+});
 
 const state = reactive({
   element: null

@@ -12,18 +12,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive } from 'vue';
 import { random } from 'lodash';
+import { ICheckboxProps } from '@/UI/interfaces/interfaces';
 
-const props = defineProps({
-  defaultValue: {
-    type: Boolean,
-    default: false
-  },
-  item: {
-    default: null
-  }
+const props = withDefaults(defineProps<ICheckboxProps>(), {
+  defaultValue: false,
+  item: null
 });
 
 const emits = defineEmits(['unmount']);

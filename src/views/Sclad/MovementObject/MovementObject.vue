@@ -52,7 +52,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js';
 import SelectObject from '@/UI/SelectObject';
@@ -78,6 +78,14 @@ const openComing = hist => {
 
   state.waybill_id = waybill_id;
   state.key_up_coming = random(1, 999);
+};
+
+/**
+ * @TODO функция не реализована.
+ * @date 23.07.2024
+ */
+const changeDatePicterRange = data => {
+  console.log(data);
 };
 
 const unmount_select_object = async data => {

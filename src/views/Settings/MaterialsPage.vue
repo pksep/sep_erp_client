@@ -55,7 +55,7 @@
       v-if="state.keyModals"
       :key="state.keyModals"
       :instance="Number(route.params.instance)"
-      :type_open="typeOpenModal"
+      :type_open="state.typeOpenModal"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -67,7 +67,7 @@ import TableMaterial from '@/components/Materials/TableMaterial';
 import { showMessage } from '@/js';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@/utilits/enums/enums';
 
@@ -103,7 +103,7 @@ const selectedObjectRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
 
-  const data = {
+  const data: any = {
     name: res.name
   };
 
@@ -198,14 +198,14 @@ const removeItem = (type = 'TYPE') => {
 };
 
 onMounted(async () => {
-  const { instance: instanceType } = route.params;
-  if (instanceType == InstansMaterial.parts)
+  const { instance } = route.params;
+  if (Number(instance) == InstansMaterial.parts)
     state.titlePage = '3. Материалы (типы и подтипы)';
-  if (instanceType == InstansMaterial.purchased)
+  if (Number(instance) == InstansMaterial.purchased)
     state.titlePage = '4. Покупные Детали (типы и подтипы)';
-  if (instanceType == InstansMaterial.consumable)
+  if (Number(instance) == InstansMaterial.consumable)
     state.titlePage = '5. Расходные материалы (типы и подтипы)';
 
-  state.instance = instanceType;
+  state.instance = Number(instance);
 });
 </script>

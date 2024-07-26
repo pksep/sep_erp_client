@@ -9,7 +9,7 @@
             :placeholder="props.placeholder"
             required
             v-model="state.input"
-            @keyup.enter="e => key(e.target.value)"
+            @keyup.enter="e => key((e.target as HTMLInputElement).value)"
           />
         </div>
         <div class="icon" @click="key(state.input)">
@@ -36,11 +36,18 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import { useGlobalStore } from '@/stores/global.ts';
+import { useGlobalStore } from '@/stores/global';
+import { ISearchProps } from '@/UI/interfaces/interfaces';
 
 const globalStore = useGlobalStore();
+const props = withDefaults(defineProps<ISearchProps>(), {
+  placeholder: '',
+  search_data: ''
+});
+const emits = defineEmits(['unmount']);
+
 const state = reactive({
   input: '',
   show_history_bar: false,
@@ -48,9 +55,6 @@ const state = reactive({
 
   getHistorySearch: computed(() => globalStore.getHistorySearch)
 });
-
-const props = defineProps(['placeholder', 'search_data']);
-const emits = defineEmits(['unmount']);
 
 const key = val => {
   emits('unmount', val);

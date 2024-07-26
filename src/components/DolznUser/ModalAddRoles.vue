@@ -21,14 +21,23 @@
             <button class="btn-status btn-black" @click="addEditRole">
               Сохранить
             </button>
-            <button class="btn-status" @click="destroyModalF">Отменить</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /dolznuser
@@ -38,11 +47,12 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalAddRolesProps } from '@/components/DolznUser/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const emits = defineEmits(['unmount']);
-const props = defineProps(['parametrs']);
+const props = withDefaults(defineProps<IModalAddRolesProps>(), {});
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 

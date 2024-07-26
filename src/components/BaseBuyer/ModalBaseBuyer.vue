@@ -23,7 +23,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /filebase База Файлов
@@ -31,9 +31,9 @@
  * Кликнул на кнопку "присвоить к..." - "Присвоить к покупателям"
  */
 
-import TableBuyer from './TableBuyer';
+import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useModal } from '@/extensions/use-modal';
 
 const emits = defineEmits(['unmount']);

@@ -104,7 +104,7 @@
   />
   <Loader v-if="state.loader" />
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных Единиц => колонка заказы => список заказов
@@ -113,7 +113,7 @@
  */
 
 import { random } from 'lodash';
-import ModalWorker from './ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { reactive, onMounted } from 'vue';
 import { useDetalStore } from '@/stores/detal';
@@ -122,6 +122,7 @@ import { useProductStore } from '@/stores/product';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { dateToFormat } from '@/js';
+import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -130,17 +131,7 @@ const detalStore = useDetalStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
-const props = defineProps({
-  izd: {},
-  only_byer_order: {
-    type: Boolean,
-    default: false
-  },
-  acess: {
-    type: Boolean,
-    default: false
-  }
-});
+const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 
 const state = reactive({
   key_modal_shipments: random(1, 999),

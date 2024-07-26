@@ -12,7 +12,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /basebuyer База Покупателей
@@ -22,21 +22,19 @@
 
 import { reactive, defineEmits, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
+import { IModalDescriptionProps } from '@/UI/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  parametrs: {
-    type: String
-  }
-});
+const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
 const state = reactive({
   description: 'Нет Примечания'
 });
 
-const closeModal = () => destroyModalF();
+const closeModal = (emitFunction: string, description) =>
+  destroyModalF(emitFunction, description);
 onMounted(() => {
   if (props.parametrs) state.description = props.parametrs;
 });

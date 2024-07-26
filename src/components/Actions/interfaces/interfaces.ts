@@ -1,0 +1,5 @@
+export interface ITableActionProps {
+  typeObjects: any;
+  type: string;
+  responsibleUserId: number;
+}

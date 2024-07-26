@@ -105,15 +105,23 @@
           <label for="file" class="btn-small append_file"
             >Прикрепить файл</label
           >
-          <span v-if="formData.get('document')">{{
-            formData.get('document').name
+          <span v-if="state.formData.get('document')">{{
+            state.formData.get('document').name
           }}</span>
         </div>
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control">
             <div>
-              <button class="btn-status" @click="destroyModalF">Отменить</button
+              <button
+                class="btn-status"
+                @click="
+                  () => {
+                    destroyModalF();
+                  }
+                "
+              >
+                Отменить</button
               ><button
                 v-if="state.hasAcess"
                 class="btn-status btn-black"
@@ -123,7 +131,16 @@
               </button>
             </div>
 
-            <button class="btn-status" @click="destroyModalF">Печать</button>
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Печать
+            </button>
           </div>
         </div>
       </div>
@@ -143,7 +160,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Перемещение склад / производство / офис
@@ -158,7 +175,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useMovingStore } from '@/stores/moving';
@@ -205,7 +222,7 @@ const save = () => {
   state.formData.append('description', state.description);
   state.formData.append('to_user', state.to_user);
   state.formData.append('from_user', state.from_user);
-  state.formData.append('from_sklad', state.from_sklad);
+  state.formData.append('from_sklad', `${state.from_sklad}`);
   state.formData.append('cause', state.cause);
 
   movingStore.fetchCreateMoving(state.formData);

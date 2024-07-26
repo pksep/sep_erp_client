@@ -163,7 +163,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * assembly/operation-assemble/3/Заготовительный-зачистная - Операция: Заготовительный-зачистная
@@ -182,12 +182,13 @@ import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
+import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const marksStore = useMarkStore();
 
-const props = defineProps(['parametrs', 'type_izd', 'mark_id', 'update']);
+const props = withDefaults(defineProps<IModalMarkProps>(), {});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);

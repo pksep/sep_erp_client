@@ -5,18 +5,18 @@
         <div class="left_button" @click="swapMedia('l')">&#8592;</div>
         <div class="img_folder" :style="props.width" v-if="state.file">
           <img
-            v-if="state.file.type == 'img'"
+            v-if="state.file?.type == 'img'"
             class="img_slider"
             @click="img => sizeImg(img.target)"
-            :src="state.file.path"
+            :src="state.file?.path"
           />
           <video
-            v-if="state.file.type == 'movi'"
+            v-if="state.file?.type == 'movi'"
             @click="img => sizeImg(img.target)"
             controls="controls"
             class="img_slider"
           >
-            <source :src="state.file.path" />
+            <source :src="state.file?.path" />
           </video>
         </div>
         <div class="right_button" @click="swapMedia('r')">&#8594;</div>
@@ -24,17 +24,18 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { isEmpty } from 'lodash';
 import { photoPreloadUrl } from '@/js/';
 import { PATH_TO_FILE_CDN } from '@/js/path';
 import { onMounted, reactive } from 'vue';
+import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = defineProps(['data', 'width', 'static', 'width_main']);
+const props = withDefaults(defineProps<IMediaSliderProps>(), {});
 
 const state = reactive({
   files: [],
-  file: {},
+  file: null,
   fPoz: 0
 });
 

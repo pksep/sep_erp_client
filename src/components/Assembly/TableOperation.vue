@@ -350,7 +350,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.pt || 0 }}
+              {{ getTime(ass.current)?.preTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -358,7 +358,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.ht || 0 }}
+              {{ getTime(ass.current)?.helperTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -366,7 +366,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.mt || 0 }}
+              {{ getTime(ass.current)?.mainTime || 0 }}
             </td>
             <td
               v-if="!ass?.current?.marks?.length"
@@ -465,8 +465,12 @@ import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/js';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
+import { useMetalworkingStore } from '@/stores/metaloworking';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/js/pagination';
+import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const router = useRouter();

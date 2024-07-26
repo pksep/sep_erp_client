@@ -6,7 +6,7 @@
       </tr>
       <tr
         v-for="doc in props.arrFileGet"
-        :key="doc"
+        :key="`${doc}`"
         class="td-row"
         @click="element => select(doc, element.target)"
         @dblclick="openFiles(doc)"
@@ -23,19 +23,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/js/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive } from 'vue';
+import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
-const props = defineProps({
-  arrFileGet: {
-    type: Array,
-    default: () => []
-  }
-});
+const props = withDefaults(defineProps<IMiniTableProps>(), {});
 
 const state = reactive({
   tr: null,

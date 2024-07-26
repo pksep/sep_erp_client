@@ -52,23 +52,21 @@
     :acess="state.hasAcess"
   />
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
-import ModalWorker from '../ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { useModal } from '@/extensions/use-modal';
 import { dateToFormat } from '@/js';
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
+import { IModalShipmentsToMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps({
-  izd: {},
-  shipments: []
-});
+const props = withDefaults(defineProps<IModalShipmentsToMaterialProps>(), {});
 
 const state = reactive({
   key_modal_shipments: random(1, 999),
@@ -95,7 +93,7 @@ const openShipments = id => {
 };
 
 onMounted(async () => {
-  if (state.shipments.length) {
+  if (props.shipments.length) {
     state.shipments_arr = props.shipments;
     state.shipments_arr.map(el =>
       isNaN(Number(el?.quantity)) ? 0 : (state.allKolvo += Number(el?.quantity))

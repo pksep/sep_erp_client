@@ -43,11 +43,11 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableAction from '@/components/Actions/TableAction';
 import { onMounted, reactive } from 'vue';
-import { useActionsStore } from '@/stores/actions.ts';
+import { useActionsStore } from '@/stores/actions';
 import { random } from 'lodash';
 
 const actionsStore = useActionsStore();
@@ -58,7 +58,8 @@ const state = reactive({
   keyModalUser: 0,
   responsibleUserId: null,
   type_object: null,
-  actions: []
+  actions: [],
+  selectUserIndex: null
 });
 
 /**
@@ -68,7 +69,6 @@ const state = reactive({
 const selectUser = (type_open = 'set_for_kits', inx = null) => {
   if (type_open === 'set_for_kits') state.selectUserIndex = inx;
 
-  state.type_open_user = type_open;
   state.keyModalUser = random(1, 999);
 };
 

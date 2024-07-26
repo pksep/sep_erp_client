@@ -1,6 +1,9 @@
 import Req, { Reqi } from '@/js/req';
 import { defineStore } from 'pinia';
-import { GetOneProductDto, GetRemainsProductDto } from './dto/product.dto';
+import {
+  GetOneProductDto,
+  GetRemainsProductDto
+} from '@/stores/dto/product.dto';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -50,7 +53,7 @@ export const useProductStore = defineStore('product', {
       const result = res.json();
       return result;
     },
-    async getAllProduct(data) {
+    async getAllProduct(data?) {
       const light = data.light || false;
       const attributes = data.attributes || '[]';
 

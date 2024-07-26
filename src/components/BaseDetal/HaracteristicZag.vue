@@ -11,7 +11,7 @@
         <tr
           class="tr_haracteristic td-row"
           v-for="(har, inx) in state.characteristic"
-          :key="har"
+          :key="inx"
           @click="selectHaracteristicFunction(har, inx)"
         >
           <td>
@@ -19,7 +19,14 @@
               type="text"
               :value="har.name"
               class="inputs-small"
-              @change="e => changeHaracteristic(e.target.value, 'name', inx)"
+              @change="
+                e =>
+                  changeHaracteristic(
+                    (e.target as HTMLInputElement).value,
+                    'name',
+                    inx
+                  )
+              "
             />
           </td>
           <td class="center">
@@ -28,7 +35,14 @@
               :value="har.ez"
               style="width: 50px"
               class="inputs-small center small"
-              @change="e => changeHaracteristic(e.target.value, 'ez', inx)"
+              @change="
+                e =>
+                  changeHaracteristic(
+                    (e.target as HTMLInputElement).value,
+                    'ez',
+                    inx
+                  )
+              "
             />
           </td>
           <td class="center">
@@ -37,7 +51,14 @@
               :value="har.znach"
               style="width: 50px; text-align: center"
               class="inputs-small"
-              @change="e => changeHaracteristic(e.target.value, 'znach', inx)"
+              @change="
+                e =>
+                  changeHaracteristic(
+                    (e.target as HTMLInputElement).value,
+                    'znach',
+                    inx
+                  )
+              "
             />
           </td>
         </tr>
@@ -214,7 +235,7 @@
     />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js';
 import { moreMinusNum } from '@/js/methods';
@@ -222,18 +243,13 @@ import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { onMounted, reactive, watch } from 'vue';
 import { useMaterialStore } from '@/stores/material';
+import { IHaracteristicZagProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 
 const emits = defineEmits(['unmount_har_zam']);
-const props = defineProps({
-  parent: {},
-  mat_zag_props: {},
-  mat_zag_zam_props: {},
-  acess: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<IHaracteristicZagProps>(), {
+  acess: false
 });
 
 const state = reactive({

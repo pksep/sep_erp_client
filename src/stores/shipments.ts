@@ -1,7 +1,7 @@
 import Req, { Reqi } from '@/js/req';
 import { differencesShipments, comparison, shipmentsNull } from '@/js/';
 import { defineStore } from 'pinia';
-import { ShipmentsListPagination } from './dto/shipments.dto';
+import { ShipmentsListPagination } from '@/stores/dto/shipments.dto';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -18,7 +18,7 @@ export const useShipmentStore = defineStore('shipments', {
     _dateSortShipments: [],
     _strSortShipments: [],
 
-    _oneShipments: {}
+    _oneShipments: null
   }),
   getters: {
     getShipments: state => state._shipments,
@@ -83,18 +83,6 @@ export const useShipmentStore = defineStore('shipments', {
       });
       if (!res.ok) return false;
       return true;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    async fetchAllShipments({ light = false }) {
-      const res = await Req(`api/shipments/all/${light}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
     },
     /**
      * @todo удалить. нигде не используется
@@ -299,6 +287,25 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+
+    /**
+     * Получаемм атрибуты для задачи на отгрузку по ID
+     * @param shipmentsId
+     * @param attributes
+     * @returns
+     */
+    async fetchAttributesForShipment(
+      shipmentsId: number,
+      attributes: string[]
+    ) {
+      const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
+        query: {
+          id: shipmentsId,
+          attributes: JSON.stringify(attributes)
+        }
+      });
       return result;
     },
 

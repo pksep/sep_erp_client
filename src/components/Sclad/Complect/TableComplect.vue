@@ -44,7 +44,10 @@
           <th colspan="13"></th>
         </tr>
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
-          <tr @click="e => setTr(ass, e.target.parentElement)" class="td-row">
+          <tr
+            @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
+            class="td-row"
+          >
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -163,7 +166,7 @@
             >
               <img
                 src="@/assets/img/link.jpg"
-                @click="openDeficitForObject(assembly)"
+                @click="openDeficitForObject(ass)"
                 class="link_img"
                 atl="Показать"
               />
@@ -275,7 +278,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
 import { eSelectSpan } from '@/js/methods';
@@ -302,27 +305,19 @@ import {
   nextTick,
   onUnmounted
 } from 'vue';
-import { useAssembleStore } from '@/stores/assemble.ts';
+import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { dateToFormat } from '@/js';
+import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const emit = defineEmits(['unmount_clear_selected_object']);
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: 'all'
-  },
-  parentType: {
-    type: Object,
-    default: null
-  },
-  modelsInclude: {
-    type: Array,
-    default: () => []
-  }
+const props = withDefaults(defineProps<ITableComplectProps>(), {
+  type: 'all',
+  modelsInclude: () => [],
+  parentType: null
 });
 
 const state = reactive({
@@ -349,7 +344,7 @@ const state = reactive({
   type_open: 'open',
   assemblyWorkings: [],
 
-  keyOperationPathModal: false,
+  keyOperationPathModal: 0,
   ass_props: null,
   description: '',
   descriptionKey: random(1, 999),
@@ -458,7 +453,7 @@ const openOperationPath = ass => {
   state.keyOperationPathModal = random(1, 999);
 };
 
-const returnStatusHandle = (status, precent = 0) => {
+const returnStatusHandle = (status, precent = '0') => {
   return returnStatus(status, precent);
 };
 

@@ -56,7 +56,9 @@
           <tr
             v-for="(assemble, inx) of state.getAssembles"
             :key="assemble"
-            @click="e => setObject(assemble, e.target.parentElement)"
+            @click="
+              e => setObject(assemble, (e.target as HTMLElement).parentElement)
+            "
             @dblclick="openIzd(assemble)"
             class="td-row"
           >
@@ -112,7 +114,7 @@
             </td>
             <!-- Потребность по заказам покупателя -->
             <td class="center" id="th10">
-              {{ returnDificits(assemble?.cbed, assemble.type_izd) }}
+              {{ returnDificits(assemble?.cbed) }}
             </td>
             <!-- Дефицит с уч. мин. остатка -->
             <td class="center" id="th11">
@@ -179,7 +181,7 @@
         <button
           class="btn-small"
           v-if="!state.starting_print"
-          @click="starting_print = true"
+          @click="state.starting_print = true"
         >
           Выбрать столбцы для печати
         </button>
@@ -215,7 +217,7 @@
 
     <ModalCbed
       :id="state.open_cbed"
-      :key="cbedModalKey"
+      :key="state.cbedModalKey"
       v-if="state.open_cbed"
     />
     <ModalProduct
@@ -247,7 +249,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/js/';
@@ -268,7 +270,7 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { dateToFormat } from '@/js';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -318,9 +320,7 @@ const state = reactive({
 
   hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
   starting_print: false,
-  getShipments: computed(() => assembleStore.getShipments),
   getAssembles: computed(() => assembleStore.getAssembles),
-  getWorkings: computed(() => assembleStore.getWorkings),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -461,7 +461,7 @@ const exportToExcel = async () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
 
-  let dt = new Date().toLocaleString('ru-RU').split(', ');
+  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
   link.download = `Сборка_${dt}.xlsx`;

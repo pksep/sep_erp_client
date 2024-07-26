@@ -52,10 +52,11 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/js/pagination';
 import { computedClass } from '@/js/methods';
+import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmount_clear_items',
@@ -63,55 +64,19 @@ const emit = defineEmits([
   'sortToMyObject',
   'paginationfunction'
 ]);
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  type: {
-    type: String,
-    default: ''
-  },
-  title: {
-    type: String,
-    default: ''
-  },
-  width: {
-    type: Number,
-    default: 350
-  },
-  attention: {
-    type: Boolean,
-    default: false
-  },
-  isTypeTable: {
-    type: Boolean,
-    default: false
-  },
-  isMainTable: {
-    type: Boolean,
-    default: false
-  },
-  hide_filter_responsibil: {
-    type: Boolean,
-    default: false
-  },
-  count: {
-    type: Number,
-    default: 0
-  },
-  instans: {
-    type: Number,
-    default: 0
-  },
-  subTypeId: {
-    type: Number,
-    default: null
-  },
-  typeId: {
-    type: Number,
-    default: null
-  }
+const props = withDefaults(defineProps<IPaginationTableProps>(), {
+  items: () => [],
+  type: '',
+  title: '',
+  width: 350,
+  attention: false,
+  isTypeTable: false,
+  isMainTable: false,
+  hide_filter_responsibil: true,
+  count: 0,
+  instans: 0,
+  subTypeId: null,
+  typeId: null
 });
 
 const state = reactive({
@@ -218,7 +183,7 @@ const clearPaginationData = () => {
   state.page = 0;
   state.filterByTime = false;
   state.filterByAttention = false;
-  state.isFilteredByOwn = false;
+  state.filtereByOwn = false;
   emit('unmount_clear_items');
 };
 
@@ -231,7 +196,7 @@ const keySearch = async key => {
 
 const updateData = async () => {
   state.loader = true;
-  const data = {
+  const data: any = {
     page: state.page,
     searchString: state.searchString,
     subTypeId: state.subtypeIdFromProps,
@@ -261,7 +226,7 @@ const callPagination = async event => {
     event,
     paginationFetch,
     props.count,
-    props.items.length,
+    props.items?.length,
     changeTableScroll,
     state.isTableScrolling,
     `.${props.type}`,

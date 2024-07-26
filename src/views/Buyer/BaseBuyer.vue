@@ -158,14 +158,14 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
-import random from 'lodash';
+<script setup lang="ts">
+import { random } from 'lodash';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import { useBuyerStore } from '@/stores/buyer';
 import { dateToFormat } from '@/js';

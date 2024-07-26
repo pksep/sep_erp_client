@@ -84,7 +84,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /baseequipment База Оборудования
@@ -96,16 +96,20 @@ import { isEmpty, random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
-
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useEquipmentStore } from '@/stores/equipment.ts';
+import { useEquipmentStore } from '@/stores/equipment';
+import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
+import { useInstrumentStore } from '@/stores/instrument';
+
+const equipmentStore = useEquipmentStore();
+const instrumentStore = useInstrumentStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
-const props = defineProps(['id']);
-const equipmentStore = useEquipmentStore();
+const props = withDefaults(defineProps<IModalInformationProps>(), {});
+
 const state = reactive({
   inputs: '',
   itemFiles: null,
@@ -113,7 +117,8 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  equipment: computed(() => equipmentStore.equipment)
+  equipment: computed(() => equipmentStore.equipment),
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
 const setDocs = dc => {

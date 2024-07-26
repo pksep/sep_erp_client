@@ -46,7 +46,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive } from 'vue';
 import ModalGraph from '@/components/Sclad/ConsumptionAll/ModalGraph';
 import { random } from 'lodash';

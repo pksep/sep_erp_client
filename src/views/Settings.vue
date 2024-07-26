@@ -168,11 +168,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router';
-import Checkbox from '@/UI/Checkbox.vue';
+import Checkbox from '@/UI/Checkbox';
 import { computed, nextTick, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
 const router = useRouter();

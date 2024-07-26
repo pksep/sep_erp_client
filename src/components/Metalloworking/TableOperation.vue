@@ -442,13 +442,13 @@
             <td id="th16" v-if="!state.showNormTime"></td>
             <!-- Норма времени (подготовительное), шт -->
             <td id="th17" class="center" v-if="state.showNormTime">
-              {{ Number(getTime(metal.before)?.pt) || 0 }}
+              {{ Number(getTime(metal.before)?.preTime) || 0 }}
             </td>
             <td id="th18" class="center" v-if="state.showNormTime">
-              {{ Number(getTime(metal.before)?.ht) || 0 }}
+              {{ Number(getTime(metal.before)?.helperTime) || 0 }}
             </td>
             <td id="th19" class="center" v-if="state.showNormTime">
-              {{ Number(getTime(metal.before)?.mt) || 0 }}
+              {{ Number(getTime(metal.before)?.mainTime) || 0 }}
             </td>
             <!-- Норма времени (общее на парт.), ч -->
             <td id="th20" class="center">
@@ -569,6 +569,7 @@ import { dateToFormat } from '@/js';
 import { ModuleInclude } from '@/lib/enum';
 import { handleScroll } from '@/js/pagination';
 import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
+import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

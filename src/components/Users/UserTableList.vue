@@ -26,7 +26,10 @@
           class="td-row"
           v-for="user in state.getUsersPaginate"
           :key="user"
-          @click="e => getUsersAllFolder(user, e.target.parentElement)"
+          @click="
+            e =>
+              getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
+          "
         >
           <td class="tabel-td">{{ user.tabel }}</td>
           <td>{{ user.role ? user.role.name : '' }}</td>
@@ -45,7 +48,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Выбрать сотрудника => Активные пользователи || Архив
@@ -57,17 +60,12 @@ import { eSelectSpan } from '@/js/methods';
 import { handleScroll } from '@/js/pagination';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
+import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
 
 const usersStore = useUsersStore();
-const props = defineProps({
-  ids: {
-    type: Array,
-    default: () => []
-  },
-  isLight: {
-    type: Boolean,
-    default: true
-  }
+const props = withDefaults(defineProps<IUserTableListProps>(), {
+  isLight: true,
+  ids: () => []
 });
 const emits = defineEmits(['unmount_switch_archive', 'unmount_user_to_show']);
 

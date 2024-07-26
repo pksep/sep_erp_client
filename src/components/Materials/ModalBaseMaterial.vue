@@ -93,7 +93,11 @@
           <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
             <button
               class="btn-status"
-              @click="destroyModalF"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
               v-if="!props.getOneMaterial"
             >
               Отменить
@@ -127,7 +131,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Создать изделие
@@ -139,16 +143,14 @@ import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import { useModal } from '@/extensions/use-modal';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
+import { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
-const props = defineProps({
-  getOneMaterial: {},
-  matLightList: {},
-  instanMaterial: {},
-  allMaterial: {}
+const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
+  matLightList: false
 });
 
 const emit = defineEmits(['unmount_material']);

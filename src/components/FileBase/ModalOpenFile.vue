@@ -10,7 +10,7 @@
             <div>
               <div
                 class="span-type-files-pdf"
-                v-if="state.docType.typename == 'docx'"
+                v-if="state.docType?.typename == 'docx'"
               >
                 <iframe
                   id="viewer-frame-pdf"
@@ -21,7 +21,7 @@
               </div>
               <div
                 class="span-type-files-pdf"
-                v-if="state.docType.typename == 'pdf'"
+                v-if="state.docType?.typename == 'pdf'"
               >
                 <iframe
                   id="viewer-frame-pdf"
@@ -33,21 +33,21 @@
               <div
                 class="fb-img-block"
                 v-if="
-                  state.docType.type == 'doc' &&
-                  state.docType.typename != 'pdf' &&
-                  state.docType.typename != 'docx'
+                  state.docType?.type == 'doc' &&
+                  state.docType?.typename != 'pdf' &&
+                  state.docType?.typename != 'docx'
                 "
               >
                 <span class="span-type-files">
-                  .{{ state.docType.typename }}
+                  .{{ state.docType?.typename }}
                 </span>
               </div>
-              <div class="fb-img-block" v-if="state.docType.type == 'img'">
+              <div class="fb-img-block" v-if="state.docType?.type == 'img'">
                 <div class="imgShow-modal-div">
                   <img class="imgShow-modal" :src="state.urlImg" alt="" />
                 </div>
               </div>
-              <div class="fb-img-block" v-if="state.docType.type == 'movi'">
+              <div class="fb-img-block" v-if="state.docType?.type == 'movi'">
                 <div class="imgShow-modal-div">
                   <video controls="controls">
                     <source :src="state.urlImg" />
@@ -89,10 +89,10 @@
                 <button
                   class="btn-small"
                   v-if="
-                    state.docType.type == 'img' ||
-                    state.docType.typename == 'pdf'
+                    state.docType?.type == 'img' ||
+                    state.docType?.typename == 'pdf'
                   "
-                  @click="printDocument(state.urlImg, state.docType.typename)"
+                  @click="printDocument(state.urlImg, state.docType?.typename)"
                 >
                   На печать
                 </button>
@@ -111,7 +111,7 @@
                 <div class="left-block">
                   <h4>Детальная информация</h4>
                   <p>
-                    <b>Файл: </b><span> {{ state.docType.typename }}</span>
+                    <b>Файл: </b><span> {{ state.docType?.typename }}</span>
                   </p>
                   <p>
                     <b>Ответственный: </b>
@@ -216,7 +216,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /basebuyer База покупателей
@@ -230,14 +230,15 @@ import { PATH_TO_FILE_CDN } from '@/js/path';
 import { photoPreloadUrl, showMessage } from '@/js/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useFilesStore } from '@/stores/files.ts';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useFilesStore } from '@/stores/files';
+import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = defineProps(['parametrs']);
+const props = withDefaults(defineProps<IModalOpenFileProps>(), {});
 const emit = defineEmits(['unmount', 'unmount_ava']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -247,7 +248,7 @@ const state = reactive({
   urlImg: '',
   imgShow: false,
   showDocType: false,
-  docType: {},
+  docType: null,
   file: [],
   file_increment: 0,
   is_edit: false,
@@ -369,7 +370,6 @@ onMounted(async () => {
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {
-    state.titleapp = 'Редактирование';
     state.type_document = props.parametrs.type;
     state.description = props.parametrs.description;
     state.responsible_user_id = props.parametrs.responsible_user_id;

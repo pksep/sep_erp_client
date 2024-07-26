@@ -113,7 +113,7 @@
               class="td-row"
               @click="
                 e => {
-                  selectTr(inx, e.target.parentElement);
+                  selectTr(inx, (e.target as HTMLElement).parentElement);
                 }
               "
             >
@@ -130,7 +130,12 @@
                   class="input_kol center"
                   min="1"
                   @change="
-                    e => editKolVo(inx, e.target.value, state.list_cbed_detal)
+                    e =>
+                      editKolVo(
+                        inx,
+                        (e.target as HTMLInputElement).value,
+                        state.list_cbed_detal
+                      )
                   "
                 />
               </td>
@@ -230,7 +235,7 @@
       <TableShipments
         v-if="state.childrens.length"
         :shipmentsArr="state.childrens"
-        :select_sh="state.getOneShipments.id"
+        :select_sh="state.getOneShipments?.id"
         :no_set="true"
       />
     </div>
@@ -320,7 +325,7 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0
@@ -350,7 +355,7 @@ import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
@@ -526,16 +531,16 @@ const selectBuyer = () => {
 };
 
 const editVariable = async () => {
-  state.date_order = state.getOneShipments.date_order;
-  state.date_shipments = state.getOneShipments.date_shipments;
-  state.kol = state.getOneShipments.kol;
-  state.bron = state.getOneShipments.bron;
-  state.base = state.getOneShipments.base;
-  state.buyer = state.getOneShipments.buyer?.id;
-  state.number_order = state.getOneShipments.number_order;
-  state.is_custom_product = state.getOneShipments.is_custom_product;
+  state.date_order = state.getOneShipments?.date_order;
+  state.date_shipments = state.getOneShipments?.date_shipments;
+  state.kol = state.getOneShipments?.kol;
+  state.bron = state.getOneShipments?.bron;
+  state.base = state.getOneShipments?.base;
+  state.buyer = state.getOneShipments?.buyer?.id;
+  state.number_order = state.getOneShipments?.number_order;
+  state.is_custom_product = state.getOneShipments?.is_custom_product;
 
-  if (state.getOneShipments.productId) {
+  if (state.getOneShipments?.productId) {
     const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
@@ -547,12 +552,12 @@ const editVariable = async () => {
       state.name_custom_product = chank?.split('КИ')[1]?.trim();
     }
   }
-  if (state.getOneShipments.documents)
+  if (state.getOneShipments?.documents)
     state.documents = state.getOneShipments.documents;
   try {
-    if (state.getOneShipments.list_cbed_detal)
+    if (state.getOneShipments?.list_cbed_detal)
       state.list_cbed_detal = JSON.parse(state.getOneShipments.list_cbed_detal);
-    if (state.getOneShipments.list_hidden_cbed_detal)
+    if (state.getOneShipments?.list_hidden_cbed_detal)
       state.list_hidden_cbed_detal = JSON.parse(
         state.getOneShipments.list_hidden_cbed_detal
       );
@@ -595,7 +600,7 @@ const addNewPositionProduct = async () => {
       'w'
     );
 
-  const id = state.getOneShipments.parent_id || route.params.id;
+  const id = state.getOneShipments?.parent_id || route.params.id;
 
   state.loader = true;
   await updateData(id);
@@ -763,7 +768,7 @@ const saveOrder = async () => {
 
   try {
     if (route.params.edit === 'true') {
-      data['id'] = state.getOneShipments.id;
+      data['id'] = state.getOneShipments?.id;
       state.formData.append('data', JSON.stringify(data));
 
       state.loader = true;

@@ -6,7 +6,7 @@
     <TableOperationBody
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
-      :name_operaiton="state.name_operaiton"
+      :name_operaiton="state.name_operation"
     />
 
     <div v-if="!state.type_operation_id" style="margin-top: 20px">
@@ -22,16 +22,16 @@
     <Loader v-if="state.loader" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const state = reactive({
-  name_operaiton: '',
+  name_operation: '',
   type_operation_id: null,
   showTableOperation: false,
   loader: false,
