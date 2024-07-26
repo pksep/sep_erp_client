@@ -201,6 +201,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -252,8 +253,9 @@ const state = reactive({
   techProcessID: localStorage.getItem('tpID') || null,
   attention: false,
   data_arr: [],
+  hashObjet: {},
   loader: false,
-  isarticulUniq: -1,
+  idWithThisArticl: -1,
   dataMedia: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -343,9 +345,15 @@ const routeToBaseDetal = res => {
   }, 3000);
 };
 const checkArticulUniq = async () => {
-  const result = await detalStore.checkArticlUniq(state.obj.articl);
-  state.isarticulUniq = result;
-  if (result) {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await detalStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisArticl) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
@@ -356,7 +364,7 @@ const saveDetal = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.isarticulUniq) {
+  if (state.idWithThisArticl) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();

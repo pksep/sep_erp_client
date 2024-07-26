@@ -185,6 +185,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -217,6 +218,7 @@ const state = reactive({
     responsible: '',
     instrumentIdList: []
   },
+  hashObjet: {},
   listInstrument: null,
   idWithThisName: -1,
   loader: false,
@@ -247,8 +249,14 @@ const addInstrument = () => {
 };
 
 const checkNameUniq = async () => {
-  const result = await equipmentStore.checkNameUniq(state.obj.name);
-  state.idWithThisName = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await equipmentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
   if (state.idWithThisName)
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
 };

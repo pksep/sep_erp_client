@@ -176,6 +176,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useInstrumentStore } from '@/stores/instrument';
+import { sha256 } from 'js-sha256';
 
 const instrumentStore = useInstrumentStore();
 const route = useRoute();
@@ -207,7 +208,7 @@ const state = reactive({
   showModalFile: false,
   arrFileGet: [],
   dataMedia: [],
-
+  hashObjet: {},
   loader: false,
   attention: false,
   idWithThisName: -1,
@@ -255,8 +256,14 @@ const addFileModal = () => {
 };
 
 const checkNameUniq = async () => {
-  const result = await instrumentStore.checkNameUniq(state.obj.name);
-  state.idWithThisName = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await instrumentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
   if (state.idWithThisName)
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
 };

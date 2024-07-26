@@ -347,6 +347,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -397,12 +398,12 @@ const state = reactive({
 
   showCbed: false,
   generateKeyCbed: random(1, 999),
-
+  hashObjet: {},
   showModalFile: false,
   fileModalKey: random(1, 999),
   data_arr: [],
   loader: false,
-  isarticulUniq: -1,
+  idWithThisArticl: -1,
   action_modal_key: null,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -468,9 +469,18 @@ const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 const checkArticulUniq = async () => {
-  const result = await cbedStore.checkArticlUniq(state.obj.articl);
-  state.isarticulUniq = result;
-  if (state.isarticulUniq !== Number(route.params.id) && state.isarticulUniq) {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await cbedStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
@@ -481,7 +491,10 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.isarticulUniq !== Number(route.params.id) && state.isarticulUniq) {
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();

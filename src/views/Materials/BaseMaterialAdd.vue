@@ -353,6 +353,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
 import { InstansMaterial } from '@/utilits/enums/enums';
+import { sha256 } from 'js-sha256';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -480,6 +481,7 @@ const state = reactive({
       }
     }
   },
+  hashObjet: {},
   click_short_t_pt: false,
   showModalFile: false,
   fileModalKey: random(1, 999),
@@ -547,8 +549,14 @@ const addProvider = () => {
   state.keyWhenModalListProvider = random(10, 999);
 };
 const checkNameUniq = async () => {
-  const result = await materialStore.checkNameUniq(state.obj.name);
-  state.idWithThisArticl = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await materialStore.checkNameUniq(state.obj.name);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
   if (route.params.type != 'edit') {
     if (state.idWithThisArticl)
       return showMessage(

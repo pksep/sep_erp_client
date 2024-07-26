@@ -204,6 +204,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -233,7 +234,7 @@ const state = reactive({
   },
 
   loader: false,
-
+  hashObjet: {},
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
   attention: false,
@@ -318,8 +319,14 @@ const create = async () => {
 };
 
 const checkNameUniq = async () => {
-  const result = await inventaryStore.checkNameUniq(state.obj.name);
-  state.idWithThisArticl = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await inventaryStore.checkNameUniq(state.obj.name);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
   if (route.params.type != 'edit') {
     if (state.idWithThisArticl)
       return showMessage(

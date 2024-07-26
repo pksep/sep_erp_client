@@ -203,6 +203,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -238,6 +239,7 @@ const state = reactive({
     id: null,
     instrumentIdList: []
   },
+  hashObjet: {},
   idWithThisName: -1,
   loader: false,
   attention: false,
@@ -303,8 +305,14 @@ const saveEquipment = () => {
 };
 
 const checkNameUniq = async () => {
-  const result = await equipmentStore.checkNameUniq(state.obj.name);
-  state.idWithThisName = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await equipmentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
   if (
     state.idWithThisName !== Number(route.params.id) &&
     state.idWithThisName

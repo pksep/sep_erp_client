@@ -315,6 +315,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -346,7 +347,7 @@ const state = reactive({
 
   selectHaracteristic: null,
   selectParametrs: null,
-  isarticulUniq: -1,
+  idWithThisArticl: -1,
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
   variableDensity: 0,
@@ -359,7 +360,7 @@ const state = reactive({
 
   showBFM: false,
   generateKeyBFM: random(1, 999),
-
+  hashObjet: {},
   showCbed: false,
   generateKeyCbed: random(1, 999),
 
@@ -423,9 +424,15 @@ const unmount_tech_process = tp => {
   }
 };
 const checkArticulUniq = async () => {
-  const result = await cbedStore.checkArticlUniq(state.obj.articl);
-  state.isarticulUniq = result;
-  if (state.isarticulUniq) {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await cbedStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisArticl) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
@@ -436,7 +443,7 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.isarticulUniq) {
+  if (state.idWithThisArticl) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();

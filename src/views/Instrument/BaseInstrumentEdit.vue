@@ -171,6 +171,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -203,7 +204,7 @@ const state = reactive({
   keyModalUser: 0,
   loader: false,
   attention: false,
-
+  hashObjet: {},
   fileModalKey: random(1, 999),
   showModalFile: false,
   arrFileGet: [],
@@ -227,8 +228,14 @@ const unmount_user = async user => {
 };
 
 const checkNameUniq = async () => {
-  const result = await instrumentStore.checkNameUniq(state.obj.name);
-  state.idWithThisName = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await instrumentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
   if (
     state.idWithThisName !== Number(route.params.id) &&
     state.idWithThisName

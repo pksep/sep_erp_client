@@ -242,6 +242,7 @@ import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { showMessage } from '@/js';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -290,6 +291,7 @@ const state = reactive({
   showModalFile: false,
   fileModalKey: random(1, 999),
   dataMedia: [],
+  hashObjet: {},
   getSetProvider: computed(() => providerStore.getSetProvider),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
@@ -355,8 +357,14 @@ const changeRek = (e, inx) => {
   });
 };
 const checkNameUniq = async () => {
-  const result = await providerStore.checkNameUniq(state.obj.name);
-  state.idWithThisArticl = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await providerStore.checkNameUniq(state.obj.name);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
   if (!route.params.id) {
     if (state.idWithThisArticl)
       return showMessage(

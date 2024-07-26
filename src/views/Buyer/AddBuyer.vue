@@ -152,6 +152,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -181,7 +182,7 @@ const state = reactive({
   idWithThisName: -1,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
-
+  hashObjet: {},
   attention: false,
   showModalFile: false,
   fileModalKey: random(1, 999),
@@ -227,8 +228,14 @@ const changeRek = (e, inx) => {
 };
 
 const checkNameUniq = async () => {
-  const result = await buyerStore.checkNameUniq(state.obj.name);
-  state.idWithThisName = result;
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await buyerStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
   if (state.idWithThisName)
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
 };

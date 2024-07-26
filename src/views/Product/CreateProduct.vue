@@ -344,6 +344,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -389,10 +390,10 @@ const state = reactive({
 
   showBFM: false,
   generateKeyBFM: random(1, 999),
-
+  hashObjet: {},
   showCbed: false,
   generateKeyCbed: random(1, 999),
-  isarticulUniq: -1,
+  idWithThisArticl: -1,
   showModalFile: false,
   fileModalKey: random(1, 999),
   data_arr: [],
@@ -456,9 +457,15 @@ const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 const checkArticulUniq = async () => {
-  const result = await productStore.checkArticlUniq(state.obj.articl);
-  state.isarticulUniq = result;
-  if (result) {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await productStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisArticl) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
@@ -470,7 +477,7 @@ const saveProduct = async () => {
       'w'
     );
   }
-  if (state.isarticulUniq) {
+  if (state.idWithThisArticl) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 
