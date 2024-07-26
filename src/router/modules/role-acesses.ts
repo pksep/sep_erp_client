@@ -16,11 +16,13 @@ const routesAcesses = async (
     rolesLoaded = true;
   }
 
-  const { accesses } = authStore.getRoleAccesses;
-  if (!accesses) {
+  if (!authStore?.getRoleAccesses?.accesses) {
     next(from.path);
   } else {
-    const hasAccess = accessesFunction(to.path, accesses);
+    const hasAccess = accessesFunction(
+      to.path,
+      authStore.getRoleAccesses.accesses
+    );
 
     if (!hasAccess) {
       showMessage(

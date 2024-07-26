@@ -8,7 +8,7 @@ import {
 } from 'vue-router';
 import { routes } from '@/router/routes';
 import { isAuth } from '@/router/modules/auth';
-import routesAcesses from '@/router/modules/role-acesses';
+// import routesAcesses from '@/router/modules/role-acesses';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
 import { useSolidworksStore } from '@/stores/solidworks';
@@ -35,10 +35,10 @@ router.beforeEach(
     if (to.path === '/solidworks-oidc' && authStore.getAuth?.token) {
       const solidworksStore = useSolidworksStore();
       solidworksStore.redirectToSolidWorks(authStore.getAuth.token);
+      next();
+    } else {
+      await isAuth(to, from, next);
     }
-
-    isAuth();
-    await routesAcesses(to, from, next);
   }
 );
 
