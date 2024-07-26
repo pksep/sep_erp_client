@@ -480,11 +480,7 @@ const saveCbed = async () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage(
-    '',
-    'Сборочная единица усешно создана. Перенаправление на главную страницу...',
-    's'
-  );
+  showMessage('', 'Сборочная единица усешно создана', 's');
 
   const res = await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {

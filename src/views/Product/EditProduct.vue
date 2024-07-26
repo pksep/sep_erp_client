@@ -537,18 +537,10 @@ const saveProduct = async () => {
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
-    showMessage(
-      '',
-      'Изделие успешно обновлена. Перенаправление на главную страницу...',
-      's'
-    );
+    showMessage('', 'Изделие успешно обновлена.', 's');
     await productStore.updateProduct(state.formData);
   } else {
-    showMessage(
-      '',
-      'Изделие успешно создано. Перенаправление на главную страницу...',
-      's'
-    );
+    showMessage('', 'Изделие успешно создано.', 's');
     productStore.createNewProduct(state.formData);
   }
 

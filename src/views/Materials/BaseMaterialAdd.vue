@@ -625,8 +625,7 @@ const save = async (id = null) => {
 
   const res = await materialStore.createNewMaterial(state.formData);
   state.loader = false;
-  res &&
-    showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
+  res && showMessage('', 'Успешно!', 's');
   setTimeout(() => {
     router.push('/basematerial');
     navigationStore.delitPathNavigate(route.path);

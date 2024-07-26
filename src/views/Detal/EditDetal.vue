@@ -456,20 +456,10 @@ const saveDetal = async () => {
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
     const res = await detalStore.createNewDetal(state.formData);
-    res &&
-      showMessage(
-        '',
-        'Деталь успешно создана. Перенаправление на главную страницу...',
-        's'
-      );
+    res && showMessage('', 'Деталь успешно создана.', 's');
   } else {
     const res = await detalStore.fetchUpdateDetal(state.formData);
-    res &&
-      showMessage(
-        '',
-        'Деталь успешно обновлена. Перенаправление на главную страницу...',
-        's'
-      );
+    res && showMessage('', 'Деталь успешно обновлена.', 's');
   }
 
   clearData();
