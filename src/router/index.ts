@@ -8,7 +8,6 @@ import {
 } from 'vue-router';
 import { routes } from '@/router/routes';
 import { isAuth } from '@/router/modules/auth';
-// import routesAcesses from '@/router/modules/role-acesses';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
 import { useSolidworksStore } from '@/stores/solidworks';
