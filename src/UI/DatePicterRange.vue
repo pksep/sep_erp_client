@@ -23,7 +23,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, onUpdated, reactive, watch, defineProps } from 'vue';
-import { comparison, dataFormat } from '@/js';
+import { comparison, dataFormat } from '@/utils';
 import { IDatePicterRangeProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IDatePicterRangeProps>(), {

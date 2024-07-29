@@ -260,7 +260,7 @@
  */
 
 import { reactive, computed, onMounted } from 'vue';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditMatProps } from '@/components/Materials/interfaces/interfaces';

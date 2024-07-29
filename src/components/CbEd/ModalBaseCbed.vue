@@ -115,9 +115,9 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onBeforeMount, reactive } from 'vue';

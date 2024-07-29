@@ -1,5 +1,5 @@
-import { comparisonTimestamp } from '@/js/';
-import { moreMinusNum } from '@/js/methods';
+import { comparisonTimestamp } from '@/utils/';
+import { moreMinusNum } from '@/utils/methods';
 import { returnCountIzdType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {

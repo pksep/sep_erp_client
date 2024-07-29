@@ -1,4 +1,4 @@
-import Req from '@/js/req';
+import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useTechProcess = defineStore('techProcess', {

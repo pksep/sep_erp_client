@@ -87,12 +87,12 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShComplitProps } from '@/components/IssueShipment/interfaces/interfaces';

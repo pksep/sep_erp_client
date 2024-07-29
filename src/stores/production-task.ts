@@ -1,4 +1,4 @@
-import { Reqi } from '@/js/req';
+import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   ICreateProductionTaskData,

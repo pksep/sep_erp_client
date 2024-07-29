@@ -72,7 +72,7 @@
 <script lang="ts" setup>
 import { onMounted, reactive, computed } from 'vue';
 import { useUsersStore } from '@/stores/users';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 
 interface IPOTableByTypeOperationProps {
   items: any[];

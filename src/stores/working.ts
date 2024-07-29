@@ -1,5 +1,5 @@
-import Req, { Reqi } from '@/js/req';
-import { differencesShipments } from '@/js/';
+import Req, { Reqi } from '@/utils/req';
+import { differencesShipments } from '@/utils/';
 import { defineStore } from 'pinia';
 
 /**

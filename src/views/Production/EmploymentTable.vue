@@ -24,7 +24,12 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item of props.items" :key="item.userId">
+        <tr
+          v-for="item of props.items"
+          :key="item.userId"
+          class="td-row"
+          @click="openOnlineTablo(item.userId)"
+        >
           <td class="center">{{ item.tabel }}</td>
           <td class="center">{{ item.login }}</td>
           <td class="center">{{ item.operation }}</td>
@@ -50,9 +55,17 @@
 </template>
 <script setup lang="ts">
 import { IEmploymentTableProps } from '@/views/Production/interface/employment';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const props = withDefaults(defineProps<IEmploymentTableProps>(), {});
 
 const commonExecutionTime = ({ positions }) =>
   positions.reduce((previous, current) => previous + current.executionTime, 0);
+
+const openOnlineTablo = (userId: number): void => {
+  const { href } = router.resolve({ path: `/online-board/${userId}` });
+  window.open(href, '_blank');
+};
 </script>

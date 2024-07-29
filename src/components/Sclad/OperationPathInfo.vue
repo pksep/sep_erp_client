@@ -139,12 +139,12 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { returnKolvoCreate } from '@/js/operation';
+import { returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalDescription from '@/UI/ModalDescription';
-import { worksHors, workingForMarks } from '@/js/operation';
-import { showMessage } from '@/js';
-import { eSelectSpan } from '@/js/methods';
+import { worksHors, workingForMarks } from '@/utils/operation';
+import { showMessage } from '@/utils';
+import { eSelectSpan } from '@/utils/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';

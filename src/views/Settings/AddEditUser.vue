@@ -214,11 +214,11 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DatePicterCustom from '@/UI/DatePicter';
-import { photoPreloadUrl, showMessage } from '@/js/';
+import { photoPreloadUrl, showMessage } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { isEmpty, random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import { useUsersStore } from '@/stores/users';
@@ -311,25 +311,25 @@ const saveData = async () => {
 
     const res: any = await usersStore.updateUser(state.formData);
 
-    setTimeout(() => router.push('/employee/'), 4000);
+    setTimeout(() => window.location.reload(), 3000);
     if (res.ok) {
       return showMessage('', 'Данные переданны для обработки на сервер', 'w');
     }
 
     return showMessage('', 'Произошла ошибка на сервере', 'e');
+  } else {
+    state.loader = true;
+    const { type, message, result } = await usersStore.saveUser(state.formData);
+    state.loader = false;
+    setTimeout(() => {
+      router.push({
+        path: `/employee/edit/${result.id}`
+      });
+    }, 3000);
+
+    if (type === 'error') return showMessage('Ошибка', message, 'e');
+    showMessage('Успешно', 'Пользователь успешно создан', 's');
   }
-
-  state.loader = true;
-  const { type, message, result } = await usersStore.saveUser(state.formData);
-  state.loader = false;
-  setTimeout(() => {
-    router.push({
-      path: `/employee/edit/${result.id}`
-    });
-  }, 3000);
-
-  if (type === 'error') return showMessage('Ошибка', message, 'e');
-  showMessage('Успешно', 'Пользователь успешно создан', 's');
 };
 
 const setAvatar = e => {

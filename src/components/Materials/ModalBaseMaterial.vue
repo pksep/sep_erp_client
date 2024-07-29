@@ -138,7 +138,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList';

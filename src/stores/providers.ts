@@ -1,5 +1,5 @@
-import Req, { Reqi } from '@/js/req';
-import { sortState } from '@/js/';
+import Req, { Reqi } from '@/utils/req';
+import { sortState } from '@/utils/';
 import { defineStore } from 'pinia';
 
 export const useProvidersStore = defineStore('providers', {
@@ -44,6 +44,20 @@ export const useProvidersStore = defineStore('providers', {
     getMaterialPTProvider: state => state._subtypeMaterial
   },
   actions: {
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/provider/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
+      const result = await res.json();
+      return result;
+    },
     async fetchGetProviders() {
       const res = await Req(`api/provider`);
       if (!res.ok) return false;
@@ -118,6 +132,7 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveries(result);
       return result;
     },
+
     async fetchGetDeliveriesPagination(data) {
       const res = await Req(`api/deliveries/pagination`, {
         method: 'post',

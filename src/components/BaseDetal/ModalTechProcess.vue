@@ -275,11 +275,11 @@
  * Кликнул на заголовок Технологический процесс
  */
 
-import { showMessage } from '@/js/';
-import { photoPreloadUrl } from '@/js/';
+import { showMessage } from '@/utils/';
+import { photoPreloadUrl } from '@/utils/';
 import { random, isEmpty } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { eSelectSpan } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';

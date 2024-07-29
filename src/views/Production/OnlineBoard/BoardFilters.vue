@@ -17,6 +17,17 @@
         <h4>Сортировка по родителям:</h4>
         <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
       </div>
+      <div v-if="Number(route.params.userIdByProductionTask)">
+        <h4>Сортировка по ПЗ для сотрудника</h4>
+        <p>
+          <strong>ФИО: </strong>
+          <span>{{ state.userInformation?.initial }}</span>
+        </p>
+        <p>
+          <strong>Табель: </strong>
+          <span>{{ state.userInformation?.tabel }}</span>
+        </p>
+      </div>
       <div>
         <h4>Сортировка по операции или сотруднику</h4>
         <MiniNavigation
@@ -62,14 +73,14 @@
       :showProductName="true"
       :showBuyerName="true"
       :byCustomer="state.shipmentsCustomer"
-      @unmount_set="data => unmountShipments(ShipmentsType.buyer, data)"
-      @unmount_set_work="data => unmountShipments(ShipmentsType.sclad, data)"
+      @unmount_set="data => unmountShipments(OrderTypeEnum.buyer, data)"
+      @unmount_set_work="data => unmountShipments(OrderTypeEnum.sclad, data)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
 import { IStateBoardFilter } from './interfaces/interface';
@@ -78,11 +89,13 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { WorkingType } from '@/stores/enums/production-task';
+import { useRoute } from 'vue-router';
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import { useUsersStore } from '@/stores/users';
 
-enum ShipmentsType {
-  sclad = 'sclad',
-  buyer = 'buyer'
-}
+const route = useRoute();
+
+const userStore = useUsersStore();
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IStateBoardFilter>({
@@ -102,12 +115,18 @@ const state = reactive<IStateBoardFilter>({
     byOrder: {
       customer: null,
       orderId: null
+    },
+    userByProductioinTask: {
+      filterIt: route.params.userIdByProductionTask ? true : false,
+      userId: Number(route.params.userIdByProductionTask),
+      productionTaskIds: []
     }
   },
 
   shipmentsModalKey: null,
   shipmentsInclude: [],
-  shipmentsCustomer: [ShipmentsType.sclad, ShipmentsType.buyer]
+  shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
+  userInformation: null
 });
 
 const randomUUID = () => uuidv4();
@@ -128,8 +147,8 @@ const unmountNavOrder = result => {
     orderId: null
   };
 
-  if (result === 2) state.shipmentsCustomer = [ShipmentsType.buyer];
-  else if (result === 3) state.shipmentsCustomer = [ShipmentsType.sclad];
+  if (result === 2) state.shipmentsCustomer = [OrderTypeEnum.buyer];
+  else if (result === 3) state.shipmentsCustomer = [OrderTypeEnum.sclad];
   else {
     return emit('unmount', state.filterObject);
   }
@@ -147,10 +166,9 @@ const unmounEmployeOrOperation = result => {
 };
 
 const unmountByProductionType = result => {
-  state.filterObject.productionWorkType = [
-    WorkingType.metall,
-    WorkingType.metall
-  ][--result];
+  state.filterObject.productionWorkType = [WorkingType.metall, WorkingType.ass][
+    --result
+  ];
 
   emit('unmount', state.filterObject);
 };
@@ -168,12 +186,18 @@ const unmountSearch = str => {
   emit('unmount', state.filterObject);
 };
 
-const unmountShipments = (type: ShipmentsType, data) => {
+const unmountShipments = (type: OrderTypeEnum, data) => {
   state.filterObject.byOrder.orderId = data.id || null;
   state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
 
   emit('unmount', state.filterObject);
 };
+
+onMounted(async () => {
+  state.userInformation = Number(route.params.userIdByProductionTask)
+    ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
+    : null;
+});
 </script>
 
 <style scoped>

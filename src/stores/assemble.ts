@@ -1,9 +1,9 @@
-import Req, { Reqi } from '@/js/req';
+import Req, { Reqi } from '@/utils/req';
 import {
   moreMinusNum,
   precentWorksAsOperation,
   sortDateShipmentsWorkings
-} from '@/js/methods';
+} from '@/utils/methods';
 import { defineStore } from 'pinia';
 import {
   GetAllAssembleKitDto,

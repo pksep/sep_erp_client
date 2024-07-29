@@ -1,4 +1,4 @@
-import Req from '@/js/req';
+import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useInventaryStore = defineStore('inventary', {
@@ -45,6 +45,20 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) return false;
       const result = await res.json();
       this.pushAllInventaryTypePagination(result);
+    },
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/inventary/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
+      const result = await res.json();
+      return result;
     },
     async fetchInventarySubypePagination(data) {
       const res = await Req(`api/inventary/pagination/subtype`, {

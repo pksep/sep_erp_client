@@ -401,28 +401,29 @@
 
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { moreMinusNum } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { returnDificit } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { returnDificit } from '@/utils/methods';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
-import { statusWorkings, returnStatus } from '@/js/operation';
+import { statusWorkings, returnStatus } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { dateToFormat } from '@/js';
-import { handleScroll } from '@/js/pagination';
+import { dateToFormat } from '@/utils';
+import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -493,8 +494,8 @@ const unmount_operation_path_metal = async metall => {
 
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);
-const selectUser = type_open => {
-  state.type_open_user = type_open;
+
+const selectUser = () => {
   state.keyModalUser = random(1, 999);
 };
 
@@ -507,9 +508,11 @@ const unmount_user = async user => {
     state.loader = false;
   }
 };
+
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === 'detal') {
+  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
     await clearAllMetallworking();
+
     return null;
   }
   const { select_type, obj } = data;
@@ -728,7 +731,7 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const clearAllMetallworking = async data => {
+const clearAllMetallworking = async (data?) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {

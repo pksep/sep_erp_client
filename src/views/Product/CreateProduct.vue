@@ -8,7 +8,11 @@
       </p>
       <p>
         <span>Артикул: </span
-        ><input type="text" v-model.trim="state.obj.articl" />
+        ><input
+          type="text"
+          v-model.trim="state.obj.articl"
+          @blur="checkArticulUniq"
+        />
       </p>
       <p>
         <span>Наименование: </span
@@ -301,7 +305,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
@@ -309,13 +313,14 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -358,10 +363,10 @@ const state = reactive({
 
   showBFM: false,
   generateKeyBFM: random(1, 999),
-
+  hashObjet: {},
   showCbed: false,
   generateKeyCbed: random(1, 999),
-
+  idWithThisArticl: -1,
   showModalFile: false,
   fileModalKey: random(1, 999),
   data_arr: [],
@@ -373,20 +378,6 @@ const state = reactive({
   )
 });
 
-watch(
-  () => state.obj.articl,
-  function (val, last_val) {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-    }
-  }
-);
 const setDocs = doc => {
   console.log(doc);
 };
@@ -417,13 +408,35 @@ const unmount_material = mat => {
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
 
+const checkArticulUniq = async () => {
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await productStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
+
 const saveProduct = async () => {
-  if (state.obj.name.length < 3)
+  if (state.obj.name.length < 3) {
     return showMessage(
       '',
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  }
+  if (state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
 
   if (!state.formData) state.formData = new FormData();
 

@@ -1,10 +1,10 @@
-import Req, { Reqi } from '@/js/req';
-import { comparison, toFormatString } from '@/js/';
+import Req, { Reqi } from '@/utils/req';
+import { comparison, toFormatString } from '@/utils/';
 import {
   precentWorksAsOperation,
   sortDateShipmentsWorkings
-} from '@/js/methods';
-import { returnKolvoCreate } from '@/js/operation';
+} from '@/utils/methods';
+import { returnKolvoCreate } from '@/utils/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';

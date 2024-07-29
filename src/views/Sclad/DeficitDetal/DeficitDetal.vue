@@ -301,8 +301,8 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/js';
-import { lessPlusNum } from '@/js/methods';
+import { dateToFormat, showMessage } from '@/utils';
+import { lessPlusNum } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';

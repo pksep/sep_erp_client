@@ -78,13 +78,13 @@
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import PATH_TO_SERVER from '@/js/path';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import PATH_TO_SERVER from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();

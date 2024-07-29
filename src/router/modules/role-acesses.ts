@@ -1,5 +1,5 @@
-import accessesFunction from '@/js/assets';
-import { showMessage } from '@/js';
+import accessesFunction from '@/utils/assets';
+import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 
@@ -16,23 +16,25 @@ const routesAcesses = async (
     rolesLoaded = true;
   }
 
-  const { accesses } = authStore.getRoleAccesses;
-
-  if (!accesses) {
+  if (!authStore?.getRoleAccesses?.accesses) {
     next(from.path);
-  }
-  const hasAccess = accessesFunction(to.path, accesses);
-
-  if (!hasAccess) {
-    showMessage(
-      'Ограниченный доступ',
-      'У вас нет доступа к данной странице',
-      'w'
+  } else {
+    const hasAccess = accessesFunction(
+      to.path,
+      authStore.getRoleAccesses.accesses
     );
-    next(from.path);
-  }
 
-  next();
+    if (!hasAccess) {
+      showMessage(
+        'Ограниченный доступ',
+        'У вас нет доступа к данной странице',
+        'w'
+      );
+      next(from.path);
+    } else {
+      next();
+    }
+  }
 };
 
 export default routesAcesses;

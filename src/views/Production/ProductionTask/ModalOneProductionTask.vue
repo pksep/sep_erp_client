@@ -50,7 +50,7 @@ import { onMounted, reactive } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable';
 
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 
 const productionTaskStore = useProductionTaskStore();
 

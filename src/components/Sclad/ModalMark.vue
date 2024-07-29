@@ -172,10 +172,10 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
-import { afterAndBeforeOperation, returnKolvoCreate } from '@/js/operation';
+import { afterAndBeforeOperation, returnKolvoCreate } from '@/utils/operation';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';

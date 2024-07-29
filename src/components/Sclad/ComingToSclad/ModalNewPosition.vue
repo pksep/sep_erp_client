@@ -59,7 +59,7 @@
  * Кликнул на "создать приход" -> поставщик -> добавить новый
  */
 
-import { returnTypePosition } from '@/js/methods';
+import { returnTypePosition } from '@/utils/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';

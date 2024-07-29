@@ -152,7 +152,7 @@
  */
 
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { useModal } from '@/extensions/use-modal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -164,7 +164,7 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 import { IModalBaseProductAllProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();

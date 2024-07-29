@@ -405,15 +405,15 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { moreMinusNum } from '@/js/methods';
-import { statusWorkings } from '@/js/operation';
+import { dateToFormat, showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { moreMinusNum } from '@/utils/methods';
+import { statusWorkings } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/js/operation';
+import { precentWorksAsOperation } from '@/utils/operation';
 import {
   computed,
   onBeforeUnmount,
@@ -432,7 +432,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
 const productStore = useProductStore();
@@ -524,8 +524,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th14'
 ]);
 
-const selectUser = type_open => {
-  state.type_open_user = type_open;
+const selectUser = () => {
   state.keyModalUser = random(1, 999);
 };
 

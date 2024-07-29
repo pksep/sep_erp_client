@@ -513,21 +513,21 @@
  */
 
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
-import { returnEzName } from '@/js/edizm';
-import { moreMinusNum } from '@/js/methods';
-import { returnStatus } from '@/js/operation';
+import { returnEzName } from '@/utils/edizm';
+import { moreMinusNum } from '@/utils/methods';
+import { returnStatus } from '@/utils/operation';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import { returnShipmentsDate } from '@/js/operation';
+import { returnShipmentsDate } from '@/utils/operation';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import { returnTypePosition, posToDeliveries } from '@/js/methods';
+import { returnTypePosition, posToDeliveries } from '@/utils/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';

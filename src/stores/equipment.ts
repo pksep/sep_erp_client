@@ -1,5 +1,5 @@
-import Req from '@/js/req';
-import { sortState } from '../js/index';
+import Req from '@/utils/req';
+import { sortState } from '@/utils';
 import { defineStore } from 'pinia';
 
 export const useEquipmentStore = defineStore('equipment', {
@@ -60,6 +60,22 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       this.pushAllEquipmentSubtypePagination(result);
     },
+
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/equipment/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
+      const result = await res.json();
+      return result;
+    },
+
     async fetchEquipmentPagination(data) {
       const res = await Req(`api/equipment/pagination/equipment`, {
         method: 'post',

@@ -5,7 +5,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span
-          ><input type="text" v-model.trim="state.obj.name" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -183,7 +187,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { isEmpty, random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -191,7 +195,7 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { useEquipmentStore } from '@/stores/equipment';
 import { reactive, computed, onMounted, onUpdated } from 'vue';
@@ -199,6 +203,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -234,7 +239,8 @@ const state = reactive({
     id: null,
     instrumentIdList: []
   },
-
+  hashObjet: {},
+  idWithThisName: Number(route.params.id),
   loader: false,
   attention: false,
   showModalFile: false,
@@ -261,7 +267,12 @@ const saveEquipment = () => {
     return showMessage('', 'Выберите тип', 'w');
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
-
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('name', state.obj.name);
@@ -291,6 +302,23 @@ const saveEquipment = () => {
   }
 
   setTimeout(() => window.location.reload(), 3000);
+};
+
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await equipmentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
 };
 
 const addInstrument = () => {

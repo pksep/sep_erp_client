@@ -159,8 +159,8 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
-import { returnShipmentsDate } from '@/js/operation';
+import { eSelectSpan } from '@/utils/methods';
+import { returnShipmentsDate } from '@/utils/operation';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';

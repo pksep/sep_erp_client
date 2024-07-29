@@ -12,7 +12,11 @@
       <div class="block">
         <div>
           <span class="span-title">Наименование: </span
-          ><input type="text" v-model.trim="state.obj.name" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <span class="span-title">Материал: </span>
           <span v-if="state.getLinkId == 0">Все типы</span>
           <span v-if="state.getLinkId == 1">Материалы для деталей</span>
@@ -334,7 +338,7 @@
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, onMounted, watch } from 'vue';
@@ -343,12 +347,13 @@ import MiniTableDocument from '@/components/FileBase/MiniTable';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
 import { InstansMaterial } from '@/utilits/enums/enums';
+import { sha256 } from 'js-sha256';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -362,6 +367,7 @@ const state = reactive({
   arrFileGet: [],
   isEditTypeSubtype: false,
   itemFiles: null,
+  idWithThisArticl: -1,
   formData: null,
   showProvider: false,
   providers: [],
@@ -475,6 +481,7 @@ const state = reactive({
       }
     }
   },
+  hashObjet: {},
   click_short_t_pt: false,
   showModalFile: false,
   fileModalKey: random(1, 999),
@@ -541,7 +548,29 @@ const addProvider = () => {
   state.showProvider = true;
   state.keyWhenModalListProvider = random(10, 999);
 };
-
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await materialStore.checkNameUniq(state.obj.name);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (route.params.type != 'edit') {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
+};
 const save = async (id = null) => {
   if (route.params.type != 'edit') {
     if (state.obj.name == '')
@@ -550,8 +579,16 @@ const save = async (id = null) => {
       return showMessage('', 'Выберите Подтип для материала', 'w');
     if (!state.rootMaterial)
       return showMessage('', 'Выберите Тип для материала', 'w');
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
   }
-
+  if (state.idWithThisArticl !== Number(id) && state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   const dat = state.obj;
 
   if (!state.formData) state.formData = new FormData();
@@ -588,8 +625,7 @@ const save = async (id = null) => {
 
   const res = await materialStore.createNewMaterial(state.formData);
   state.loader = false;
-  res &&
-    showMessage('', 'Успешно!. Перенаправление на главную страницу...', 's');
+  res && showMessage('', 'Успешно!', 's');
   setTimeout(() => {
     router.push('/basematerial');
     navigationStore.delitPathNavigate(route.path);

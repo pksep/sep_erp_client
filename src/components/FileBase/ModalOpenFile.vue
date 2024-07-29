@@ -226,8 +226,8 @@
 
 import print from 'print-js';
 import { isArray } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { photoPreloadUrl, showMessage } from '@/js/';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { photoPreloadUrl, showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useFilesStore } from '@/stores/files';

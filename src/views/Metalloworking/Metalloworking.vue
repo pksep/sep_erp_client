@@ -433,10 +433,10 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { moreMinusNum } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { moreMinusNum } from '@/utils/methods';
 import SelectObject from '@/UI/SelectObject';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -451,17 +451,17 @@ import {
   ref
 } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import { statusWorkings, returnStatus } from '@/js/operation';
+import { statusWorkings, returnStatus } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import { usePrintTable } from '@/extensions/use-print-table';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

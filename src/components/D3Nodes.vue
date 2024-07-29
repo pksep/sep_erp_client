@@ -12,7 +12,7 @@
 
 import { reactive, onMounted, ref } from 'vue';
 import { ForceSimulation } from '@livereader/graphly-d3';
-import BlockTemplates from '@/js/templatesD3/block-templates';
+import BlockTemplates from '@/utils/templatesD3/block-templates';
 
 // const props = defineProps({
 //   id_object: Number,

@@ -1,5 +1,6 @@
 import { WorkingType } from '@/stores/enums/production-task';
-import { OrderTypeEnum } from '../../ProductionTask/enums/enum';
+import { IFiltersByUserProductionTask } from '@/stores/interfaces/production-task';
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 
 export interface IFilterObject {
   productionWorkType: WorkingType;
@@ -16,6 +17,8 @@ export interface IFilterObject {
     orderId: number | null;
   };
   onlyDeficit?: boolean;
+
+  userByProductioinTask: IFiltersByUserProductionTask;
 }
 
 export interface IStateBoardFilter {
@@ -26,5 +29,6 @@ export interface IStateBoardFilter {
 
   shipmentsModalKey: null;
   shipmentsInclude: string[];
-  shipmentsCustomer: string[];
+  shipmentsCustomer: OrderTypeEnum[];
+  userInformation: any;
 }

@@ -14,7 +14,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch, defineProps } from 'vue';
-import { toFormatString } from '@/js';
+import { toFormatString } from '@/utils';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IDatePicterProps>(), {});

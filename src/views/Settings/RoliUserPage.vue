@@ -102,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import Checkbox from '@/UI/Checkbox';
 import { computed, watchEffect, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';

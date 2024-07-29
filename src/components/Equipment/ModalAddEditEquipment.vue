@@ -90,7 +90,7 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditEquipmentProps } from '@/components/Equipment/interfaces/interfaces';

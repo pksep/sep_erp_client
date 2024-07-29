@@ -293,10 +293,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { random } from 'lodash';
-import { moreMinusNum } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { moreMinusNum } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -306,7 +306,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   computed,
@@ -320,7 +320,7 @@ import {
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

@@ -55,7 +55,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, ref, toRefs, watch } from 'vue';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 

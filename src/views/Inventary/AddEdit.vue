@@ -11,7 +11,11 @@
       <div class="block block_name">
         <p class="name_p">
           <span> Наименование: </span>
-          <input type="text" v-model.trim="state.obj.name" />
+          <input
+            type="text"
+            v-model.trim="state.obj.name"
+            @blur="checkNameUniq"
+          />
           <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
@@ -183,7 +187,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import { isEmpty, random } from 'lodash';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -191,7 +195,7 @@ import BaseFileModal from '@/components/FileBase/ModalAddFile';
 import DynamicComponentTable from '@/UI/DynamicComponentTable';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocuments from '@/components/FileBase/MiniTable';
 import { useInventaryStore } from '@/stores/inventary';
@@ -200,6 +204,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const route = useRoute();
 const router = useRouter();
@@ -229,7 +234,7 @@ const state = reactive({
   },
 
   loader: false,
-
+  hashObjet: {},
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
   attention: false,
@@ -238,6 +243,7 @@ const state = reactive({
   dataMedia: [],
   responsible_user: null,
   keyModalUser: 0,
+  idWithThisArticl: -1,
   getRoleAccesses: computed(() => authStore.getRoleAccesses),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
@@ -257,6 +263,19 @@ const unmount_user = async user => {
 const create = async () => {
   if (state.obj.name.length < 1)
     return showMessage('', 'Укажите наименование', 'w');
+  if (route.params.type != 'edit') {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
   if (!state.inventaryT) return showMessage('', 'Выберите тип', 'w');
   if (!state.inventaryPT) return showMessage('', 'Выберите подтип', 'w');
   const fd = state.formData;
@@ -296,6 +315,30 @@ const create = async () => {
       3000
     );
     return showMessage('', 'Успешно создан', 's');
+  }
+};
+
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await inventaryStore.checkNameUniq(state.obj.name);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (route.params.type != 'edit') {
+    if (state.idWithThisArticl)
+      return showMessage(
+        '',
+        'Объект с таким наименованием уже существует',
+        'w'
+      );
+  } else if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }
 };
 const selectUser = () => {

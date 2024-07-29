@@ -5,7 +5,11 @@
       <div class="block title_block">
         <p>
           <span>Артикул: </span
-          ><input type="text" v-model.trim="state.obj.articl" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.articl"
+            @blur="checkArticulUniq"
+          />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
@@ -174,19 +178,20 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -234,29 +239,15 @@ const state = reactive({
   variableDensity: 0,
   attention: false,
   data_arr: [],
+  hashObjet: {},
   loader: false,
+  idWithThisArticl: -1,
   dataMedia: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
   getUsers: computed(() => usersStore.getUsers)
 });
-
-watch(
-  () => state.obj.articl,
-  async (val, last_val) => {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase()) {
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-      }
-    }
-  }
-);
 
 const setDocs = doc => {
   console.log(doc);
@@ -310,7 +301,23 @@ const routeToBaseDetal = res => {
     });
   }, 3000);
 };
-
+const checkArticulUniq = async () => {
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await detalStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
 const saveDetal = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -318,6 +325,9 @@ const saveDetal = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  if (state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', null);

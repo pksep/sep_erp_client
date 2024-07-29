@@ -200,16 +200,16 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { dateDifference } from '@/js/';
-import { shipmentsNullOne } from '@/js/';
-import { eSelectSpan } from '@/js/methods';
+import { showMessage } from '@/utils/';
+import { dateDifference } from '@/utils/';
+import { shipmentsNullOne } from '@/utils/';
+import { eSelectSpan } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
-import { dateToFormat } from '@/js/';
+import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 

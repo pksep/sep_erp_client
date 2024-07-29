@@ -26,8 +26,8 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { photoPreloadUrl } from '@/js/';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { photoPreloadUrl } from '@/utils/';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 

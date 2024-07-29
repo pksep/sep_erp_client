@@ -5,7 +5,11 @@
       <div class="block title_block">
         <p>
           <span>Артикул: </span
-          ><input type="text" v-model.trim="state.obj.articl" />
+          ><input
+            type="text"
+            @blur="checkArticulUniq"
+            v-model.trim="state.obj.articl"
+          />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
@@ -285,7 +289,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
@@ -293,13 +297,14 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -331,9 +336,9 @@ const state = reactive({
 
   selectHaracteristic: null,
   selectParametrs: null,
-
   variableDensity: 0,
   documentsData: [],
+  idWithThisArticl: -1,
 
   data_arr: [],
 
@@ -341,7 +346,7 @@ const state = reactive({
 
   showBFM: false,
   generateKeyBFM: random(1, 999),
-
+  hashObjet: {},
   showCbed: false,
   generateKeyCbed: random(1, 999),
 
@@ -356,21 +361,6 @@ const state = reactive({
 
   instanMaterial: 1
 });
-
-watch(
-  () => state.obj.articl,
-  function (val, last_val) {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art?.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-    }
-  }
-);
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
@@ -402,6 +392,24 @@ const setDocs = doc => {
   console.log(doc);
 };
 
+const checkArticulUniq = async () => {
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await cbedStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
+
 const saveCbed = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -409,7 +417,9 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-
+  if (state.idWithThisArticl) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', null);
@@ -440,11 +450,7 @@ const saveCbed = async () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage(
-    '',
-    'Сборочная единица усешно создана. Перенаправление на главную страницу...',
-    's'
-  );
+  showMessage('', 'Сборочная единица усешно создана', 's');
 
   const res = await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {
@@ -537,7 +543,6 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  state.data_arr = await cbedStore.getAllCbedArticl();
   state.loader = false;
 });
 </script>

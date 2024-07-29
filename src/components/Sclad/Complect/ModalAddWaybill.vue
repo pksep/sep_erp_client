@@ -905,12 +905,12 @@
  */
 
 import print from 'print-js';
-import { dataFormat } from '@/js/';
-import { showMessage } from '@/js/';
+import { dataFormat } from '@/utils/';
+import { showMessage } from '@/utils/';
 import { isArray, random } from 'lodash';
-import { lessPlusNum } from '@/js/methods';
-import { moreMinusNum } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { lessPlusNum } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -918,7 +918,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { returnShipmentsDate, returnStatus } from '@/js/operation';
+import { returnShipmentsDate, returnStatus } from '@/utils/operation';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -936,7 +936,7 @@ import { useScladStore } from '@/stores/sclad';
 import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 

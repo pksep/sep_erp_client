@@ -118,7 +118,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 import { ITableNodeProps } from '@/components/Materials/interfaces/interfaces';

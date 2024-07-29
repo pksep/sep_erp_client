@@ -1,12 +1,13 @@
 import { useAuthStore } from '@/stores/auth';
-import { showMessage } from '@/js';
+import { showMessage } from '@/utils';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
+import routesAcesses from './role-acesses';
 
-export function isAuth(
+export async function isAuth(
   to: RouteLocationNormalized,
   from: RouteLocationNormalized,
   next: NavigationGuardNext
-): void {
+): Promise<void> {
   try {
     const auth = JSON.parse(localStorage.getItem('auth')) || false;
 
@@ -17,10 +18,14 @@ export function isAuth(
       if (to.path !== from.path) {
         showMessage('', 'Пользователь не авторизирован', 'e');
         next('/');
+      } else {
+        next();
       }
+    } else {
+      await routesAcesses(to, from, next);
     }
 
-    next();
+    // next();
   } catch (err) {
     console.error(err);
   }

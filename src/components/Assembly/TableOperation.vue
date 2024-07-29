@@ -447,12 +447,12 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { moreMinusNum } from '@/js/methods';
-import { OperationTime } from '@/js/operation';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { moreMinusNum } from '@/utils/methods';
+import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -462,11 +462,11 @@ import { AssembleStatus } from '@/lib/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onBeforeMount, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { dateToFormat } from '@/js';
+import { dateToFormat } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { handleScroll } from '@/js/pagination';
+import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 
 const usersStore = useUsersStore();

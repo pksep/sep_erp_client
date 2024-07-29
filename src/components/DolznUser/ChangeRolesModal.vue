@@ -60,7 +60,7 @@ import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();

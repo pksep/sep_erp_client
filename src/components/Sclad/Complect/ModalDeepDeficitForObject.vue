@@ -533,14 +533,14 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
-import { lessPlusNum } from '@/js/methods';
-import { moreMinusNum } from '@/js/methods';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { returnShipmentsDate } from '@/js/operation';
+import { showMessage } from '@/utils/';
+import { lessPlusNum } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { returnShipmentsDate } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalWorker from '@/components/Sclad/ModalWorker';
-import { precentWorksAsOperation } from '@/js/operation';
+import { precentWorksAsOperation } from '@/utils/operation';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';

@@ -546,17 +546,17 @@
  */
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
-import { PATH_TO_FILE_CDN } from '@/js/path';
-import { OperationTime, workingForMarks } from '@/js/operation';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { moreMinusNum } from '@/js/methods';
+import { moreMinusNum } from '@/utils/methods';
 import { useRouter } from 'vue-router';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
@@ -565,9 +565,9 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/js';
-import { ModuleInclude } from '@/lib/enum';
-import { handleScroll } from '@/js/pagination';
+import { dateToFormat } from '@/utils';
+import { ModuleInclude } from '@/utils/enum';
+import { handleScroll } from '@/utils/pagination';
 import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 

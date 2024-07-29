@@ -139,8 +139,8 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/lib/enum';
-import { openInNewTab } from '@/js/methods';
+import { ModuleInclude } from '@/utils/enum';
+import { openInNewTab } from '@/utils/methods';
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IzdType } from '../BaseDetal/interfaces/interfaces';
 

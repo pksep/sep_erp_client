@@ -1,7 +1,7 @@
-import Req from '@/js/req';
-import { sortState } from '@/js/index';
+import Req from '@/utils/req';
+import { sortState } from '@/utils/index';
 import { checlMinusTd } from '@/workers';
-import { Reqi } from '@/js/req';
+import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 
@@ -35,6 +35,20 @@ export const useDetalStore = defineStore('detal', {
 
       const result = await res.json();
       this.addDetalPagination(result);
+      return result;
+    },
+    async checkArticlUniq(articl: string) {
+      const res = await Req(`api/detal/articl/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ articl: articl.trim() })
+      });
+      if (!res.ok) return true;
+
+      const result = await res.json();
       return result;
     },
     async getDetalRemains(data: GetRemainsDetalDto) {

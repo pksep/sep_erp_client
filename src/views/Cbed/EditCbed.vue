@@ -5,7 +5,11 @@
       <div class="block title_block">
         <p>
           <span>Артикул: </span
-          ><input type="text" v-model.trim="state.obj.articl" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.articl"
+            @blur="checkArticulUniq"
+          />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
           <span>Ответственный: </span>
@@ -325,7 +329,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
@@ -336,14 +340,16 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
+import { sha256 } from 'js-sha256';
+
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
@@ -395,12 +401,12 @@ const state = reactive({
 
   showCbed: false,
   generateKeyCbed: random(1, 999),
-
+  hashObjet: {},
   showModalFile: false,
   fileModalKey: random(1, 999),
   data_arr: [],
   loader: false,
-
+  idWithThisArticl: Number(route.params.id),
   action_modal_key: null,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -409,21 +415,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   )
 });
-
-watch(
-  () => state.obj.articl,
-  function (val, last_val) {
-    if (!last_val) return false;
-    for (const art of state.data_arr) {
-      if (art.articl?.toLowerCase() == val?.trim()?.toLowerCase())
-        return showMessage(
-          '',
-          'Объект с такими характеристиками уже существует',
-          'w'
-        );
-    }
-  }
-);
 
 watch(
   () => state.documentsData.length,
@@ -480,7 +471,26 @@ const unmount_material = mat => {
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
-
+const checkArticulUniq = async () => {
+  if (state.obj.articl === '-') {
+    state.idWithThisArticl = 0;
+    return;
+  }
+  const hash = sha256(state.obj.articl);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisArticl = state.hashObjet[hash];
+  } else {
+    const result = await cbedStore.checkArticlUniq(state.obj.articl);
+    state.idWithThisArticl = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
+};
 const saveCbed = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -488,7 +498,12 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-
+  if (
+    state.idWithThisArticl !== Number(route.params.id) &&
+    state.idWithThisArticl
+  ) {
+    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcesses?.id || null);

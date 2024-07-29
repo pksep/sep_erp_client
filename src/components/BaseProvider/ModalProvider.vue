@@ -129,7 +129,7 @@
 
 import { random } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
-import { eSelectSpan } from '@/js/methods';
+import { eSelectSpan } from '@/utils/methods';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';

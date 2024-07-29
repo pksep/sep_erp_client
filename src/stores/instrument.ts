@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/js/req';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useInstrumentStore = defineStore('instrument', {
@@ -35,6 +35,21 @@ export const useInstrumentStore = defineStore('instrument', {
       const res = await Req(`api/instrument`);
       const result = await res.json();
       this.addAllTInstrument(result);
+    },
+
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/instrument/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
+      const result = await res.json();
+      return result;
     },
     async addNewTInstrument(data) {
       const res = await Req(`api/instrument`, {

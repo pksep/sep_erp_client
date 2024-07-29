@@ -340,7 +340,7 @@ import {
   checkedJsonList
 } from '@/components/IssueShipment/js/';
 import PrintComplect from '@/components/IssueShipment/PrintComplect';
-import { sliceName, eSelectSpan } from '@/js/methods';
+import { sliceName, eSelectSpan } from '@/utils/methods';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -354,7 +354,7 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { dateToTimestampFormat, dateToFormat, showMessage } from '@/js';
+import { dateToTimestampFormat, dateToFormat, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';

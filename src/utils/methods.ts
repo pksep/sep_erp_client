@@ -1,7 +1,10 @@
-import { toFormatString } from '@/js';
-import { getFirstUnits } from '@/js/edizm';
-import { IPosToDeliveries, typeCategoryEnum } from '@/js/interfaces/interfaces';
-import { returnShipmentsDate } from '@/js/operation';
+import { toFormatString } from '@/utils';
+import { getFirstUnits } from '@/utils/edizm';
+import {
+  IPosToDeliveries,
+  typeCategoryEnum
+} from '@/utils/interfaces/interfaces';
+import { returnShipmentsDate } from '@/utils/operation';
 import { useBuyerStore } from '@/stores/buyer';
 
 /**

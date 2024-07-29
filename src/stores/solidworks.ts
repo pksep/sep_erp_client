@@ -1,4 +1,4 @@
-import { PATH_TO_SOLIDWORKS } from '@/js/path';
+import { PATH_TO_SOLIDWORKS } from '@/utils/path';
 import { defineStore } from 'pinia';
 
 export const useSolidworksStore = defineStore('solidworks', {

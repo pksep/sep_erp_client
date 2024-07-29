@@ -1,5 +1,5 @@
-import { showMessage } from '@/js/';
-import PATH_TO_SERVER from '@/js/path';
+import { showMessage } from '@/utils/';
+import PATH_TO_SERVER from '@/utils/path';
 
 export interface IReqOptions extends RequestInit {
   query?: any;

@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/js/req';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
 import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
@@ -66,6 +66,20 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
       const result = await res.json();
       this.addAllCbedPagination(result);
+      return result;
+    },
+    async checkArticlUniq(articl: string) {
+      const res = await Req(`api/cbed/articl/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ articl: articl.trim() })
+      });
+      if (!res.ok) return true;
+
+      const result = await res.json();
       return result;
     },
     async getAllCbed(data: GetAllCbedData) {

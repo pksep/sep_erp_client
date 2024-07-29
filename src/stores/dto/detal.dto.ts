@@ -1,4 +1,4 @@
-import { ModuleInclude } from '@/lib/enum';
+import { ModuleInclude } from '@/utils/enum';
 
 export class GetOneDetalDto {
   id: number;

@@ -1,4 +1,4 @@
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import router from '@/router/index';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';

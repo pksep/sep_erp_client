@@ -228,9 +228,9 @@
  */
 
 import print from 'print-js';
-import { showMessage, isImage } from '@/js';
+import { showMessage, isImage } from '@/utils';
 import _, { isEmpty, random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { onMounted, reactive, defineAsyncComponent } from 'vue';

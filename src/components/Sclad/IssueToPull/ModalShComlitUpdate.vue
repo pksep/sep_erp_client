@@ -218,7 +218,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -226,7 +226,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { differencesShipments } from '@/js/';
+import { differencesShipments } from '@/utils/';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
