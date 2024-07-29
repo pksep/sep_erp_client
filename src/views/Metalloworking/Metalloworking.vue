@@ -780,6 +780,7 @@ const clearAllMetallworking = async (data?) => {
   await updateData();
   state.loader = false;
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
@@ -803,6 +804,7 @@ const callPagination = event => {
     document
   );
 };
+
 onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
@@ -810,6 +812,7 @@ onMounted(async () => {
   await updateData();
   state.loader = false;
 });
+
 onBeforeUnmount(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
