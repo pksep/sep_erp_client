@@ -283,14 +283,15 @@
     <ModalTechProcess
       v-if="state.techProcessID"
       :key="state.techProcessKey"
-      :izd_type="'detal'"
+      :entity-id="state.select_izd?.id"
+      :entity-type="IzdType.detal"
       @unmount="unmount_tech_process"
       :techProcessID="state.techProcessID"
     />
     <ModalNeedShipmentsToSclad
       :id="state.select_izd.id"
       :key="state.modal_need_ship_key"
-      :type="'detal'"
+      :type="IzdType.detal"
       v-if="state.modal_need_ship_key && state.select_izd"
     />
 
@@ -313,6 +314,7 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useDetalStore } from '@/stores/detal';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

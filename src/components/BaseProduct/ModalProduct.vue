@@ -87,10 +87,9 @@
               Технологический процес
               <span style="font-size: 12px">
                 ({{
-                  state.selectedProduct.techProcesses &&
-                  state.selectedProduct.techProcesses.operations
+                  state.selectedProduct?.techProcesses?.operations?.length
                     ? state.selectedProduct.techProcesses.operations.length
-                    : '0'
+                    : 0
                 }}
                 операции)</span
               >
@@ -116,9 +115,8 @@
   <ModalTechProcess
     v-if="state.techProcessKey"
     :key="state.techProcessKey"
-    :type_open="state.type_open_techprocess"
-    :izd="state.selectedProduct"
-    :izd_type="'product'"
+    :entity-id="state.selectedProduct.id"
+    :entity-type="IzdType.product"
     :documents="state.selectedProduct.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.selectedProduct?.techProcesses?.id"
@@ -144,6 +142,7 @@ import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@/lib/enum';
 import { openInNewTab } from '@/js/methods';
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
+import { IzdType } from '../BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 
@@ -166,12 +165,10 @@ const state = reactive({
   listCbed: [],
 
   techProcessKey: null,
-  techProcessID: null,
-  type_open_techprocess: 'edit'
+  techProcessID: null
 });
 
 const unmount_tech_process = tp => {
-  state.type_open_techprocess = null;
   if (!tp?.id) return false;
 
   state.selectedProduct.techProcesses = tp;
@@ -182,7 +179,6 @@ const openInNewTabHandle = () => {
 };
 const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
-  state.type_open_techprocess = 'create';
 };
 
 const showModalNode = () => {

@@ -301,10 +301,9 @@
     <ModalTechProcess
       v-if="state.techProcessKey"
       :key="state.techProcessKey"
-      :type_open="state.type_open_techprocess"
-      :izd_type="'product'"
+      :entity-type="IzdType.product"
+      :entity-id="state.getOneSelectProduct.id"
       :documents="state.documentsData"
-      :izd="state.getOneSelectProduct"
       @unmount="unmount_tech_process"
       :techProcessID="state.techProcesses?.id"
     />
@@ -339,6 +338,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -375,7 +375,6 @@ const state = reactive({
   selectParametrs: null,
 
   techProcessKey: null,
-  type_open_techprocess: 'edit',
   variableDensity: 0,
   techProcesses: null,
 
@@ -607,15 +606,9 @@ const changeParametrs = (val, inst, inx) => {
   if (inst == 'znach') state.obj.parametrs[inx].znach = val;
 };
 
-const showTechProcess = () => {
-  state.type_open_techprocess = 'edit';
-  state.techProcessKey = random(1, 999);
-};
+const showTechProcess = () => (state.techProcessKey = random(1, 999));
 
-const createTechProcess = () => {
-  state.type_open_techprocess = 'create';
-  state.techProcessKey = random(1, 999);
-};
+const createTechProcess = () => (state.techProcessKey = random(1, 999));
 
 const exit = () => {
   router.back();

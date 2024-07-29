@@ -124,9 +124,8 @@
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
     :techProcessID="state.selectedCbEd?.techProcesses?.id"
-    :type_open="state.type_open_techprocess"
-    :izd="state.selectedCbEd"
-    :izd_type="'cbed'"
+    :entity-id="state.selectedCbEd?.id"
+    :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
     @unmount="unmount_tech_process"
   />
@@ -152,6 +151,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { ModuleInclude } from '@/lib/enum';
 import { openInNewTab } from '@/js/methods';
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import { IzdType } from '../BaseDetal/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 
@@ -175,15 +175,13 @@ const state = reactive({
   listCbed: [],
 
   techProcessIsShow: false,
-  techProcessKey: random(10, 999),
-  type_open_techprocess: 'edit'
+  techProcessKey: random(10, 999)
 });
 
 const openInNewTabHandle = () => {
   openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
 };
 const unmount_tech_process = tp => {
-  state.type_open_techprocess = null;
   if (!tp?.id) return false;
 
   state.selectedCbEd.techProcesses = tp;
@@ -193,7 +191,6 @@ const unmount_tech_process = tp => {
 const createTechProcess = () => {
   state.techProcessIsShow = true;
   state.techProcessKey = random(1, 999);
-  state.type_open_techprocess = 'create';
 };
 
 const showTechProcess = () => {

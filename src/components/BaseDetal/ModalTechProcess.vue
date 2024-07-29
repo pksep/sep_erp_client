@@ -416,21 +416,24 @@ const saveTechProcess = async () => {
 
   if (props.techProcessID) state.formData.append('id', props.techProcessID);
 
-  if (props.izd && props.izd_type) {
-    state.formData.append('izd_type', props.izd_type);
-    state.formData.append('izd_id', props.izd.id);
+  if (props.entityId && props.entityType) {
+    state.formData.append('izd_type', props.entityType);
+    state.formData.append('izd_id', props.entityId);
   }
 
-  deleteStorage();
   const res = await techProcessStore.createTechProcess(state.formData);
-  if (!res)
-    return showMessage('', 'Не удалось обновить Технологический процесс', 'e');
-  emits('unmount', {
-    id: res.id,
-    opers: operListBeforeDestroy,
-    operations: operListBeforeDestroy
-  });
-  showMessage('', 'Удалось обновить Технологический процесс', 's');
+
+  if (res) {
+    emits('unmount', {
+      id: res.id,
+      opers: operListBeforeDestroy,
+      operations: operListBeforeDestroy
+    });
+
+    showMessage('', 'Удалось обновить Технологический процесс', 's');
+  } else showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+
+  deleteStorage();
   return destroyModalF();
 };
 
@@ -494,6 +497,16 @@ const updateVarilables = async () => {
 };
 
 onMounted(async () => {
+  if (!props.techProcessID) {
+    if (!props.entityId) {
+      deleteStorage(true);
+      return showMessage(
+        '',
+        'Для того чтобы создать тех процесс, сначала создайте объект к которому он будет принадлежать',
+        'w'
+      );
+    }
+  }
   await operationStore.getAllTypeOperations();
 
   // Добавляем документы

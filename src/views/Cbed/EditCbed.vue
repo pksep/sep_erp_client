@@ -28,7 +28,7 @@
               :listPokDet="state.listPokDet"
               :materialList="state.materialList"
               :izd="state.getOneSelectCbEd"
-              :type_izd="'cbed'"
+              :type_izd="IzdType.cbed"
             />
             <!-- Покупные Детали -->
             <ModalBaseMaterial
@@ -111,7 +111,8 @@
           <ModalTechProcess
             v-if="state.techProcessIsShow"
             :key="state.techProcessKey"
-            :izd_type="'cbed'"
+            :entity-type="IzdType.cbed"
+            :entity-id="state.id"
             @unmount="unmount_tech_process"
             :techProcessID="state.techProcesses?.id"
           />
@@ -343,6 +344,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();

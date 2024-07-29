@@ -124,9 +124,9 @@
             Технологический процес
             <span style="font-size: 12px">
               ({{
-                state.techProcesses && state.techProcesses?.operations
+                state.techProcesses?.operations?.length
                   ? state.techProcesses.operations.length
-                  : '0'
+                  : 0
               }}
               операции)</span
             >
@@ -136,6 +136,8 @@
             :key="state.techProcessKey"
             @unmount="unmount_tech_process"
             :techProcessID="state.techProcessID"
+            :entity-id="state.id"
+            :entity-type="IzdType.detal"
           />
           <h3 class="link_h3">Себестоимость</h3>
           <h3 class="link_h3" @click="historyAction">История изменений</h3>
@@ -234,6 +236,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/lib/enum';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -281,7 +284,6 @@ const state = reactive({
   mat_zag: null,
   mat_zag_zam: null,
   materialList: [],
-  selectHaracteristic: null,
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
   techProcessID: localStorage.getItem('tpID') || null,
