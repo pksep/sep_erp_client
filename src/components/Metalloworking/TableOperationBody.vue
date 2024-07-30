@@ -99,7 +99,7 @@ import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
+import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationBodyProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();

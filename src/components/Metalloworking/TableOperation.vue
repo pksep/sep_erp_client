@@ -568,7 +568,7 @@ import { useUsersStore } from '@/stores/users';
 import { dateToFormat } from '@/utils';
 import { ModuleInclude } from '@/utils/enum';
 import { handleScroll } from '@/utils/pagination';
-import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
+import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 
 const usersStore = useUsersStore();

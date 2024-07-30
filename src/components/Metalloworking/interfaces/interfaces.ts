@@ -1,4 +1,4 @@
-import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
+import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 
 export interface IModalOperationPathMetaloworkingProps {
   metaloworkingId: number;

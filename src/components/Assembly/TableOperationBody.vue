@@ -88,7 +88,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { AssembleStatus } from '@/lib/assembly/assembly.enum';
+import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import {
   onBeforeMount,

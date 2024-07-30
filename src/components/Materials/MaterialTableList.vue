@@ -92,7 +92,7 @@ import { ref, computed, onMounted } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@/utilits/enums/enums';
+import { InstansMaterial } from '@/utils/enum';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();

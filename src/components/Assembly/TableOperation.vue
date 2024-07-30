@@ -458,7 +458,7 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import { AssembleStatus } from '@/lib/assembly/assembly.enum';
+import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onBeforeMount, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';

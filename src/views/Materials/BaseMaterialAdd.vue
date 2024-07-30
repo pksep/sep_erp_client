@@ -352,7 +352,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
-import { InstansMaterial } from '@/utilits/enums/enums';
+import { InstansMaterial } from '@/utils/enum';
 import { sha256 } from 'js-sha256';
 
 const authStore = useAuthStore();

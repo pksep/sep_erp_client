@@ -1,4 +1,4 @@
-import { AssembleStatus } from '@/lib/assembly/assembly.enum';
+import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 
 export interface IComplectationTableProps {
   izdel: any;

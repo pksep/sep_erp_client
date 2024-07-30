@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { InstansMaterial } from '@/utilits/enums/enums';
+import { InstansMaterial } from '@/utils/enum';
 import { eSelectSpan } from '@/utils/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';

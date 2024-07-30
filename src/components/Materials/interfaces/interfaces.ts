@@ -1,4 +1,4 @@
-import { InstansMaterial } from '@/utilits/enums/enums';
+import { InstansMaterial } from '@/utils/enum';
 
 export interface IMaterialTableListProps {
   defaultInstans?: InstansMaterial;

@@ -1,4 +1,4 @@
-import { MetalloworkingStatus } from '@/lib/metaloworking/metaloworkong.enum';
+import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ParentType } from '@/stores/interfaces/metallworking/parent-type.interface';
 
 export class GetMetaloworkingByOperationPaginationDto {
