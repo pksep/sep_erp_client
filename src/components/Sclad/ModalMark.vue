@@ -340,6 +340,7 @@ onMounted(async () => {
 
     // Сортируем пользователей по отношению к операции
     for (const item of state.getTypeOperations) {
+      console.log(izd);
       if (item.id == izd.tOperationId) {
         const responsibleUsers = [];
         const otherUsers = [];
