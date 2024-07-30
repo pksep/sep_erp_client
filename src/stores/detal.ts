@@ -37,14 +37,14 @@ export const useDetalStore = defineStore('detal', {
       this.addDetalPagination(result);
       return result;
     },
-    async checkArticlUniq(articl: string) {
-      const res = await Req(`api/detal/articl/check`, {
+    async checkArticlUniq(designation: string) {
+      const res = await Req(`api/detal/designation/check`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ articl: articl.trim() })
+        body: JSON.stringify({ designation: designation.trim() })
       });
       if (!res.ok) return true;
 
