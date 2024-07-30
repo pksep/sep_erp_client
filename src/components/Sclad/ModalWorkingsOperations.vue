@@ -7,11 +7,10 @@
           {{ props.is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по
           операциям
         </h3>
-        <span>Всего: {{ state.operation_stack.length }}</span>
         <div class="operation-block">
           <div
             class="type-operation"
-            v-for="oper of state.operation_stack"
+            v-for="oper of state.getTypeOperations"
             :key="oper"
             @click="showOperation(oper)"
           >
@@ -72,40 +71,6 @@ const showOperation = oper => {
     });
 };
 
-const operationFilter = () => {
-  if (!state.operation_stack.length) return false;
-  for (const inx in state.operation_stack) {
-    for (const j in state.operation_stack) {
-      if (state.operation_stack[inx].id < state.operation_stack[j].id) {
-        const variabl = state.operation_stack[inx];
-        state.operation_stack[inx] = state.operation_stack[j];
-        state.operation_stack[j] = variabl;
-      }
-    }
-  }
-};
-
-const filterOperation = () => {
-  for (const item of props.working_arr) {
-    if (!item.tech_process || !item.tech_process.operations) continue;
-
-    for (const oper of item.tech_process.operations) {
-      for (const ot of state.getTypeOperations) {
-        if (oper.name == ot.id) {
-          let check = true;
-          for (const os of state.operation_stack) {
-            if (os.id == ot.id) check = false;
-          }
-
-          if (check) state.operation_stack.push(ot);
-          else check = true;
-        }
-      }
-    }
-  }
-  operationFilter();
-};
-
 onMounted(async () => {
   state.loader = true;
 
@@ -114,10 +79,6 @@ onMounted(async () => {
   });
 
   state.loader = false;
-
-  if (props.working_arr.length) filterOperation();
-  else if (props.parametrs.length) state.operation_stack = props.parametrs;
-  else state.operation_stack = state.getTypeOperations;
 });
 </script>
 

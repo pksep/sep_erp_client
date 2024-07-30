@@ -192,22 +192,6 @@
                 </button>
               </div>
             </div>
-
-            <h3 class="link_h3" @click="showTechProcess" v-if="state.tp">
-              Технологический процес
-              <span style="font-size: 12px">
-                ({{
-                  state.tp && state.tp.operations
-                    ? state.tp.operations.length
-                    : '0'
-                }}
-                операции)</span
-              >
-            </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
-              Добавить технологический процесс
-            </h3>
-
             <h3 class="link_h3">Себестоимость</h3>
             <h3 class="link_h3">История изменений</h3>
           </div>
@@ -316,13 +300,6 @@
       @unmount="unmount_filemodal"
       :search="state.obj.articl"
     />
-    <ModalTechProcess
-      v-if="state.techProcessKey"
-      :key="state.techProcessKey"
-      :izd_type="'product'"
-      @unmount="unmount_tech_process"
-      :techProcessID="state.techProcessID"
-    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -331,7 +308,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
@@ -380,10 +356,7 @@ const state = reactive({
   selectHaracteristic: null,
   selectParametrs: null,
   instanMaterial: null,
-  techProcessKey: null,
   variableDensity: 0,
-  techProcessID: localStorage.getItem('tpID') || null,
-  tp: null,
   documentsData: [],
 
   select_model: 1,
@@ -407,24 +380,6 @@ const state = reactive({
 
 const setDocs = doc => {
   console.log(doc);
-};
-const unmount_tech_process = tp => {
-  if (!tp?.id) return false;
-
-  state.techProcessID = tp.id;
-  state.tp = tp;
-  localStorage.setItem('tpID', state.techProcessID);
-  if (tp.opers.length) {
-    state.obj.parametrs[0].znach = 0;
-    tp.opers.forEach(op => {
-      state.obj.parametrs[0].znach =
-        Number(state.obj.parametrs[0].znach) +
-        (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
-    });
-    state.obj.parametrs[0].znach = parseFloat(
-      (state.obj.parametrs[0].znach / 60).toFixed(2)
-    );
-  }
 };
 
 const file_unmount = e => {
@@ -453,9 +408,6 @@ const unmount_material = mat => {
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
 
-const createTechProcess = () => {
-  state.techProcessKey = random(1, 999);
-};
 const checkArticulUniq = async () => {
   if (state.obj.articl === '-') {
     state.idWithThisArticl = 0;
@@ -473,6 +425,7 @@ const checkArticulUniq = async () => {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
+
 const saveProduct = async () => {
   if (state.obj.name.length < 3) {
     return showMessage(
@@ -487,7 +440,7 @@ const saveProduct = async () => {
 
   if (!state.formData) state.formData = new FormData();
 
-  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
   state.formData.append('responsible', state.obj.responsible);
@@ -586,10 +539,6 @@ const changeParametrs = (val, inst, inx) => {
   if (inst == 'name') state.obj.parametrs[inx].name = val;
   if (inst == 'ez') state.obj.parametrs[inx].ez = val;
   if (inst == 'znach') state.obj.parametrs[inx].znach = val;
-};
-
-const showTechProcess = () => {
-  state.techProcessKey = random(1, 999);
 };
 
 const exit = () => {

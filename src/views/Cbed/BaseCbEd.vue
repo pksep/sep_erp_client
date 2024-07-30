@@ -131,7 +131,8 @@
     <ModalTechProcess
       v-if="state.techProcessIsShow"
       :key="state.techProcessKey"
-      :izd_type="'cbed'"
+      :entity-type="IzdType.cbed"
+      :entity-id="state.selectedCbEd.id"
       :techProcessID="state.techProcessID"
     />
     <ModalProduct
@@ -159,6 +160,7 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@/utils/enum';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

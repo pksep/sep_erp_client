@@ -1,502 +1,407 @@
 <template>
-  <div>
-    <div class="block header_block">
-      <p class="p_select_header">
-        <label for="statusOperation">Сортировать по Статусу</label>
-        <select
-          id=""
-          class="select-small"
-          v-model="state.selectStatusOperation"
-        >
-          <option v-for="stat of state.statusOperation" :key="stat">
-            {{ stat }}
-          </option>
-        </select>
-      </p>
-      <p class="select-responsible" v-if="props.setResponsibleUsers">
-        <multiselect
-          v-model="state.selectedUsers"
-          :options="state.getUsersForMultiselect"
-          mode="multiple"
-          :close-on-select="false"
-          placeholder="Выбрать исполнителей"
-          :searchable="true"
-          @change="value => emits('unmountResponsibleUsers', value)"
-        />
-      </p>
-    </div>
+  <div class="body_container">
+    <div @scroll="callPagination" class="scroll-table">
+      <table id="tablebody">
+        <tbody :class="state.css.tbody_header">
+          <tr>
+            <th id="th1">
+              №
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th1')"
+                @change="thToggleShow('th1')"
+              />
+            </th>
+            <th id="th2">
+              Изображение
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th2')"
+                @change="thToggleShow('th2')"
+              />
+            </th>
+            <th id="th3">
+              Артикул
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th3')"
+                @change="thToggleShow('th3')"
+              />
+            </th>
+            <th id="th4">
+              Наименование
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th4')"
+                @change="thToggleShow('th4')"
+              />
+            </th>
+            <th id="th5" class="tooltip">
+              Кол-во, шт
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th5')"
+                @change="thToggleShow('th5')"
+              />
+              <p class="tooltiptext">
+                Нужно собрать | Собрано | Осталось | Передано | Осталось
+              </p>
+            </th>
+            <th id="th6">
+              Срок отгрузки
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th6')"
+                @change="thToggleShow('th6')"
+              />
+            </th>
+            <th id="th7">
+              Заказ
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th7')"
+                @change="thToggleShow('th7')"
+              />
+            </th>
+            <th id="th8">
+              Операции
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th8')"
+                @change="thToggleShow('th8')"
+              />
+            </th>
+            <th id="th9">
+              Статус
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th9')"
+                @change="thToggleShow('th9')"
+              />
+            </th>
+            <th id="th10">
+              Сделано, шт
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th10')"
+                @change="thToggleShow('th10')"
+              />
+            </th>
+            <th id="th11">
+              Осталось, шт
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th11')"
+                @change="thToggleShow('th11')"
+              />
+            </th>
 
-    <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
-
-    <div class="body_container">
-      <div class="shipments_block">
-        <ShipmentList
-          :modelsInclude="['detal']"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="filterWorks"
-          @update_data="clearAllAssembly"
-        />
-      </div>
-
-      <div>
-        <table id="tablebody">
-          <tbody :class="state.css.tbody_header">
-            <tr>
-              <th id="th1">
-                №
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th1')"
-                  @change="thToggleShow('th1')"
-                />
-              </th>
-              <th id="th2">
-                Изображение
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th2')"
-                  @change="thToggleShow('th2')"
-                />
-              </th>
-              <th id="th3">
-                Артикул
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th3')"
-                  @change="thToggleShow('th3')"
-                />
-              </th>
-              <th id="th4">
-                Наименование
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th4')"
-                  @change="thToggleShow('th4')"
-                />
-              </th>
-              <th id="th5" class="tooltip">
-                Кол-во, шт
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th5')"
-                  @change="thToggleShow('th5')"
-                />
-                <p class="tooltiptext">
-                  Нужно собрать | Собрано | Осталось | Передано | Осталось
-                </p>
-              </th>
-              <th id="th6">
-                Срок отгрузки
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th6')"
-                  @change="thToggleShow('th6')"
-                />
-              </th>
-              <th id="th7">
-                Заказ
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th7')"
-                  @change="thToggleShow('th7')"
-                />
-              </th>
-              <th id="th8">
-                Операции
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th8')"
-                  @change="thToggleShow('th8')"
-                />
-              </th>
-              <th id="th9">
-                Статус
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th9')"
-                  @change="thToggleShow('th9')"
-                />
-              </th>
-              <th id="th10">
-                Сделано, шт
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th10')"
-                  @change="thToggleShow('th10')"
-                />
-              </th>
-              <th id="th11">
-                Осталось, шт
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th11')"
-                  @change="thToggleShow('th11')"
-                />
-              </th>
-
-              <th
-                id="th12"
-                class="th_showZagParam"
-                v-if="!state.showNormTime"
-                @click="state.showNormTime = !state.showNormTime"
-              >
-                <p class="showZagParam tooltip">
-                  <span class="tooltiptext">Показать Норма времени</span>
-                </p>
-
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th12')"
-                  @change="thToggleShow('th12')"
-                />
-              </th>
-
-              <th
-                id="th13"
-                v-if="state.showNormTime"
-                @click="state.showNormTime = !state.showNormTime"
-              >
-                Норма времени (подготовительное), шт
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th13')"
-                  @change="thToggleShow('th13')"
-                />
-              </th>
-              <th
-                id="th14"
-                v-if="state.showNormTime"
-                @click="state.showNormTime = !state.showNormTime"
-              >
-                Норма времени (вспомогательное), шт
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th14')"
-                  @change="thToggleShow('th14')"
-                />
-              </th>
-              <th
-                id="th15"
-                v-if="state.showNormTime"
-                @click="state.showNormTime = !state.showNormTime"
-              >
-                Норма времени (основное), шт
-
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th15')"
-                  @change="thToggleShow('th15')"
-                />
-              </th>
-              <th id="th16">
-                Дата исполнения
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th16')"
-                  @change="thToggleShow('th16')"
-                />
-              </th>
-              <th id="th17">
-                Кол-во сделано
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th17')"
-                  @change="thToggleShow('th17')"
-                />
-              </th>
-              <th id="th18">
-                Исполнитель
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th18')"
-                  @change="thToggleShow('th18')"
-                />
-              </th>
-              <th id="th19">
-                Примечание
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th19')"
-                  @change="thToggleShow('th19')"
-                />
-              </th>
-              <th id="th20">
-                Отметка
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th20')"
-                  @change="thToggleShow('th20')"
-                />
-              </th>
-            </tr>
-            <tr id="search_th">
-              <th colspan="7">
-                <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount="keySearch"
-                />
-              </th>
-              <th colspan="20"></th>
-            </tr>
-          </tbody>
-          <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
-            <tr
-              :class="
-                ass.cbed.ban || ass.ban === true ? 'delete_operation' : ''
-              "
-              @click="setObject(ass)"
+            <th
+              id="th12"
+              class="th_showZagParam"
+              v-if="!state.showNormTime"
+              @click="state.showNormTime = !state.showNormTime"
             >
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th1"
-                class="center"
-              >
-                {{ inx + 1 }}
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th2"
-                class="center"
-              >
-                <img
-                  v-if="ass?.cbed?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + ass?.cbed?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th3"
-              >
-                {{ ass.cbed ? ass.cbed.articl : 'Нет детали' }}
-              </td>
-              <td
-                id="th4"
-                class="td-row"
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                @click="openObject(ass.cbed, ass.type_izd)"
-              >
-                {{ ass.cbed ? ass.cbed.name : 'Нет детали' }}
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th5"
-                class="center"
-              >
-                {{ actualShipments(ass) }}
-              </td>
-              <!-- Кол-во, шт -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th6"
-                class="center"
-              >
-                {{ returnDateShipments(ass) }}
-              </td>
-              <!-- Актуальная дата -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th7"
-                class="center"
-              >
-                <img
-                  src="@/assets/img/link.jpg"
-                  v-if="ass.cbed"
-                  @click="returnShipmentsDateModal(ass)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Заказ -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th8"
-                class="center"
-              >
-                <p>{{ showOperationLength(ass) }}</p>
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openOperationPath(ass)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Операции -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th9"
-                v-if="ass.kolvo_shipments - returnKolvoCreates(ass) <= 0"
-                class="success_operation center"
-              >
-                {{ returnStatus(ass) }}
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th9"
-                v-else-if="returnKolvoCreates(ass) > 0"
-                class="process_operation center"
-              >
-                {{ returnStatus(ass) }}
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th9"
-                v-else
-                class="work_operation center"
-              >
-                {{ returnStatus(ass) }}
-              </td>
-              <!-- Статус -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th10"
-                class="center"
-              >
-                {{ returnKolvoCreates(ass) }}
-              </td>
-              <!-- Сделано шт. -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th11"
-                class="center"
-              >
-                {{ returnFloor(ass.kolvo_shipments - returnKolvoCreates(ass)) }}
-              </td>
-              <!-- Осталось шт. -->
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th12"
-                v-if="!state.showNormTime"
-              ></td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th13"
-                class="center"
-                v-if="state.showNormTime"
-              >
-                {{ getTime(ass).preTime }}
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th14"
-                class="center"
-                v-if="state.showNormTime"
-              >
-                {{ getTime(ass).helperTime }}
-              </td>
-              <td
-                :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
-                id="th15"
-                class="center"
-                v-if="state.showNormTime"
-              >
-                {{ getTime(ass).mainTime }}
-              </td>
-              <td
-                v-if="!ass?.marks?.length"
-                :colspan="5"
-                id="th16"
-                class="center hover"
-                @click="addMark(ass)"
-              >
-                <unicon name="pen" fill="black" width="20" />
-              </td>
-            </tr>
-            <tr v-for="mark of ass?.marks" :key="mark.id">
-              <td class="center" id="th17">{{ mark.date_build }}</td>
-              <!-- Дата исполнения -->
-              <td class="center" id="th18">{{ mark.kol }}</td>
-              <!-- Дата исполнения -->
-              <td class="center" id="th19">{{ getUserById(mark.user_id) }}</td>
-              <!-- Дата исполнения -->
-              <td class="center" id="th20">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openDescription(ass.description)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Дата исполнения -->
-              <td id="th16" class="center hover" @click="addMark(ass)">
-                <unicon name="pen" fill="black" width="20" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              <p class="showZagParam tooltip">
+                <span class="tooltiptext">Показать Норма времени</span>
+              </p>
 
-        <div class="btn-control">
-          <button class="btn-small" @click="shapeBid" v-if="state.hasAcess">
-            Сформировать заявку
-          </button>
-          <button
-            class="btn-small"
-            v-if="!state.starting_print"
-            @click="state.starting_print = true"
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th12')"
+                @change="thToggleShow('th12')"
+              />
+            </th>
+
+            <th
+              id="th13"
+              v-if="state.showNormTime"
+              @click="state.showNormTime = !state.showNormTime"
+            >
+              Норма времени (подготовительное), шт
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th13')"
+                @change="thToggleShow('th13')"
+              />
+            </th>
+            <th
+              id="th14"
+              v-if="state.showNormTime"
+              @click="state.showNormTime = !state.showNormTime"
+            >
+              Норма времени (вспомогательное), шт
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th14')"
+                @change="thToggleShow('th14')"
+              />
+            </th>
+            <th
+              id="th15"
+              v-if="state.showNormTime"
+              @click="state.showNormTime = !state.showNormTime"
+            >
+              Норма времени (основное), шт
+
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th15')"
+                @change="thToggleShow('th15')"
+              />
+            </th>
+            <th id="th16">
+              Дата исполнения
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th16')"
+                @change="thToggleShow('th16')"
+              />
+            </th>
+            <th id="th17">
+              Кол-во сделано
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th17')"
+                @change="thToggleShow('th17')"
+              />
+            </th>
+            <th id="th18">
+              Исполнитель
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th18')"
+                @change="thToggleShow('th18')"
+              />
+            </th>
+            <th id="th19">
+              Примечание
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th19')"
+                @change="thToggleShow('th19')"
+              />
+            </th>
+            <th id="th20">
+              Отметка
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th20')"
+                @change="thToggleShow('th20')"
+              />
+            </th>
+          </tr>
+          <tr id="search_th">
+            <th colspan="7">
+              <Search
+                :placeholder="'Поиск по Артиклу и Наименованию'"
+                @unmount="keySearch"
+              />
+            </th>
+            <th colspan="20"></th>
+          </tr>
+        </tbody>
+        <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
+          <tr
+            :class="
+              ass.entity.ban || ass.ban === true ? 'delete_operation' : ''
+            "
+            @click="setObject(ass)"
           >
-            Выбрать столбцы для печати
-          </button>
-          <button class="btn-small" v-else @click="printPage">Печать</button>
-          <button class="btn-small" @click="uploadToExcel">
-            Экспорт в EXCEL
-          </button>
-        </div>
-      </div>
+            <td :rowspan="tdRowspan(ass)" id="th1" class="center">
+              {{ inx + 1 }}
+            </td>
+            <td :rowspan="tdRowspan(ass)" id="th2" class="center">
+              <img
+                v-if="ass?.entity?.ava_path"
+                width="100"
+                height="100"
+                :src="state.pathCDN + ass?.entity?.ava_path"
+                alt=""
+              />
+              <img
+                v-else
+                width="100"
+                height="100"
+                src="@/assets/img/not_fount_img.jpg"
+                alt=""
+              />
+            </td>
+            <td :rowspan="tdRowspan(ass)" id="th3">
+              {{ ass.entity.articl }}
+            </td>
+            <td
+              id="th4"
+              class="td-row"
+              :rowspan="tdRowspan(ass)"
+              @click="openObject(ass.entity, ass.type_izd)"
+            >
+              {{ ass.entity.name }}
+            </td>
+            <td :rowspan="tdRowspan(ass)" id="th5" class="center">
+              {{ ass.kolvo_shipments }}
+            </td>
+            <!-- Кол-во, шт -->
+            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
+              {{ returnDateShipments(ass) }}
+            </td>
+            <!-- Актуальная дата -->
+            <td :rowspan="tdRowspan(ass)" id="th7" class="center">
+              <img
+                src="@/assets/img/link.jpg"
+                v-if="ass.entity"
+                @click="returnShipmentsDateModal(ass)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <!-- Заказ -->
+            <td :rowspan="tdRowspan(ass)" id="th8" class="center">
+              <p>{{ showOperationLength(ass) }}</p>
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openOperationPath(ass)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <!-- Операции -->
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th9"
+              v-if="ass.kolvo_shipments - ass.current.createCount <= 0"
+              class="success_operation center"
+            >
+              {{ returnStatus(ass) }}
+            </td>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th9"
+              v-else-if="ass.current.createCount > 0"
+              class="process_operation center"
+            >
+              {{ returnStatus(ass) }}
+            </td>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th9"
+              v-else
+              class="work_operation center"
+            >
+              {{ returnStatus(ass) }}
+            </td>
+            <!-- Статус -->
+            <td :rowspan="tdRowspan(ass)" id="th10" class="center">
+              {{ ass.current.createCount }}
+            </td>
+            <!-- Сделано шт. -->
+            <td :rowspan="tdRowspan(ass)" id="th11" class="center">
+              {{ moreMinusNum(ass.kolvo_shipments - ass.current.createCount) }}
+            </td>
+            <!-- Осталось шт. -->
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th12"
+              v-if="!state.showNormTime"
+            ></td>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th13"
+              class="center"
+              v-if="state.showNormTime"
+            >
+              {{ getTime(ass.current)?.preTime || 0 }}
+            </td>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th14"
+              class="center"
+              v-if="state.showNormTime"
+            >
+              {{ getTime(ass.current)?.helperTime || 0 }}
+            </td>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th15"
+              class="center"
+              v-if="state.showNormTime"
+            >
+              {{ getTime(ass.current)?.mainTime || 0 }}
+            </td>
+            <td
+              v-if="!ass?.current?.marks?.length"
+              :colspan="5"
+              id="th16"
+              class="center hover"
+              @click="addMark(ass)"
+            >
+              <unicon name="pen" fill="black" width="20" />
+            </td>
+          </tr>
+          <tr v-for="mark of ass?.current?.marks" :key="mark.id">
+            <td class="center" id="th17">{{ mark.date_build }}</td>
+            <!-- Дата исполнения -->
+            <td class="center" id="th18">{{ mark.kol }}</td>
+            <!-- Дата исполнения -->
+            <td class="center" id="th19">{{ getUserById(mark.user_id) }}</td>
+            <!-- Дата исполнения -->
+            <td class="center" id="th20">
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openDescription(ass.description)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <!-- Дата исполнения -->
+            <td id="th16" class="center hover" @click="addMark(ass)">
+              <unicon name="pen" fill="black" width="20" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <div v-if="state.getAssembles.length == 0" style="margin-top: 20px">
-      Операций не найдено
-    </div>
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
@@ -542,16 +447,9 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import print from 'print-js';
-import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
-import {
-  afterAndBeforeOperation,
-  OperationTime,
-  returnKolvoCreate
-} from '@/utils/operation';
-import SelectObject from '@/UI/SelectObject';
+import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
@@ -559,38 +457,33 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-
+import { AssembleStatus } from '@/lib/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { onMounted, reactive, computed, watch, nextTick } from 'vue';
+import { onBeforeMount, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { dateToFormat } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
-import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { useMarkStore } from '@/stores/marks';
+import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 
 const usersStore = useUsersStore();
-const productStore = useProductStore();
 const router = useRouter();
 const authStore = useAuthStore();
-const metalWorkingStore = useMetalworkingStore();
-const cbedStore = useCbedStore();
 const assembleStore = useAssembleStore();
-const markStore = useMarkStore();
 
-const emits = defineEmits(['unmountResponsibleUsers']);
-
+const emit = defineEmits(['unmount_clear_filters']);
 const props = withDefaults(defineProps<ITableOperationProps>(), {
-  filterByIds: () => []
+  parentData: () => ({
+    parentType: null,
+    parentId: null
+  }),
+  selectStatusOperation: () => AssembleStatus.all
 });
 
-const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+const { showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
@@ -612,10 +505,17 @@ const state = reactive({
   showNormTime: false,
 
   izdForSchipment: null,
-  beforesOperations: [],
 
-  statusOperation: ['Все', 'В работе', 'Выполняется', 'Готово'],
-  selectStatusOperation: 'Все',
+  selectStatusOperationFromProps: AssembleStatus.all,
+  isScrolling: false,
+  currentPage: 0,
+  parentDataFromProps: {
+    parentType: null,
+    parentId: null
+  },
+  cbedIds: [],
+  searchString: '',
+
   assemblyWorkings: [],
   assembly_set: null,
 
@@ -625,182 +525,81 @@ const state = reactive({
 
   assemble_props: null,
   keyOperationPathModal: null,
-  starting_print: false,
 
   css: {
     tbody_header: 'fixed_table_85'
   },
   getAssembles: computed(() => assembleStore.getAssembles),
-  getUsers: computed(() => {
-    return usersStore.getUsers;
-  }),
-  getUsersForMultiselect: [],
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
+  getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
-  selectedUsers: props.userForResponsibles || []
+  pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
 watch(
-  () => state.selectStatusOperation,
-  val => {
-    metalWorkingStore.sortMaterialStatus(val);
+  () => props.parentData,
+  async newVal => {
+    state.loader = true;
+    state.cbedIds = [];
+    assembleStore.clearAssemble();
+    clearPaginationData();
+    state.parentDataFromProps = newVal;
+    await initialAssembleTypeOperation();
+    state.loader = false;
   }
 );
+
+watch(
+  () => props.selectStatusOperation,
+  async newVal => {
+    assembleStore.clearAssemble();
+    state.selectStatusOperationFromProps = newVal;
+    state.currentPage = 0;
+    state.searchString = '';
+    await initialAssembleTypeOperation();
+  }
+);
+
+const tdRowspan = (ass): number =>
+  ass?.current?.marks?.length ? ass?.current?.marks?.length + 2 : 1;
+
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
 
-const unmount_select_object = async data => {
-  if (!data) {
-    state.loader = true;
-    assembleStore.breackFIlterAssembl();
-    state.loader = false;
-    return null;
-  }
-  const { select_type, obj } = data;
-
-  state.loader = true;
-
-  let children_cbeds = null;
-  // Получить всех детей по выбранному объекту
-  if (select_type == 'prod') {
-    const { cbeds } = await productStore.getAllChildrensListProduct({
-      product_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  } else if (select_type == 'cbed') {
-    const { cbeds } = await cbedStore.getAllChildrensListCbed({
-      cbed_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  }
-  state.loader = false;
-
-  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
-  else
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
-};
-
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
+    if (state.assembly_set && state.assembly_set?.marks)
+      state.assembly_set?.marks.push(res);
+
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 };
 
 const setObject = ass => {
-  console.log(ass);
   state.assembly_set = ass;
 };
 
-const filterWorks = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
-};
-
-const keySearch = str => {
-  assembleStore.sortAssemply(str);
+const keySearch = async str => {
+  state.loader = true;
+  emit('unmount_clear_filters');
+  clearPaginationData();
+  state.searchString = str;
+  await initialAssembleTypeOperation();
+  state.loader = false;
 };
 
 const returnDateShipments = ass => {
-  const shipments = ass?.cbed?.shipments;
+  const shipments = ass?.entity?.shipments;
 
   if (!shipments?.length) return '-';
   return dateToFormat(shipments[0]?.date_shipments);
-};
-
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
-};
-
-// Формируем заявку в архиве
-const shapeBid = async () => {
-  const data = state.getAssembles.map(el => {
-    return {
-      name: el?.cbed?.name || null,
-      id: el?.cbed?.id || null,
-      kilvo: el.kolvo_shipments || 0
-    };
-  });
-
-  showMessage('', 'Обработка началась, дождитесь результата...', '');
-
-  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
-  if (!res || !res.pathZip)
-    return showMessage('', 'Не удалось сформировать заявку', 'w');
-  showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
-  window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
-};
-
-const printPage = async () => {
-  state.showNormTime = true;
-  state.css.tbody_header = '';
-
-  await nextTick();
-
-  print({
-    printable: 'tablebody',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
-    font_size: '10pt',
-    maxWidth: '10%',
-    onLoadingEnd: () => {
-      state.css.tbody_header = 'fixed_table_85';
-      state.starting_print = false;
-    }
-  });
-};
-
-const uploadToExcel = () => {
-  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
-
-  const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.name_operaiton}" от ${dt}`;
-
-  const workbook = XLSX.utils.table_to_book(tablebody, {
-    sheet: 'sheet'
-  });
-
-  const wscols = Array.from({ length: 16 }, (_, inx) => {
-    if (inx === 0) return { wch: 5 };
-    return { wch: 20 };
-  });
-
-  const sheet = workbook.Sheets['sheet'];
-
-  sheet['!cols'] = wscols;
-  sheet['!cols'][5] = { hidden: true };
-  sheet['!cols'][10] = { hidden: true };
-  sheet['!cols'][16] = { hidden: true };
-  sheet['!cols'][17] = { hidden: true };
-  sheet['!cols'][18] = { hidden: true };
-
-  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-  sheet['A2'] = { t: 's', v: formatName };
-
-  const wopts = {
-    bookType: 'xlsx',
-    bookSST: false,
-    type: 'base64'
-  };
-  const wbout = XLSX.write(workbook, wopts);
-  const mediaType =
-    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-    wbout;
-  window.location.href = mediaType;
 };
 
 const openObject = (cbed, type) => {
@@ -826,39 +625,26 @@ const getTime = operation => {
 };
 
 const returnStatus = ass => {
-  const count_shipments = ass.kolvo_shipments;
-  const count_create = returnKolvoCreates(ass);
+  const countShipments = ass.kolvo_shipments;
+  const countCreate = ass.current.createCount;
 
-  if (count_shipments - count_create <= 0) return 'Готово';
-  if (count_create) return 'Выполняется';
+  if (countShipments - countCreate <= 0) return 'Готово';
+  else if (countCreate) return 'Выполняется';
   else return 'В работе';
 };
 
-const returnKolvoCreates = (operation, brak = false) => {
-  if (!operation) {
-    showMessage('', 'Нет операций', 'w');
-    return 0;
-  }
-  return returnKolvoCreate(operation, brak);
-};
-
-const returnFloor = number => {
-  return number < 0 ? 0 : number;
-};
-
 const returnShipmentsDateModal = ass => {
-  if (!ass?.cbed?.id) return showMessage('', 'Ошибка', 'e');
+  if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd: ass.cbed, type: ass.type_izd };
+  state.izdForSchipment = { izd: ass.entity, type: ass.type_izd };
 };
 
 const addMark = ass => {
-  state.mark_key = random(1, 999);
   state.mark_data = ass;
+  state.mark_key = random(1, 999);
 };
 
-// return 1 из 13
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
 };
@@ -871,10 +657,6 @@ const openOperationPath = assemble => {
   state.keyOperationPathModal = random(1, 999);
 };
 
-const actualShipments = ({ kolvo_shipments, kolvo_create }) => {
-  return moreMinusNum(kolvo_shipments - kolvo_create);
-};
-
 const getUserById = user_Id => {
   for (const user of state.getUsers) {
     if (user.id == user_Id) return user.login;
@@ -882,63 +664,94 @@ const getUserById = user_Id => {
   return '-';
 };
 
-const clearAllAssembly = async () => {
-  state.loader = true;
+const clearAllAssembly = async (data?: { cbedIds?: number[] }) => {
   assembleStore.clearAssemble();
+  state.loader = true;
+  state.parentDataFromProps = {
+    parentType: null,
+    parentId: null
+  };
+  state.cbedIds = data?.cbedIds?.length ? data.cbedIds : [];
+  clearPaginationData();
   await initialAssembleTypeOperation();
   state.loader = false;
+};
+
+const changeNormTime = parametr => {
+  state.showNormTime = parametr;
+};
+
+const changeCss = parametr => {
+  state.css.tbody_header = parametr;
 };
 
 const initialAssembleTypeOperation = async () => {
   state.loader = true;
-  await assembleStore.fetchAllAssembleTypeOperation({
-    typeOperationId: props.type_operation_id,
-    filterByIds: props.filterByIds
+  await assembleStore.fetchAllAssembleTypeOperationPagination({
+    page: state.currentPage,
+    parentData: state.parentDataFromProps,
+    cbedIds: state.cbedIds,
+    searchString: state.searchString,
+    operationId: Number(props.type_operation_id),
+    status: state.selectStatusOperationFromProps
   });
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
-  for (const item of state.getAssembles) {
-    const newItem = { id: item.id, beforeCreateCount: 0, beforeName: '' };
-    const beforeOperation = afterAndBeforeOperation(
-      item.tech_process,
-      item.operation_id,
-      'before'
-    );
-    if (!beforeOperation || !beforeOperation.id) continue;
-    // Получаем все марки для текузей операции
-    const marks = await markStore.fetchMarksByOperation(beforeOperation.id);
-
-    if (marks && marks.length) {
-      for (const mark of marks) {
-        newItem.beforeName = beforeOperation.full_name;
-        newItem.beforeCreateCount += Number(mark.kol);
-      }
-    }
-
-    state.beforesOperations.push(newItem);
-  }
-
-  if (props.setResponsibleUsers) {
-    const result = await usersStore.getUsersByTypeOperation(
-      props.type_operation_id
-    );
-    if (result && result.length) {
-      state.getUsersForMultiselect = result.map(user => ({
-        value: user.id,
-        label: user.login
-      }));
-    }
-  }
   state.loader = false;
 };
 
-onMounted(async () => {
-  if (!props.type_operation_id) return router.back();
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const clearPaginationData = () => {
+  state.selectStatusOperationFromProps = AssembleStatus.all;
+  state.currentPage = 0;
+  state.searchString = '';
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
   await initialAssembleTypeOperation();
+  state.loader = false;
+};
+
+const callPagination = event => {
+  handleScroll(
+    event,
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
+};
+
+onBeforeMount(async () => {
+  if (!props.type_operation_id) return router.back();
+  state.loader = true;
+  clearPaginationData();
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await initialAssembleTypeOperation();
+  state.loader = false;
+});
+
+defineExpose({
+  clearAllAssembly,
+  changeNormTime,
+  changeCss
 });
 </script>
 
 <style scoped>
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
+}
 th {
   word-break: break-all;
 }
@@ -995,5 +808,10 @@ th {
 
 .select-responsible {
   width: 200px;
+}
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

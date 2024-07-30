@@ -84,9 +84,9 @@
               Технологический процес
               <span style="font-size: 12px">
                 ({{
-                  state.techProcess && state.techProcess?.operations
+                  state.techProcess?.operations?.length
                     ? state.techProcess.operations.length
-                    : '0'
+                    : 0
                 }}
                 операции)</span
               >
@@ -109,7 +109,7 @@
               :key="state.key_node_modal"
               :no_show_det="'true'"
               :css="'full'"
-              :type_izd="'detal'"
+              :type_izd="IzdType.detal"
               :title="' '"
             />
           </div>
@@ -120,9 +120,8 @@
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
-    :type_open="state.type_open_techprocess"
-    :izd="state.getOneSelectDetal"
-    :izd_type="'detal'"
+    :entity-id="state.getOneSelectDetal.id"
+    :entity-type="IzdType.detal"
     :documents="state.getOneSelectDetal.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.techProcess?.id"
@@ -130,7 +129,7 @@
   <D3Nodes
     :key="state.d3_key"
     :id_object="props.id"
-    :type_object="'detal'"
+    :type_object="IzdType.detal"
     v-if="state.d3_key"
   />
   <Loader v-if="state.loader" />
@@ -155,7 +154,10 @@ import { useModal } from '@/extensions/use-modal';
 import { ModuleInclude } from '@/utils/enum';
 import { useDetalStore } from '@/stores/detal';
 import { openInNewTab } from '@/utils/methods';
-import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import {
+  IModalDetalProps,
+  IzdType
+} from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 
@@ -179,7 +181,6 @@ const state = reactive({
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
   techProcess: null,
-  type_open_techprocess: 'edit',
   loader: false,
   materialList: [],
   listDetal: [],
@@ -196,7 +197,6 @@ const unmount_tech_process = async tp => {
   if (!tp?.id) return false;
 
   await setDetal(props.id);
-  state.type_open_techprocess = null;
   if (tp && tp.id) {
     state.techProcess = tp;
     state.techProcess.operations = tp.opers;
@@ -216,7 +216,6 @@ const openInNewTabHandle = () => {
 const createTechProcess = () => {
   state.techProcessIsShow = true;
   state.techProcessKey = random(1, 999);
-  state.type_open_techprocess = 'create';
 };
 
 const showModalNode = () => {

@@ -106,16 +106,6 @@
               Добавить из базы
             </button>
           </div>
-          <h3 class="link_h3" @click="showTechProcess" style="margin-top: 50px">
-            Технологический процес
-          </h3>
-          <ModalTechProcess
-            v-if="state.techProcessIsShow"
-            :key="state.techProcessKey"
-            :izd_type="'cbed'"
-            @unmount="unmount_tech_process"
-            :techProcessID="state.techProcessID"
-          />
           <h3 class="link_h3">Себестоимость</h3>
           <h3 class="link_h3">История изменений</h3>
         </div>
@@ -302,7 +292,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
@@ -347,12 +336,9 @@ const state = reactive({
 
   selectHaracteristic: null,
   selectParametrs: null,
-  idWithThisArticl: -1,
-  techProcessIsShow: false,
-  techProcessKey: random(10, 999),
   variableDensity: 0,
-  techProcessID: localStorage.getItem('tpID') || null,
   documentsData: [],
+  idWithThisArticl: -1,
 
   data_arr: [],
 
@@ -406,23 +392,6 @@ const setDocs = doc => {
   console.log(doc);
 };
 
-const unmount_tech_process = tp => {
-  if (!tp?.id) return false;
-
-  state.techProcessID = tp.id;
-  localStorage.setItem('tpID', state.techProcessID);
-  if (tp.opers.length) {
-    state.obj.parametrs[0].znach = 0;
-    tp.opers.forEach(op => {
-      state.obj.parametrs[0].znach =
-        Number(state.obj.parametrs[0].znach) +
-        (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
-    });
-    state.obj.parametrs[0].znach = parseFloat(
-      (state.obj.parametrs[0].znach / 60).toFixed(2)
-    );
-  }
-};
 const checkArticulUniq = async () => {
   if (state.obj.articl === '-') {
     state.idWithThisArticl = 0;
@@ -440,6 +409,7 @@ const checkArticulUniq = async () => {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
+
 const saveCbed = async () => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -452,7 +422,7 @@ const saveCbed = async () => {
   }
   if (!state.formData) state.formData = new FormData();
 
-  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
   state.formData.append('responsible', state.obj.responsible);
@@ -558,11 +528,6 @@ const changeParametrs = (val, inst, inx) => {
   if (inst == 'znach') {
     state.obj.parametrs[inx].znach = val;
   }
-};
-
-const showTechProcess = () => {
-  state.techProcessIsShow = true;
-  state.techProcessKey = random(1, 999);
 };
 
 const exit = () => {

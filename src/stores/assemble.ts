@@ -9,6 +9,7 @@ import {
   GetAllAssembleKitDto,
   GetByTypeOperationDto
 } from '@/stores/dto/assembly/get-by-typeoperation.dto';
+import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -29,7 +30,20 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+    async fetchAssemblePagination(data) {
+      const res = await Req(`api/assemble/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
 
+      const result = await res.json();
+      this.allAssemble(result);
+    },
     async fetchAssemblePlan(data) {
       const res = await Req(`api/assemble/asstoplan`, {
         headers: {
@@ -117,6 +131,20 @@ export const useAssembleStore = defineStore('assemble', {
         body: JSON.stringify(data)
       });
       if (result) this.allAssembleOperation(result);
+      return result;
+    },
+    async fetchAllAssembleTypeOperationPagination(
+      data: GetAssembleByOperationPaginationDto
+    ) {
+      const result = await Reqi(`api/assemble/pagination/operation`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (result) this.allAssemblePagination(result);
       return result;
     },
     async fetchCreateAssembleKit(data) {
@@ -270,8 +298,24 @@ export const useAssembleStore = defineStore('assemble', {
 
       if (index !== -1) {
         newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
-        this._assembles[index] = newAssemble;
+        if (this._assembles[index]?.current) {
+          this._assembles[index].current =
+            newAssemble.tech_process.operations.find(
+              operation => this._assembles[index].current.id === operation.id
+            );
+        }
+
+        this._assembles[index].tech_process = newAssemble.tech_process;
+        this._assembles[index].precentCreated = newAssemble.precentCreated;
+        this._assembles[index].kolComplitOperation =
+          newAssemble.kolComplitOperation;
+        this._assembles[index].cbed = newAssemble.cbed;
+        // this._assembles[index] = newAssemble;
       }
+    },
+    allAssemblePagination(res) {
+      this._assembleCount = res.rows.length ? res.count : 0;
+      this._assembles = this._assembles.concat(res.rows);
     },
     allAssemble(result) {
       const arr = [];
@@ -376,7 +420,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
     addMarksForAssembly(newMarks) {
       for (const item of this._assembles) {
-        if (item.id === newMarks.assemble_id) item.marks.push(newMarks);
+        if (item.id === newMarks.assemble_id) item.current.marks.push(newMarks);
       }
     }
   }

@@ -113,15 +113,6 @@
             />
           </div>
 
-          <h3 class="link_h3" @click="showTechProcess">
-            Технологический процесс
-          </h3>
-          <ModalTechProcess
-            v-if="state.techProcessIsShow"
-            :key="state.techProcessKey"
-            @unmount="unmount_tech_process"
-            :techProcessID="state.techProcessID"
-          />
           <h3 class="link_h3">Себестоимость</h3>
           <h3 class="link_h3">История изменений</h3>
           <h3 class="link_h3">Принадлежность</h3>
@@ -187,8 +178,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import { showMessage } from '@/utils';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
@@ -246,11 +236,7 @@ const state = reactive({
   mat_zag_zam: null,
   materialList: [],
   documentsData: [],
-  selectHaracteristic: null,
-  techProcessIsShow: false,
-  techProcessKey: random(10, 999),
   variableDensity: 0,
-  techProcessID: localStorage.getItem('tpID') || null,
   attention: false,
   data_arr: [],
   hashObjet: {},
@@ -284,35 +270,6 @@ const unmount_har_zam = ({
   state.mat_zag_zam = mat_zag_zam;
   state.obj.workpiece_characterization = workpiece_characterization;
   state.obj.characteristic = characteristic;
-};
-
-const unmount_tech_process = tp => {
-  if (!tp?.id) return false;
-
-  state.techProcessID = tp.id;
-  localStorage.setItem('tpID', state.techProcessID);
-  if (tp.opers.length) {
-    state.obj.parametrs.preTime.znach = 0;
-    state.obj.parametrs.helperTime.znach = 0;
-    state.obj.parametrs.mainTime.znach = 0;
-    tp.opers.forEach(op => {
-      state.obj.parametrs.preTime.znach =
-        Number(state.obj.parametrs.preTime.znach) + Number(op.preTime);
-      state.obj.parametrs.helperTime.znach =
-        Number(state.obj.parametrs.helperTime.znach) + Number(op.helperTime);
-      state.obj.parametrs.mainTime.znach =
-        Number(state.obj.parametrs.mainTime.znach) + Number(op.mainTime);
-    });
-    state.obj.parametrs.preTime.znach = parseFloat(
-      (state.obj.parametrs.preTime.znach / 60).toFixed(2)
-    );
-    state.obj.parametrs.helperTime.znach = parseFloat(
-      (state.obj.parametrs.helperTime.znach / 60).toFixed(2)
-    );
-    state.obj.parametrs.mainTime.znach = parseFloat(
-      (state.obj.parametrs.mainTime.znach / 60).toFixed(2)
-    );
-  }
 };
 
 const file_unmount = e => {
@@ -373,7 +330,7 @@ const saveDetal = async () => {
   }
   if (!state.formData) state.formData = new FormData();
 
-  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
   state.formData.append('responsible', state.obj.responsible);
@@ -410,11 +367,6 @@ const saveDetal = async () => {
 const addPokMat = () => {
   state.modalMaterialKey = random(10, 999);
   state.modalMaterialIsShow = true;
-};
-
-const showTechProcess = () => {
-  state.techProcessIsShow = true;
-  state.techProcessKey = random(1, 999);
 };
 
 const exit = () => {
