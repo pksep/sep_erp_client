@@ -301,14 +301,12 @@ const showOperationStep = obj => {
   state.obj_curent = obj?.current
     ? `${obj?.current.name}. ${obj?.current.full_name}`
     : `${obj?.name}. ${obj?.full_name}`;
-  if (res) {
-    if (res.before)
-      if (res.before.id != obj.name)
-        state.obj_before = `${res.before.name}. ${res.before.full_name}`;
-    if (res.after)
-      if (res.after.id != obj.operation_id)
-        state.obj_after = `${res.after.name}. ${res.after.full_name}`;
-  }
+  if (res?.before)
+    if (res.before.id != obj.name)
+      state.obj_before = `${res.before.name}. ${res.before.full_name}`;
+  if (res?.after)
+    if (res.after.id != obj.operation_id)
+      state.obj_after = `${res.after.name}. ${res.after.full_name}`;
 };
 
 const updateVarilables = mark => {
