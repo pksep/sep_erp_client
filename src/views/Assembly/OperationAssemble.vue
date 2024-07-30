@@ -11,7 +11,6 @@
 </template>
 
 <script setup lang="ts">
-import TableOperation from '@/components/Assembly/TableOperation';
 import { onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import TableOperationBody from '@/components/Assembly/TableOperationBody';
