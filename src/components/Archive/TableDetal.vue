@@ -28,7 +28,7 @@
       class="td-row"
       @click="e => setObject(detal, (e.target as HTMLElement).parentElement)"
     >
-      <td>{{ detal.articl }}</td>
+      <td>{{ detal.designation }}</td>
       <td>
         {{ detal.name }}
         <span class="exclamation_item" v-if="detal.attention">!</span>
@@ -69,7 +69,7 @@ const setObject = (detal, e) => {
 };
 
 const keySearch = str => {
-  detalStore.filterDetalToArticle(String(str));
+  detalStore.filterDetalToDesignation(String(str));
 };
 </script>
 

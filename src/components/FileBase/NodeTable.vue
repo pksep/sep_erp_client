@@ -8,7 +8,7 @@
       <div class="scroll-table table-fbp" v-if="state.showIzd">
         <table>
           <tr>
-            <th>Артикул</th>
+            <th>Обозначение</th>
             <th>Наименование</th>
           </tr>
           <tr

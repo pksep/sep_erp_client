@@ -25,7 +25,8 @@
                     <strong>{{ props.parametrs.obj.name }}</strong>
                   </h3>
                   <h3>
-                    Артикул: <strong>{{ props.parametrs.obj.articl }}</strong>
+                    Обозначение:
+                    <strong>{{ props.parametrs.obj.designation }}</strong>
                   </h3>
                 </div>
                 <button
@@ -45,7 +46,7 @@
               <tr>
                 <th>№</th>
                 <th>Фото</th>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Наименование СБ</th>
                 <th>Кол-во</th>
               </tr>
@@ -67,7 +68,7 @@
                     src="@/assets/img/not_fount_img.jpg"
                   />
                 </td>
-                <td>{{ cbed.articl }}</td>
+                <td>{{ cbed.designation }}</td>
                 <td @click="showInformIzdel(cbed.id, 'cbed')">
                   {{ cbed.name }}
                 </td>
@@ -80,9 +81,9 @@
               <tr>
                 <th>№</th>
                 <th>Изображение СБ</th>
-                <th>Артикул СБ</th>
+                <th>Обозначение СБ</th>
                 <th>Фото</th>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th class="min_width-120">Наименование Детали</th>
                 <th class="min_width-120">Материал Заготовки</th>
                 <th>Размер заготовки</th>
@@ -107,7 +108,7 @@
                     src="@/assets/img/not_fount_img.jpg"
                   />
                 </td>
-                <td>{{ detal?.parent_articl || 'нет' }}</td>
+                <td>{{ detal?.parent_designation || 'нет' }}</td>
                 <td class="center">
                   <img
                     class="img_preload"
@@ -120,7 +121,7 @@
                     src="@/assets/img/not_fount_img.jpg"
                   />
                 </td>
-                <td class="min_width-120">{{ detal.articl }}</td>
+                <td class="min_width-120">{{ detal.designation }}</td>
                 <td class="min_width-120">{{ detal.name }}</td>
                 <td>{{ detal?.zag?.name }}</td>
                 <td class="center">
@@ -321,12 +322,12 @@ onMounted(async () => {
   const incldes = {
     is_appended_materials: true,
     includes_detals: ['materials'],
-    attributes: ['id', 'name', 'articl', 'ava_path'],
-    attributes_cbeds: ['id', 'name', 'articl', 'ava_path'],
+    attributes: ['id', 'name', 'designation', 'ava_path'],
+    attributes_cbeds: ['id', 'name', 'designation', 'ava_path'],
     attributes_detals: [
       'id',
       'name',
-      'articl',
+      'designation',
       'ava_path',
       'mat_zag',
       'workpiece_characterization'

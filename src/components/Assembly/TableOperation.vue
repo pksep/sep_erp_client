@@ -64,7 +64,7 @@
                 />
               </th>
               <th id="th3">
-                Артикул
+                Обозначение
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -318,7 +318,7 @@
                 :rowspan="ass?.marks?.length ? ass?.marks?.length + 2 : 1"
                 id="th3"
               >
-                {{ ass.cbed ? ass.cbed.articl : 'Нет детали' }}
+                {{ ass.cbed ? ass.cbed.designation : 'Нет детали' }}
               </td>
               <td
                 id="th4"

@@ -37,7 +37,7 @@ export const useDetalStore = defineStore('detal', {
       this.addDetalPagination(result);
       return result;
     },
-    async checkArticlUniq(designation: string) {
+    async checkDesignationUniq(designation: string) {
       const res = await Req(`api/detal/designation/check`, {
         method: 'post',
         headers: {
@@ -165,8 +165,8 @@ export const useDetalStore = defineStore('detal', {
       if (!res) return res;
       this.setDetalMutation(res);
     },
-    async getAllDetalsArticl() {
-      const res = await Req(`api/detal/articl`);
+    async getAllDetalsDesignation() {
+      const res = await Req(`api/detal/designation`);
       const result = await res.json();
       return result;
     },
@@ -264,13 +264,14 @@ export const useDetalStore = defineStore('detal', {
     setDetalMutation(data) {
       this._detal = data;
     },
-    filterDetalToArticle(str) {
+    filterDetalToDesignation(str) {
       if (!str) this._detal = this._filterDetal;
       if (this._filterDetal.length == 0) this._filterDetal = this._detal;
 
       this._detal = this._filterDetal.filter(
         detal =>
-          String(detal.articl).slice(0, String(str).length) == String(str) ||
+          String(detal.designation).slice(0, String(str).length) ==
+            String(str) ||
           detal.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
