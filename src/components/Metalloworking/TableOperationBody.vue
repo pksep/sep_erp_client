@@ -90,9 +90,9 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import TableOperation from '@/components/Metalloworking/TableOperation';
-import { PATH_TO_FILE_CDN } from '@/js/path';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import SelectObject from '@/UI/SelectObject';
-import { showMessage } from '@/js/';
+import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
