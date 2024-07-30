@@ -241,7 +241,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
         if (currentMo.id === data.mark.metaloworking_id) {
           if (currentMo?.current) {
             currentMo.current.marks.push(data.mark);
-            currentMo.current.createCount += 1;
+            currentMo.current.createCount += data.mark.kol;
           }
           return currentMo;
         } else {
