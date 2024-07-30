@@ -477,7 +477,7 @@ const checkArticulUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {
-    const result = await cbedStore.checkArticlUniq(state.obj.articl);
+    const result = await cbedStore.checkDesignationUniq(state.obj.articl);
     state.idWithThisArticl = result;
     state.hashObjet[hash] = result;
   }
@@ -682,7 +682,7 @@ onMounted(async () => {
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  state.data_arr = await cbedStore.getAllCbedArticl();
+  state.data_arr = await cbedStore.getAllCbedDesignation();
   let izd_products = await cbedStore.getOneCbEdField({
     fields: 'products',
     id: state.getOneSelectCbEd.id

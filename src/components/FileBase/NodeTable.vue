@@ -16,7 +16,7 @@
             :key="product"
             class="td-row"
           >
-            <td>{{ product.articl }}</td>
+            <td>{{ product.designation }}</td>
             <td>{{ product.name }}</td>
           </tr>
           <tr class="td-row">
@@ -35,7 +35,7 @@
             <th>Наименование</th>
           </tr>
           <tr v-for="cbed in props.file.cbeds" :key="cbed" class="td-row">
-            <td>{{ cbed.articl }}</td>
+            <td>{{ cbed.designation }}</td>
             <td>{{ cbed.name }}</td>
           </tr>
           <tr class="td-row">
@@ -61,7 +61,7 @@
               e => setDetals(detal, (e.target as HTMLElement).parentElement)
             "
           >
-            <td>{{ detal.articl }}</td>
+            <td>{{ detal.designation }}</td>
             <td>{{ detal.name }}</td>
           </tr>
           <tr class="td-row">

@@ -432,7 +432,7 @@ const checkArticulUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {
-    const result = await cbedStore.checkArticlUniq(state.obj.articl);
+    const result = await cbedStore.checkDesignationUniq(state.obj.articl);
     state.idWithThisArticl = result;
     state.hashObjet[hash] = result;
   }

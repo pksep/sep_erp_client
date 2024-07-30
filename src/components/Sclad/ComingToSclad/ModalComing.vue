@@ -76,14 +76,14 @@
                     contenteditable="true"
                     @keyup="
                       e =>
-                        editArt(
+                        editDesignation(
                           inx,
                           (e.target as HTMLElement).innerText,
                           state.product
                         )
                     "
                   >
-                    {{ prod.art }}
+                    {{ prod.designation }}
                   </td>
                   <td>{{ returnTypePositions(prod.type) }}</td>
                   <td>{{ prod.name }}</td>
@@ -201,9 +201,9 @@
                     ></p>
                   </td>
                   <td contenteditable="true">
-                    {{ prod.art }}
+                    {{ prod.designation }}
                   </td>
-                  <!-- Артикул -->
+                  <!-- Обозначение -->
                   <td
                     class="td-row"
                     @click="showInformIzdel(prod.id, prod.type)"
@@ -325,7 +325,7 @@
                     "
                   ></p>
                 </td>
-                <td>{{ prod.art }}</td>
+                <td>{{ prod.designation }}</td>
                 <td>{{ returnTypePositions(prod.type) }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">
@@ -370,7 +370,7 @@
                     "
                   ></p>
                 </td>
-                <td>{{ prod.art }}</td>
+                <td>{{ prod.designation }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">шт</td>
                 <td class="center">{{ prod.kol }}</td>
@@ -674,7 +674,7 @@ const unmount_kits_list = data => {
   for (const inx in state.scladArr) {
     const isFind =
       state.scladArr[inx].id == state.selectAssembly.id &&
-      state.scladArr[inx].art == state.selectAssembly.art;
+      state.scladArr[inx].designation == state.selectAssembly.designation;
 
     if (isFind) {
       state.selectAssembly.kol = count;
@@ -735,7 +735,7 @@ const unmount_product = (arr, typeProd = '') => {
     const type = state.typeComing == 'Металлообработка' ? 'met' : 'cbed';
 
     state.scladArr.push({
-      art: item?.art || item.articl,
+      designation: item?.designation,
       name: obj?.name || item.name,
       id: obj?.id || item.id,
       kol: item?.kol || 1,
@@ -754,7 +754,7 @@ const formingMetatall = () => {
   metalWorkingStore.sortMetalloworkignByPrecent();
 
   for (const item of state.getMetaloworkings) {
-    if (!item?.detal?.articl || !item?.detal?.name || !item?.detal?.id)
+    if (!item?.detal?.designation || !item?.detal?.name || !item?.detal?.id)
       continue;
 
     if (props.serch_in_array_detals.length) {
@@ -767,7 +767,7 @@ const formingMetatall = () => {
     }
 
     state.scladArr.push({
-      art: item?.detal?.articl,
+      designation: item?.detal?.designation,
       name: item?.detal?.name,
       id: item?.detal?.id,
       kol: item.kolvo_shipments - item.kolvo_create || 1,
@@ -808,7 +808,7 @@ const formingAss = () => {
     else kol = diff;
 
     state.scladArr.push({
-      art: item?.cbed.articl,
+      designation: item?.cbed.designation,
       name: item?.cbed?.name,
       id: item?.cbed.id,
       kol: kol,
@@ -843,7 +843,7 @@ const keySearch = str => {
 
   state.scladArr = state.middleware_sclad.filter(
     el =>
-      String(el.art).slice(0, String(str).length) == String(str) ||
+      String(el.designation).slice(0, String(str).length) == String(str) ||
       el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
   );
 };
@@ -954,7 +954,7 @@ const toggleSelect = (prod, arr, select_arr) => {
 
   arr.push(prod);
   const index = select_arr.findIndex(
-    item => item.id === prod.id && item.art === prod.art
+    item => item.id === prod.id && item.designation === prod.designation
   );
   if (index !== -1) {
     select_arr.splice(index, 1);
@@ -987,8 +987,8 @@ const newPosition = () => {
   state.show_position = true;
 };
 
-const editArt = (inx, val, arr) => {
-  arr[inx].art = val;
+const editDesignation = (inx, val, arr) => {
+  arr[inx].designation = val;
 };
 
 const editKol = (inx, val, arr) => {

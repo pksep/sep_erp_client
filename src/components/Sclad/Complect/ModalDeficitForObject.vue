@@ -61,7 +61,7 @@
 
           <table v-if="!state.loader" style="width: 100%">
             <tr class="fixed_table">
-              <th class="th_black" rowspan="2">Артикул</th>
+              <th class="th_black" rowspan="2">Обозначение</th>
               <th class="th_black" rowspan="2">Наименование</th>
               <th class="th_black" rowspan="2">Ед.</th>
               <th class="th_black" rowspan="2">Кол-во на ед.</th>
@@ -88,7 +88,7 @@
             </tr>
             <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
               <td class="hover" @dblclick="openDefitObj(item)">
-                {{ item.art }}
+                {{ item.designation }}
               </td>
               <td class="hover" @dblclick="setObject(item, 'cbed')">
                 {{ item.name }}
@@ -150,7 +150,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.dets" :key="item?.id" class="td-row">
-              <td>{{ item.art }}</td>
+              <td>{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'detal')">
                 {{ item.name }}
               </td>
@@ -210,7 +210,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.pds" :key="item?.id" class="td-row">
-              <td>{{ item.art }}</td>
+              <td>{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'pd')">
                 {{ item.name }}
               </td>
@@ -269,7 +269,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.mats" :key="item?.id" class="td-row">
-              <td>{{ item.art }}</td>
+              <td>{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'mat')">
                 {{ item.name }}
               </td>
@@ -514,7 +514,7 @@ const pushingComplect = async () => {
 
       state.izdel.cbs.push({
         type: 'СБ',
-        art: iz.articl,
+        designation: iz.designation,
         name: iz.name,
         count_to_obj: iz.quantity,
         ez: iz.units,
@@ -557,7 +557,7 @@ const pushingComplect = async () => {
 
       state.izdel.dets.push({
         type: 'Д',
-        articl: iz.articl,
+        designation: iz.designation,
         name: iz.name,
         count_to_obj: iz.quantity,
         units: iz.units,
@@ -580,7 +580,7 @@ const pushingComplect = async () => {
 
       state.izdel.pds.push({
         type: 'ПД',
-        articl: iz.articl,
+        designation: iz.designation,
         name: iz.name,
         count_to_obj: iz.quantity,
         units: iz.units,
@@ -603,7 +603,7 @@ const pushingComplect = async () => {
 
       state.izdel.mats.push({
         type: 'РМ',
-        articl: iz.articl,
+        designation: iz.designation,
         name: iz.name,
         count_to_obj: iz.quantity,
         units: iz.units,

@@ -353,7 +353,7 @@ const checkArticulUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisArticl = state.hashObjet[hash];
   } else {
-    const result = await detalStore.checkArticlUniq(state.obj.articl);
+    const result = await detalStore.checkDesignationUniq(state.obj.articl);
     state.idWithThisArticl = result;
     state.hashObjet[hash] = result;
   }

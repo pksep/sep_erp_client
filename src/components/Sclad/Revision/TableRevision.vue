@@ -4,8 +4,7 @@
     <table>
       <tr>
         <th>№</th>
-        <th v-if="isFabricNumber()">Заводской номер</th>
-        <th v-if="isArticl()">Обозначение</th>
+        <th>Обозначение</th>
         <th>Название</th>
         <th>Ответственный</th>
         <th>Было</th>
@@ -19,8 +18,7 @@
       </tr>
       <tr v-for="(item, key) of props.sort_revision" :key="key">
         <td class="center">{{ key + 1 }}</td>
-        <td v-if="isFabricNumber()">{{ item.fabric_number }}</td>
-        <td v-if="isArticl()">{{ item.articl }}</td>
+        <td>{{ item.designation }}</td>
         <td>{{ item.name }}</td>
         <td class="center">{{ getUserLogin(item.user_id) }}</td>
         <td class="center">{{ item.last_count }}</td>
@@ -66,19 +64,6 @@ const getUserLogin = user_id => {
 const isFabricNumber = () => {
   if (props.type_object === 'product') return true;
   return false;
-};
-
-const isArticl = () => {
-  switch (props.type_object) {
-    case 'cbed':
-      return true;
-    case 'detal':
-      return true;
-    case 'product':
-      return true;
-    default:
-      return false;
-  }
 };
 
 onMounted(async () => {

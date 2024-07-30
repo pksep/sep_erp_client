@@ -44,7 +44,7 @@
                     class="inputs-small"
                     type="text"
                     :value="det.designation"
-                    @change="e => changeArt(e.target, det)"
+                    @change="e => changeDesignation(e.target, det)"
                   />
                 </td>
                 <td>{{ det.name }}</td>
@@ -276,7 +276,7 @@ const changeKolvo = (val, det) => {
   det.quantity = Number(val.value);
 };
 
-const changeArt = (val, det) => {
+const changeDesignation = (val, det) => {
   det.designation = val.designation;
 };
 

@@ -68,7 +68,7 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbedPagination(result);
       return result;
     },
-    async checkArticlUniq(designation: string) {
+    async checkDesignationUniq(designation: string) {
       const res = await Req(`api/cbed/designation/check`, {
         method: 'post',
         headers: {
@@ -104,8 +104,8 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbed(result);
       return result;
     },
-    async getAllCbedArticl() {
-      const res = await Req(`api/cbed/articl`);
+    async getAllCbedDesignation() {
+      const res = await Req(`api/cbed/designation`);
       if (!res.ok) return false;
 
       return await res.json();

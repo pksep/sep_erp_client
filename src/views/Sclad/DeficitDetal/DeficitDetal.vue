@@ -401,7 +401,7 @@ const toSetOrdersMetal = work => {
 };
 
 const keySearch = v => {
-  detalStore.filterDetalToArticle(String(v));
+  detalStore.filterDetalToDesignation(String(v));
 };
 
 const unmount_tech_process = () => {

@@ -14,7 +14,7 @@
               <th>Срок отгрузки</th>
               <th>Изделие</th>
               <th>Деталь</th>
-              <th>Артикул</th>
+              <th>Обозначение</th>
               <th>Кол-во, шт</th>
               <th>Готовность %</th>
             </tr>
@@ -31,7 +31,9 @@
               </td>
               <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
               <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
-              <td>{{ state.fetchedMetaloworking?.detal?.articl || '' }}</td>
+              <td>
+                {{ state.fetchedMetaloworking?.detal?.designation || '' }}
+              </td>
               <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
               <td class="center">{{ 0 }}</td>
             </tr>
@@ -238,7 +240,7 @@ onMounted(async () => {
         for (const m of mat) {
           state.komplect.push({
             type: 'РМ',
-            articl: m.articl,
+            designation: m.designation,
             name: m.name,
             quantity: m.quanity,
             units: m.units

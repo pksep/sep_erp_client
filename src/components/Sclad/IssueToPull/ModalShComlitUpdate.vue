@@ -52,7 +52,7 @@
                 <th>Наименование изделия</th>
                 <th>Кол-во</th>
                 <th>Комплектация</th>
-                <th>Заводской номер</th>
+                <th>Обозначение</th>
                 <th>Дата факт. отгрузки</th>
                 <th>ФИО сборщика</th>
                 <th>ФИО контроль</th>
@@ -81,7 +81,7 @@
                   <p v-else>Нет комплектации</p>
                 </td>
                 <!-- Комплектация -->
-                <td class="center">{{ sh?.product?.fabricNumber }}</td>
+                <td class="center">{{ sh?.product?.designation }}</td>
                 <!-- Заводской номер -->
                 <td class="center">{{ state.date_shipments_fakt }}</td>
                 <!-- Дата факт. отгрузки -->
