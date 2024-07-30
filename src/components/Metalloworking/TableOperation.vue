@@ -676,10 +676,10 @@ const unmount_marks = res => {
   if (res == 'closed') return false;
   if (!res)
     return showMessage('', 'Произошла ошибка при обработки запроса', 'e');
-
-  if (state.metallowokingSet && state.metallowokingSet.marks)
-    state.metallowokingSet.marks.push(res);
-
+  if (res?.metaloworking_id)
+    metalWorkingStore.updateMetalloWorkingMark({
+      mark: res
+    });
   showMessage('', 'Отметка о выполнении успешно создана', 's');
 };
 
@@ -850,7 +850,7 @@ const responsible = metal => {
 
 const addMark = metal => {
   state.mark_key = random(1, 999);
-  state.mark_data = metal;
+  state.mark_data = { tOperationId: metal.current.tOperationId, ...metal };
 };
 
 /**

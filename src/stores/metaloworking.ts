@@ -8,6 +8,7 @@ import { returnKolvoCreate } from '@/utils/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
+import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -234,6 +235,19 @@ export const useMetalworkingStore = defineStore('metalworking', {
       }
 
       this._metaloworkings = arr;
+    },
+    updateMetalloWorkingMark(data: UpdateMetalloWorkingMarkDto) {
+      this._metaloworkings = this._metaloworkings.map(currentMo => {
+        if (currentMo.id === data.mark.metaloworking_id) {
+          if (currentMo?.current) {
+            currentMo.current.marks.push(data.mark);
+            currentMo.current.createCount += 1;
+          }
+          return currentMo;
+        } else {
+          return currentMo;
+        }
+      });
     },
     /**
      * Фильтрация по массиву id деталей
