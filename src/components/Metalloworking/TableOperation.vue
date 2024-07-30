@@ -486,7 +486,7 @@
               />
             </td>
             <td class="center hover" @click="addMark(metal)" id="th27">
-              <unicon name="pen" fill="black" width="20" />
+              1111 <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
         </tbody>
@@ -677,9 +677,9 @@ const unmount_marks = res => {
   if (!res)
     return showMessage('', 'Произошла ошибка при обработки запроса', 'e');
 
-  if (state.metallowokingSet && state.metallowokingSet.marks)
-    state.metallowokingSet.marks.push(res);
-
+  metalWorkingStore.updateMetalloWorkingMark({
+    mark: res
+  });
   showMessage('', 'Отметка о выполнении успешно создана', 's');
 };
 

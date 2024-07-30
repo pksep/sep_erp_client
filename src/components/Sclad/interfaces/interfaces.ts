@@ -13,7 +13,7 @@ export interface IModalMarkProps {
   parametrs: any;
   type_izd: 'cb' | 'det';
   mark_id: number;
-  update: boolean;
+  update?: boolean;
 }
 
 export interface IModalNeedShipmentsToScladProps {

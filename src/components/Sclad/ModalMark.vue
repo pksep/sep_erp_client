@@ -188,7 +188,9 @@ const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const marksStore = useMarkStore();
 
-const props = withDefaults(defineProps<IModalMarkProps>(), {});
+const props = withDefaults(defineProps<IModalMarkProps>(), {
+  update: false
+});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -361,7 +363,14 @@ onMounted(async () => {
     state.kolvo_create = izd.kolvo_create;
     state.kolvo_shipments = izd.kolvo_shipments;
 
-    if (props.type_izd == 'cb') {
+    if (izd?.entity?.name) {
+      state.obj_name = izd.entity.name;
+      if (props.type_izd == 'cb') {
+        state.assemble_id = izd.id;
+      } else {
+        state.metaloworking_id = izd.id;
+      }
+    } else if (props.type_izd == 'cb') {
       state.obj_name = izd.cbed.name;
       state.assemble_id = izd.id;
     } else {
