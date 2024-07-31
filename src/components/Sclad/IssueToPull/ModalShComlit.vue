@@ -306,7 +306,7 @@ const state = reactive({
       if (props.selected_sh?.length) {
         let isReady = true;
         for (const selectedSh of props.selected_sh) {
-          isReady = selectedSh.kol < selectedSh.product.quantity;
+          isReady = selectedSh.kol <= selectedSh.product.quantity;
           if (!isReady) {
             return isReady;
           }
