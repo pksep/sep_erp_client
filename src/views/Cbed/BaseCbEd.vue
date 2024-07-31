@@ -51,9 +51,9 @@
           ><span style="font-weight: bold">{{ state.selectedCbEd.name }}</span>
         </p>
         <p>
-          <span class="title_span">Артикул: </span
+          <span class="title_span">Обозначение: </span
           ><span style="font-weight: bold">{{
-            state.selectedCbEd.articl
+            state.selectedCbEd.designation
           }}</span>
         </p>
         <MediaSlider

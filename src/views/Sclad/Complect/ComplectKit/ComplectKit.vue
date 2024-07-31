@@ -123,7 +123,7 @@
                 {{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass.cbed?.articl }}
+                {{ ass.cbed?.designation }}
               </td>
               <!-- Обозначение -->
               <td

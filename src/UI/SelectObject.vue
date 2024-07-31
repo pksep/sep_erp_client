@@ -3,8 +3,10 @@
     <span class="placeholder">Выбрать Объект (СБ, Изд, Д): </span>
     <div v-if="state.setObject">
       <div>
-        <strong>Артикул:</strong><br />
-        <span>{{ state.setObject?.articl }}</span>
+        <strong>Обозначение:</strong><br />
+        <span>{{
+          state.setObject?.articl || state.setObject?.designation
+        }}</span>
       </div>
       <div>
         <strong>Напименование: </strong><br />
@@ -31,8 +33,8 @@
           <strong>Сборки</strong>
           <div v-for="item of state.manyObjects.cbeds" :key="item.id">
             <p>
-              <strong>Артикул:</strong><br />
-              <span>{{ item?.articl }}</span>
+              <strong>Обозначение:</strong><br />
+              <span>{{ item?.designation }}</span>
             </p>
             <p>
               <strong>Напименование: </strong><br />
@@ -43,8 +45,8 @@
           <strong>Детали</strong>
           <div v-for="item of state.manyObjects.detals" :key="item.id">
             <p>
-              <strong>Артикул:</strong><br />
-              <span>{{ item?.articl }}</span>
+              <strong>Обозначение:</strong><br />
+              <span>{{ item?.designation }}</span>
             </p>
             <p>
               <strong>Напименование: </strong><br />

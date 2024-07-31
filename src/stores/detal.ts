@@ -302,7 +302,7 @@ export const useDetalStore = defineStore('detal', {
             }
             if (prod.id == det.id) {
               const detal_new = det;
-              if (pars && !product.fabricNumber) {
+              if (pars && !product.designation) {
                 for (const uu of pars) {
                   if (uu.id == det.id)
                     detal_new['kolvo_for_detal'] = uu.quantity;

@@ -38,7 +38,7 @@
                   />
                 </td>
                 <td class="center" npo-copy npo-copy-content>
-                  {{ state.izdel?.articl }}
+                  {{ state.izdel?.designation }}
                 </td>
                 <td class="center" npo-copy npo-copy-content>
                   {{ state.izdel?.name }}
@@ -632,11 +632,11 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 };
 
 const leftToDoIzd = () => {
-  const leftToFabric =
+  const leftToDesignation =
     state.assembly?.kolvo_shipments - state.assembly?.kolvo_create;
   const newCollected =
     state.assembly?.KOLVO_COLLECTED - state.assembly?.kolvo_create;
-  return moreMinusNum(leftToFabric - newCollected);
+  return moreMinusNum(leftToDesignation - newCollected);
 };
 
 const freeQuantity = ({ quantity, in_kit }) => {

@@ -75,7 +75,7 @@
                 <unicon name="check" fill="royalblue" />
               </th>
               <th>Тип</th>
-              <th>Артикул</th>
+              <th>Обозначение</th>
               <th>Наименование</th>
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
@@ -109,7 +109,9 @@
               </div>
             </td>
             <td class="center">СБ</td>
-            <td class="center" npo-copy npo-copy-content>{{ cbed.articl }}</td>
+            <td class="center" npo-copy npo-copy-content>
+              {{ cbed.designation }}
+            </td>
             <td
               class="center"
               @dblclick="showInformIzdel(cbed.id)"

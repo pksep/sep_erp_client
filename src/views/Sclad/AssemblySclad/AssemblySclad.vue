@@ -18,7 +18,7 @@
             <th id="th1">№</th>
             <th id="th2">Изображение</th>
             <th id="th3">Тип</th>
-            <th id="th4">Артикул</th>
+            <th id="th4">Обозначение</th>
             <th id="th5">Наименование</th>
             <th id="th6">Заказано</th>
             <th id="th7">Дата план. отгрузки</th>
@@ -83,7 +83,7 @@
               <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
             </td>
             <td npo-copy npo-copy-content id="th4">
-              {{ assemble?.cbed?.articl || 'Нет артикла' }}
+              {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
             </td>
             <td npo-copy npo-copy-content id="th5">
               {{ assemble?.cbed?.name || 'Нет наименования' }}

@@ -7,8 +7,8 @@
           <span>Артикул: </span
           ><input
             type="text"
-            v-model.trim="state.obj.articl"
-            @blur="checkArticulUniq"
+            v-model.trim="state.obj.designation"
+            @blur="checkDesignationUniq"
           />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
@@ -29,7 +29,7 @@
             <h3>Комплектация</h3>
             <table class="tables_bf">
               <tr>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Наименование</th>
                 <th>Ед.</th>
                 <th>Кол-вл</th>
@@ -38,7 +38,7 @@
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
               <tr v-for="material in state.materialList" :key="material">
-                <td>{{ material.articl }}</td>
+                <td>{{ material.designation }}</td>
                 <td>{{ material.name }}</td>
                 <td>
                   <span v-if="material.units == 1"> шт</span>
@@ -206,14 +206,14 @@
       :key="state.action_modal_key"
       :type="'detal'"
       :object_id="state.getOneSelectDetal.id"
-      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
+      :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
-      :search="state.getOneSelectDetal.articl"
+      :search="state.getOneSelectDetal.designation"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -250,7 +250,7 @@ const props = withDefaults(defineProps<IEditDetalProps>(), {});
 
 const state = reactive({
   obj: {
-    articl: '',
+    designation: '',
     name: '',
     responsible: '',
     description: '',
@@ -298,8 +298,7 @@ const state = reactive({
   hashObjet: {},
   action_modal_key: null,
   table_document_key: random(10, 999),
-  idWithThisArticl: Number(route.params.id),
-  data_arr: [],
+  idWithThisDesignation: Number(route.params.id),
   loader: false,
   show_harater_zag: false,
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
@@ -382,24 +381,24 @@ const unmount_tech_process = tp => {
     );
   }
 };
-const checkArticulUniq = async () => {
-  if (state.obj.articl === '-') {
-    state.idWithThisArticl = 0;
+const checkDesignationUniq = async () => {
+  if (state.obj.designation === '-') {
+    state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.articl);
+  const hash = sha256(state.obj.designation);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisDesignation = state.hashObjet[hash];
   } else {
-    const result = await detalStore.checkArticlUniq(state.obj.articl);
-    state.idWithThisArticl = result;
+    const result = await detalStore.checkDesignationUniq(state.obj.designation);
+    state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
   }
   if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
   ) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveDetal = async () => {
@@ -410,16 +409,16 @@ const saveDetal = async () => {
       'w'
     );
   if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
   ) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcessID || null);
   state.formData.append('name', state.obj.name);
-  state.formData.append('articl', state.obj.articl);
+  state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
@@ -448,7 +447,7 @@ const saveDetal = async () => {
     return {
       quantity: item.quantity,
       units: item.units,
-      articl: item.articl,
+      designation: item.designation,
       id: item.id,
       name: item.name
     };
@@ -518,7 +517,7 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   const detal = state.getOneSelectDetal;
-  state.obj.articl = detal.articl;
+  state.obj.designation = detal.designation;
   state.obj.name = detal.name;
   state.obj.description = detal.description;
   state.obj.parametrs = detal.parametrs;
@@ -550,7 +549,6 @@ onMounted(async () => {
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 
-  state.data_arr = await detalStore.getAllDetalsArticl();
   state.show_harater_zag = true;
   state.loader = false;
 });

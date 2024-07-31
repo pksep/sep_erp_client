@@ -61,11 +61,6 @@ const getUserLogin = user_id => {
   return '-';
 };
 
-const isFabricNumber = () => {
-  if (props.type_object === 'product') return true;
-  return false;
-};
-
 onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 });

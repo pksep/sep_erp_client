@@ -4,11 +4,11 @@
       <h3>Создать сборочную единицу</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span
+          <span>Обозначение: </span
           ><input
             type="text"
-            @blur="checkArticulUniq"
-            v-model.trim="state.obj.articl"
+            @blur="checkDesignationUniq"
+            v-model.trim="state.obj.designation"
           />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
@@ -292,7 +292,7 @@
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
-      :search="state.obj.articl"
+      :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -326,7 +326,7 @@ const route = useRoute();
 
 const state = reactive({
   obj: {
-    articl: '',
+    designation: '',
     name: '',
     responsible: '',
     description: '',
@@ -347,14 +347,12 @@ const state = reactive({
 
   selectHaracteristic: null,
   selectParametrs: null,
-  idWithThisArticl: -1,
+  idWithThisDesignation: -1,
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
   variableDensity: 0,
   techProcessID: localStorage.getItem('tpID') || null,
   documentsData: [],
-
-  data_arr: [],
 
   select_model: 1,
 
@@ -423,21 +421,21 @@ const unmount_tech_process = tp => {
     );
   }
 };
-const checkArticulUniq = async () => {
-  if (state.obj.articl === '-') {
-    state.idWithThisArticl = 0;
+const checkDesignationUniq = async () => {
+  if (state.obj.designation === '-') {
+    state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.articl);
+  const hash = sha256(state.obj.designation);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisDesignation = state.hashObjet[hash];
   } else {
-    const result = await cbedStore.checkDesignationUniq(state.obj.articl);
-    state.idWithThisArticl = result;
+    const result = await cbedStore.checkDesignationUniq(state.obj.designation);
+    state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
   }
-  if (state.idWithThisArticl) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  if (state.idWithThisDesignation) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveCbed = async () => {
@@ -447,14 +445,14 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.idWithThisArticl) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  if (state.idWithThisDesignation) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcessID || null);
   state.formData.append('name', state.obj.name);
-  state.formData.append('articl', state.obj.articl);
+  state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));

@@ -15,7 +15,7 @@
           <th>№</th>
           <th>№ Заказа покупателя</th>
           <th v-if="props.typeWorking === WorkingType.ass">Изделие/Сборка</th>
-          <th>Артикул</th>
+          <th>Артикул/Обозначение</th>
           <th>Наименование</th>
           <th>Дата планируемой отгрузки</th>
           <th>Заказано</th>
@@ -44,7 +44,11 @@
             {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
           </td>
           <td class="center" @dblclick="openInformationModal(item)">
-            {{ item.entity?.articl }}
+            {{
+              item.type_izd === 'cbed'
+                ? item.entity?.designation
+                : item.entity?.articl
+            }}
           </td>
           <td class="center" @dblclick="openInformationModal(item)">
             {{ item.entity?.name }}

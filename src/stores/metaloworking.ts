@@ -271,8 +271,9 @@ export const useMetalworkingStore = defineStore('metalworking', {
               ?.indexOf(str.toLowerCase(), 0) != -1) ||
           metal?.detal?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
             -1 ||
-          metal?.detal?.articl.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
-            -1
+          metal?.detal?.designation
+            .toLowerCase()
+            ?.indexOf(str.toLowerCase(), 0) != -1
       );
     },
     // Сортировка результат работ по дате

@@ -4,7 +4,7 @@
       <tr>
         <th>№</th>
         <th>Изображение</th>
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th>Выбранное кол-во</th>
         <th>Исполнители</th>
@@ -27,7 +27,7 @@
             alt=""
           />
         </td>
-        <td class="center">{{ item.entity.articl }}</td>
+        <td class="center">{{ item.entity.designation }}</td>
         <td class="center">{{ item.entity.name }}</td>
         <td class="center">{{ item.myQuantity }}</td>
         <td class="center">

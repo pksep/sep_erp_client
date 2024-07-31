@@ -846,11 +846,11 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 };
 
 const leftToDoIzd = () => {
-  const leftToFabric =
+  const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
   const newCollected =
     props.assembly?.KOLVO_COLLECTED - props.assembly?.kolvo_create;
-  return moreMinusNum(leftToFabric - newCollected);
+  return moreMinusNum(leftToDesignation - newCollected);
 };
 
 const freeQuantity = ({ quantity, in_kit }) => {

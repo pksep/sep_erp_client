@@ -9,8 +9,8 @@
               <div class="img_main_bloc">
                 <img
                   class="img_main"
-                  v-if="state.entity.ava_path"
-                  :src="PATH_TO_FILE_CDN + state.entity.ava_path"
+                  v-if="state.entity?.ava_path"
+                  :src="PATH_TO_FILE_CDN + state.entity?.ava_path"
                 />
                 <img
                   class="img_main"
@@ -234,7 +234,7 @@ import _, { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
-import { onMounted, reactive, defineAsyncComponent } from 'vue';
+import { reactive, defineAsyncComponent, onBeforeMount } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -309,15 +309,13 @@ const openMaterial = id => {
   state.material_id = id;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   // TODO:
   // Передавать только id и type - удалить parametrs
   if (isEmpty(props.parametrs)) return destroyModalF('unmount');
   const { obj, type } = props.parametrs;
   if (!obj || !type)
     return showMessage('', 'Не правильно переданы параметры', 'w');
-
-  console.log(obj);
 
   const incldes = {
     is_appended_materials: true,
@@ -347,7 +345,6 @@ onMounted(async () => {
           ...incldes
         });
 
-  console.log('deepSpetification: ', deepSpetification);
   if (!deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
   state.entity = deepSpetification;

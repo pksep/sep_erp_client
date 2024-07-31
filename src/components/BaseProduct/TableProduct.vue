@@ -46,7 +46,7 @@
           }
         "
       >
-        <td>{{ product.designation }}</td>
+        <td>{{ product.designation || '-' }}</td>
         <td>{{ product.articl }}</td>
         <td>
           {{ product.name }}

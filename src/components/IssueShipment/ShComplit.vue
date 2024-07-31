@@ -6,7 +6,7 @@
           ><strong>№ Заказа: </strong> {{ state.number_order || '-' }}
         </span>
         <span
-          ><strong>Заводской №: </strong> {{ state.fabric_number || '-' }}
+          ><strong>Обозначение: </strong> {{ state.designation || '-' }}
         </span>
       </p>
       <p>
@@ -119,7 +119,7 @@ const state = reactive({
   date_order: new Date().toLocaleDateString('ru-RU'),
   number_order: '',
   date_shipments: '',
-  fabric_number: '',
+  designation: '',
   description: '',
 
   name_check: '',

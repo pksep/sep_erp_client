@@ -87,7 +87,7 @@
                 <td class="center">0</td>
                 <!-- Потребность к отгрузке -->
                 <td class="center">
-                  {{ state.shipments?.product?.fabricNumber }}
+                  {{ state.shipments?.product?.designation }}
                 </td>
                 <td class="center">
                   {{ dateToFormat(state.shipments.date_shipments) }}
@@ -133,7 +133,7 @@
                   <td class="center">{{ sh?.buyer?.name }}</td>
                   <td class="center">0</td>
                   <!-- Потребность к отгрузке -->
-                  <td class="center">{{ sh?.product?.fabricNumber }}</td>
+                  <td class="center">{{ sh?.product?.designation }}</td>
                   <td class="center">{{ dateToFormat(sh.date_shipments) }}</td>
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
@@ -348,7 +348,7 @@ const update = () => {
   state.date_order = state.shipments.date_order;
   state.number_order = state.shipments.number_order;
   state.date_shipments = dateToTimestampFormat(state.shipments.date_shipments);
-  state.fabric_number = state.shipments?.product?.fabricNumber;
+  state.fabric_number = state.shipments?.product?.designation;
 };
 
 const openComplectation = komplect => {

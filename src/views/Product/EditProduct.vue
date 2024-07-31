@@ -3,16 +3,16 @@
     <h3>{{ $route.name }}</h3>
     <div class="block title_block">
       <p>
-        <span>Заводской номер: </span
-        ><input type="text" v-model.trim="state.obj.fabricNumber" />
+        <span>Обозначение: </span
+        ><input
+          type="text"
+          @blur="checkDesignationUniq"
+          v-model.trim="state.obj.designation"
+        />
       </p>
       <p>
         <span>Артикул: </span
-        ><input
-          type="text"
-          v-model.trim="state.obj.articl"
-          @blur="checkArticulUniq"
-        />
+        ><input type="text" v-model.trim="state.obj.articl" />
       </p>
       <p>
         <span>Наименование: </span
@@ -353,7 +353,7 @@ const route = useRoute();
 const router = useRouter();
 
 const state = reactive({
-  idWithThisArticl: Number(route.params.id),
+  idWithThisDesignation: Number(route.params.id),
   obj: {
     articl: '',
     name: '',
@@ -364,7 +364,7 @@ const state = reactive({
       { name: 'Рекомендуемый остаток', ez: 'шт', znach: 0 },
       { name: 'Минимальный остаток', ez: 'шт', znach: 0 }
     ],
-    fabricNumber: ''
+    designation: ''
   },
   docFiles: [],
   formData: null,
@@ -405,7 +405,6 @@ const state = reactive({
 
   showModalFile: false,
   fileModalKey: random(1, 999),
-  data_arr: [],
   loader: false,
   hashObjet: {},
   action_modal_key: null,
@@ -473,24 +472,26 @@ const unmount_material = mat => {
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
-const checkArticulUniq = async () => {
-  if (state.obj.articl === '-') {
-    state.idWithThisArticl = 0;
+const checkDesignationUniq = async () => {
+  if (state.obj.designation === '-') {
+    state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.articl);
+  const hash = sha256(state.obj.designation);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisDesignation = state.hashObjet[hash];
   } else {
-    const result = await productStore.checkArticlUniq(state.obj.articl);
-    state.idWithThisArticl = result;
+    const result = await productStore.checkDesignationUniq(
+      state.obj.designation
+    );
+    state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
   }
   if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
   ) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveProduct = async () => {
@@ -503,10 +504,10 @@ const saveProduct = async () => {
   }
 
   if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
   ) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
 
@@ -520,7 +521,7 @@ const saveProduct = async () => {
     'characteristic',
     JSON.stringify(state.obj.characteristic)
   );
-  state.formData.append('fabricNumber', state.obj.fabricNumber);
+  state.formData.append('designation', state.obj.designation);
   state.formData.append('attention', state.attention);
 
   if (state.listDetal.length)
@@ -647,7 +648,7 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectProduct.listPokDet;
   state.listDetal = state.getOneSelectProduct.listDetal;
   state.listCbed = state.getOneSelectProduct.listCbed;
-  state.obj.fabricNumber = state.getOneSelectProduct.fabricNumber;
+  state.obj.designation = state.getOneSelectProduct.designation;
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectProduct.documents;
@@ -690,7 +691,6 @@ onMounted(async () => {
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  state.data_arr = await productStore.getAllArticlProduct();
 
   await updateForEdit();
   state.loader = false;
