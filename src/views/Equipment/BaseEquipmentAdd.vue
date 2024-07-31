@@ -289,6 +289,7 @@ const addEquipment = async () => {
   state.formData.append('file_base', JSON.stringify(files));
 
   const res = await equipmentStore.createEquipment(state.formData);
+
   setTimeout(() => {
     router.push({
       path: `/equipment/edit/false/${res.id}`
