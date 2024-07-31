@@ -223,21 +223,23 @@ const sendEmitMultiselect = () =>
   emit('unmountMultiselect', state.multiSelectShipments);
 
 const fetchData = async () => {
-  await shipmentsStore.fetchAllShipmentsListPagination({
-    searchString: state.serchDataShipment,
-    light: true,
-    modelsInclude: JSON.stringify(props.modelsInclude),
-    attributes: [
-      props.showProductName && 'productName',
-      props.showBuyerName && 'buyerName'
-    ],
-    page: state.currentPageShipments
-  });
-  await workingsStore.fetchAllWorkingsPagination({
-    searchString: state.serchDataShipment,
-    modelsInclude: JSON.stringify(props.modelsInclude),
-    currentPage: state.currentPageShipments
-  });
+  await Promise.all([
+    shipmentsStore.fetchAllShipmentsListPagination({
+      searchString: state.serchDataShipment,
+      light: true,
+      modelsInclude: JSON.stringify(props.modelsInclude),
+      attributes: [
+        props.showProductName && 'productName',
+        props.showBuyerName && 'buyerName'
+      ],
+      page: state.currentPageShipments
+    }),
+    await workingsStore.fetchAllWorkingsPagination({
+      searchString: state.serchDataShipment,
+      modelsInclude: JSON.stringify(props.modelsInclude),
+      currentPage: state.currentPageShipments
+    })
+  ]);
 };
 
 const tooltipInfo = async order => {
