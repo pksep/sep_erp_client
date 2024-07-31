@@ -31,7 +31,7 @@
       <div class="scroll-table table-fbp" v-if="state.showSB">
         <table>
           <tr class="td-row">
-            <th>Артикул</th>
+            <th>Обозначение</th>
             <th>Наименование</th>
           </tr>
           <tr v-for="cbed in props.file.cbeds" :key="cbed" class="td-row">
