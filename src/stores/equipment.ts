@@ -191,8 +191,7 @@ export const useEquipmentStore = defineStore('equipment', {
         method: 'post',
         body: data
       });
-
-      if (res.ok) return false;
+      if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
