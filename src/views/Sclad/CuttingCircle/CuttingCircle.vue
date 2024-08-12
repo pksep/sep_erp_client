@@ -29,7 +29,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
-import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
+import TableOperationBody from '@/components/Metalloworking/TableOperationBody';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();

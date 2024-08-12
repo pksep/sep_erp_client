@@ -579,10 +579,6 @@ const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<ITableOperationProps>(), {
-  parentData: () => ({
-    parentType: null,
-    parentId: null
-  }),
   selectStatusOperation: MetalloworkingStatus.all,
   filterByIds: () => []
 });

@@ -101,6 +101,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationBodyProps } from './interfaces/interfaces';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -156,8 +157,9 @@ const operationTableRef = ref(null);
 const clearMetallworkingHandle = async () => {
   await operationTableRef.value.clearAllMetallworking();
 };
+
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === 'detal') {
+  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
     await operationTableRef.value.clearAllMetallworking();
     return null;
   }
@@ -171,6 +173,7 @@ const unmountSelectObject = async data => {
   };
   state.loader = false;
 };
+
 const toSetOrders = async shipments => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
@@ -226,7 +229,7 @@ const printPage = async () => {
       operationTableRef.value.changeCss('fixed_table_85');
       state.starting_print = false;
     }
-  });
+  } as any);
 };
 
 const uploadToExcel = () => {
@@ -261,7 +264,7 @@ const uploadToExcel = () => {
 
   sheet['A2'] = { t: 's', v: formatName };
 
-  const wopts = {
+  const wopts: XLSX.WritingOptions = {
     bookType: 'xlsx',
     bookSST: false,
     type: 'base64'
