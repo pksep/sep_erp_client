@@ -272,7 +272,7 @@ export const useCbedStore = defineStore('cbed', {
     clearAllCbed() {
       this._cbed = [];
     },
-    addAllCbedPagination(cbed) {
+    addAllCbedPagination(cbed: { rows: any[]; count: number }) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.rows.length ? cbed.count : 0;
     },

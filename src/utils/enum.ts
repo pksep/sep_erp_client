@@ -15,3 +15,11 @@ export enum InstansMaterial {
   purchased = 2,
   consumable = 3
 }
+
+export enum revisionObject {
+  none = '',
+  detal = 'detal',
+  cbed = 'cbed',
+  product = 'product',
+  material = 'material'
+}
