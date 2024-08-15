@@ -27,6 +27,7 @@
           "
           @unmount="unmount_table"
           @dbl_click_function="unmountProductTable"
+          @unmount_click="unmount_click_table"
           :searchStringPlaceholder="'Поиск по Артиклу, Наименованию и Номеру'"
           :typeObject="revisionObject.product"
           :totalCount="state.allProductsCount"
@@ -42,6 +43,7 @@
             }
           "
           @dbl_click_function="unmountCbedTable"
+          @unmount_click="unmount_click_table"
           :searchStringPlaceholder="'Поиск по Артиклу и Наименованию'"
           :typeObject="revisionObject.cbed"
           :totalCount="state.totalCbedCount"
@@ -51,6 +53,7 @@
         <TableRevisionPagination
           v-if="state.selectItem == 3"
           @unmount="unmount_table"
+          @unmount_click="unmount_click_table"
           @clearData="
             () => {
               detalStore.clearDetal();
@@ -66,6 +69,7 @@
         <TableRevisionPagination
           v-if="state.selectItem == 4"
           @unmount="unmount_table"
+          @unmount_click="unmount_click_table"
           @clearData="
             () => {
               materialStore.clearMaterial();
@@ -79,9 +83,9 @@
         />
 
         <TableRevision
-          :sort_revision="state.sort_revision"
-          :type_object="state.type_object"
-          @unmount="unmount_keysearch"
+          ref="tableRevisionRef"
+          :selectedItemName="state.selectedItemName"
+          :typeObject="state.type_object"
         />
       </div>
     </div>
@@ -109,7 +113,7 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
 import TableRevision from '@/components/Sclad/Revision/TableRevision';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, computed, onBeforeMount, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useScladStore } from '@/stores/sclad';
 import { random } from 'lodash';
@@ -142,6 +146,8 @@ const state = reactive({
   parametrs_detal: null,
   parametrs_product: null,
   productModalKey: null,
+  selectedItemName: '',
+  selectedObjectId: null,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   getMaterialCount: computed(() => materialStore.getMaterialCount),
   allCbed: computed(() => cbedStore.allCbed),
@@ -153,6 +159,7 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   getRevisions: computed(() => scladStore.getRevisions)
 });
+const tableRevisionRef = ref(null);
 
 const unmountDetalTable = async data => {
   if (!data || !state.getAuth?.id) return false;
@@ -172,27 +179,29 @@ const unmountCbedTable = async data => {
   state.cbedModalKey = random(1, 999);
 };
 
+const unmount_click_table = async data => {
+  if (state.selectedObjectId === data.item.id) {
+    state.selectedObjectId = null;
+    state.selectedItemName = '';
+    await tableRevisionRef.value.clearAllData();
+  } else {
+    state.selectedObjectId = data?.item?.id;
+    state.selectedItemName = data?.item?.name;
+  }
+};
+
 const unmount_table = async data => {
   if (!data || !state.getAuth?.id) return false;
 
   data.id_user = state.getAuth.id;
   const result = await scladStore.putRemains(data);
+
   if (result) {
     filterType(state.selectItem + 1);
     return showMessage('', 'Количество изменено', 's');
   }
 
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
-};
-
-const unmount_keysearch = str => {
-  if (!str) filterType(state.selectItem + 1);
-
-  state.sort_revision = state.sort_revision.filter(
-    el =>
-      el.name.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1 ||
-      el.articl.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) != -1
-  );
 };
 
 const filterType = async number => {
@@ -221,9 +230,9 @@ const filterType = async number => {
   state.loader = false;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   await filterType(1);
-  await scladStore.fetchHistoryRevision();
+  // await scladStore.fetchHistoryRevision();
   state.sort_revision = state.getRevisions.filter(
     el => el.type_object === 'product'
   );

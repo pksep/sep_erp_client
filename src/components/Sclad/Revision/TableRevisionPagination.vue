@@ -50,6 +50,14 @@
         </td>
         <td
           v-if="props.typeObject === revisionObject.product"
+          @click="
+            e => {
+              clickItem({
+                item,
+                e: (e.target as HTMLElement).parentElement
+              });
+            }
+          "
           @dblclick="
             e =>
               setObjectDblClick(item, (e.target as HTMLElement).parentElement)
@@ -59,6 +67,14 @@
         </td>
         <td
           v-if="props.typeObject !== revisionObject.material"
+          @click="
+            e => {
+              clickItem({
+                item,
+                e: (e.target as HTMLElement).parentElement
+              });
+            }
+          "
           @dblclick="
             e =>
               setObjectDblClick(item, (e.target as HTMLElement).parentElement)
@@ -67,6 +83,14 @@
           {{ item.articl }}
         </td>
         <td
+          @click="
+            e => {
+              clickItem({
+                item,
+                e: (e.target as HTMLElement).parentElement
+              });
+            }
+          "
           @dblclick="
             e =>
               setObjectDblClick(item, (e.target as HTMLElement).parentElement)
@@ -115,7 +139,12 @@ const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   items: () => [],
   typeObject: revisionObject.none
 });
-const emit = defineEmits(['unmount', 'dbl_click_function', 'clearData']);
+const emit = defineEmits([
+  'unmount_click',
+  'unmount',
+  'dbl_click_function',
+  'clearData'
+]);
 
 const state = reactive({
   isScrolling: false,
@@ -145,6 +174,11 @@ const clearPaginationData = () => {
   state.page = 0;
   state.searchString = '';
   emit('clearData');
+};
+
+const clickItem = data => {
+  state.tr = eSelectSpan(state.tr, data.e);
+  emit('unmount_click', data);
 };
 
 const setObjectDblClick = async (item, e) => {

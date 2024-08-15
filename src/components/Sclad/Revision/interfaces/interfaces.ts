@@ -1,8 +1,8 @@
 import { revisionObject } from '@/utils/enum';
 
 export interface ITableRevisionProps {
-  sort_revision: any[];
-  type_object?: string;
+  typeObject: revisionObject;
+  selectedItemName: string;
 }
 
 export interface ITableRevisionPaginationProps {
