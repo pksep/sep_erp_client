@@ -4,7 +4,7 @@
     <table>
       <tr>
         <th>№</th>
-        <th>Обозначение</th>
+        <th v-if="props.type_object !== 'material'">Обозначение</th>
         <th>Название</th>
         <th>Ответственный</th>
         <th>Было</th>
@@ -18,7 +18,7 @@
       </tr>
       <tr v-for="(item, key) of props.sort_revision" :key="key">
         <td class="center">{{ key + 1 }}</td>
-        <td>{{ item.designation }}</td>
+        <td v-if="props.type_object !== 'material'">{{ item.designation }}</td>
         <td>{{ item.name }}</td>
         <td class="center">{{ getUserLogin(item.user_id) }}</td>
         <td class="center">{{ item.last_count }}</td>

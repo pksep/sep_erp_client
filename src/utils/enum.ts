@@ -8,3 +8,8 @@ export enum ModuleInclude {
   user = 'user',
   product = 'product'
 }
+
+export enum CommonTableEnum {
+  cbed = 'cbed',
+  product = 'prod'
+}

@@ -4,9 +4,7 @@
     <div v-if="state.setObject">
       <div>
         <strong>Обозначение:</strong><br />
-        <span>{{
-          state.setObject?.articl || state.setObject?.designation
-        }}</span>
+        <span>{{ state.setObject?.designation }}</span>
       </div>
       <div>
         <strong>Напименование: </strong><br />
