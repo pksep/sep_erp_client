@@ -1,6 +1,6 @@
 import { revisionObject } from '@/utils/enum';
 
-export class GetRemainsDto {
+export class GetRevisionHistoryDto {
   page: number;
   searchString: string;
   typeObject: string = revisionObject.none;
