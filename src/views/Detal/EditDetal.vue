@@ -238,7 +238,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';

@@ -112,7 +112,7 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

@@ -38,9 +38,7 @@
           <th>Предыдущая операция</th>
           <th>Текущая операция</th>
           <th>Следующая операция</th>
-          <th>Кол-во</th>
-          <th>ФАКТИЧЕСКИ потраченное время в мин.</th>
-          <th>Примечание</th>
+          <th>Добавить отметку</th>
         </thead>
         <tbody v-for="(item, inx) of state.getPlanSelected" :key="inx">
           <tr>
@@ -84,29 +82,15 @@
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.userOperations.current?.full_name }}
             </td>
-            <td
-              class="center"
-              v-text="item.newMarkExecutions.quantity"
-              contenteditable="true"
-              @keyup="e => changeNewMarkExecution(item, e.target, 'quantity')"
-            ></td>
-            <td
-              class="center"
-              v-text="item.newMarkExecutions.executionTime"
-              contenteditable="true"
-              @keyup="
-                e => changeNewMarkExecution(item, e.target, 'executionTime')
-              "
-            ></td>
-            <td
-              class="center"
-              v-text="item.newMarkExecutions.description"
-              contenteditable="true"
-              @keyup="
-                e => changeNewMarkExecution(item, e.target, 'description')
-              "
-              @keypress.enter="addNewMark(item)"
-            ></td>
+
+            <td class="center">
+              <img
+                src="@/assets/img/link.jpg"
+                @click="addNewMark(item)"
+                class="link_img"
+                atl="Создать новую отметку"
+              />
+            </td>
           </tr>
           <tr
             v-for="emPosition of employePositions(item) || []"
@@ -124,6 +108,13 @@
       <button class="btn-small" @click="router.go(-1)">Назад</button>
       <button class="btn-small btn-add" @click="printPage">Печать</button>
     </div>
+
+    <ModalMark
+      v-if="state.markModalKey && state.markParametrs"
+      :key="state.markModalKey"
+      @unmount="unmountMarksCreate"
+      :parametrs="state.markParametrs"
+    />
   </div>
   <Loader v-else />
 </template>
@@ -134,6 +125,8 @@ import { reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { dateToFormat, showMessage } from '@/utils';
 import print from 'print-js';
+import ModalMark from '@/components/Sclad/ModalMark';
+import { uniqueId } from 'lodash';
 
 const route = useRoute();
 const router = useRouter();
@@ -153,8 +146,14 @@ const state = reactive({
       };
       return el;
     })
-  )
+  ),
+  markModalKey: null,
+  markParametrs: null
 });
+
+const unmountMarksCreate = data => {
+  console.log('unmountMarksCreate: ', data);
+};
 
 const returnFirstDate = entity => {
   const { shipments } = entity;
@@ -202,50 +201,47 @@ const employePositions = (item: any, getOperationPos = false): any[] => {
   return [];
 };
 
-const changeNewMarkExecution = (item, val, field) => {
-  const value = val.innerText.trim();
-  if (field !== 'description') {
-    if (isNaN(value)) {
-      val.innerText = 0;
-      return showMessage('', 'Должно быть числом', 'w');
-    }
-  }
+const addNewMark = (item: any): void => {
+  const operation = item.userOperations.current;
 
-  item.newMarkExecutions[field] = value;
-};
+  state.markParametrs = {
+    ...item,
+    ...operation,
+    operation_id: operation.id
+  };
+  state.markModalKey = uniqueId('markmodal_');
 
-const addNewMark = async item => {
-  try {
-    if (!item.newMarkExecutions.quantity)
-      return showMessage('', 'Введите кол-во сделанных', 'w');
-    if (!item.newMarkExecutions.executionTime)
-      return showMessage('', 'Введите фактическое потраченное время', 'w');
+  // try {
+  //   if (!item.newMarkExecutions.quantity)
+  //     return showMessage('', 'Введите кол-во сделанных', 'w');
+  //   if (!item.newMarkExecutions.executionTime)
+  //     return showMessage('', 'Введите фактическое потраченное время', 'w');
 
-    const positionList = employePositions(item);
-    positionList.push({
-      quantity: item.newMarkExecutions.quantity,
-      executionTime: item.newMarkExecutions.executionTime,
-      description: item.newMarkExecutions.description
-    });
+  //   const positionList = employePositions(item);
+  //   positionList.push({
+  //     quantity: item.newMarkExecutions.quantity,
+  //     executionTime: item.newMarkExecutions.executionTime,
+  //     description: item.newMarkExecutions.description
+  //   });
 
-    item.newMarkExecutions = {
-      quantity: '',
-      executionTime: '',
-      description: ''
-    };
+  //   item.newMarkExecutions = {
+  //     quantity: '',
+  //     executionTime: '',
+  //     description: ''
+  //   };
 
-    const updateData = {
-      productionTaskId: Number(route.params.taskId),
-      employeePositions: employePositions(item, true)
-    };
+  //   const updateData = {
+  //     productionTaskId: Number(route.params.taskId),
+  //     employeePositions: employePositions(item, true)
+  //   };
 
-    const result = await productionTaskStore.fetchUpdateMarks(updateData);
-    return result
-      ? showMessage('', 'Обновление прошло успешно', 's')
-      : showMessage('', 'Произошла ошибка при обновлении', 'e');
-  } catch (err) {
-    console.error(err);
-  }
+  //   const result = await productionTaskStore.fetchUpdateMarks(updateData);
+  //   return result
+  //     ? showMessage('', 'Обновление прошло успешно', 's')
+  //     : showMessage('', 'Произошла ошибка при обновлении', 'e');
+  // } catch (err) {
+  //   console.error(err);
+  // }
 };
 
 (async () => {

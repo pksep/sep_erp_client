@@ -347,7 +347,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 import { sha256 } from 'js-sha256';
 
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';

@@ -10,7 +10,7 @@
         <div class="head_block" v-if="!props.update">
           <div class="first_b">
             <p>
-              <span>{{ props.type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
+              <span>{{ props.type_izd === 'cb' ? 'СБ:' : 'Д' }} </span>
               <span style="font-weight: bold; margin-left: 10px">{{
                 state.obj_name
               }}</span>
@@ -155,9 +155,9 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      v-if="state.action_modal_key"
-      :key="state.action_modal_key"
-      :type="'mark'"
+      v-if="state.actionModalKey"
+      :key="state.actionModalKey"
+      :type="ActionObjectTypes.mark"
       :object_id="props.mark_id"
       :name="`Отметка о выполнении от ${state.date}`"
     />
@@ -183,6 +183,7 @@ import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
+import { ActionObjectTypes } from '@/utils/enums/actions';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -228,7 +229,7 @@ const state = reactive({
     () => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
-  action_modal_key: null,
+  actionModalKey: null,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
@@ -238,7 +239,7 @@ const changeDatePicter = date => {
 };
 
 const historyActions = () => {
-  state.action_modal_key = random(1, 999);
+  state.actionModalKey = random(1, 999);
 };
 
 const save = async () => {
