@@ -503,10 +503,11 @@
       :parametrs="state.description"
     />
     <ModalMark
-      v-if="state.mark_data"
-      :key="state.mark_key"
-      :parametrs="state.mark_data"
-      :type_izd="'det'"
+      v-if="state.metalId"
+      :id="state.metalId"
+      :tOperationId="state.metalTOperationId"
+      :key="state.mark_key"      
+      :type_izd="'metalloworking'"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -605,7 +606,7 @@ const state = reactive({
   description: '',
 
   mark_key: random(1, 999),
-  mark_data: null,
+  // mark_data: null,
   shipmentKey: null,
   keyParentsModal: random(1, 999),
 
@@ -644,7 +645,10 @@ const state = reactive({
     () => metalWorkingStore.getMetaloworkingsCount
   ),
   getUsers: computed(() => usersStore.getUsers),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  metalId: null,
+  metalTOperationId: null
 });
 watch(
   () => props.selectStatusOperation,
@@ -848,9 +852,12 @@ const responsible = metal => {
   return '-';
 };
 
-const addMark = metal => {
+const addMark = metal => {  
   state.mark_key = random(1, 999);
-  state.mark_data = { tOperationId: metal.current.tOperationId, ...metal };
+  // state.mark_data = { tOperationId: metal.current.tOperationId, ...metal };
+
+  state.metalId = metal.id;
+  state.metalTOperationId = metal.current.tOperationId;
 };
 
 /**

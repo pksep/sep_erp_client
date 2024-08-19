@@ -10,11 +10,13 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
-  parametrs: any;
-  type_izd: 'cb' | 'det';
+  id: number;
+  type_izd: 'assemble' | 'metalloworking';
+  tOperationId: number;
   mark_id?: number;
   update?: boolean;
 }
+
 
 export interface IModalNeedShipmentsToScladProps {
   type: string;
