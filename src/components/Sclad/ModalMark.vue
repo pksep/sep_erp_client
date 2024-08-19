@@ -10,7 +10,7 @@
         <div class="head_block" v-if="!props.update">
           <div class="first_b">
             <p>
-              <span>{{ props.type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
+              <span>{{ props.type_izd == 'assemble' ? 'СБ:' : 'Д' }} </span>
               <span style="font-weight: bold; margin-left: 10px">{{
                 state.obj_name
               }}</span>
@@ -65,7 +65,7 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.type_izd == 'det' ? 'деталей' : 'сборочных единиц'
+                props.type_izd == 'metalloworking' ? 'деталей' : 'сборочных единиц'
               }}:</span
             >
             <input
@@ -290,25 +290,33 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
-const showOperationStep = obj => {
-  const res = afterAndBeforeOperation(
-    obj.tech_process,
-    obj.operation_id || obj.current.id
-  );
-  if (obj?.current) {
-    res.current = obj.current;
-    res.before = obj.before;
-    res.after = obj.after;
-  }
+const showOperationStep = obj => {  
+  let res;
+  
+  res.current = obj.current;
+  res.before = obj.before;
+  res.after = obj.after;
+  
+  // state.obj_curent = obj?.current
+  //   ? `${obj?.current.name}. ${obj?.current.full_name}`
+  //   : `${obj?.name}. ${obj?.full_name}`;
+  // if (res?.before)
+  //   if (res.before.id != obj.name)
+  //     state.obj_before = `${res.before.name}. ${res.before.full_name}`;
+  // if (res?.after)
+  //   if (res.after.id != obj.operation_id)
+  //     state.obj_after = `${res.after.name}. ${res.after.full_name}`;
+  
   state.obj_curent = obj?.current
     ? `${obj?.current.name}. ${obj?.current.full_name}`
     : `${obj?.name}. ${obj?.full_name}`;
   if (res?.before)
     if (res.before.id != obj.name)
-      state.obj_before = `${res.before.name}. ${res.before.full_name}`;
+      state.obj_before = `${obj.before.name}. ${obj.before.full_name}`;
   if (res?.after)
     if (res.after.id != obj.operation_id)
-      state.obj_after = `${res.after.name}. ${res.after.full_name}`;
+      state.obj_after = `${obj.after.name}. ${obj.after.full_name}`;
+    
 };
 
 const updateVarilables = mark => {
@@ -335,8 +343,8 @@ onMounted(async () => {
 
   await operationStore.getAllTypeOperations();
 
-  if (props.parametrs) {
-    const izd = props.parametrs;
+   
+    const izd = await marksStore.fetchGetDataModelMarkObject({id: props.id,type_izd: props.type_izd,tOperationId: props.tOperationId});
 
     // Сортируем пользователей по отношению к операции
     for (const item of state.getTypeOperations) {
@@ -363,20 +371,14 @@ onMounted(async () => {
     state.kolvo_create = izd.kolvo_create;
     state.kolvo_shipments = izd.kolvo_shipments;
 
-    if (izd?.entity?.name) {
-      state.obj_name = izd.entity.name;
-      if (props.type_izd == 'cb') {
+    if (izd?.entityName) {
+      state.obj_name = izd.entityName;
+      if (props.type_izd == 'assemble') {
         state.assemble_id = izd.id;
       } else {
         state.metaloworking_id = izd.id;
       }
-    } else if (props.type_izd == 'cb') {
-      state.obj_name = izd.cbed.name;
-      state.assemble_id = izd.id;
-    } else {
-      state.obj_name = izd.detal.name;
-      state.metaloworking_id = izd.id;
-    }
+    } 
 
     if (izd.kolvo_create > returnKolvoCreate(izd?.current || izd)) {
       state.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
@@ -394,7 +396,7 @@ onMounted(async () => {
     showOperationStep(izd);
 
     if (state.obj_max_det <= 0) state.min_det = 0;
-  }
+ 
   state.loader = false;
 });
 </script>

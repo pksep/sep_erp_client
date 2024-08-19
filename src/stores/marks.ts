@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { GetMarkForModalDto } from '@/stores/dto/marks/get-data-modal-mark-object.dto';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({}),
@@ -9,6 +10,19 @@ export const useMarkStore = defineStore('mark', {
      * @param {*} _id
      * @returns
      */
+    async fetchGetDataModelMarkObject(data: GetMarkForModalDto) {
+      const res = await Req('api/marks/marks/operations', {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ ...data })
+      });
+      if (res.ok) return await res.json();
+      return false;
+    },
+
     async fetchMarksByOperation(_id) {
       const res = await Req(`api/marks/marks/byoperation/${_id}`);
       if (!res.ok) return false;
