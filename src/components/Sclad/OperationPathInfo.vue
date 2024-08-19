@@ -131,7 +131,8 @@
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
-      :parametrs="state.mark_data"
+      :id="state.objId"
+      :tOperationId="state.objOperationId"
       :type_izd="state.type_izd"
       @unmount="unmount_marks_create"
     />
@@ -166,8 +167,10 @@ const state = reactive({
   mark_id: null,
   isUpdate: null,
   mark_data: null,
+  objId: null,
+  objOperationId: null,
 
-  type_izd: 'det',
+  type_izd: 'metalloworking',
   set_operation: null,
 
   tr_operation: null,
@@ -208,6 +211,8 @@ const addMark = operation => {
     mark: operation.marks
   };
   state.mark_key = random(1, 999);
+  state.objId = props.izdeles.id;
+  state.objOperationId = operation.tOperationId;
   state.mark_data = obj;
 };
 
@@ -282,8 +287,8 @@ const setMark = (mark, e) => {
 onMounted(async () => {
   if (!props.tp) return 0;
 
-  if (props.izdeles?.cbed_id) state.type_izd = 'cb';
-  else state.type_izd = 'det';
+  if (props.izdeles?.cbed_id) state.type_izd = 'assemble';
+  else state.type_izd = 'metalloworking';
 
   state.operation_list = props.tp.operations;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });

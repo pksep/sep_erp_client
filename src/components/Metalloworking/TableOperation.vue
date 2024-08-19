@@ -506,7 +506,7 @@
       v-if="state.metalId"
       :id="state.metalId"
       :tOperationId="state.metalTOperationId"
-      :key="state.mark_key"      
+      :key="state.mark_key"
       :type_izd="'metalloworking'"
       @unmount="unmount_marks"
     />
@@ -848,9 +848,8 @@ const responsible = metal => {
   return '-';
 };
 
-const addMark = metal => {  
+const addMark = metal => {
   state.mark_key = random(1, 999);
-  // state.mark_data = { tOperationId: metal.current.tOperationId, ...metal };
 
   state.metalId = metal.id;
   state.metalTOperationId = metal.current.tOperationId;

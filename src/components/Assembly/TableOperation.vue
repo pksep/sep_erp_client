@@ -415,8 +415,9 @@
     <ModalMark
       v-if="state.mark_data"
       :key="state.mark_key"
-      :parametrs="state.mark_data"
-      :type_izd="'cb'"
+      :tOperationId="state.assembleTOId"
+      :id="state.assembleId"
+      :type_izd="'assemble'"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -492,7 +493,8 @@ const { showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: true,
-
+  assembleId: null,
+  assembleTOId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   descriptionKey: random(1, 999),
@@ -641,7 +643,8 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = ass => {
-  state.mark_data = ass;
+  state.assembleTOId = ass.current.id;
+  state.assembleId = ass.id;
   state.mark_key = random(1, 999);
 };
 

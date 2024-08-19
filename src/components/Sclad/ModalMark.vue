@@ -24,9 +24,9 @@
           </div>
           <p>
             <span>Операция: </span>
-            <span class="small_hide">{{ state.obj_before }} ></span>
+            <span class="small_hide">{{ state.obj_before }} > </span>
             <span style="font-weight: bold">{{ state.obj_curent }} ></span>
-            <span class="small_hide">{{ state.obj_after }}</span>
+            <span class="small_hide">{{ state.obj_after }} </span>
           </p>
           <p>
             <span>Выполнено: </span>
@@ -65,7 +65,9 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.type_izd == 'metalloworking' ? 'деталей' : 'сборочных единиц'
+                props.type_izd == 'metalloworking'
+                  ? 'деталей'
+                  : 'сборочных единиц'
               }}:</span
             >
             <input
@@ -175,7 +177,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
-import { afterAndBeforeOperation, returnKolvoCreate } from '@/utils/operation';
+import { returnKolvoCreate } from '@/utils/operation';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
@@ -290,33 +292,16 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
-const showOperationStep = obj => {  
-  let res;
-  
-  res.current = obj.current;
-  res.before = obj.before;
-  res.after = obj.after;
-  
-  // state.obj_curent = obj?.current
-  //   ? `${obj?.current.name}. ${obj?.current.full_name}`
-  //   : `${obj?.name}. ${obj?.full_name}`;
-  // if (res?.before)
-  //   if (res.before.id != obj.name)
-  //     state.obj_before = `${res.before.name}. ${res.before.full_name}`;
-  // if (res?.after)
-  //   if (res.after.id != obj.operation_id)
-  //     state.obj_after = `${res.after.name}. ${res.after.full_name}`;
-  
+const showOperationStep = obj => {
   state.obj_curent = obj?.current
     ? `${obj?.current.name}. ${obj?.current.full_name}`
     : `${obj?.name}. ${obj?.full_name}`;
-  if (res?.before)
-    if (res.before.id != obj.name)
+  if (obj?.before)
+    if (obj.before.id != obj.name)
       state.obj_before = `${obj.before.name}. ${obj.before.full_name}`;
-  if (res?.after)
-    if (res.after.id != obj.operation_id)
+  if (obj?.after)
+    if (obj.after.id != obj.operation_id)
       state.obj_after = `${obj.after.name}. ${obj.after.full_name}`;
-    
 };
 
 const updateVarilables = mark => {
@@ -339,12 +324,14 @@ onMounted(async () => {
     const mark = await marksStore.fetchOneMark(props.mark_id);
     state.loader = false;
     return updateVarilables(mark);
-  }
+  } else {
+    await operationStore.getAllTypeOperations();
 
-  await operationStore.getAllTypeOperations();
-
-   
-    const izd = await marksStore.fetchGetDataModelMarkObject({id: props.id,type_izd: props.type_izd,tOperationId: props.tOperationId});
+    const izd = await marksStore.fetchGetDataModelMarkObject({
+      id: props.id,
+      type_izd: props.type_izd,
+      tOperationId: props.tOperationId
+    });
 
     // Сортируем пользователей по отношению к операции
     for (const item of state.getTypeOperations) {
@@ -378,7 +365,7 @@ onMounted(async () => {
       } else {
         state.metaloworking_id = izd.id;
       }
-    } 
+    }
 
     if (izd.kolvo_create > returnKolvoCreate(izd?.current || izd)) {
       state.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
@@ -396,8 +383,9 @@ onMounted(async () => {
     showOperationStep(izd);
 
     if (state.obj_max_det <= 0) state.min_det = 0;
- 
-  state.loader = false;
+
+    state.loader = false;
+  }
 });
 </script>
 
