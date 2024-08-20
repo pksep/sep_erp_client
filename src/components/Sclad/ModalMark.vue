@@ -298,6 +298,7 @@ const fethUpdate = async () => {
     description: state.description,
     user_id: state.userId,
     brak: state.brak,
+    oper_id: state.operation_id,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
     execution_time: state.executionTime
   });
@@ -315,7 +316,13 @@ const updateVarilables = mark => {
   state.userId = mark.user_id;
   state.objMaxDet = 999999999;
   state.brak = mark.brak;
-
+  state.executionTime = mark.execution_time;
+  state.operationExecutionTime = {
+    preTime: mark.operation_execution_time.preTime,
+    mainTime: mark.operation_execution_time.mainTime,
+    helperTime: mark.operation_execution_time.helperTime
+  };
+  state.operation_id = mark.oper_id;
   state.userOptaions = state.getUsers;
 };
 
@@ -336,7 +343,10 @@ onMounted(async () => {
       typeIzd: props.typeIzd,
       tOperationId: props.tOperationId
     });
-
+    state.executionTime = Number(state.izd.generalCountTime);
+    state.operationExecutionTime.preTime = state.izd.current.preTime;
+    state.operationExecutionTime.mainTime = state.izd.current.mainTime;
+    state.operationExecutionTime.helperTime = state.izd.current.helperTime;
     // Сортируем пользователей по отношению к операции
     for (const item of state.getTypeOperations) {
       if (item.id === state.izd.tOperationId) {
