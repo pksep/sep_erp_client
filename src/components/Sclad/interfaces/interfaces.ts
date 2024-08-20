@@ -1,3 +1,5 @@
+import { ProductionOperationType } from '@/utils/enum';
+
 export enum TypeComing {
   metalloworking = 'Металлообработка',
   provider = 'Поставщики',
@@ -10,9 +12,10 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
-  parametrs: any;
-  type_izd: 'cb' | 'det';
-  mark_id?: number;
+  id?: number;
+  typeIzd?: ProductionOperationType;
+  tOperationId?: number;
+  markId?: number;
   update?: boolean;
 }
 

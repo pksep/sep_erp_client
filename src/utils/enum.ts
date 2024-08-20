@@ -20,3 +20,17 @@ export enum InstansMaterial {
   purchased = 2,
   consumable = 3
 }
+
+export enum ProductionOperationType {
+  /**
+   * Сборка (Assembly)
+   * @type {string}
+   */
+  assembly = 'assembly',
+
+  /**
+   * Металлообработка (Metallurgy)
+   * @type {string}
+   */
+  metalworking = 'metall'
+}
