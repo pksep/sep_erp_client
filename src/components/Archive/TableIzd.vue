@@ -10,7 +10,7 @@
         <th colspan="3" scope="col">Изделие</th>
       </tr>
       <tr>
-        <th>Заводской номер</th>
+        <th>Обозначение</th>
         <th>Артикул</th>
         <th>Наименование</th>
       </tr>
@@ -29,7 +29,7 @@
       class="td-row"
       @click="e => setObject(prod, (e.target as HTMLElement).parentElement)"
     >
-      <td>{{ prod.fabricNumber }}</td>
+      <td>{{ prod.designation }}</td>
       <td>{{ prod.articl }}</td>
       <td>{{ prod.name }}</td>
     </tr>

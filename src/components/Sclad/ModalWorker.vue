@@ -41,7 +41,7 @@
             <tbody class="fixed_table_85">
               <tr>
                 <th>№ Заказа</th>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Наименование</th>
                 <th>Кол-во в задании</th>
                 <th>Кол-во сделанных</th>
@@ -64,9 +64,9 @@
               @dblclick="editWorksType(item)"
             >
               <td class="center">{{ state.number_order + '_' + item.id }}</td>
-              <td v-if="item.detal">{{ item.detal?.articl }}</td>
-              <td v-if="item.cbed">{{ item.cbed?.articl }}</td>
-              <td v-if="item.product">{{ item.product?.articl }}</td>
+              <td v-if="item.detal">{{ item.detal?.designation }}</td>
+              <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
+              <td v-if="item.product">{{ item.product?.designation }}</td>
               <td v-if="item.detal">{{ item.detal?.name }}</td>
               <td v-if="item.cbed">{{ item.cbed?.name }}</td>
               <td v-if="item.product">{{ item.product?.name }}</td>
@@ -224,7 +224,7 @@ const keySearch = str => {
     if (!izd) return false;
 
     return (
-      izd.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+      izd.designation.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
       izd.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
     );
   });

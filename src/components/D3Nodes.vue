@@ -38,7 +38,7 @@ const state = reactive({
           name: 'Выпресовочник сквозной Пш 398 А',
           id: 12,
           type_object: 'Деталь',
-          articl: 'articl test'
+          designation: 'designation test'
         }
       }
     ],

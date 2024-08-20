@@ -4,11 +4,11 @@
       <h3>Создать деталь</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span
+          <span>Обозначение: </span
           ><input
             type="text"
-            v-model.trim="state.obj.articl"
-            @blur="checkArticulUniq"
+            v-model.trim="state.obj.designation"
+            @blur="checkDesignationUniq"
           />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
@@ -38,7 +38,7 @@
                 <th colspan="4">Расходные материалы (Тип РМ)</th>
               </tr>
               <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.articl }}</td>
+                <td>{{ material.designation }}</td>
                 <td>{{ material.name }}</td>
                 <td>
                   <span v-if="material.units == 1"> шт</span>
@@ -171,7 +171,7 @@
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
-      :search="state.obj.articl"
+      :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -201,7 +201,7 @@ const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const state = reactive({
   obj: {
-    articl: '',
+    designation: '',
     name: '',
     responsible: '',
     description: '',
@@ -238,10 +238,9 @@ const state = reactive({
   documentsData: [],
   variableDensity: 0,
   attention: false,
-  data_arr: [],
   hashObjet: {},
   loader: false,
-  idWithThisArticl: -1,
+  idWithThisDesignation: -1,
   dataMedia: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -301,20 +300,20 @@ const routeToBaseDetal = res => {
     });
   }, 3000);
 };
-const checkArticulUniq = async () => {
-  if (state.obj.articl === '-') {
-    state.idWithThisArticl = 0;
+const checkDesignationUniq = async () => {
+  if (state.obj.designation === '-') {
+    state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.articl);
+  const hash = sha256(state.obj.designation);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisDesignation = state.hashObjet[hash];
   } else {
-    const result = await detalStore.checkArticlUniq(state.obj.articl);
-    state.idWithThisArticl = result;
+    const result = await detalStore.checkDesignationUniq(state.obj.designation);
+    state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
   }
-  if (state.idWithThisArticl) {
+  if (state.idWithThisDesignation) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
 };
@@ -325,14 +324,14 @@ const saveDetal = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.idWithThisArticl) {
+  if (state.idWithThisDesignation) {
     return showMessage('', 'Объект с таким артикулом уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
-  state.formData.append('articl', state.obj.articl);
+  state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
@@ -382,7 +381,6 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  state.data_arr = await detalStore.getAllDetalsArticl();
   state.loader = false;
 });
 </script>

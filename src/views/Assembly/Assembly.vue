@@ -229,7 +229,7 @@
               <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
             </td>
             <td npo-copy npo-copy-content id="th4">
-              {{ assemble?.cbed?.articl || 'Нет артикла' }}
+              {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
             </td>
             <td npo-copy npo-copy-content id="th5">
               {{ assemble?.cbed?.name || 'Нет наименования' }}

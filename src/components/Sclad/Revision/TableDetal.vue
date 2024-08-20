@@ -11,7 +11,7 @@
         <th colspan="2" scope="col">Количество</th>
       </tr>
       <tr>
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th>Текущее</th>
         <th>Фактическое</th>
@@ -31,7 +31,7 @@
           e => setObject(detal, (e.target as HTMLElement).parentElement)
         "
       >
-        {{ detal.articl }}
+        {{ detal.designation }}
       </td>
       <td
         @dblclick="
@@ -104,7 +104,7 @@ const setObject = async (detal, e) => {
 };
 
 const keySearch = str => {
-  detalStore.filterDetalToArticle(String(str));
+  detalStore.filterDetalToDesignation(String(str));
 };
 
 onMounted(() => {

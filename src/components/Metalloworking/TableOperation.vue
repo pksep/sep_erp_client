@@ -25,7 +25,7 @@
               />
             </th>
             <th id="th3">
-              Артикул Детали
+              Обозначение Детали
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -307,7 +307,7 @@
           <tr id="search_th">
             <th colspan="7">
               <Search
-                :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                :placeholder="'Поиск по Обозначению, Наименованию и Заготовки'"
                 @unmount="keySearch"
               />
             </th>
@@ -341,7 +341,7 @@
             </td>
             <!--  Артикул Детали  -->
             <td id="th3">
-              {{ metal.entity ? metal.entity.articl : 'Нет детали' }}
+              {{ metal.entity ? metal.entity.designation : 'Нет детали' }}
             </td>
             <!--  Наименование Детали  -->
             <td id="th4" class="td-row" @click="openDetal(metal.entity)">

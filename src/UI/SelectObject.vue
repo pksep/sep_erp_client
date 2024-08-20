@@ -3,8 +3,8 @@
     <span class="placeholder">Выбрать Объект (СБ, Изд, Д): </span>
     <div v-if="state.setObject">
       <div>
-        <strong>Артикул:</strong><br />
-        <span>{{ state.setObject?.articl }}</span>
+        <strong>Обозначение:</strong><br />
+        <span>{{ state.setObject?.designation }}</span>
       </div>
       <div>
         <strong>Напименование: </strong><br />
@@ -35,7 +35,7 @@
             <td class="center" colspan="3">Изделия</td>
           </tr>
           <tr v-for="item of state.manyObjects.products" :key="item.id">
-            <td class="td_kolvo">{{ item.articl }}</td>
+            <td class="td_kolvo">{{ item.designation }}</td>
             <td>{{ item.name }}</td>
           </tr>
 
@@ -43,7 +43,7 @@
             <td class="center" colspan="3">Сборки</td>
           </tr>
           <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
-            <td class="td_kolvo">{{ item.articl }}</td>
+            <td class="td_kolvo">{{ item.designation }}</td>
             <td>{{ item.name }}</td>
           </tr>
 
@@ -51,7 +51,7 @@
             <td class="center" colspan="3">Детали</td>
           </tr>
           <tr v-for="item of state.manyObjects.detals" :key="item.id">
-            <td class="td_kolvo">{{ item.articl }}</td>
+            <td class="td_kolvo">{{ item.designation }}</td>
             <td>{{ item.name }}</td>
           </tr>
         </table>

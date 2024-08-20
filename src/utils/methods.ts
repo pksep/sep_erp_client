@@ -51,7 +51,7 @@ function posToDeliveries(
 
     return {
       id: position.id,
-      art: '',
+      designation: '',
       name: position.name,
       type: position.type ? position.type : 'mat',
       units_type,

@@ -11,7 +11,7 @@
         <th colspan="2" scope="col">Количество</th>
       </tr>
       <tr>
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th>Текущее</th>
         <th>Фактическое</th>
@@ -19,7 +19,7 @@
       <tr>
         <td colspan="4">
           <Search
-            :placeholder="'Поиск по Артиклу и Наименованию'"
+            :placeholder="'Поиск по Обозначению и Наименованию'"
             @unmount="keySearch"
           />
         </td>
@@ -29,7 +29,7 @@
       <td
         @dblclick="e => setObject(cb, (e.target as HTMLElement).parentElement)"
       >
-        {{ cb.articl }}
+        {{ cb.designation }}
       </td>
       <td
         @dblclick="e => setObject(cb, (e.target as HTMLElement).parentElement)"

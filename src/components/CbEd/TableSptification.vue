@@ -3,7 +3,7 @@
     <table class="tables_bf">
       <tr>
         <th>№</th>
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th>Ед.</th>
         <th>Кол-вл</th>
@@ -18,7 +18,7 @@
         @click="openCbed(cb.id)"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ cb.articl }}</td>
+        <td>{{ cb.designation }}</td>
         <td>{{ cb.name }}</td>
         <td>
           <span v-if="cb.units == 1"> шт</span>
@@ -39,7 +39,7 @@
         class="td-row"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ detal.articl }}</td>
+        <td>{{ detal.designation }}</td>
         <td>{{ detal.name }}</td>
         <td>
           <span v-if="detal.units == 1"> шт</span>
@@ -60,7 +60,7 @@
         :key="material.id"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ material.articl }}</td>
+        <td>{{ material.designation }}</td>
         <td>{{ material.name }}</td>
         <td>
           <span v-if="material.units == 1"> шт</span>
@@ -81,7 +81,7 @@
         :key="material.id"
       >
         <td>{{ inx + 1 }}</td>
-        <td>{{ material.articl }}</td>
+        <td>{{ material.designation }}</td>
         <td>{{ material.name }}</td>
         <td>
           <span v-if="material.units == 1"> шт</span>

@@ -28,7 +28,7 @@
       class="td-row"
       @click="e => setObject(cb, (e.target as HTMLElement).parentElement)"
     >
-      <td>{{ cb.articl }}</td>
+      <td>{{ cb.designation }}</td>
       <td>
         {{ cb.name }}
         <span class="exclamation_item" v-if="cb.attention">!</span>

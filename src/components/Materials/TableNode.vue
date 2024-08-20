@@ -51,7 +51,7 @@
       <div class="scroll-table table-fbp" v-if="state.showSB">
         <table>
           <tr class="td-row">
-            <th>Артикул</th>
+            <th>Обозначение</th>
             <th>Наименование</th>
             <th class="center" v-if="props.type_izd">
               Кол-во на 1 x Мин. Потребность
@@ -63,7 +63,7 @@
             @click="e => setCbed(cbed, (e.target as HTMLElement).parentElement)"
             :class="cbed.ban ? 'del_background td-row' : 'td-row'"
           >
-            <td>{{ cbed.articl }}</td>
+            <td>{{ cbed.designation }}</td>
             <td>{{ cbed.name }}</td>
             <td v-if="props.type_izd">{{ kolvoForOne(cbed) }}</td>
           </tr>
@@ -79,7 +79,7 @@
       <div class="scroll-table table-fbp" v-if="state.showDetal">
         <table>
           <tr class="td-row">
-            <th>Артикул</th>
+            <th>Обозначение</th>
             <th>Наименование</th>
           </tr>
           <tr
@@ -90,7 +90,7 @@
               e => setDetals(detal, (e.target as HTMLElement).parentElement)
             "
           >
-            <td>{{ detal.articl }}</td>
+            <td>{{ detal.designation }}</td>
             <td>{{ detal.name }}</td>
           </tr>
         </table>

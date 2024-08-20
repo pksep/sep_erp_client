@@ -110,7 +110,7 @@
                   <table>
                     <tbody>
                       <tr>
-                        <th>Артикул</th>
+                        <th>Обозначение</th>
                         <th>Наименование</th>
                         <th>Кол-во</th>
                         <th>Примечание</th>
@@ -124,7 +124,11 @@
                       :key="obj"
                     >
                       <tr>
-                        <td>{{ obj?.detal?.articl || obj?.cbed?.articl }}</td>
+                        <td>
+                          {{
+                            obj?.detal?.designation || obj?.cbed?.designation
+                          }}
+                        </td>
                         <td>{{ obj?.detal?.name || obj?.cbed?.name }}</td>
                         <td>{{ obj?.kolvo_shipments }}</td>
                         <td>{{ obj?.description }}</td>
