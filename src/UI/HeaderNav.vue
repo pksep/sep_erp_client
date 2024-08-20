@@ -41,13 +41,8 @@
         v-bind="{user:{name:'David Perov',role:'admin',avatar:'https://bogatyr.club/uploads/posts/2023-06/1686903015_bogatyr-club-p-derevo-na-fone-rassveta-instagram-45.jpg'},languages:{items:{0:'En',1:'Ru'}},avatar:''}"
       >
       </YUserMenu>
-    </div>
-    
+    </div>    
   </header>
-
-
-
-
 
   <!-- <div class="header-nav">
     <div class="logo-block">
@@ -95,7 +90,6 @@
 import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 
-
 const authStore = useAuthStore();
 const state = reactive({
   clocks: new Date().toLocaleString('ru-RU'),
@@ -104,7 +98,7 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth)
 });
 
-const emits = defineEmits(['exit']);
+// const emits = defineEmits(['exit']);
 
 const idInterval = () =>
   setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);

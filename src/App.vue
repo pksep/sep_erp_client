@@ -47,7 +47,7 @@ import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';
-import NavigationPanel from '@/components/NavigationPanel';
+// import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
