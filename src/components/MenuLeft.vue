@@ -1,97 +1,94 @@
 <!-- @TODO разобраться с глоабльной переменной $tt. компилятор ts её не воспринимает -->
 <template>
-  <div class="nav-menu">
-    <ul class="menu-ul scroll">
+
+  <nav class="menu">
+    <ul class="menu__list">
       <li
         v-if="state.hasAcess('baseProduct', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/product', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'mainPage'}" />        
         <span class="text-item">{{ $tt('leftMenu.products') }}</span>
       </li>
       <li
         v-if="state.hasAcess('workResult', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter('/resultwork', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Results.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'chartLine'}" />       
         <span class="text-item">{{ $tt('leftMenu.results') }}</span>
       </li>
       <li
         v-if="state.hasAcess('library', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/library', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Library.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'bookOpen'}" />
         <span class="text-item">{{ $tt('leftMenu.library') }}</span>
       </li>
       <li
         v-if="state.hasAcess('issue', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/issues', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Personal.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'dark'}" />        
         <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseCbed', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/cbed', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img
-          src="@/assets/icons/AssemblyUnitsBase.png"
-          alt=""
-          class="icon-li"
-        />
+        <YIcon class="menu__list-icon" v-bind="{name:'baseDetail'}" />        
         <span class="text-item">{{ $tt('leftMenu.unitDatabase') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseDetal', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter('/basedetals', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'baseDetail'}" />
         <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseMaterial', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter('/basematerial', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/MaterialsBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'theDatabaseOfMaterials'}" />
         <span class="text-item">{{ $tt('leftMenu.material') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseTools', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/basetools', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/ToolsBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'theBaseOfTheTool'}" />
         <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseEquipment', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter(
@@ -100,53 +97,53 @@
             )
         "
       >
-        <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'equipmentBase'}" />        
         <span class="text-item">{{ $tt('leftMenu.base') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseTech', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/inventary', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/OperationsBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'baseOfEquipmentAndInventory'}" />
         <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseProvider', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter('/baseprovider', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'supplierDatabase'}" />
         <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseBuyer', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/basebuyer', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'usersGroup'}" />
         <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseFile', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/filebase', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/FilesBase.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'fileDatabase'}" />
         <span class="text-item">{{ $tt('leftMenu.file') }}</span>
       </li>
       <li
         v-if="state.hasAcess('issueShipments', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter(
@@ -155,70 +152,71 @@
             )
         "
       >
-        <img src="@/assets/icons/Planning.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'shippingTasks'}" /> 
         <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
       </li>
       <li
         v-if="state.hasAcess('sclad', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/sclad', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Warehouse.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'warehouse'}" />
         <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
       </li>
       <li
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e =>
             toRouter('/production', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
+        <YIcon class="menu__list-icon" v-bind="{name:'production'}" />
         <span class="text-item">{{ $tt('leftMenu.production') }}</span>
       </li>
-      <li v-if="state.hasAcess('brak', 'read')" class="item-lu">
-        <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />
+      <li v-if="state.hasAcess('brak', 'read')" class="menu__list-item">
+        <YIcon class="menu__list-icon" v-bind="{name:'marriage'}" />        
         <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
       </li>
-      <li v-if="state.hasAcess('trash', 'read')" class="item-lu">
-        <img src="@/assets/icons/Recycle.png" alt="" class="icon-li" />
+      <li v-if="state.hasAcess('trash', 'read')" class="menu__list-item">
+        <YIcon class="menu__list-icon" v-bind="{name:'wastes'}" />
         <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
       </li>
-      <li v-if="state.hasAcess('writeOff', 'read')" class="item-lu">
-        <img src="@/assets/icons/Refusal.png" alt="" class="icon-li" />
+      <li v-if="state.hasAcess('writeOff', 'read')" class="menu__list-item">
+        <YIcon class="menu__list-icon" v-bind="{name:'writeDowns'}" />        
         <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
       </li>
-      <li v-if="state.hasAcess('raport', 'read')" class="item-lu">
-        <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
+      <li v-if="state.hasAcess('raport', 'read')" class="menu__list-item">
+        <YIcon class="menu__list-icon" v-bind="{name:'reports'}" />
         <span class="text-item">{{ $tt('leftMenu.reports') }}</span>
       </li>
       <li
         v-if="state.hasAcess('complaint', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/layot', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Complaint.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.reclamation') }}</span>
+        <YIcon class="menu__list-icon" v-bind="{name:'theComplaint'}" />
+        <span>{{ $tt('leftMenu.reclamation') }}</span>
       </li>
       <li
         v-if="state.hasAcess('archive', 'read')"
-        class="item-lu"
+        class="menu__list-item"
         @click="
           e => toRouter('/archive', (e.target as Element).closest('.item-lu'))
         "
       >
-        <img src="@/assets/icons/Archive.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.archive') }}</span>
+        <YIcon class="menu__list-icon menu__list-icon--fix-position" v-bind="{name:'archive'}" />
+        <span class="menu__list-text">{{ $tt('leftMenu.archive') }}</span>
       </li>
-      <li class="item-lu end-item">
+      <!-- <li class="item-lu end-item">
         <span class="text-item"></span>
-      </li>
+      </li> -->
     </ul>
-  </div>
+    <div class="menu__scroll"></div>
+  </nav>
 </template>
 
 <script setup lang="ts">
@@ -243,15 +241,112 @@ const toRouter = (path, element) => {
 </script>
 
 <style>
-.icon-li {
+.menu__list-icon--fix-position {
+  margin-left: 4px;
+  margin-top: 4px;
+}
+.menu__list-text {
+  margin-left: -4px;
+}
+ul {
+  margin: 0;
+  padding-left: 0px;
+}
+.menu,.menu__list-icon,.menu__list-item{
+  box-sizing: border-box;
+}
+.menu__list-icon {
+  font-family: "Inter", sans-serif;;
+  font-weight: 300;
+  font-size: 14px;
+  color: #121212;  
+}
+.menu {  
+  height: 100vh;  
+  color: #ececec;  
+  font-size: 12px;
+  font-weight: bold;
+  position: fixed;
+  height: 100vh;
+  z-index: 3;
+  top:80px;
+  width: 230px;  
+  padding: 14px 10px 14px 7px;
+  background-color: #fff;
+}
+.menu__list {
+  width: 213px;
+  position: relative;
+}
+.menu__list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 213px;
+  height: 38px;         
+  margin-bottom: 7px;
+  cursor: pointer;
+  position: relative; 
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.menu__list-item:hover .menu__list-icon {
+  color: #77A6FF;
+}
+.menu__list-item:hover {
+  background-color: #f2f7ff;
+}
+.menu__list-item:hover::before {
+  opacity: 1;
+  visibility: visible;  
+}
+.menu__list-item::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  height: 100%;
+  width: 3px;
+  border-radius: 0 5px 5px 0;
+  background-color: #77a6ff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s linear;
+}
+.menu__list-item::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background-color: #f8f9fd;
+  bottom: -4px;
+}
+.menu__list-item span {
+  color: #282828;
+  flex-grow: 1;
+}
+.menu__list-item:hover span {
+  color: #77A6FF;
+}
+.menu__scroll {
+  position: absolute;
+  border-radius: 5px;
+  width: 4px;
+  height: 124px;
+  top: 12px;
+  right: 2px;
+  background-color: #ecf3ff;
+}
+
+/* старые стили */
+/* .icon-li {
   width: 18px !important;
   height: 18px !important;
   padding-top: 8px;
   padding-bottom: 8px;
   margin-right: 5px;
-}
+} */
 
-.item-lu {
+/* .item-lu {
   padding-left: 10px;
   padding-right: 10px;
   padding-top: 4px;
@@ -262,22 +357,22 @@ const toRouter = (path, element) => {
   align-items: center;
   cursor: pointer;
   border-bottom: 1px solid #545454c7;
-}
+} */
 
-.item-lu:hover {
+/* .item-lu:hover {
   background: #6a6a6a93;
 }
 
 .item-lu > span {
   width: 100%;
-}
+} */
 
-.li_hover_select {
+/* .li_hover_select {
   background: #6a6a6a93;
   color: #00f08c;
-}
+} */
 
-.nav-menu {
+/* .nav-menu {
   background: #464646;
   color: #ececec;
   width: 200px;
@@ -287,19 +382,11 @@ const toRouter = (path, element) => {
   height: 100vh;
   z-index: 1;
   top:89px;
-}
+} */
 
-ul {
-  padding-top: 10px;
-  padding-bottom: 50px;
-  margin-top: 0px;
-  height: 100%;
-  overflow: auto;
-  padding-left: 0px;
-}
 
-.end-item {
+/* .end-item {
   height: 70px;
   background: #00000066;
-}
+} */
 </style>

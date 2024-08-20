@@ -93,6 +93,7 @@ if (localStorage.getItem('dark-mode')) {
   left: 0;
   top: 0;
 }
+
 .btn-sub-group {
   display: flex;
   gap: 10px;
