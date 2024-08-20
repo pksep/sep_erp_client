@@ -1,7 +1,7 @@
 <template>
   <div>
     <h3>Комплектация Металлообработки</h3>
-    <OpPgMetalloworking
+    <TableOperationBody
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
       :name_operaiton="state.name_operation"
@@ -23,10 +23,10 @@
 </template>
 
 <script setup lang="ts">
-import OpPgMetalloworking from '@/components/Metalloworking/TableOperation';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
+import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();

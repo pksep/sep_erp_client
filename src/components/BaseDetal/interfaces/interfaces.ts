@@ -29,8 +29,8 @@ export interface IModalDetalProps {
 
 export interface IModalTechProcessProps {
   techProcessID?: number;
-  izd?: { id?: number };
-  izd_type?: IzdType;
+  entityId?: number;
+  entityType?: IzdType;
   documents?: any[];
 }
 

@@ -7,6 +7,8 @@ import {
 import { returnKolvoCreate } from '@/utils/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
+import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
+import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -15,10 +17,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
     _middleware: [],
     _middlewareStatus: [],
     _middlewareZag: [],
-    _middlewareDate: []
+    _middlewareDate: [],
+    _metaloworkingsCount: 0
   }),
   getters: {
-    getMetaloworkings: state => state._metaloworkings
+    getMetaloworkings: state => state._metaloworkings,
+    getMetaloworkingsCount: state => state._metaloworkingsCount
   },
   actions: {
     async fetchMetaloworking(isBan = false) {
@@ -87,6 +91,17 @@ export const useMetalworkingStore = defineStore('metalworking', {
       const res = await Reqi(`api/metaloworking/${id}`);
       return res;
     },
+    async fetchMetaloworkingPagination(data) {
+      const res = await Reqi(`api/metaloworking/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      this.addMetallworkingPagination(res);
+    },
     async fetchMetalloworkingDelete(id) {
       const res = await Req(`api/metaloworking/${id}`, {
         method: 'delete'
@@ -105,6 +120,20 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this.deleteMetalloworking(id);
       return result;
     },
+    async fetchAllMetalloworkingOperationPagination(
+      data: GetMetaloworkingByOperationPaginationDto
+    ) {
+      const result = await Reqi(`api/metaloworking/pagination/operations`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (result) this.addMetallworkingPagination(result);
+      return result;
+    },
     async fetchAllMetalloworkingTypeOperation(data: GetByTypeOperationDto) {
       const result = await Reqi(`api/metaloworking/typeoperation`, {
         method: 'POST',
@@ -117,6 +146,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
       if (result) this.allMetaloworkingOperation(result);
       return result;
     },
+
     async fetchResultWorkMetall() {
       const res = await Req(`api/metaloworking/resultworks/`);
       if (!res.ok) return false;
@@ -206,6 +236,19 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
       this._metaloworkings = arr;
     },
+    updateMetalloWorkingMark(data: UpdateMetalloWorkingMarkDto) {
+      this._metaloworkings = this._metaloworkings.map(currentMo => {
+        if (currentMo.id === data.mark.metaloworking_id) {
+          if (currentMo?.current) {
+            currentMo.current.marks.push(data.mark);
+            currentMo.current.createCount += data.mark.kol;
+          }
+          return currentMo;
+        } else {
+          return currentMo;
+        }
+      });
+    },
     /**
      * Фильтрация по массиву id деталей
      * @param {*} state
@@ -229,6 +272,10 @@ export const useMetalworkingStore = defineStore('metalworking', {
         this._metaloworkings = this._filterMetal;
         this._filterMetal = [];
       }
+    },
+    addMetallworkingPagination(result) {
+      this._metaloworkings = this._metaloworkings.concat(result.rows);
+      this._metaloworkingsCount = result.rows.length ? result.count : 0;
     },
     sortMaterialStatus(val) {
       if (this._middlewareStatus.length == 0)
@@ -255,7 +302,20 @@ export const useMetalworkingStore = defineStore('metalworking', {
       );
       if (index !== -1) {
         newMetall.precentCreated = precentWorksAsOperation(newMetall);
-        this._metaloworkings[index] = newMetall;
+
+        if (this._metaloworkings[index]?.current) {
+          this._metaloworkings[index].current =
+            newMetall.tech_process.operations.find(
+              operation =>
+                this._metaloworkings[index].current.id === operation.id
+            );
+        }
+
+        this._metaloworkings[index].tech_process = newMetall.tech_process;
+        this._metaloworkings[index].precentCreated = newMetall.precentCreated;
+        this._metaloworkings[index].kolComplitOperation =
+          newMetall.kolComplitOperation;
+        this._metaloworkings[index].detal = newMetall.detal;
       }
     },
     sortMetallZag(str) {

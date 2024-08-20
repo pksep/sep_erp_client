@@ -13,45 +13,48 @@
     </div>
 
     <div v-if="state.showManyObjInformations">
-      <div class="tooltip">
-        <p>Наведите чтобы просмотреть выбранные позиции</p>
-        <div class="tooltiptext">
-          <strong>Изделия</strong>
-          <div v-for="item of state.manyObjects.products" :key="item.id">
-            <p>
-              <strong>Артикул:</strong><br />
-              <span>{{ item?.articl }}</span>
-            </p>
-            <p>
-              <strong>Напименование: </strong><br />
-              <span>{{ item?.name }}</span>
-            </p>
-          </div>
+      <div>
+        <button
+          class="btn-small"
+          v-if="!state.showParentsTable"
+          @click="toggleParentTable"
+        >
+          Отобразить выбранные позиции
+        </button>
+        <button class="btn-small" v-else @click="toggleParentTable">
+          Скрыть выбранные позиции
+        </button>
 
-          <strong>Сборки</strong>
-          <div v-for="item of state.manyObjects.cbeds" :key="item.id">
-            <p>
-              <strong>Обозначение:</strong><br />
-              <span>{{ item?.designation }}</span>
-            </p>
-            <p>
-              <strong>Напименование: </strong><br />
-              <span>{{ item?.name }}</span>
-            </p>
-          </div>
+        <table style="width: 700px" v-if="state.showParentsTable">
+          <tr>
+            <th>Артикул</th>
+            <th>Наименование</th>
+          </tr>
 
-          <strong>Детали</strong>
-          <div v-for="item of state.manyObjects.detals" :key="item.id">
-            <p>
-              <strong>Обозначение:</strong><br />
-              <span>{{ item?.designation }}</span>
-            </p>
-            <p>
-              <strong>Напименование: </strong><br />
-              <span>{{ item?.name }}</span>
-            </p>
-          </div>
-        </div>
+          <tr>
+            <td class="center" colspan="3">Изделия</td>
+          </tr>
+          <tr v-for="item of state.manyObjects.products" :key="item.id">
+            <td class="td_kolvo">{{ item.designation }}</td>
+            <td>{{ item.name }}</td>
+          </tr>
+
+          <tr>
+            <td class="center" colspan="3">Сборки</td>
+          </tr>
+          <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
+            <td class="td_kolvo">{{ item.designation }}</td>
+            <td>{{ item.name }}</td>
+          </tr>
+
+          <tr>
+            <td class="center" colspan="3">Детали</td>
+          </tr>
+          <tr v-for="item of state.manyObjects.detals" :key="item.id">
+            <td class="td_kolvo">{{ item.designation }}</td>
+            <td>{{ item.name }}</td>
+          </tr>
+        </table>
       </div>
     </div>
 
@@ -96,7 +99,8 @@ const state = reactive({
       state.manyObjects.cbeds.length ||
       state.manyObjects.detals.length;
     return conditions;
-  })
+  }),
+  showParentsTable: false
 });
 
 const unmountObjectModal = result => {
@@ -117,6 +121,9 @@ const unmountObjectModal = result => {
   });
 };
 
+const toggleParentTable = () =>
+  (state.showParentsTable = !state.showParentsTable);
+
 const clear = () => {
   state.setObject = null;
   state.select_type = null;
@@ -127,11 +134,18 @@ const clear = () => {
   emits('unmount', null);
 };
 
+const clearObject = () => {
+  state.setObject = null;
+  state.select_type = null;
+  state.manyObjects = emptyObjectsStructure;
+};
+
 const openBaseProduct = () => {
   state.showBaseProductKey = random(1, 999);
 };
 defineExpose({
-  clear
+  clear,
+  clearObject
 });
 </script>
 

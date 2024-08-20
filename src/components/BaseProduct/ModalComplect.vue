@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="table_block" v-if="!state.loader">
+        <div class="table_block" v-if="!state.loader && state.entity">
           <div id="spec_table">
             <div class="head_block">
               <div class="img_main_bloc">
@@ -22,11 +22,11 @@
                 <div>
                   <h3>
                     Наименование:
-                    <strong>{{ props.parametrs.obj.name }}</strong>
+                    <strong>{{ state.entity.name }}</strong>
                   </h3>
                   <h3>
                     Обозначение:
-                    <strong>{{ props.parametrs.obj.designation }}</strong>
+                    <strong>{{ state.entity.designation }}</strong>
                   </h3>
                 </div>
                 <button
@@ -59,7 +59,7 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="isImage(cbed?.CB?.ava_path)"
+                    v-if="isImage(cbed?.ava_path)"
                     :src="PATH_TO_FILE_CDN + cbed.ava_path"
                   />
                   <img
@@ -93,14 +93,14 @@
                 v-for="(detal, inx) of state.detals"
                 :key="detal.id"
                 class="td-row"
-                @click="showInformIzdel(detal.id, 'detal')"
+                @click="showInformIzdel(detal.id, IzdType.detal)"
               >
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="isImage(detal.parent_ava)"
-                    :src="PATH_TO_FILE_CDN + detal?.parent_ava"
+                    v-if="isImage(detal?.ava_path)"
+                    :src="PATH_TO_FILE_CDN + detal.ava_path"
                   />
                   <img
                     class="img_preload"
@@ -112,8 +112,8 @@
                 <td class="center">
                   <img
                     class="img_preload"
-                    v-if="isImage(detal?.CB?.ava_path)"
-                    :src="PATH_TO_FILE_CDN + detal.ava_path"
+                    v-if="isImage(detal?.parent_ava)"
+                    :src="PATH_TO_FILE_CDN + detal.parent_ava"
                   />
                   <img
                     class="img_preload"
@@ -239,6 +239,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -291,13 +292,13 @@ const printPage = () => {
 };
 
 const showInformIzdel = (id, type) => {
-  if (type === 'cbed') {
+  if (type === IzdType.cbed) {
     if (!id) return;
     state.parametrs_cbed = id;
     state.cbedModalKey = random(1, 999);
   }
 
-  if (type === 'detal') {
+  if (type === IzdType.detal) {
     if (!id) return;
     state.parametrs_detal = id;
     state.detalModalKey = random(1, 999);
@@ -335,7 +336,7 @@ onBeforeMount(async () => {
   };
 
   const deepSpetification =
-    type === 'cbed'
+    type === IzdType.cbed
       ? await cbedStore.getAllChildrensListCbed({
           cbed_id: obj.id,
           ...incldes

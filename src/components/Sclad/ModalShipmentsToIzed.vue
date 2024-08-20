@@ -23,6 +23,7 @@
               <th>Планируемая дата отгрузки</th>
               <th>Кол-во Изделий на Заказ</th>
             </tr>
+
             <tr
               v-for="shipment of state.shipments_arr"
               :key="shipment?.id"

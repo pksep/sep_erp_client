@@ -303,6 +303,15 @@ const state = reactive({
   ),
   isReadyForShipping: computed(() => {
     {
+      if (props.selected_sh?.length) {
+        let isReady = true;
+        for (const selectedSh of props.selected_sh) {
+          isReady = selectedSh.kol <= selectedSh.product.quantity;
+          if (!isReady) {
+            return isReady;
+          }
+        }
+      }
       if (!state.shipments?.product) return true;
       return readyShipments(state.shipments) >= state.shipments.kol;
     }

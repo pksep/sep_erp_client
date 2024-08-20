@@ -235,8 +235,8 @@ const addNewMark = async item => {
     };
 
     const updateData = {
-      productionTaskId: route.params.taskId,
-      operationPosition: employePositions(item, true)
+      productionTaskId: Number(route.params.taskId),
+      employeePositions: employePositions(item, true)
     };
 
     const result = await productionTaskStore.fetchUpdateMarks(updateData);

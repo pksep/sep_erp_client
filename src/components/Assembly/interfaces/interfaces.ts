@@ -1,3 +1,5 @@
+import { AssembleStatus } from '@/utils/assembly/assembly.enum';
+
 export interface IComplectationTableProps {
   izdel: any;
 }
@@ -5,14 +7,18 @@ export interface IComplectationTableProps {
 export interface IModalOperationPathProps {
   assembleId: number;
 }
-
 export interface ITableOperationProps {
-  type_operation_id: number;
+  parentData?: {
+    parentType: string | null;
+    parentId: number | null;
+  };
+  selectStatusOperation: AssembleStatus;
+  starting_print: boolean;
+  type_operation_id: string;
+}
+
+export interface ITableOperationBodyProps {
+  type_operation_id: string;
   name_operaiton: string;
-  filterByIds: {
-    typeIzd: 'cbed' | 'prod';
-    id: number;
-  }[];
-  setResponsibleUsers: boolean;
-  userForResponsibles: any[];
+  setResponsibleUsers?: boolean;
 }

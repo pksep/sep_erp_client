@@ -125,9 +125,8 @@
     <ModalTechProcess
       v-if="state.techProcessKey"
       :key="state.techProcessKey"
-      :type_open="state.type_open_techprocess"
-      :izd="state.selecteProduct"
-      :izd_type="'product'"
+      :entity-id="state.selecteProduct?.id"
+      :entity-type="IzdType.product"
       :documents="state.selecteProduct.documents"
       @unmount="unmount_tech_process"
       :techProcessID="state.selecteProduct?.techProcesses?.id"
@@ -147,6 +146,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useProductStore } from '@/stores/product';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude } from '@/utils/enum';
 
 const productStore = useProductStore();
@@ -157,7 +157,6 @@ const state = reactive({
   tr: null,
   techProcessID: null,
   techProcessKey: null,
-  type_open_techprocess: 'edit',
   show_node_modal: false,
   key_node_modal: random(1, 999),
 
@@ -176,7 +175,6 @@ const state = reactive({
 });
 
 const unmount_tech_process = tp => {
-  state.type_open_techprocess = null;
   if (!tp?.id) return false;
 
   state.selecteProduct.techProcesses = tp;
@@ -211,10 +209,7 @@ const setProduct = async ({ product, e }) => {
   state.loader = false;
 };
 
-const createTechProcess = () => {
-  state.techProcessKey = random(1, 999);
-  state.type_open_techprocess = 'create';
-};
+const createTechProcess = () => (state.techProcessKey = random(1, 999));
 
 const showModalNode = () => {
   state.show_node_modal = !state.show_node_modal;
@@ -259,7 +254,6 @@ const showTechProcess = () => {
   if (!state.selecteProduct.techProcesses) return false;
   state.techProcessID = state.selecteProduct.techProcesses.id;
   state.techProcessKey = random(1, 999);
-  state.type_open_techprocess = 'create';
 };
 </script>
 

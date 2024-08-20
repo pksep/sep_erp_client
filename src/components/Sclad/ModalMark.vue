@@ -11,9 +11,9 @@
           <div class="first_b">
             <p>
               <span>{{ props.type_izd == 'cb' ? 'СБ:' : 'Д' }} </span>
-              <span style="font-weight: bold; margin-left: 10px"
-                >{{ state.obj_name }}
-              </span>
+              <span style="font-weight: bold; margin-left: 10px">{{
+                state.obj_name
+              }}</span>
             </p>
             <p class="flex_p">
               <span>Дата отметки: </span>
@@ -188,7 +188,9 @@ const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const marksStore = useMarkStore();
 
-const props = withDefaults(defineProps<IModalMarkProps>(), {});
+const props = withDefaults(defineProps<IModalMarkProps>(), {
+  update: false
+});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -289,16 +291,24 @@ const fethUpdate = async () => {
 };
 
 const showOperationStep = obj => {
-  state.obj_curent = `${obj.name}. ${obj.full_name}`;
-  const res = afterAndBeforeOperation(obj.tech_process, obj.operation_id);
-  if (res) {
-    if (res.before)
-      if (res.before.id != obj.name)
-        state.obj_before = `${res.before.name}. ${res.before.full_name}`;
-    if (res.after)
-      if (res.after.id != obj.operation_id)
-        state.obj_after = `${res.after.name}. ${res.after.full_name}`;
+  const res = afterAndBeforeOperation(
+    obj.tech_process,
+    obj.operation_id || obj.current.id
+  );
+  if (obj?.current) {
+    res.current = obj.current;
+    res.before = obj.before;
+    res.after = obj.after;
   }
+  state.obj_curent = obj?.current
+    ? `${obj?.current.name}. ${obj?.current.full_name}`
+    : `${obj?.name}. ${obj?.full_name}`;
+  if (res?.before)
+    if (res.before.id != obj.name)
+      state.obj_before = `${res.before.name}. ${res.before.full_name}`;
+  if (res?.after)
+    if (res.after.id != obj.operation_id)
+      state.obj_after = `${res.after.name}. ${res.after.full_name}`;
 };
 
 const updateVarilables = mark => {
@@ -353,7 +363,14 @@ onMounted(async () => {
     state.kolvo_create = izd.kolvo_create;
     state.kolvo_shipments = izd.kolvo_shipments;
 
-    if (props.type_izd == 'cb') {
+    if (izd?.entity?.name) {
+      state.obj_name = izd.entity.name;
+      if (props.type_izd == 'cb') {
+        state.assemble_id = izd.id;
+      } else {
+        state.metaloworking_id = izd.id;
+      }
+    } else if (props.type_izd == 'cb') {
       state.obj_name = izd.cbed.name;
       state.assemble_id = izd.id;
     } else {
@@ -361,16 +378,19 @@ onMounted(async () => {
       state.metaloworking_id = izd.id;
     }
 
-    if (izd.kolvo_create > returnKolvoCreate(izd)) {
+    if (izd.kolvo_create > returnKolvoCreate(izd?.current || izd)) {
       state.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
       state.obj_kolvo_create_in_operation = izd.kolvo_create;
     } else {
-      state.obj_max_det = izd.kolvo_shipments - returnKolvoCreate(izd);
-      state.obj_kolvo_create_in_operation = returnKolvoCreate(izd);
+      state.obj_max_det =
+        izd.kolvo_shipments - returnKolvoCreate(izd?.current || izd);
+      state.obj_kolvo_create_in_operation = returnKolvoCreate(
+        izd?.current || izd
+      );
     }
 
     state.obj_kolvo_all = izd.kolvo_shipments;
-    state.operation_id = izd.operation_id;
+    state.operation_id = izd.operation_id || izd.current.id;
     showOperationStep(izd);
 
     if (state.obj_max_det <= 0) state.min_det = 0;
