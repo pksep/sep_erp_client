@@ -10,9 +10,11 @@
         <div class="head_block" v-if="!props.update">
           <div class="first_b">
             <p>
-              <span>{{ props.type_izd == 'assemble' ? 'СБ:' : 'Д' }} </span>
+              <span
+                >{{ props.typeIzd === MarkTypeIzdEnum.assemble ? 'СБ:' : 'Д' }}
+              </span>
               <span style="font-weight: bold; margin-left: 10px">{{
-                state.obj_name
+                state.objName
               }}</span>
             </p>
             <p class="flex_p">
@@ -24,15 +26,27 @@
           </div>
           <p>
             <span>Операция: </span>
-            <span class="small_hide">{{ state.obj_before }} > </span>
-            <span style="font-weight: bold">{{ state.obj_curent }} ></span>
-            <span class="small_hide">{{ state.obj_after }} </span>
+            <span class="small_hide"
+              >{{
+                `${state.izd?.before?.name}. ${state.izd?.before?.full_name}`
+              }}
+              >
+            </span>
+            <span style="font-weight: bold"
+              >{{
+                `${state.izd?.current?.name}. ${state.izd?.current?.full_name}`
+              }}
+              ></span
+            >
+            <span class="small_hide"
+              >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
+            </span>
           </p>
           <p>
             <span>Выполнено: </span>
             <span style="font-weight: bold"
-              >{{ state.obj_kolvo_create_in_operation }} из
-              {{ state.obj_kolvo_all }}</span
+              >{{ state.objKolvoCreateInOperation }} из
+              {{ state.objKolvoAll }}</span
             >
           </p>
         </div>
@@ -50,9 +64,9 @@
           </p>
           <p>
             <span style="font-weight: bold">Исполнитель:</span>
-            <select class="sle" v-model="state.user_id">
+            <select class="sle" v-model="state.userId">
               <option
-                v-for="user in state.user_optaions"
+                v-for="user in state.userOptaions"
                 :class="user?.used ? 'select_user' : ''"
                 :key="user"
                 :value="user.id"
@@ -65,15 +79,15 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.type_izd == 'metalloworking'
+                props.typeIzd === MarkTypeIzdEnum.metalloworking
                   ? 'деталей'
                   : 'сборочных единиц'
               }}:</span
             >
             <input
               type="number"
-              :min="state.min_det"
-              :max="state.obj_max_det"
+              :min="state.minDet"
+              :max="state.objMaxDet"
               v-model="state.kol"
             />
           </p>
@@ -160,7 +174,7 @@
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'mark'"
-      :object_id="props.mark_id"
+      :object_id="props.markId"
       :name="`Отметка о выполнении от ${state.date}`"
     />
   </div>
@@ -185,6 +199,7 @@ import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
+import { MarkTypeIzdEnum } from '@/utils/enum';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -199,26 +214,23 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   loader: false,
-
-  obj_name: null,
-  obj_max_det: 1,
-  obj_before: '',
-  obj_curent: '',
-  obj_after: '',
-  obj_kolvo_create_in_operation: 0,
-  obj_kolvo_all: 0,
-  min_det: 1,
-  assemble_id: null,
-  metaloworking_id: null,
+  izd: null,
+  objName: null,
+  objMaxDet: 1,
+  objKolvoCreateInOperation: 0,
+  objKolvoAll: 0,
+  minDet: 1,
+  assembleId: null,
+  metaloworkingId: null,
 
   description: '',
-  user_id: 1,
+  userId: 1,
   kol: 1,
   brak: false,
   executionTime: 0,
   date: new Date().toLocaleDateString('ru-RU'),
   operation_id: null,
-  user_optaions: [],
+  userOptaions: [],
 
   operationExecutionTime: {
     preTime: 0,
@@ -244,12 +256,12 @@ const historyActions = () => {
 };
 
 const save = async () => {
-  if (!state.min_det) return showMessage('', 'Вы выполнили все', 'w');
-  if (state.obj_max_det < state.kol)
+  if (!state.minDet) return showMessage('', 'Вы выполнили все', 'w');
+  if (state.objMaxDet < state.kol)
     return showMessage(
       '',
       `Вы указали слишком большое кол-во выполненных\n
-						Максимальное кол-во выполненных не может быть более: ${state.obj_max_det}`,
+						Максимальное кол-во выполненных не может быть более: ${state.objMaxDet}`,
       'w'
     );
 
@@ -257,11 +269,11 @@ const save = async () => {
     kol: state.kol,
     brak: state.brak,
     date_build: state.date,
-    user_id: state.user_id,
+    user_id: state.userId,
     oper_id: state.operation_id,
-    assemble_id: state.assemble_id,
+    assemble_id: state.assembleId,
     description: state.description,
-    metaloworking_id: state.metaloworking_id,
+    metaloworking_id: state.metaloworkingId,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
     execution_time: state.executionTime
   };
@@ -272,17 +284,17 @@ const save = async () => {
 };
 
 const fethUpdate = async () => {
-  if (!props.mark_id) return showMessage('', 'Произошла ошибка', 'e');
+  if (!props.markId) return showMessage('', 'Произошла ошибка', 'e');
 
   state.loader = true;
   const res = await marksStore.fetchUpdateMarks({
-    id: props.mark_id,
+    id: props.markId,
     kol: state.kol,
     date_build: state.date,
     description: state.description,
-    user_id: state.user_id,
+    user_id: state.userId,
     brak: state.brak,
-    operation_execution_time: state.operationExecutionTime,
+    operation_execution_time: JSON.stringify(state.operationExecutionTime),
     execution_time: state.executionTime
   });
   state.loader = false;
@@ -292,27 +304,15 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
-const showOperationStep = obj => {
-  state.obj_curent = obj?.current
-    ? `${obj?.current.name}. ${obj?.current.full_name}`
-    : `${obj?.name}. ${obj?.full_name}`;
-  if (obj?.before)
-    if (obj.before.id != obj.name)
-      state.obj_before = `${obj.before.name}. ${obj.before.full_name}`;
-  if (obj?.after)
-    if (obj.after.id != obj.operation_id)
-      state.obj_after = `${obj.after.name}. ${obj.after.full_name}`;
-};
-
 const updateVarilables = mark => {
   state.date = mark.date_build;
   state.kol = mark.kol;
   state.description = mark.description;
-  state.user_id = mark.user_id;
-  state.obj_max_det = 999999999;
+  state.userId = mark.user_id;
+  state.objMaxDet = 999999999;
   state.brak = mark.brak;
 
-  state.user_optaions = state.getUsers;
+  state.userOptaions = state.getUsers;
 };
 
 onMounted(async () => {
@@ -320,22 +320,22 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (props.update) {
-    if (!props.mark_id) return destroyModalF();
-    const mark = await marksStore.fetchOneMark(props.mark_id);
+    if (!props.markId) return destroyModalF();
+    const mark = await marksStore.fetchOneMark(props.markId);
     state.loader = false;
     return updateVarilables(mark);
   } else {
     await operationStore.getAllTypeOperations();
 
-    const izd = await marksStore.fetchGetDataModelMarkObject({
+    state.izd = await marksStore.fetchGetDataModelMarkObject({
       id: props.id,
-      type_izd: props.type_izd,
+      typeIzd: props.typeIzd,
       tOperationId: props.tOperationId
     });
 
     // Сортируем пользователей по отношению к операции
     for (const item of state.getTypeOperations) {
-      if (item.id == izd.tOperationId) {
+      if (item.id === state.izd.tOperationId) {
         const responsibleUsers = [];
         const otherUsers = [];
         for (const user of item.users) {
@@ -350,39 +350,39 @@ onMounted(async () => {
           if (!find) otherUsers.push(user);
         }
 
-        state.user_optaions = responsibleUsers.concat(otherUsers);
+        state.userOptaions = responsibleUsers.concat(otherUsers);
         break;
       }
     }
 
-    state.kolvo_create = izd.kolvo_create;
-    state.kolvo_shipments = izd.kolvo_shipments;
-
-    if (izd?.entityName) {
-      state.obj_name = izd.entityName;
-      if (props.type_izd == 'assemble') {
-        state.assemble_id = izd.id;
+    if (state.izd?.entityName) {
+      state.objName = state.izd.entityName;
+      if (props.typeIzd === MarkTypeIzdEnum.assemble) {
+        state.assembleId = state.izd.id;
       } else {
-        state.metaloworking_id = izd.id;
+        state.metaloworkingId = state.izd.id;
       }
     }
 
-    if (izd.kolvo_create > returnKolvoCreate(izd?.current || izd)) {
-      state.obj_max_det = izd.kolvo_shipments - izd.kolvo_create;
-      state.obj_kolvo_create_in_operation = izd.kolvo_create;
+    if (
+      state.izd.kolvo_create >
+      returnKolvoCreate(state.izd?.current || state.izd)
+    ) {
+      state.objMaxDet = state.izd.kolvo_shipments - state.izd.kolvo_create;
+      state.objKolvoCreateInOperation = state.izd.kolvo_create;
     } else {
-      state.obj_max_det =
-        izd.kolvo_shipments - returnKolvoCreate(izd?.current || izd);
-      state.obj_kolvo_create_in_operation = returnKolvoCreate(
-        izd?.current || izd
+      state.objMaxDet =
+        state.izd.kolvo_shipments -
+        returnKolvoCreate(state.izd?.current || state.izd);
+      state.objKolvoCreateInOperation = returnKolvoCreate(
+        state.izd?.current || state.izd
       );
     }
 
-    state.obj_kolvo_all = izd.kolvo_shipments;
-    state.operation_id = izd.operation_id || izd.current.id;
-    showOperationStep(izd);
+    state.objKolvoAll = state.izd.kolvo_shipments;
+    state.operation_id = state.izd.operation_id || state.izd.current.id;
 
-    if (state.obj_max_det <= 0) state.min_det = 0;
+    if (state.objMaxDet <= 0) state.minDet = 0;
 
     state.loader = false;
   }

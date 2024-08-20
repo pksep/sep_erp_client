@@ -15,3 +15,8 @@ export enum InstansMaterial {
   purchased = 2,
   consumable = 3
 }
+
+export enum MarkTypeIzdEnum {
+  assemble = 'assemble',
+  metalloworking = 'metalloworking'
+}

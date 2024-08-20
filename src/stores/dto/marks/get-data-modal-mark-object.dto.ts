@@ -1,5 +1,7 @@
+import { MarkTypeIzdEnum } from '@/utils/enum';
+
 export class GetMarkForModalDto {
-    id: number;
-    type_izd: 'assemble' | 'metalloworking';
-    tOperationId: number
+  id: number;
+  typeIzd: MarkTypeIzdEnum;
+  tOperationId: number;
 }

@@ -506,8 +506,8 @@
       v-if="state.metalId"
       :id="state.metalId"
       :tOperationId="state.metalTOperationId"
-      :key="state.mark_key"
-      :type_izd="'metalloworking'"
+      :key="state.markKey"
+      :typeIzd="MarkTypeIzdEnum.metalloworking"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -550,6 +550,7 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { MarkTypeIzdEnum } from '@/utils/enum';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -601,8 +602,7 @@ const state = reactive({
   descriptionKey: random(1, 999),
   description: '',
 
-  mark_key: random(1, 999),
-  // mark_data: null,
+  markKey: random(1, 999),
   shipmentKey: null,
   keyParentsModal: random(1, 999),
 
@@ -849,7 +849,7 @@ const responsible = metal => {
 };
 
 const addMark = metal => {
-  state.mark_key = random(1, 999);
+  state.markKey = random(1, 999);
 
   state.metalId = metal.id;
   state.metalTOperationId = metal.current.tOperationId;
