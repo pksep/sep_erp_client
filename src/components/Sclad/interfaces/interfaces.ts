@@ -1,4 +1,4 @@
-import { MarkTypeIzdEnum } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enum';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -13,7 +13,7 @@ export interface IModalEditTreatmentProps {
 
 export interface IModalMarkProps {
   id?: number;
-  typeIzd?: MarkTypeIzdEnum;
+  typeIzd?: ProductionOperationType;
   tOperationId?: number;
   markId?: number;
   update?: boolean;

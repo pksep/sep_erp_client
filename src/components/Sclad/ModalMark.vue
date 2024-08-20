@@ -11,7 +11,11 @@
           <div class="first_b">
             <p>
               <span
-                >{{ props.typeIzd === MarkTypeIzdEnum.assemble ? 'СБ:' : 'Д' }}
+                >{{
+                  props.typeIzd === ProductionOperationType.assembly
+                    ? 'СБ:'
+                    : 'Д'
+                }}
               </span>
               <span style="font-weight: bold; margin-left: 10px">{{
                 state.objName
@@ -79,7 +83,7 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.typeIzd === MarkTypeIzdEnum.metalloworking
+                props.typeIzd === ProductionOperationType.metalworking
                   ? 'деталей'
                   : 'сборочных единиц'
               }}:</span
@@ -199,7 +203,7 @@ import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { MarkTypeIzdEnum } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enum';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -357,7 +361,7 @@ onMounted(async () => {
 
     if (state.izd?.entityName) {
       state.objName = state.izd.entityName;
-      if (props.typeIzd === MarkTypeIzdEnum.assemble) {
+      if (props.typeIzd === ProductionOperationType.assembly) {
         state.assembleId = state.izd.id;
       } else {
         state.metaloworkingId = state.izd.id;

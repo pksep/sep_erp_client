@@ -16,7 +16,16 @@ export enum InstansMaterial {
   consumable = 3
 }
 
-export enum MarkTypeIzdEnum {
-  assemble = 'assemble',
-  metalloworking = 'metalloworking'
+export enum ProductionOperationType {
+  /**
+   * Сборка (Assembly)
+   * @type {string}
+   */
+  assembly = 'assembly',
+
+  /**
+   * Металлообработка (Metallurgy)
+   * @type {string}
+   */
+  metalworking = 'metall'
 }

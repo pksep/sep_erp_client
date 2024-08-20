@@ -142,7 +142,7 @@
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { MarkTypeIzdEnum } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enum';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
@@ -171,7 +171,7 @@ const state = reactive({
   objId: null,
   objOperationId: null,
 
-  typeIzd: MarkTypeIzdEnum.metalloworking,
+  typeIzd: ProductionOperationType.metalworking,
   set_operation: null,
 
   tr_operation: null,
@@ -288,8 +288,8 @@ const setMark = (mark, e) => {
 onMounted(async () => {
   if (!props.tp) return 0;
 
-  if (props.izdeles?.cbed_id) state.typeIzd = MarkTypeIzdEnum.assemble;
-  else state.typeIzd = MarkTypeIzdEnum.metalloworking;
+  if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
+  else state.typeIzd = ProductionOperationType.metalworking;
 
   state.operation_list = props.tp.operations;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });

@@ -417,7 +417,7 @@
       :key="state.markKey"
       :tOperationId="state.assembleTOId"
       :id="state.assembleId"
-      :typeIzd="MarkTypeIzdEnum.assemble"
+      :typeIzd="ProductionOperationType.assembly"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -452,7 +452,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { MarkTypeIzdEnum } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enum';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';

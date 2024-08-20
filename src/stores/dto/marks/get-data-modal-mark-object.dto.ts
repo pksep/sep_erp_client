@@ -1,7 +1,7 @@
-import { MarkTypeIzdEnum } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enum';
 
 export class GetMarkForModalDto {
   id: number;
-  typeIzd: MarkTypeIzdEnum;
+  typeIzd: ProductionOperationType;
   tOperationId: number;
 }
