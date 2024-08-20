@@ -4,8 +4,8 @@
       <span>Дата выполнения ПЗ: </span>
       <DatePicterCustom
         @unmount="changeDatePicter"
-        :noFormat="true"
-        :dateStart="dateToFormat(dateToTimestampFormat(new Date()))"
+        :no-fo1rmat="true"
+        :date-start="dateToFormat(dateToTimestampFormat(new Date()))"
       />
     </div>
     <button class="btn-small btn-add btn" @click="saveEvent">Создать ПЗ</button>
@@ -24,9 +24,7 @@ const state = reactive({
 
 const changeDatePicter = date => (state.dueDate = date);
 
-const saveEvent = () => {
-  emits('unmountSaveEvent', state.dueDate);
-};
+const saveEvent = () => emits('unmountSaveEvent', state.dueDate);
 </script>
 
 <style scoped>

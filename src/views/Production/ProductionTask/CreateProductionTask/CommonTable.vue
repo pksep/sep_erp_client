@@ -41,7 +41,7 @@
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
           <td class="center" v-if="props.typeWorking === WorkingType.ass">
-            {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+            {{ item.type_izd === IzdType.cbed ? 'Сб.' : 'Изд.' }}
           </td>
           <td class="center" @dblclick="openInformationModal(item)">
             {{ item.entity?.articl }}
@@ -132,6 +132,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { movingPositionsInArray } from '@/utils/moving';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 
@@ -252,7 +253,7 @@ const openInformationModal = item => {
   state.selectEntityId = entity.id;
 
   if (item?.type_izd) {
-    if (item.type_izd === 'cbed') state.randomKeyCbedModal = uuidv4();
+    if (item.type_izd === IzdType.cbed) state.randomKeyCbedModal = uuidv4();
     if (item.type_izd === 'prod') state.randomKeyProductModal = uuidv4();
     return;
   }
