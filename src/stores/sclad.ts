@@ -5,7 +5,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { GetRemainsDto } from './dto/sclad/get-remains.dto';
-import { revisionObject } from '@/utils/enum';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -50,20 +49,6 @@ export const useScladStore = defineStore('sclad', {
         body: JSON.stringify(dto)
       });
       if (!result) return null;
-
-      const productStore = useProductStore();
-      const cbedStore = useCbedStore();
-      const materialStore = useMaterialStore();
-      const detalStore = useDetalStore();
-
-      if (dto.typeObject === revisionObject.detal)
-        detalStore.addDetalPagination(result);
-      else if (dto.typeObject === revisionObject.product)
-        productStore.addProductsPagination(result);
-      else if (dto.typeObject === revisionObject.cbed)
-        cbedStore.addAllCbedPagination(result);
-      else if (dto.typeObject === revisionObject.material)
-        materialStore.pushAllMaterialsPagination(result);
 
       return result;
     },

@@ -1,12 +1,12 @@
-import { revisionObject } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enum';
 
 export interface ITableRevisionProps {
-  typeObject: revisionObject;
+  typeObject?: EntityTypes;
   selectedItemName: string;
 }
 
 export interface ITableRevisionPaginationProps {
-  typeObject: revisionObject;
+  typeObject: EntityTypes;
   totalCount: number;
   items: any[];
   title: string;

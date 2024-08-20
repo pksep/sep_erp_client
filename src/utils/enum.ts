@@ -21,8 +21,7 @@ export enum InstansMaterial {
   consumable = 3
 }
 
-export enum revisionObject {
-  none = '',
+export enum EntityTypes {
   detal = 'detal',
   cbed = 'cbed',
   product = 'product',

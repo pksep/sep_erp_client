@@ -1,10 +1,10 @@
 <template>
-  <div class="table_content_history" @scroll="callPagination">
+  <div class="main_container__table-content-history" @scroll="callPagination">
     <h3>История изменений</h3>
     <table>
       <tr>
         <th>№</th>
-        <th v-if="props.type_object !== 'material'">Обозначение</th>
+        <th v-if="props.typeObject !== EntityTypes.material">Обозначение</th>
         <th>Название</th>
         <th>Ответственный</th>
         <th>Было</th>
@@ -21,13 +21,15 @@
 
       <tr v-for="(item, key) of state.getRevisions" :key="key">
         <td class="center">{{ key + 1 }}</td>
-        <td v-if="props.type_object !== 'material'">{{ item.designation }}</td>
+        <td v-if="props.typeObject !== EntityTypes.material">
+          {{ item.designation }}
+        </td>
         <td>{{ item.name }}</td>
         <td class="center">{{ getUserLogin(item.user_id) }}</td>
         <td class="center">{{ item.last_count }}</td>
         <td class="center">{{ item.new_count }}</td>
         <td class="center" v-html="getTimer(item.createdAt)"></td>
-        <td class="center">{{ state.selectedObject }}</td>
+        <td class="center">{{ $tt(`entityNames.${state.selectedObject}`) }}</td>
       </tr>
     </table>
   </div>
@@ -38,16 +40,14 @@ import { getReversDate } from '@/utils/';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { revisionObject } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enum';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
 
-const props = withDefaults(defineProps<ITableRevisionProps>(), {
-  typeObject: revisionObject.none
-});
+const props = withDefaults(defineProps<ITableRevisionProps>(), {});
 
 const state = reactive({
   page: 0,
@@ -82,22 +82,13 @@ const getTimer = dateCreate => {
 };
 
 const currentObject = () => {
-  let selectedObject = '';
-  switch (props.typeObject) {
-    case revisionObject.cbed:
-      selectedObject = 'Сборочная единица';
-      break;
-    case revisionObject.detal:
-      selectedObject = 'Деталь';
-      break;
-    case revisionObject.product:
-      selectedObject = 'Изделие';
-      break;
-    default:
-      selectedObject = 'Материал';
-      break;
-  }
-  return selectedObject;
+  return EntityTypes[props.typeObject];
+  // return [
+  //   EntityTypes.cbed,
+  //   EntityTypes.detal,
+  //   EntityTypes.product,
+  //   EntityTypes.material
+  // ].find(element => element === props.typeObject);
 };
 
 const clearPaginationData = () => {
@@ -119,10 +110,12 @@ const updateData = async () => {
     typeObject: props.typeObject
   });
 };
+
 const clearAllData = async () => {
   clearPaginationData();
   await updateData();
 };
+
 const paginationFetch = async () => {
   state.page += 1;
   await updateData();
@@ -133,17 +126,18 @@ const changeScroll = parametr => {
 };
 
 const callPagination = event => {
-  handleScroll(
+  handleScroll({
     event,
-    paginationFetch,
-    state.getRevisionCount,
-    state.getRevisions.length,
-    changeScroll,
-    state.isScrolling,
-    '.table_content_history',
-    document
-  );
+    fetchFunction: paginationFetch,
+    filesCount: state.getRevisionCount,
+    allFilesLength: state.getRevisions.length,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: '.main_container__table-content-history',
+    el: document
+  });
 };
+
 const getUserLogin = user_id => {
   for (const user of state.getUsers) {
     if (user_id == user.id) return user.login;
@@ -158,13 +152,14 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 });
+
 defineExpose({
   clearAllData
 });
 </script>
 
-<style>
-.table_content_history {
+<style scoped>
+.main_container__table-content-history {
   min-width: 800px !important;
   height: 700px;
   overflow: auto;

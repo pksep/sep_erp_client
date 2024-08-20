@@ -1,5 +1,5 @@
 <template>
-  <div class="table_content" @scroll="callPagination">
+  <div class="main_container__table-content" @scroll="callPagination">
     <Loader v-if="state.loader" />
     <table class="table-base-detal">
       <tr>
@@ -10,7 +10,7 @@
       <tbody class="fixed_table_10">
         <tr>
           <th
-            :colspan="props.typeObject === revisionObject.product ? '3' : '2'"
+            :colspan="props.typeObject === EntityTypes.product ? '3' : '2'"
             scope="col"
           >
             {{ props.title }}
@@ -18,19 +18,17 @@
           <th colspan="2" scope="col">Количество</th>
         </tr>
         <tr>
-          <th v-if="props.typeObject === revisionObject.material">Тип</th>
-          <th v-if="props.typeObject === revisionObject.product">
+          <th v-if="props.typeObject === EntityTypes.material">Тип</th>
+          <th v-if="props.typeObject === EntityTypes.product">
             Заводской номер
           </th>
-          <th v-if="props.typeObject !== revisionObject.material">Артикул</th>
+          <th v-if="props.typeObject !== EntityTypes.material">Обозначение</th>
           <th>Наименование</th>
           <th>Текущее</th>
           <th>Фактическое</th>
         </tr>
         <tr>
-          <td
-            :colspan="props.typeObject === revisionObject.product ? '5' : '4'"
-          >
+          <td :colspan="props.typeObject === EntityTypes.product ? '5' : '4'">
             <Search
               :placeholder="props.searchStringPlaceholder"
               @unmount="keySearch"
@@ -40,7 +38,7 @@
       </tbody>
       <tr v-for="item in props.items" :key="item" class="td-row">
         <td
-          v-if="props.typeObject === revisionObject.material"
+          v-if="props.typeObject === EntityTypes.material"
           @click="
             e =>
               setObjectDblClick(item, (e.target as HTMLElement).parentElement)
@@ -49,7 +47,7 @@
           {{ item?.material?.name }}
         </td>
         <td
-          v-if="props.typeObject === revisionObject.product"
+          v-if="props.typeObject === EntityTypes.product"
           @click="
             e => {
               clickItem({
@@ -63,10 +61,10 @@
               setObjectDblClick(item, (e.target as HTMLElement).parentElement)
           "
         >
-          {{ item.fabricNumber }}
+          {{ item.designation }}
         </td>
         <td
-          v-if="props.typeObject !== revisionObject.material"
+          v-if="props.typeObject !== EntityTypes.material"
           @click="
             e => {
               clickItem({
@@ -80,7 +78,7 @@
               setObjectDblClick(item, (e.target as HTMLElement).parentElement)
           "
         >
-          {{ item.articl }}
+          {{ item.articl || item.designation }}
         </td>
         <td
           @click="
@@ -127,23 +125,29 @@ import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { ITableRevisionPaginationProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { revisionObject } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enum';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
+import { useMaterialStore } from '@/stores/material';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
+import { useDetalStore } from '@/stores/detal';
 
+const detalStore = useDetalStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
-
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   totalCount: 0,
-  items: () => [],
-  typeObject: revisionObject.none
+  items: () => []
 });
 const emit = defineEmits([
   'unmount_click',
   'unmount',
-  'dbl_click_function',
-  'clearData'
+  'unmount_dbl_click',
+  'unmount_clear_data'
 ]);
 
 const state = reactive({
@@ -160,6 +164,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
   )
 });
+
 const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
 
 watch(
@@ -173,7 +178,7 @@ watch(
 const clearPaginationData = () => {
   state.page = 0;
   state.searchString = '';
-  emit('clearData');
+  emit('unmount_clear_data');
 };
 
 const clickItem = data => {
@@ -185,7 +190,7 @@ const setObjectDblClick = async (item, e) => {
   state.selected = item;
   state.tr = eSelectSpan(state.tr, e);
   if (!item.id) return false;
-  emit('dbl_click_function', item);
+  emit('unmount_dbl_click', item);
 };
 
 const keySearch = async str => {
@@ -196,11 +201,22 @@ const keySearch = async str => {
 
 const updateData = async () => {
   state.loader = true;
-  await scladStore.fetchRemainsPagination({
+  const result = await scladStore.fetchRemainsPagination({
     page: state.page,
     searchString: state.searchString,
     typeObject: props.typeObject
   });
+
+  if (props.typeObject === EntityTypes.detal) {
+    detalStore.addDetalPagination(result);
+  } else if (props.typeObject === EntityTypes.product) {
+    productStore.addProductsPagination(result);
+  } else if (props.typeObject === EntityTypes.cbed) {
+    cbedStore.addAllCbedPagination(result);
+  } else if (props.typeObject === EntityTypes.material) {
+    materialStore.pushAllMaterialsPagination(result);
+  }
+
   state.loader = false;
 };
 
@@ -214,27 +230,27 @@ const changeScroll = parametr => {
 };
 
 const callPagination = event => {
-  handleScroll(
+  handleScroll({
     event,
-    paginationFetch,
-    props.totalCount,
-    props.items.length,
-    changeScroll,
-    state.isScrolling,
-    '.table_content',
-    document
-  );
+    fetchFunction: paginationFetch,
+    filesCount: props.totalCount,
+    allFilesLength: props.items.length,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: '.main_container__table-content',
+    el: document
+  });
 };
 
 onMounted(async () => {
-  emit('clearData');
+  emit('unmount_clear_data');
   state.type_object = props.typeObject;
   await updateData();
 });
 </script>
 
-<style>
-.table_content {
+<style scoped>
+.main_container__table-content {
   min-width: 800px !important;
   height: 700px;
   overflow: auto;

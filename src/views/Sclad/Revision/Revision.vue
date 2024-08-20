@@ -19,73 +19,73 @@
       </div>
       <div class="main_container">
         <TableRevisionPagination
-          v-if="state.selectItem == 1"
-          @clearData="
+          v-if="state.selectItem === 1"
+          @unmount_clear_data="
             () => {
               productStore.clearProduct();
             }
           "
-          @unmount="unmount_table"
-          @dbl_click_function="unmountProductTable"
+          @unmount="unmountTable"
+          @unmount_dbl_click="unmountProductTable"
           @unmount_click="unmount_click_table"
-          :searchStringPlaceholder="'Поиск по Артиклу, Наименованию и Номеру'"
-          :typeObject="revisionObject.product"
-          :totalCount="state.allProductsCount"
+          :search-string-placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
+          :type-object="EntityTypes.product"
+          :total-count="state.allProductsCount"
           :items="state.allProduct"
           :title="'Изделие'"
         />
         <TableRevisionPagination
-          v-if="state.selectItem == 2"
-          @unmount="unmount_table"
-          @clearData="
+          v-if="state.selectItem === 2"
+          @unmount="unmountTable"
+          @unmount_clear_data="
             () => {
               cbedStore.clearAllCbed();
             }
           "
-          @dbl_click_function="unmountCbedTable"
+          @unmount_dbl_click="unmountCbedTable"
           @unmount_click="unmount_click_table"
-          :searchStringPlaceholder="'Поиск по Артиклу и Наименованию'"
-          :typeObject="revisionObject.cbed"
-          :totalCount="state.totalCbedCount"
+          :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          :type-object="EntityTypes.cbed"
+          :total-count="state.totalCbedCount"
           :items="state.allCbed"
           :title="'Сборочная единица (Тип СБ)'"
         />
         <TableRevisionPagination
-          v-if="state.selectItem == 3"
-          @unmount="unmount_table"
+          v-if="state.selectItem === 3"
+          @unmount="unmountTable"
           @unmount_click="unmount_click_table"
-          @clearData="
+          @unmount_clear_data="
             () => {
               detalStore.clearDetal();
             }
           "
-          :searchStringPlaceholder="'Поиск по Артиклу и Наименованию'"
-          @dbl_click_function="unmountDetalTable"
-          :typeObject="revisionObject.detal"
-          :totalCount="state.allDetalCount"
+          :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          @unmount_dbl_click="unmountDetalTable"
+          :type-object="EntityTypes.detal"
+          :total-count="state.allDetalCount"
           :items="state.allDetal"
           :title="'Деталь (Тип Д)'"
         />
         <TableRevisionPagination
-          v-if="state.selectItem == 4"
-          @unmount="unmount_table"
+          v-if="state.selectItem === 4"
+          @unmount="unmountTable"
           @unmount_click="unmount_click_table"
-          @clearData="
+          @unmount_clear_data="
             () => {
               materialStore.clearMaterial();
             }
           "
-          :searchStringPlaceholder="'Поиск по Наименованию'"
-          :typeObject="revisionObject.material"
-          :totalCount="state.getMaterialCount"
+          :search-string-placeholder="'Поиск по Наименованию'"
+          :type-object="EntityTypes.material"
+          :total-count="state.getMaterialCount"
           :items="state.getAllMaterials"
           :title="'Материалы'"
         />
 
         <TableRevision
           ref="tableRevisionRef"
-          :selectedItemName="state.selectedItemName"
-          :typeObject="state.type_object"
+          :selected-item-name="state.selectedItemName"
+          :type-object="state.typeObject"
         />
       </div>
     </div>
@@ -93,20 +93,20 @@
 
   <ModalDetal
     :key="state.detalModalKey"
-    v-if="state.parametrs_detal && state.type_object === 'detal'"
-    :id="state.parametrs_detal"
+    v-if="state.parametrsDetal && state.typeObject === EntityTypes.detal"
+    :id="state.parametrsDetal"
   />
 
   <ModalCbed
-    :id="state.open_cbed"
+    :id="state.openCbed"
     :key="state.cbedModalKey"
-    v-if="state.open_cbed"
+    v-if="state.openCbed"
   />
 
   <ModalProduct
-    :id="state.parametrs_product"
+    :id="state.parametrsProduct"
     :key="state.productModalKey"
-    v-if="state.parametrs_product"
+    v-if="state.parametrsProduct"
   />
   <Loader v-if="state.loader" />
 </template>
@@ -114,11 +114,10 @@
 import { showMessage } from '@/utils/';
 import TableRevision from '@/components/Sclad/Revision/TableRevision';
 import { reactive, computed, onBeforeMount, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useScladStore } from '@/stores/sclad';
 import { random } from 'lodash';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import { revisionObject } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enum';
 import { useDetalStore } from '@/stores/detal';
 import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
 import { useProductStore } from '@/stores/product';
@@ -127,7 +126,6 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { useMaterialStore } from '@/stores/material';
 
-const authStore = useAuthStore();
 const scladStore = useScladStore();
 const detalStore = useDetalStore();
 const productStore = useProductStore();
@@ -138,13 +136,13 @@ const state = reactive({
   loader: false,
   arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
   selectItem: 0,
-  sort_revision: [],
-  type_object: '',
-  open_cbed: null,
+  sortRevision: [],
+  typeObject: '',
+  openCbed: null,
   cbedModalKey: null,
   detalModalKey: null,
-  parametrs_detal: null,
-  parametrs_product: null,
+  parametrsDetal: null,
+  parametrsProduct: null,
   productModalKey: null,
   selectedItemName: '',
   selectedObjectId: null,
@@ -156,26 +154,22 @@ const state = reactive({
   allProductsCount: computed(() => productStore.allProductsCount),
   allDetal: computed(() => detalStore.allDetal),
   allDetalCount: computed(() => detalStore.allDetalCount),
-  getAuth: computed(() => authStore.getAuth),
   getRevisions: computed(() => scladStore.getRevisions)
 });
 const tableRevisionRef = ref(null);
 
 const unmountDetalTable = async data => {
-  if (!data || !state.getAuth?.id) return false;
-  state.parametrs_detal = data.id;
+  state.parametrsDetal = data.id;
   state.detalModalKey = random(1, 999);
 };
 
 const unmountProductTable = async data => {
-  if (!data || !state.getAuth?.id) return false;
-  state.parametrs_product = data.id;
+  state.parametrsProduct = data.id;
   state.productModalKey = random(1, 999);
 };
 
 const unmountCbedTable = async data => {
-  if (!data || !state.getAuth?.id) return false;
-  state.open_cbed = data.id;
+  state.openCbed = data.id;
   state.cbedModalKey = random(1, 999);
 };
 
@@ -190,10 +184,7 @@ const unmount_click_table = async data => {
   }
 };
 
-const unmount_table = async data => {
-  if (!data || !state.getAuth?.id) return false;
-
-  data.id_user = state.getAuth.id;
+const unmountTable = async data => {
   const result = await scladStore.putRemains(data);
 
   if (result) {
@@ -210,31 +201,30 @@ const filterType = async number => {
   state.loader = true;
   switch (state.selectItem) {
     case 1:
-      state.type_object = 'product';
+      state.typeObject = EntityTypes.product;
       break;
     case 2:
-      state.type_object = 'cbed';
+      state.typeObject = EntityTypes.cbed;
       break;
     case 3:
-      state.type_object = 'detal';
+      state.typeObject = EntityTypes.detal;
       break;
     case 4:
-      state.type_object = 'material';
+      state.typeObject = EntityTypes.material;
       break;
     default:
       return false;
   }
-  state.sort_revision = state.getRevisions.filter(
-    el => el.type_object === state.type_object
+  state.sortRevision = state.getRevisions.filter(
+    el => el.type_object === state.typeObject
   );
   state.loader = false;
 };
 
 onBeforeMount(async () => {
   await filterType(1);
-  // await scladStore.fetchHistoryRevision();
-  state.sort_revision = state.getRevisions.filter(
-    el => el.type_object === 'product'
+  state.sortRevision = state.getRevisions.filter(
+    el => el.type_object === EntityTypes.product
   );
 });
 </script>
