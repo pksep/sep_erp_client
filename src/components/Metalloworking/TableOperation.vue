@@ -850,7 +850,7 @@ const responsible = metal => {
 
 const addMark = metal => {
   state.markKey = random(1, 999);
-
+  console.log(metal);
   state.metalId = metal.id;
   state.metalTOperationId = metal.current.tOperationId;
 };
