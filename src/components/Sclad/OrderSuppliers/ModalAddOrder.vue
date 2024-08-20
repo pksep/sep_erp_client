@@ -100,7 +100,7 @@
             <div class="table-scroll">
               <table>
                 <tr>
-                  <th>Артикул</th>
+                  <th>Обозначение</th>
                   <th>Наименование</th>
                   <th>ЕИ</th>
                   <th>Кол-во</th>
@@ -116,11 +116,15 @@
                 >
                   <td
                     @keyup="
-                      e => editArt(inx, (e.target as HTMLElement).innerText)
+                      e =>
+                        editDesignation(
+                          inx,
+                          (e.target as HTMLElement).innerText
+                        )
                     "
                     contenteditable="true"
                   >
-                    {{ pos.art }}
+                    {{ pos.designation }}
                   </td>
                   <td>{{ pos.name }}</td>
                   <td class="center">
@@ -245,7 +249,7 @@
                 </td>
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="min_width-100" @click="showProd(obj)">
-                  {{ obj.articl }}
+                  {{ obj.designation }}
                 </td>
                 <td class="td-row min_width-100" @click="showProd(obj)">
                   {{ obj.name }}
@@ -600,8 +604,8 @@ const pushMaterial = () => {
   state.position_lists.push(new_position);
 };
 
-const editArt = (inx, val) => {
-  state.position_lists[inx].art = val;
+const editDesignation = (inx, val) => {
+  state.position_lists[inx].designation = val;
 };
 
 const editKol = (inx, val) => {
@@ -755,7 +759,7 @@ const keySearch = str => {
   if (state.typeComing === 'Изделии') productStore.searchProduct(String(str));
   if (state.typeComing === 'Сборки') cbedStore.searchCbed(String(str));
   if (state.typeComing === 'Детали')
-    detalStore.filterDetalToArticle(String(str));
+    detalStore.filterDetalToDesignation(String(str));
 };
 
 const getArraysObject = () => {

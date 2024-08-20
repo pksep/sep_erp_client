@@ -32,9 +32,9 @@
               <td class="td_kolvo" v-if="!props.matLightList">
                 <input
                   class="inputs-small"
-                  @change="e => changeArt(e.target, item)"
+                  @change="e => changeDesignation(e.target, item)"
                   type="text"
-                  :value="item.articl"
+                  :value="item.designation"
                 />
               </td>
               <td>{{ item.name }}</td>
@@ -194,7 +194,7 @@ const addMaterialToList = () => {
     }
   state.materialListId.push(state.material.id);
   state.materialList.push({
-    articl: '',
+    designation: '',
     id: state.material.id,
     name: state.material?.name,
     quantity: 1,
@@ -255,8 +255,8 @@ const changeKolvo = (val, mat) => {
   mat.quantity = val.value;
 };
 
-const changeArt = (val, mat) => {
-  mat.articl = val.value;
+const changeDesignation = (val, mat) => {
+  mat.designation = val.value;
 };
 
 onMounted(async () => {

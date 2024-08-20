@@ -5,7 +5,7 @@ type SHIPMENTS_LIST_SPETIFICATION_CBED = {
   obj: {
     id: number;
     name: string;
-    articl: string;
+    designation: string;
   };
   kol: number;
 };

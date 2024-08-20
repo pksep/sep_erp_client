@@ -268,7 +268,7 @@
               />
             </td>
             <td :rowspan="tdRowspan(ass)" id="th3">
-              {{ ass.entity.articl }}
+              {{ ass.entity.designation }}
             </td>
             <td
               id="th4"

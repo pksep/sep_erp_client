@@ -30,7 +30,7 @@
         <thead class="fixed_table">
           <th>№</th>
           <th>Деталь/Сб/Изд</th>
-          <th>Артикул</th>
+          <th>Обозначение</th>
           <th>Наименование</th>
           <th>Дата план. отгрузки</th>
           <th>Кол-во</th>
@@ -63,7 +63,7 @@
               СБ.
             </td>
             <td :rowspan="getRowspan(item)" class="center">
-              {{ item.entity?.articl }}
+              {{ item.entity?.designation }}
             </td>
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.entity?.name }}

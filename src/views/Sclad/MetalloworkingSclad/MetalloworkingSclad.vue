@@ -54,7 +54,7 @@
                 />
               </th>
               <th id="th3">
-                Артикул Детали
+                Обозначение Детали
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -219,9 +219,9 @@
               />
             </td>
             <td npo-copy npo-copy-contentid="th3">
-              {{ metalowork?.detal?.articl || 'Нет детали' }}
+              {{ metalowork?.detal?.designation || 'Нет детали' }}
             </td>
-            <!-- Артикл Детали -->
+            <!-- Обозначение Детали -->
             <td
               id="th4"
               @dblclick="showInformIzdel(metalowork?.detal.id)"

@@ -280,7 +280,7 @@ const state = reactive({
   equipmentList: [],
   toolListId: [],
   equipmentListId: [],
-  idWithThisArticl: -1,
+  idWithThisName: -1,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   instrumentKey: random(1, 999),
@@ -359,22 +359,22 @@ const changeRek = (e, inx) => {
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await providerStore.checkNameUniq(state.obj.name);
-    state.idWithThisArticl = result;
+    state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
   if (!route.params.id) {
-    if (state.idWithThisArticl)
+    if (state.idWithThisName)
       return showMessage(
         '',
         'Объект с таким наименованием уже существует',
         'w'
       );
   } else if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
   ) {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }
@@ -382,15 +382,15 @@ const checkNameUniq = async () => {
 const addProvider = async () => {
   if (state.obj.name.length < 5) return 0;
   if (!route.params.id) {
-    if (state.idWithThisArticl)
+    if (state.idWithThisName)
       return showMessage(
         '',
         'Объект с таким наименованием уже существует',
         'w'
       );
   } else if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
   ) {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }

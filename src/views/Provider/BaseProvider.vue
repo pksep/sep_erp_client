@@ -159,7 +159,7 @@
                       <div class="tooltiptext toltip_position">
                         <table>
                           <tr>
-                            <th>Артикул</th>
+                            <th>Обозначение</th>
                             <th>Наименование</th>
                             <th>ЕИ</th>
                             <th>Кол-во</th>
@@ -171,7 +171,7 @@
                             :key="material"
                             class="td-row"
                           >
-                            <td>{{ material.art }}</td>
+                            <td>{{ material.designation }}</td>
                             <td>{{ material.name }}</td>
                             <td v-html="material.ez"></td>
                             <td>{{ material.kol }}</td>

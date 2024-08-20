@@ -187,7 +187,7 @@ export const useWorkingStore = defineStore('working', {
             if (!obj) continue;
 
             const find =
-              obj.articl?.slice(0, str.length).toLowerCase() ==
+              obj.designation?.slice(0, str.length).toLowerCase() ==
                 str.toLowerCase() ||
               obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
 

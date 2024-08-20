@@ -66,7 +66,7 @@
               <table>
                 <tr>
                   <th>№</th>
-                  <th>Артикул</th>
+                  <th>Обозначение</th>
                   <th>Наименование СБ или детали</th>
                   <th>Кол-во</th>
                 </tr>
@@ -79,7 +79,7 @@
                   "
                 >
                   <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ obj.obj?.articl }}</td>
+                  <td>{{ obj.obj?.designation }}</td>
                   <td @click="showInformIzdel(obj.obj?.id, obj?.type)">
                     {{ obj.obj?.name }}
                   </td>

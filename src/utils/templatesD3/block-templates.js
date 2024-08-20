@@ -6,7 +6,7 @@ const blockTemplates = {
       id: { type: 'number' },
       name: { type: 'string' },
       type_object: { type: 'string' },
-      articl: { type: 'string' }
+      designation: { type: 'string' }
     }
   },
   shapeBuilder: shapeBuilder

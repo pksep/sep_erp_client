@@ -32,7 +32,7 @@
                   </tr>
                   <tr v-if="state.ass">
                     <td class="center" npo-copy npo-copy-content>
-                      {{ state.ass?.cbed?.articl }}
+                      {{ state.ass?.cbed?.designation }}
                     </td>
                     <!-- Обозначение сборки -->
                     <td class="center" npo-copy npo-copy-content>
@@ -256,7 +256,7 @@
                   npo-copy
                   npo-copy-content
                 >
-                  {{ cbed.articl }}
+                  {{ cbed.designation }}
                 </td>
                 <td
                   class="center"
@@ -456,7 +456,7 @@
                   npo-copy
                   npo-copy-content
                 >
-                  {{ det.articl }}
+                  {{ det.designation }}
                 </td>
                 <td
                   class="center"
@@ -1071,9 +1071,9 @@ const unmount_waybill = data => {
   // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
   if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
     for (const item of selected_works) {
-      const { kol, art, id } = item;
+      const { kol, designation, id } = item;
       for (const obj of [...state.cbed, ...state.detal]) {
-        if (obj.articl != art && obj.id != id) continue;
+        if (obj.designation != designation && obj.id != id) continue;
 
         if (type_coming == 'Сборка') {
           obj.quantity += Number(kol);

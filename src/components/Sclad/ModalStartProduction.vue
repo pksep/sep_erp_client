@@ -36,7 +36,7 @@
           <table>
             <tr>
               <th>Тип</th>
-              <th>Артикул</th>
+              <th>Обозначение</th>
               <th>Наименование</th>
               <th>Кол-во по заказам покупателя</th>
               <th>Рекомендация к заказу</th>
@@ -46,7 +46,7 @@
               <td class="center" v-if="props.parametrs.type == 'cbed'">СБ</td>
               <td class="center" v-if="props.parametrs.type == 'detal'">Д</td>
               <td class="center" v-if="props.parametrs.type == 'prod'">И</td>
-              <td>{{ izd.articl }}</td>
+              <td>{{ izd.designation }}</td>
               <td>{{ izd.name }}</td>
               <td class="center">{{ izd.shipments_kolvo }}</td>
               <td class="center">

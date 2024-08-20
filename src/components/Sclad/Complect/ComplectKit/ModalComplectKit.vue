@@ -12,7 +12,7 @@
             </p>
             <p>
               <strong>Обозначение: </strong>
-              <span>{{ item?.cbed?.articl }}</span>
+              <span>{{ item?.cbed?.designation }}</span>
             </p>
 
             <p>

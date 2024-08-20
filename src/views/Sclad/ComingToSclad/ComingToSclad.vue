@@ -83,7 +83,7 @@
               <div class="tooltiptext">
                 <table>
                   <tr>
-                    <th>Артикул</th>
+                    <th>Обозначение</th>
                     <th>Наименование</th>
                     <th>ЕИ</th>
                     <th>Кол-во</th>
@@ -95,7 +95,7 @@
                     :key="prod"
                     class="td-row"
                   >
-                    <td>{{ prod.art }}</td>
+                    <td>{{ prod.designation }}</td>
                     <td>{{ prod.name }}</td>
                     <td>
                       <span :value="1" v-if="prod.units_type == 1">шт</span>

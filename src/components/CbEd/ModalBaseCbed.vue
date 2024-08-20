@@ -29,7 +29,7 @@
           <div v-if="state.cbedList.length > 0">
             <table>
               <tr>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Выбранное</th>
                 <th>ЕИ</th>
                 <th>Количество</th>
@@ -40,8 +40,8 @@
                   <input
                     class="inputs-small"
                     type="text"
-                    :value="cb.articl"
-                    @change="e => changeArt(e.target, cb)"
+                    :value="cb.designation"
+                    @change="e => changeDesignation(e.target, cb)"
                   />
                 </td>
                 <td>{{ cb.name }}</td>
@@ -211,7 +211,7 @@ const responsCbed = () => {
     }
     if (add) {
       state.cbedList.push({
-        articl: state.selectedCbed.articl,
+        designation: state.selectedCbed.designation,
         name: state.selectedCbed.name,
         id: state.selectedCbed.id,
         quantity: 1,
@@ -233,8 +233,8 @@ const changeKolvo = (val, cb) => {
   cb.quantity = Number(val.value);
 };
 
-const changeArt = (val, cb) => {
-  cb.articl = val.value;
+const changeDesignation = (val, cb) => {
+  cb.designation = val.value;
 };
 
 const selecter = (val, cb) => {

@@ -2,7 +2,7 @@ type listCbedType = {
   id: number;
   name: string;
   units: number;
-  articl: string;
+  designation: string;
   quantity: number;
 };
 

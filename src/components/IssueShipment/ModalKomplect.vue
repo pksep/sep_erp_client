@@ -11,7 +11,7 @@
               <th v-if="props.change_complect || props.is_change_komplit">
                 <unicon name="glass-tea" fill="#ee0942d0" width="20" />
               </th>
-              <th>Артикул</th>
+              <th>Обозначение</th>
               <th>Наименование</th>
               <th>Кол-во</th>
             </tr>
@@ -26,7 +26,7 @@
                 </div>
               </td>
               <td style="width: 10%" @click="openModal(izd.obj.id, izd.type)">
-                {{ izd.obj.articl }}
+                {{ izd.obj.designation }}
               </td>
               <td style="width: 99%" @click="openModal(izd.obj.id, izd.type)">
                 {{ izd.obj.name }}
