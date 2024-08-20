@@ -374,7 +374,8 @@ export const useAssembleStore = defineStore('assemble', {
       this._assembles = this._filterAssembl.filter(
         ass =>
           ass?.cbed?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1 ||
-          ass?.cbed?.articl.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1
+          ass?.cbed?.designation.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
+            -1
       );
     },
     sortAssemblyType(type) {

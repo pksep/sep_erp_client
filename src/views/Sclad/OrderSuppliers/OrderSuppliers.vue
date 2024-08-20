@@ -71,7 +71,7 @@
                 <div class="tooltiptext">
                   <table>
                     <tr>
-                      <th>Артикул</th>
+                      <th>Обозначение</th>
                       <th>Наименование</th>
                       <th>ЕИ</th>
                       <th>Кол-во</th>
@@ -83,7 +83,7 @@
                       :key="pos?.id"
                       class="td-row"
                     >
-                      <td class="center">{{ pos.art }}</td>
+                      <td class="center">{{ pos.designation }}</td>
                       <td class="center">{{ pos.name }}</td>
                       <td class="center">
                         <span v-if="pos.units_type == 1">шт</span>
@@ -139,7 +139,7 @@
                 <div class="tooltiptext">
                   <table>
                     <tr>
-                      <th>Артикул</th>
+                      <th>Обозначение</th>
                       <th>Наименование</th>
                       <th>Кол-во</th>
                       <th>Примечание</th>
@@ -148,8 +148,8 @@
                       <tr>
                         <td>
                           {{
-                            item.detal?.articl ||
-                            item.cbed?.articl ||
+                            item.detal?.designation ||
+                            item.cbed?.designation ||
                             item.product?.articl
                           }}
                         </td>

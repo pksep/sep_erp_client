@@ -5,7 +5,8 @@
       <div :style="hiddens">
         <div class="block">
           <p>
-            <span>Артикул: </span><strong>{{ props.izd?.articl }}</strong>
+            <span>Обозначение: </span
+            ><strong>{{ props.izd?.designation }}</strong>
           </p>
           <p>
             <span>Наименование: </span><strong>{{ props.izd?.name }}</strong>

@@ -3,16 +3,16 @@
     <h3>Создать изделие</h3>
     <div class="block title_block">
       <p>
-        <span>Заводской номер: </span
-        ><input type="text" v-model.trim="state.obj.fabricNumber" />
+        <span>Обозначение: </span
+        ><input
+          type="text"
+          @blur="checkDesignationUniq"
+          v-model.trim="state.obj.designation"
+        />
       </p>
       <p>
         <span>Артикул: </span
-        ><input
-          type="text"
-          v-model.trim="state.obj.articl"
-          @blur="checkArticulUniq"
-        />
+        ><input type="text" v-model.trim="state.obj.articl" />
       </p>
       <p>
         <span>Наименование: </span
@@ -339,7 +339,7 @@ const state = reactive({
       { name: 'Рекомендуемый остаток', ez: 'шт', znach: 0 },
       { name: 'Минимальный остаток', ez: 'шт', znach: 0 }
     ],
-    fabricNumber: ''
+    designation: ''
   },
   attention: false,
   docFiles: [],
@@ -366,10 +366,9 @@ const state = reactive({
   hashObjet: {},
   showCbed: false,
   generateKeyCbed: random(1, 999),
-  idWithThisArticl: -1,
+  idWithThisDesignation: -1,
   showModalFile: false,
   fileModalKey: random(1, 999),
-  data_arr: [],
   loader: false,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -408,21 +407,23 @@ const unmount_material = mat => {
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
 
-const checkArticulUniq = async () => {
-  if (state.obj.articl === '-') {
-    state.idWithThisArticl = 0;
+const checkDesignationUniq = async () => {
+  if (state.obj.designation === '-') {
+    state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.articl);
+  const hash = sha256(state.obj.designation);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisDesignation = state.hashObjet[hash];
   } else {
-    const result = await productStore.checkArticlUniq(state.obj.articl);
-    state.idWithThisArticl = result;
+    const result = await productStore.checkDesignationUniq(
+      state.obj.designation
+    );
+    state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
   }
-  if (state.idWithThisArticl) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  if (state.idWithThisDesignation) {
+    return showMessage('', 'Объект с таким Обозначением уже существует', 'w');
   }
 };
 
@@ -434,8 +435,8 @@ const saveProduct = async () => {
       'w'
     );
   }
-  if (state.idWithThisArticl) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+  if (state.idWithThisDesignation) {
+    return showMessage('', 'Объект с таким Обозначением уже существует', 'w');
   }
 
   if (!state.formData) state.formData = new FormData();
@@ -450,7 +451,7 @@ const saveProduct = async () => {
     'characteristic',
     JSON.stringify(state.obj.characteristic)
   );
-  state.formData.append('fabricNumber', state.obj.fabricNumber);
+  state.formData.append('designation', state.obj.designation);
   state.formData.append('attention', state.attention);
 
   if (state.listDetal.length)
@@ -557,7 +558,6 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  state.data_arr = await productStore.getAllArticlProduct();
   state.loader = false;
 });
 </script>

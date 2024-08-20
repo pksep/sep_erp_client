@@ -103,7 +103,7 @@
           <tr>
             <th>№</th>
             <th>Тип</th>
-            <th>Артикул</th>
+            <th>Обозначением</th>
             <th style="width: 400px">Наименование СБ или детали</th>
             <th>Кол-во</th>
           </tr>
@@ -119,7 +119,7 @@
             >
               <td>{{ inx + 1 }}</td>
               <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-              <td>{{ obj.obj.articl }}</td>
+              <td>{{ obj.obj.designation }}</td>
               <td @dblclick="showInformIzdel(obj.obj.id, obj.type)">
                 {{ obj.obj.name }}
               </td>
@@ -169,7 +169,7 @@
             <tr>
               <th>№</th>
               <th>Тип</th>
-              <th>Артикул</th>
+              <th>Обозначение</th>
               <th style="width: 400px">Наименование СБ или детали</th>
               <th>Кол-во</th>
             </tr>
@@ -180,7 +180,7 @@
             >
               <td>{{ inx + 1 }}</td>
               <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-              <td>{{ obj.obj.articl }}</td>
+              <td>{{ obj.obj.designation }}</td>
               <td @click="showInformIzdel(obj.obj.id, obj.type)">
                 {{ obj.obj.name }}
               </td>
@@ -675,7 +675,11 @@ const responseDetalCb = async (res, kolvo = 1) => {
   }
   state.list_cbed_detal.push({
     ...res,
-    obj: { id: res.obj.id, name: res.obj.name, articl: res.obj.articl },
+    obj: {
+      id: res.obj.id,
+      name: res.obj.name,
+      designation: res.obj.designation
+    },
     kol: kolvo
   });
 };

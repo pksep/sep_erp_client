@@ -25,7 +25,7 @@
             и т.д.)
           </th>
           <th>Тип</th>
-          <th>Артикул</th>
+          <th>Обозначение</th>
           <th>Наименование</th>
           <th>Заказ</th>
           <th>Примечание</th>
@@ -53,7 +53,7 @@
           <td>{{ met?.mark.date_build }}</td>
           <td>{{ met?.full_name }}</td>
           <td class="center">Д</td>
-          <td>{{ met?.detal?.articl }}</td>
+          <td>{{ met?.detal?.designation }}</td>
           <td>{{ met?.detal?.name }}</td>
           <td class="center">{{ met?.number_order }}</td>
           <td>{{ met?.mark.description }}</td>

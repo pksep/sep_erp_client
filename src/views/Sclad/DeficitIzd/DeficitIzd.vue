@@ -71,7 +71,7 @@
               <th @click="selectAllItem" style="cursor: pointer">
                 <unicon name="check" fill="royalblue" />
               </th>
-              <th>Заводской номер</th>
+              <th>Обозначение</th>
               <th>Артикул</th>
               <th>Наименование</th>
               <th>Дата план. отгрузки</th>
@@ -107,7 +107,7 @@
                 </div>
               </td>
               <td class="center" npo-copy npo-copy-content>
-                {{ product.fabricNumber }}
+                {{ product.designation }}
               </td>
               <td class="center" npo-copy npo-copy-content>
                 {{ product.articl }}

@@ -4,8 +4,7 @@
     <table>
       <tr>
         <th>№</th>
-        <th v-if="isFabricNumber()">Заводской номер</th>
-        <th v-if="isArticl()">Обозначение</th>
+        <th v-if="props.type_object !== 'material'">Обозначение</th>
         <th>Название</th>
         <th>Ответственный</th>
         <th>Было</th>
@@ -22,8 +21,7 @@
 
       <tr v-for="(item, key) of state.getRevisions" :key="key">
         <td class="center">{{ key + 1 }}</td>
-        <td v-if="isFabricNumber()">{{ item.fabric_number }}</td>
-        <td v-if="isArticl()">{{ item.articl }}</td>
+        <td v-if="props.type_object !== 'material'">{{ item.designation }}</td>
         <td>{{ item.name }}</td>
         <td class="center">{{ getUserLogin(item.user_id) }}</td>
         <td class="center">{{ item.last_count }}</td>
@@ -152,24 +150,6 @@ const getUserLogin = user_id => {
   }
 
   return '-';
-};
-
-const isFabricNumber = () => {
-  if (props.typeObject === 'product') return true;
-  return false;
-};
-
-const isArticl = () => {
-  switch (props.typeObject) {
-    case revisionObject.cbed:
-      return true;
-    case revisionObject.detal:
-      return true;
-    case revisionObject.product:
-      return true;
-    default:
-      return false;
-  }
 };
 
 onMounted(async () => {

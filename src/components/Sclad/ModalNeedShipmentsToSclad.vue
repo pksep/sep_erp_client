@@ -13,8 +13,8 @@
             {{ state.izd?.name }}
           </p>
           <p>
-            <strong>Артикул: </strong>
-            {{ state.izd?.articl }}
+            <strong>Обозначение: </strong>
+            {{ state.izd?.designation }}
           </p>
         </div>
 
@@ -46,7 +46,7 @@
                     {{ item.type == 'cbed' ? 'СБ' : 'Изд.' }}
                   </strong>
                 </td>
-                <td>{{ item?.articl }}</td>
+                <td>{{ item?.designation }}</td>
                 <td>{{ item.name }}</td>
                 <td class="center">
                   <img

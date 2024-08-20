@@ -15,7 +15,7 @@
           <th>№</th>
           <th>№ Заказа покупателя</th>
           <th v-if="props.typeWorking === WorkingType.ass">Изделие/Сборка</th>
-          <th>Артикул</th>
+          <th>Артикул/Обозначение</th>
           <th>Наименование</th>
           <th>Дата планируемой отгрузки</th>
           <th>Заказано</th>
@@ -41,10 +41,14 @@
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
           <td class="center" v-if="props.typeWorking === WorkingType.ass">
-            {{ item.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+            {{ item.type_izd === CommonTableEnum.cbed ? 'Сб.' : 'Изд.' }}
           </td>
           <td class="center" @dblclick="openInformationModal(item)">
-            {{ item.entity?.articl }}
+            {{
+              item.type_izd === CommonTableEnum.cbed
+                ? item.entity?.designation
+                : item.entity?.articl
+            }}
           </td>
           <td class="center" @dblclick="openInformationModal(item)">
             {{ item.entity?.name }}
@@ -132,6 +136,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { movingPositionsInArray } from '@/utils/moving';
+import { CommonTableEnum } from '@/utils/enum';
 
 const usersStore = useUsersStore();
 
@@ -252,8 +257,10 @@ const openInformationModal = item => {
   state.selectEntityId = entity.id;
 
   if (item?.type_izd) {
-    if (item.type_izd === 'cbed') state.randomKeyCbedModal = uuidv4();
-    if (item.type_izd === 'prod') state.randomKeyProductModal = uuidv4();
+    if (item.type_izd === CommonTableEnum.cbed)
+      state.randomKeyCbedModal = uuidv4();
+    if (item.type_izd === CommonTableEnum.product)
+      state.randomKeyProductModal = uuidv4();
     return;
   }
 

@@ -85,7 +85,7 @@
               class="center"
               @dblclick="addWaybill()"
             >
-              {{ ass.cbed.articl }}
+              {{ ass.cbed.designation }}
             </td>
             <td
               :rowspan="

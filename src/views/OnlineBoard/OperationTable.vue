@@ -5,7 +5,7 @@
         <tr>
           <th>№</th>
           <th>Изображение</th>
-          <th>Артикул</th>
+          <th>Обозначение</th>
           <th>Наименование</th>
           <th v-if="props.workingType === 'ass'">Тип</th>
           <th>Дата план. отгрузки</th>
@@ -37,7 +37,7 @@
               alt=""
             />
           </td>
-          <td class="center">{{ item.entity?.articl }}</td>
+          <td class="center">{{ item.entity?.designation }}</td>
           <td class="center">{{ item.entity?.name }}</td>
           <td class="center" v-if="props.workingType === 'ass'">
             <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>

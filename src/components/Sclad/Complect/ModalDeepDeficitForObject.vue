@@ -28,7 +28,7 @@
                   />
                 </td>
                 <td class="center" npo-copy npo-copy-content>
-                  {{ state.izdel?.articl }}
+                  {{ state.izdel?.designation }}
                 </td>
                 <td class="center" npo-copy npo-copy-content>
                   {{ state.izdel?.name }}
@@ -155,8 +155,8 @@
                 </div>
               </td>
               <td>{{ item.parent_name }}</td>
-              <td>{{ item.parent_articl }}</td>
-              <td class="hover">{{ item.art }}</td>
+              <td>{{ item.parent_designation }}</td>
+              <td class="hover">{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'cbed')">
                 {{ item.name }}
               </td>
@@ -233,9 +233,9 @@
                 </div>
               </td>
               <td>{{ item.parent_name }}</td>
-              <td>{{ item.parent_articl }}</td>
+              <td>{{ item.parent_designation }}</td>
 
-              <td>{{ item.art }}</td>
+              <td>{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'detal')">
                 {{ item.name }}
               </td>
@@ -312,9 +312,9 @@
                 </div>
               </td>
               <td>{{ item.parent_name }}</td>
-              <td>{{ item.parent_articl }}</td>
+              <td>{{ item.parent_designation }}</td>
 
-              <td>{{ item.art }}</td>
+              <td>{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'pd')">
                 {{ item.name }}
               </td>
@@ -386,9 +386,9 @@
                 </div>
               </td>
               <td>{{ item.parent_name }}</td>
-              <td>{{ item.parent_articl }}</td>
+              <td>{{ item.parent_designation }}</td>
 
-              <td>{{ item.art }}</td>
+              <td>{{ item.designation }}</td>
               <td class="hover" @dblclick="setObject(item, 'mat')">
                 {{ item.name }}
               </td>
@@ -593,10 +593,10 @@ const state = reactive({
   /**
    *  izd_detal_arr = [{
    *  kol: Number,
-   *  obj: {name: String, articl: String, type: String, id: Number, obj: {...}},
+   *  obj: {name: String, designation: String, type: String, id: Number, obj: {...}},
    *  type: String,
    *  ava_path: String,
-   *  CB: {ava_path: String, articl: String}
+   *  CB: {ava_path: String, designation: String}
    * }]
    */
   izd_detal_arr: [],
@@ -715,7 +715,7 @@ const pushingComplect = async () => {
   const attributes_cbeds = [
     'id',
     'name',
-    'articl',
+    'designation',
     'deficit',
     'quantity',
     'in_kit',
@@ -726,7 +726,7 @@ const pushingComplect = async () => {
   const attributes_detals = [
     'id',
     'name',
-    'articl',
+    'designation',
     'deficit',
     'quantity',
     'in_kit',
@@ -785,7 +785,7 @@ const pushingComplect = async () => {
 
     const item = {
       ...cbed,
-      art: cbed.articl,
+      designation: cbed.designation,
       name: cbed.name,
       quantity: cbed.quantity
     };
@@ -812,7 +812,7 @@ const pushingComplect = async () => {
       metalWorkingStore.fetchMetaloworkingById(metaloworking[0].id);
 
     state.izdel.dets.push({
-      art: detal.articl,
+      designation: detal.designation,
       name: detal.name,
       quantity: detal.quantity,
       ...detal
@@ -846,11 +846,11 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 };
 
 const leftToDoIzd = () => {
-  const leftToFabric =
+  const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
   const newCollected =
     props.assembly?.KOLVO_COLLECTED - props.assembly?.kolvo_create;
-  return moreMinusNum(leftToFabric - newCollected);
+  return moreMinusNum(leftToDesignation - newCollected);
 };
 
 const freeQuantity = ({ quantity, in_kit }) => {

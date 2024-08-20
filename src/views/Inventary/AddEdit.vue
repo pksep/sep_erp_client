@@ -243,7 +243,7 @@ const state = reactive({
   dataMedia: [],
   responsible_user: null,
   keyModalUser: 0,
-  idWithThisArticl: -1,
+  idWithThisName: -1,
   getRoleAccesses: computed(() => authStore.getRoleAccesses),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
@@ -264,15 +264,15 @@ const create = async () => {
   if (state.obj.name.length < 1)
     return showMessage('', 'Укажите наименование', 'w');
   if (route.params.type != 'edit') {
-    if (state.idWithThisArticl)
+    if (state.idWithThisName)
       return showMessage(
         '',
         'Объект с таким наименованием уже существует',
         'w'
       );
   } else if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
   ) {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }
@@ -321,22 +321,22 @@ const create = async () => {
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await inventaryStore.checkNameUniq(state.obj.name);
-    state.idWithThisArticl = result;
+    state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
   if (route.params.type != 'edit') {
-    if (state.idWithThisArticl)
+    if (state.idWithThisName)
       return showMessage(
         '',
         'Объект с таким наименованием уже существует',
         'w'
       );
   } else if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
   ) {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }

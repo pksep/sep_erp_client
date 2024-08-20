@@ -23,14 +23,14 @@ export const useProductStore = defineStore('product', {
     getOneSelectProduct: state => state._select_product
   },
   actions: {
-    async checkArticlUniq(articl: string) {
-      const res = await Req(`api/product/articl/check`, {
+    async checkDesignationUniq(designation: string) {
+      const res = await Req(`api/product/designation/check`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ articl: articl.trim() })
+        body: JSON.stringify({ designation: designation.trim() })
       });
       if (!res.ok) return true;
 
@@ -106,12 +106,6 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async getAllArticlProduct() {
-      const res = await Req(`api/product/articl`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
-    },
     async getAllProductByIdLight(id) {
       const res = await Req(`api/product/light/${id}`);
       if (!res.ok) return false;
@@ -280,7 +274,7 @@ export const useProductStore = defineStore('product', {
           prod.articl?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase() ||
           prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-          prod.fabricNumber?.slice(0, str.length).toLowerCase() ==
+          prod.designation?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase()
       ));
     },

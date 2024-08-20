@@ -61,7 +61,7 @@
           <div v-if="isShowElementsTable()">
             <table style="width: 700px; margin-bottom: 100px">
               <tr>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Наименование</th>
                 <th>Действие</th>
               </tr>
@@ -73,7 +73,7 @@
                 v-for="item of state.selectedElements.products"
                 :key="item.id"
               >
-                <td class="td_kolvo">{{ item.articl }}</td>
+                <td class="td_kolvo">{{ item.designation }}</td>
                 <td>{{ item.name }}</td>
                 <td
                   class="delete_span"
@@ -87,7 +87,7 @@
                 <td class="center" colspan="3">Сборки</td>
               </tr>
               <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
-                <td class="td_kolvo">{{ item.articl }}</td>
+                <td class="td_kolvo">{{ item.designation }}</td>
                 <td>{{ item.name }}</td>
                 <td
                   class="delete_span"
@@ -101,7 +101,7 @@
                 <td class="center" colspan="3">Детали</td>
               </tr>
               <tr v-for="item of state.selectedElements.detals" :key="item.id">
-                <td class="td_kolvo">{{ item.articl }}</td>
+                <td class="td_kolvo">{{ item.designation }}</td>
                 <td>{{ item.name }}</td>
                 <td
                   class="delete_span"

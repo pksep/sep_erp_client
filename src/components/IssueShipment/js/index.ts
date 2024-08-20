@@ -66,7 +66,7 @@ async function checkedJsonList(
         is_full: true
       });
       for (const item of scopedIzd.detals) {
-        if (item.id == res.id) item.articl = res.articl;
+        if (item.id == res.id) item.designation = res.designation;
       }
 
       for (let i = 0; i < det.quantity; i++) {
@@ -90,7 +90,7 @@ async function checkedJsonList(
           if (res.materialList) {
             parse_str = res.materialList;
             parse_str.push({
-              articl: 1,
+              designation: 1,
               id: material_find.id,
               name: material_find.name,
               LEN,
@@ -101,7 +101,7 @@ async function checkedJsonList(
           } else
             parse_str = JSON.stringify([
               {
-                articl: 1,
+                designation: 1,
                 id: material_find.id,
                 name: material_find.name,
                 LEN,
@@ -176,7 +176,7 @@ async function pushElement(
     let quantity = 1;
     let find = false;
     element.type = type;
-    element.obj = { id: element.id, articl: element?.articl || element?.art };
+    element.obj = { id: element.id, designation: element.designation };
     // Проходим по распарсеному списку
 
     for (const item of list_pars) {
@@ -265,7 +265,7 @@ async function pushElement(
             obj: {
               id: element.id,
               name: element.name,
-              articl: element.articl
+              designation: element.designation
             },
             kol: Number(quantity),
             ava_path
@@ -277,7 +277,7 @@ async function pushElement(
           obj: {
             id: element.id,
             name: element.name,
-            articl: element.articl
+            designation: element.designation
           },
           kol: Number(quantity),
           ava_path
@@ -304,7 +304,7 @@ const parseListsToForamt = (cbedListFromProp = [], detalListFromProp = []) => {
     cbedList = JSON.parse(cbedListFromProp).map(currentObject => {
       return {
         id: currentObject.cb.id,
-        articl: currentObject.art,
+        designation: currentObject.designation,
         quantity: currentObject.kol,
         units: currentObject.ez,
         name: currentObject.cb.name
@@ -317,7 +317,7 @@ const parseListsToForamt = (cbedListFromProp = [], detalListFromProp = []) => {
     detalList = JSON.parse(detalListFromProp).map(currentObject => {
       return {
         id: currentObject.det.id,
-        articl: currentObject.art,
+        designation: currentObject.designation,
         quantity: currentObject.kol,
         units: currentObject.ez,
         name: currentObject.det.name

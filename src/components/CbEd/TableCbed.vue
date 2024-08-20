@@ -27,7 +27,7 @@
         <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
       </tr>
       <tr>
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th style="width: 50px">Кол-во СБ на Изделие</th>
       </tr>
@@ -50,7 +50,7 @@
           }
         "
       >
-        <td>{{ cb.articl }}</td>
+        <td>{{ cb.designation }}</td>
         <td>
           {{ cb.name }}
           <span class="exclamation_item" v-if="cb.attention">!</span>
