@@ -16,7 +16,7 @@
     <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
-      <NavigationPanel />
+      <!-- <NavigationPanel /> -->
 
       <UserActionNotificationsVue />
 
