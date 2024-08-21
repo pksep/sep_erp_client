@@ -40,7 +40,7 @@ import { getReversDate } from '@/utils/';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enums/common';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
 
@@ -83,12 +83,6 @@ const getTimer = dateCreate => {
 
 const currentObject = () => {
   return EntityTypes[props.typeObject];
-  // return [
-  //   EntityTypes.cbed,
-  //   EntityTypes.detal,
-  //   EntityTypes.product,
-  //   EntityTypes.material
-  // ].find(element => element === props.typeObject);
 };
 
 const clearPaginationData = () => {

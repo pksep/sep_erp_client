@@ -1,4 +1,4 @@
-import { EntityTypes } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enums/common';
 
 export interface ITableRevisionProps {
   typeObject?: EntityTypes;

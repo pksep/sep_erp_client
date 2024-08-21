@@ -117,13 +117,13 @@ import { reactive, computed, onBeforeMount, ref } from 'vue';
 import { useScladStore } from '@/stores/sclad';
 import { random } from 'lodash';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import { EntityTypes } from '@/utils/enum';
+import { EntityTypes } from '@/utils/enums/common';
 import { useDetalStore } from '@/stores/detal';
 import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useMaterialStore } from '@/stores/material';
 
 const scladStore = useScladStore();
@@ -153,8 +153,7 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct),
   allProductsCount: computed(() => productStore.allProductsCount),
   allDetal: computed(() => detalStore.allDetal),
-  allDetalCount: computed(() => detalStore.allDetalCount),
-  getRevisions: computed(() => scladStore.getRevisions)
+  allDetalCount: computed(() => detalStore.allDetalCount)
 });
 const tableRevisionRef = ref(null);
 
@@ -188,7 +187,7 @@ const unmountTable = async data => {
   const result = await scladStore.putRemains(data);
 
   if (result) {
-    filterType(state.selectItem + 1);
+    filterType(state.selectItem);
     return showMessage('', 'Количество изменено', 's');
   }
 
@@ -215,17 +214,12 @@ const filterType = async number => {
     default:
       return false;
   }
-  state.sortRevision = state.getRevisions.filter(
-    el => el.type_object === state.typeObject
-  );
+
   state.loader = false;
 };
 
 onBeforeMount(async () => {
   await filterType(1);
-  state.sortRevision = state.getRevisions.filter(
-    el => el.type_object === EntityTypes.product
-  );
 });
 </script>
 
