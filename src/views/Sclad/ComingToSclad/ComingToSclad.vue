@@ -298,16 +298,16 @@ const changeScroll = parametr => {
 };
 
 const callPagination = event => {
-  handleScroll(
+  handleScroll({
     event,
-    paginationFetch,
-    state.getAllWaybillsCount,
-    state.getAllWaybills.length,
-    changeScroll,
-    state.isScrolling,
-    '.table-scroll',
-    document
-  );
+    fetchFunction: paginationFetch,
+    filesCount: state.getAllWaybillsCount,
+    allFilesLength: state.getAllWaybills.length,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: '.table-scroll',
+    el: document
+  });
 };
 
 const openCheck = documents => {

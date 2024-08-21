@@ -6,6 +6,16 @@ export type listItem = {
   units: number;
 };
 
+export type IHandleScroll = {
+  event: EventTarget;
+  fetchFunction: () => void;
+  filesCount: number;
+  allFilesLength: number;
+  changeIsScrol: (isScrolling: boolean) => void;
+  isScrolling: boolean;
+  scrollElement: string;
+  el: any;
+};
 export interface IgetFirstUnits {
   units_measurement: any[];
 }
@@ -42,4 +52,8 @@ export enum statusWorkingsEnum {
   ban = 'В архиве',
   late = 'Просрочено',
   done = 'Проведено'
+}
+export interface IpaginationReturnData {
+  rows: any[];
+  count: number;
 }

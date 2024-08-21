@@ -4,13 +4,16 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { GetRemainsDto } from './dto/sclad/get-remains.dto';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
-    _revision: []
+    _revision: [],
+    _revisionCount: 0
   }),
   getters: {
-    getRevisions: state => state._revision
+    getRevisions: state => state._revision,
+    getRevisionCount: state => state._revisionCount
   },
   actions: {
     async fetchComplitAssembly(data) {
@@ -36,6 +39,19 @@ export const useScladStore = defineStore('sclad', {
 
       return result;
     },
+    async fetchRemainsPagination(dto: GetRemainsDto) {
+      const result = await Reqi(`api/sclad/remains`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(dto)
+      });
+      if (!result) return null;
+
+      return result;
+    },
     async putRemains(data) {
       const res = await Req(`api/sclad/remains`, {
         method: 'put',
@@ -51,8 +67,15 @@ export const useScladStore = defineStore('sclad', {
       this.addRevision(result);
       return result;
     },
-    async fetchHistoryRevision() {
-      const res = await Req(`api/sclad/revision/`);
+    async fetchHistoryRevision(data: GetRemainsDto) {
+      const res = await Req(`api/sclad/revision/`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 
       if (!res.ok) return false;
 
@@ -101,8 +124,12 @@ export const useScladStore = defineStore('sclad', {
       const res = await Reqi(`api/sclad/reset_in_sets`);
       return res;
     },
-    setRevision(result) {
-      this._revision = result;
+    clearRevision() {
+      this._revision = [];
+    },
+    setRevision(res) {
+      this._revision = this._revision.concat(res.rows);
+      this._revisionCount = res.rows.length ? res.count : 0;
     },
     addRevision(new_revision) {
       this._revision.push(new_revision);

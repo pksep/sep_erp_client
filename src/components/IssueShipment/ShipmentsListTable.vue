@@ -345,16 +345,16 @@ const changeScrollShipments = parametr => {
 };
 
 const callPagination = event => {
-  handleScroll(
+  handleScroll({
     event,
-    paginationFetch,
-    state.getShipmentsCount + state.getWorkingsCount,
-    state.getShipments.length + state.getWorkings.length,
-    changeScrollShipments,
-    state.isShipmentsScroll,
-    '.shipment_container',
-    document
-  );
+    fetchFunction: paginationFetch,
+    filesCount: state.getShipmentsCount + state.getWorkingsCount,
+    allFilesLength: state.getShipments.length + state.getWorkings.length,
+    changeIsScrol: changeScrollShipments,
+    isScrolling: state.isShipmentsScroll,
+    scrollElement: '.shipment_container',
+    el: document
+  });
 };
 
 onMounted(async () => {
