@@ -26,13 +26,13 @@
             <h3>Сборочная единица</h3>
             <table>
               <tr>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Наименование</th>
                 <th>ЕИ</th>
                 <th>Кол-во на изделие</th>
               </tr>
               <tr v-for="cbed of props.cbeds" :key="cbed.id">
-                <td>{{ cbed.articl }}</td>
+                <td>{{ cbed.designation }}</td>
                 <td>{{ cbed.name }}</td>
                 <td>шт</td>
                 <td class="center">

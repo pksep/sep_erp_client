@@ -23,7 +23,7 @@
         <th colspan="3" scope="col">Изделие</th>
       </tr>
       <tr>
-        <th>Заводской номер</th>
+        <th>Обозначение</th>
         <th>Артикул</th>
         <th>Наименование</th>
       </tr>
@@ -46,7 +46,7 @@
           }
         "
       >
-        <td>{{ product.fabricNumber }}</td>
+        <td>{{ product.designation }}</td>
         <td>{{ product.articl }}</td>
         <td>
           {{ product.name }}

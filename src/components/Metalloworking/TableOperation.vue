@@ -25,7 +25,7 @@
               />
             </th>
             <th id="th3">
-              Артикул Детали
+              Обозначение Детали
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -307,7 +307,7 @@
           <tr id="search_th">
             <th colspan="7">
               <Search
-                :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                :placeholder="'Поиск по Обозначению, Наименованию и Заготовки'"
                 @unmount="keySearch"
               />
             </th>
@@ -341,7 +341,7 @@
             </td>
             <!--  Артикул Детали  -->
             <td id="th3">
-              {{ metal.entity ? metal.entity.articl : 'Нет детали' }}
+              {{ metal.entity ? metal.entity.designation : 'Нет детали' }}
             </td>
             <!--  Наименование Детали  -->
             <td id="th4" class="td-row" @click="openDetal(metal.entity)">
@@ -503,10 +503,11 @@
       :parametrs="state.description"
     />
     <ModalMark
-      v-if="state.mark_data"
-      :key="state.mark_key"
-      :parametrs="state.mark_data"
-      :type_izd="'det'"
+      v-if="state.metalId"
+      :id="state.metalId"
+      :tOperationId="state.metalTOperationId"
+      :key="state.markKey"
+      :typeIzd="ProductionOperationType.metalworking"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -549,6 +550,7 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { ProductionOperationType } from '@/utils/enum';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -600,8 +602,7 @@ const state = reactive({
   descriptionKey: random(1, 999),
   description: '',
 
-  mark_key: random(1, 999),
-  mark_data: null,
+  markKey: random(1, 999),
   shipmentKey: null,
   keyParentsModal: random(1, 999),
 
@@ -640,7 +641,10 @@ const state = reactive({
     () => metalWorkingStore.getMetaloworkingsCount
   ),
   getUsers: computed(() => usersStore.getUsers),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  metalId: null,
+  metalTOperationId: null
 });
 watch(
   () => props.selectStatusOperation,
@@ -845,8 +849,10 @@ const responsible = metal => {
 };
 
 const addMark = metal => {
-  state.mark_key = random(1, 999);
-  state.mark_data = { tOperationId: metal.current.tOperationId, ...metal };
+  state.markKey = random(1, 999);
+  console.log(metal);
+  state.metalId = metal.id;
+  state.metalTOperationId = metal.current.tOperationId;
 };
 
 /**

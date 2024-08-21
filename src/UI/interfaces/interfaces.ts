@@ -1,7 +1,7 @@
 type listItem = {
   id: number;
   name: string;
-  articl: string;
+  designation: string;
   quantity: number;
   units: number;
 };

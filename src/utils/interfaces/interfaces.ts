@@ -1,7 +1,7 @@
 export type listItem = {
   id: number;
   name: string;
-  articl: string;
+  designation: string;
   quantity: number;
   units: number;
 };
@@ -19,7 +19,7 @@ export interface IDateIncrementHors {
 
 export interface IPosToDeliveries {
   id: number;
-  art: string;
+  designation: string;
   name: string;
   type: string;
   units_type: number;

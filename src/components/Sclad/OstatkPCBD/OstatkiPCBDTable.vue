@@ -7,8 +7,9 @@
           <th colspan="5" scope="col">{{ props.title }}</th>
         </tr>
         <tr>
-          <th v-if="!props.isShowInKit">Заводской номер</th>
-          <th>Артикул</th>
+          <th v-if="!props.isShowInKit">Обозначение</th>
+          <th v-if="!props.isShowInKit">Артикул</th>
+          <th v-else>Обозначение</th>
           <th>Наименование</th>
           <th>Остаток на складе</th>
           <th>План. приход</th>
@@ -29,8 +30,9 @@
         "
         @dblclick="emit('dblclickItem', item.id)"
       >
-        <td v-if="!props.isShowInKit">{{ item.fabricNumber }}</td>
-        <td>{{ item.articl }}</td>
+        <td v-if="!props.isShowInKit">{{ item.designation }}</td>
+        <td v-if="!props.isShowInKit">{{ item.articl }}</td>
+        <td v-else>{{ item.designation }}</td>
         <td>{{ item.name }}</td>
         <td class="center">{{ item.quantity }}</td>
         <td class="center">{{ item.production_ordered }}</td>

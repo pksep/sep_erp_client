@@ -1,10 +1,30 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { GetMarkForModalDto } from '@/stores/dto/marks/get-data-modal-mark-object.dto';
+import { IGetMarkForOperation } from '@/stores/interfaces/mark/interfaces';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({}),
   getters: {},
   actions: {
+    /**
+     * Возвращает объект данных,
+     * необходимых для работы модального окна добавления отметки о выполнении
+     */
+    async fetchGetDataModelMarkObject(
+      data: GetMarkForModalDto
+    ): Promise<IGetMarkForOperation | boolean> {
+      const res = await Req('api/marks/marks/operations', {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (res.ok) return await res.json();
+      return false;
+    },
     /**
      * @param {*} _id
      * @returns

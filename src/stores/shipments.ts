@@ -461,7 +461,7 @@ export const useShipmentStore = defineStore('shipments', {
           for (const inx in arr) {
             const item = arr[inx].obj;
             find =
-              item?.articl.slice(0, str.length).toLowerCase() ==
+              item?.designation.slice(0, str.length).toLowerCase() ==
                 str.toLowerCase() ||
               item.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
 

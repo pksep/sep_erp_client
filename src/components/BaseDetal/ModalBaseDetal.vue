@@ -32,7 +32,7 @@
           <div v-if="state.detalList.length > 0">
             <table>
               <tr>
-                <th>Артикул</th>
+                <th>Обозначение</th>
                 <th>Выбранное</th>
                 <th>ЕИ</th>
                 <th>Количество</th>
@@ -43,8 +43,8 @@
                   <input
                     class="inputs-small"
                     type="text"
-                    :value="det.articl"
-                    @change="e => changeArt(e.target, det)"
+                    :value="det.designation"
+                    @change="e => changeDesignation(e.target, det)"
                   />
                 </td>
                 <td>{{ det.name }}</td>
@@ -254,7 +254,7 @@ const responsDetal = () => {
     }
     if (add) {
       state.detalList.push({
-        articl: state.selectedDetal.articl,
+        designation: state.selectedDetal.designation,
         name: state.selectedDetal.name,
         id: state.selectedDetal.id,
         quantity: 1,
@@ -276,8 +276,8 @@ const changeKolvo = (val, det) => {
   det.quantity = Number(val.value);
 };
 
-const changeArt = (val, det) => {
-  det.articl = val.value;
+const changeDesignation = (val, det) => {
+  det.designation = val.designation;
 };
 
 const selecter = (val, det) => {

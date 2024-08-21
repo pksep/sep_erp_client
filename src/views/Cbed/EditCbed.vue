@@ -4,11 +4,11 @@
       <h3>Редактировать сборочную единицу</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span
+          <span>Обозначение: </span
           ><input
             type="text"
-            v-model.trim="state.obj.articl"
-            @blur="checkArticulUniq"
+            v-model.trim="state.obj.designation"
+            @blur="checkDesignationUniq"
           />
           <span>Наименование: </span
           ><input type="text" v-model.trim="state.obj.name" />
@@ -315,14 +315,14 @@
       :key="state.action_modal_key"
       :type="'cbed'"
       :object_id="state.getOneSelectCbEd.id"
-      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
+      :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
-      :search="state.obj.articl"
+      :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -361,7 +361,7 @@ const route = useRoute();
 
 const state = reactive({
   obj: {
-    articl: '',
+    designation: '',
     name: '',
     responsible: '',
     description: '',
@@ -404,9 +404,8 @@ const state = reactive({
   hashObjet: {},
   showModalFile: false,
   fileModalKey: random(1, 999),
-  data_arr: [],
   loader: false,
-  idWithThisArticl: Number(route.params.id),
+  idWithThisDesignation: Number(route.params.id),
   action_modal_key: null,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -471,24 +470,24 @@ const unmount_material = mat => {
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
-const checkArticulUniq = async () => {
-  if (state.obj.articl === '-') {
-    state.idWithThisArticl = 0;
+const checkDesignationUniq = async () => {
+  if (state.obj.designation === '-') {
+    state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.articl);
+  const hash = sha256(state.obj.designation);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisDesignation = state.hashObjet[hash];
   } else {
-    const result = await cbedStore.checkArticlUniq(state.obj.articl);
-    state.idWithThisArticl = result;
+    const result = await cbedStore.checkDesignationUniq(state.obj.designation);
+    state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
   }
   if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
   ) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveCbed = async () => {
@@ -499,16 +498,16 @@ const saveCbed = async () => {
       'w'
     );
   if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
   ) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
-  state.formData.append('articl', state.obj.articl);
+  state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
@@ -632,7 +631,7 @@ const exit = () => {
 const updateForEdit = async () => {
   state.attention = state.getOneSelectCbEd.attention;
   state.obj.name = state.getOneSelectCbEd.name;
-  state.obj.articl = state.getOneSelectCbEd.articl;
+  state.obj.designation = state.getOneSelectCbEd.designation;
   state.obj.responsible = state.getOneSelectCbEd.responsibleId;
   state.obj.description = state.getOneSelectCbEd.description;
   state.obj.parametrs = state.getOneSelectCbEd.parametrs;
@@ -685,7 +684,6 @@ onMounted(async () => {
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  state.data_arr = await cbedStore.getAllCbedArticl();
   let izd_products = await cbedStore.getOneCbEdField({
     fields: 'products',
     id: state.getOneSelectCbEd.id

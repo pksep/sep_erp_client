@@ -367,7 +367,7 @@ const state = reactive({
   arrFileGet: [],
   isEditTypeSubtype: false,
   itemFiles: null,
-  idWithThisArticl: -1,
+  idWithThisName: -1,
   formData: null,
   showProvider: false,
   providers: [],
@@ -551,22 +551,22 @@ const addProvider = () => {
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisArticl = state.hashObjet[hash];
+    state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await materialStore.checkNameUniq(state.obj.name);
-    state.idWithThisArticl = result;
+    state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
   if (route.params.type != 'edit') {
-    if (state.idWithThisArticl)
+    if (state.idWithThisName)
       return showMessage(
         '',
         'Объект с таким наименованием уже существует',
         'w'
       );
   } else if (
-    state.idWithThisArticl !== Number(route.params.id) &&
-    state.idWithThisArticl
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
   ) {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }
@@ -579,14 +579,14 @@ const save = async (id = null) => {
       return showMessage('', 'Выберите Подтип для материала', 'w');
     if (!state.rootMaterial)
       return showMessage('', 'Выберите Тип для материала', 'w');
-    if (state.idWithThisArticl)
+    if (state.idWithThisName)
       return showMessage(
         '',
         'Объект с таким наименованием уже существует',
         'w'
       );
   }
-  if (state.idWithThisArticl !== Number(id) && state.idWithThisArticl) {
+  if (state.idWithThisName !== Number(id) && state.idWithThisName) {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   }
   const dat = state.obj;

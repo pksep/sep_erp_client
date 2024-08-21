@@ -24,7 +24,7 @@
         <th colspan="3" scope="col">Деталь (Тип Д)</th>
       </tr>
       <tr>
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th style="width: 50px">Кол-во Д на СБ</th>
       </tr>
@@ -47,7 +47,7 @@
           }
         "
       >
-        <td>{{ detal.articl }}</td>
+        <td>{{ detal.designation }}</td>
         <td>
           {{ detal.name }}
           <span class="exclamation_item" v-if="detal.attention">!</span>

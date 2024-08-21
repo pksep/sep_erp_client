@@ -3,7 +3,7 @@
     <h3>Комплектация</h3>
     <table v-if="state.load" style="width: 100%">
       <tr class="fixed_table">
-        <th>Артикул</th>
+        <th>Обозначение</th>
         <th>Наименование</th>
         <th>Ед.</th>
         <th>Кол-во на 1 СБ</th>
@@ -12,7 +12,7 @@
         <th>Дефицит всего, шт.</th>
       </tr>
       <tr v-for="komp of state.komplect" :key="komp">
-        <td>{{ komp.articl }}</td>
+        <td>{{ komp.designation }}</td>
         <td>{{ komp.name }}</td>
         <td class="center">
           <span v-if="komp.units == 1"> шт</span>
@@ -66,7 +66,7 @@ onMounted(async () => {
         if (!cbed) continue;
         state.komplect.push({
           type: 'СБ',
-          articl: iz.articl,
+          designation: iz.designation,
           name: iz.name,
           quantity: iz.quantity,
           units: iz.units,
@@ -89,7 +89,7 @@ onMounted(async () => {
 
         state.komplect.push({
           type: 'Д',
-          articl: iz.articl,
+          designation: iz.designation,
           name: iz.name,
           quantity: iz.quantity,
           units: iz.units,
@@ -112,7 +112,7 @@ onMounted(async () => {
         if (!mat) continue;
         state.komplect.push({
           type: 'ПД',
-          articl: iz.articl,
+          designation: iz.designation,
           name: iz.name,
           quantity: iz.quantity,
           units: iz.units,
@@ -137,7 +137,7 @@ onMounted(async () => {
 
         state.komplect.push({
           type: 'РМ',
-          articl: iz.articl,
+          designation: iz.designation,
           name: iz.name,
           quantity: iz.quantity,
           units: iz.units,

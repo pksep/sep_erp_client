@@ -8,3 +8,24 @@ export enum ModuleInclude {
   user = 'user',
   product = 'product'
 }
+
+export enum InstansMaterial {
+  all = 0,
+  parts = 1,
+  purchased = 2,
+  consumable = 3
+}
+
+export enum ProductionOperationType {
+  /**
+   * Сборка (Assembly)
+   * @type {string}
+   */
+  assembly = 'assembly',
+
+  /**
+   * Металлообработка (Metallurgy)
+   * @type {string}
+   */
+  metalworking = 'metall'
+}

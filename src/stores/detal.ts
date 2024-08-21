@@ -37,14 +37,14 @@ export const useDetalStore = defineStore('detal', {
       this.addDetalPagination(result);
       return result;
     },
-    async checkArticlUniq(articl: string) {
-      const res = await Req(`api/detal/articl/check`, {
+    async checkDesignationUniq(designation: string) {
+      const res = await Req(`api/detal/designation/check`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ articl: articl.trim() })
+        body: JSON.stringify({ designation: designation.trim() })
       });
       if (!res.ok) return true;
 
@@ -165,8 +165,8 @@ export const useDetalStore = defineStore('detal', {
       if (!res) return res;
       this.setDetalMutation(res);
     },
-    async getAllDetalsArticl() {
-      const res = await Req(`api/detal/articl`);
+    async getAllDetalsDesignation() {
+      const res = await Req(`api/detal/designation`);
       const result = await res.json();
       return result;
     },
@@ -264,13 +264,14 @@ export const useDetalStore = defineStore('detal', {
     setDetalMutation(data) {
       this._detal = data;
     },
-    filterDetalToArticle(str) {
+    filterDetalToDesignation(str) {
       if (!str) this._detal = this._filterDetal;
       if (this._filterDetal.length == 0) this._filterDetal = this._detal;
 
       this._detal = this._filterDetal.filter(
         detal =>
-          String(detal.articl).slice(0, String(str).length) == String(str) ||
+          String(detal.designation).slice(0, String(str).length) ==
+            String(str) ||
           detal.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
@@ -301,7 +302,7 @@ export const useDetalStore = defineStore('detal', {
             }
             if (prod.id == det.id) {
               const detal_new = det;
-              if (pars && !product.fabricNumber) {
+              if (pars && !product.designation) {
                 for (const uu of pars) {
                   if (uu.id == det.id)
                     detal_new['kolvo_for_detal'] = uu.quantity;

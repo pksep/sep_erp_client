@@ -13,9 +13,9 @@
               }}</span>
             </p>
             <p class="name_parg">
-              <strong class="title_span">Артикул: </strong
+              <strong class="title_span">Обозначение: </strong
               ><span npo-copy npo-copy-content>{{
-                state.selectedCbEd.articl
+                state.selectedCbEd.designation
               }}</span>
             </p>
             <MediaSlider

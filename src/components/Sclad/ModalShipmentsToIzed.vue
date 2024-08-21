@@ -12,10 +12,8 @@
           <strong v-if="props.izd?.type == 'material'">Материала:</strong>
           {{ props.izd?.izd?.name }}
         </p>
-        Артикул: <strong>{{ state.izdels?.articl }}</strong> <br /><span
-          class="title_block"
-          >Заказы покупателей:</span
-        >
+        Обозначение: <strong>{{ state.izdels?.designation }}</strong>
+        <br /><span class="title_block">Заказы покупателей:</span>
 
         <div class="block">
           <table v-if="state.shipments_arr.length">
