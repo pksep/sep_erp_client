@@ -203,7 +203,7 @@ import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { ProductionOperationType } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enums/common';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -246,7 +246,7 @@ const state = reactive({
     () => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
-  action_modal_key: null,
+  actionModalKey: null,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
@@ -256,7 +256,7 @@ const changeDatePicter = date => {
 };
 
 const historyActions = () => {
-  state.action_modal_key = random(1, 999);
+  state.actionModalKey = random(1, 999);
 };
 
 const save = async () => {

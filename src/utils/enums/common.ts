@@ -9,11 +9,6 @@ export enum ModuleInclude {
   product = 'product'
 }
 
-export enum CommonTableEnum {
-  cbed = 'cbed',
-  product = 'prod'
-}
-
 export enum InstansMaterial {
   all = 0,
   parts = 1,

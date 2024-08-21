@@ -115,7 +115,7 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 import { random } from 'lodash';
 import { eSelectSpan } from '@/utils/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
