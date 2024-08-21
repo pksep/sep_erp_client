@@ -39,7 +39,8 @@
 
       <YUserMenu class="header__profile"
         v-bind="{user:{name:'David Perov',role:'admin',avatar:'https://bogatyr.club/uploads/posts/2023-06/1686903015_bogatyr-club-p-derevo-na-fone-rassveta-instagram-45.jpg'},languages:{items:{0:'En',1:'Ru'}},avatar:''}"
-      >
+        @click="(val:any) => transitions(val)"
+        >
       </YUserMenu>
     </div>    
   </header>
@@ -89,7 +90,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useRouter } from 'vue-router';
+import { onMounted } from 'vue';
 
+const router = useRouter();
 const authStore = useAuthStore();
 const state = reactive({
   clocks: new Date().toLocaleString('ru-RU'),
@@ -98,7 +102,46 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth)
 });
 
-// const emits = defineEmits(['exit']);
+const emits = defineEmits(['exit']);
+const transitions = (options:string):void => {  
+  console.log(options)
+  switch(options) {
+    case 'profile':
+      router.push('/');
+      break;
+    case 'options': 
+      router.push('/settings');
+      break;
+    case 'exit':
+      emits('exit');
+      break;
+  }
+}
+//проверка есть ли элемент с классом .menu-yui-kit__list в дереве
+let observer = null;
+const checkMenuPresence = () => {
+  const menuElement = document.querySelector('.menu-yui-kit__list');
+    if (menuElement) {
+      console.log('есть');
+    } else {
+      console.log('нет');
+    }
+  };
+onMounted(() => {
+  observer = new MutationObserver((mutationsList) => {
+    for (let mutation of mutationsList) {
+      if (mutation.type === 'childList') {
+        checkMenuPresence();
+      }
+    }
+  });
+  observer.observe(document.body, {
+    childList: true,
+      subtree: true
+    });
+      // Проверяем наличие элемента при инициализации
+  checkMenuPresence();
+});
 
 const idInterval = () =>
   setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);

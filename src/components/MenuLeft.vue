@@ -7,7 +7,7 @@
         v-if="state.hasAcess('baseProduct', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/product', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/product', (e.target as Element).closest('.menu__list-item'))          
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'mainPage'}" />        
@@ -18,7 +18,7 @@
         class="menu__list-item"
         @click="
           e =>
-            toRouter('/resultwork', (e.target as Element).closest('.item-lu'))
+            toRouter('/resultwork', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'chartLine'}" />       
@@ -38,22 +38,12 @@
         v-if="state.hasAcess('issue', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/issues', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/issues', (e.target as Element).closest('.menu__list-item'))
         "
       >
-        <YIcon class="menu__list-icon" v-bind="{name:'dark'}" />        
+        <YIcon class="menu__list-icon" v-bind="{name:'tasks'}" />        
         <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
-      </li>
-      <li
-        v-if="state.hasAcess('baseCbed', 'read')"
-        class="menu__list-item"
-        @click="
-          e => toRouter('/cbed', (e.target as Element).closest('.item-lu'))
-        "
-      >
-        <YIcon class="menu__list-icon" v-bind="{name:'baseDetail'}" />        
-        <span class="text-item">{{ $tt('leftMenu.unitDatabase') }}</span>
-      </li>
+      </li>      
       <li
         v-if="state.hasAcess('baseDetal', 'read')"
         class="menu__list-item"
@@ -232,11 +222,20 @@ const state = reactive({
   hasAcess: computed(() => storeAuth.hasRoleAccess),
   select_li: null
 });
+const handleClick = (element: Element)=> {
+  const activeElement = document.querySelector('.menu__list-item.active');    
+    if (activeElement) {
+        activeElement.classList.remove('active');
+    }
+    // Добавить класс 'active' к текущему элементу
+    element.classList.add('active');  
+}
 
 const toRouter = (path, element) => {
   state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
-
   router.push(path);
+
+  handleClick(element)
 };
 </script>
 
@@ -263,6 +262,9 @@ ul {
 }
 .menu {  
   height: 100vh;  
+  overflow: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
   color: #ececec;  
   font-size: 12px;
   font-weight: bold;
@@ -274,9 +276,21 @@ ul {
   padding: 14px 10px 14px 7px;
   background-color: #fff;
 }
+.menu__list-item.active {
+  background-color: #f2f7ff;
+}
+.menu__list-item.active > span {
+  color: #77A6FF;
+}
+.menu__list-item.active > svg {
+  color: #77A6FF;
+}
+.menu::-webkit-scrollbar {
+  display: none; 
+} 
 .menu__list {
   width: 213px;
-  position: relative;
+  position: relative;  
 }
 .menu__list-item {
   display: flex;
@@ -319,6 +333,7 @@ ul {
   height: 2px;
   background-color: #f8f9fd;
   bottom: -4px;
+  left: 0;
 }
 .menu__list-item span {
   color: #282828;
@@ -334,8 +349,17 @@ ul {
   height: 124px;
   top: 12px;
   right: 2px;
-  background-color: #ecf3ff;
+  background-color: #ecf3ff; 
+  opacity: 0;
+  visibility: hidden;
+  z-index: 100;
+  transition: opacity .3s linear;
 }
+.menu:hover .menu__scroll {
+  opacity: 1;
+  visibility: visible;
+}
+
 
 /* старые стили */
 /* .icon-li {
