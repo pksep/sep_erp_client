@@ -339,7 +339,7 @@
                 alt=""
               />
             </td>
-            <!--  Артикул Детали  -->
+            <!--  Обозначение Детали  -->
             <td id="th3">
               {{ metal.entity ? metal.entity.designation : 'Нет детали' }}
             </td>
@@ -661,6 +661,7 @@ watch(
   async newVal => {
     state.loader = true;
     clearPaginationData();
+    metalWorkingStore.clearMetallworking();
     state.parentDataFromProps = newVal;
     await fetchMetallworking();
     state.loader = false;
