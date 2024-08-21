@@ -413,10 +413,11 @@
       :parametrs="state.description"
     />
     <ModalMark
-      v-if="state.mark_data"
-      :key="state.mark_key"
-      :parametrs="state.mark_data"
-      :type_izd="'cb'"
+      v-if="state.assembleId"
+      :key="state.markKey"
+      :tOperationId="state.assembleTOId"
+      :id="state.assembleId"
+      :typeIzd="ProductionOperationType.assembly"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -425,18 +426,18 @@
       :izd="state.izdForSchipment"
     />
     <ModalProduct
-      :id="state.parametrs_obj"
-      :key="state.modal_product_key"
-      v-if="state.modal_product_key"
+      :id="state.parametrsObj"
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
     />
     <ModalCbed
-      :id="state.parametrs_obj"
-      :key="state.modal_cbed_key"
-      v-if="state.modal_cbed_key"
+      :id="state.parametrsObj"
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
-      :assembleId="state.assemble_props.id"
+      :assembleId="state.assembleProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -451,6 +452,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { ProductionOperationType } from '@/utils/enum';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -492,14 +494,14 @@ const { showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: true,
-
+  assembleId: null,
+  assembleTOId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   descriptionKey: random(1, 999),
   description: '',
 
-  mark_key: random(1, 999),
-  mark_data: null,
+  markKey: random(1, 999),
   shipmentKey: null,
 
   showNormTime: false,
@@ -517,13 +519,13 @@ const state = reactive({
   searchString: '',
 
   assemblyWorkings: [],
-  assembly_set: null,
+  assemblySet: null,
 
-  modal_cbed_key: null,
-  modal_product_key: null,
-  parametrs_obj: null,
+  modalCbedKey: null,
+  modalProductKey: null,
+  parametrsObj: null,
 
-  assemble_props: null,
+  assembleProps: null,
   keyOperationPathModal: null,
 
   css: {
@@ -574,8 +576,8 @@ const unmount_operation_path = async assemble => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assembly_set && state.assembly_set?.marks)
-      state.assembly_set?.marks.push(res);
+    if (state.assemblySet && state.assemblySet?.marks)
+      state.assemblySet?.marks.push(res);
 
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
@@ -583,7 +585,7 @@ const unmount_marks = res => {
 };
 
 const setObject = ass => {
-  state.assembly_set = ass;
+  state.assemblySet = ass;
 };
 
 const keySearch = async str => {
@@ -605,9 +607,9 @@ const returnDateShipments = ass => {
 const openObject = (cbed, type) => {
   if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
 
-  state.parametrs_obj = cbed.id;
-  if (type === 'cbed') state.modal_cbed_key = random(1, 999);
-  else state.modal_product_key = random(1, 999);
+  state.parametrsObj = cbed.id;
+  if (type === 'cbed') state.modalCbedKey = random(1, 999);
+  else state.modalProductKey = random(1, 999);
 };
 
 const openDescription = description => {
@@ -641,8 +643,9 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = ass => {
-  state.mark_data = ass;
-  state.mark_key = random(1, 999);
+  state.assembleTOId = ass.current.tOperationId;
+  state.assembleId = ass.id;
+  state.markKey = random(1, 999);
 };
 
 const showOperationLength = obj => {
@@ -653,7 +656,7 @@ const openOperationPath = assemble => {
   if (!assemble?.tech_process?.operations)
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
-  state.assemble_props = assemble;
+  state.assembleProps = assemble;
   state.keyOperationPathModal = random(1, 999);
 };
 

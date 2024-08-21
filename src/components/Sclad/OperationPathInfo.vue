@@ -122,17 +122,18 @@
     />
 
     <ModalMark
-      v-if="state.mark_key && state.mark_id && state.isUpdate"
+      v-if="state.mark_key && state.markId && state.isUpdate"
       :key="state.mark_key"
       :update="true"
-      :mark_id="state.mark_id"
+      :markId="state.markId"
       @unmount="unmount_marks_update"
     />
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
-      :parametrs="state.mark_data"
-      :type_izd="state.type_izd"
+      :id="state.objId"
+      :tOperationId="state.objOperationId"
+      :typeIzd="state.typeIzd"
       @unmount="unmount_marks_create"
     />
   </div>
@@ -141,6 +142,7 @@
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { ProductionOperationType } from '@/utils/enum';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
@@ -163,11 +165,13 @@ const state = reactive({
   operation_list: [],
 
   mark_key: null,
-  mark_id: null,
+  markId: null,
   isUpdate: null,
   mark_data: null,
+  objId: null,
+  objOperationId: null,
 
-  type_izd: 'det',
+  typeIzd: ProductionOperationType.metalworking,
   set_operation: null,
 
   tr_operation: null,
@@ -208,6 +212,8 @@ const addMark = operation => {
     mark: operation.marks
   };
   state.mark_key = random(1, 999);
+  state.objId = props.izdeles.id;
+  state.objOperationId = operation.tOperationId;
   state.mark_data = obj;
 };
 
@@ -236,9 +242,9 @@ const returnStatusMarks = mark => {
   if (mark.brak) return 'delete_operation';
 };
 
-const openMark = mark_id => {
+const openMark = markId => {
   state.isUpdate = true;
-  state.mark_id = mark_id;
+  state.markId = markId;
   state.mark_key = random(1, 999);
 };
 
@@ -282,8 +288,8 @@ const setMark = (mark, e) => {
 onMounted(async () => {
   if (!props.tp) return 0;
 
-  if (props.izdeles?.cbed_id) state.type_izd = 'cb';
-  else state.type_izd = 'det';
+  if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
+  else state.typeIzd = ProductionOperationType.metalworking;
 
   state.operation_list = props.tp.operations;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });

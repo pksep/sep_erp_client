@@ -159,7 +159,7 @@ import TableCbed from '@/components/CbEd/TableCbed';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();

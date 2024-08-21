@@ -227,13 +227,21 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
           position => position.id === item.id
         );
 
-        return filtersMyPositions.map(el => ({
-          id: operation.id,
-          // TODO: remove full_name field
-          full_name: operation.full_name,
-          tOperationId: operation.tOperationId,
-          employeeIds: el.selectedUsers
-        }));
+        return filtersMyPositions
+          .map(el => {
+            const currentOperation = el.entity.techProcesses.operations.filter(
+              ops => ops.tOperationId === operation.tOperationId
+            );
+
+            return currentOperation.map(curOperation => ({
+              id: curOperation.id,
+              // TODO: remove full_name field
+              full_name: operation.full_name,
+              tOperationId: operation.tOperationId,
+              employeeIds: el.selectedUsers
+            }));
+          })
+          .flat();
       })
       .filter(operation => operation.length)
       .flat();

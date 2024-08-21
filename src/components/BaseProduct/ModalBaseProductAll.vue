@@ -164,7 +164,7 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 import { IModalBaseProductAllProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();

@@ -503,10 +503,11 @@
       :parametrs="state.description"
     />
     <ModalMark
-      v-if="state.mark_data"
-      :key="state.mark_key"
-      :parametrs="state.mark_data"
-      :type_izd="'det'"
+      v-if="state.metalId"
+      :id="state.metalId"
+      :tOperationId="state.metalTOperationId"
+      :key="state.markKey"
+      :typeIzd="ProductionOperationType.metalworking"
       @unmount="unmount_marks"
     />
     <ModalShipmentsToIzed
@@ -549,6 +550,7 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { ProductionOperationType } from '@/utils/enum';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -566,7 +568,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import { dateToFormat } from '@/utils';
-import { ModuleInclude } from '@/utils/enum';
+import { ModuleInclude } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
 import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
@@ -600,8 +602,7 @@ const state = reactive({
   descriptionKey: random(1, 999),
   description: '',
 
-  mark_key: random(1, 999),
-  mark_data: null,
+  markKey: random(1, 999),
   shipmentKey: null,
   keyParentsModal: random(1, 999),
 
@@ -640,7 +641,10 @@ const state = reactive({
     () => metalWorkingStore.getMetaloworkingsCount
   ),
   getUsers: computed(() => usersStore.getUsers),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  metalId: null,
+  metalTOperationId: null
 });
 watch(
   () => props.selectStatusOperation,
@@ -845,8 +849,10 @@ const responsible = metal => {
 };
 
 const addMark = metal => {
-  state.mark_key = random(1, 999);
-  state.mark_data = { tOperationId: metal.current.tOperationId, ...metal };
+  state.markKey = random(1, 999);
+  console.log(metal);
+  state.metalId = metal.id;
+  state.metalTOperationId = metal.current.tOperationId;
 };
 
 /**

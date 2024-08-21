@@ -9,11 +9,6 @@ export enum ModuleInclude {
   product = 'product'
 }
 
-export enum CommonTableEnum {
-  cbed = 'cbed',
-  product = 'prod'
-}
-
 export enum InstansMaterial {
   all = 0,
   parts = 1,
@@ -21,9 +16,16 @@ export enum InstansMaterial {
   consumable = 3
 }
 
-export enum EntityTypes {
-  detal = 'detal',
-  cbed = 'cbed',
-  product = 'product',
-  material = 'material'
+export enum ProductionOperationType {
+  /**
+   * Сборка (Assembly)
+   * @type {string}
+   */
+  assembly = 'assembly',
+
+  /**
+   * Металлообработка (Metallurgy)
+   * @type {string}
+   */
+  metalworking = 'metall'
 }

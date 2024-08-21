@@ -69,7 +69,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@/utils/enum';
+import { InstansMaterial } from '@/utils/enums/material';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
