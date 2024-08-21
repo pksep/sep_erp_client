@@ -215,7 +215,7 @@
                     <unicon name="check" fill="royalblue" width="20" />
                   </th>
                   <th>№</th>
-                  <th>Артикул</th>
+                  <th>Обозначение</th>
                   <th>Наименование</th>
                   <th>На складе</th>
                   <th>Заказано у покупателя</th>
@@ -227,7 +227,7 @@
                 <tr id="search">
                   <th colspan="10">
                     <Search
-                      :placeholder="'Поиск по Артиклу и Наименованию'"
+                      :placeholder="'Поиск по Обозначению и Наименованию'"
                       @unmount="keySearch"
                     />
                   </th>

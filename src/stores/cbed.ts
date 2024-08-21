@@ -295,7 +295,8 @@ export const useCbedStore = defineStore('cbed', {
 
       this._cbed = this._cbed.filter(
         prod =>
-          prod.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+          prod.designation.slice(0, str.length).toLowerCase() ==
+            str.toLowerCase() ||
           prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
