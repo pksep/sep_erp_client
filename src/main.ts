@@ -57,7 +57,6 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-
   .component(CustomScrollbar.name, CustomScrollbar)  
 
   // .component('Unicon', Unicon)

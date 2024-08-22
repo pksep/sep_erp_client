@@ -282,7 +282,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { eSelectSpan } from '@/utils/methods';
 
@@ -325,6 +325,7 @@ const toRouter = (path, element) => {
 }
 .scrollbar__thumb {
   background-color: #ecf3ff !important;
+  width: 4px !important;
 }
 .scrollbar__thumb--vertical {
   width: 39.667% !important;
@@ -414,9 +415,11 @@ ul {
   background-color: #f2f7ff;
 }
 .menu__list-item:hover::before {
-  opacity: 1;
-  visibility: visible;
-  display: block;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  z-index: 300;
+  background-color: #77a6ff;
 }
 .menu__list-item::before {
   content: '';
@@ -426,8 +429,8 @@ ul {
   width: 3px;
   border-radius: 0 5px 5px 0;
   background-color: #77a6ff;
-  opacity: 0;
-  visibility: hidden;
+  /* opacity: 0;
+  visibility: hidden; */
   transition: opacity 0.3s linear;
 }
 .menu__list-item::after {

@@ -32,8 +32,6 @@
           avatar: ''
         }"
         @click="(val: any) => transitions(val)"
-        @theme-change="''"
-        @language-switch="''"
       />
     </div>
   </header>
