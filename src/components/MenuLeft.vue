@@ -211,7 +211,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, reactive, onMounted } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { eSelectSpan } from '@/utils/methods';
 
@@ -256,7 +256,7 @@ ul {
   box-sizing: border-box;
 }
 .menu__list-icon {
-  font-family: "Inter", sans-serif;;
+  font-family: "Inter", sans-serif;
   font-weight: 300;
   font-size: 14px;
   color: #121212;  

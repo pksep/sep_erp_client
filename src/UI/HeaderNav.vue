@@ -89,7 +89,6 @@
 import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
-import { onMounted } from 'vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
