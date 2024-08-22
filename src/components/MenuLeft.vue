@@ -339,7 +339,7 @@ const toRouter = (path, element) => {
 }
 ul {
   margin: 0;
-  padding-left: 0px;
+  padding-left: 5px;
 }
 .menu,
 .menu__list-icon,
@@ -362,7 +362,6 @@ ul {
   z-index: 3;
   top: 80px;
   width: 230px;
-  padding: 1px 10px 14px 5px;
   background-color: #fff;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
@@ -421,7 +420,7 @@ ul {
   z-index: 300;
   background-color: #77a6ff;
 }
-.menu__list-item::before {
+.menu__list-item:hover::before {
   content: '';
   position: absolute;
   left: -5px;
@@ -429,8 +428,6 @@ ul {
   width: 3px;
   border-radius: 0 5px 5px 0;
   background-color: #77a6ff;
-  /* opacity: 0;
-  visibility: hidden; */
   transition: opacity 0.3s linear;
 }
 .menu__list-item::after {
