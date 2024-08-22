@@ -1,40 +1,37 @@
 <template>
   <header class="header">
     <div class="logo header__logo">
-<<<<<<< HEAD
       <div class="logo__cont"
-        @click="hendleClick()"
+        @click="handleClick()"
       >
         <img class="logo__img" src="@/assets/img/logo.svg" alt="logo">        
       </div>      
     </div>   
-=======
-      <div class="logo__cont" @click="$router.push('/')">
-        <img class="logo__img" src="@/assets/img/logo.svg" alt="logo" />
-      </div>
-    </div>
->>>>>>> c9c9c255ec7af74a2e70009c2b1b0c55dbf62084
 
-    <div class="header__search">
-      <YSearch v-bind="{ showHistory: true, placeholder: 'Поиск' }" />
+    <div class="header__search">       
+      <YSearch        
+        v-bind="{ showHistory:true,placeholder:'Поиск' }"
+      />      
     </div>
     <div class="header__user-menu">
-      <YButton class="header__btn-pro"> Улучшить до PRO </YButton>
+      <YButton class="header__btn-pro"        
+      >
+        Улучшить до PRO
+      </YButton>
 
       <div class="header__icon">
-        <YIcon name="notification" />
+        <YIcon
+          name="notification"           
+        />
       </div>
 
-      <YUserMenu
-        class="header__profile"
-        v-bind="{
-          user: {
+      <YUserMenu class="header__profile"
+        v-bind="{user:
+          {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar:
-              'https://bogatyr.club/uploads/posts/2023-06/1686903015_bogatyr-club-p-derevo-na-fone-rassveta-instagram-45.jpg'
+            avatar:'https://bogatyr.club/uploads/posts/2023-06/1686903015_bogatyr-club-p-derevo-na-fone-rassveta-instagram-45.jpg'
           },
-<<<<<<< HEAD
           languages:
             {
               items: ['En', 'Ru'], defaultValue: 'Ru'
@@ -46,16 +43,6 @@
         >
       </YUserMenu>
     </div>    
-=======
-          languages: {
-            items: ['En', 'Ru'],
-            defaultValue: 'Ru'
-          }
-        }"
-        @click="transitions"
-      />
-    </div>
->>>>>>> c9c9c255ec7af74a2e70009c2b1b0c55dbf62084
   </header>
 
   <!-- <div class="header-nav">
@@ -113,25 +100,28 @@ const state = reactive({
 
   getAuth: computed(() => authStore.getAuth)
 });
-const hendleClick = () => {
+
+const handleClick = () => {
   document.querySelector('.menu__list-item.active').classList.remove('active');
-  router.push('/')
+  router.push('/');
 }
 
 const emits = defineEmits(['exit']);
-const transitions = (options: string): void => {
-  switch (options) {
+const transitions = (options:string):void => {  
+  console.log(options)
+  switch(options) {
     case 'profile':
-      router.push(`/employee/edit/${state.getAuth?.id}`);
+      router.push('/');
+
       break;
-    case 'options':
+    case 'options': 
       router.push('/settings');
       break;
     case 'exit':
       emits('exit');
       break;
   }
-};
+}
 
 const idInterval = () =>
   setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
@@ -146,30 +136,26 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   padding: 14px 25px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: center;  
   position: fixed;
-<<<<<<< HEAD
   top: 0;  
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
-  z-index: 9999 !important;
-=======
-  top: 0;
-  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
->>>>>>> c9c9c255ec7af74a2e70009c2b1b0c55dbf62084
+  z-index: 8;
+  background-color: #fff;
 }
 .logo__text {
   margin-top: 13px;
 }
 .logo__title {
-  font-family: 'Rubic Mono One', serif;
+  font-family: 'Rubic Mono One',serif;
   font-weight: 400;
   font-size: 8.6px;
   line-height: 11px;
   text-transform: uppercase;
-  color: #9cbeff;
+  color: #9CBEFF;
   display: block;
 }
-.logo__cont {
+.logo__cont{
   display: flex;
   gap: 6.5px;
   align-items: center;
@@ -177,7 +163,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 }
 .header__search {
   max-width: 533px;
-  width: 533px;
+  width: 533px;  
   margin-top: 4px;
 }
 .header__user-menu {
@@ -186,12 +172,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   gap: 30px;
 }
 .header__btn-pro {
-  background: radial-gradient(
-    1910.15% 119.88% at 3.33% 69.79%,
-    rgb(119, 166, 255) 0%,
-    rgb(10, 206, 210) 65.70950746536255%,
-    rgb(26, 228, 182) 100%
-  );
+  background: radial-gradient(1910.15% 119.88% at 3.33% 69.79%, rgb(119, 166, 255) 0%, rgb(10, 206, 210) 65.70950746536255%, rgb(26, 228, 182) 100%);  
   font-weight: 700;
   font-size: 12px;
   color: #fff;
@@ -201,6 +182,8 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   height: 40px;
   border-radius: 10px !important;
 }
+
+
 
 /* старые стили */
 /* .name_sep_conteiner {
