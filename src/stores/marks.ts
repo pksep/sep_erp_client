@@ -2,10 +2,18 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetMarkForModalDto } from '@/stores/dto/marks/get-data-modal-mark-object.dto';
 import { IGetMarkForOperation } from '@/stores/interfaces/mark/interfaces';
+import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
+import { GetResultWorkDto } from './dto/marks/get-result-work.dto';
 
 export const useMarkStore = defineStore('mark', {
-  state: () => ({}),
-  getters: {},
+  state: () => ({
+    _marks: [],
+    _marksCount: 0
+  }),
+  getters: {
+    getMarks: state => state._marks,
+    getMarksCount: state => state._marksCount
+  },
   actions: {
     /**
      * Возвращает объект данных,
@@ -24,6 +32,22 @@ export const useMarkStore = defineStore('mark', {
       });
       if (res.ok) return await res.json();
       return false;
+    },
+    async fetchResultWorkMarks(
+      data: GetResultWorkDto
+    ): Promise<IGetResultWorksPagination | null> {
+      const res = await Req(`api/marks/resultworks/`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return null;
+      const result = await res.json();
+      this.addMarksPagination(result);
+      return result;
     },
     /**
      * @param {*} _id
@@ -75,6 +99,14 @@ export const useMarkStore = defineStore('mark', {
       });
       if (res) return await res;
       return false;
+    },
+    clearMarksData() {
+      this._marks = [];
+      this._marksCount = 0;
+    },
+    addMarksPagination(result) {
+      this._marks = this._marks.concat(result.rows);
+      this._marksCount = result.rows.length ? result.count : 0;
     }
   }
 });

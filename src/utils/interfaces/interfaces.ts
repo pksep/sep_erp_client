@@ -57,3 +57,5 @@ export interface IpaginationReturnData {
   rows: any[];
   count: number;
 }
+
+export type DateRangeType = { start: string | Date; end: string | Date };

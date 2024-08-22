@@ -9,8 +9,6 @@ import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
-import { IGetResultWorksPagination } from './interfaces/metallworking/result-work.interface';
-import { GetResultWorkDto } from './dto/metalloworking/get-result-work.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -149,22 +147,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
-    async fetchResultWorkMetall(
-      data: GetResultWorkDto
-    ): Promise<IGetResultWorksPagination | null> {
-      const res = await Req(`api/metaloworking/resultworks/`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.addMetallworkingPagination(result);
-      return result;
-    },
     /**
      * Получаем excel таблицу Металлообработку в blob
      * @returns

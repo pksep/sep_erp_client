@@ -1,12 +1,14 @@
 <template>
   <div class="block header_block">
-    <DatePicterRange @unmount="changeDatePicterRange" v-if="!state.loader" />
-    <span>Кол-во рабочих дней в период:</span>
-    <input type="text" />
+    <DatePicterRange
+      @unmount="changeDatePicterRange"
+      v-if="!state.loader"
+      :set_ranges="state.dateRange"
+    />
   </div>
 
   <div v-if="!state.loader">
-    <div class="table-scroll" style="margin-left: 5px">
+    <div @scroll="callPagination" class="scroll-table" style="margin-left: 5px">
       <table>
         <tr>
           <th scope="col" colspan="11"></th>
@@ -45,41 +47,49 @@
           <th>Итого по сотруднику за период, н.ч.</th>
           <th>Потери выработки за период, н.ч.</th> -->
         </tr>
-        <tr v-for="(met, idx) of state.getMetaloworkings" :key="met.id">
+        <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
           <td class="center">
             <span>{{ idx + 1 }}</span>
           </td>
-          <td class="center">{{ userObject(met?.mark?.user_id)?.tabel }}</td>
-          <td>{{ userObject(met?.mark?.user_id)?.login }}</td>
-          <td>{{ met?.mark.date_build }}</td>
-          <td>{{ met?.full_name }}</td>
+          <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
+          <td>{{ userObject(mark.user_id)?.login }}</td>
+          <td>{{ mark.date_build }}</td>
+          <td>{{ mark.operation?.full_name }}</td>
           <td class="center">Д</td>
-          <td>{{ met?.designation }}</td>
-          <td>{{ met?.name }}</td>
-          <td class="center">{{ met?.number_order }}</td>
+          <td>{{ mark?.metalloworking?.detal?.designation }}</td>
+          <td>{{ mark?.metalloworking?.detal?.name }}</td>
+          <td class="center">
+            {{ mark?.metalloworking?.number_order?.split('_')[0] }}
+          </td>
 
-          <td class="center">{{ met?.mark.kol }}</td>
-          <td class="center">{{ getTime(met).preTime }}</td>
-          <td class="center">{{ getTime(met).helperTime }}</td>
-          <td class="center">{{ getTime(met).mainTime }}</td>
+          <td class="center">{{ mark.kol }}</td>
           <td class="center">
-            {{ getTime(met).preTime * met?.mark.kol }}
+            {{ getTime(mark.operation_execution_time).preTime }}
           </td>
           <td class="center">
-            {{ getTime(met).helperTime * met?.mark.kol }}
+            {{ getTime(mark.operation_execution_time).helperTime }}
           </td>
           <td class="center">
-            {{ getTime(met).mainTime * met?.mark.kol }}
+            {{ getTime(mark.operation_execution_time).mainTime }}
+          </td>
+          <td class="center">
+            {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
+          </td>
+          <td class="center">
+            {{ getTime(mark.operation_execution_time).helperTime * mark.kol }}
+          </td>
+          <td class="center">
+            {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
           </td>
           <td class="center">
             {{
-              getTime(met).preTime +
-              (Number(getTime(met).helperTime) +
-                Number(getTime(met).mainTime)) *
-                met?.mark.kol
+              getTime(mark.operation_execution_time).preTime +
+              (Number(getTime(mark.operation_execution_time).helperTime) +
+                Number(getTime(mark.operation_execution_time).mainTime)) *
+                mark.kol
             }}
           </td>
-          <td>{{ met?.mark.description }}</td>
+          <td>{{ mark.description }}</td>
         </tr>
 
         <tr>
@@ -103,13 +113,13 @@
 import { OperationTime } from '@/utils/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onMounted, reactive } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import { ITableProps } from './interfaces/interfaces';
-import { dateToTimestampFormat } from '@/utils';
+import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
+import { useMarkStore } from '@/stores/marks';
+import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
-const metalWorkingStore = useMetalworkingStore();
+const marksStore = useMarkStore();
 
 const props = withDefaults(defineProps<ITableProps>(), {
   responsibleUserId: null
@@ -118,17 +128,24 @@ const props = withDefaults(defineProps<ITableProps>(), {
 const state = reactive({
   loader: true,
   page: 0,
-  getMetaloworkingsCount: computed(
-    () => metalWorkingStore.getMetaloworkingsCount
-  ),
+  isScrolling: false,
   dateRange: {
-    start: dateToTimestampFormat(new Date(new Date().setHours(12, 0, 0, 0))),
-    end: dateToTimestampFormat(new Date(new Date().setHours(23, 59, 59, 999)))
+    start: new Date(new Date().setHours(12, 0, 0, 0)),
+    end: new Date(new Date().setHours(23, 59, 59, 999))
   },
-  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getMarksCount: computed(() => marksStore.getMarksCount),
+  getMarks: computed(() => marksStore.getMarks),
   getUsers: computed(() => usersStore.getUsers)
 });
 
+// watch(
+//   () => state.dateRange,
+//   async () => {
+//     state.loader = true;
+//     await updateData();
+//     state.loader = false;
+//   }
+// );
 const userObject = id => {
   for (const user of state.getUsers) {
     if (user.id == id) return user;
@@ -142,26 +159,60 @@ const getTime = operation => {
   return ot;
 };
 
-const changeDatePicterRange = val => {
-  metalWorkingStore.filterRangeResultM(val);
+const changeDatePicterRange = async val => {
+  console.log(val, 'hello');
+
+  if (
+    String(val.end) !== String(state.dateRange.end) ||
+    String(val.start) !== String(state.dateRange.start)
+  ) {
+    state.dateRange = val;
+    await updateData();
+  }
 };
 
 const updateData = async () => {
-  await metalWorkingStore.fetchResultWorkMetall({
+  await marksStore.fetchResultWorkMarks({
     page: state.page,
-    responsibleUserId: props.responsibleUserId
+    responsibleUserId: props.responsibleUserId,
+    dateRange: state.dateRange
+  });
+};
+const paginationFetch = async () => {
+  state.loader = true;
+  state.page += 1;
+  await updateData();
+  state.loader = false;
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getMarksCount,
+    allFilesLength: state.getMarks.length,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: '.scroll-table',
+    el: document
   });
 };
 onMounted(async () => {
   state.loader = true;
-
-  state.loader = false;
-});
-onMounted(async () => {
-  state.loader = true;
-  await updateData();
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
 });
 </script>
+<style scoped>
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 70vh !important;
+  overflow-y: scroll;
+}
+</style>
