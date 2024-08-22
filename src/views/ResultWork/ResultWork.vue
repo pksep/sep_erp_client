@@ -6,10 +6,7 @@
       <span>По оборудованию</span>
     </div>
 
-    <TableResultWorkers
-      v-if="!state.loader"
-      :metall="state.getMetaloworkings"
-    />
+    <TableResultWorkers v-if="!state.loader" />
 
     <Loader v-if="state.loader" />
   </div>
@@ -17,19 +14,11 @@
 
 <script setup lang="ts">
 import TableResultWorkers from '@/components/ResultWork/Table';
-import { computed, onMounted, reactive } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+import { reactive } from 'vue';
 
-const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
-  loader: true,
-  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings)
-});
-
-onMounted(async () => {
-  state.loader = true;
-  await metalWorkingStore.fetchResultWorkMetall();
-  state.loader = false;
+  loader: false,
+  responsibleUserId: null
 });
 </script>
 <style scoped>

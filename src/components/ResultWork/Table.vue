@@ -11,8 +11,8 @@
         <tr>
           <th scope="col" colspan="11"></th>
           <th scope="col" colspan="3">За 1 шт.</th>
-          <th scope="col" colspan="3">За партию</th>
-          <th scope="col" colspan="7"></th>
+          <th scope="col" colspan="4">За партию</th>
+          <!-- <th scope="col" colspan="7"></th> -->
         </tr>
         <tr>
           <th>№</th>
@@ -28,7 +28,7 @@
           <th>Обозначение</th>
           <th>Наименование</th>
           <th>Заказ</th>
-          <th>Примечание</th>
+
           <th>Кол-во, шт.</th>
           <th>Подготовит-е время, н.ч.</th>
           <th>Вспомогат-е время, н.ч.</th>
@@ -37,14 +37,15 @@
           <th>Вспомогат-е время, н.ч.</th>
           <th>Машинное время, н.ч.</th>
           <th>Всего, н.ч.</th>
-          <th>Задания, н.ч.</th>
+          <th>Примечание</th>
+          <!-- <th>Задания, н.ч.</th>
           <th>План за день, н.ч.</th>
           <th>Итого по сотруднику за день</th>
           <th>План за период, н.ч.</th>
           <th>Итого по сотруднику за период, н.ч.</th>
-          <th>Потери выработки за период, н.ч.</th>
+          <th>Потери выработки за период, н.ч.</th> -->
         </tr>
-        <tr v-for="(met, idx) of props.metall" :key="met.id">
+        <tr v-for="(met, idx) of state.getMetaloworkings" :key="met.id">
           <td class="center">
             <span>{{ idx + 1 }}</span>
           </td>
@@ -53,22 +54,22 @@
           <td>{{ met?.mark.date_build }}</td>
           <td>{{ met?.full_name }}</td>
           <td class="center">Д</td>
-          <td>{{ met?.detal?.designation }}</td>
-          <td>{{ met?.detal?.name }}</td>
+          <td>{{ met?.designation }}</td>
+          <td>{{ met?.name }}</td>
           <td class="center">{{ met?.number_order }}</td>
-          <td>{{ met?.mark.description }}</td>
+
           <td class="center">{{ met?.mark.kol }}</td>
           <td class="center">{{ getTime(met).preTime }}</td>
           <td class="center">{{ getTime(met).helperTime }}</td>
           <td class="center">{{ getTime(met).mainTime }}</td>
           <td class="center">
-            {{ getTime(met).preTime * met.kolvo_shipments }}
+            {{ getTime(met).preTime * met?.mark.kol }}
           </td>
           <td class="center">
-            {{ getTime(met).helperTime * met.kolvo_shipments }}
+            {{ getTime(met).helperTime * met?.mark.kol }}
           </td>
           <td class="center">
-            {{ getTime(met).mainTime * met.kolvo_shipments }}
+            {{ getTime(met).mainTime * met?.mark.kol }}
           </td>
           <td class="center">
             {{
@@ -78,10 +79,11 @@
                 met?.mark.kol
             }}
           </td>
+          <td>{{ met?.mark.description }}</td>
         </tr>
 
         <tr>
-          <th scope="col" colspan="20"></th>
+          <th scope="col" colspan="18"></th>
           <th>Итого, н.ч.</th>
           <th></th>
           <th></th>
@@ -103,17 +105,27 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onMounted, reactive } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
+import { ITableProps } from './interfaces/interfaces';
+import { dateToTimestampFormat } from '@/utils';
 
 const usersStore = useUsersStore();
 const metalWorkingStore = useMetalworkingStore();
+
 const props = withDefaults(defineProps<ITableProps>(), {
-  assemply: () => [],
-  metall: () => []
+  responsibleUserId: null
 });
 
 const state = reactive({
   loader: true,
+  page: 0,
+  getMetaloworkingsCount: computed(
+    () => metalWorkingStore.getMetaloworkingsCount
+  ),
+  dateRange: {
+    start: dateToTimestampFormat(new Date(new Date().setHours(12, 0, 0, 0))),
+    end: dateToTimestampFormat(new Date(new Date().setHours(23, 59, 59, 999)))
+  },
+  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getUsers: computed(() => usersStore.getUsers)
 });
 
@@ -134,9 +146,20 @@ const changeDatePicterRange = val => {
   metalWorkingStore.filterRangeResultM(val);
 };
 
+const updateData = async () => {
+  await metalWorkingStore.fetchResultWorkMetall({
+    page: state.page,
+    responsibleUserId: props.responsibleUserId
+  });
+};
 onMounted(async () => {
   state.loader = true;
 
+  state.loader = false;
+});
+onMounted(async () => {
+  state.loader = true;
+  await updateData();
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   state.loader = false;
