@@ -7,9 +7,9 @@
 
       <strong style="margin-left: 20px">Сортировка по типу:</strong>
       <select class="btn-small select-small" v-model="state.sort_type">
-        <option value="all">Все</option>
-        <option value="cbed">Сборки</option>
-        <option value="prod">Изделия</option>
+        <option :value="AssembleFilterTypeIzd.all">Все</option>
+        <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
+        <option :value="AssembleFilterTypeIzd.prod">Изделия</option>
       </select>
 
       <strong style="margin-left: 20px">Готовность к сборке:</strong>
@@ -33,7 +33,7 @@
       <div>
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['product', 'cbed']"
+          :modelsInclude="[IzdType.product, IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllAssemble"
           @unmount_set_work="toSetOrdersAss"
@@ -395,7 +395,7 @@
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
-      @unmount="unmount_user"
+      @unmount="unmountUser"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -434,12 +434,23 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
+import { AssembleFilterTypeIzd } from './interface/assembly';
+import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
+
 const state = reactive({
   descriptionKey: null,
   description: '',
@@ -473,8 +484,8 @@ const state = reactive({
   cbedIds: [],
   searchString: '',
 
-  sort_type: 'all',
-  sortTypeValue: 'all',
+  sort_type: AssembleFilterTypeIzd.all,
+  sortTypeValue: AssembleFilterTypeIzd.all,
   sort_readiness: 'any',
   sortReadinessValue: 'any',
   starting_print: false,
@@ -496,8 +507,8 @@ watch(
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
-      state.sortTypeValue = newVal;
       assembleStore.clearAssemble();
+      state.sortTypeValue = newVal;
       await updateData();
       state.loader = false;
     }
@@ -509,34 +520,25 @@ watch(
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
-      state.sortReadinessValue = newVal;
       assembleStore.clearAssemble();
+      state.sortReadinessValue = newVal;
       await updateData();
       state.loader = false;
     }
   }
 );
 
-const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
-  'th8',
-  'th9',
-  'th12',
-  'th14'
-]);
+const unmountUser = async (user: any): Promise<void> => {
+  if (!user?.id) return;
 
-const selectUser = () => {
-  state.keyModalUser = random(1, 999);
+  state.loader = true;
+  assembleStore.clearAssemble();
+  state.responsibleUserId = user.id;
+  await updateData();
+  state.loader = false;
 };
 
-const unmount_user = async user => {
-  if (user?.id) {
-    state.loader = true;
-    state.responsibleUserId = user.id;
-    clearPaginationData();
-    await updateData();
-    state.loader = false;
-  }
-};
+const selectUser = () => (state.keyModalUser = random(1, 999));
 
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
@@ -562,7 +564,7 @@ const keySearch = async str => {
 
   state.cbedIds = [];
   clearPaginationData();
-  state.searchString = str;
+  state.searchString = str || '';
   await updateData();
   state.loader = false;
 };
@@ -619,7 +621,7 @@ const returnStatus = (status, precent = null) => {
 const openIzd = ass => {
   const id = ass.cbed.id;
   if (!id) return false;
-  if (ass.type_izd == 'cbed') {
+  if (ass.type_izd === AssemblyTypeIzdEnum.cbed) {
     state.open_cbed = id;
     state.cbedModalKey = random(1, 999);
   } else {
@@ -636,7 +638,7 @@ const openDescription = description => {
 const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
-    type_izd == 'cbed'
+    type_izd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
       : await productStore.fetchIncludesProduct({
           includes: ['documents'],
@@ -754,17 +756,18 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const clearAllAssemble = async data => {
+const clearAllAssemble = async (data?: any): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
   state.responsibleUserId = null;
-  state.sortTypeValue = 'all';
+  state.sortTypeValue = AssembleFilterTypeIzd.all;
   state.sortReadinessValue = 'any';
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
   clearPaginationData();
   await updateData();
   state.loader = false;
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
@@ -788,6 +791,7 @@ const callPagination = event => {
     el: document
   });
 };
+
 onMounted(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
@@ -795,6 +799,7 @@ onMounted(async () => {
   await updateData();
   state.loader = false;
 });
+
 onBeforeUnmount(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
