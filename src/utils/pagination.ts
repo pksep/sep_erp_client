@@ -18,7 +18,7 @@ const scrollUp = (savedScrollTop: number, scrollElement: string, el: any) => {
 const handleScroll = async (data: IHandleScroll) => {
   if (data.isScrolling) return;
   data.changeIsScrol(true);
-  const scrollBlock = event.target as HTMLElement;
+  const scrollBlock: any = event.target;
 
   const scrollBottom =
     scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;

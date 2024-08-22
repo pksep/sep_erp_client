@@ -7,7 +7,7 @@ export type listItem = {
 };
 
 export type IHandleScroll = {
-  event: EventTarget;
+  event: any;
   fetchFunction: () => void;
   filesCount: number;
   allFilesLength: number;
