@@ -101,6 +101,9 @@ if (localStorage.getItem('dark-mode')) {
 body {
   margin: 0px;
 }
+.container {
+  z-index: 0;
+}
 
 h3 {
   font-weight: unset;

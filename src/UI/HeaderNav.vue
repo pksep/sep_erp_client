@@ -2,7 +2,7 @@
   <header class="header">
     <div class="logo header__logo">
       <div class="logo__cont"
-        @click="$router.push('/')"
+        @click="hendleClick()"
       >
         <img class="logo__img" src="@/assets/img/logo.svg" alt="logo">        
       </div>      
@@ -38,6 +38,8 @@
             },
             avatar:''}"
         @click="(val:any) => transitions(val)"
+        @theme-change=""
+        @language-switch=""
         >
       </YUserMenu>
     </div>    
@@ -83,7 +85,7 @@
         <unicon name="setting" fill="white" />
       </span>
     </router-link>
-  </div> -->
+  </div> -->  
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive } from 'vue';
@@ -98,6 +100,10 @@ const state = reactive({
 
   getAuth: computed(() => authStore.getAuth)
 });
+const hendleClick = () => {
+  document.querySelector('.menu__list-item.active').classList.remove('active');
+  router.push('/')
+}
 
 const emits = defineEmits(['exit']);
 const transitions = (options:string):void => {  
@@ -132,7 +138,8 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   align-items: center;  
   position: fixed;
   top: 0;  
-  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);  
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
+  z-index: 9999 !important;
 }
 .logo__text {
   margin-top: 13px;

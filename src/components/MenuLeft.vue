@@ -15,7 +15,7 @@
       </li>
       <li
         v-if="state.hasAcess('workResult', 'read')"
-        class="menu__list-item"
+        class="menu__list-item active"
         @click="
           e =>
             toRouter('/resultwork', (e.target as Element).closest('.menu__list-item'))
@@ -228,7 +228,8 @@ const handleClick = (element: Element)=> {
         activeElement.classList.remove('active');
     }
     // Добавить класс 'active' к текущему элементу
-    element.classList.add('active');  
+    element.classList.add('active');
+
 }
 
 const toRouter = (path, element) => {
@@ -281,6 +282,19 @@ ul {
 }
 .menu__list-item.active {
   background-color: #f2f7ff;
+  position: relative;
+}
+/* показываем псевдоэлемент когда есть класс active */
+.menu__list-item.active::before {
+  content: ''; 
+  position: absolute;
+  left: -5px;
+  height: 100%;
+  width: 3px;
+  border-radius: 0 5px 5px 0;
+  background-color: #77A6FF;  
+  opacity: 1;
+  visibility: visible;
 }
 .menu__list-item.active > span {
   color: #77A6FF;
@@ -290,8 +304,7 @@ ul {
 }
 .menu__list {
   width: 213px;
-  position: relative;  
-  /* padding-right: 8px; */
+  position: relative;    
 }
 .menu__list-item {
   display: flex;
@@ -323,7 +336,7 @@ ul {
   height: 100%;
   width: 3px;
   border-radius: 0 5px 5px 0;
-  background-color: #77a6ff;
+  background-color: #77A6FF;
   opacity: 0;
   visibility: hidden;
   transition: opacity .3s linear;
