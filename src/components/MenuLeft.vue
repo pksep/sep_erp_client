@@ -287,10 +287,10 @@ import { useRouter } from 'vue-router';
 import { eSelectSpan } from '@/utils/methods';
 
 const scroll = ref<{ scrollEl: HTMLDivElement }>();
-// const handleClickScrollToTop = () => {
-//   if (!scroll.value.scrollEl) return;
-//   scroll.value.scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
-// };
+const handleClickScrollToTop = () => {
+  if (!scroll.value.scrollEl) return;
+  scroll.value.scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 const storeAuth = useAuthStore();
 const router = useRouter();
@@ -317,7 +317,7 @@ const toRouter = (path, element) => {
 
 <style>
 .scrollbar__wrapper {
-  width: 223px;
+  width: 224px;
 }
 .scrollbar__thumbPlaceholder--vertical {
   width: 4px;
@@ -325,6 +325,9 @@ const toRouter = (path, element) => {
 }
 .scrollbar__thumb {
   background-color: #ecf3ff !important;
+}
+.scrollbar__thumb--vertical {
+    width: 39.667% !important;    
 }
 .menu__list-icon--fix-position {
   margin-left: 4px;
