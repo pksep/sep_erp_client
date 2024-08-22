@@ -317,7 +317,7 @@ const toRouter = (path, element) => {
 
 <style>
 .scrollbar__wrapper {
-  width: 224px;
+  width: 224px; 
 }
 .scrollbar__thumbPlaceholder--vertical {
   width: 4px;
@@ -383,14 +383,14 @@ ul {
   width: 3px;
   border-radius: 0 5px 5px 0;
   background-color: #77a6ff;
-  opacity: 1;
-  visibility: visible;
+  /* opacity: 1;
+  visibility: visible; */
 }
 .menu__list-item.active > span {
   color: #77a6ff;
 }
 .menu__list-item.active > svg {
-  color: #77a6ff;
+  color: #77a6ff;  
 }
 .menu__list {
   width: 213px;
@@ -407,6 +407,7 @@ ul {
   position: relative;
   border-radius: 3px;
   padding: 0 4px;
+  z-index: 20;
 }
 .menu__list-item:hover .menu__list-icon {
   color: #77a6ff;
@@ -429,9 +430,10 @@ ul {
   width: 3px;
   border-radius: 0 5px 5px 0;
   background-color: #77a6ff;
-  /* opacity: 0;
-  visibility: hidden; */
+  opacity: 0;
+  visibility: hidden;
   transition: opacity 0.3s linear;
+  z-index: 99999;
 }
 .menu__list-item::after {
   content: '';

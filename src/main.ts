@@ -18,8 +18,8 @@ import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
 
-import CustomScrollbar from 'custom-vue-scrollbar';
 import 'custom-vue-scrollbar/dist/style.css';
+import CustomScrollbar from 'custom-vue-scrollbar';
 
 const app = createApp(App);
 const piniaStore = createPinia();
