@@ -28,7 +28,7 @@
         v-if="state.hasAcess('library', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/library', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/library', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'bookOpen'}" />
@@ -49,7 +49,7 @@
         class="menu__list-item"
         @click="
           e =>
-            toRouter('/basedetals', (e.target as Element).closest('.item-lu'))
+            toRouter('/basedetals', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'baseDetail'}" />
@@ -60,7 +60,7 @@
         class="menu__list-item"
         @click="
           e =>
-            toRouter('/basematerial', (e.target as Element).closest('.item-lu'))
+            toRouter('/basematerial', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'theDatabaseOfMaterials'}" />
@@ -70,7 +70,7 @@
         v-if="state.hasAcess('baseTools', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/basetools', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/basetools', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'theBaseOfTheTool'}" />
@@ -83,7 +83,7 @@
           e =>
             toRouter(
               '/baseequipment',
-              (e.target as Element).closest('.item-lu')
+              (e.target as Element).closest('.menu__list-item')
             )
         "
       >
@@ -94,7 +94,7 @@
         v-if="state.hasAcess('baseTech', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/inventary', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/inventary', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'baseOfEquipmentAndInventory'}" />
@@ -105,7 +105,7 @@
         class="menu__list-item"
         @click="
           e =>
-            toRouter('/baseprovider', (e.target as Element).closest('.item-lu'))
+            toRouter('/baseprovider', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'supplierDatabase'}" />
@@ -115,7 +115,7 @@
         v-if="state.hasAcess('baseBuyer', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/basebuyer', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/basebuyer', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'usersGroup'}" />
@@ -125,7 +125,7 @@
         v-if="state.hasAcess('baseFile', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/filebase', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/filebase', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'fileDatabase'}" />
@@ -138,7 +138,7 @@
           e =>
             toRouter(
               '/issueshipment',
-              (e.target as Element).closest('.item-lu')
+              (e.target as Element).closest('.menu__list-item')
             )
         "
       >
@@ -149,7 +149,7 @@
         v-if="state.hasAcess('sclad', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/sclad', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/sclad', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'warehouse'}" />
@@ -159,7 +159,7 @@
         class="menu__list-item"
         @click="
           e =>
-            toRouter('/production', (e.target as Element).closest('.item-lu'))
+            toRouter('/production', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'production'}" />
@@ -185,7 +185,7 @@
         v-if="state.hasAcess('complaint', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/layot', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/layot', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon" v-bind="{name:'theComplaint'}" />
@@ -195,7 +195,7 @@
         v-if="state.hasAcess('archive', 'read')"
         class="menu__list-item"
         @click="
-          e => toRouter('/archive', (e.target as Element).closest('.item-lu'))
+          e => toRouter('/archive', (e.target as Element).closest('.menu__list-item'))
         "
       >
         <YIcon class="menu__list-icon menu__list-icon--fix-position" v-bind="{name:'archive'}" />
@@ -211,7 +211,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, reactive } from 'vue';
+import { computed, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { eSelectSpan } from '@/utils/methods';
 
@@ -237,6 +237,7 @@ const toRouter = (path, element) => {
 
   handleClick(element)
 };
+
 </script>
 
 <style>
@@ -260,21 +261,23 @@ ul {
   font-size: 14px;
   color: #121212;  
 }
-.menu {  
-  height: 100vh;  
-  overflow: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
-  color: #ececec;  
+.menu {    
+  color: #ececec;
+  height: 100vh;
+  overflow-y: auto;
   font-size: 12px;
   font-weight: bold;
-  position: fixed;
-  height: 100vh;
+  position: fixed;  
   z-index: 3;
   top:80px;
   width: 230px;  
-  padding: 14px 10px 14px 7px;
-  background-color: #fff;
+  padding: 1px 10px 14px 5px;
+  background-color: #fff;  
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+}
+.menu::-webkit-scrollbar {
+    display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
 }
 .menu__list-item.active {
   background-color: #f2f7ff;
@@ -285,12 +288,10 @@ ul {
 .menu__list-item.active > svg {
   color: #77A6FF;
 }
-.menu::-webkit-scrollbar {
-  display: none; 
-} 
 .menu__list {
   width: 213px;
   position: relative;  
+  /* padding-right: 8px; */
 }
 .menu__list-item {
   display: flex;
@@ -312,12 +313,13 @@ ul {
 }
 .menu__list-item:hover::before {
   opacity: 1;
-  visibility: visible;  
+  visibility: visible;
+  display: block;
 }
 .menu__list-item::before {
   content: '';
   position: absolute;
-  left: -4px;
+  left: -5px;
   height: 100%;
   width: 3px;
   border-radius: 0 5px 5px 0;
@@ -342,6 +344,7 @@ ul {
 .menu__list-item:hover span {
   color: #77A6FF;
 }
+
 .menu__scroll {
   position: absolute;
   border-radius: 5px;
@@ -359,6 +362,7 @@ ul {
   opacity: 1;
   visibility: visible;
 }
+
 
 
 /* старые стили */
