@@ -1,21 +1,21 @@
 <!-- @TODO разобраться с глоабльной переменной $tt. компилятор ts её не воспринимает -->
 <template>
   <nav class="menu">
-    <custom-scrollbar :style="{ width: '213px', height: '90vh' }">
+    <custom-scrollbar
+      :thumbWidth="4"
+      :style="{ width: '230px', height: '90vh' }"
+    >
       <ul class="menu__list">
         <li
           v-if="state.hasAcess('baseProduct', 'read')"
-          class="menu__list-item"
+          class="menu__list-item active"
           @click="
             e =>
-              toRouter(
-                '/product',
-                (e.target as Element).closest('.menu__list-item')
-              )
+              toRouter('/', (e.target as Element).closest('.menu__list-item'))
           "
         >
           <YIcon class="menu__list-icon" v-bind="{ name: 'mainPage' }" />
-          <span class="text-item">{{ $tt('leftMenu.products') }}</span>
+          <span class="text-item">Главная</span>
         </li>
         <li
           v-if="state.hasAcess('workResult', 'read')"
@@ -276,7 +276,6 @@
       </li> -->
       </ul>
     </custom-scrollbar>
-    <!-- <div class="menu__scroll"></div> -->
   </nav>
 </template>
 
@@ -291,7 +290,6 @@ import { eSelectSpan } from '@/utils/methods';
 //   if (!scroll.value.scrollEl) return;
 //   scroll.value.scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
 // };
-
 const storeAuth = useAuthStore();
 const router = useRouter();
 const state = reactive({
@@ -317,18 +315,16 @@ const toRouter = (path, element) => {
 
 <style>
 .scrollbar__wrapper {
-  width: 224px; 
+  width: 225px;
 }
 .scrollbar__thumbPlaceholder--vertical {
   width: 4px;
-  height: 124px;
+  background-color: #ecf3ff;
+  border-radius: 5px !important;
 }
 .scrollbar__thumb {
   background-color: #ecf3ff !important;
-  width: 4px !important;
-}
-.scrollbar__thumb--vertical {
-  width: 39.667% !important;
+  border-radius: 5px !important;
 }
 .menu__list-icon--fix-position {
   margin-left: 4px;
@@ -339,8 +335,9 @@ const toRouter = (path, element) => {
 }
 ul {
   margin: 0;
-  padding-left: 0px;
+  padding-left: 5px;
 }
+
 .menu,
 .menu__list-icon,
 .menu__list-item {
@@ -359,10 +356,9 @@ ul {
   font-size: 12px;
   font-weight: bold;
   position: fixed;
-  z-index: 3;
-  top: 80px;
+  z-index: 10;
+  top: 81px;
   width: 230px;
-  padding: 1px 10px 14px 5px;
   background-color: #fff;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
@@ -390,7 +386,7 @@ ul {
   color: #77a6ff;
 }
 .menu__list-item.active > svg {
-  color: #77a6ff;  
+  color: #77a6ff;
 }
 .menu__list {
   width: 213px;
@@ -422,7 +418,7 @@ ul {
   z-index: 300;
   background-color: #77a6ff;
 }
-.menu__list-item::before {
+.menu__list-item:hover::before {
   content: '';
   position: absolute;
   left: -5px;
@@ -430,8 +426,8 @@ ul {
   width: 3px;
   border-radius: 0 5px 5px 0;
   background-color: #77a6ff;
-  opacity: 0;
-  visibility: hidden;
+  /* opacity: 0;
+  visibility: hidden; */
   transition: opacity 0.3s linear;
   z-index: 99999;
 }
