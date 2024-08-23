@@ -18,7 +18,7 @@
     :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
-    <template v-slot:header>      
+    <template v-slot:header>
       <tr>
         <th colspan="3" scope="col">Изделие</th>
       </tr>
@@ -82,5 +82,4 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

@@ -16,8 +16,6 @@
     <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
-      <!-- <NavigationPanel /> -->
-
       <UserActionNotificationsVue />
 
       <div class="container">
@@ -47,7 +45,6 @@ import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';
-// import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
@@ -100,7 +97,7 @@ if (localStorage.getItem('dark-mode')) {
 }
 body {
   margin: 0px;
-  background-color: #F8F9FD;
+  background-color: #f8f9fd;
 }
 
 h3 {

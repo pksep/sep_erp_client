@@ -7,10 +7,7 @@
     </div>
 
     <div class="header__search">
-      <YSearch
-        showHistory="true"
-        placeholder="Поиск"
-      />
+      <YSearch showHistory="true" placeholder="Поиск" />
     </div>
     <div class="header__user-menu">
       <YButton class="header__btn-pro"> Улучшить до PRO </YButton>
@@ -81,7 +78,8 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 <style scoped>
 .header {
   width: 98vw;
-  padding: 14px 25px;
+  max-height: 68px;
+  padding: 10px 25px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -111,8 +109,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 }
 .header__search {
   max-width: 533px;
-  width: 533px;
-  margin-top: 4px;
+  width: 533px;  
 }
 .header__user-menu {
   display: flex;
@@ -134,5 +131,8 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   align-items: center;
   height: 40px;
   border-radius: 10px !important;
+}
+.header__profile {
+  margin-left: -4px;
 }
 </style>

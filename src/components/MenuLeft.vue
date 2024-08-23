@@ -14,7 +14,7 @@
               toRouter('/', (e.target as Element).closest('.menu__list-item'))
           "
         >
-          <YIcon class="menu__list-icon" name="mainPage"/>
+          <YIcon class="menu__list-icon" name="mainPage" />
           <span class="text-item">Главная</span>
         </li>
         <li
@@ -28,7 +28,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='chartLine' />
+          <YIcon class="menu__list-icon" name="chartLine" />
           <span class="text-item">{{ $tt('leftMenu.results') }}</span>
         </li>
         <li
@@ -42,7 +42,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='bookOpen' />
+          <YIcon class="menu__list-icon" name="bookOpen" />
           <span class="text-item">{{ $tt('leftMenu.library') }}</span>
         </li>
         <li
@@ -56,7 +56,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='document' />
+          <YIcon class="menu__list-icon" name="document" />
           <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
         </li>
         <li
@@ -70,7 +70,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='baseDetail' />
+          <YIcon class="menu__list-icon" name="baseDetail" />
           <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
         </li>
         <li
@@ -84,10 +84,7 @@
               )
           "
         >
-          <YIcon
-            class="menu__list-icon"
-            name='theDatabaseOfMaterials'
-          />
+          <YIcon class="menu__list-icon" name="theDatabaseOfMaterials" />
           <span class="text-item">{{ $tt('leftMenu.material') }}</span>
         </li>
         <li
@@ -101,10 +98,7 @@
               )
           "
         >
-          <YIcon
-            class="menu__list-icon"
-            name='theBaseOfTheTool'
-          />
+          <YIcon class="menu__list-icon" name="theBaseOfTheTool" />
           <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
         </li>
         <li
@@ -118,7 +112,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='equipmentBase'/>
+          <YIcon class="menu__list-icon" name="equipmentBase" />
           <span class="text-item">{{ $tt('leftMenu.base') }}</span>
         </li>
         <li
@@ -132,10 +126,7 @@
               )
           "
         >
-          <YIcon
-            class="menu__list-icon"
-            name='baseOfEquipmentAndInventory'
-          />
+          <YIcon class="menu__list-icon" name="baseOfEquipmentAndInventory" />
           <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
         </li>
         <li
@@ -149,10 +140,7 @@
               )
           "
         >
-          <YIcon
-            class="menu__list-icon"
-            name='supplierDatabase'
-          />
+          <YIcon class="menu__list-icon" name="supplierDatabase" />
           <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
         </li>
         <li
@@ -166,7 +154,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='usersGroup'/>
+          <YIcon class="menu__list-icon" name="usersGroup" />
           <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
         </li>
         <li
@@ -180,7 +168,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='fileDatabase'/>
+          <YIcon class="menu__list-icon" name="fileDatabase" />
           <span class="text-item">{{ $tt('leftMenu.file') }}</span>
         </li>
         <li
@@ -194,7 +182,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='shippingTasks'/>
+          <YIcon class="menu__list-icon" name="shippingTasks" />
           <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
         </li>
         <li
@@ -208,7 +196,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='warehouse'/>
+          <YIcon class="menu__list-icon" name="warehouse" />
           <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
         </li>
         <li
@@ -221,23 +209,23 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='production'/>
+          <YIcon class="menu__list-icon" name="production" />
           <span class="text-item">{{ $tt('leftMenu.production') }}</span>
         </li>
         <li v-if="state.hasAcess('brak', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name='marriage'/>
+          <YIcon class="menu__list-icon" name="marriage" />
           <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
         </li>
         <li v-if="state.hasAcess('trash', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name='wastes'/>
+          <YIcon class="menu__list-icon" name="wastes" />
           <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
         </li>
         <li v-if="state.hasAcess('writeOff', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name='writeDowns'/>
+          <YIcon class="menu__list-icon" name="writeDowns" />
           <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
         </li>
         <li v-if="state.hasAcess('raport', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name='reports'/>
+          <YIcon class="menu__list-icon" name="reports" />
           <span class="text-item">{{ $tt('leftMenu.reports') }}</span>
         </li>
         <li
@@ -251,7 +239,7 @@
               )
           "
         >
-          <YIcon class="menu__list-icon" name='theComplaint'/>
+          <YIcon class="menu__list-icon" name="theComplaint" />
           <span>{{ $tt('leftMenu.reclamation') }}</span>
         </li>
         <li
@@ -267,13 +255,10 @@
         >
           <YIcon
             class="menu__list-icon menu__list-icon--fix-position"
-            name='archive'
+            name="archive"
           />
           <span class="menu__list-text">{{ $tt('leftMenu.archive') }}</span>
         </li>
-        <!-- <li class="item-lu end-item">
-        <span class="text-item"></span>
-      </li> -->
       </ul>
     </custom-scrollbar>
   </nav>
@@ -284,12 +269,6 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { eSelectSpan } from '@/utils/methods';
-
-// const scroll = ref<{ scrollEl: HTMLDivElement }>();
-// const handleClickScrollToTop = () => {
-//   if (!scroll.value.scrollEl) return;
-//   scroll.value.scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
-// };
 const storeAuth = useAuthStore();
 const router = useRouter();
 const state = reactive({
@@ -301,7 +280,6 @@ const handleClick = (element: Element) => {
   if (activeElement) {
     activeElement.classList.remove('active');
   }
-  // Добавить класс 'active' к текущему элементу
   element.classList.add('active');
 };
 
@@ -357,7 +335,7 @@ ul {
   font-weight: bold;
   position: fixed;
   z-index: 10;
-  top: 81px;
+  top: 69px;
   width: 230px;
   background-color: #fff;
   scrollbar-width: none; /* Firefox */
@@ -379,8 +357,6 @@ ul {
   width: 3px;
   border-radius: 0 5px 5px 0;
   background-color: #77a6ff;
-  /* opacity: 1;
-  visibility: visible; */
 }
 .menu__list-item.active > span {
   color: #77a6ff;
@@ -425,7 +401,7 @@ ul {
   height: 100%;
   width: 3px;
   border-radius: 0 5px 5px 0;
-  background-color: #77a6ff;  
+  background-color: #77a6ff;
   transition: opacity 0.3s linear;
   z-index: 99999;
 }
