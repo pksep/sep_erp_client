@@ -63,7 +63,7 @@
             @click="e => setCbed(cbed, (e.target as HTMLElement).parentElement)"
             :class="cbed.ban ? 'del_background td-row' : 'td-row'"
           >
-            <td>{{ cbed.articl }}</td>
+            <td>{{ cbed.articl || cbed.designation }}</td>
             <td>{{ cbed.name }}</td>
             <td v-if="props.type_izd">{{ kolvoForOne(cbed) }}</td>
           </tr>
