@@ -100,6 +100,7 @@ if (localStorage.getItem('dark-mode')) {
 }
 body {
   margin: 0px;
+  background-color: #F8F9FD;
 }
 
 h3 {

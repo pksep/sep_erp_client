@@ -1,6 +1,43 @@
 <template>
   <div>
-    <h3>База деталей</h3>
+    <div class="detailsdb">
+      <div class="detailsdb__wrapper">
+        <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
+
+        <div class="detailsdb__filters">
+          <YButton 
+            class="detailsdb__btn"
+            type="secondary"
+            backgroundColor="#fff"
+          >
+            Сортировать по отметке
+          </YButton>
+          <YButton 
+            class="detailsdb__btn"
+            type="secondary"
+            backgroundColor="#fff"
+          >
+           Сортировать по дате создания
+          </YButton>
+          <YButton 
+            class="detailsdb__btn"
+            type="secondary"
+            backgroundColor="#fff"
+          >
+           Показать мои
+          </YButton>
+
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+
+    
     <div class="main">
       <div class="main_table_control">
         <div>
@@ -27,7 +64,12 @@
             </p>
           </div>
         </div>
-        <div>
+
+
+
+
+
+        <!-- <div>
           <div class="scroll-table">
             <TableCbed
               @unmount_set_cbed="setCbed"
@@ -76,10 +118,10 @@
               <button class="btn-small" @click="deleteDetal">В архив</button>
             </p>
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
-    <ModalDetal
+    <!-- <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
@@ -93,7 +135,7 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-    />
+    /> -->
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -286,6 +328,20 @@ const deleteProduct = async () => {
 </script>
 
 <style scoped>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .main {
   width: fit-content;
 }

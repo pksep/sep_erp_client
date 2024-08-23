@@ -18,7 +18,7 @@
     :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
-    <template v-slot:header>
+    <template v-slot:header>      
       <tr>
         <th colspan="3" scope="col">Изделие</th>
       </tr>
@@ -65,7 +65,7 @@ import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfac
 const productStore = useProductStore();
 
 const props = withDefaults(defineProps<ITableProductProps>(), {
-  width: '470px'
+  width: '545px'
 });
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
@@ -81,3 +81,6 @@ onMounted(async () => {
   state.loader = false;
 });
 </script>
+
+<style scoped>
+</style>
