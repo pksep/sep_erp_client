@@ -91,7 +91,7 @@ onMounted(async () => {
   flex-direction: column;
   padding: 10px;
   margin: 40px;
-  margin-left: 210px;
+  margin-left: 260px;
   padding-top: 40px;
 }
 table {
