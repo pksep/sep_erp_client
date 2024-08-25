@@ -22,7 +22,7 @@
         <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
         <img
           src="@/assets/img/link.jpg"
-          @click="selectUser('filter_responsible')"
+          @click="selectUser()"
           class="link_img"
           atl="Показать"
         />

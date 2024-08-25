@@ -7,7 +7,7 @@ export type listItem = {
 };
 
 export type IHandleScroll = {
-  event: EventTarget;
+  event: any;
   fetchFunction: () => void;
   filesCount: number;
   allFilesLength: number;
@@ -57,3 +57,5 @@ export interface IpaginationReturnData {
   rows: any[];
   count: number;
 }
+
+export type DateRangeType = { start: string | Date; end: string | Date };
