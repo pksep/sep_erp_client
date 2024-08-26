@@ -71,40 +71,7 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 17.05.2024
-     */
-    async fetchCreateAssemble(data) {
-      const res = await Req(`api/assemble`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({ ...data })
-      });
 
-      if (!res.ok) return false;
-      return true;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 17.05.2024
-     */
-    async fetchUpdateAssemble(data) {
-      const res = await Req(`api/assemble`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'put',
-        body: JSON.stringify({ ...data })
-      });
-
-      if (!res.ok) return false;
-      return true;
-    },
     /**
      * Получаем сборку по ID
      * @param {*} id

@@ -566,7 +566,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
-  date_shipments: null,
   docFiles: [],
   keyWhenModalGenerate: random(1, 999),
   isChangeFolderFile: false,
