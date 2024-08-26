@@ -14,7 +14,8 @@ export default defineConfig({
     extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
     alias: [
       {
-        find: "@", replacement: resolve(__dirname, "./src")
+        find: '@',
+        replacement: resolve(__dirname, './src')
       }
     ]
   }

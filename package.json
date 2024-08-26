@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vite --open",
+    "serve": "vite --mode development --open",
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
