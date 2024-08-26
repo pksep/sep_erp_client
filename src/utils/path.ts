@@ -1,7 +1,7 @@
-const PATH_TO_SERVER = `${process.env.VUE_APP_PATH_TO_SERVER}/`;
-const PATH_TO_SOCKET = `${process.env.VUE_APP_PATH_TO_SOCKET}/`;
-const PATH_TO_FILE_CDN = `${process.env.VUE_APP_PATH_TO_FILE_CDN}/`;
-const PATH_TO_SOLIDWORKS = `${process.env.VUE_APP_PATH_TO_SOLIDWORKS}`;
+const PATH_TO_SERVER = `${import.meta.env.VUE_APP_PATH_TO_SERVER}/`;
+const PATH_TO_SOCKET = `${import.meta.env.VUE_APP_PATH_TO_SOCKET}/`;
+const PATH_TO_FILE_CDN = `${import.meta.env.VUE_APP_PATH_TO_FILE_CDN}/`;
+const PATH_TO_SOLIDWORKS = `${import.meta.env.VUE_APP_PATH_TO_SOLIDWORKS}`;
 
 console.log('PATH_TO_SERVER: ', PATH_TO_SERVER);
 console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
