@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useSolidworksStore } from '@/stores/solidworks';
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: routes as RouteRecordRaw[]
 });
 
