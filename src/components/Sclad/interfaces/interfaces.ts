@@ -1,4 +1,4 @@
-import { ProductionOperationType } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enums/common';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
