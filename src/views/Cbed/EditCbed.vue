@@ -625,7 +625,7 @@ const showTechProcess = () => {
 };
 
 const exit = () => {
-  router.back();
+  router.push('/cbed');
   navigationStore.delitPathNavigate(route.path);
 };
 
