@@ -599,10 +599,8 @@ const precentWorks = metal => {
 
 const returnFirstDate = metall => {
   if (!metall?.detal) return '-';
-  const { shipments } = metall?.detal;
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
+  const { shipment } = metall;
+  return shipment ? dateToFormat(shipment.date_shipments) : '-';
 };
 
 const combackArchive = async () => {

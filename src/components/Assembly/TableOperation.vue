@@ -598,10 +598,10 @@ const keySearch = async str => {
 };
 
 const returnDateShipments = ass => {
-  const shipments = ass?.entity?.shipments;
+  const shipments = ass?.shipment;
 
-  if (!shipments?.length) return '-';
-  return dateToFormat(shipments[0]?.date_shipments);
+  if (!shipments) return '-';
+  return dateToFormat(shipments?.date_shipments);
 };
 
 const openObject = (cbed, type) => {
