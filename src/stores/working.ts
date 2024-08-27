@@ -92,7 +92,7 @@ export const useWorkingStore = defineStore('working', {
      *    date_order: string,
           number_order: string,
           description: string,
-          date_shipments: string,
+          date_shipments: date,
           type: string
      *  }
      * }

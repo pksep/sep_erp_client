@@ -50,7 +50,7 @@ export interface IModalStartProductionProps {
 
 export interface IModalWorkerProps {
   select_worker_id: number;
-  type_open: string;
+  type_open?: string;
 }
 
 export interface IModalWorkersForIzdProps {

@@ -86,7 +86,9 @@
                 @click="openScladShipments(item)"
               >
                 <td class="center">№{{ item?.working?.number_order }}</td>
-                <td class="center">{{ item?.working?.date_shipments }}</td>
+                <td class="center">
+                  {{ dateToFormat(item?.working?.date_shipments) }}
+                </td>
                 <td class="center">{{ 'Склад' }}</td>
                 <td class="center">{{ item?.count_shipments }}</td>
               </tr>
@@ -557,6 +559,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble';
 import { useScladStore } from '@/stores/sclad';
+import { dateToFormat } from '@/utils';
 import { useWorkingStore } from '@/stores/working';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
