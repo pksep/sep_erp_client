@@ -24,8 +24,10 @@
       class="table-yui-kit__tr"
       @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
       @dblclick="dbEvent(file)"
-      :class="file.ban ? 'del_background' : ''"
-      :style="file.ava ? 'background: ;' : ''"
+      :class="{
+        ban: file.ban,
+        ava: file.ava
+      }"
     >
       <td class="table-yui-kit__td">{{ inx + 1 }}</td>
       <td class="table-yui-kit__td">{{ file.type }}</td>
@@ -89,6 +91,19 @@ table.table-yui-kit td.table-yui-kit__td {
 table.table-yui-kit th.table-yui-kit__th:not(:last-child),
 table.table-yui-kit td.table-yui-kit__td:not(:last-child) {
   border-right: 0.5px solid #e0e0e0;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr.ava {
+    background-color: #FFF6E4;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr.ban {
+    background-color: #FFEFEE;
+}
+
+
+table.table-yui-kit tr:hover {
+  background-color: #eaf2ff;
 }
 
 table.table-yui-kit tr.active {

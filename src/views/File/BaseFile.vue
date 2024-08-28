@@ -2,19 +2,23 @@
   <div>
     <h3>База файлов</h3>
     <div class="nav-base-file-page">
-      <div class="left-div-bfp">
+      <div>
         <FileWindow
           @getFilesToClick="getFilesToClick"
           @dbPushFile="dbPushFile"
           @changeEnv="changeEnv"
         />
-
         <div>
           <div style="height: 50px">
             <FileLoader @unmount="unmount" />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
-            <select
+             <YDropdown
+              :options="types"
+              v-model="state.changeType"
+              @change="changeTypeF"
+             />
+            <!-- <select
               class="select-small"
               v-model="state.changeType"
               @change="changeTypeF"
@@ -25,14 +29,46 @@
               <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
               <option value="СД">Сопутствующие документы (тип СД)</option>
               <option value="DXF">Резка листа (тип DXF)</option>
-            </select>
-            <button
-              class="btn-small"
-              @click="state.showMiniModal = !state.showMiniModal"
+            </select> -->
+            <YButton size="small">
+                <template v-slot:left-icon>
+                  <YIcon name="plus" />
+                </template>
+                Создать
+            </YButton>
+            <YButton @click="state.showMiniModal = !state.showMiniModal" disabled size="small">
+              Присвоить
+            </YButton>
+            <YButton @click="editFile" disabled size="large">
+                <template v-slot:left-icon>
+                  <YIcon name="editing" />
+                </template>
+                Редактировать
+            </YButton>
+            <template v-if="state.hasAcess">
+           <YButton
+              size="small"
+              disabled
+              v-if="state.nowType === 'ban'"
+              @click="changeBanned"
             >
-              Присвоить к...
-            </button>
-            <button class="btn-small" @click="editFile">Редактировать</button>
+              <template v-slot:left-icon>
+                <YIcon name="archive" />
+                </template>
+              Вернуть из архива
+            </YButton>
+            <YButton
+              v-if="state.nowType !== 'ban'"
+              @click="changeBanned"
+              size="small"
+              disabled
+            >
+              <template v-slot:left-icon>
+                <YIcon name="archive" />
+                </template>
+              В архив
+            </YButton>
+            </template>
           </div>
 
           <Assign
@@ -40,22 +76,6 @@
             :itemFiles="state.itemFiles"
             @unmount="exitModalAttach"
           />
-          <div class="btn-control" v-if="state.hasAcess">
-            <button
-              v-if="state.nowType === 'ban'"
-              class="btn-small"
-              @click="changeBanned"
-            >
-              Вернуть из архива
-            </button>
-            <button
-              class="btn-small"
-              v-if="state.nowType !== 'ban'"
-              @click="changeBanned"
-            >
-              В архив
-            </button>
-          </div>
         </div>
       </div>
       <NodeTable
@@ -121,6 +141,8 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+
+const types = ["Изменить тип", "Медиа (тип МД)", "Конструкторская документация (тип КД)", "Чертежи (тип ЧЖ)", "Сопутствующие документы (тип СД)", "Резка листа (тип DXF)"]
 
 const unmount = res => {
   if (!res) {
@@ -221,6 +243,7 @@ const exitModalAttach = () => {
   width: 100%;
 }
 
+
 .nav-base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
@@ -228,6 +251,15 @@ const exitModalAttach = () => {
 }
 
 .btn-control {
+  display: flex;
+  justify-content: flex-end;
   margin-top: 30px;
+  & > :first-child {
+    margin-right: auto;
+  }
+}
+
+div.dropdown-yui-kit {
+  width: 20rem;
 }
 </style>
