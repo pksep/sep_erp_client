@@ -5,7 +5,12 @@
       <div :style="hiddens" v-if="state.ass" :id="`tablebody${state.ass.id}`">
         <h3>
           Накладная на комплектацию
-          {{ state.ass?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }} № от
+          {{
+            state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+              ? 'Сборки'
+              : 'Изделия'
+          }}
+          № от
           {{ dataReturn() }}
         </h3>
 
@@ -14,7 +19,9 @@
             <h3>
               Информация по
               {{
-                state.ass?.type_izd === 'cbed' ? 'Сборочной единице' : 'Изделию'
+                state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+                  ? 'Сборочной единице'
+                  : 'Изделию'
               }}
             </h3>
             <div class="flex">
@@ -199,7 +206,9 @@
           <h3>
             Комплектация
             {{
-              state.ass?.type_izd === 'cbed' ? 'Сборочной единицы' : 'Изделия'
+              state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+                ? 'Сборочной единицы'
+                : 'Изделия'
             }}
           </h3>
           <h3>Сборки</h3>
@@ -217,8 +226,10 @@
                     Потребность для текущей комплектации
                   </p>
                 </th>
+                <th rowspan="2">Дефицит по комплектации</th>
                 <th rowspan="2">Общая потребность на склад</th>
-                <th colspan="5">На складе</th>
+                <th rowspan="2">Общий дефицит</th>
+                <th colspan="4">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="4">Сборка</th>
                 <th rowspan="2">Документы</th>
@@ -227,7 +238,6 @@
               <tr>
                 <th>Свободное кол-во</th>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
                 <th>Заказано</th>
@@ -272,19 +282,6 @@
                 <td class="center">{{ cbed.kolForIzd }}</td>
                 <td class="center">{{ cbed.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
-                <td
-                  class="center"
-                  @click="openNeedsShipmentsToSclad(cbed, 'cbed')"
-                >
-                  <a class="href">{{ cbed.deficit_by_sclad }}</a>
-                </td>
-                <!-- Общая потребность на склад -->
-                <td class="center">
-                  {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
-                </td>
-                <!-- Свободное кол-во -->
-                <td class="center">{{ cbed.quantity }}</td>
-                <!-- Кол-во -->
                 <td class="center">
                   {{
                     returnDeficit(
@@ -293,7 +290,26 @@
                     )
                   }}
                 </td>
-                <!-- Дефицит -->
+                <!-- Дефицит по комплектации -->
+                <td
+                  class="center"
+                  @click="
+                    openNeedsShipmentsToSclad(cbed, AssembleFilterTypeIzd.cbed)
+                  "
+                >
+                  <a class="href">{{ cbed.deficit_by_sclad }}</a>
+                </td>
+                <!-- Общая потребность на склад -->
+                <td class="center">
+                  {{ cbed.deficit }}
+                </td>
+                <!-- Общий дефицит -->
+                <td class="center">
+                  {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
+                </td>
+                <!-- Свободное кол-во -->
+                <td class="center">{{ cbed.quantity }}</td>
+                <!-- Кол-во -->
                 <td class="center">{{ cbed.in_kit }}</td>
                 <!-- В наборах -->
                 <td class="center">-</td>
@@ -418,8 +434,10 @@
                 <th rowspan="2">Материал</th>
 
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Дефицит по комплектации</th>
                 <th rowspan="2">Общая потребность на склад</th>
-                <th colspan="5">На складе</th>
+                <th rowspan="2">Общий дефицит</th>
+                <th colspan="4">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. деталей)</th>
                 <th colspan="4">Металлообработка</th>
                 <th rowspan="2">Документы</th>
@@ -428,7 +446,6 @@
               <tr>
                 <th>Свободное кол-во</th>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
                 <th>Заказано</th>
@@ -483,6 +500,12 @@
                 <!-- Материал -->
                 <td class="center">{{ det.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
+                <td class="center">
+                  {{
+                    returnDeficit(det.kolForIzd * state.me_kolvo, det.quantity)
+                  }}
+                </td>
+                <!-- Дефицит = Кол-во - потребность -->
                 <td
                   class="center"
                   @click="openNeedsShipmentsToSclad(det, 'detal')"
@@ -491,16 +514,14 @@
                 </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">
+                  {{ det.deficit }}
+                </td>
+                <!-- Дефицит = Кол-во - потребность -->
+                <td class="center">
                   {{ moreMinusNum(det.quantity - det.in_kit) }}
                 </td>
                 <!-- Свободное кол-во -->
                 <td class="center">{{ det.quantity }}</td>
-                <td class="center">
-                  {{
-                    returnDeficit(det.kolForIzd * state.me_kolvo, det.quantity)
-                  }}
-                </td>
-                <!-- Дефицит = Кол-во - потребность -->
                 <td class="center">{{ det.in_kit }}</td>
                 <!-- В наборах -->
                 <td class="center">{{ '-' }}</td>
@@ -610,8 +631,10 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Дефицит по комплектации</th>
                 <th rowspan="2">Общая потребность на склад</th>
-                <th colspan="3">На складе</th>
+                <th rowspan="2">Общий дефицит</th>
+                <th colspan="2">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="3">Заказано у поставщиков</th>
                 <th rowspan="2">Документы</th>
@@ -619,7 +642,6 @@
               </tr>
               <tr>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>Место</th>
                 <th>Заказано кол-во</th>
                 <th>Дата планируемого прихода</th>
@@ -632,16 +654,21 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ mat.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
-                <td class="center">{{ mat.shipments_kolvo }}</td>
-                <!-- Общая  потребность на склад -->
-                <td class="center">{{ mat.quantity }}</td>
-                <!-- Кол-во -->
                 <td class="center">
                   {{
                     returnDeficit(mat.kolForIzd * state.me_kolvo, mat.quantity)
                   }}
                 </td>
-                <!-- Дефицит -->
+                <!-- Дефицит по комплектации -->
+                <td class="center">{{ mat.shipments_kolvo }}</td>
+                <!-- Общая  потребность на склад -->
+                <td class="center">
+                  {{ mat.deficit }}
+                </td>
+                <!-- Общий дефицит -->
+                <td class="center">{{ mat.quantity }}</td>
+                <!-- Кол-во -->
+
                 <td class="center">{{ '-' }}</td>
                 <td
                   :class="
@@ -695,8 +722,10 @@
                 <th rowspan="2" style="width: 200px">Наименование</th>
                 <th rowspan="2">Кол-во на ед.</th>
                 <th rowspan="2">Потребность</th>
+                <th rowspan="2">Дефицит по комплектации</th>
                 <th rowspan="2">Общая потребность на склад</th>
-                <th colspan="3">На складе</th>
+                <th rowspan="2">Общий дефицит</th>
+                <th colspan="2">На складе</th>
                 <th rowspan="2">Статус <br />(со склада, деф. сборок)</th>
                 <th colspan="3">Заказано у поставщиков</th>
                 <th rowspan="2">Документы</th>
@@ -704,7 +733,6 @@
               </tr>
               <tr>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>Место</th>
                 <th>Заказано кол-во</th>
                 <th>Дата планируемого прихода</th>
@@ -717,14 +745,19 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ mat.kolForIzd * state.me_kolvo }}</td>
                 <!-- Потребность -->
-                <td class="center">{{ mat.shipments_kolvo }}</td>
-                <!-- Общая потребность на склад -->
-                <td class="center">{{ mat.quantity }}</td>
-                <!-- Кол-во -->
                 <td class="center">
                   {{ morePlusNums(mat.quantity - mat.shipments_kolvo) }}
                 </td>
-                <!-- Дефицит -->
+                <!-- Дефицит по комплектации -->
+                <td class="center">{{ mat.shipments_kolvo }}</td>
+                <!-- Общая потребность на склад -->
+                <td class="center">
+                  {{ mat.deficit }}
+                </td>
+                <!-- Общий дефицит -->
+                <td class="center">{{ mat.quantity }}</td>
+                <!-- Кол-во -->
+
                 <td class="center">{{ '-' }}</td>
                 <td
                   :class="
@@ -941,6 +974,7 @@ import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -1169,7 +1203,7 @@ const returnStatusHandle = (status, precent = '0') => {
   return returnStatus(status, precent);
 };
 
-const returnShipmentsDateModal = (izd, type = 'cbed') => {
+const returnShipmentsDateModal = (izd, type = AssembleFilterTypeIzd.cbed) => {
   state.izdForSchipment = { izd, type };
   state.shipmentKey = random(1, 999);
 };
@@ -1199,7 +1233,7 @@ const printInit = () => {
     font_size: '10pt',
     maxWidth: '100%',
     ignoreElements: ['btnelement']
-  });
+  } as any);
 };
 
 const createComplectKit = async () => {
@@ -1239,7 +1273,7 @@ const openCbed = (cbed, type_open = 'information') => {
   } else if (cbed?.assemble.length) {
     state.selected_assembly = cbed.assemble[0];
     state.selected_assembly.cbed = cbed;
-    state.selected_assembly.type_izd = 'cbed';
+    state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;
 
     state.keyAddWaybill = random(1, 999);
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
@@ -1365,7 +1399,7 @@ const initFetch = async () => {
   }
   state.loader = true;
   const { shipments } =
-    state.ass.type_izd === 'cbed'
+    state.ass.type_izd === AssembleFilterTypeIzd.cbed
       ? await cbedStore.getOneCbEdField({
           fields: 'shipments',
           id: state.ass.cbed.id
@@ -1380,8 +1414,12 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === 'cbed')
-          item.kol = returnCountIzd(item, state.ass.cbed, 'cbed');
+        if (state.ass.type_izd === AssembleFilterTypeIzd.cbed)
+          item.kol = returnCountIzd(
+            item,
+            state.ass.cbed,
+            AssembleFilterTypeIzd.cbed
+          );
 
         state.shipments_arr.push(item);
       }
@@ -1411,7 +1449,7 @@ const initFetch = async () => {
   await workingsStore.fetchAllWorkings();
 
   const ava =
-    state.ass.type_izd == 'cbed'
+    state.ass.type_izd === AssembleFilterTypeIzd.cbed
       ? await cbedStore.fetchCbedAva(state.ass.cbed.id)
       : await productStore.fetchProductAva(state.ass.cbed.id);
   state.loader = false;
