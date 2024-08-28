@@ -1,19 +1,19 @@
 <template>
-  <table>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th>№</th>
-        <th>Тип</th>
-        <th>Наименование</th>
-        <th>Дата</th>
-        <th>Примечание</th>
+  <table class="table-yui-kit">
+    <tbody>
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th">№</th>
+        <th class="table-yui-kit__th">Тип</th>
+        <th class="table-yui-kit__th">Наименование</th>
+        <th class="table-yui-kit__th">Дата</th>
+        <th class="table-yui-kit__th">Примечание</th>
       </tr>
       <tr>
         <td colspan="5">
-          <Search
+          <YSearch
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
-            :search_data="props.search_data"
+            :searchValue="props.search_data"
           />
         </td>
       </tr>
@@ -21,26 +21,26 @@
     <tr
       v-for="(file, inx) in props.documents"
       :key="file"
-      class="td-row"
+      class="table-yui-kit__tr"
       @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
       @dblclick="dbEvent(file)"
       :class="file.ban ? 'del_background' : ''"
-      :style="file.ava ? 'background: orange;' : ''"
+      :style="file.ava ? 'background: #EAF2FF;' : ''"
     >
-      <td class="center" style="width: 10px">{{ inx + 1 }}</td>
-      <td style="width: 10px">{{ file.type }}</td>
-      <td width="400px">{{ file.name }}</td>
-      <td width="100px">
+      <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+      <td class="table-yui-kit__td">{{ file.type }}</td>
+      <td class="table-yui-kit__td" width="400px">{{ file.name }}</td>
+      <td class="table-yui-kit__td" width="100px">
         {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
       </td>
-      <td class="width-350">{{ file.description }}</td>
+      <td class="table-yui-kit__td">{{ file.description }}</td>
     </tr>
 
-    <tr class="td-row">
-      <td>...</td>
-      <td width="400px">...</td>
-      <td>...</td>
-      <td class="width-350">...</td>
+    <tr class="table-yui-kit__td">
+      <td class="table-yui-kit__td">...</td>
+      <td class="table-yui-kit__td" width="400px">...</td>
+      <td class="table-yui-kit__td">...</td>
+      <td class="table-yui-kit__td" width="350px">...</td>
     </tr>
   </table>
 </template>
@@ -77,6 +77,67 @@ const keySearch = str => {
 </script>
 
 <style scoped>
+table.table-yui-kit {
+  overflow: hidden;
+  border: 0.5px solid #e0e0e0;
+  border-spacing: 0;
+  border-collapse: separate;
+  outline: none;
+  border-radius: 15px;
+}
+
+td.table-yui-kit__td {
+  border: none;
+  border-right: 0.5px solid #e0e0e0;
+}
+
+table.table-yui-kit th.table-yui-kit__th,
+table.table-yui-kit td.table-yui-kit__th {
+  border: none;
+  border-right: 0.5px solid #e0e0e0;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding: 13px 8px;
+  background-color: #f2f7ff;
+}
+
+table.table-yui-kit
+  > thead
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > thead
+  > tr.table-yui-kit__tr:not(:last-child)
+  > td,
+table.table-yui-kit
+  > tbody
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > tbody
+  > tr.table-yui-kit__tr:not(:last-child)
+  > td,
+table.table-yui-kit
+  > tfoot
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > tfoot
+  > tr.table-yui-kit__tr:not(:last-child)
+  > td,
+table.table-yui-kit > tr.table-yui-kit__tr:not(:last-child) > td,
+table.table-yui-kit
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > thead:not(:last-child),
+table.table-yui-kit > tbody:not(:last-child),
+table.table-yui-kit > tfoot:not(:last-child) {
+  padding: 10px 8px;
+  border-bottom: 0.5px solid #e0e0e0;
+}
+
 table {
   user-select: none;
   width: 890px;

@@ -452,8 +452,8 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@/utils/enum';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import { ProductionOperationType } from '@/utils/enums/common';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
@@ -720,16 +720,16 @@ const paginationFetch = async () => {
 };
 
 const callPagination = event => {
-  handleScroll(
+  handleScroll({
     event,
-    paginationFetch,
-    state.getAssemblesCount,
-    state.getAssembles.length,
-    changeScroll,
-    state.isScrolling,
-    '.scroll-table',
-    document
-  );
+    fetchFunction: paginationFetch,
+    filesCount: state.getAssemblesCount,
+    allFilesLength: state.getAssembles.length,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: '.scroll-table',
+    el: document
+  });
 };
 
 onBeforeMount(async () => {

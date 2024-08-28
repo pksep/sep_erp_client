@@ -142,9 +142,9 @@
 import { random } from 'lodash';
 import { returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@/utils/enum';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
+import { ProductionOperationType } from '@/utils/enums/common';
 import { showMessage } from '@/utils';
 import { eSelectSpan } from '@/utils/methods';
 import { computed, onMounted, reactive } from 'vue';

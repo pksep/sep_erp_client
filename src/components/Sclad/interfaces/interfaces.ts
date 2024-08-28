@@ -1,9 +1,14 @@
-import { ProductionOperationType } from '@/utils/enum';
+import { ProductionOperationType } from '@/utils/enums/common';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
   provider = 'Поставщики',
   assembly = 'Сборка'
+}
+
+export enum AssemblyTypeIzdEnum {
+  cbed = 'cbed',
+  prod = 'prod'
 }
 
 export interface IModalEditTreatmentProps {
