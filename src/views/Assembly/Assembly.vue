@@ -378,7 +378,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
 
     <ModalCbed
@@ -437,6 +438,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -460,7 +462,8 @@ const state = reactive({
   keyOperationPathModal: null,
   key_operation_m: 0,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
 
   assemble_props: null,
@@ -671,7 +674,11 @@ const returnFirstDate = ass => {
 };
 
 const returnShipmentsDateModal = (izd, type) => {
-  state.izdForSchipment = { izd, type: type };
+  state.typeForShipment =
+    type === AssembleFilterTypeIzd.cbed
+      ? EntityTypes.cbed
+      : EntityTypes.product;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 

@@ -513,7 +513,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalProductList
       v-if="state.selectDetal"
@@ -550,7 +551,7 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@/utils/enums/common';
+import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -611,8 +612,8 @@ const state = reactive({
 
   showZagParam: false,
   showNormTime: false,
-
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
 
   selectStatusOperationFromProps: null,
   metallowokingSet: null,
@@ -818,7 +819,8 @@ const returnShipmentsDateModal = async metal => {
   if (!metal?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd: metal.entity, type: 'detal' };
+  state.typeForShipment = EntityTypes.detal;
+  state.idForSchipment = metal.entity.id;
 };
 
 const findMarks = (operation_id, marks) => {

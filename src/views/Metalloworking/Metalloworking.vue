@@ -413,7 +413,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalDetal
       :key="state.detalModalKey"
@@ -462,6 +463,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { handleScroll } from '@/utils/pagination';
+import { EntityTypes } from '@/utils/enums/common';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -490,7 +492,8 @@ const state = reactive({
   span: null,
   selectMetalloworking: null,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   type_open_user: null,
   detalModalKey: random(1, 999),
   parametrs_detal: false,
@@ -701,7 +704,8 @@ const openOperation = async () => {
 
 const returnShipmentsDateModal = izd => {
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd, type: 'detal' };
+  state.typeForShipment = EntityTypes.detal;
+  state.idForSchipment = izd.id;
 };
 
 const exportToExcel = () => {

@@ -72,7 +72,8 @@
         <ModalShipmentsToIzed
           v-if="state.shipments_key"
           :key="state.shipments_key"
-          :izd="state.izd_for_shipments"
+          :id="state.idForSchipment"
+          :type="state.typeForShipment"
           :acess="props.acess"
         />
         <ModalCbed
@@ -106,6 +107,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const scladStore = useScladStore();
 
@@ -121,7 +123,8 @@ const state = reactive({
   izd: null,
 
   shipments_key: null,
-  izd_for_shipments: null,
+  idForSchipment: null,
+  typeForShipment: null,
 
   all_needs_count: 0,
 
@@ -140,7 +143,9 @@ const getCountForIzd = izd => {
 };
 
 const showShipments = (izd, type) => {
-  state.izd_for_shipments = { izd, type };
+  state.typeForShipment =
+    type === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = izd.id;
   state.shipments_key = random(1, 999);
 };
 

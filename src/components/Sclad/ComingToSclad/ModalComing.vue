@@ -488,7 +488,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
 
     <ModalKitsList
@@ -538,16 +539,11 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
 import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const workingsStore = useWorkingStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -607,7 +603,8 @@ const state = reactive({
   parametrs_detal: null,
   productModalKey: random(1, 999),
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
 
   kitsListKey: null,
@@ -1024,29 +1021,20 @@ const showInformIzdel = (id, type) => {
 
 const returnShipmentsDateModal = async prod => {
   state.loader = true;
-  let { type } = prod;
+  const { type } = prod;
   const { id } = prod;
-  let res = null;
   if (!id || !type)
     return showMessage('', 'Не удалось получить заказы #1', 'i');
 
-  if (type == 'cbed')
-    res = await cbedStore.getOneCbEdField({ fields: 'shipments', id });
-  if (type == 'prod')
-    res = await productStore.fetchIncludesProduct({
-      includes: ['shipments'],
-      id
-    });
+  if (type == 'cbed') state.typeForShipment = EntityTypes.cbed;
+  if (type == 'prod') state.typeForShipment = EntityTypes.product;
+
   if (type == 'met' || type == 'detal') {
-    res = await detalStore.fetchIncludesDetal({
-      includes: ['shipments'],
-      id
-    });
-    if (type == 'met') type = 'detal';
+    state.typeForShipment = EntityTypes.detal;
   }
 
-  const izd = { izd: prod, ...res };
-  state.izdForSchipment = { izd, type: type };
+  state.typeForShipment = type;
+  state.idForSchipment = id;
   state.shipmentKey = random(1, 999);
 
   state.loader = false;

@@ -251,7 +251,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
@@ -314,6 +315,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { dateToFormat } from '@/utils';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -338,7 +340,8 @@ const state = reactive({
   assemblesSearchString: '',
   assemblesCurrentPage: 1,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -446,8 +449,11 @@ const showOperationLength = obj => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd.id) return false;
-
-  state.izdForSchipment = { izd, type: state.selectedAss?.type_izd };
+  state.typeForShipment =
+    state.selectedAss?.type_izd === EntityTypes.cbed
+      ? EntityTypes.cbed
+      : EntityTypes.product;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 

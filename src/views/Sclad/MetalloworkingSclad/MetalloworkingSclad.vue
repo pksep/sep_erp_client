@@ -353,7 +353,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       :acess="state.hasAcess"
     />
     <ModalDetal
@@ -424,6 +425,7 @@ import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -444,7 +446,8 @@ const state = reactive({
 
   span: null,
   selectMetalloworking: null,
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
 
   detalModalKey: random(1, 999),
   parametrs_detal: false,
@@ -674,7 +677,8 @@ const toSetOrdersMetal = async work => {
 
 const returnShipmentsDateModal = izd => {
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd, type: 'detal' };
+  state.typeForShipment = EntityTypes.detal;
+  state.idForSchipment = izd.id;
 };
 
 const OpenWorkersForIzd = metal => {
