@@ -252,7 +252,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       :acess="state.hasAcess"
     />
     <ModalDescription
@@ -334,7 +335,8 @@ const state = reactive({
   cbedsIds: [],
   productIds: [],
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),

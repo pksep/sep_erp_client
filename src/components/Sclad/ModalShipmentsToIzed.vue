@@ -6,11 +6,13 @@
         <h3>Список заказов</h3>
         <p v-if="state.izdels">
           Для
-          <strong v-if="props.izd?.type == 'cbed'">Сборки:</strong>
-          <strong v-if="props.izd?.type == 'detal'">Детали:</strong>
-          <strong v-if="props.izd?.type == 'prod'">Изделия:</strong>
-          <strong v-if="props.izd?.type == 'material'">Материала:</strong>
-          {{ props.izd?.izd?.name }}
+          <strong v-if="props?.type === EntityTypes.cbed">Сборки:</strong>
+          <strong v-if="props?.type === EntityTypes.detal">Детали:</strong>
+          <strong v-if="props?.type === EntityTypes.product">Изделия:</strong>
+          <strong v-if="props?.type === EntityTypes.material"
+            >Материала:</strong
+          >
+          {{ state.izdels?.name }}
         </p>
         Обозначение: <strong>{{ state.izdels?.designation }}</strong>
         <br /><span class="title_block">Заказы покупателей:</span>
@@ -113,7 +115,7 @@
 import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import { reactive, onMounted } from 'vue';
+import { reactive, onMounted, onBeforeMount } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -121,6 +123,7 @@ import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { dateToFormat } from '@/utils';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -154,14 +157,14 @@ const unmountUpdateTreatment = treatment => {
   state.sclad_arr.forEach(item => {
     if (item.id === treatment?.id) {
       item.count_shipments = treatment.count_shipments;
-      counAllKolvoIzd(props.izd);
+      counAllKolvoIzd({ izd: state.izdels, type: props.type });
     }
   });
 };
 
 const unmountDeleteTreatment = treatmentId => {
   state.sclad_arr = state.sclad_arr.filter(item => item.id !== treatmentId);
-  counAllKolvoIzd(props.izd);
+  counAllKolvoIzd({ izd: state.izdels, type: props.type });
 };
 
 const openShipments = id => {
@@ -182,14 +185,13 @@ const returnShipmentsKolvo = shipments => {
 };
 
 const computedShipments = async () => {
-  const { type } = props.izd;
-  state.izdels = props.izd?.izd;
   state.loader = true;
 
   let WI = [];
-  switch (type) {
-    case 'detal':
+  switch (props.type) {
+    case EntityTypes.detal:
       {
+        state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, working_items } =
           await detalStore.fetchIncludesDetal({
             id: state.izdels?.id,
@@ -199,8 +201,9 @@ const computedShipments = async () => {
         state.shipments_arr = shipments || [];
       }
       break;
-    case 'cbed':
+    case EntityTypes.cbed:
       {
+        state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
           fields: 'shipments'
@@ -213,8 +216,11 @@ const computedShipments = async () => {
         state.shipments_arr = shipments || [];
       }
       break;
-    case 'prod':
+    case EntityTypes.product:
       {
+        state.izdels = await productStore.getAllProductById({
+          id: props.id
+        });
         const { shipments, working_items } =
           await productStore.fetchIncludesProduct({
             id: state.izdels?.id,
@@ -229,12 +235,12 @@ const computedShipments = async () => {
       return destroyModalF();
   }
 
-  counAllKolvoIzd(props.izd);
-  sortedShipmentsAndWorkings(props.izd, WI);
+  counAllKolvoIzd({ izd: state.izdels, type: props.type });
+  sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type }, WI);
   state.loader = false;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   await computedShipments();
 });
 </script>

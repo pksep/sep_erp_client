@@ -230,7 +230,8 @@
       :type="'prod'"
     />
     <ModalShipmentsToIzed
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
@@ -263,6 +264,7 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
+import { EntityTypes } from '@/utils/enums/common';
 
 const productStore = useProductStore();
 const deficitStore = useDeficitStore();
@@ -285,7 +287,8 @@ const state = reactive({
 
   loader: false,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   toProductionArr: [],
 
   selectEnumStatus: 'Все',
@@ -364,8 +367,8 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd?.id) return false;
-
-  state.izdForSchipment = { izd, type: 'prod' };
+  state.typeForShipment = EntityTypes.product;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 
