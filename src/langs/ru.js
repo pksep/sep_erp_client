@@ -131,5 +131,11 @@ export default {
     piece: 'штука',
     liter: 'литр',
     'cubic meter': 'кубический метр'
+  },
+  entityNames: {
+    detal: 'Деталь',
+    material: 'Материал',
+    product: 'Изделие',
+    cbed: 'Сборочная единица'
   }
 };

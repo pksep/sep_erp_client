@@ -6,6 +6,11 @@ export enum TypeComing {
   assembly = 'Сборка'
 }
 
+export enum AssemblyTypeIzdEnum {
+  cbed = 'cbed',
+  prod = 'prod'
+}
+
 export interface IModalEditTreatmentProps {
   treatment: any;
   type_treatment: string;

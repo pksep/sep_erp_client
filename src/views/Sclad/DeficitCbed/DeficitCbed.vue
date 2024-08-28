@@ -338,7 +338,7 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 };
 
 const keySearchCb = v => {
-  cbedStore.searchCbed(String(v));
+  cbedStore.searchCbed(String(v).trim());
 };
 
 const toSetOrders = shipments => {
