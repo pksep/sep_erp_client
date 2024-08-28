@@ -6,19 +6,16 @@
       ref="allFilesLink"
     />
     <div class="type-issue">
-      <template
-        v-for="[title, status] of Object.entries(categoriesActive)"
-        :key="title"
+      <YButton
+        v-for="item of state.categories"
+        :key="item.title"
+        :class="{ active: item.active }"
+        type="ghost"
+        size="medium"
+        @click="e => changeCategoriesType(item)"
       >
-        <YButton
-          :class="{ active: status }"
-          type="ghost"
-          size="medium"
-          @click="e => getType(getGivenType(title), e.target)"
-        >
-          {{ title }}
-        </YButton>
-      </template>
+        {{ item.title }}
+      </YButton>
     </div>
 
     <div class="scroll-table" ref="scrollRef" style="height: 600px">
@@ -38,15 +35,9 @@ import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
+import { ICategoriesFile } from './interfaces/file-window';
 
 const categoriesFiles = ['Все', 'Архив', 'DXF', 'Без связи', 'Без типа'];
-
-const categories = [
-  'Медиа (тип МД)',
-  'Конструкторская документация (тип КД)',
-  'Чертежи (тип ЧЖ)',
-  'Сопутствующие документы (тип СД)'
-];
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
@@ -61,7 +52,14 @@ const state = reactive({
   isScrolling: false,
   currentPage: 1,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
-  filesByParams: computed(() => filesStore.filesByParams)
+  filesByParams: computed(() => filesStore.filesByParams),
+  categories: [
+    { title: 'Медиа (тип МД)', active: false },
+    { title: 'PDF', active: false },
+    { title: 'Конструкторская документация (тип КД)', active: false },
+    { title: 'Чертежи (тип ЧЖ)', active: false },
+    { title: 'Сопутствующие документы (тип СД)', active: false }
+  ]
 });
 
 const scrollRef = ref(null);
@@ -84,27 +82,12 @@ const fetchFiles = async () => {
   });
 };
 
-const getGivenType = (types: string) => String(types).slice(-3).split(')')[0];
+const changeCategoriesType = (item: ICategoriesFile): void => {
+  state.categories.map(el => (el.active = false));
+  item.active = true;
 
-const categoriesActive = new Object();
-
-for (const element of categories) {
-  if (element === categories[0]) {
-    categoriesActive[element] = true;
-  }
-  categoriesActive[element] = false;
-}
-
-const toggleIsActive = (item, objects) => {
-  for (const [key, val] of Object.entries(objects)) {
-    if (objects[item] && key === item) {
-      break;
-    } else if (objects[key]) {
-      objects[key] = !val;
-    } else if (item !== undefined) {
-      objects[item] = !val;
-    }
-  }
+  const categoriestTitle = String(item.title).slice(-3).split(')')[0];
+  getType(categoriestTitle);
 };
 
 const getType = async (types, e = state.targetLink) => {
@@ -124,8 +107,6 @@ const getType = async (types, e = state.targetLink) => {
     default:
       break;
   }
-
-  toggleIsActive(e.textContent, categoriesActive);
 
   if (state.currentParam === types) return;
   state.loader = true;
