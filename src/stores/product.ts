@@ -4,6 +4,8 @@ import {
   GetOneProductDto,
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
+import { myQuantityForDeficit } from '@/utils/deficits';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -245,6 +247,17 @@ export const useProductStore = defineStore('product', {
       this.addProductsPagination(res);
       return res;
     },
+    /**
+     * Получаем все дефицитные позиции для Изделия
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/product/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
+    },
     clearProduct() {
       this._product = [];
     },
@@ -300,10 +313,10 @@ export const useProductStore = defineStore('product', {
         this._middleware_state = this._product;
 
       this._product = this._middleware_state;
-      if (status == 'Все') return false;
+      if (status === 'Все') return false;
       this._product = this._product.filter(el => {
-        if (status == 'Заказано' && isShipments(el)) return el;
-        else if (status == 'Не заказано' && !isShipments(el)) return el;
+        if (status === 'Заказано' && isShipments(el)) return el;
+        else if (status === 'Не заказано' && !isShipments(el)) return el;
       });
 
       function isShipments(izd) {
@@ -318,11 +331,11 @@ export const useProductStore = defineStore('product', {
         this._middleware_state = this._product;
 
       this._product = this._middleware_state;
-      if (props.status == 'Все') return false;
+      if (props.status === 'Все') return false;
 
       this._product = this._product.filter(el => {
-        if (props.status == 'Общий' && el.deficit < 0) return el;
-        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+        if (props.status === 'Общий' && el.deficit < 0) return el;
+        if (props.status === 'По заказам покупателя' && el.shipments_kolvo > 0)
           return el;
       });
 
@@ -333,6 +346,14 @@ export const useProductStore = defineStore('product', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        product =>
+          (product.my_kolvo = myQuantityForDeficit(product, IzdType.product))
+      );
+
+      this.addAllProduct(result);
     }
   }
 });

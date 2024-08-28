@@ -312,13 +312,12 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDeficitStore } from '@/stores/deficit';
 import { useDetalStore } from '@/stores/detal';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const deficitStore = useDeficitStore();
+
 const state = reactive({
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
@@ -509,14 +508,14 @@ const openNeedsShipmentsToSclad = izd => {
 const clearAllDetal = async () => {
   state.loader = true;
   detalStore.clearDetal();
-  await deficitStore.fetchDeficitDetal();
+  await detalStore.fetchDeficit();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
   detalStore.reverseMidlevareDetal();
-  await deficitStore.fetchDeficitDetal();
+  await detalStore.fetchDeficit();
   state.loader = false;
 });
 </script>
