@@ -1,9 +1,8 @@
 <template>
   <div>
+    <h3>База файлов</h3>
     <div class="nav-base-file-page">
       <div class="left-div-bfp">
-        <h3>База файлов</h3>
-
         <FileWindow
           @getFilesToClick="getFilesToClick"
           @dbPushFile="dbPushFile"
@@ -223,12 +222,9 @@ const exitModalAttach = () => {
 }
 
 .nav-base-file-page {
-  display: flex;
-}
-
-.right-div-bfp {
-  width: 414px;
-  margin-left: 10px;
+  display: grid;
+  grid-template-columns: 0.7fr 0.5fr;
+  gap: 2rem;
 }
 
 .btn-control {

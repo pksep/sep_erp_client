@@ -35,13 +35,6 @@
       </td>
       <td class="table-yui-kit__td">{{ file.description }}</td>
     </tr>
-
-    <tr class="table-yui-kit__tr">
-      <td class="table-yui-kit__td">...</td>
-      <td class="table-yui-kit__td">...</td>
-      <td class="table-yui-kit__td">...</td>
-      <td class="table-yui-kit__td">...</td>
-    </tr>
   </table>
 </template>
 <script setup lang="ts">
@@ -99,8 +92,8 @@ table.table-yui-kit td.table-yui-kit__td:not(:last-child) {
 }
 
 table.table-yui-kit tr.active {
-   background-color: #EAF2FF;
-   color: inherit;
+  background-color: #eaf2ff;
+  color: inherit;
 }
 
 table.table-yui-kit th.table-yui-kit__th {

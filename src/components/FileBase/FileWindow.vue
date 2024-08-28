@@ -12,7 +12,7 @@
         :class="{ active: item.active }"
         type="ghost"
         size="medium"
-        @click="e => changeCategoriesType(item,e.target)"
+        @click="e => changeCategoriesType(item, e.target)"
       >
         {{ item.title }}
       </YButton>
@@ -55,7 +55,6 @@ const state = reactive({
   filesByParams: computed(() => filesStore.filesByParams),
   categories: [
     { title: 'Медиа (тип МД)', active: false },
-    { title: 'PDF', active: false },
     { title: 'Конструкторская документация (тип КД)', active: false },
     { title: 'Чертежи (тип ЧЖ)', active: false },
     { title: 'Сопутствующие документы (тип СД)', active: false }
@@ -82,12 +81,15 @@ const fetchFiles = async () => {
   });
 };
 
-const changeCategoriesType = async (item: ICategoriesFile,e): void => {
+const changeCategoriesType = async (item: ICategoriesFile, e): void => {
   state.categories.map(el => (el.active = false));
   item.active = true;
 
-  const categoriestTitle = String(item.title).slice(-3).split(')')[0];
-  await getType(categoriestTitle,e);
+  const categoriestTitle =
+    item.title !== 'PDF'
+      ? String(item.title).slice(-3).split(')')[0]
+      : item.title;
+  await getType(categoriestTitle, e);
 };
 
 const getType = async (types, e = state.targetLink) => {
