@@ -286,9 +286,9 @@
             </td>
             <!-- Готовность -->
             <td class="center" id="th11">
-              {{ assemble?.KOLVO_COLLECTED > 0 ? 'Да' : 'Нет' }} <br />
+              {{ assemble?.collected > 0 ? 'Да' : 'Нет' }} <br />
               <span style="font-size: 12px; font-weight: normal"
-                >{{ assemble.KOLVO_COLLECTED }} |
+                >{{ assemble.collected }} |
                 {{ transmittedMinusAccepted(assemble) }}</span
               >
             </td>
@@ -717,8 +717,8 @@ const exportToExcel = async () => {
   window.location.href = mediaType;
 };
 
-const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
-  return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
+const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
+  return moreMinusNum(submitted - kolvo_create);
 };
 
 const toSetOrders = async shipments => {

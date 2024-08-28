@@ -147,7 +147,7 @@
               </td>
               <!-- Надо собрать  -->
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass?.KOLVO_COLLECTED }}
+                {{ ass?.collected }}
               </td>
               <!-- Собрано -->
             </tr>
@@ -199,7 +199,7 @@
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
-                {{ ass.KOLVO_SUBMITTED }}
+                {{ ass.submitted }}
               </td>
               <!-- Передано на сборку -->
               <td
@@ -617,18 +617,18 @@ const selectObject = ass => {
   console.log(ass);
 };
 
-const needCollect = ({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) => {
+const needCollect = ({ collected, kolvo_shipments, kolvo_create }) => {
   const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+  const actualCollected = moreMinusNum(collected - kolvo_create);
   return moreMinusNum(actualShipments - actualCollected);
 };
 
-const collectedInSclad = ({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) => {
-  return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+const collectedInSclad = ({ collected, submitted }) => {
+  return moreMinusNum(collected - submitted);
 };
 
-const leftSubmitted = ({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) => {
-  const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+const leftSubmitted = ({ submitted, collected }) => {
+  const left_submited = moreMinusNum(collected - submitted);
   return left_submited;
 };
 

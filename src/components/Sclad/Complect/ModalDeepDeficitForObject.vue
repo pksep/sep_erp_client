@@ -657,7 +657,7 @@ const unmount_operation_path_metal = async metall => {
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
     if (item.parent_id === state.izdel.id) {
-      item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
+      item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
       if (type === 'cbed' || type === 'detal') {
         const { needs_by_parent_scald_orders } =
           await scladStore.fetchNeedsByParent({
@@ -674,7 +674,7 @@ const appendCollectedCountParent = async (item, type) => {
   }
 
   if (item.parent_type === 'product') {
-    item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
+    item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
     const { needs_by_parent_scald_orders } =
       await scladStore.fetchNeedsByParent({
         type,
@@ -686,7 +686,7 @@ const appendCollectedCountParent = async (item, type) => {
   } else if (item.parent_type === 'cbed') {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
-      item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
+      item.KOLVO_COLLECTED_PARENT = find.collected;
 
       const { needs_by_parent_scald_orders } =
         await scladStore.fetchNeedsByParent({
@@ -793,11 +793,11 @@ const pushingComplect = async () => {
       quantity: cbed.quantity
     };
 
-    const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
+    const { collected } = await assembleStore.countValueKitByObj({
       izd_id: cbed.id,
       izd_type: 'cbed'
     });
-    item.KOLVO_COLLECTED = KOLVO_COLLECTED;
+    item.collected = collected;
 
     state.izdel.cbs.push(item);
   }
@@ -851,8 +851,7 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 const leftToDoIzd = () => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
-  const newCollected =
-    props.assembly?.KOLVO_COLLECTED - props.assembly?.kolvo_create;
+  const newCollected = props.assembly?.collected - props.assembly?.kolvo_create;
   return moreMinusNum(leftToDesignation - newCollected);
 };
 
