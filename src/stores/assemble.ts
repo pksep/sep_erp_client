@@ -10,17 +10,6 @@ import {
   GetByTypeOperationDto
 } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-
-export interface IFetchAssemblePagination {
-  page: number;
-  isBan: boolean;
-  cbedIds: number[];
-  searchString: string;
-  type_izd: AssembleFilterTypeIzd;
-  sortReadines: string;
-  responsibleUserId: number;
-}
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -41,9 +30,7 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
-    async fetchAssemblePagination(
-      data: IFetchAssemblePagination
-    ): Promise<boolean | void> {
+    async fetchAssemblePagination(data) {
       const res = await Req(`api/assemble/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -55,7 +42,7 @@ export const useAssembleStore = defineStore('assemble', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.allAssemble(result, data.sortReadines);
+      this.allAssemble(result);
     },
     async fetchAssemblePlan(data) {
       const res = await Req(`api/assemble/asstoplan`, {
@@ -330,7 +317,7 @@ export const useAssembleStore = defineStore('assemble', {
       this._assembleCount = res.rows.length ? res.count : 0;
       this._assembles = this._assembles.concat(res.rows);
     },
-    allAssemble(result, sortReadiness?: string) {
+    allAssemble(result) {
       const arr = [];
       this._assembleCount = result?.count || 0;
 
@@ -339,11 +326,6 @@ export const useAssembleStore = defineStore('assemble', {
         if ((ass.cbed && ass.cbed?.techProcesses) || []) {
           ass.tech_process = ass.cbed?.techProcesses || [];
         }
-        /**
-         * @TODO Удалить, и перенести подсчет на бэк в KOLVO_COLLECTED и KOLVO_COLLECTED
-         */
-        if (sortReadiness === 'yes' && ass.KOLVO_COLLECTED < 0) continue;
-        if (sortReadiness === 'no' && ass.KOLVO_COLLECTED > 0) continue;
         arr.push(ass);
       }
       if (!arr.length) {

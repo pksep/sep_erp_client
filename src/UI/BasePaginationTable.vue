@@ -173,17 +173,16 @@ const paginationFetch = async () => {
 const callPagination = event => {
   if (scrollRef.value) {
     state.loader = true;
-    handleScroll({
+    handleScroll(
       event,
-      fetchFunction: paginationFetch,
-      filesCount: props.totalItemsCount,
-      allFilesLength: props.itemsLength,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
-      scrollElement: `.${props.type}`,
-      el: document
-    });
-
+      paginationFetch,
+      props.totalItemsCount,
+      props.itemsLength,
+      changeScroll,
+      state.isScrolling,
+      `.${props.type}`,
+      document
+    );
     state.loader = false;
   }
 };

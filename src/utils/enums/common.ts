@@ -29,10 +29,3 @@ export enum ProductionOperationType {
    */
   metalworking = 'metall'
 }
-
-export enum EntityTypes {
-  detal = 'detal',
-  cbed = 'cbed',
-  product = 'product',
-  material = 'material'
-}

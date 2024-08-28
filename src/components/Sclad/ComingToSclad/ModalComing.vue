@@ -161,7 +161,7 @@
                     >
                       <unicon name="check" fill="royalblue" width="20" />
                     </th>
-                    <th>Обозначение</th>
+                    <th>Артикул</th>
                     <th>Наименование</th>
                     <th>Заказано/Сделано/Осталось</th>
                     <th>ЕИ</th>

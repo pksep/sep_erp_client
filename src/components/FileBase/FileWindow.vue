@@ -1,24 +1,23 @@
 <template>
   <div>
-    <YSwitch
-      :items="categoriesFiles"
-      @click="e => getType('all', e.target)"
-      ref="allFilesLink"
-    />
     <div class="type-issue">
-      <template
-        v-for="[title, status] of Object.entries(categoriesActive)"
-        :key="title"
+      <span @click="e => getType('all', e.target)" ref="allFilesLink"
+        >Все
+      </span>
+      <span @click="e => getType('ban', e.target)">Архив</span>
+      <span @click="e => getType('DXF', e.target)">DXF</span>
+      <span @click="e => getType('noTies', e.target)">Без связи</span>
+      <span @click="e => getType('nonType', e.target)">Без типа</span>
+    </div>
+    <div class="type-issue">
+      <span @click="e => getType('МД', e.target)">Медиа (тип МД)</span>
+      <span @click="e => getType('КД', e.target)"
+        >Конструкторская документация (тип КД)</span
       >
-        <YButton
-          :class="{ active: status }"
-          type="ghost"
-          size="medium"
-          @click="e => getType(getGivenType(title), e.target)"
-        >
-          {{ title }}
-        </YButton>
-      </template>
+      <span @click="e => getType('ЧЖ', e.target)">Чертежи (тип ЧЖ)</span>
+      <span @click="e => getType('СД', e.target)"
+        >Сопутствующие документы (тип СД)</span
+      >
     </div>
 
     <div class="scroll-table" ref="scrollRef" style="height: 600px">
@@ -38,15 +37,6 @@ import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
-
-const categoriesFiles = ['Все', 'Архив', 'DXF', 'Без связи', 'Без типа'];
-
-const categories = [
-  'Медиа (тип МД)',
-  'Конструкторская документация (тип КД)',
-  'Чертежи (тип ЧЖ)',
-  'Сопутствующие документы (тип СД)'
-];
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
@@ -84,55 +74,16 @@ const fetchFiles = async () => {
   });
 };
 
-const getGivenType = (types: string) => String(types).slice(-3).split(')')[0];
-
-const categoriesActive = new Object();
-
-for (const element of categories) {
-  if (element === categories[0]) {
-    categoriesActive[element] = true;
-  }
-  categoriesActive[element] = false;
-}
-
-const toggleIsActive = (item, objects) => {
-  for (const [key, val] of Object.entries(objects)) {
-    if (objects[item] && key === item) {
-      break;
-    } else if (objects[key]) {
-      objects[key] = !val;
-    } else if (item !== undefined) {
-      objects[item] = !val;
-    }
-  }
-};
-
 const getType = async (types, e = state.targetLink) => {
-  switch (e.textContent) {
-    case 'Все':
-      types = 'all';
-      break;
-    case 'Архив':
-      types = 'ban';
-      break;
-    case 'Без связи':
-      types = 'noTies';
-      break;
-    case 'Без типа':
-      types = 'nonType';
-      break;
-    default:
-      break;
-  }
-
-  toggleIsActive(e.textContent, categoriesActive);
-
   if (state.currentParam === types) return;
   state.loader = true;
   filesStore.cleaerAllFiles();
   state.searchData = '';
+  if (state.targetLink) state.targetLink.style.color = 'black';
+
   state.targetLink = e;
 
+  state.targetLink.style.color = '#0c40dd';
   state.currentPage = 1;
   switch (types) {
     case 'all':
@@ -176,16 +127,16 @@ const changeScroll = parametr => {
 };
 
 const callPagination = event => {
-  handleScroll({
+  handleScroll(
     event,
-    fetchFunction: paginationFetch,
-    filesCount: state.filesByParamsCount,
-    allFilesLength: state.filesByParams.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
-    scrollElement: '.scroll-table',
-    el: document
-  });
+    paginationFetch,
+    state.filesByParamsCount,
+    state.filesByParams.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
 };
 
 onMounted(async () => {
@@ -212,25 +163,3 @@ onUnmounted(() => {
   });
 });
 </script>
-
-<style scoped>
-.scroll-table {
-  padding: 1rem;
-  background-color: white;
-  border-radius: 10px;
-  border: 0.5px solid #e0e0e0;
-}
-
-.type-issue {
-  display: flex;
-  flex-direction: row;
-  margin-top: 20px;
-  place-content: space-between;
-  button {
-    padding: 20px 10px;
-    &.active {
-      background-color: white;
-    }
-  }
-}
-</style>

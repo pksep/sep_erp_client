@@ -1,5 +1,11 @@
 <template>
   <div>
+    <img
+      v-if="!state.is_prod"
+      src="@/assets/img/test_server.png"
+      alt="TEST SERVER!!!"
+      class="test_server_logo"
+    />
     <InformFolder
       :title="state.getTitleInform"
       :message="state.getMessageInform"
@@ -32,6 +38,7 @@
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
+import PATH_TO_SERVER from '@/utils/path';
 import HeadersNav from '@/UI/HeaderNav';
 import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Chat';
@@ -54,7 +61,9 @@ const state = reactive({
   getTitleInform: computed(() => globalStore.getTitleInform),
   getMessageInform: computed(() => globalStore.getMessageInform),
   getTypeInform: computed(() => globalStore.getTypeInform),
-  getKeyInform: computed(() => globalStore.getKeyInform)
+  getKeyInform: computed(() => globalStore.getKeyInform),
+
+  is_prod: PATH_TO_SERVER === 'http://server.npoamotiv.ru/'
 });
 
 const unAuth = () => authStore.unAuth();
@@ -102,18 +111,19 @@ h3 {
 }
 
 table {
-  /*  border: 1px solid #d3d3d3; */
-  /* border-collapse: collapse; */
+  border: 1px solid #d3d3d3;
+  border-collapse: collapse;
+  margin-top: 10px;
   font-size: 16px;
 }
 
 th {
-  /* border: 1px solid #d3d3d3; */
-  /* padding: 6px !important; */
+  border: 1px solid #d3d3d3;
+  padding: 6px !important;
 }
 
 td {
-  /* border: 1px solid #d3d3d3; */
+  border: 1px solid #d3d3d3;
   padding: 5px;
   white-space: pre-wrap;
 }

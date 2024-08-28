@@ -543,7 +543,7 @@ const changeParametrs = (val, inst, inx) => {
 };
 
 const exit = () => {
-  router.push('/basedetals');
+  router.back();
   navigationStore.delitPathNavigate(route.path);
 };
 

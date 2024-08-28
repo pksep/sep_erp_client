@@ -131,11 +131,5 @@ export default {
     piece: 'piece',
     liter: 'liter',
     'cubic meter': 'cubic meter'
-  },
-  entityNames: {
-    detal: 'Part',
-    material: 'Material',
-    product: 'Product',
-    cbed: 'Assembly unit'
   }
 };

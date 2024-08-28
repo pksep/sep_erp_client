@@ -6,9 +6,7 @@
         <div v-if="state.izdel">
           <h3>
             Краткий Дефицит на комплектацию
-            {{
-              state.assembly?.type_izd === IzdType.cbed ? 'Сборки' : 'Изделия'
-            }}
+            {{ state.assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
             <button
               v-if="state.hasAcess"
               class="btn-small btn-add"
@@ -415,7 +413,6 @@ import { useScladStore } from '@/stores/sclad';
 import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -509,7 +506,7 @@ const pushingComplect = async () => {
 
       const { needs_by_parent_scald_orders } =
         await scladStore.fetchNeedsByParent({
-          type: IzdType.cbed,
+          type: 'cbed',
           id: cbed.id,
           parent_id: state.izdel.id,
           parent_type: state.assembly.type_izd
@@ -552,7 +549,7 @@ const pushingComplect = async () => {
 
       const { needs_by_parent_scald_orders } =
         await scladStore.fetchNeedsByParent({
-          type: IzdType.detal,
+          type: 'detal',
           id: detal.id,
           parent_id: state.izdel.id,
           parent_type: state.assembly.type_izd
@@ -620,11 +617,11 @@ const pushingComplect = async () => {
 const setObject = (obj, type) => {
   if (!obj.id) return;
 
-  if (type === IzdType.detal) {
+  if (type === 'detal') {
     state.parametrs_detal = obj?.id;
     state.detalModalKey = random(1, 999);
   }
-  if (type === IzdType.cbed) {
+  if (type === 'cbed') {
     state.parametrs_cbed = obj?.id;
     state.cbedModalKey = random(1, 999);
   }
@@ -634,24 +631,29 @@ const returnFirstDate = (shipments, znach_return = 1) => {
   return returnShipmentsDate(shipments, znach_return);
 };
 
-/**
- * Отображает сколько осталось собрать с учетом уже собранных наборов
- */
 const leftToDoIzd = () => {
   const leftToDesignation =
-    state.assembly?.kolvo_shipments - state.assembly?.KOLVO_COLLECTED;
-  return moreMinusNum(leftToDesignation);
+    state.assembly?.kolvo_shipments - state.assembly?.kolvo_create;
+  const newCollected =
+    state.assembly?.KOLVO_COLLECTED - state.assembly?.kolvo_create;
+  return moreMinusNum(leftToDesignation - newCollected);
 };
 
 const freeQuantity = ({ quantity, in_kit }) => {
   return moreMinusNum(quantity - in_kit);
 };
 
-const falseStatus = () => 'Не заказано';
+const falseStatus = () => {
+  return 'Не заказано';
+};
 
-const trueStatus = () => 'Заказано';
+const trueStatus = () => {
+  return 'Заказано';
+};
 
-const morePlusNums = (nums: number) => lessPlusNum(nums);
+const morePlusNums = nums => {
+  return lessPlusNum(nums);
+};
 
 const printInit = () => {
   print({
@@ -663,7 +665,7 @@ const printInit = () => {
     font_size: '10pt',
     maxWidth: '100%',
     ignoreElements: ['btnelement']
-  } as any);
+  });
 };
 
 const openDefitObj = async ({ id: objId }, type = 'cbed') => {

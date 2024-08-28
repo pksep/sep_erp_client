@@ -1,3 +1,4 @@
 export interface ITableProps {
-  responsibleUserId: number | null;
+  metall?: any[];
+  assemply?: any[];
 }

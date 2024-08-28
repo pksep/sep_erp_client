@@ -147,6 +147,14 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
+    async fetchResultWorkMetall() {
+      const res = await Req(`api/metaloworking/resultworks/`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.allMetaloworkingOperation(result);
+      this.filterResultDateBuild();
+      return result;
+    },
     /**
      * Получаем excel таблицу Металлообработку в blob
      * @returns

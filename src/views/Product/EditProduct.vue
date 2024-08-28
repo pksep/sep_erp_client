@@ -621,7 +621,7 @@ const showTechProcess = () => (state.techProcessKey = random(1, 999));
 const createTechProcess = () => (state.techProcessKey = random(1, 999));
 
 const exit = () => {
-  router.push('/basedetals');
+  router.back();
   navigationStore.delitPathNavigate(route.path);
 };
 

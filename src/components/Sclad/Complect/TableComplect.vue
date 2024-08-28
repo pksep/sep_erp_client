@@ -37,15 +37,12 @@
         <tr>
           <th colspan="4">
             <Search
-              :placeholder="'Поиск по Обозначению и Наименованию'"
+              :placeholder="'Поиск по Артиклу и Наименованию'"
               @unmount="keySearch"
             />
           </th>
           <th colspan="13"></th>
         </tr>
-        {{
-          console.log(state.getAssembles)
-        }}
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
             @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
@@ -88,9 +85,7 @@
               class="center"
               @dblclick="addWaybill()"
             >
-              {{
-                props.type === 'prod' ? ass.cbed.articl : ass.cbed.designation
-              }}
+              {{ ass.cbed.designation }}
             </td>
             <td
               :rowspan="
@@ -485,7 +480,7 @@ const keySearch = async str => {
   state.loader = true;
   await emit('unmount_clear_selected_object');
   await shipmentListRef.value.clearFilter();
-  state.assemblesSearchString = str.trim();
+  state.assemblesSearchString = str;
   (state.assemblesCurrentPage = 1), (state.parentTypeFromProp = null);
   assembleStore.clearAssemble();
   await updateAssemble();
@@ -562,16 +557,16 @@ const changeScroll = parametr => {
 };
 
 const callPagination = event => {
-  handleScroll({
+  handleScroll(
     event,
-    fetchFunction: paginationFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
-    scrollElement: '.table-scroll__listener',
-    el: document
-  });
+    paginationFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScroll,
+    state.isScrolling,
+    '.table-scroll__listener',
+    document
+  );
 };
 
 onMounted(async () => {

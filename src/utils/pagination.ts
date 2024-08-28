@@ -1,37 +1,34 @@
-import { IHandleScroll } from './interfaces/interfaces';
-
-/**
- * Поднимает текущее положение экрана пользователя на тот,
- * что был до загрузки дополнительных элементов
- * @param savedScrollTop
- * @param scrollElement
- * @param el
- */
-const scrollUp = (savedScrollTop: number, scrollElement: string, el: any) => {
+const scrollUp = (savedScrollTop: number, scrollElement, el) => {
   const scrollBlock = el.querySelector(scrollElement);
   scrollBlock.scrollTop = savedScrollTop;
 };
 
-/**
- * Реализация функции бесконечной пагинации
- */
-const handleScroll = async (data: IHandleScroll) => {
-  if (data.isScrolling) return;
-  data.changeIsScrol(true);
-  const scrollBlock: any = event.target;
+const handleScroll = async (
+  event,
+  fetchFunction,
+  filesCount: number,
+  allFilesLength: number,
+  changeIsScrol,
+  isScrolling: boolean,
+  scrollElement: string,
+  el
+) => {
+  if (isScrolling) return;
+  changeIsScrol(true);
+  const scrollBlock = event.target;
 
   const scrollBottom =
     scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;
   const currentScrollTop = scrollBlock.scrollTop;
   const shoouldFetchFiles =
     scrollBottom < scrollBlock.clientHeight * 0.15 &&
-    data.filesCount > data.allFilesLength;
+    filesCount > allFilesLength;
   if (shoouldFetchFiles) {
-    await data.fetchFunction();
-    scrollUp(currentScrollTop, data.scrollElement, data.el);
-    data.changeIsScrol(false);
+    await fetchFunction();
+    scrollUp(currentScrollTop, scrollElement, el);
+    changeIsScrol(false);
   } else {
-    data.changeIsScrol(false);
+    changeIsScrol(false);
   }
 };
 

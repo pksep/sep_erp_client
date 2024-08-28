@@ -657,16 +657,16 @@ const changeScrollAssemble = parametr => {
 };
 
 const callPaginationAssmeble = event => {
-  handleScroll({
+  handleScroll(
     event,
-    fetchFunction: paginationAssembleFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScrollAssemble,
-    isScrolling: state.isAssembleScroll,
-    scrollElement: '.table-scroll__listener',
-    el: document
-  });
+    paginationAssembleFetch,
+    state.getAssemblesCount,
+    state.getAssembles.length,
+    changeScrollAssemble,
+    state.isAssembleScroll,
+    '.table-scroll__listener',
+    document
+  );
 };
 
 const clearAllKomplect = async () => {

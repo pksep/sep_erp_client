@@ -367,7 +367,7 @@ const state = reactive({
   arrFileGet: [],
   isEditTypeSubtype: false,
   itemFiles: null,
-  idWithThisName: 0,
+  idWithThisName: -1,
   formData: null,
   showProvider: false,
   providers: [],

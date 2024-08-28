@@ -125,17 +125,16 @@ const paginationFetch = async () => {
 };
 const callPagination = event => {
   state.loader = true;
-  handleScroll({
+  handleScroll(
     event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allBuyerCount,
-    allFilesLength: state.allBuyer.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-
+    paginationFetch,
+    state.allBuyerCount,
+    state.allBuyer.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
   state.loader = false;
 };
 onMounted(async () => {

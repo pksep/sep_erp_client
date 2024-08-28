@@ -294,8 +294,8 @@
       </div>
       <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
       <NodeParent
-        v-if="state.selectedCbedNode && state.show_node_modal"
-        :izd="state.selectedCbedNode"
+        v-if="state.getOneSelectCbEd && state.show_node_modal"
+        :izd="state.getOneSelectCbEd"
         :key="state.key_node_modal"
         :no_show_det="'true'"
         :css="'full'"
@@ -368,7 +368,6 @@ const state = reactive({
     parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
     characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }]
   },
-  selectedCbedNode: null,
   attention: false,
   docFiles: [],
   formData: null,
@@ -625,7 +624,7 @@ const showTechProcess = () => {
 };
 
 const exit = () => {
-  router.push('/basedetals');
+  router.back();
   navigationStore.delitPathNavigate(route.path);
 };
 
@@ -666,7 +665,6 @@ const showModalNode = () => {
   if (!state.getOneSelectCbEd) return false;
   if (typeof state.getOneSelectCbEd.cbed == 'string')
     state.getOneSelectCbEd.cbed = JSON.parse(state.getOneSelectCbEd.cbed);
-  state.selectedCbedNode = Object.assign({}, state.getOneSelectCbEd);
   state.show_node_modal = !state.show_node_modal;
   state.key_node_modal = random(1, 999);
 };

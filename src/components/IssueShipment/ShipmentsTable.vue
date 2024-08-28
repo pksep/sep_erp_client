@@ -449,17 +449,16 @@ const changeScroll = parametr => {
 
 const callPagination = event => {
   state.loader = true;
-  handleScroll({
+  handleScroll(
     event,
-    fetchFunction: paginationFetch,
-    filesCount: state.getShipmentsCount,
-    allFilesLength: state.getShipments.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-
+    paginationFetch,
+    state.getShipmentsCount,
+    state.getShipments.length,
+    changeScroll,
+    state.isScrolling,
+    '.scroll-table',
+    document
+  );
   state.loader = false;
 };
 onMounted(async () => {

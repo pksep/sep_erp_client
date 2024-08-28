@@ -2,7 +2,6 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
 import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -273,7 +272,7 @@ export const useCbedStore = defineStore('cbed', {
     clearAllCbed() {
       this._cbed = [];
     },
-    addAllCbedPagination(cbed: IpaginationReturnData) {
+    addAllCbedPagination(cbed) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.rows.length ? cbed.count : 0;
     },
@@ -295,8 +294,7 @@ export const useCbedStore = defineStore('cbed', {
 
       this._cbed = this._cbed.filter(
         prod =>
-          prod.designation.slice(0, str.length).toLowerCase() ==
-            str.toLowerCase() ||
+          prod.articl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
           prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },

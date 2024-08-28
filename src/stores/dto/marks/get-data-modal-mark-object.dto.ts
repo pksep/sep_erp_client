@@ -1,4 +1,4 @@
-import { ProductionOperationType } from '@/utils/enums/common';
+import { ProductionOperationType } from '@/utils/enum';
 
 export class GetMarkForModalDto {
   id: number;
