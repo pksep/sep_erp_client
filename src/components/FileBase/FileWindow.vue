@@ -12,7 +12,7 @@
         :class="{ active: item.active }"
         type="ghost"
         size="medium"
-        @click="e => changeCategoriesType(item)"
+        @click="e => changeCategoriesType(item,e.target)"
       >
         {{ item.title }}
       </YButton>
@@ -82,27 +82,31 @@ const fetchFiles = async () => {
   });
 };
 
-const changeCategoriesType = (item: ICategoriesFile): void => {
+const changeCategoriesType = async (item: ICategoriesFile,e): void => {
   state.categories.map(el => (el.active = false));
   item.active = true;
 
   const categoriestTitle = String(item.title).slice(-3).split(')')[0];
-  getType(categoriestTitle);
+  await getType(categoriestTitle,e);
 };
 
 const getType = async (types, e = state.targetLink) => {
   switch (e.textContent) {
     case 'Все':
       types = 'all';
+      state.categories.map(el => (el.active = false));
       break;
     case 'Архив':
       types = 'ban';
+      state.categories.map(el => (el.active = false));
       break;
     case 'Без связи':
       types = 'noTies';
+      state.categories.map(el => (el.active = false));
       break;
     case 'Без типа':
       types = 'nonType';
+      state.categories.map(el => (el.active = false));
       break;
     default:
       break;
@@ -172,7 +176,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
-  getType('all');
+  await getType('all');
   filesStore.cleaerAllFiles();
   await fetchFiles();
   state.loader = false;
@@ -196,7 +200,11 @@ onUnmounted(() => {
 
 <style scoped>
 .scroll-table {
+  display: grid;
+  justify-items: center;
   padding: 1rem;
+  height: 577px;
+  width: 955px;
   background-color: white;
   border-radius: 10px;
   border: 0.5px solid #e0e0e0;

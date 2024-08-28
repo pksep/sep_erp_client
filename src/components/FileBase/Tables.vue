@@ -8,8 +8,8 @@
         <th class="table-yui-kit__th">Дата</th>
         <th class="table-yui-kit__th">Примечание</th>
       </tr>
-      <tr>
-        <td colspan="5">
+      <tr class="table-yui-kit__tr">
+        <td colspan="5" class="table-yui-kit__td">
           <YSearch
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
@@ -25,27 +25,27 @@
       @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
       @dblclick="dbEvent(file)"
       :class="file.ban ? 'del_background' : ''"
-      :style="file.ava ? 'background: #EAF2FF;' : ''"
+      :style="file.ava ? 'background: ;' : ''"
     >
       <td class="table-yui-kit__td">{{ inx + 1 }}</td>
       <td class="table-yui-kit__td">{{ file.type }}</td>
-      <td class="table-yui-kit__td" width="400px">{{ file.name }}</td>
-      <td class="table-yui-kit__td" width="100px">
+      <td class="table-yui-kit__td">{{ file.name }}</td>
+      <td class="table-yui-kit__td">
         {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
       </td>
       <td class="table-yui-kit__td">{{ file.description }}</td>
     </tr>
 
-    <tr class="table-yui-kit__td">
+    <tr class="table-yui-kit__tr">
       <td class="table-yui-kit__td">...</td>
-      <td class="table-yui-kit__td" width="400px">...</td>
       <td class="table-yui-kit__td">...</td>
-      <td class="table-yui-kit__td" width="350px">...</td>
+      <td class="table-yui-kit__td">...</td>
+      <td class="table-yui-kit__td">...</td>
     </tr>
   </table>
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/utils/';
+import { getReversDate } from '@/utils';
 import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
@@ -84,17 +84,23 @@ table.table-yui-kit {
   border-collapse: separate;
   outline: none;
   border-radius: 15px;
-}
-
-td.table-yui-kit__td {
-  border: none;
-  border-right: 0.5px solid #e0e0e0;
+  width: 929px;
+  height: 548px;
 }
 
 table.table-yui-kit th.table-yui-kit__th,
-table.table-yui-kit td.table-yui-kit__th {
+table.table-yui-kit td.table-yui-kit__td {
   border: none;
+}
+
+table.table-yui-kit th.table-yui-kit__th:not(:last-child),
+table.table-yui-kit td.table-yui-kit__td:not(:last-child) {
   border-right: 0.5px solid #e0e0e0;
+}
+
+table.table-yui-kit tr.active {
+   background-color: #EAF2FF;
+   color: inherit;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -136,10 +142,5 @@ table.table-yui-kit > tbody:not(:last-child),
 table.table-yui-kit > tfoot:not(:last-child) {
   padding: 10px 8px;
   border-bottom: 0.5px solid #e0e0e0;
-}
-
-table {
-  user-select: none;
-  width: 890px;
 }
 </style>
