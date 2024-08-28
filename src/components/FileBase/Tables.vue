@@ -94,19 +94,18 @@ table.table-yui-kit td.table-yui-kit__td:not(:last-child) {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr.ava {
-    background-color: #FFF6E4;
+  background-color: #fff6e4;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr.ban {
-    background-color: #FFEFEE;
+  background-color: #ffefee;
 }
-
 
 table.table-yui-kit tr:hover {
   background-color: #eaf2ff;
 }
 
-table.table-yui-kit tr.active {
+table.table-yui-kit tr.table-yui-kit__tr.active {
   background-color: #eaf2ff;
   color: inherit;
 }

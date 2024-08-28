@@ -26,9 +26,10 @@
                 :key="product"
                 class="table-yui-kit__tr"
                 @click="
-                e => accessory.hasOwnProperty('clickFn')
-                    ? accessory.clickFn(e)
-                    : null
+                  e =>
+                    accessory.hasOwnProperty('clickFn')
+                      ? accessory.clickFn(e, product)
+                      : null
                 "
               >
                 <template
@@ -119,7 +120,7 @@ const infoAccessories = [
     name: 'Материал',
     props: props.file.materials,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Оборудование',
@@ -137,19 +138,19 @@ const infoAccessories = [
     name: 'Пользователи',
     props: props.file.users,
     tableColumns: [{ title: 'Инициалы', data: 'initial' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Инструменты и оснастка',
     props: props.file.instrument,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Техника и Инвентарь',
     props: props.file.inventary,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Задачи на отгрузку',
@@ -158,7 +159,7 @@ const infoAccessories = [
       { title: 'Номер отгрузки', data: 'number_order' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Поставки',
@@ -167,25 +168,25 @@ const infoAccessories = [
       { title: 'Номер чека', data: 'number_check' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Задачи',
     props: props.file.issues,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Накладная',
     props: props.file.waybills,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   },
   {
     name: 'Покупатели',
     props: props.file.buyers,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e, _) => setTr(parentElement(e))
+    clickFn: e => setTr(parentElement(e))
   }
 ];
 

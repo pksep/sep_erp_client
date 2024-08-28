@@ -13,11 +13,11 @@
             <FileLoader @unmount="unmount" />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
-             <YDropdown
+            <YDropdown
               :options="types"
               v-model="state.changeType"
               @change="changeTypeF"
-             />
+            />
             <!-- <select
               class="select-small"
               v-model="state.changeType"
@@ -31,43 +31,47 @@
               <option value="DXF">Резка листа (тип DXF)</option>
             </select> -->
             <YButton size="small">
-                <template v-slot:left-icon>
-                  <YIcon name="plus" />
-                </template>
-                Создать
+              <template v-slot:left-icon>
+                <YIcon name="plus" />
+              </template>
+              Создать
             </YButton>
-            <YButton @click="state.showMiniModal = !state.showMiniModal" disabled size="small">
+            <YButton
+              @click="state.showMiniModal = !state.showMiniModal"
+              disabled
+              size="small"
+            >
               Присвоить
             </YButton>
             <YButton @click="editFile" disabled size="large">
-                <template v-slot:left-icon>
-                  <YIcon name="editing" />
-                </template>
-                Редактировать
+              <template v-slot:left-icon>
+                <YIcon name="editing" />
+              </template>
+              Редактировать
             </YButton>
             <template v-if="state.hasAcess">
-           <YButton
-              size="small"
-              disabled
-              v-if="state.nowType === 'ban'"
-              @click="changeBanned"
-            >
-              <template v-slot:left-icon>
-                <YIcon name="archive" />
+              <YButton
+                size="small"
+                disabled
+                v-if="state.nowType === 'ban'"
+                @click="changeBanned"
+              >
+                <template v-slot:left-icon>
+                  <YIcon name="archive" />
                 </template>
-              Вернуть из архива
-            </YButton>
-            <YButton
-              v-if="state.nowType !== 'ban'"
-              @click="changeBanned"
-              size="small"
-              disabled
-            >
-              <template v-slot:left-icon>
-                <YIcon name="archive" />
+                Вернуть из архива
+              </YButton>
+              <YButton
+                v-if="state.nowType !== 'ban'"
+                @click="changeBanned"
+                size="small"
+                disabled
+              >
+                <template v-slot:left-icon>
+                  <YIcon name="archive" />
                 </template>
-              В архив
-            </YButton>
+                В архив
+              </YButton>
             </template>
           </div>
 
@@ -142,7 +146,14 @@ const state = reactive({
   )
 });
 
-const types = ["Изменить тип", "Медиа (тип МД)", "Конструкторская документация (тип КД)", "Чертежи (тип ЧЖ)", "Сопутствующие документы (тип СД)", "Резка листа (тип DXF)"]
+const types = [
+  'Изменить тип',
+  'Медиа (тип МД)',
+  'Конструкторская документация (тип КД)',
+  'Чертежи (тип ЧЖ)',
+  'Сопутствующие документы (тип СД)',
+  'Резка листа (тип DXF)'
+];
 
 const unmount = res => {
   if (!res) {
@@ -242,7 +253,6 @@ const exitModalAttach = () => {
 .table-fbp table {
   width: 100%;
 }
-
 
 .nav-base-file-page {
   display: grid;
