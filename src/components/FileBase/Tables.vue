@@ -79,7 +79,7 @@ const keySearch = str => {
 <style scoped>
 table.table-yui-kit {
   overflow: hidden;
-  border: 0.5px solid #E0E0E0;
+  border: 0.5px solid #e0e0e0;
   border-spacing: 0;
   border-collapse: separate;
   outline: none;
@@ -87,34 +87,55 @@ table.table-yui-kit {
 }
 
 td.table-yui-kit__td {
-    border: none;
-    border-right: 0.5px solid #E0E0E0;
+  border: none;
+  border-right: 0.5px solid #e0e0e0;
 }
 
 table.table-yui-kit th.table-yui-kit__th,
 table.table-yui-kit td.table-yui-kit__th {
- border: none;
- border-right: 0.5px solid #E0E0E0;
+  border: none;
+  border-right: 0.5px solid #e0e0e0;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
   padding: 13px 8px;
-  background-color: #F2F7FF;
+  background-color: #f2f7ff;
 }
 
-table.table-yui-kit>thead>tr.table-yui-kit__tr:not(:last-child)>tr.table-yui-kit__th
-table.table-yui-kit>thead>tr.table-yui-kit__tr:not(:last-child)>td,
-table.table-yui-kit>tbody>tr.table-yui-kit__tr:not(:last-child)>tr.table-yui-kit__th
-table.table-yui-kit>tbody>tr.table-yui-kit__tr:not(:last-child)>td,
-table.table-yui-kit>tfoot>tr.table-yui-kit__tr:not(:last-child)>tr.table-yui-kit__th
-table.table-yui-kit>tfoot>tr.table-yui-kit__tr:not(:last-child)>td,
-table.table-yui-kit>tr.table-yui-kit__tr:not(:last-child)>td,
-table.table-yui-kit>tr.table-yui-kit__tr:not(:last-child)>tr.table-yui-kit__th
-table.table-yui-kit>thead:not(:last-child),
-table.table-yui-kit>tbody:not(:last-child),
-table.table-yui-kit>tfoot:not(:last-child) {
- padding: 10px 8px;
- border-bottom: 0.5px solid #E0E0E0;
+table.table-yui-kit
+  > thead
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > thead
+  > tr.table-yui-kit__tr:not(:last-child)
+  > td,
+table.table-yui-kit
+  > tbody
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > tbody
+  > tr.table-yui-kit__tr:not(:last-child)
+  > td,
+table.table-yui-kit
+  > tfoot
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > tfoot
+  > tr.table-yui-kit__tr:not(:last-child)
+  > td,
+table.table-yui-kit > tr.table-yui-kit__tr:not(:last-child) > td,
+table.table-yui-kit
+  > tr.table-yui-kit__tr:not(:last-child)
+  > tr.table-yui-kit__th
+  table.table-yui-kit
+  > thead:not(:last-child),
+table.table-yui-kit > tbody:not(:last-child),
+table.table-yui-kit > tfoot:not(:last-child) {
+  padding: 10px 8px;
+  border-bottom: 0.5px solid #e0e0e0;
 }
 
 table {

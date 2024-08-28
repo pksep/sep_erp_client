@@ -272,7 +272,7 @@ import { eSelectSpan } from '@/utils/methods';
 const storeAuth = useAuthStore();
 const router = useRouter();
 const state = reactive({
-  hasAcess: computed(() => storeAuth.hasRoleAccess),  
+  hasAcess: computed(() => storeAuth.hasRoleAccess),
   select_li: null
 });
 const handleClick = (element: Element) => {

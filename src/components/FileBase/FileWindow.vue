@@ -215,10 +215,10 @@ onUnmounted(() => {
 
 <style scoped>
 .scroll-table {
-    padding: 1rem;
-    background-color: white;
-    border-radius: 10px;
-    border: 0.5px solid #E0E0E0;
+  padding: 1rem;
+  background-color: white;
+  border-radius: 10px;
+  border: 0.5px solid #e0e0e0;
 }
 
 .type-issue {
