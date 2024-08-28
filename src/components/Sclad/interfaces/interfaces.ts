@@ -1,4 +1,4 @@
-import { ProductionOperationType } from '@/utils/enums/common';
+import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -36,9 +36,10 @@ export interface IModalNormTimeOperationProps {
 }
 
 export interface IModalShipmentsToIzedProps {
-  izd: any;
-  only_byer_order: boolean;
-  acess: boolean;
+  id: number;
+  type: EntityTypes;
+  only_byer_order?: boolean;
+  acess?: boolean;
 }
 
 export interface IModalStartProductionProps {

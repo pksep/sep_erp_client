@@ -594,7 +594,7 @@
                 <td class="center">
                   <img
                     src="@/assets/img/link.jpg"
-                    @click="returnShipmentsDateModal(det, 'detal')"
+                    @click="returnShipmentsDateModal(det, EntityTypes.detal)"
                     class="link_img"
                     atl="Показать"
                   />
@@ -872,7 +872,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -973,6 +974,7 @@ import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
+import { EntityTypes } from '@/utils/enums/common';
 
 const workingsStore = useWorkingStore();
 const productStore = useProductStore();
@@ -1012,7 +1014,8 @@ const state = reactive({
   keyOperationPathMetall: random(1, 999),
   keyOperationPathAssembly: random(1, 999),
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
 
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -1201,8 +1204,9 @@ const returnStatusHandle = (status, precent = '0') => {
   return returnStatus(status, precent);
 };
 
-const returnShipmentsDateModal = (izd, type = AssembleFilterTypeIzd.cbed) => {
-  state.izdForSchipment = { izd, type };
+const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
+  state.typeForShipment = type;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 
