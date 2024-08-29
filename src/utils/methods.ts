@@ -17,7 +17,7 @@ import { useBuyerStore } from '@/stores/buyer';
 function eSelectSpan(
   e_last: HTMLElement | null,
   e_now: HTMLElement | null,
-  classs = 'active'
+  classs = 'td-row-all'
 ) {
   if (e_last && e_last?.classList) e_last.classList.remove(classs);
   e_last = e_now;

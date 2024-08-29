@@ -9,9 +9,9 @@
           @changeEnv="changeEnv"
         />
         <div>
-            <div style="height: 100px;">
-              <FileLoader @unmount="unmount" />
-            </div>
+          <div style="height: 100px">
+            <FileLoader @unmount="unmount" />
+          </div>
           <div class="file__btns" v-if="state.hasAcess">
             <YDropdown
               :options="types"
@@ -31,7 +31,12 @@
             >
               Присвоить
             </YButton>
-            <YButton class="file__btns-btn" @click="editFile" disabled size="small">
+            <YButton
+              class="file__btns-btn"
+              @click="editFile"
+              disabled
+              size="small"
+            >
               <template v-slot:left-icon>
                 <YIcon name="editing" />
               </template>
@@ -232,7 +237,6 @@ const exitModalAttach = () => {
 </script>
 
 <style scoped>
-
 .table-fbp {
   width: 100%;
   max-height: 250px;

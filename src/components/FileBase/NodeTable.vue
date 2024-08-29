@@ -5,9 +5,7 @@
       <template v-for="accessory of infoAccessories" :key="accessory.name">
         <details class="details-yui-kit">
           <summary class="details-yui-kit__summary">
-            {{ accessory.name }} ({{
-              accessory.props?.length || '0'
-            }})
+            {{ accessory.name }} ({{ accessory.props?.length || '0' }})
             <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
             <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
           </summary>
@@ -86,109 +84,19 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/utils';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
+import { accessories } from '@/components/FileBase/info-accessories.ts';
 
 const props = withDefaults(defineProps<INodeTableProps>(), {});
 
-const parentElement = e => (e.target as HTMLElement).parentElement;
-const infoAccessories = [
-  {
-    name: 'Изделие',
-    props: props.file.products,
-    tableColumns: [
-      { title: 'Обозначение', data: 'designation' },
-      { title: 'Наименование', data: 'name' }
-    ]
-  },
-  {
-    name: 'Сборочная единица',
-    props: props.file.cbeds,
-    tableColumns: [
-      { title: 'Обозначение', data: 'designation' },
-      { title: 'Наименование', data: 'name' }
-    ]
-  },
-  {
-    name: 'Деталь',
-    props: props.file.detals,
-    tableColumns: [
-      { title: 'Артикул', data: 'designation' },
-      { title: 'Наименование', data: 'name' }
-    ],
-    clickFn: (e, detal) => setDetals(detal, parentElement(e))
-  },
-  {
-    name: 'Материал',
-    props: props.file.materials,
-    tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Оборудование',
-    props: props.file.equipments,
-    tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e, equipment) => setEq(equipment, parentElement(e))
-  },
-  {
-    name: 'Поставщикик',
-    props: props.file.providers,
-    tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e, provider) => setProvider(provider, parentElement(e))
-  },
-  {
-    name: 'Пользователи',
-    props: props.file.users,
-    tableColumns: [{ title: 'Инициалы', data: 'initial' }],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Инструменты и оснастка',
-    props: props.file.instrument,
-    tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Техника и Инвентарь',
-    props: props.file.inventary,
-    tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Задачи на отгрузку',
-    props: props.file.shipments,
-    tableColumns: [
-      { title: 'Номер отгрузки', data: 'number_order' },
-      { title: 'Дата отгрузки', data: 'date_shipments' }
-    ],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Поставки',
-    props: props.file.deliveries,
-    tableColumns: [
-      { title: 'Номер чека', data: 'number_check' },
-      { title: 'Дата отгрузки', data: 'date_shipments' }
-    ],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Задачи',
-    props: props.file.issues,
-    tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Накладная',
-    props: props.file.waybills,
-    tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: e => setTr(parentElement(e))
-  },
-  {
-    name: 'Покупатели',
-    props: props.file.buyers,
-    tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: e => setTr(parentElement(e))
+const infoAccessories = accessories({
+  props: props,
+  functions: {
+    detals: (e, detal) => setDetals(detal, e),
+    tr: e => setTr(e),
+    equipments: (e, equipment) => setEq(equipment, e),
+    providers: (e, provider) => setProvider(provider, e)
   }
-];
+});
 
 const state = reactive({
   tr: null,
@@ -204,7 +112,7 @@ const state = reactive({
 });
 
 const setTr = e => {
-  state.tr = eSelectSpan(state.tr, e);
+  state.tr = eSelectSpan(state.tr, e, 'active');
 };
 
 const setDetals = (detal, e) => {

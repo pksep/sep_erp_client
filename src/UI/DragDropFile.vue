@@ -102,6 +102,6 @@ label {
   border: none;
   border-radius: none;
   font-size: 20px;
-  color: #A6A3AD;
+  color: #a6a3ad;
 }
 </style>
