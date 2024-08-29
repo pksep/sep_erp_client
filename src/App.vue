@@ -13,6 +13,11 @@
       <UserActionNotificationsVue />
 
       <div class="container">
+        <YBreadCrumbs
+          :items="routes"
+          :key="routes.length"
+          @click="routesSelect"
+        />
         <Suspense>
           <template #default>
             <router-view />
@@ -37,15 +42,38 @@ import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 const globalStore = useGlobalStore();
 const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
+
+const routes = ref([
+  {
+    title: 'Главная',
+    path: '/'
+  }
+]);
+
+watch(
+  route,
+  () =>
+    route.path !== '/' &&
+    routes.value.splice(1, 1, {
+      title: route.name,
+      path: route.path
+    })
+);
+
+const routesSelect = item => {
+  routes.value = routes.value.slice(0, item.inx);
+  router.push(item);
+};
 
 const state = reactive({
   renderApplication: computed(
