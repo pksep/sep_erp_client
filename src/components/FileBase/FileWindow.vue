@@ -110,6 +110,10 @@ const getType = async (types, e = state.targetLink) => {
       types = 'nonType';
       state.categories.map(el => (el.active = false));
       break;
+    case 'DXF':
+      types = 'DXF';
+      state.categories.map(el => (el.active = false));
+      break;
     default:
       break;
   }
