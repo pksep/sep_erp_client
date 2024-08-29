@@ -6,7 +6,7 @@
     @drop="drop"
   >
     <label for="docsFileSelected">
-      <YIcon name="paperClip" />
+      <YIcon name="paperClip" stroke-width="2"/>
       Кликните или перенесите файлы
     </label>
     <input
@@ -103,5 +103,8 @@ label {
   border-radius: none;
   font-size: 20px;
   color: #a6a3ad;
+  svg {
+    margin-right: 10px;
+  }
 }
 </style>

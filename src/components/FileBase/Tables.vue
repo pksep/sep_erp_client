@@ -2,11 +2,11 @@
   <table class="table-yui-kit">
     <tbody>
       <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th">№</th>
-        <th class="table-yui-kit__th">Тип</th>
-        <th class="table-yui-kit__th">Наименование</th>
-        <th class="table-yui-kit__th">Дата</th>
-        <th class="table-yui-kit__th">Примечание</th>
+        <th class="table-yui-kit__th colored">№</th>
+        <th class="table-yui-kit__th colored">Тип</th>
+        <th class="table-yui-kit__th colored">Наименование</th>
+        <th class="table-yui-kit__th colored">Дата</th>
+        <th class="table-yui-kit__th colored">Примечание</th>
       </tr>
       <tr class="table-yui-kit__tr">
         <td colspan="5" class="table-yui-kit__td">
@@ -73,81 +73,7 @@ const keySearch = str => {
 
 <style scoped>
 table.table-yui-kit {
-  overflow: hidden;
-  border: 0.5px solid #e0e0e0;
-  border-spacing: 0;
-  border-collapse: separate;
-  outline: none;
-  border-radius: 15px;
   width: 929px;
   height: 548px;
-}
-
-table.table-yui-kit th.table-yui-kit__th,
-table.table-yui-kit td.table-yui-kit__td {
-  border: none;
-}
-
-table.table-yui-kit th.table-yui-kit__th:not(:last-child),
-table.table-yui-kit td.table-yui-kit__td:not(:last-child) {
-  border-right: 0.5px solid #e0e0e0;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr.ava {
-  background-color: #fff6e4;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr.ban {
-  background-color: #ffefee;
-}
-
-table.table-yui-kit tr:hover {
-  background-color: #eaf2ff;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr.active {
-  background-color: #eaf2ff;
-  color: inherit;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  padding: 13px 8px;
-  background-color: #f2f7ff;
-}
-
-table.table-yui-kit
-  > thead
-  > tr.table-yui-kit__tr:not(:last-child)
-  > tr.table-yui-kit__th
-  table.table-yui-kit
-  > thead
-  > tr.table-yui-kit__tr:not(:last-child)
-  > td,
-table.table-yui-kit
-  > tbody
-  > tr.table-yui-kit__tr:not(:last-child)
-  > tr.table-yui-kit__th
-  table.table-yui-kit
-  > tbody
-  > tr.table-yui-kit__tr:not(:last-child)
-  > td,
-table.table-yui-kit
-  > tfoot
-  > tr.table-yui-kit__tr:not(:last-child)
-  > tr.table-yui-kit__th
-  table.table-yui-kit
-  > tfoot
-  > tr.table-yui-kit__tr:not(:last-child)
-  > td,
-table.table-yui-kit > tr.table-yui-kit__tr:not(:last-child) > td,
-table.table-yui-kit
-  > tr.table-yui-kit__tr:not(:last-child)
-  > tr.table-yui-kit__th
-  table.table-yui-kit
-  > thead:not(:last-child),
-table.table-yui-kit > tbody:not(:last-child),
-table.table-yui-kit > tfoot:not(:last-child) {
-  padding: 10px 8px;
-  border-bottom: 0.5px solid #e0e0e0;
 }
 </style>
