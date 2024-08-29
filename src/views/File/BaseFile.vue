@@ -9,27 +9,15 @@
           @changeEnv="changeEnv"
         />
         <div>
-          <div style="height: 50px">
-            <FileLoader @unmount="unmount" />
-          </div>
-          <div class="btn-control" v-if="state.hasAcess">
+            <div style="height: 100px;">
+              <FileLoader @unmount="unmount" />
+            </div>
+          <div class="file__btns" v-if="state.hasAcess">
             <YDropdown
               :options="types"
               v-model="state.changeType"
               @change="changeTypeF"
             />
-            <!-- <select
-              class="select-small"
-              v-model="state.changeType"
-              @change="changeTypeF"
-            >
-              <option value="Изменить тип">Изменить тип</option>
-              <option value="МД">Медиа (тип МД)</option>
-              <option value="КД">Конструкторская документация (тип КД)</option>
-              <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
-              <option value="СД">Сопутствующие документы (тип СД)</option>
-              <option value="DXF">Резка листа (тип DXF)</option>
-            </select> -->
             <YButton size="small">
               <template v-slot:left-icon>
                 <YIcon name="plus" />
@@ -43,7 +31,7 @@
             >
               Присвоить
             </YButton>
-            <YButton @click="editFile" disabled size="large">
+            <YButton class="file__btns-btn" @click="editFile" disabled size="small">
               <template v-slot:left-icon>
                 <YIcon name="editing" />
               </template>
@@ -244,6 +232,7 @@ const exitModalAttach = () => {
 </script>
 
 <style scoped>
+
 .table-fbp {
   width: 100%;
   max-height: 250px;
@@ -260,16 +249,24 @@ const exitModalAttach = () => {
   gap: 2rem;
 }
 
-.btn-control {
+.file__btns {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   margin-top: 30px;
+  gap: 20px;
   & > :first-child {
     margin-right: auto;
   }
 }
 
+.button-yui-kit {
+  border: none;
+  height: 40px;
+  padding: 8px;
+}
+
 div.dropdown-yui-kit {
-  width: 20rem;
+  width: 20em;
 }
 </style>

@@ -5,10 +5,10 @@
     @dragleave="dragleave"
     @drop="drop"
   >
-    <label for="docsFileSelected"
-      >Перенесите сюда файлы или кликните для добавления с вашего
-      компьютера.</label
-    >
+    <label for="docsFileSelected">
+      <YIcon name="paperClip" />
+      Кликните или перенесите файлы
+    </label>
     <input
       id="docsFileSelected"
       @change="e => addDock()"
@@ -77,15 +77,17 @@ const addDock = () => {
 [v-cloak] {
   display: none;
 }
-.main {
-  width: 700px;
-  height: 300px;
-  margin: 200px;
-}
+
 .hover_files {
   background: rgb(110, 110, 110);
   color: black;
 }
+
+.pointer-files-to-add {
+  background: white;
+  border-radius: 5px;
+}
+
 label,
 .pointer-files-to-add {
   width: 100%;
@@ -93,8 +95,13 @@ label,
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 50px;
-  margin-bottom: 50px;
   text-align: center;
+}
+
+label {
+  border: none;
+  border-radius: none;
+  font-size: 20px;
+  color: #A6A3AD;
 }
 </style>

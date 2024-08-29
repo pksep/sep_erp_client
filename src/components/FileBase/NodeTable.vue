@@ -6,7 +6,7 @@
         <details class="details-yui-kit">
           <summary class="details-yui-kit__summary">
             {{ accessory.name }} ({{
-              accessory.props ? accessory.props.length : ''
+              accessory.props?.length || '0'
             }})
             <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
             <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
@@ -230,6 +230,7 @@ const setProvider = (provider, e) => {
 th {
   width: 35em;
 }
+
 .node_item {
   display: flex;
   flex-direction: column;
@@ -294,5 +295,10 @@ details.details-yui-kit[open] summary.details-yui-kit__summary {
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+.button-yui-kit {
+  height: inherit;
+  border: none;
 }
 </style>
