@@ -1,6 +1,6 @@
 <template>
   <div
-    class="pointer-files-to-add"
+    class="dnd-yui-kit"
     @dragover="dragover"
     @dragleave="dragleave"
     @drop="drop"
@@ -52,19 +52,19 @@ const unmount = res => emits('unmount', res);
 const dragover = event => {
   event.preventDefault();
   const label = event.currentTarget.children[0];
-  if (!label.classList.contains('hover_files'))
-    label.classList.add('hover_files');
+  if (!label.classList.contains('active'))
+    label.classList.add('active');
 };
 
 const dragleave = event => {
-  event.currentTarget.children[0].classList.remove('hover_files');
+  event.currentTarget.children[0].classList.remove('active');
 };
 
 const drop = event => {
   event.preventDefault();
   fileRef.value.files = event.dataTransfer.files;
   addDock();
-  event.currentTarget.children[0].classList.remove('hover_files');
+  event.currentTarget.children[0].classList.remove('active');
 };
 
 const addDock = () => {
@@ -89,13 +89,13 @@ const addDock = () => {
   color: black;
 }
 
-.pointer-files-to-add {
+.dnd-yui-kit {
   background: white;
   border-radius: 5px;
 }
 
 label,
-.pointer-files-to-add {
+.dnd-yui-kit {
   width: 100%;
   height: 100%;
   display: flex;
@@ -114,4 +114,14 @@ label {
     margin-right: 10px;
   }
 }
+
+.dnd-yui-kit:hover {
+  border: 1px solid #77A6FF;
+}
+
+
+.dnd-yui-kit.active > label {
+    color: #77A6FF;
+}
+
 </style>
