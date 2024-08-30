@@ -6,8 +6,8 @@
 
     <div class="table_block">
       <TableComplect
-        type="cbed"
-        :modelsInclude="['cbed']"
+        :type="IzdType.cbed"
+        :modelsInclude="[IzdType.cbed]"
         :parentType="state.parentType"
         @unmount_clear_selected_object="clearSelectedObject"
       />
@@ -20,6 +20,7 @@ import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { reactive, ref } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const assembleStore = useAssembleStore();
 const state = reactive({

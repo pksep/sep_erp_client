@@ -2,12 +2,13 @@
   <div>
     <h3>Комплектация Изделий на план</h3>
     <div class="table_block">
-      <TableComplect type="prod" :modelsInclude="['product']" />
+      <TableComplect type="prod" :modelsInclude="[IzdType.product]" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 </script>
 

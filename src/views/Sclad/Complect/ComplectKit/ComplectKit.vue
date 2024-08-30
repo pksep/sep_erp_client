@@ -129,7 +129,7 @@
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
-                @click="showInformIzdel(ass.cbed)"
+                @click="showInformIzdel(ass)"
               >
                 {{ ass.cbed?.name }}
               </td>
@@ -266,6 +266,11 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
+    <ModalProduct
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
+    />
     <ModalComplectKit
       v-if="state.keyComplectKitModal"
       :key="state.keyComplectKitModal"
@@ -302,6 +307,7 @@ import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalCompl
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -350,6 +356,8 @@ const state = reactive({
 
   parametrs_cbed: null,
   cbedModalKey: null,
+  parametrs_product: null,
+  productModalKey: null,
 
   toProductionArr: [],
   keyComplectKitModal: 0,
@@ -565,11 +573,19 @@ const openDescription = description => {
   state.descriptionKey = random(1, 999);
 };
 
-const showInformIzdel = cbed => {
+const showInformIzdel = ass => {
+  const { cbed, type_izd } = ass;
+
   if (!cbed || !cbed.id)
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
-  state.parametrs_cbed = cbed.id;
-  state.cbedModalKey = random(1, 999);
+
+  if (type_izd === 'cbed') {
+    state.parametrs_cbed = cbed.id;
+    state.cbedModalKey = random(1, 999);
+  } else if (type_izd === 'prod') {
+    state.parametrs_product = cbed.id;
+    state.productModalKey = random(1, 999);
+  }
 };
 
 const keySearch = async str => {
