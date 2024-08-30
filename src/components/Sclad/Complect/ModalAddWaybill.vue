@@ -1414,7 +1414,6 @@ const initFetch = async () => {
         });
   state.loader = false;
 
-  state.ass.shipments;
   if (shipments) {
     try {
       for (const item of shipments) {
