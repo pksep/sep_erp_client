@@ -26,12 +26,12 @@
             </YButton>
             <YButton
               @click="state.showMiniModal = !state.showMiniModal"
-              disabled
+              :disabled="state.isDisabled"
               size="small"
             >
               Присвоить
             </YButton>
-            <YButton @click="editFile" disabled size="small">
+            <YButton @click="editFile" :disabled="state.isDisabled" size="small">
               <template v-slot:left-icon>
                 <YIcon name="editing" />
               </template>
@@ -40,7 +40,7 @@
             <template v-if="state.hasAcess">
               <YButton
                 size="small"
-                disabled
+                :disabled="state.isDisabled"
                 v-if="state.nowType === 'ban'"
                 @click="changeBanned"
               >
@@ -53,7 +53,7 @@
                 v-if="state.nowType !== 'ban'"
                 @click="changeBanned"
                 size="small"
-                disabled
+                :disabled="state.isDisabled"
               >
                 <template v-slot:left-icon>
                   <YIcon name="archive" />
@@ -124,7 +124,7 @@ const state = reactive({
   showModalOpenFile: false,
 
   nodeTableKey: random(10, 999),
-
+  isDisabled: true,
   showMiniModal: false,
   promtKeys: null,
   isUnpin: false,
@@ -175,6 +175,7 @@ const changeEnv = env => {
 };
 
 const getFilesToClick = file => {
+  state.isDisabled = false
   if (file.id !== state.itemFiles?.id) {
     filesStore.fetchFileById(file.id).then(res => {
       state.itemFiles = { ...res, type_open_modal: 'edit' };
