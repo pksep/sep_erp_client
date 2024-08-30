@@ -20,7 +20,10 @@
         />
         <span>Выбрать изделие: </span>
         <span
-          v-if="state.selectProduct && !state.isCustomProduct"
+          v-if="
+            state.selectProduct &&
+            (!state.isCustomProduct || route.params.edit === 'true')
+          "
           class="select_span_href"
           @click="openIzd(state.selectProduct)"
           >{{ sliceNameHandle(state.selectProduct.name) }}</span
@@ -37,13 +40,14 @@
         <input
           type="text"
           v-model="state.nameCustomProduct"
-          v-else
+          v-if="state.isCustomProduct && route.params.edit !== 'true'"
           @blur="checkDesignationUniq"
           placeholder="Введите название изделия"
           style="width: 200px"
         />
         <label for="is_custom_product">Кастомное изделие ?:</label>
         <input
+          :disabled="route.params.edit === 'true'"
           id="is_custom_product"
           type="checkbox"
           v-model="state.isCustomProduct"
@@ -124,9 +128,7 @@
               <td @dblclick="showInformIzdel(obj.obj.id, obj.type)">
                 {{ obj.obj.name }}
               </td>
-              {{
-                console.log(obj)
-              }}
+
               <td class="center">
                 <input
                   type="number"
