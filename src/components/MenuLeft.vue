@@ -2,7 +2,7 @@
 <template>
   <nav class="menu">
     <custom-scrollbar
-      :thumbWidth="4"
+      :thumbwidth="4"
       :style="{ width: '230px', height: '90vh' }"
     >
       <ul class="menu__list">

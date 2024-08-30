@@ -18,15 +18,20 @@
       </YButton>
     </div>
 
-    <div class="table-scroll-yui" ref="scrollRef">
-      <Tables
-        :documents="state.filesByParams"
-        search_data=""
-        @pushFile="getFilesToClick"
-        @dbPushFile="dbPushFile"
-        @keySearch="keySearch"
-      />
-    </div>
+    <custom-scrollbar
+      :thumbwidth="4"
+      :style="{ width: '61.5rem', height: '577px' }"
+    >
+      <div class="table-scroll-yui" ref="scrollRef">
+        <Tables
+          :documents="state.filesByParams"
+          search_data=""
+          @pushFile="getFilesToClick"
+          @dbPushFile="dbPushFile"
+          @keySearch="keySearch"
+        />
+      </div>
+    </custom-scrollbar>
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -174,7 +179,7 @@ const callPagination = event => {
     allFilesLength: state.filesByParams.length,
     changeIsScrol: changeScroll,
     isScrolling: state.isScrolling,
-    scrollElement: '.scroll-table',
+    scrollElement: '.table-scroll-yui',
     el: document
   });
 };
@@ -187,7 +192,7 @@ onMounted(async () => {
   await fetchFiles();
   state.loader = false;
 
-  scrollRef.value = document.querySelector('.scroll-table');
+  scrollRef.value = document.querySelector('.table-scroll-yui');
   nextTick(() => {
     if (scrollRef.value) {
       scrollRef.value.addEventListener('scroll', callPagination);
@@ -205,6 +210,30 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+:global(div.table-scroll-yui::-webkit-scrollbar) {
+  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
+}
+
+:global(div.table-scroll-yui) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.scrollbar__wrapper {
+  width: 61.3rem;
+}
+
+.scrollbar__thumbPlaceholder--vertical {
+  width: 6px;
+  background-color: #ecf3ff;
+  border-radius: 5px !important;
+}
+
+.scrollbar__thumb {
+  background-color: #ecf3ff !important;
+  border-radius: 5px !important;
+}
+
 .table-scroll-yui {
   display: grid;
   justify-items: center;

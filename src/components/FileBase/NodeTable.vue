@@ -1,55 +1,60 @@
 <template>
   <div class="right-div-bfp">
-    <div class="scroll-table accessory-yui">
-      <h3>Принадлежность</h3>
-      <template v-for="accessory of infoAccessories" :key="accessory.name">
-        <details class="details-yui-kit">
-          <summary class="details-yui-kit__summary">
-            {{ accessory.name }} ({{ accessory.props?.length || '0' }})
-            <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
-            <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
-          </summary>
-          <div class="scroll-table table-fbp">
-            <table class="table-yui-kit" v-if="accessory.props.length != 0">
-              <tr class="table-yui-kit__tr">
-                <template
-                  v-for="column of accessory.tableColumns"
-                  :key="column.title"
-                >
-                  <th class="table-yui-kit__th">{{ column.title }}</th>
-                </template>
-              </tr>
-              <tr
-                v-for="product in accessory.props"
-                :key="product"
-                class="table-yui-kit__tr"
-                @click="
-                  e =>
-                    accessory.hasOwnProperty('clickFn')
-                      ? accessory.clickFn(e, product)
-                      : null
-                "
-              >
-                <template
-                  v-for="column of accessory.tableColumns"
-                  :key="column.title"
-                >
-                  <td
-                    v-if="column.data != 'date_shipments'"
-                    class="table-yui-kit__td"
+    <custom-scrollbar
+      :thumbwidth="4"
+      :style="{ width: '35em', height: '775px' }"
+    >
+      <div class="scroll-table accessory-yui">
+        <h3>Принадлежность</h3>
+        <template v-for="accessory of infoAccessories" :key="accessory.name">
+          <details class="details-yui-kit">
+            <summary class="details-yui-kit__summary">
+              {{ accessory.name }} ({{ accessory.props?.length || '0' }})
+              <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
+              <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
+            </summary>
+            <div class="scroll-table table-fbp">
+              <table class="table-yui-kit" v-if="accessory.props.length != 0">
+                <tr class="table-yui-kit__tr">
+                  <template
+                    v-for="column of accessory.tableColumns"
+                    :key="column.title"
                   >
-                    {{ product[column.data] }}
-                  </td>
-                  <td v-else class="table-yui-kit__td">
-                    {{ dateToFormat(product[column.data]) }}
-                  </td>
-                </template>
-              </tr>
-            </table>
-          </div>
-        </details>
-      </template>
-    </div>
+                    <th class="table-yui-kit__th">{{ column.title }}</th>
+                  </template>
+                </tr>
+                <tr
+                  v-for="product in accessory.props"
+                  :key="product"
+                  class="table-yui-kit__tr"
+                  @click="
+                    e =>
+                      accessory.hasOwnProperty('clickFn')
+                        ? accessory.clickFn(e, product)
+                        : null
+                  "
+                >
+                  <template
+                    v-for="column of accessory.tableColumns"
+                    :key="column.title"
+                  >
+                    <td
+                      v-if="column.data != 'date_shipments'"
+                      class="table-yui-kit__td"
+                    >
+                      {{ product[column.data] }}
+                    </td>
+                    <td v-else class="table-yui-kit__td">
+                      {{ dateToFormat(product[column.data]) }}
+                    </td>
+                  </template>
+                </tr>
+              </table>
+            </div>
+          </details>
+        </template>
+      </div>
+    </custom-scrollbar>
     <div class="btn-control">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
@@ -135,6 +140,28 @@ const setProvider = (provider, e) => {
 </script>
 
 <style scoped>
+:global(div.accessory-yui::-webkit-scrollbar) {
+  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
+}
+
+:global(div.accessory-yui) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.scrollbar__wrapper {
+  width: 36em;
+}
+.scrollbar__thumbPlaceholder--vertical {
+  width: 6px;
+  background-color: #ecf3ff;
+  border-radius: 5px !important;
+}
+.scrollbar__thumb {
+  background-color: #ecf3ff !important;
+  border-radius: 5px !important;
+}
+
 th {
   width: 35em;
 }

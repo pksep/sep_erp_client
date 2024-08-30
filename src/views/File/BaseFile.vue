@@ -31,7 +31,11 @@
             >
               Присвоить
             </YButton>
-            <YButton @click="editFile" :disabled="state.isDisabled" size="small">
+            <YButton
+              @click="editFile"
+              :disabled="state.isDisabled"
+              size="small"
+            >
               <template v-slot:left-icon>
                 <YIcon name="editing" />
               </template>
@@ -175,7 +179,7 @@ const changeEnv = env => {
 };
 
 const getFilesToClick = file => {
-  state.isDisabled = false
+  state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     filesStore.fetchFileById(file.id).then(res => {
       state.itemFiles = { ...res, type_open_modal: 'edit' };
