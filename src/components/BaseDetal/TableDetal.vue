@@ -20,20 +20,20 @@
     :listDetal="props.listDetal"
   >
     <template v-slot:header>
-      <tr>
-        <th colspan="3" scope="col">Деталь (Тип Д)</th>
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th" colspan="3" scope="col">Деталь (Тип Д)</th>
       </tr>
-      <tr>
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th style="width: 50px">Кол-во Д на СБ</th>
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th">Обозначение</th>
+        <th class="table-yui-kit__th">Наименование</th>
+        <th class="table-yui-kit__th" style="width: 50px">Кол-во Д на СБ</th>
       </tr>
     </template>
     <template v-slot:table-body>
       <tr
         v-for="detal in state.allDetal"
         :key="detal"
-        class="td-row"
+        class="table-yui-kit__tr"
         @click="
           e =>
             emit('unmount_set_detal', {
@@ -47,12 +47,14 @@
           }
         "
       >
-        <td>{{ detal.designation }}</td>
-        <td>
+        <td
+        class="table-yui-kit__td"
+        >{{ detal.designation }}</td>
+        <td class="table-yui-kit__td">
           {{ detal.name }}
           <span class="exclamation_item" v-if="detal.attention">!</span>
         </td>
-        <td class="center">
+        <td class="table-yui-kit__td center">
           {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}
         </td>
       </tr>

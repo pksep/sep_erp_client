@@ -23,7 +23,7 @@
       :hide_filter_responsibil="props.isShowResponsibleFilter"
     />
     <MiniLoader v-if="state.loader" />
-    <table class="table-base-detal">
+    <table class="table-yui-kit">
       <tr>
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
@@ -48,21 +48,21 @@
       </tr>
       <tbody class="fixed_table_10">
         <slot name="header"></slot>
-        <tr>
-          <td colspan="3">
-            <Search
-              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
+        <tr class="table-yui-kit__tr">
+          <td class="table-yui-kit__td" colspan="3">
+            <YSearch
+              :placeholder="'Поиск по Артиклу и Наименованию'"
               @unmount="keySearch"
             />
           </td>
         </tr>
       </tbody>
       <slot name="table-body"> </slot>
-      <tr>
+      <!-- <tr>
         <td></td>
         <td></td>
         <td></td>
-      </tr>
+      </tr> -->
     </table>
   </div>
 </template>

@@ -109,10 +109,12 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   margin-right: 50px;
   cursor: pointer;
 }
+
 .initial {
   font-size: 14px;
   font-weight: bold;
 }
+
 .role {
   font-size: 12px;
 }

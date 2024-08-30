@@ -1,101 +1,86 @@
 <template>
-  <div>
-    <h3>База деталей</h3>
-    <div class="main">
-      <div class="main_table_control">
-        <div>
-          <div class="scroll-table">
-            <TableProduct
-              @unmount_set_product="setProduct"
-              @unmount_db_set_product="infoModalProduct"
-            />
-          </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button class="btn-small btn-add" @click="createProduct">
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopyProduct">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editProduct">
-                Редактировать
-              </button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteProduct">В архив</button>
-            </p>
-          </div>
-        </div>
-        <div>
-          <div class="scroll-table">
-            <TableCbed
-              @unmount_set_cbed="setCbed"
-              @unmount_db_set_cbed="infoModalCbed"
-              :listCbed="state.oneProductListCbed"
-            />
-          </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button class="btn-small btn-add" @click="createCbed">
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopyCbed">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editCbEd">Редактировать</button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteCbed">В архив</button>
-            </p>
-          </div>
-        </div>
-        <div>
-          <TableDetal
-            @unmount_set_detal="setDetals"
-            @unmount_db_set_detal="infoDetal"
-            :listDetal="state.oneProductListDetal"
-          />
-
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button
-                class="btn-small btn-add"
-                @click="router.push('/detal/add')"
-              >
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopy">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editDetal">
-                Редактировать
-              </button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteDetal">В архив</button>
-            </p>
-          </div>
-        </div>
+ <main>
+    <div class="detailsdb">
+      <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
+      <div class="detailsdb__filters">
+        <YButton class="detailsdb__btn" type="secondary" size="small" backgroundColor="#fff">
+          Сортировать по отметке
+        </YButton>
+        <YButton class="detailsdb__btn" type="secondary" size="small" backgroundColor="#fff">
+          Сортировать по дате создания
+        </YButton>
+        <YButton class="detailsdb__btn" type="secondary" size="small" backgroundColor="#fff">
+          Показать мои
+        </YButton>
       </div>
     </div>
-    <ModalDetal
-      :key="state.detalModalKey"
-      v-if="state.parametrs_detal"
-      :id="state.parametrs_detal"
-    />
-    <ModalCbed
-      :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
-    />
-    <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
-      v-if="state.parametrs_product"
-    />
-    <Loader v-if="state.loader" />
+
+      <div class="scroll-table">
+        <TableProduct
+          @unmount_set_product="setProduct"
+          @unmount_db_set_product="infoModalProduct"
+        />
+      </div>
+
+    <div class="scroll-table">
+      <TableCbed
+        @unmount_set_cbed="setCbed"
+        @unmount_db_set_cbed="infoModalCbed"
+        :listCbed="state.oneProductListCbed"
+      />
+    </div>
+    <div>
+      <TableDetal
+        @unmount_set_detal="setDetals"
+        @unmount_db_set_detal="infoDetal"
+        :listDetal="state.oneProductListDetal"
+      />
+    </div>
+  </main>
+  <div class="btn-control" v-if="state.hasAcess">
+    <YButton size="small" @click="router.push('/detal/add')">
+      <template v-slot:left-icon>
+        <YIcon name="plus" />
+      </template>
+      Создать
+    </YButton>
+    <YButton size="small" disabled @click="createCopy">
+      <template v-slot:left-icon>
+        <YIcon name="plus" />
+      </template>
+
+      Создать копированием
+    </YButton>
+    <YButton size="small" disabled @click="editDetal">
+      <template v-slot:left-icon>
+        <YIcon name="editing" />
+      </template>
+      Редактировать
+    </YButton>
+    <YButton size="small" disabled @click="deleteDetal">
+      <template v-slot:left-icon>
+        <YIcon name="archive" />
+      </template>
+      В архив
+    </YButton>
   </div>
+
+  <ModalDetal
+    :key="state.detalModalKey"
+    v-if="state.parametrs_detal"
+    :id="state.parametrs_detal"
+  />
+  <ModalCbed
+    :id="state.parametrs_cbed"
+    :key="state.cbedModalKey"
+    v-if="state.parametrs_cbed"
+  />
+  <ModalProduct
+    :id="state.parametrs_product"
+    :key="state.productModalKey"
+    v-if="state.parametrs_product"
+  />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -235,6 +220,7 @@ const createCopy = () => {
   router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
 };
 
+/*
 const createProduct = () => {
   router.push('/createproduct');
 };
@@ -283,9 +269,16 @@ const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
   await productStore.fetchDeleteProduct(state.selecteProduct.id);
 };
+*/
 </script>
 
 <style scoped>
+.button-yui-kit {
+  border: none;
+  height: 40px;
+  padding: 8px;
+}
+
 .main {
   width: fit-content;
 }
