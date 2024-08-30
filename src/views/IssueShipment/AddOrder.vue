@@ -123,6 +123,9 @@
               <td @dblclick="showInformIzdel(obj.obj.id, obj.type)">
                 {{ obj.obj.name }}
               </td>
+              {{
+                console.log(obj)
+              }}
               <td class="center">
                 <input
                   type="number"
@@ -691,7 +694,9 @@ const responseDetalCb = async (res, kolvo = 1) => {
     });
 
     if (!isChange) {
-      state.list_cbed_detal.push(organiseListCbedDetal(res.obj, IzdType.cbed));
+      state.list_cbed_detal.push(
+        organiseListCbedDetal({ ...res.obj, quantity: kolvo }, IzdType.cbed)
+      );
     }
 
     state.list_hidden_cbed_detal =
