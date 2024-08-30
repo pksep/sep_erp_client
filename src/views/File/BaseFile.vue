@@ -1,7 +1,7 @@
 <template>
   <div>
     <h3>База файлов</h3>
-    <div class="nav-base-file-page">
+    <div class="base-file-page-yui">
       <div>
         <FileWindow
           @getFilesToClick="getFilesToClick"
@@ -12,7 +12,7 @@
           <div style="height: 100px">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="file__btns" v-if="state.hasAcess">
+          <div class="base-file-page-yui__btns" v-if="state.hasAcess">
             <YDropdown
               :options="types"
               v-model="state.changeType"
@@ -32,7 +32,6 @@
               Присвоить
             </YButton>
             <YButton
-              class="file__btns-btn"
               @click="editFile"
               disabled
               size="small"
@@ -243,17 +242,13 @@ const exitModalAttach = () => {
   height: auto;
 }
 
-.table-fbp table {
-  width: 100%;
-}
-
-.nav-base-file-page {
+.base-file-page-yui {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
   gap: 2rem;
 }
 
-.file__btns {
+.base-file-page-yui__btns {
   display: flex;
   justify-content: flex-end;
   align-items: center;

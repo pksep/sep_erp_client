@@ -1,6 +1,6 @@
 <template>
   <div class="right-div-bfp">
-    <div class="scroll-table node_item">
+    <div class="scroll-table accessory-yui">
       <h3>Принадлежность</h3>
       <template v-for="accessory of infoAccessories" :key="accessory.name">
         <details class="details-yui-kit">
@@ -143,7 +143,7 @@ table.table-yui-kit {
   border: none;
 }
 
-.node_item {
+.accessory-yui {
   display: flex;
   flex-direction: column;
   width: 35em;

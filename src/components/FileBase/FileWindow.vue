@@ -5,7 +5,7 @@
       @click="e => getType('all', e.target)"
       ref="allFilesLink"
     />
-    <div class="type-issue">
+    <div class="buttons-yui">
       <YButton
         v-for="item of state.categories"
         :key="item.title"
@@ -18,7 +18,7 @@
       </YButton>
     </div>
 
-    <div class="scroll-table" ref="scrollRef" style="height: 600px">
+    <div class="table-scroll-yui" ref="scrollRef">
       <Tables
         :documents="state.filesByParams"
         search_data=""
@@ -205,10 +205,10 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.scroll-table {
+.table-scroll-yui {
   display: grid;
   justify-items: center;
-  padding: 1rem;
+  padding: 0.75rem;
   height: 577px;
   width: 955px;
   background-color: white;
@@ -216,10 +216,11 @@ onUnmounted(() => {
   border: 0.5px solid #e0e0e0;
 }
 
-.type-issue {
+.buttons-yui {
   display: flex;
   flex-direction: row;
   margin-top: 20px;
+  margin-bottom: 20px;
   place-content: space-between;
   button {
     padding: 20px 10px;
