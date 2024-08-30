@@ -211,6 +211,7 @@ onUnmounted(() => {
   padding: 0.75rem;
   height: 577px;
   width: 955px;
+  overflow: auto;
   background-color: white;
   border-radius: 10px;
   border: 0.5px solid #e0e0e0;

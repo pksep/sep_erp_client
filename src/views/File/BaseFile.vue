@@ -236,12 +236,6 @@ const exitModalAttach = () => {
 </script>
 
 <style scoped>
-.table-fbp {
-  width: 100%;
-  max-height: 250px;
-  height: auto;
-}
-
 .base-file-page-yui {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
