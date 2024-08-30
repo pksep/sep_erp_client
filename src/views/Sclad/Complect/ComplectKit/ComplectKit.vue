@@ -37,7 +37,7 @@
     <div class="table_block">
       <ShipmentList
         ref="shipmentListRef"
-        :modelsInclude="['product', 'cbed']"
+        :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
@@ -120,7 +120,7 @@
                 />
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+                {{ ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.' }}
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ ass.cbed?.designation }}
@@ -294,7 +294,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
+import { ModuleInclude } from '@/utils/enums/common';
 import { random } from 'lodash';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
