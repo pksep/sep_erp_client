@@ -78,6 +78,12 @@ const addDock = () => {
   display: none;
 }
 
+.main {
+  width: 700px;
+  height: 300px;
+  margin: 200px;
+}
+
 .hover_files {
   background: rgb(110, 110, 110);
   color: black;
