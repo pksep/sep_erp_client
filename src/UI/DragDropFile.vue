@@ -102,6 +102,7 @@ label,
   justify-content: center;
   align-items: center;
   text-align: center;
+  margin-top: 16px;
 }
 
 label {

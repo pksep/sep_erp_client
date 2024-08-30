@@ -139,8 +139,22 @@ th {
   width: 35em;
 }
 
+.table-fbp {
+  width: 100%;
+  max-height: 250px;
+  height: auto;
+}
+
 table.table-yui-kit {
   border: none;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  &:hover,
+  &.active {
+    cursor: pointer;
+    background-color: #eaf2ff !important;
+  }
 }
 
 .accessory-yui {
@@ -153,18 +167,15 @@ table.table-yui-kit {
   border-radius: 5px;
   & h3 {
     align-self: center;
+    margin-top: 15px;
+    margin-bottom: 25px;
   }
-}
-.table-fbp {
-  width: 100%;
-  max-height: 250px;
-  height: auto;
 }
 
 details.details-yui-kit {
   padding: 10px;
   border-radius: 5px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.63rem;
   color: #6498ec;
   background: #f9fbff;
   &:hover {
@@ -210,6 +221,7 @@ summary::-webkit-details-marker {
 }
 
 .button-yui-kit {
+  margin-top: 15px;
   height: inherit;
   border: none;
 }

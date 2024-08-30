@@ -9,7 +9,7 @@
           @changeEnv="changeEnv"
         />
         <div>
-          <div style="height: 100px">
+          <div style="height: 65px">
             <FileLoader @unmount="unmount" />
           </div>
           <div class="base-file-page-yui__btns" v-if="state.hasAcess">
@@ -31,11 +31,7 @@
             >
               Присвоить
             </YButton>
-            <YButton
-              @click="editFile"
-              disabled
-              size="small"
-            >
+            <YButton @click="editFile" disabled size="small">
               <template v-slot:left-icon>
                 <YIcon name="editing" />
               </template>
@@ -236,6 +232,10 @@ const exitModalAttach = () => {
 </script>
 
 <style scoped>
+h3 {
+  margin-bottom: 15px;
+  margin-top: 10px;
+}
 .base-file-page-yui {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
@@ -246,7 +246,7 @@ const exitModalAttach = () => {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin-top: 30px;
+  margin-top: 15px;
   gap: 20px;
   & > :first-child {
     margin-right: auto;

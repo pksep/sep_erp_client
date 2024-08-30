@@ -208,10 +208,12 @@ onUnmounted(() => {
 .table-scroll-yui {
   display: grid;
   justify-items: center;
+  align-items: center;
   padding: 0.75rem;
   height: 577px;
-  width: 955px;
-  overflow: auto;
+  width: 61.3rem;
+  overflow-y: auto;
+  overflow-x: hidden;
   background-color: white;
   border-radius: 10px;
   border: 0.5px solid #e0e0e0;

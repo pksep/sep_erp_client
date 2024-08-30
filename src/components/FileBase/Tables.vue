@@ -73,7 +73,7 @@ const keySearch = str => {
 
 <style scoped>
 table.table-yui-kit {
-  width: 929px;
+  width: 58rem;
   height: 548px;
   border: none;
 }
@@ -81,6 +81,7 @@ table.table-yui-kit {
 table.table-yui-kit tr.table-yui-kit__tr {
   &:hover,
   &.active {
+    cursor: pointer;
     background-color: #eaf2ff !important;
   }
 }
