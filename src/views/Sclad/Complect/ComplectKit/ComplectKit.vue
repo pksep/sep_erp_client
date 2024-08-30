@@ -37,7 +37,7 @@
     <div class="table_block">
       <ShipmentList
         ref="shipmentListRef"
-        :modelsInclude="['product', 'cbed']"
+        :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
@@ -120,7 +120,7 @@
                 />
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+                {{ ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.' }}
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ ass.cbed?.designation }}
@@ -129,7 +129,7 @@
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
-                @click="showInformIzdel(ass.cbed)"
+                @click="showInformIzdel(ass)"
               >
                 {{ ass.cbed?.name }}
               </td>
@@ -147,7 +147,7 @@
               </td>
               <!-- Надо собрать  -->
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass?.KOLVO_COLLECTED }}
+                {{ ass?.collected }}
               </td>
               <!-- Собрано -->
             </tr>
@@ -199,7 +199,7 @@
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
-                {{ ass.KOLVO_SUBMITTED }}
+                {{ ass.submitted }}
               </td>
               <!-- Передано на сборку -->
               <td
@@ -266,6 +266,11 @@
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
+    <ModalProduct
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
+    />
     <ModalComplectKit
       v-if="state.keyComplectKitModal"
       :key="state.keyComplectKitModal"
@@ -294,7 +299,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
+import { ModuleInclude } from '@/utils/enums/common';
 import { random } from 'lodash';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -302,6 +309,7 @@ import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalCompl
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -350,6 +358,8 @@ const state = reactive({
 
   parametrs_cbed: null,
   cbedModalKey: null,
+  parametrs_product: null,
+  productModalKey: null,
 
   toProductionArr: [],
   keyComplectKitModal: 0,
@@ -565,11 +575,19 @@ const openDescription = description => {
   state.descriptionKey = random(1, 999);
 };
 
-const showInformIzdel = cbed => {
+const showInformIzdel = ass => {
+  const { cbed, type_izd } = ass;
+
   if (!cbed || !cbed.id)
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
-  state.parametrs_cbed = cbed.id;
-  state.cbedModalKey = random(1, 999);
+
+  if (type_izd === 'cbed') {
+    state.parametrs_cbed = cbed.id;
+    state.cbedModalKey = random(1, 999);
+  } else if (type_izd === 'prod') {
+    state.parametrs_product = cbed.id;
+    state.productModalKey = random(1, 999);
+  }
 };
 
 const keySearch = async str => {
@@ -619,18 +637,18 @@ const selectObject = ass => {
   console.log(ass);
 };
 
-const needCollect = ({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) => {
+const needCollect = ({ collected, kolvo_shipments, kolvo_create }) => {
   const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+  const actualCollected = moreMinusNum(collected - kolvo_create);
   return moreMinusNum(actualShipments - actualCollected);
 };
 
-const collectedInSclad = ({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) => {
-  return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+const collectedInSclad = ({ collected, submitted }) => {
+  return moreMinusNum(collected - submitted);
 };
 
-const leftSubmitted = ({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) => {
-  const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+const leftSubmitted = ({ submitted, collected }) => {
+  const left_submited = moreMinusNum(collected - submitted);
   return left_submited;
 };
 

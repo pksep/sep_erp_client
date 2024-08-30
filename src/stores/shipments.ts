@@ -1,7 +1,8 @@
 import Req, { Reqi } from '@/utils/req';
 import { differencesShipments, comparison, shipmentsNull } from '@/utils/';
 import { defineStore } from 'pinia';
-import { ShipmentsListPagination } from '@/stores/dto/shipments.dto';
+import { ShipmentsListPagination } from '@/stores/dto/shipments/shipments.dto';
+import { OrganiseChildrenListDto } from './dto/shipments/organise-children-list.dto';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -150,6 +151,24 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+
+    /**
+     * Получает массив данных сборок и возвращает рекурсивных детей этих сборок
+     */
+    async fetchOrganiseChildrenList(data: OrganiseChildrenListDto) {
+      const res = await Req(`api/shipments/childrens`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
       return result;
     },
 
