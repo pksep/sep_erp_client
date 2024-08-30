@@ -38,6 +38,7 @@
           type="text"
           v-model="state.nameCustomProduct"
           v-else
+          @blur="checkDesignationUniq"
           placeholder="Введите название изделия"
           style="width: 200px"
         />
@@ -359,6 +360,7 @@ import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -371,6 +373,8 @@ const state = reactive({
   showProduct: false,
   keyProductModal: random(1, 999),
 
+  idWithThisDesignation: Number(route.params.id),
+  hashObjet: {},
   showModalDetalCb: false,
   keyModalDetalCb: random(1, 999),
   isChangeFolderFile: false,
@@ -557,7 +561,28 @@ const returnObj = () => {
   if (!buyer || !buyer.length) return 'нет';
   return buyer[0]?.name || 'нет';
 };
-
+const checkDesignationUniq = async () => {
+  if (state.nameCustomProduct === '-') {
+    state.idWithThisDesignation = 0;
+    return;
+  }
+  const hash = sha256(state.nameCustomProduct);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisDesignation = state.hashObjet[hash];
+  } else {
+    const result = await productStore.checkDesignationUniq(
+      state.nameCustomProduct
+    );
+    state.idWithThisDesignation = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+};
 const printPage = () => {
   state.tablebody = true;
 };
@@ -760,6 +785,13 @@ const selectTr = (inx, e) => {
 };
 
 const saveOrder = async () => {
+  if (
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation &&
+    state.isCustomProduct
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
   if (!state.isCustomProduct && !state.selectProduct)
     return showMessage('', 'Выберите Изделие', 'w');
 
