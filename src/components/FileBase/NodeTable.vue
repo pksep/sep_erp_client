@@ -139,6 +139,10 @@ th {
   width: 35em;
 }
 
+table.table-yui-kit {
+  border: none;
+}
+
 .node_item {
   display: flex;
   flex-direction: column;

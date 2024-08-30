@@ -57,7 +57,7 @@ const getDateRevers = date => {
 };
 
 const propEvent = (file, e) => {
-  state.td = eSelectSpan(state.td, e);
+  state.td = eSelectSpan(state.td, e, 'active');
 
   emit('pushFile', file);
 };
@@ -75,5 +75,13 @@ const keySearch = str => {
 table.table-yui-kit {
   width: 929px;
   height: 548px;
+  border: none;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  &:hover,
+  &.active {
+    background-color: #eaf2ff !important;
+  }
 }
 </style>
