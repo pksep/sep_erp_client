@@ -732,10 +732,10 @@ const keySearch = async (str: string) => {
 };
 
 const returnDateShipments = metall => {
-  const date_shipments = metall?.shipment?.date_shipments;
+  const shipments = metall?.entity?.shipments;
 
-  if (!date_shipments) return '-';
-  return dateToFormat(date_shipments);
+  if (!shipments?.length) return '-';
+  return dateToFormat(shipments[0]?.date_shipments);
 };
 
 const openDetal = detal => {

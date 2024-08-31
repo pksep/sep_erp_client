@@ -37,7 +37,7 @@
               <td class="center">
                 {{ dateToFormat(shipment?.date_shipments) }}
               </td>
-              <td class="center">{{ shipment.kolvoIzd || shipment.kol }}</td>
+              <td class="center">{{ shipment.kolvoIzd }}</td>
             </tr>
           </table>
           <span v-else>Заказов нет </span>

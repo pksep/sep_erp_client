@@ -86,9 +86,7 @@
                 @click="openScladShipments(item)"
               >
                 <td class="center">№{{ item?.working?.number_order }}</td>
-                <td class="center">
-                  {{ dateToFormat(item?.working?.date_shipments) }}
-                </td>
+                <td class="center">{{ item?.working?.date_shipments }}</td>
                 <td class="center">{{ 'Склад' }}</td>
                 <td class="center">{{ item?.count_shipments }}</td>
               </tr>
@@ -559,7 +557,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble';
 import { useScladStore } from '@/stores/sclad';
-import { dateToFormat } from '@/utils';
 import { useWorkingStore } from '@/stores/working';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
@@ -657,7 +654,7 @@ const unmount_operation_path_metal = async metall => {
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
     if (item.parent_id === state.izdel.id) {
-      item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
+      item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
       if (type === 'cbed' || type === 'detal') {
         const { needs_by_parent_scald_orders } =
           await scladStore.fetchNeedsByParent({
@@ -674,7 +671,7 @@ const appendCollectedCountParent = async (item, type) => {
   }
 
   if (item.parent_type === 'product') {
-    item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
+    item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
     const { needs_by_parent_scald_orders } =
       await scladStore.fetchNeedsByParent({
         type,
@@ -686,7 +683,7 @@ const appendCollectedCountParent = async (item, type) => {
   } else if (item.parent_type === 'cbed') {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
-      item.KOLVO_COLLECTED_PARENT = find.collected;
+      item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
 
       const { needs_by_parent_scald_orders } =
         await scladStore.fetchNeedsByParent({
@@ -793,11 +790,11 @@ const pushingComplect = async () => {
       quantity: cbed.quantity
     };
 
-    const { collected } = await assembleStore.countValueKitByObj({
+    const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
       izd_id: cbed.id,
       izd_type: 'cbed'
     });
-    item.collected = collected;
+    item.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
     state.izdel.cbs.push(item);
   }
@@ -851,7 +848,8 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 const leftToDoIzd = () => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
-  const newCollected = props.assembly?.collected - props.assembly?.kolvo_create;
+  const newCollected =
+    props.assembly?.KOLVO_COLLECTED - props.assembly?.kolvo_create;
   return moreMinusNum(leftToDesignation - newCollected);
 };
 

@@ -100,15 +100,15 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ needs(item) }}</td>
               <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
+              <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
                   :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
-                  <strong class="href">{{ item?.collected }}</strong>
+                  <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
                 </router-link>
               </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
+              <th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th>
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
@@ -161,15 +161,15 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ needs(item) }}</td>
               <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
+              <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
                   :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
-                  <strong class="href">{{ item?.collected }}</strong>
+                  <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
                 </router-link>
               </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
+              <th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th>
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
@@ -227,15 +227,15 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ needs(item) }}</td>
               <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
+              <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
                   :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
-                  <strong class="href">{{ item?.collected }}</strong>
+                  <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
                 </router-link>
               </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
+              <th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th>
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
@@ -286,15 +286,15 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ needs(item) }}</td>
               <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
+              <td class="center" v-if="item?.KOLVO_COLLECTED">
                 <router-link
                   :to="{ path: `/complect_kit/${state.assembly.id}` }"
                   target="_blank"
                 >
-                  <strong class="href">{{ item?.collected }}</strong>
+                  <strong class="href">{{ item?.KOLVO_COLLECTED }}</strong>
                 </router-link>
               </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
+              <th class="center" v-else>{{ item?.KOLVO_COLLECTED }}</th>
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
@@ -492,11 +492,11 @@ const pushingComplect = async () => {
       });
       if (!cbed) continue;
 
-      const { collected } = await assembleStore.countValueKitByObj({
+      const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
         izd_type: 'cbed'
       });
-      cbed.collected = collected;
+      cbed.KOLVO_COLLECTED = KOLVO_COLLECTED;
 
       const { assemble } = await cbedStore.getOneCbEdField({
         fields: 'assemble',
@@ -536,7 +536,7 @@ const pushingComplect = async () => {
       });
       if (!detal) continue;
 
-      detal.collected = state.assembly.collected;
+      detal.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
 
       const { metaloworking } = await detalStore.fetchIncludesDetal({
         id: detal.id,
@@ -579,7 +579,7 @@ const pushingComplect = async () => {
       });
       if (!mat) continue;
 
-      mat.collected = state.assembly.collected;
+      mat.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
 
       state.izdel.pds.push({
         type: 'ПД',
@@ -602,7 +602,7 @@ const pushingComplect = async () => {
       });
       if (!mat) continue;
 
-      mat.collected = state.assembly.collected;
+      mat.KOLVO_COLLECTED = state.assembly.KOLVO_COLLECTED;
 
       state.izdel.mats.push({
         type: 'РМ',
@@ -639,7 +639,7 @@ const returnFirstDate = (shipments, znach_return = 1) => {
  */
 const leftToDoIzd = () => {
   const leftToDesignation =
-    state.assembly?.kolvo_shipments - state.assembly?.collected;
+    state.assembly?.kolvo_shipments - state.assembly?.KOLVO_COLLECTED;
   return moreMinusNum(leftToDesignation);
 };
 
@@ -716,7 +716,7 @@ const needs = item => {
 };
 
 const getDeficit = (item, type) => {
-  let part_count = freeQuantity(item) + (item?.collected || 0);
+  let part_count = freeQuantity(item) + (item?.KOLVO_COLLECTED || 0);
   if (type !== 'cbed') part_count = part_count * item.count_to_obj;
 
   const part_needs = needs(item);

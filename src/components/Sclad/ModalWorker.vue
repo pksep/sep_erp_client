@@ -122,7 +122,7 @@
  */
 
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
@@ -188,7 +188,7 @@ const init = () => {
   state.date_order = state.worker.date_order;
   state.number_order = state.worker.number_order;
   state.description = state.worker.description;
-  state.date_shipments = dateToFormat(state.worker.date_shipments);
+  state.date_shipments = state.worker.date_shipments;
 
   state.komplect = state.worker.items;
 };
