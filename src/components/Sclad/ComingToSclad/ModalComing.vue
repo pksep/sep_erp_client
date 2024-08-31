@@ -562,6 +562,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
+  date_shipments: null,
   docFiles: [],
   keyWhenModalGenerate: random(1, 999),
   isChangeFolderFile: false,
@@ -794,13 +795,13 @@ const formingAss = () => {
       if (!find) continue;
     }
 
-    const submitted = item?.submitted || 0; // 1
+    const KOLVO_SUBMITTED = item?.KOLVO_SUBMITTED || 0; // 1
     const remain = item.kolvo_shipments - item.kolvo_create; // 4
-    const diff = submitted - item.kolvo_create;
+    const diff = KOLVO_SUBMITTED - item.kolvo_create;
 
     let kol;
     if (diff < 0) kol = 0;
-    else if (submitted > remain) kol = remain;
+    else if (KOLVO_SUBMITTED > remain) kol = remain;
     else kol = diff;
 
     state.scladArr.push({
@@ -820,8 +821,8 @@ const formingAss = () => {
       status: item.status,
       kolvo_shipments: item.kolvo_shipments,
       kolvo_create: item.kolvo_create,
-      collected: item.collected,
-      submitted: item.submitted
+      KOLVO_COLLECTED: item.KOLVO_COLLECTED,
+      KOLVO_SUBMITTED: item.KOLVO_SUBMITTED
     });
   }
 };
@@ -1043,12 +1044,12 @@ const returnShipmentsDateModal = async prod => {
 const getMaxValue = ({
   type,
   kolvo_create,
-  collected,
+  KOLVO_COLLECTED,
   kolvo_shipments,
   kol
 }) => {
   if (type == 'cbed' || type == 'prod') {
-    return moreMinusNum(collected - kolvo_create);
+    return moreMinusNum(KOLVO_COLLECTED - kolvo_create);
   }
 
   return kolvo_shipments || kol || 0;

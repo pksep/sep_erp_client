@@ -71,7 +71,40 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 17.05.2024
+     */
+    async fetchCreateAssemble(data) {
+      const res = await Req(`api/assemble`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({ ...data })
+      });
 
+      if (!res.ok) return false;
+      return true;
+    },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 17.05.2024
+     */
+    async fetchUpdateAssemble(data) {
+      const res = await Req(`api/assemble`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'put',
+        body: JSON.stringify({ ...data })
+      });
+
+      if (!res.ok) return false;
+      return true;
+    },
     /**
      * Получаем сборку по ID
      * @param {*} id
@@ -259,8 +292,8 @@ export const useAssembleStore = defineStore('assemble', {
      * @params izd_id : number
      * @params izd_type : 'cbed' | 'prod'
      * @return {
-     *  collected : number,
-     *  submitted: number
+     *  KOLVO_COLLECTED: number,
+     *  KOLVO_SUBMITTED: number
      * }}
      */
     async countValueKitByObj({ izd_id, izd_type }) {
@@ -307,10 +340,10 @@ export const useAssembleStore = defineStore('assemble', {
           ass.tech_process = ass.cbed?.techProcesses || [];
         }
         /**
-         * @TODO Удалить, и перенести подсчет на бэк в collected  и collected
+         * @TODO Удалить, и перенести подсчет на бэк в KOLVO_COLLECTED и KOLVO_COLLECTED
          */
-        if (sortReadiness === 'yes' && ass.collected < 0) continue;
-        if (sortReadiness === 'no' && ass.collected > 0) continue;
+        if (sortReadiness === 'yes' && ass.KOLVO_COLLECTED < 0) continue;
+        if (sortReadiness === 'no' && ass.KOLVO_COLLECTED > 0) continue;
         arr.push(ass);
       }
       if (!arr.length) {
@@ -377,7 +410,9 @@ export const useAssembleStore = defineStore('assemble', {
       if (val === 'any') return (this._assembles = this._filterAssReadiness);
 
       this._assembles = this._filterAssReadiness.filter(ass => {
-        const actualCollected = moreMinusNum(ass?.collected - ass.kolvo_create);
+        const actualCollected = moreMinusNum(
+          ass?.KOLVO_COLLECTED - ass.kolvo_create
+        );
         if (val === 'yes' && actualCollected) return ass;
         if (val === 'no' && !actualCollected) return ass;
       });

@@ -192,7 +192,7 @@
               "
               class="center"
             >
-              {{ ass?.collected }}
+              {{ ass?.KOLVO_COLLECTED }}
             </td>
             <!-- Сделано, шт -->
             <td
@@ -499,18 +499,18 @@ const keySearch = async str => {
 };
 
 const precentComplect = ass => {
-  if (!ass?.collected) return 0 + '%';
+  if (!ass?.KOLVO_COLLECTED) return 0 + '%';
 
-  const result = (ass.collected / ass.kolvo_shipments) * 100;
+  const result = (ass.KOLVO_COLLECTED / ass.kolvo_shipments) * 100;
   return Math.ceil(result) + '%';
 };
 
 /**
  * Осталось собрать
  */
-const leftToDo = ({ collected, kolvo_shipments, kolvo_create }) => {
+const leftToDo = ({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) => {
   const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(collected - kolvo_create);
+  const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
   return moreMinusNum(actualShipments - actualCollected);
 };
 

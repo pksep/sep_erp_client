@@ -17,15 +17,15 @@
 
             <p>
               <strong>Необходимо: </strong>
-              <span>{{ item?.collected }}</span>
+              <span>{{ item?.KOLVO_COLLECTED }}</span>
             </p>
             <p>
               <strong>Передано: </strong>
-              <span>{{ item?.collected }}</span>
+              <span>{{ item?.KOLVO_SUBMITTED }}</span>
             </p>
             <p>
               <strong>Осталось: </strong>
-              <span>{{ item?.collected - item?.collected }}</span>
+              <span>{{ item?.KOLVO_COLLECTED - item?.KOLVO_SUBMITTED }}</span>
             </p>
 
             <h3>Поля для заполнения</h3>

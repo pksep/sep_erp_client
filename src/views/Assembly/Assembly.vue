@@ -286,9 +286,9 @@
             </td>
             <!-- Готовность -->
             <td class="center" id="th11">
-              {{ assemble?.collected > 0 ? 'Да' : 'Нет' }} <br />
+              {{ assemble?.KOLVO_COLLECTED > 0 ? 'Да' : 'Нет' }} <br />
               <span style="font-size: 12px; font-weight: normal"
-                >{{ assemble.collected }} |
+                >{{ assemble.KOLVO_COLLECTED }} |
                 {{ transmittedMinusAccepted(assemble) }}</span
               >
             </td>
@@ -668,9 +668,12 @@ const openOperation = () => {
 };
 
 const returnFirstDate = ass => {
-  if (!ass) return '-';
+  if (!ass?.cbed) return '-';
+  const { shipments } = ass?.cbed;
 
-  return ass.shipment ? dateToFormat(ass.shipment.date_shipments) : '-';
+  return shipments && shipments.length
+    ? dateToFormat(shipments[0].date_shipments)
+    : '-';
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -724,8 +727,8 @@ const exportToExcel = async () => {
   window.location.href = mediaType;
 };
 
-const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
-  return moreMinusNum(submitted - kolvo_create);
+const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
+  return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
 };
 
 const toSetOrders = async shipments => {
