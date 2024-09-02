@@ -254,7 +254,6 @@ onUnmounted(() => {
   margin-bottom: 20px;
   place-content: space-between;
   button {
- /*   padding: 20px 10px; */
     &.active {
       background-color: white;
     }
@@ -262,6 +261,6 @@ onUnmounted(() => {
 }
 
 .file-window__switch {
-  width: 30rem;
+  width: 30rem !important;
 }
 </style>
