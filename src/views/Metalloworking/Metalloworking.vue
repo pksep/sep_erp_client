@@ -601,9 +601,14 @@ const precentWorks = metal => {
 };
 
 const returnFirstDate = metall => {
-  if (!metall?.detal) return '-';
-  const { shipment } = metall;
-  return shipment ? dateToFormat(shipment.date_shipments) : '-';
+  if (!metall) return '-';
+  const shipmentDateShipment = metall.shipment?.date_shipments;
+  const workingDateShipment = metall.working?.date_shipments;
+  // const { shipment } = metall;
+
+  return shipmentDateShipment
+    ? dateToFormat(shipmentDateShipment)
+    : dateToFormat(workingDateShipment);
 };
 
 const combackArchive = async () => {
