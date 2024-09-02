@@ -3,6 +3,7 @@
     <YSwitch
       :items="categoriesFiles"
       @click="e => getType('all', e.target)"
+      class="file-window__switch"
       ref="allFilesLink"
     />
     <div class="buttons-yui">
@@ -20,7 +21,7 @@
 
     <custom-scrollbar
       :thumbwidth="4"
-      :style="{ width: '61.5rem', height: '577px' }"
+      :style="{ height: '577px' }"
     >
       <div class="table-scroll-yui" ref="scrollRef">
         <Tables
@@ -220,7 +221,7 @@ onUnmounted(() => {
 }
 
 .scrollbar__wrapper {
-  width: 61.3rem;
+  width: 59.5rem;
 }
 
 .scrollbar__thumbPlaceholder--vertical {
@@ -238,9 +239,7 @@ onUnmounted(() => {
   display: grid;
   justify-items: center;
   align-items: center;
-  padding: 0.75rem;
-  height: 577px;
-  width: 61.3rem;
+  padding: 0.05rem 0.75rem;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: white;
@@ -255,10 +254,14 @@ onUnmounted(() => {
   margin-bottom: 20px;
   place-content: space-between;
   button {
-    padding: 20px 10px;
+ /*   padding: 20px 10px; */
     &.active {
       background-color: white;
     }
   }
+}
+
+.file-window__switch {
+  width: 30rem;
 }
 </style>

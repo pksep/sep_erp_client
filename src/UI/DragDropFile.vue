@@ -1,11 +1,13 @@
 <template>
   <div
-    class="dnd-yui-kit"
     @dragover="dragover"
     @dragleave="dragleave"
     @drop="drop"
+    class="dnd-yui-kit"
   >
-    <label for="docsFileSelected">
+    <label  for="docsFileSelected"
+      class="dnd-yui-kit__label"
+    >
       <YIcon name="paperClip" stroke-width="2" />
       Кликните или перенесите файлы
     </label>
@@ -89,23 +91,18 @@ const addDock = () => {
   color: black;
 }
 
-.dnd-yui-kit {
-  background: white;
-  border-radius: 5px;
+div.dnd-yui-kit, label.dnd-yui-kit__label {
+      margin-top: 16px;
+      width: 100%;
+      height: 100%;
 }
 
-label,
-.dnd-yui-kit {
-  width: 100%;
-  height: 100%;
+div.dnd-yui-kit label.dnd-yui-kit__label {
   display: flex;
-  justify-content: center;
+  background: white;
   align-items: center;
-  text-align: center;
-  margin-top: 16px;
-}
-
-label {
+  justify-content: center;
+  border-radius: 5px;
   border: none;
   border-radius: none;
   font-size: 20px;
@@ -115,13 +112,16 @@ label {
   }
 }
 
-.dnd-yui-kit:hover {
+div.dnd-yui-kit label.dnd-yui-kit__label:hover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid #77A6FF;
 }
 
 
-.dnd-yui-kit.active > label {
-    color: #77A6FF;
+label.dnd-yui-kit.active {
+  color: #77A6FF;
 }
 
 </style>

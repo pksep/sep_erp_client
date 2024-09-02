@@ -150,7 +150,7 @@ const setProvider = (provider, e) => {
 }
 
 .scrollbar__wrapper {
-  width: 36em;
+  width: 35.5em;
 }
 .scrollbar__thumbPlaceholder--vertical {
   width: 6px;
@@ -180,6 +180,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &:hover,
   &.active {
     cursor: pointer;
+    color: black;
     background-color: #eaf2ff !important;
   }
 }

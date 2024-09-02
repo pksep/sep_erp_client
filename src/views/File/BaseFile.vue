@@ -9,9 +9,9 @@
           @changeEnv="changeEnv"
         />
         <div>
-          <div style="height: 65px">
-            <FileLoader @unmount="unmount" />
-          </div>
+            <div class="dnd-yui-kit__wrapper">
+              <FileLoader @unmount="unmount" />
+            </div>
           <div class="base-file-page-yui__btns" v-if="state.hasAcess">
             <YDropdown
               :options="types"
@@ -245,6 +245,7 @@ h3 {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
   gap: 2rem;
+  width: 59.5em;
 }
 
 .base-file-page-yui__btns {
@@ -266,5 +267,10 @@ h3 {
 
 div.dropdown-yui-kit {
   width: 20em;
+}
+
+div.dnd-yui-kit__wrapper {
+  height: 65px;
+  width: 59em;
 }
 </style>
