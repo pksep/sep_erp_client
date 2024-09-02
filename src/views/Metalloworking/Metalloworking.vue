@@ -604,8 +604,7 @@ const returnFirstDate = metall => {
   if (!metall) return '-';
   const shipmentDateShipment = metall.shipment?.date_shipments;
   const workingDateShipment = metall.working?.date_shipments;
-  // const { shipment } = metall;
-
+  if (!shipmentDateShipment && !workingDateShipment) return '-';
   return shipmentDateShipment
     ? dateToFormat(shipmentDateShipment)
     : dateToFormat(workingDateShipment);
