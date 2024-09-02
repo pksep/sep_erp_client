@@ -11,6 +11,7 @@ import {
 } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
+import { GetAssemblyWaybillDto } from './dto/assembly/assembly-waybil.dto';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -125,6 +126,13 @@ export const useAssembleStore = defineStore('assemble', {
         body: JSON.stringify(data)
       });
       if (result) this.allAssemblePagination(result);
+      return result;
+    },
+    async fetchAssembleWaybil(data: GetAssemblyWaybillDto) {
+      const result = await Reqi(
+        `api/assemble/waybill/${data.assemblyId}/${data.typeIzd}`
+      );
+      if (!result) return null;
       return result;
     },
     async fetchCreateAssembleKit(data) {
