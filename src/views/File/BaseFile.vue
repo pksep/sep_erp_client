@@ -37,7 +37,7 @@
               size="small"
             >
               <template v-slot:left-icon>
-                <YIcon name="editing" />
+                <YIcon width="16" height="16" name="editing" />
               </template>
               Редактировать
             </YButton>
@@ -60,7 +60,7 @@
                 :disabled="state.isDisabled"
               >
                 <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="archive" />
+                  <YIcon name="archive" />
                 </template>
                 В архив
               </YButton>
