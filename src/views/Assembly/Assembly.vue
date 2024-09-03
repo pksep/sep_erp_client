@@ -671,10 +671,13 @@ const openOperation = () => {
 
 const returnFirstDate = ass => {
   if (!ass) return '-';
-  const shipmentDateShipment = ass.shipment?.date_shipments;
-  const workingDateShipment = ass.working?.date_shipments;
+  const shipmentDateShipment = new Date(ass.shipment?.date_shipments);
+  const workingDateShipment = new Date(ass.working?.date_shipments);
   if (!shipmentDateShipment && !workingDateShipment) return '-';
-  return shipmentDateShipment
+  if (!shipmentDateShipment) return workingDateShipment;
+  if (!workingDateShipment) return shipmentDateShipment;
+
+  return shipmentDateShipment < workingDateShipment
     ? dateToFormat(shipmentDateShipment)
     : dateToFormat(workingDateShipment);
 };
