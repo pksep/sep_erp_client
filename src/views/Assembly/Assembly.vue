@@ -669,8 +669,12 @@ const openOperation = () => {
 
 const returnFirstDate = ass => {
   if (!ass) return '-';
-
-  return ass.shipment ? dateToFormat(ass.shipment.date_shipments) : '-';
+  const shipmentDateShipment = ass.shipment?.date_shipments;
+  const workingDateShipment = ass.working?.date_shipments;
+  if (!shipmentDateShipment && !workingDateShipment) return '-';
+  return shipmentDateShipment
+    ? dateToFormat(shipmentDateShipment)
+    : dateToFormat(workingDateShipment);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
