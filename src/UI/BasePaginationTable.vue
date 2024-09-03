@@ -4,8 +4,6 @@
     :class="`scroll-table ${props.type}`"
     ref="scrollRef"
   >
-  <h3> {{ props.title }} </h3>
-  <!--
     <QuickFilter
       @attention="
         () => {
@@ -24,10 +22,8 @@
       "
       :hide_filter_responsibil="props.isShowResponsibleFilter"
     />
-  -->
     <MiniLoader v-if="state.loader" />
-    <table class="table-yui-kit">
-    <!--
+    <table class="table-base-detal">
       <tr>
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
@@ -50,19 +46,23 @@
           >
         </th>
       </tr>
-    -->
-      <tbody>
+      <tbody class="fixed_table_10">
         <slot name="header"></slot>
-        <tr class="table-yui-kit__tr">
-          <td class="table-yui-kit__td" colspan="3">
-            <YSearch
-              :placeholder="'Поиск по Артиклу и Наименованию'"
+        <tr>
+          <td colspan="3">
+            <Search
+              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
               @unmount="keySearch"
             />
           </td>
         </tr>
       </tbody>
       <slot name="table-body"> </slot>
+      <tr>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
     </table>
   </div>
 </template>

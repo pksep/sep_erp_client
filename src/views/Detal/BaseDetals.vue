@@ -3,39 +3,47 @@
     <div class="detailsdb">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
       <div class="detailsdb__filters">
-        <YButton class="detailsdb__btn" type="secondary" size="small" backgroundColor="#fff">
+        <YButton
+          class="detailsdb__btn"
+          type="secondary"
+          size="small"
+          backgroundColor="#fff"
+        >
           Сортировать по отметке
         </YButton>
-        <YButton class="detailsdb__btn" type="secondary" size="small" backgroundColor="#fff">
+        <YButton
+          class="detailsdb__btn"
+          type="secondary"
+          size="small"
+          backgroundColor="#fff"
+        >
           Сортировать по дате создания
         </YButton>
-        <YButton class="detailsdb__btn" type="secondary" size="small" backgroundColor="#fff">
+        <YButton
+          class="detailsdb__btn"
+          type="secondary"
+          size="small"
+          backgroundColor="#fff"
+        >
           Показать мои
         </YButton>
       </div>
     </div>
+    <TableProduct
+      @unmount_set_product="setProduct"
+      @unmount_db_set_product="infoModalProduct"
+    />
 
-      <div class="scroll-table">
-        <TableProduct
-          @unmount_set_product="setProduct"
-          @unmount_db_set_product="infoModalProduct"
-        />
-      </div>
-
-    <div class="scroll-table">
-      <TableCbed
-        @unmount_set_cbed="setCbed"
-        @unmount_db_set_cbed="infoModalCbed"
-        :listCbed="state.oneProductListCbed"
-      />
-    </div>
-    <div>
-      <TableDetal
-        @unmount_set_detal="setDetals"
-        @unmount_db_set_detal="infoDetal"
-        :listDetal="state.oneProductListDetal"
-      />
-    </div>
+    <TableCbed
+      @unmount_set_cbed="setCbed"
+      @unmount_db_set_cbed="infoModalCbed"
+      :listCbed="state.oneProductListCbed"
+    />
+    <TableDetal
+      @unmount_set_detal="setDetals"
+      @unmount_db_set_detal="infoDetal"
+      :listDetal="state.oneProductListDetal"
+    />
   </main>
   <div class="btn-control" v-if="state.hasAcess">
     <YButton size="small" @click="router.push('/detal/add')">

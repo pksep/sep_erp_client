@@ -55,7 +55,7 @@
   </BasePaginationTable>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable1';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
