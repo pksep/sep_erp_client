@@ -1,6 +1,7 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    title="Сборочная единица (Тип СБ)"
     :width="props.width"
     type="cbed"
     @paginationFetch="
@@ -23,20 +24,17 @@
     :listCbed="props.listCbed"
   >
     <template v-slot:header>
-      <tr>
-        <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
-      </tr>
-      <tr>
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th style="width: 50px">Кол-во СБ на Изделие</th>
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th colored">Обозначение</th>
+        <th class="table-yui-kit__th colored">Наименование</th>
+        <th class="table-yui-kit__th colored">Кол-во СБ на Изделие</th>
       </tr>
     </template>
     <template v-slot:table-body>
       <tr
         v-for="cb in state.allCbed"
         :key="cb"
-        class="td-row"
+        class="table-yui-kit__tr"
         @click="
           e =>
             emit('unmount_set_cbed', {
@@ -50,12 +48,12 @@
           }
         "
       >
-        <td>{{ cb.designation }}</td>
-        <td>
+        <td class="table-yui-kit__td">{{ cb.designation }}</td>
+        <td class="table-yui-kit__td">
           {{ cb.name }}
           <span class="exclamation_item" v-if="cb.attention">!</span>
         </td>
-        <td class="center">
+        <td class="table-yui-kit__td center">
           {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
         </td>
       </tr>

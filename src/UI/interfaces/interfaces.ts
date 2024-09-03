@@ -7,6 +7,7 @@ type listItem = {
 };
 
 export interface IBasePaginationTableProps {
+  title?: string;
   type: string;
   width?: string;
   itemsLength?: number;

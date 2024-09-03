@@ -4,6 +4,8 @@
     :class="`scroll-table ${props.type}`"
     ref="scrollRef"
   >
+  <h3> {{ props.title }} </h3>
+  <!--
     <QuickFilter
       @attention="
         () => {
@@ -22,8 +24,10 @@
       "
       :hide_filter_responsibil="props.isShowResponsibleFilter"
     />
+  -->
     <MiniLoader v-if="state.loader" />
     <table class="table-yui-kit">
+    <!--
       <tr>
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
@@ -46,7 +50,8 @@
           >
         </th>
       </tr>
-      <tbody class="fixed_table_10">
+    -->
+      <tbody>
         <slot name="header"></slot>
         <tr class="table-yui-kit__tr">
           <td class="table-yui-kit__td" colspan="3">
@@ -58,11 +63,6 @@
         </tr>
       </tbody>
       <slot name="table-body"> </slot>
-      <!-- <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-      </tr> -->
     </table>
   </div>
 </template>

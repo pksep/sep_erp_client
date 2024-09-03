@@ -1,6 +1,7 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    title="Деталь (Тип Д)"
     :width="props.width"
     @paginationFetch="
       data => {
@@ -21,12 +22,9 @@
   >
     <template v-slot:header>
       <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th" colspan="3" scope="col">Деталь (Тип Д)</th>
-      </tr>
-      <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th">Обозначение</th>
-        <th class="table-yui-kit__th">Наименование</th>
-        <th class="table-yui-kit__th" style="width: 50px">Кол-во Д на СБ</th>
+        <th class="table-yui-kit__th colored">Обозначение</th>
+        <th class="table-yui-kit__th colored">Наименование</th>
+        <th class="table-yui-kit__th colored">Кол-во Д на СБ</th>
       </tr>
     </template>
     <template v-slot:table-body>
@@ -47,9 +45,7 @@
           }
         "
       >
-        <td
-        class="table-yui-kit__td"
-        >{{ detal.designation }}</td>
+        <td class="table-yui-kit__td">{{ detal.designation }}</td>
         <td class="table-yui-kit__td">
           {{ detal.name }}
           <span class="exclamation_item" v-if="detal.attention">!</span>

@@ -1,6 +1,7 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    title="Изделие"
     :width="props.width"
     @paginationFetch="
       data => {
@@ -19,20 +20,17 @@
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
-      <tr>
-        <th colspan="3" scope="col">Изделие</th>
-      </tr>
-      <tr>
-        <th>Обозначение</th>
-        <th>Артикул</th>
-        <th>Наименование</th>
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th colored">Обозначение</th>
+        <th class="table-yui-kit__th colored">Артикул</th>
+        <th class="table-yui-kit__th colored">Наименование</th>
       </tr>
     </template>
     <template v-slot:table-body>
       <tr
         v-for="product in state.allProduct"
         :key="product"
-        class="td-row"
+        class="table-yui-kit__tr"
         @click="
           e =>
             emit('unmount_set_product', {
@@ -46,9 +44,9 @@
           }
         "
       >
-        <td>{{ product.designation }}</td>
-        <td>{{ product.articl }}</td>
-        <td>
+        <td class="table-yui-kit__td">{{ product.designation }}</td>
+        <td class="table-yui-kit__td">{{ product.articl }}</td>
+        <td class="table-yui-kit__td">
           {{ product.name }}
           <span class="exclamation_item" v-if="product.attention">!</span>
         </td>
