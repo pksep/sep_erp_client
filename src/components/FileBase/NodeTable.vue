@@ -2,7 +2,6 @@
   <div class="right-div-bfp">
     <custom-scrollbar
       :thumbwidth="4"
-      :style="{ width: '35em', height: '775px' }"
     >
       <div class="scroll-table accessory-yui">
         <h3>Принадлежность</h3>
@@ -58,7 +57,7 @@
     <div class="btn-control">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
-          <YIcon name="uploadCloud" />
+          <YIcon width="16" height="16" name="uploadCloud" />
         </template>
         Сохранить в виде отчета EXEL
       </YButton>
@@ -191,7 +190,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   width: 35em;
   padding: 0 20px;
   background: white;
-  height: 775px;
+  height: 47.55em;
   border-radius: 5px;
   & h3 {
     align-self: center;
@@ -249,8 +248,8 @@ summary::-webkit-details-marker {
 }
 
 .button-yui-kit {
-  margin-top: 15px;
-  height: inherit;
+  margin-top: 1rem;
+  height: 40px;
   border: none;
 }
 </style>

@@ -75,7 +75,6 @@ const keySearch = str => {
 table.table-yui-kit {
   width: 58rem;
   height: 548px;
-  border: none;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

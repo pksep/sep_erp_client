@@ -20,7 +20,7 @@
             />
             <YButton size="small">
               <template v-slot:left-icon>
-                <YIcon name="plus" />
+                <YIcon width="16" height="16" name="plus" />
               </template>
               Создать
             </YButton>
@@ -60,7 +60,7 @@
                 :disabled="state.isDisabled"
               >
                 <template v-slot:left-icon>
-                  <YIcon name="archive" />
+                  <YIcon width="16" height="16" name="archive" />
                 </template>
                 В архив
               </YButton>
@@ -262,7 +262,7 @@ h3 {
 .button-yui-kit {
   border: none;
   height: 40px;
-  padding: 8px;
+ /* padding: 8px; */
 }
 
 div.dropdown-yui-kit {
