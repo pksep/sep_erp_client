@@ -1,6 +1,6 @@
 <template>
- <main>
-    <div class="detailsdb">
+  <main class="detailsdb">
+    <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
       <div class="detailsdb__filters">
         <YButton
@@ -27,8 +27,18 @@
         >
           Показать мои
         </YButton>
+        <YButton
+          class="detailsdb__btn"
+          type="secondar"
+          size="small"
+          disabled
+        >
+            Сбросить
+        </YButton>
+
       </div>
     </div>
+    <section class="detailsdb__tables">
     <TableProduct
       @unmount_set_product="setProduct"
       @unmount_db_set_product="infoModalProduct"
@@ -44,34 +54,35 @@
       @unmount_db_set_detal="infoDetal"
       :listDetal="state.oneProductListDetal"
     />
-  </main>
-  <div class="btn-control" v-if="state.hasAcess">
+    </section>
+  <div class="detailsdb__editing" v-if="state.hasAcess">
     <YButton size="small" @click="router.push('/detal/add')">
       <template v-slot:left-icon>
-        <YIcon name="plus" />
+        <YIcon width="16" height="16" name="plus" />
       </template>
       Создать
     </YButton>
     <YButton size="small" disabled @click="createCopy">
       <template v-slot:left-icon>
-        <YIcon name="plus" />
+        <YIcon width="16" height="16" name="plus" />
       </template>
 
       Создать копированием
     </YButton>
     <YButton size="small" disabled @click="editDetal">
       <template v-slot:left-icon>
-        <YIcon name="editing" />
+        <YIcon width="16" height="16" name="editing" />
       </template>
       Редактировать
     </YButton>
     <YButton size="small" disabled @click="deleteDetal">
       <template v-slot:left-icon>
-        <YIcon name="archive" />
+        <YIcon width="16" height="16" name="archive" />
       </template>
       В архив
     </YButton>
   </div>
+  </main>
 
   <ModalDetal
     :key="state.detalModalKey"
@@ -281,38 +292,37 @@ const deleteProduct = async () => {
 </script>
 
 <style scoped>
+.detailsdb {
+    display: grid;
+}
 .button-yui-kit {
   border: none;
   height: 40px;
-  padding: 8px;
 }
 
-.main {
-  width: fit-content;
+.detailsdb__filters {
+    display: flex;
+    flex-direction: row;
+    column-gap: 10px;
 }
 
-td {
-  height: 10px;
+.detailsdb__title {
+    margin: 15px 0;
 }
 
-.scroll-table {
-  height: 700px;
+.detailsdb__tables {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    justify-items: center;
+    justify-content: center;
+    gap: 10px;
 }
 
-.btn-control {
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.btn-control button {
-  margin: 2px;
-}
-
-table {
-  font-size: 14px;
-}
-
-.main_table_control {
+.detailsdb__editing {
   display: flex;
+  flex-direction: row;
+  column-gap: 10px;
+  margin-top: 20px;
+  justify-content: flex-end;
 }
 </style>

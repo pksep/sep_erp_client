@@ -1,4 +1,5 @@
 <template>
+  <div>
   <div class="data-items" :style="{ width: props.width }">
     <span
       >Кол-во:
@@ -55,6 +56,7 @@
       </table>
     </div>
   </custom-scrollbar>
+  </div>
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
@@ -206,7 +208,7 @@ onUnmounted(() => {
   margin-bottom: 10px;
   margin-top: 10px;
   & .data-items__count {
-          color: black;
+     color: black;
   }
   & span {
       color: #757D8A;
