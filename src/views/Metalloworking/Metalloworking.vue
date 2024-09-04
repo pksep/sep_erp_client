@@ -237,7 +237,7 @@
                   alt=""
                 />
               </td>
-              <td id="th3" npo-copy>
+              <td id="th3" npo-copy npo-copy-content>
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
               </td>
               <!-- Обозначение Детали -->
