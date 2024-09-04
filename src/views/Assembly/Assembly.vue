@@ -512,6 +512,7 @@ watch(
     if (newVal !== oldVal) {
       state.loader = true;
       assembleStore.clearAssemble();
+
       state.sortTypeValue = newVal;
       await updateData();
       state.loader = false;
@@ -525,6 +526,11 @@ watch(
     if (newVal !== oldVal) {
       state.loader = true;
       assembleStore.clearAssemble();
+      if (state.cbedIds.length || state.productIds.length) {
+        shipmentListRef.value.clearFilter();
+      }
+      state.cbedIds = [];
+      state.productIds = [];
       state.sortReadinessValue = newVal;
       await updateData();
       state.loader = false;
