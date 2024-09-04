@@ -434,9 +434,7 @@
             </td>
             <!-- Сделано шт. -->
             <td id="th15" class="center">
-              {{
-                moreMinusNum(metal.kolvo_shipments - metal.current.createCount)
-              }}
+              {{ countBeforeOperation(metal.current, metal) }}
             </td>
             <!-- Осталось шт. -->
             <td id="th16" v-if="!state.showNormTime"></td>
@@ -559,7 +557,6 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProductList from '@/components/BaseProduct/ModalProductList';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { moreMinusNum } from '@/utils/methods';
 import { useRouter } from 'vue-router';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
@@ -573,6 +570,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
 import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
+import { countBeforeOperation } from '@/utils/operation';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
