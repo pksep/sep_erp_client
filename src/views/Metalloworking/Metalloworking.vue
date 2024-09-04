@@ -237,7 +237,7 @@
                   alt=""
                 />
               </td>
-              <td id="th3" npo-copy npo-copy-content>
+              <td id="th3" npo-copy>
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
               </td>
               <!-- Обозначение Детали -->
@@ -245,7 +245,6 @@
                 id="th4"
                 @dblclick="showInformIzdel(metalowork?.detal.id)"
                 npo-copy
-                npo-copy-content
               >
                 {{ metalowork?.detal?.name || 'Нет детали' }}
               </td>
@@ -601,9 +600,16 @@ const precentWorks = metal => {
 };
 
 const returnFirstDate = metall => {
-  if (!metall?.detal) return '-';
-  const { shipment } = metall;
-  return shipment ? dateToFormat(shipment.date_shipments) : '-';
+  if (!metall) return '-';
+  const shipmentDateShipment = new Date(metall.shipment?.date_shipments);
+  const workingDateShipment = new Date(metall.working?.date_shipments);
+  if (!shipmentDateShipment && !workingDateShipment) return '-';
+  if (!shipmentDateShipment) return workingDateShipment;
+  if (!workingDateShipment) return shipmentDateShipment;
+
+  return shipmentDateShipment > workingDateShipment
+    ? dateToFormat(shipmentDateShipment)
+    : dateToFormat(workingDateShipment);
 };
 
 const combackArchive = async () => {

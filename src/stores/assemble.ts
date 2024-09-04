@@ -17,6 +17,7 @@ export interface IFetchAssemblePagination {
   page: number;
   isBan: boolean;
   cbedIds: number[];
+  productIds: number[];
   searchString: string;
   type_izd: AssembleFilterTypeIzd;
   sortReadines: string;
