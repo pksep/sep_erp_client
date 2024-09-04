@@ -275,7 +275,8 @@
       :id="state.parametrs_detal"
     />
     <ModalShipmentsToIzed
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
@@ -315,6 +316,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useDetalStore } from '@/stores/detal';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -340,7 +342,8 @@ const state = reactive({
 
   kolvo_all: 0,
   loader: false,
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
 
   selectEnumStatus: 'Все',
   selectEnumDeficit: 'Все',
@@ -411,7 +414,8 @@ const unmount_tech_process = () => {
 };
 
 const returnShipmentsDateModal = async izd => {
-  state.izdForSchipment = { izd, type: 'detal' };
+  state.typeForShipment = EntityTypes.detal;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 

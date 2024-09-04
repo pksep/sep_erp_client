@@ -363,7 +363,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipments_key"
       :key="state.shipments_key"
-      :izd="state.izd_for_shipments"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       :acess="state.hasAcess"
     />
     <ModalStartProduction
@@ -404,6 +405,7 @@ import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();
@@ -453,7 +455,8 @@ const state = reactive({
   parametrs_object: null,
 
   typeComing: '',
-  izd_for_shipments: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipments_key: null,
   select_sclad_object: [],
 
@@ -663,16 +666,16 @@ const checkMaterialList = () => {
 
 const getRypeObject = () => {
   let type;
-  if (state.typeComing == 'Изделии') type = 'prod';
-  if (state.typeComing == 'Сборки') type = 'cbed';
-  if (state.typeComing == 'Детали') type = 'detal';
+  if (state.typeComing == 'Изделии') type = EntityTypes.product;
+  if (state.typeComing == 'Сборки') type = EntityTypes.cbed;
+  if (state.typeComing == 'Детали') type = EntityTypes.detal;
   return type;
 };
 
 const showShipments = izd => {
   const type = getRypeObject();
-
-  state.izd_for_shipments = { izd, type };
+  state.typeForShipment = type;
+  state.idForSchipment = izd.id;
   state.shipments_key = random(1, 999);
 };
 

@@ -286,9 +286,9 @@
             </td>
             <!-- Готовность -->
             <td class="center" id="th11">
-              {{ assemble?.KOLVO_COLLECTED > 0 ? 'Да' : 'Нет' }} <br />
+              {{ assemble?.collected > 0 ? 'Да' : 'Нет' }} <br />
               <span style="font-size: 12px; font-weight: normal"
-                >{{ assemble.KOLVO_COLLECTED }} |
+                >{{ assemble.collected }} |
                 {{ transmittedMinusAccepted(assemble) }}</span
               >
             </td>
@@ -378,7 +378,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
 
     <ModalCbed
@@ -437,6 +438,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { EntityTypes } from '@/utils/enums/common';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -460,7 +462,8 @@ const state = reactive({
   keyOperationPathModal: null,
   key_operation_m: 0,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
 
   assemble_props: null,
@@ -482,6 +485,7 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   cbedIds: [],
+  productIds: [],
   searchString: '',
 
   sort_type: AssembleFilterTypeIzd.all,
@@ -558,11 +562,12 @@ const keySearch = async str => {
   state.loader = true;
   state.responsibleUserId = null;
   assembleStore.clearAssemble();
-  if (state.cbedIds.length) {
+  if (state.cbedIds.length || state.productIds.length) {
     shipmentListRef.value.clearFilter();
   }
 
   state.cbedIds = [];
+  state.productIds = [];
   clearPaginationData();
   state.searchString = str || '';
   await updateData();
@@ -665,16 +670,24 @@ const openOperation = () => {
 };
 
 const returnFirstDate = ass => {
-  if (!ass?.cbed) return '-';
-  const { shipments } = ass?.cbed;
+  if (!ass) return '-';
+  const shipmentDateShipment = new Date(ass.shipment?.date_shipments);
+  const workingDateShipment = new Date(ass.working?.date_shipments);
+  if (!shipmentDateShipment && !workingDateShipment) return '-';
+  if (!shipmentDateShipment) return workingDateShipment;
+  if (!workingDateShipment) return shipmentDateShipment;
 
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
+  return shipmentDateShipment < workingDateShipment
+    ? dateToFormat(shipmentDateShipment)
+    : dateToFormat(workingDateShipment);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
-  state.izdForSchipment = { izd, type: type };
+  state.typeForShipment =
+    type === AssembleFilterTypeIzd.cbed
+      ? EntityTypes.cbed
+      : EntityTypes.product;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 
@@ -720,19 +733,26 @@ const exportToExcel = async () => {
   window.location.href = mediaType;
 };
 
-const transmittedMinusAccepted = ({ KOLVO_SUBMITTED, kolvo_create }) => {
-  return moreMinusNum(KOLVO_SUBMITTED - kolvo_create);
+const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
+  return moreMinusNum(submitted - kolvo_create);
 };
 
 const toSetOrders = async shipments => {
   state.loader = true;
-  await clearAllAssemble({ cbed_ids: shipments.cbed_ids });
+
+  await clearAllAssemble({
+    cbed_ids: shipments.cbed_ids,
+    product_ids: [shipments.product_id]
+  });
   state.loader = false;
 };
 
 const toSetOrdersAss = async work => {
   state.loader = true;
-  await clearAllAssemble({ cbed_ids: work.cbed_ids });
+  await clearAllAssemble({
+    cbed_ids: work.cbed_ids,
+    product_ids: work.product_ids
+  });
   state.loader = false;
 };
 
@@ -741,6 +761,7 @@ const updateData = async () => {
   await assembleStore.fetchAssemblePagination({
     page: state.currentPage,
     isBan: state.isArchive,
+    productIds: state.productIds,
     cbedIds: state.cbedIds,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
@@ -763,6 +784,7 @@ const clearAllAssemble = async (data?: any): Promise<void> => {
   state.sortTypeValue = AssembleFilterTypeIzd.all;
   state.sortReadinessValue = 'any';
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
+  state.productIds = data?.product_ids?.length ? data.product_ids : [];
   clearPaginationData();
   await updateData();
   state.loader = false;

@@ -102,7 +102,7 @@
  * Кликнул на "чекбокс выбрать сборку" => "Запустить в производство" => Запустить в производство
  */
 
-import { showMessage } from '@/utils/';
+import { dateToTimestampFormat, showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
 import { dateToFormat } from '@/utils';
@@ -152,7 +152,7 @@ const start = async () => {
     date_order: state.date_order,
     number_order: state.number_order,
     description: state.description,
-    date_shipments: state.date_shipments,
+    date_shipments: dateToTimestampFormat(state.date_shipments),
     type: props.parametrs.type
   };
   const data = {};

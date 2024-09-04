@@ -237,7 +237,7 @@
                   alt=""
                 />
               </td>
-              <td id="th3" npo-copy npo-copy-content>
+              <td id="th3" npo-copy>
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
               </td>
               <!-- Обозначение Детали -->
@@ -245,7 +245,6 @@
                 id="th4"
                 @dblclick="showInformIzdel(metalowork?.detal.id)"
                 npo-copy
-                npo-copy-content
               >
                 {{ metalowork?.detal?.name || 'Нет детали' }}
               </td>
@@ -413,7 +412,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalDetal
       :key="state.detalModalKey"
@@ -462,6 +462,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { handleScroll } from '@/utils/pagination';
+import { EntityTypes } from '@/utils/enums/common';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -490,7 +491,8 @@ const state = reactive({
   span: null,
   selectMetalloworking: null,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   type_open_user: null,
   detalModalKey: random(1, 999),
   parametrs_detal: false,
@@ -598,11 +600,16 @@ const precentWorks = metal => {
 };
 
 const returnFirstDate = metall => {
-  if (!metall?.detal) return '-';
-  const { shipments } = metall?.detal;
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
+  if (!metall) return '-';
+  const shipmentDateShipment = new Date(metall.shipment?.date_shipments);
+  const workingDateShipment = new Date(metall.working?.date_shipments);
+  if (!shipmentDateShipment && !workingDateShipment) return '-';
+  if (!shipmentDateShipment) return workingDateShipment;
+  if (!workingDateShipment) return shipmentDateShipment;
+
+  return shipmentDateShipment > workingDateShipment
+    ? dateToFormat(shipmentDateShipment)
+    : dateToFormat(workingDateShipment);
 };
 
 const combackArchive = async () => {
@@ -703,7 +710,8 @@ const openOperation = async () => {
 
 const returnShipmentsDateModal = izd => {
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd, type: 'detal' };
+  state.typeForShipment = EntityTypes.detal;
+  state.idForSchipment = izd.id;
 };
 
 const exportToExcel = () => {

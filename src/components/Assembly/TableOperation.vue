@@ -423,7 +423,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalProduct
       :id="state.parametrsObj"
@@ -453,7 +454,7 @@ import { moreMinusNum } from '@/utils/methods';
 import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { ProductionOperationType } from '@/utils/enums/common';
+import { ProductionOperationType, EntityTypes } from '@/utils/enums/common';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
@@ -506,8 +507,8 @@ const state = reactive({
 
   showNormTime: false,
 
-  izdForSchipment: null,
-
+  idForSchipment: null,
+  typeForShipment: null,
   selectStatusOperationFromProps: AssembleStatus.all,
   isScrolling: false,
   currentPage: 0,
@@ -598,10 +599,10 @@ const keySearch = async str => {
 };
 
 const returnDateShipments = ass => {
-  const shipments = ass?.entity?.shipments;
+  const shipments = ass?.shipment;
 
-  if (!shipments?.length) return '-';
-  return dateToFormat(shipments[0]?.date_shipments);
+  if (!shipments) return '-';
+  return dateToFormat(shipments?.date_shipments);
 };
 
 const openObject = (cbed, type) => {
@@ -639,7 +640,10 @@ const returnShipmentsDateModal = ass => {
   if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd: ass.entity, type: ass.type_izd };
+
+  state.typeForShipment =
+    ass.type_izd === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = ass.entity.id;
 };
 
 const addMark = ass => {

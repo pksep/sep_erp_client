@@ -32,40 +32,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this.allMetaloworking(result);
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchCreateMetaloworking(data) {
-      const res = await Req(`api/metaloworking`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({ ...data })
-      });
 
-      if (!res.ok) return false;
-      return true;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchUpdateMetaloworking(data) {
-      const res = await Req(`api/metaloworking`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'put',
-        body: JSON.stringify({ ...data })
-      });
-
-      if (!res.ok) return false;
-      return true;
-    },
     async fetchMetalloworkShapeBid(data) {
       const res = await Req(`api/metaloworking/shapebid`, {
         headers: {

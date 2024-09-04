@@ -7,11 +7,11 @@
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
-    "serve:prod": "vite preview"
+    "serve:prod": "vite preview",
+    "preinstall": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js"
   },
   "dependencies": {
     "@babel/eslint-parser": "^7.24.1",
-    "@livereader/graphly-d3-vue": "^1.1.2",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.10.1",
     "@vue/eslint-config-airbnb": "^8.0.0",

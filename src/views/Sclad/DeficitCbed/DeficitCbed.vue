@@ -244,7 +244,8 @@
       v-if="state.parametrs_cbed"
     />
     <ModalShipmentsToIzed
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
@@ -273,6 +274,7 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useCbedStore } from '@/stores/cbed';
+import { EntityTypes } from '@/utils/enums/common';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
@@ -299,7 +301,8 @@ const state = reactive({
 
   loader: false,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
 
   selectEnumStatus: 'Все',
   selectEnumDeficit: 'Все',
@@ -372,11 +375,9 @@ const normTimeOperation = () => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd.id) return false;
+  state.typeForShipment = EntityTypes.cbed;
+  state.idForSchipment = izd.id;
 
-  state.izdForSchipment = {
-    izd,
-    type: 'cbed'
-  };
   state.shipmentKey = random(1, 999);
 };
 
