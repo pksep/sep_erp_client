@@ -406,7 +406,7 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
