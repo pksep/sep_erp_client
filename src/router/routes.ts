@@ -24,8 +24,6 @@ import BaseTools from '@/views/Instrument/BaseTools';
 import BaseEquipment from '@/views/Equipment/BaseEquipment';
 import BaseDetals from '@/views/Detal/BaseDetals';
 import Sclad from '@/views/Sclad/Sclad';
-import BaseCbEd from '@/views/Cbed/BaseCbEd';
-import Product from '@/views/Product/Product';
 import IssueShipment from '@/views/IssueShipment/IssueShipment';
 import Assembly from '@/views/Assembly/Assembly';
 import Metalloworking from '@/views/Metalloworking/Metalloworking';
@@ -300,16 +298,6 @@ export const routes = [
     path: '/cbed/create',
     name: 'Создать Сборочную Ед.',
     component: CreateCbEd
-  },
-  {
-    path: '/product',
-    name: 'Продукция НПО Автомотив',
-    component: Product
-  },
-  {
-    path: '/cbed',
-    name: 'Сборочная Еденица',
-    component: BaseCbEd
   },
   {
     path: '/sclad',

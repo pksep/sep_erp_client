@@ -29,6 +29,9 @@ importers:
       cross-env:
         specifier: ^7.0.3
         version: 7.0.3
+      custom-vue-scrollbar:
+        specifier: ^0.0.8
+        version: 0.0.8(lodash-es@4.17.21)(vue@3.4.38(typescript@4.5.5))
       darkreader:
         specifier: ^4.9.69
         version: 4.9.89
@@ -45,8 +48,14 @@ importers:
         specifier: ^1.6.0
         version: 1.6.0
       sep-yui:
-        specifier: ^0.0.25
-        version: 0.0.25(storybook@8.2.9(@babel/preset-env@7.25.4(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.4.38(typescript@4.5.5))
+        specifier: ^0.0.41
+        version: 0.0.41(storybook@8.2.9(@babel/preset-env@7.25.4(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.4.38(typescript@4.5.5))
+      simplebar:
+        specifier: ^6.2.7
+        version: 6.2.7
+      simplebar-vue:
+        specifier: ^2.3.5
+        version: 2.3.5(vue@3.4.38(typescript@4.5.5))
       socket.io-client:
         specifier: ^4.7.2
         version: 4.7.5
@@ -1127,6 +1136,9 @@ packages:
   '@types/json5@0.0.29':
     resolution: {integrity: sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==}
 
+  '@types/lodash-es@4.17.12':
+    resolution: {integrity: sha512-0NgftHUcV4v34VhXm8QBSftKVXtbkBG3ViCjs6+eJ5a6y6Mi/jiFGPc1sC7QK+9BFhWrURE3EOggmWaSxL9OzQ==}
+
   '@types/lodash@4.17.7':
     resolution: {integrity: sha512-8wTvZawATi/lsmNu10/j2hk1KEP0IvjubqPE3cu1Xz7xfXXt5oCq3SNUz4fMIP4XGF9Ky+Ue2tBA3hcS7LSBlA==}
 
@@ -1159,6 +1171,9 @@ packages:
 
   '@types/serve-static@1.15.7':
     resolution: {integrity: sha512-W8Ym+h8nhuRwaKPaDw34QUkwsGi6Rc4yYqvKFo5rm2FUEhCFbzVWrxXUxuKK8TASjWsysJY0nsmNCGhCOIsrOw==}
+
+  '@types/web-bluetooth@0.0.20':
+    resolution: {integrity: sha512-g9gZnnXVq7gM7v3tJCWV/qw7w+KeOlSHAhgF9RytFyifW6AF61hdT2ucrYhPq9hLs5JIryeupHV3qGk95dH9ow==}
 
   '@typescript-eslint/eslint-plugin@7.18.0':
     resolution: {integrity: sha512-94EQTWZ40mzBc42ATNIBimBEDltSJ9RQHCC8vc/PDbxi4k8dVwUAv4o98dk50M1zB+JGFxp43FP7f8+FP8R6Sw==}
@@ -1271,6 +1286,15 @@ packages:
 
   '@vueform/multiselect@2.6.9':
     resolution: {integrity: sha512-eW+pMaWFGnK+WGvUPcB/mEwLx/5Y4VB8wRFGFQZ9c5Wi+K/xFrm/nQ/NbtrFQUcX0nbuQWKYnFBmwa5MENGQxw==}
+
+  '@vueuse/core@11.0.3':
+    resolution: {integrity: sha512-RENlh64+SYA9XMExmmH1a3TPqeIuJBNNB/63GT35MZI+zpru3oMRUA6cEFr9HmGqEgUisurwGwnIieF6qu3aXw==}
+
+  '@vueuse/metadata@11.0.3':
+    resolution: {integrity: sha512-+FtbO4SD5WpsOcQTcC0hAhNlOid6QNLzqedtquTtQ+CRNBoAt9GuV07c6KNHK1wCmlq8DFPwgiLF2rXwgSHX5Q==}
+
+  '@vueuse/shared@11.0.3':
+    resolution: {integrity: sha512-0rY2m6HS5t27n/Vp5cTDsKTlNnimCqsbh/fmT2LgE+aaU42EMfXo8+bNX91W9I7DDmxfuACXMmrd7d79JxkqWA==}
 
   '@yarnpkg/fslib@2.10.3':
     resolution: {integrity: sha512-41H+Ga78xT9sHvWLlFOZLIhtU6mTGZ20pZ29EiZa97vnxdohJD2AF42rCoAoWfqUz486xY6fhjMH+DYEM9r14A==}
@@ -1526,6 +1550,9 @@ packages:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
     engines: {node: '>=6'}
 
+  can-use-dom@0.1.0:
+    resolution: {integrity: sha512-ceOhN1DL7Y4O6M0j9ICgmTYziV89WMd96SvSl0REd8PMgrY0B/WBOPoed5S1KUmJqXgUXh8gzSe6E3ae27upsQ==}
+
   caniuse-lite@1.0.30001655:
     resolution: {integrity: sha512-jRGVy3iSGO5Uutn2owlb5gR6qsGngTw9ZTb4ali9f3glshcNmJ2noam4Mo9zia5P9Dk3jNNydy7vQjuE5dQmfg==}
 
@@ -1731,6 +1758,12 @@ packages:
 
   csstype@3.1.3:
     resolution: {integrity: sha512-M1uQkMl8rQK/szD0LNhtqxIPLpimGm8sOBwU7lLnCpSbTyY3yeU1Vc7l4KT5zT4s/yOxHH5O7tIuuLOCnLADRw==}
+
+  custom-vue-scrollbar@0.0.8:
+    resolution: {integrity: sha512-JcO0B+02Kf9wXSL9SaxXVvuToaY+lvJAtmrwNfSLS3x6xx5+mO24r5/dGkNK8av0VlSDzviypYUXTjEZbwgGHA==}
+    peerDependencies:
+      lodash-es: ^4.17.21
+      vue: ^3.2.13
 
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
@@ -2719,6 +2752,9 @@ packages:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
 
+  lodash-es@4.17.21:
+    resolution: {integrity: sha512-mKnC+QJ9pWVzv+C4/U3rRsHapFfHvQFoFB92e52xeyGMcX6/OlIl78je1u8vePzYZSkkogMPJ2yjxxsb89cxyw==}
+
   lodash.debounce@4.0.8:
     resolution: {integrity: sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==}
 
@@ -3355,8 +3391,8 @@ packages:
     resolution: {integrity: sha512-qqWzuOjSFOuqPjFe4NOsMLafToQQwBSOEpS+FwEt3A2V3vKubTquT3vmLTQpFgMXp8AlFWFuP1qKaJZOtPpVXg==}
     engines: {node: '>= 0.8.0'}
 
-  sep-yui@0.0.25:
-    resolution: {integrity: sha512-BYCs42vVHw2HJILZZca9e3ZI61kl/uNTKVEkgxSRfQEK3woAAMOkSeOgwVXOQ8ICsj4KhcdsLk0oYP5N2sITAQ==}
+  sep-yui@0.0.41:
+    resolution: {integrity: sha512-Mbyf4jNuRhBO5XGfi3+aYZFu254ut/LmRwf0oM/gAY3hKgWeGmxjcfh7584YyLf+iZAjhSY6yaO3+7IuDOnWXw==}
     peerDependencies:
       vue: '>=3'
 
@@ -3406,6 +3442,17 @@ packages:
   signal-exit@4.1.0:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
+
+  simplebar-core@1.2.6:
+    resolution: {integrity: sha512-H5NYU+O+uvqOH5VXw3+lgoc1vTI6jL8LOZJsw4xgRpV7uIPjRpmLPdz0TrouxwKHBhpVLzVIlyKhaRLelIThMw==}
+
+  simplebar-vue@2.3.5:
+    resolution: {integrity: sha512-LCRpDfJ4nNNHoZK2h5HEhu3BXoLQkQOMzzcHngCb2GN7uVu22dwXW+Kel2f3MDhZgPR2abcTMMtRrRjK3ge0Yg==}
+    peerDependencies:
+      vue: '>=2.5.17'
+
+  simplebar@6.2.7:
+    resolution: {integrity: sha512-IdD6HwZLz4f83lG0yN5r/3Mts4qR+pKAc9IjVdtJ96Ow6IqSA+jG2PlniQ710XUygal/mOA774IgAvcoirUP4g==}
 
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
@@ -3805,6 +3852,17 @@ packages:
   vue-analytics@5.22.1:
     resolution: {integrity: sha512-HPKQMN7gfcUqS5SxoO0VxqLRRSPkG1H1FqglsHccz6BatBatNtm/Vyy8brApktZxNCfnAkrSVDpxg3/FNDeOgQ==}
     deprecated: Sorry but vue-analytics is no longer maintained. I would suggest you switch to vue-gtag, with love, the guy who made the package.
+
+  vue-demi@0.13.11:
+    resolution: {integrity: sha512-IR8HoEEGM65YY3ZJYAjMlKygDQn25D5ajNFNoKh9RSDMQtlzCxtfQjdQgv9jjK+m3377SsJXY8ysq8kLCZL25A==}
+    engines: {node: '>=12'}
+    hasBin: true
+    peerDependencies:
+      '@vue/composition-api': ^1.0.0-rc.1
+      vue: ^3.0.0-0 || ^2.6.0
+    peerDependenciesMeta:
+      '@vue/composition-api':
+        optional: true
 
   vue-demi@0.14.10:
     resolution: {integrity: sha512-nMZBOwuzabUO0nLgIcc6rycZEebF6eeUfaiQx9+WSk8e29IbLvPU9feI6tqW4kTo3hvoYAJkMh8n8D0fuISphg==}
@@ -5134,6 +5192,10 @@ snapshots:
 
   '@types/json5@0.0.29': {}
 
+  '@types/lodash-es@4.17.12':
+    dependencies:
+      '@types/lodash': 4.17.7
+
   '@types/lodash@4.17.7': {}
 
   '@types/mime@1.3.5': {}
@@ -5166,6 +5228,8 @@ snapshots:
       '@types/http-errors': 2.0.4
       '@types/node': 22.5.2
       '@types/send': 0.17.4
+
+  '@types/web-bluetooth@0.0.20': {}
 
   '@typescript-eslint/eslint-plugin@7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)(typescript@4.5.5)':
     dependencies:
@@ -5338,6 +5402,25 @@ snapshots:
   '@vue/shared@3.4.38': {}
 
   '@vueform/multiselect@2.6.9': {}
+
+  '@vueuse/core@11.0.3(vue@3.4.38(typescript@4.5.5))':
+    dependencies:
+      '@types/web-bluetooth': 0.0.20
+      '@vueuse/metadata': 11.0.3
+      '@vueuse/shared': 11.0.3(vue@3.4.38(typescript@4.5.5))
+      vue-demi: 0.14.10(vue@3.4.38(typescript@4.5.5))
+    transitivePeerDependencies:
+      - '@vue/composition-api'
+      - vue
+
+  '@vueuse/metadata@11.0.3': {}
+
+  '@vueuse/shared@11.0.3(vue@3.4.38(typescript@4.5.5))':
+    dependencies:
+      vue-demi: 0.14.10(vue@3.4.38(typescript@4.5.5))
+    transitivePeerDependencies:
+      - '@vue/composition-api'
+      - vue
 
   '@yarnpkg/fslib@2.10.3':
     dependencies:
@@ -5678,6 +5761,8 @@ snapshots:
 
   callsites@3.1.0: {}
 
+  can-use-dom@0.1.0: {}
+
   caniuse-lite@1.0.30001655: {}
 
   cfb@1.2.2:
@@ -5889,6 +5974,11 @@ snapshots:
       css-tree: 1.0.0-alpha.29
 
   csstype@3.1.3: {}
+
+  custom-vue-scrollbar@0.0.8(lodash-es@4.17.21)(vue@3.4.38(typescript@4.5.5)):
+    dependencies:
+      lodash-es: 4.17.21
+      vue: 3.4.38(typescript@4.5.5)
 
   damerau-levenshtein@1.0.8: {}
 
@@ -7117,6 +7207,8 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
+  lodash-es@4.17.21: {}
+
   lodash.debounce@4.0.8: {}
 
   lodash.merge@4.6.2: {}
@@ -7791,9 +7883,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  sep-yui@0.0.25(storybook@8.2.9(@babel/preset-env@7.25.4(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.4.38(typescript@4.5.5)):
+  sep-yui@0.0.41(storybook@8.2.9(@babel/preset-env@7.25.4(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.4.38(typescript@4.5.5)):
     dependencies:
       '@storybook/addon-a11y': 8.2.9(storybook@8.2.9(@babel/preset-env@7.25.4(@babel/core@7.25.2)))
+      '@vueuse/core': 11.0.3(vue@3.4.38(typescript@4.5.5))
       pinia: 2.2.2(typescript@4.5.5)(vue@3.4.38(typescript@4.5.5))
       vue: 3.4.38(typescript@4.5.5)
     transitivePeerDependencies:
@@ -7854,6 +7947,25 @@ snapshots:
   signal-exit@3.0.7: {}
 
   signal-exit@4.1.0: {}
+
+  simplebar-core@1.2.6:
+    dependencies:
+      '@types/lodash-es': 4.17.12
+      lodash: 4.17.21
+      lodash-es: 4.17.21
+
+  simplebar-vue@2.3.5(vue@3.4.38(typescript@4.5.5)):
+    dependencies:
+      simplebar-core: 1.2.6
+      vue: 3.4.38(typescript@4.5.5)
+      vue-demi: 0.13.11(vue@3.4.38(typescript@4.5.5))
+    transitivePeerDependencies:
+      - '@vue/composition-api'
+
+  simplebar@6.2.7:
+    dependencies:
+      can-use-dom: 0.1.0
+      simplebar-core: 1.2.6
 
   sisteransi@1.0.5: {}
 
@@ -8300,6 +8412,10 @@ snapshots:
       fsevents: 2.3.3
 
   vue-analytics@5.22.1: {}
+
+  vue-demi@0.13.11(vue@3.4.38(typescript@4.5.5)):
+    dependencies:
+      vue: 3.4.38(typescript@4.5.5)
 
   vue-demi@0.14.10(vue@3.4.38(typescript@4.5.5)):
     dependencies:

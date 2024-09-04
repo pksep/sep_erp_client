@@ -16,7 +16,7 @@ import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
-// import 'sep-yui/styles';
+import 'sep-yui/styles';
 
 import 'custom-vue-scrollbar/dist/style.css';
 import CustomScrollbar from 'custom-vue-scrollbar';
@@ -57,13 +57,13 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-  .component(CustomScrollbar.name, CustomScrollbar)  
+  .component(CustomScrollbar.name, CustomScrollbar)
 
   // .component('Unicon', Unicon)
   .mount('#app');
 
-  declare module 'vue' {
-    export interface GlobalComponents {
-        CustomScrollbar: typeof CustomScrollbar;
-    }
+declare module 'vue' {
+  export interface GlobalComponents {
+    CustomScrollbar: typeof CustomScrollbar;
   }
+}
