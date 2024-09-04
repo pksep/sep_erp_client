@@ -254,6 +254,8 @@ onUnmounted(() => {
   margin-bottom: 20px;
   place-content: space-between;
   button {
+    padding: 11px 13px;
+    height: inherit;
     &.active {
       background-color: white;
     }

@@ -15,16 +15,17 @@
             <div class="scroll-table table-fbp">
               <table class="table-yui-kit" v-if="accessory.props.length != 0">
                 <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th">№</th>
                   <template
                     v-for="column of accessory.tableColumns"
                     :key="column.title"
                   >
-                    <th class="table-yui-kit__th">{{ column.title }}</th>
+                    <th v-if="column.title !== '№'" class="table-yui-kit__th">{{ column.title }}</th>
                   </template>
                 </tr>
                 <tr
-                  v-for="product in accessory.props"
-                  :key="product"
+                  v-for="(product,index) in accessory.props"
+                  :key="product.id"
                   class="table-yui-kit__tr"
                   @click="
                     e =>
@@ -33,6 +34,11 @@
                         : null
                   "
                 >
+                    <td
+                      class="table-yui-kit__td"
+                    >
+                        {{ index+1 }}
+                    </td>
                   <template
                     v-for="column of accessory.tableColumns"
                     :key="column.title"
@@ -171,15 +177,11 @@ th {
   height: auto;
 }
 
-table.table-yui-kit {
-  border: none;
-}
-
 table.table-yui-kit tr.table-yui-kit__tr {
+  color: black;
   &:hover,
   &.active {
     cursor: pointer;
-    color: black;
     background-color: #eaf2ff !important;
   }
 }
