@@ -434,7 +434,7 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import SelectObject from '@/UI/SelectObject';
@@ -600,16 +600,7 @@ const precentWorks = metal => {
 };
 
 const returnFirstDate = metall => {
-  if (!metall) return '-';
-  const shipmentDateShipment = new Date(metall.shipment?.date_shipments);
-  const workingDateShipment = new Date(metall.working?.date_shipments);
-  if (!shipmentDateShipment && !workingDateShipment) return '-';
-  if (!shipmentDateShipment) return workingDateShipment;
-  if (!workingDateShipment) return shipmentDateShipment;
-
-  return shipmentDateShipment > workingDateShipment
-    ? dateToFormat(shipmentDateShipment)
-    : dateToFormat(workingDateShipment);
+  return compareShipmentWorkingDate(metall);
 };
 
 const combackArchive = async () => {

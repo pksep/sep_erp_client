@@ -1,4 +1,4 @@
-import { toFormatString } from '@/utils';
+import { dateToFormat, toFormatString } from '@/utils';
 import { getFirstUnits } from '@/utils/edizm';
 import {
   IPosToDeliveries,
@@ -24,6 +24,23 @@ function eSelectSpan(
   if (e_last && e_last?.classList) e_last.classList.add(classs);
 
   return e_last;
+}
+
+/**
+ * Получает объект с заказом со склада и заказом покупателя
+ * и возвращает ближайшую планируемую дату отгрузки
+ */
+function compareShipmentWorkingDate(obj) {
+  if (!obj) return '-';
+  const shipmentDateShipment = new Date(obj.shipment?.date_shipments);
+  const workingDateShipment = new Date(obj.working?.date_shipments);
+  if (!shipmentDateShipment && !workingDateShipment) return '-';
+  if (!shipmentDateShipment) return workingDateShipment;
+  if (!workingDateShipment) return shipmentDateShipment;
+
+  return shipmentDateShipment.getTime() < workingDateShipment.getTime()
+    ? dateToFormat(shipmentDateShipment)
+    : dateToFormat(workingDateShipment);
 }
 
 /**
@@ -274,5 +291,6 @@ export {
   returnDificit,
   sortDateShipments,
   computedClass,
-  openInNewTab
+  openInNewTab,
+  compareShipmentWorkingDate
 };

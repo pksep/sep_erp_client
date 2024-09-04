@@ -407,7 +407,7 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { dateToFormat, showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
@@ -670,16 +670,7 @@ const openOperation = () => {
 };
 
 const returnFirstDate = ass => {
-  if (!ass) return '-';
-  const shipmentDateShipment = new Date(ass.shipment?.date_shipments);
-  const workingDateShipment = new Date(ass.working?.date_shipments);
-  if (!shipmentDateShipment && !workingDateShipment) return '-';
-  if (!shipmentDateShipment) return workingDateShipment;
-  if (!workingDateShipment) return shipmentDateShipment;
-
-  return shipmentDateShipment < workingDateShipment
-    ? dateToFormat(shipmentDateShipment)
-    : dateToFormat(workingDateShipment);
+  return compareShipmentWorkingDate(ass);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
