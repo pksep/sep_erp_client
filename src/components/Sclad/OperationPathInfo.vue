@@ -15,7 +15,6 @@
         <th>Осталось сделать, шт.</th>
         <th>Дата исполнения</th>
         <th>Кол-во сделано, шт.</th>
-        <th>Оприходовано по отметке, шт.</th>
         <th>Исполнитель</th>
         <th>Примечание</th>
         <th>Обновить отметку</th>
@@ -102,11 +101,9 @@
           </td>
           <!-- Дата исполнения -->
           <td class="center">
-            {{ mark.kol }}
+            {{ moreMinusNum(mark.kol - mark.quantity_shipped) }}
           </td>
           <!-- Кол-во сделано, шт. -->
-          <td class="center">{{ mark.quantity_shipped }}</td>
-          <!-- Оприходовано по отметке, шт. -->
           <td class="center">
             {{ returnUser(mark.user_id) }}
           </td>
@@ -157,18 +154,17 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { returnKolvoCreate } from '@/utils/operation';
+import { countBeforeOperation, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { ProductionOperationType } from '@/utils/enums/common';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, moreMinusNum } from '@/utils/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
-import { countBeforeOperation } from '@/utils/operation';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
