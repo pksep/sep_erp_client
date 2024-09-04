@@ -47,11 +47,7 @@
                     </td>
                     <!-- Наименование сборки -->
                     <td class="center">
-                      {{
-                        returnFirstDate(state.ass?.shipments) == '-'
-                          ? returnFirstDate(state.ass?.workings)
-                          : returnFirstDate(state.ass?.cbed?.shipments)
-                      }}
+                      {{ returnFirstDate(state.ass) }}
                     </td>
                     <!-- Дата отгрузки -->
                     <td class="center">
@@ -944,7 +940,7 @@ import print from 'print-js';
 import { dataFormat } from '@/utils/';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
-import { lessPlusNum } from '@/utils/methods';
+import { compareShipmentWorkingDate, lessPlusNum } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -954,7 +950,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { returnShipmentsDate, returnStatus } from '@/utils/operation';
+import { returnStatus } from '@/utils/operation';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -1141,8 +1137,8 @@ const returnDeficit = (needs, kolvo) => {
   return -moreMinusNum(needs - kolvo);
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
+const returnFirstDate = shipments => {
+  return compareShipmentWorkingDate(shipments);
 };
 
 const getOneWorks = working => {
