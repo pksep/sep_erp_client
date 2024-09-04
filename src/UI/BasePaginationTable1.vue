@@ -230,12 +230,12 @@ onUnmounted(() => {
   & h3 {
     color: #77a6ff;
     font-weight: bold;
+    font-size: 16px;
   }
   & table.table-yui-kit {
-    padding: 12px;
+    width: initial;
+    margin: 12px;
+    overflow-y: auto;
   }
-}
-
-table {
 }
 </style>

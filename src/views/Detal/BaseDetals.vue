@@ -172,7 +172,7 @@ const setDetals = async ({ detal, e }) => {
   state.selectedDetal = res;
   detalStore.addOneSelectDetal(res);
 
-  state.tr = eSelectSpan(state.tr, e);
+  state.tr = eSelectSpan(state.tr, e, 'active');
 };
 
 const infoDetal = () => {
@@ -185,7 +185,7 @@ const infoDetal = () => {
 const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('td-row-all');
+    e.classList.remove('active');
     state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
@@ -203,7 +203,7 @@ const setCbed = async ({ cbed, e }) => {
   state.selectedCbEd = res;
   cbedStore.setOneCbed(res);
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e);
+  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
 };
 
 const setProduct = async ({ product, e }) => {
@@ -226,7 +226,7 @@ const setProduct = async ({ product, e }) => {
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr_product = eSelectSpan(state.tr_product, e);
+  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
 
 const editDetal = () => {
