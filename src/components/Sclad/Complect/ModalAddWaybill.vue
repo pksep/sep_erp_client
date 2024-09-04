@@ -48,7 +48,7 @@
                     <!-- Наименование сборки -->
                     <td class="center">
                       {{
-                        returnFirstDate(state.ass?.cbed?.shipments) == '-'
+                        returnFirstDate(state.ass?.shipments) == '-'
                           ? returnFirstDate(state.ass?.workings)
                           : returnFirstDate(state.ass?.cbed?.shipments)
                       }}
@@ -191,7 +191,7 @@
           <div class="main_img_container">
             <img
               v-if="state.ava_path"
-              :src="state.ava_path"
+              :src="PATH_TO_FILE_CDN + state.ava_path"
               alt="Изображение"
             />
             <img
@@ -251,7 +251,7 @@
                   <img
                     class="img_preload"
                     v-if="cbed.ava_path"
-                    :src="cbed.ava_path"
+                    :src="PATH_TO_FILE_CDN + cbed.ava_path"
                     alt="Изображение"
                   />
                   <img
@@ -459,7 +459,7 @@
                   <img
                     class="img_preload"
                     v-if="det.ava_path"
-                    :src="det.ava_path"
+                    :src="PATH_TO_FILE_CDN + det.ava_path"
                     alt="Изображение"
                   />
                   <img
@@ -943,7 +943,7 @@
 import print from 'print-js';
 import { dataFormat } from '@/utils/';
 import { showMessage } from '@/utils/';
-import { isArray, random } from 'lodash';
+import { random } from 'lodash';
 import { lessPlusNum } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -966,11 +966,7 @@ import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useScladStore } from '@/stores/sclad';
 import { useAssembleStore } from '@/stores/assemble';
-import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -979,12 +975,8 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { EntityTypes } from '@/utils/enums/common';
 
 const workingsStore = useWorkingStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
-const scladStore = useScladStore();
 const assembleStore = useAssembleStore();
 const metalWorkingStore = useMetalworkingStore();
 
@@ -1283,11 +1275,6 @@ const openCbed = (cbed, type_open = 'information') => {
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
 };
 
-const slicePathName = str => {
-  if (!str) return '';
-  return PATH_TO_FILE_CDN + str;
-};
-
 const getBuyer = buyerId => {
   for (const item of state.allBuyer) {
     if (item.id === buyerId) return item?.name;
@@ -1381,38 +1368,10 @@ const initFetch = async () => {
   }
 
   state.loader = true;
-  const assembly = await assembleStore.fetchAssembleById(props.assemblyId);
+  state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
 
-  if (!assembly) {
-    showMessage('', 'Не удалось получить сборку', 'i');
-    return destroyModalF();
-  }
-
-  state.ass = assembly;
-
-  state.loader = true;
-  const ass = await scladStore.fetchComplitAssembly({
-    id: state.ass.cbed.id,
-    type_izd: state.ass.type_izd
-  });
-  state.loader = false;
-  if (!ass) {
-    showMessage('', 'Сборка не запущена на производство', 'i');
-    return destroyModalF();
-  }
-  state.loader = true;
-  const { shipments } =
-    state.ass.type_izd === AssembleFilterTypeIzd.cbed
-      ? await cbedStore.getOneCbEdField({
-          fields: 'shipments',
-          id: state.ass.cbed.id
-        })
-      : await productStore.fetchIncludesProduct({
-          includes: ['shipments'],
-          id: state.ass.cbed.id
-        });
-  state.loader = false;
+  const shipments = state.ass.shipments;
 
   if (shipments) {
     try {
@@ -1430,34 +1389,12 @@ const initFetch = async () => {
       console.error(err);
     }
   }
+  state.cbed = state.ass.cbeds;
+  state.detal = state.ass.detal;
+  state.materialPok = state.ass.materialPok;
+  state.material = state.ass.material;
 
-  state.cbed = [];
-  state.detal = [];
-  for (const item of ass.cbed) {
-    const ava = await cbedStore.fetchCbedAva(item.id);
-    if (ava) item.ava_path = slicePathName(ava?.path);
-    state.cbed.push(item);
-  }
-  for (const item of ass.detal) {
-    const ava = await detalStore.fetchDetalAva(item.id);
-    if (ava) item.ava_path = slicePathName(ava?.path);
-    item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
-    state.detal.push(item);
-  }
-
-  state.materialPok = ass.materialPok;
-  state.material = ass.material;
-
-  state.loader = true;
-  await workingsStore.fetchAllWorkings();
-
-  const ava =
-    state.ass.type_izd === AssembleFilterTypeIzd.cbed
-      ? await cbedStore.fetchCbedAva(state.ass.cbed.id)
-      : await productStore.fetchProductAva(state.ass.cbed.id);
-  state.loader = false;
-
-  if (ava) state.ava_path = slicePathName(ava?.path);
+  state.ava_path = state.ass.ava_path;
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
@@ -1473,21 +1410,10 @@ const initFetch = async () => {
 
   await buyerStore.fetchAllBuyers(true);
 
-  state.loader = true;
-  const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
-  state.loader = false;
-
   state.me_kolvo = moreMinusNum(
-    state.ass.kolvo_shipments - state.ass.kolvo_create
+    moreMinusNum(state.ass.kolvo_shipments - state.ass.kolvo_create) -
+      state.ass.collected
   );
-  if (complitKits && isArray(complitKits)) {
-    for (const item of complitKits) {
-      if (item.ban) continue;
-      state.kit_collection += item.kolvo_collected;
-    }
-
-    state.me_kolvo = moreMinusNum(state.me_kolvo - state.kit_collection);
-  }
 
   watchCountsForComplit();
 };

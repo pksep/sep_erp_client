@@ -129,10 +129,8 @@ export const useAssembleStore = defineStore('assemble', {
       if (result) this.allAssemblePagination(result);
       return result;
     },
-    async fetchAssembleWaybil(data: GetAssemblyWaybillDto) {
-      const result = await Reqi(
-        `api/assemble/waybill/${data.assemblyId}/${data.typeIzd}`
-      );
+    async fetchAssembleWaybil(assembleId) {
+      const result = await Reqi(`api/assemble/waybill/${assembleId}`);
       if (!result) return null;
       return result;
     },
