@@ -69,7 +69,7 @@ import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  width: '470px'
+  width: '545px'
 });
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const state = reactive({

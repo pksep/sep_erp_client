@@ -292,9 +292,13 @@ const deleteProduct = async () => {
 </script>
 
 <style scoped>
+:global(.container) {
+    margin-left: 240px;
+}
 .detailsdb {
     display: grid;
 }
+
 .button-yui-kit {
   border: none;
   height: 40px;
@@ -312,7 +316,7 @@ const deleteProduct = async () => {
 
 .detailsdb__tables {
     display: grid;
-    grid-template-columns: repeat(3,1fr);
+    grid-template-columns: repeat(3,0.9fr);
     justify-items: center;
     justify-content: center;
     gap: 10px;
