@@ -1,6 +1,6 @@
 <template>
   <table class="table-yui-kit">
-    <tbody>
+    <thead class="sticky-head">
       <tr class="table-yui-kit__tr">
         <th class="table-yui-kit__th colored">№</th>
         <th class="table-yui-kit__th colored">Тип</th>
@@ -17,7 +17,7 @@
           />
         </td>
       </tr>
-    </tbody>
+    </thead>
     <tr
       v-for="(file, inx) in props.documents"
       :key="file"
@@ -72,6 +72,11 @@ const keySearch = str => {
 </script>
 
 <style scoped>
+.sticky-head {
+    position: sticky;
+    top: auto;
+}
+
 table.table-yui-kit {
   width: 58rem;
   height: 548px;

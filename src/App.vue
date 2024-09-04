@@ -206,4 +206,8 @@ input {
   padding: 5px;
   width: max-content;
 }
+
+.fullName-yui-kit {
+    z-index: 10 !important;
+}
 </style>

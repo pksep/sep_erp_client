@@ -237,6 +237,9 @@ const exitModalAttach = () => {
 </script>
 
 <style scoped>
+:global(.container) {
+    margin-left: 240px;
+}
 h3 {
   margin-bottom: 15px;
   margin-top: 10px;
@@ -244,7 +247,7 @@ h3 {
 .base-file-page-yui {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
-  gap: 2rem;
+  gap: 2.2rem;
   width: 59.5em;
 }
 
