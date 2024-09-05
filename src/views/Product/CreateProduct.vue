@@ -321,6 +321,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -408,7 +409,7 @@ const unmount_material = mat => {
 };
 
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation, true)) {
     state.idWithThisDesignation = 0;
     return;
   }

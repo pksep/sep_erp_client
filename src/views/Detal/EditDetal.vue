@@ -242,6 +242,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -384,7 +385,7 @@ const unmount_tech_process = tp => {
   }
 };
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
     return;
   }
