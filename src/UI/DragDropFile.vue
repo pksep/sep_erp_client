@@ -5,11 +5,13 @@
     @drop="drop"
     class="dnd-yui-kit"
   >
-    <label  for="docsFileSelected"
+    <label
+      for="docsFileSelected"
       class="dnd-yui-kit__label"
+      :class="{ pressed: state.isPressed }"
     >
       <YIcon name="paperClip" stroke-width="2" />
-      Кликните или перенесите файлы
+      <span class="dnd-yui-kit__span"> Кликните или перенесите файлы </span>
     </label>
     <input
       id="docsFileSelected"
@@ -42,6 +44,7 @@ const emits = defineEmits(['unmount']);
 
 const state = reactive({
   docFiles: [],
+  isPressed: false,
   keyWhenModalGenerate: 0
 });
 
@@ -54,8 +57,7 @@ const unmount = res => emits('unmount', res);
 const dragover = event => {
   event.preventDefault();
   const label = event.currentTarget.children[0];
-  if (!label.classList.contains('active'))
-    label.classList.add('active');
+  if (!label.classList.contains('active')) label.classList.add('active');
 };
 
 const dragleave = event => {
@@ -71,6 +73,7 @@ const drop = event => {
 
 const addDock = () => {
   onChange();
+  if (!state.isPressed) state.isPressed = true;
   state.keyWhenModalGenerate = random(10, 999);
 };
 </script>
@@ -91,10 +94,11 @@ const addDock = () => {
   color: black;
 }
 
-div.dnd-yui-kit, label.dnd-yui-kit__label {
-      margin-top: 16px;
-      width: 100%;
-      height: 100%;
+div.dnd-yui-kit,
+label.dnd-yui-kit__label {
+  margin-top: 16px;
+  width: 100%;
+  height: 100%;
 }
 
 div.dnd-yui-kit label.dnd-yui-kit__label {
@@ -103,7 +107,6 @@ div.dnd-yui-kit label.dnd-yui-kit__label {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  border: none;
   border-radius: none;
   font-size: 20px;
   color: #a6a3ad;
@@ -112,16 +115,22 @@ div.dnd-yui-kit label.dnd-yui-kit__label {
   }
 }
 
-div.dnd-yui-kit label.dnd-yui-kit__label:hover {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #77A6FF;
+div.dnd-yui-kit label.dnd-yui-kit__label {
+  &:hover,
+  &.pressed {
+    border: 1.5px solid #77a6ff;
+    background: #f9fbff;
+  }
+  &.active,
+  &.pressed {
+    & span.dnd-yui-kit__span,
+    svg {
+      color: #77a6ff;
+    }
+  }
+  &.active {
+    border: 2.5px dotted #77a6ff;
+    background: #f9fbff;
+  }
 }
-
-
-label.dnd-yui-kit.active {
-  color: #77A6FF;
-}
-
 </style>

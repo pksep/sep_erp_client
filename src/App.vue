@@ -208,6 +208,6 @@ input {
 }
 
 .fullName-yui-kit {
-    z-index: 10 !important;
+  z-index: 10 !important;
 }
 </style>

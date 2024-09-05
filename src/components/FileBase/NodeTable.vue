@@ -1,8 +1,6 @@
 <template>
   <div class="right-div-bfp">
-    <custom-scrollbar
-      :thumbwidth="4"
-    >
+    <custom-scrollbar :thumbwidth="4">
       <div class="scroll-table accessory-yui">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
@@ -20,11 +18,13 @@
                     v-for="column of accessory.tableColumns"
                     :key="column.title"
                   >
-                    <th v-if="column.title !== '№'" class="table-yui-kit__th">{{ column.title }}</th>
+                    <th v-if="column.title !== '№'" class="table-yui-kit__th">
+                      {{ column.title }}
+                    </th>
                   </template>
                 </tr>
                 <tr
-                  v-for="(product,index) in accessory.props"
+                  v-for="(product, index) in accessory.props"
                   :key="product.id"
                   class="table-yui-kit__tr"
                   @click="
@@ -34,11 +34,9 @@
                         : null
                   "
                 >
-                    <td
-                      class="table-yui-kit__td"
-                    >
-                        {{ index+1 }}
-                    </td>
+                  <td class="table-yui-kit__td">
+                    {{ index + 1 }}
+                  </td>
                   <template
                     v-for="column of accessory.tableColumns"
                     :key="column.title"

@@ -73,8 +73,8 @@ const keySearch = str => {
 
 <style scoped>
 .sticky-head {
-    position: sticky;
-    top: auto;
+  position: sticky;
+  top: auto;
 }
 
 table.table-yui-kit {

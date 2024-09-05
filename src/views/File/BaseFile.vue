@@ -9,9 +9,9 @@
           @changeEnv="changeEnv"
         />
         <div>
-            <div class="dnd-yui-kit__wrapper">
-              <FileLoader @unmount="unmount" />
-            </div>
+          <div class="dnd-yui-kit__wrapper">
+            <FileLoader @unmount="unmount" />
+          </div>
           <div class="base-file-page-yui__btns" v-if="state.hasAcess">
             <YDropdown
               :options="types"
@@ -238,7 +238,7 @@ const exitModalAttach = () => {
 
 <style scoped>
 :global(.container) {
-    margin-left: 240px;
+  margin-left: 240px;
 }
 h3 {
   margin-bottom: 15px;
@@ -265,7 +265,7 @@ h3 {
 .button-yui-kit {
   border: none;
   height: 40px;
- /* padding: 8px; */
+  /* padding: 8px; */
 }
 
 div.dropdown-yui-kit {

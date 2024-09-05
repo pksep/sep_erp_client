@@ -19,10 +19,7 @@
       </YButton>
     </div>
 
-    <custom-scrollbar
-      :thumbwidth="4"
-      :style="{ height: '577px' }"
-    >
+    <custom-scrollbar :thumbwidth="2" :style="{ height: '577px' }">
       <div class="table-scroll-yui" ref="scrollRef">
         <Tables
           :documents="state.filesByParams"
@@ -226,12 +223,12 @@ onUnmounted(() => {
 
 .scrollbar__thumbPlaceholder--vertical {
   width: 6px;
-  background-color: #ecf3ff;
+  background-color: #77a6ff;
   border-radius: 5px !important;
 }
 
 .scrollbar__thumb {
-  background-color: #ecf3ff !important;
+  background-color: #77a6ff !important;
   border-radius: 5px !important;
 }
 
