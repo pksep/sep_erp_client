@@ -369,6 +369,7 @@ const state = reactive({
     parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
     characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }]
   },
+
   selectedCbedNode: null,
   attention: false,
   docFiles: [],
@@ -414,7 +415,8 @@ const state = reactive({
   getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  )
+  ),
+  isEditAndCopt: computed(() => route.params.copy === 'true')
 });
 
 watch(
@@ -486,7 +488,8 @@ const checkDesignationUniq = async () => {
     state.hashObjet[hash] = result;
   }
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
@@ -500,7 +503,8 @@ const saveCbed = async () => {
       'w'
     );
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
