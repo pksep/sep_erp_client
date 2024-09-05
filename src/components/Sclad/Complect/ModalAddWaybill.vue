@@ -45,6 +45,7 @@
                     <td class="center" npo-copy npo-copy-content>
                       {{ state.ass?.cbed?.name }}
                     </td>
+
                     <!-- Наименование сборки -->
                     <td class="center">
                       {{ returnFirstDate(state.ass) }}

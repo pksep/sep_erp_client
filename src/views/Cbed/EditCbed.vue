@@ -687,7 +687,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   let izd_products = await cbedStore.getOneCbEdField({
-    fields: 'products',
+    includes: ['products'],
     id: state.getOneSelectCbEd.id
   });
   !izd_products ? (izd_products = []) : (izd_products = izd_products.products);

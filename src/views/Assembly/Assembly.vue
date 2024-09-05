@@ -650,7 +650,7 @@ const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
     type_izd === AssemblyTypeIzdEnum.cbed
-      ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
+      ? await cbedStore.getOneCbEdField({ includes: ['documents'], id })
       : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id
