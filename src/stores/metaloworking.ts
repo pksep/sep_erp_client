@@ -263,11 +263,19 @@ export const useMetalworkingStore = defineStore('metalworking', {
         newMetall.precentCreated = precentWorksAsOperation(newMetall);
 
         if (this._metaloworkings[index]?.current) {
-          this._metaloworkings[index].current =
-            newMetall.tech_process.operations.find(
-              operation =>
-                this._metaloworkings[index].current.id === operation.id
-            );
+          const updatedMetalloworking = newMetall.tech_process.operations.find(
+            operation => this._metaloworkings[index].current.id === operation.id
+          );
+
+          this._metaloworkings[index].current = {
+            ...updatedMetalloworking,
+            createCount: updatedMetalloworking.marks.reduse(
+              (summ, currentMark) => {
+                summ += currentMark.kol;
+              },
+              0
+            )
+          };
         }
 
         this._metaloworkings[index].tech_process = newMetall.tech_process;
