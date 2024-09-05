@@ -9,6 +9,7 @@
       for="docsFileSelected"
       class="dnd-yui-kit__label"
       :class="{ pressed: state.isPressed }"
+      @click="state.isPressed = !state.isPressed"
     >
       <YIcon name="paperClip" stroke-width="2" />
       <span class="dnd-yui-kit__span"> Кликните или перенесите файлы </span>
@@ -73,7 +74,7 @@ const drop = event => {
 
 const addDock = () => {
   onChange();
-  if (!state.isPressed) state.isPressed = true;
+  state.isPressed = false;
   state.keyWhenModalGenerate = random(10, 999);
 };
 </script>
