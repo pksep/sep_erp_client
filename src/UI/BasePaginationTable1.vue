@@ -12,7 +12,7 @@
       </span>
     </span>
   </div>
-  <custom-scrollbar :thumbWidth="4" :style="{ width: props.width }">
+  <custom-scrollbar :thumbWidth="2">
     <div
       :style="{ width: props.width }"
       :class="`base-pagination-table ${props.type}`"
@@ -201,6 +201,10 @@ onUnmounted(() => {
 });
 </script>
 <style scoped>
+.scrollbar__wrapper {
+  width: 551px;
+}
+
 .data-items {
   background: white;
   border-radius: 5px;
@@ -219,13 +223,13 @@ onUnmounted(() => {
 
 .base-pagination-table {
   display: grid;
-  align-items: center;
   justify-items: center;
   height: 765px;
   background: white;
   border-radius: 10px;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
+  align-content: start;
   overflow-x: hidden;
   & h3 {
     color: #77a6ff;

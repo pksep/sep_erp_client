@@ -63,7 +63,7 @@ import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfac
 const productStore = useProductStore();
 
 const props = withDefaults(defineProps<ITableProductProps>(), {
-  width: '470px'
+  width: '545px'
 });
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({

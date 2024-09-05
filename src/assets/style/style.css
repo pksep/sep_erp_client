@@ -1262,3 +1262,23 @@ textarea {
   color: rgba(136, 136, 0, 0.815);
   font-weight: bold;
 }
+
+.scrollbar__thumbPlaceholder--vertical {
+  width: 6px;
+  background-color: #ecf3ff;
+  border-radius: 5px !important;
+}
+
+.scrollbar__thumb {
+  background-color: #ecf3ff !important;
+  border-radius: 5px !important;
+}
+
+.base-pagination-table::-webkit-scrollbar {
+  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
+}
+
+.base-pagination-table {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}

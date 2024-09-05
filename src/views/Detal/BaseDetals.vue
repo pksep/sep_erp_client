@@ -185,7 +185,7 @@ const infoDetal = () => {
 const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
+    e.classList.remove('passive');
     state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
@@ -203,7 +203,7 @@ const setCbed = async ({ cbed, e }) => {
   state.selectedCbEd = res;
   cbedStore.setOneCbed(res);
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
+  state.tr_cb = eSelectSpan(state.tr_cb, e, 'passive');
 };
 
 const setProduct = async ({ product, e }) => {
@@ -212,7 +212,7 @@ const setProduct = async ({ product, e }) => {
     detalStore.clearFilterDetalByProduct();
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    e.classList.remove('td-row-all');
+    e.classList.remove('passive');
     state.selecteProduct = null;
     return;
   }
@@ -226,7 +226,7 @@ const setProduct = async ({ product, e }) => {
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
+  state.tr_product = eSelectSpan(state.tr_product, e, 'passive');
 };
 
 const editDetal = () => {
@@ -292,11 +292,17 @@ const deleteProduct = async () => {
 </script>
 
 <style scoped>
+
+
 :global(.container) {
     margin-left: 240px;
 }
 .detailsdb {
     display: grid;
+}
+
+:global(tr.table-yui-kit__tr.passive) {
+  background: #F8F8F9;
 }
 
 .button-yui-kit {

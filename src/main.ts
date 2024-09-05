@@ -18,6 +18,7 @@ import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
+import CustomScrollbar from 'custom-vue-scrollbar';
 
 const app = createApp(App);
 const piniaStore = createPinia();
@@ -56,5 +57,12 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
+  .component(CustomScrollbar.name, CustomScrollbar)
   // .component('Unicon', Unicon)
   .mount('#app');
+
+declare module 'vue' {
+  export interface GlobalComponents {
+    CustomScrollbar: typeof CustomScrollbar;
+  }
+}
