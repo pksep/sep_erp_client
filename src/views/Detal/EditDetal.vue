@@ -4,7 +4,7 @@
       <h3>{{ route.name }}</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span
+          <span>Обозначение: </span
           ><input
             type="text"
             v-model.trim="state.obj.designation"
@@ -302,6 +302,7 @@ const state = reactive({
   action_modal_key: null,
   table_document_key: random(10, 999),
   idWithThisDesignation: Number(route.params.id),
+  isEditAndCopt: computed(() => route.params.editAndCopt === 'true'),
   loader: false,
   show_harater_zag: false,
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
@@ -398,7 +399,8 @@ const checkDesignationUniq = async () => {
     state.hashObjet[hash] = result;
   }
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
@@ -412,7 +414,8 @@ const saveDetal = async () => {
       'w'
     );
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
