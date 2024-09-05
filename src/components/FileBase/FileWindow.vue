@@ -241,6 +241,7 @@ onUnmounted(() => {
   overflow-x: hidden;
   background-color: white;
   border-radius: 10px;
+  height: 577px;
   border: 0.5px solid #e0e0e0;
 }
 
