@@ -192,6 +192,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -301,7 +302,7 @@ const routeToBaseDetal = res => {
   }, 3000);
 };
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
     return;
   }
@@ -314,7 +315,7 @@ const checkDesignationUniq = async () => {
     state.hashObjet[hash] = result;
   }
   if (state.idWithThisDesignation) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveDetal = async () => {
@@ -325,7 +326,7 @@ const saveDetal = async () => {
       'w'
     );
   if (state.idWithThisDesignation) {
-    return showMessage('', 'Объект с таким артикулом уже существует', 'w');
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
 

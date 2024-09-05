@@ -344,6 +344,7 @@ import { useUsersStore } from '@/stores/users';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude } from '@/utils/enums/common';
 import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -472,7 +473,7 @@ const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation, true)) {
     state.idWithThisDesignation = 0;
     return;
   }

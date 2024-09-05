@@ -305,6 +305,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -393,7 +394,7 @@ const setDocs = doc => {
 };
 
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
     return;
   }

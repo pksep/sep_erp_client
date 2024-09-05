@@ -44,6 +44,20 @@ function compareShipmentWorkingDate(obj) {
 }
 
 /**
+ * Функция проверяет, является ли введенное обозначение исключением
+ */
+function isThisExclusionDesignation(designation, isProduct = false) {
+  const exclusions = ['-', '', '?'];
+  const productExclusions = ['покупной', 'опция', 'ремонт'];
+
+  const actualExclusions = isProduct
+    ? [...exclusions, ...productExclusions]
+    : exclusions;
+
+  return actualExclusions.includes(designation.toLowerCase());
+}
+
+/**
  * Возвращает видоизмененный объект с позицией на заказ или приход
  * @param {*} position
  * @param {*} position_list
@@ -291,6 +305,7 @@ export {
   returnDificit,
   sortDateShipments,
   computedClass,
+  isThisExclusionDesignation,
   openInNewTab,
   compareShipmentWorkingDate
 };
