@@ -409,6 +409,7 @@ const checkDesignationUniq = async () => {
   }
 };
 const saveDetal = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
       '',
