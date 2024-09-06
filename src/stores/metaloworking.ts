@@ -269,9 +269,10 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
           this._metaloworkings[index].current = {
             ...updatedMetalloworking,
-            createCount: updatedMetalloworking.marks.reduse(
+            createCount: updatedMetalloworking.marks.reduce(
               (summ, currentMark) => {
-                summ += currentMark.kol;
+                if (!currentMark.brak) return (summ += currentMark.kol);
+                else return summ;
               },
               0
             )
