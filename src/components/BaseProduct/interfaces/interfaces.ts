@@ -3,6 +3,12 @@ export interface IModalBaseProductAllProps {
   selectIsMany?: boolean;
 }
 
+interface FilterParams {
+    isSortedByOwn: boolean;
+    isSortedByDate: boolean;
+    isSortedByAttention: boolean;
+}
+
 export interface IModalComplectProps {
   parametrs: {
     type: 'cbed' | 'izd';
@@ -23,4 +29,5 @@ export interface IModalProductListProps {
 
 export interface ITableProductProps {
   width?: string;
+  filterParams?: FilterParams;
 }

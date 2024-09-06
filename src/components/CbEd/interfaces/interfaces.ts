@@ -6,6 +6,12 @@ type listCbedType = {
   quantity: number;
 };
 
+interface FilterParams {
+    isSortedByOwn: boolean;
+    isSortedByDate: boolean;
+    isSortedByAttention: boolean;
+}
+
 export interface IModalBaseCbedProps {
   getListCbed?: boolean;
   listCbed?: listCbedType[];
@@ -21,6 +27,7 @@ export interface ITableCbedProps {
   listCbed?: listCbedType[];
   idsToIgnore?: number[];
   width?: string;
+  filterParams?: FilterParams;
 }
 
 export interface ITableSptificationProps {

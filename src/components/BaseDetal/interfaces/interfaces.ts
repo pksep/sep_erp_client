@@ -40,7 +40,20 @@ export interface IModalBaseDetalProps {
   get_one?: boolean;
 }
 
+interface FilterParams {
+    isSortedByOwn: boolean;
+    isSortedByDate: boolean;
+    isSortedByAttention: boolean;
+}
+
 export interface ITableDetalProps {
   width?: string;
   listDetal?: listDetalType[];
+  filterParams?: FilterParams;
+}
+
+export interface IStateFilterDetal {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
 }

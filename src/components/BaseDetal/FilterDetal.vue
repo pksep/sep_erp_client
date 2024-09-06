@@ -5,7 +5,12 @@
       type="secondary"
       size="small"
       backgroundColor="#fff"
-      @click="emits('attention')"
+      @click="
+        () => {
+          state.isSortedByAttention = !state.isSortedByAttention;
+          state.isClear = state.isSortedByAttention;
+        }
+      "
     >
       Сортировать по отметке
     </YButton>
@@ -14,7 +19,12 @@
       type="secondary"
       size="small"
       backgroundColor="#fff"
-      @click="emits('date_first')"
+      @click="
+        () => {
+          state.isSortedByDate = !state.isSortedByDate;
+          state.isClear = state.isSortedByDate;
+        }
+      "
     >
       Сортировать по дате создания
     </YButton>
@@ -23,7 +33,12 @@
       type="secondary"
       size="small"
       backgroundColor="#fff"
-      @click="emits('my_object')"
+      @click="
+        () => {
+          state.isSortedByOwn = !state.isSortedByOwn;
+          state.isClear = state.isSortedByOwn;
+        }
+      "
     >
       Показать мои
     </YButton>
@@ -31,8 +46,8 @@
       class="detailsdb__btn"
       type="secondar"
       size="small"
-      :disabled="!props.isClear"
-      @click="emits('clear_filters')"
+      :disabled="!state.isClear"
+      @click="clearFilters"
     >
       Сбросить
     </YButton>
@@ -40,74 +55,35 @@
 </template>
 
 <script setup lang="ts">
-/*
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
+
+const emits = defineEmits(['unmount']);
 
 const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
-  isSortedByOwn: false
+  isSortedByOwn: false,
+  isClear: false
 });
-*/
-
-const props = defineProps<{
-  isClear: boolean;
-}>();
-
-const emits = defineEmits([
-  'attention',
-  'date_first',
-  'my_object',
-  'clear_filters'
-]);
-
-/*
-const keySearch = async string => {
-  state.loader = true;
-  emit('clearAllItemsMutation');
-  state.searchData = string.trim();
-  state.currentPage = 1;
-  await updateData();
-  state.loader = false;
-};
-
-const clearFilters = () => {
-  emit('clearAllItemsMutation');
-  state.isSortedByAttention = false;
-  state.isSortedByDate = false;
-  state.isSortedByOperations = false;
-  state.isSortedByOwn = false;
-  state.searchData = '';
-  state.currentPage = 1;
-};
-
-const updateData = async () => {
-  state.loader = true;
-  await emit('paginationFetch', {
-    page: state.currentPage,
-    searchString: state.searchData,
-    isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate,
-    isSortedByOwn: state.isSortedByOwn,
-    isSortedByOperations: state.isSortedByOperations,
-    listCbed: JSON.stringify(state.oneProductListCbed),
-    listDetal: JSON.stringify(state.oneProductListDetal)
-  });
-  state.loader = false;
-};
 
 watch(
-  [
-    () => state.isSortedByAttention,
-    () => state.isSortedByDate,
-    () => state.isSortedByOwn,
-    () => state.isSortedByOperations
-  ],
+  state,
   () => {
-    keySearch('');
-  }
+    emits('unmount', {
+      isSortedByAttention: state.isSortedByAttention,
+      isSortedByDate: state.isSortedByDate,
+      isSortedByOwn: state.isSortedByOwn
+    });
+  },
+  { deep: true }
 );
-*/
+
+const clearFilters = () => {
+  state.isSortedByAttention = false;
+  state.isSortedByDate = false;
+  state.isSortedByOwn = false;
+  state.isClear = false;
+};
 </script>
 
 <style scoped>

@@ -2,41 +2,23 @@
   <main class="detailsdb">
     <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <FilterDetal
-        @attention="
-          () => {
-            state.isSortedByAttention = !state.isSortedByAttention;
-          }
-        "
-        @date_first="
-          () => {
-            state.isSortedByDate = !state.isSortedByDate;
-          }
-        "
-        @my_object="
-          () => {
-            state.isSortedByOwn = !state.isSortedByOwn;
-          }
-        "
-        @clear_filters="clearFilters"
-        :isClear="state.isClear"
-      />
+      <FilterDetal @unmount="filterFn" />
     </div>
     <section class="detailsdb__tables">
       <TableProduct
-        @filter_function="filterFn"
         @unmount_set_product="setProduct"
         @unmount_db_set_product="infoModalProduct"
+        :filterParams="state.filterParams"
       />
       <TableCbed
-        @filter_function="filterFn"
+        :filterParams="state.filterParams"
         @unmount_set_cbed="setCbed"
         @unmount_db_set_cbed="infoModalCbed"
       />
       <TableDetal
-        @filter_function="filterFn"
         @unmount_set_detal="setDetals"
         @unmount_db_set_detal="infoDetal"
+        :filterParams="state.filterParams"
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
@@ -102,6 +84,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@/utils/enums/common';
+import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -130,10 +113,11 @@ const state = reactive({
   oneProductListDetal: [],
   loader: false,
 
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
-  isClear: false,
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
 
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
@@ -141,37 +125,14 @@ const state = reactive({
   )
 });
 
-const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
-
-const filterFn = async () => {
+const filterFn = async (filter: IStateFilterDetal) => {
   state.loader = true;
-  await emit('filter_function', {
-    page: state.currentPage,
-    searchString: state.searchData,
-    isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate,
-    isSortedByOwn: state.isSortedByOwn,
-    isSortedByOperations: state.isSortedByOperations,
-    listCbed: JSON.stringify(state.oneProductListCbed),
-    listDetal: JSON.stringify(state.oneProductListDetal)
-  });
+  state.filterParams = {
+    isSortedByAttention: filter.isSortedByAttention,
+    isSortedByDate: filter.isSortedByDate,
+    isSortedByOwn: filter.isSortedByOwn
+  };
   state.loader = false;
-};
-
-const keySearch = async string => {
-  state.loader = true;
-  emit('clearAllItemsMutation');
-  state.searchData = string.trim();
-  state.currentPage = 1;
-  await filterFn();
-  state.loader = false;
-};
-
-const clearFilters = () => {
-  state.isClear = false;
-  state.isSortedByDate = false;
-  state.isSortedByDate = false;
-  state.isSortedByOwn = false;
 };
 
 const infoModalCbed = ({ cb }) => {
@@ -262,6 +223,11 @@ const createCopy = () => {
   router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
 };
 
+const deleteDetal = async () => {
+  if (!state.selectedDetal) return 0;
+  await detalStore.deleteDetelyId(state.selectedDetal.id);
+};
+
 /*
 const createProduct = () => {
   router.push('/createproduct');
@@ -295,11 +261,6 @@ const createCopyCbed = () => {
 const editCbEd = () => {
   if (!state.selectedCbEd) return 0;
   router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
-};
-
-const deleteDetal = async () => {
-  if (!state.selectedDetal) return 0;
-  await detalStore.deleteDetelyId(state.selectedDetal.id);
 };
 
 const deleteCbed = async () => {

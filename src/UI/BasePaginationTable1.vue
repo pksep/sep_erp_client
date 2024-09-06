@@ -46,7 +46,6 @@ import { handleScroll } from '@/utils/pagination';
 import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
-
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   width: '470px',
   itemsLength: 0,
@@ -60,6 +59,9 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 const state = reactive({
   currentPage: 1,
   searchData: '',
+  isSortedByAttention: false,
+  isSortedByDate: false,
+  isSortedByOwn: false,
   isSortedByOperations: false,
   isScrolling: false,
   loader: false
@@ -82,6 +84,17 @@ watch(
     clearFilters();
     await updateData();
     state.loader = false;
+  }
+);
+watch(
+  [
+    () => state.isSortedByAttention,
+    () => state.isSortedByDate,
+    () => state.isSortedByOwn,
+    () => state.isSortedByOperations
+  ],
+  () => {
+    keySearch('');
   }
 );
 
@@ -110,6 +123,15 @@ const updateData = async () => {
   state.loader = false;
 };
 
+const keySearch = async string => {
+  state.loader = true;
+  emit('clearAllItemsMutation');
+  state.searchData = string.trim();
+  state.currentPage = 1;
+  await updateData();
+  state.loader = false;
+};
+
 const changeScroll = parametr => {
   state.isScrolling = parametr;
 };
@@ -125,16 +147,17 @@ const paginationFetch = async () => {
 const callPagination = event => {
   if (scrollRef.value) {
     state.loader = true;
-    handleScroll(
+    handleScroll({
       event,
-      paginationFetch,
-      props.totalItemsCount,
-      props.itemsLength,
-      changeScroll,
-      state.isScrolling,
-      `.${props.type}`,
-      document
-    );
+      fetchFunction: paginationFetch,
+      filesCount: props.totalItemsCount,
+      allFilesLength: props.itemsLength,
+      changeIsScrol: changeScroll,
+      isScrolling: state.isScrolling,
+      scrollElement: `.${props.type}`,
+      el: document
+    });
+
     state.loader = false;
   }
 };
