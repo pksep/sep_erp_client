@@ -1,6 +1,41 @@
 <template>
   <div>
-    <h3>База деталей</h3>
+    <!-- <div class="detailsdb">
+      <div class="detailsdb__wrapper">
+        <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
+
+        <div class="detailsdb__filters">
+          <YButton 
+            class="detailsdb__btn"
+            type="secondary"
+            backgroundColor="#fff"
+          >
+            Сортировать по отметке
+          </YButton>
+          <YButton 
+            class="detailsdb__btn"
+            type="secondary"
+            backgroundColor="#fff"
+          >
+           Сортировать по дате создания
+          </YButton>
+          <YButton 
+            class="detailsdb__btn"
+            type="secondary"
+            backgroundColor="#fff"
+          >
+           Показать мои
+          </YButton>
+
+
+        </div>
+
+      </div>
+
+    </div> -->
+
+    <!-- ----------------------------------------------------------------------------------------------------- -->
+
     <div class="main">
       <div class="main_table_control">
         <div>
@@ -27,6 +62,7 @@
             </p>
           </div>
         </div>
+
         <div>
           <div class="scroll-table">
             <TableCbed
@@ -79,6 +115,7 @@
         </div>
       </div>
     </div>
+
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"

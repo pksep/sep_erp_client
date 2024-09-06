@@ -175,6 +175,14 @@ const openScladShipments = work => {
   state.key_worker = random(1, 999);
 };
 
+/*
+const returnShipmentsKolvo = shipments => {
+  for (const item of shipments) {
+    if (item.date_shipments) return dateToFormat(item.date_shipments);
+  }
+};
+*/
+
 const computedShipments = async () => {
   state.loader = true;
 

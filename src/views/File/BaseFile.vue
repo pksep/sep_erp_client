@@ -1,39 +1,70 @@
 <template>
   <div>
-    <div class="nav-base-file-page">
-      <div class="left-div-bfp">
-        <h3>База файлов</h3>
-
+    <h3>База файлов</h3>
+    <div class="base-file-page-yui">
+      <div>
         <FileWindow
           @getFilesToClick="getFilesToClick"
           @dbPushFile="dbPushFile"
           @changeEnv="changeEnv"
         />
-
         <div>
-          <div style="height: 50px">
+          <div class="dnd-yui-kit__wrapper">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <select
-              class="select-small"
+          <div class="base-file-page-yui__btns" v-if="state.hasAcess">
+            <YDropdown
+              :options="types"
               v-model="state.changeType"
               @change="changeTypeF"
-            >
-              <option value="Изменить тип">Изменить тип</option>
-              <option value="МД">Медиа (тип МД)</option>
-              <option value="КД">Конструкторская документация (тип КД)</option>
-              <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
-              <option value="СД">Сопутствующие документы (тип СД)</option>
-              <option value="DXF">Резка листа (тип DXF)</option>
-            </select>
-            <button
-              class="btn-small"
+            />
+            <YButton size="small">
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="plus" />
+              </template>
+              Создать
+            </YButton>
+            <YButton
               @click="state.showMiniModal = !state.showMiniModal"
+              :disabled="state.isDisabled"
+              size="small"
             >
-              Присвоить к...
-            </button>
-            <button class="btn-small" @click="editFile">Редактировать</button>
+              Присвоить
+            </YButton>
+            <YButton
+              @click="editFile"
+              :disabled="state.isDisabled"
+              size="small"
+            >
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="editing" />
+              </template>
+              Редактировать
+            </YButton>
+            <template v-if="state.hasAcess">
+              <YButton
+                size="small"
+                :disabled="state.isDisabled"
+                v-if="state.nowType === 'ban'"
+                @click="changeBanned"
+              >
+                <template v-slot:left-icon>
+                  <YIcon name="archive" />
+                </template>
+                Вернуть из архива
+              </YButton>
+              <YButton
+                v-if="state.nowType !== 'ban'"
+                @click="changeBanned"
+                size="small"
+                :disabled="state.isDisabled"
+              >
+                <template v-slot:left-icon>
+                  <YIcon name="archive" />
+                </template>
+                В архив
+              </YButton>
+            </template>
           </div>
 
           <Assign
@@ -41,22 +72,6 @@
             :itemFiles="state.itemFiles"
             @unmount="exitModalAttach"
           />
-          <div class="btn-control" v-if="state.hasAcess">
-            <button
-              v-if="state.nowType === 'ban'"
-              class="btn-small"
-              @click="changeBanned"
-            >
-              Вернуть из архива
-            </button>
-            <button
-              class="btn-small"
-              v-if="state.nowType !== 'ban'"
-              @click="changeBanned"
-            >
-              В архив
-            </button>
-          </div>
         </div>
       </div>
       <NodeTable
@@ -113,7 +128,7 @@ const state = reactive({
   showModalOpenFile: false,
 
   nodeTableKey: random(10, 999),
-
+  isDisabled: true,
   showMiniModal: false,
   promtKeys: null,
   isUnpin: false,
@@ -122,6 +137,15 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+
+const types = [
+  'Изменить тип',
+  'Медиа (тип МД)',
+  'Конструкторская документация (тип КД)',
+  'Чертежи (тип ЧЖ)',
+  'Сопутствующие документы (тип СД)',
+  'Резка листа (тип DXF)'
+];
 
 const unmount = res => {
   if (!res) {
@@ -155,6 +179,7 @@ const changeEnv = env => {
 };
 
 const getFilesToClick = file => {
+  state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     filesStore.fetchFileById(file.id).then(res => {
       state.itemFiles = { ...res, type_open_modal: 'edit' };
@@ -212,26 +237,43 @@ const exitModalAttach = () => {
 </script>
 
 <style scoped>
-.table-fbp {
-  width: 100%;
-  max-height: 250px;
-  height: auto;
+:global(.container) {
+  margin-left: 240px;
+}
+h3 {
+  margin-bottom: 15px;
+  margin-top: 10px;
+}
+.base-file-page-yui {
+  display: grid;
+  grid-template-columns: 0.7fr 0.5fr;
+  gap: 2.2rem;
+  width: 59.5em;
 }
 
-.table-fbp table {
-  width: 100%;
-}
-
-.nav-base-file-page {
+.base-file-page-yui__btns {
   display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 15px;
+  gap: 20px;
+  & > :first-child {
+    margin-right: auto;
+  }
 }
 
-.right-div-bfp {
-  width: 414px;
-  margin-left: 10px;
+.button-yui-kit {
+  border: none;
+  height: 40px;
+  /* padding: 8px; */
 }
 
-.btn-control {
-  margin-top: 30px;
+div.dropdown-yui-kit {
+  width: 20em;
+}
+
+div.dnd-yui-kit__wrapper {
+  height: 65px;
+  width: 59em;
 }
 </style>
