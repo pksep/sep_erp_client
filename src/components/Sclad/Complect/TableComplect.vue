@@ -311,7 +311,6 @@ import {
 } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/utils';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { EntityTypes } from '@/utils/enums/common';
 
