@@ -216,6 +216,7 @@
                       moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0)
                     }}
                   </td>
+                  <!-- Заказано/Сделано/Осталось -->
                   <td class="center">шт</td>
                   <!-- ЕИ -->
                   <td class="center">
@@ -518,7 +519,7 @@ import { showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/utils/edizm';
-import { moreMinusNum } from '@/utils/methods';
+import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
 import { returnStatus } from '@/utils/operation';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { returnShipmentsDate } from '@/utils/operation';
@@ -770,7 +771,7 @@ const formingMetatall = () => {
       ez: 1,
       description: '',
       sum: 0,
-      date: returnShipmentsDate(item?.detal?.shipments, 1),
+      date: compareShipmentWorkingDate(item),
       number_order: item.number_order || '-',
       worker_id: item.id,
       type: 'met',
@@ -811,7 +812,7 @@ const formingAss = () => {
       ez: 1,
       description: '',
       sum: 0,
-      date: returnShipmentsDate(item?.cbed?.shipments, 1),
+      date: compareShipmentWorkingDate(item),
       number_order: item.number_order || '-',
       worker_id: item.id,
       type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
