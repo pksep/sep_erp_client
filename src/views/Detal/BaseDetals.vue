@@ -2,86 +2,70 @@
   <main class="detailsdb">
     <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <div class="detailsdb__filters">
-        <YButton
-          class="detailsdb__btn"
-          type="secondary"
-          size="small"
-          backgroundColor="#fff"
-        >
-          Сортировать по отметке
-        </YButton>
-        <YButton
-          class="detailsdb__btn"
-          type="secondary"
-          size="small"
-          backgroundColor="#fff"
-        >
-          Сортировать по дате создания
-        </YButton>
-        <YButton
-          class="detailsdb__btn"
-          type="secondary"
-          size="small"
-          backgroundColor="#fff"
-        >
-          Показать мои
-        </YButton>
-        <YButton
-          class="detailsdb__btn"
-          type="secondar"
-          size="small"
-          disabled
-        >
-            Сбросить
-        </YButton>
-
-      </div>
+      <FilterDetal
+        @attention="
+          () => {
+            state.isSortedByAttention = !state.isSortedByAttention;
+          }
+        "
+        @date_first="
+          () => {
+            state.isSortedByDate = !state.isSortedByDate;
+          }
+        "
+        @my_object="
+          () => {
+            state.isSortedByOwn = !state.isSortedByOwn;
+          }
+        "
+        @clear_filters="clearFilters"
+        :isClear="state.isClear"
+      />
     </div>
     <section class="detailsdb__tables">
-    <TableProduct
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
-    />
-
-    <TableCbed
-      @unmount_set_cbed="setCbed"
-      @unmount_db_set_cbed="infoModalCbed"
-      :listCbed="state.oneProductListCbed"
-    />
-    <TableDetal
-      @unmount_set_detal="setDetals"
-      @unmount_db_set_detal="infoDetal"
-      :listDetal="state.oneProductListDetal"
-    />
+      <TableProduct
+        @filter_function="filterFn"
+        @unmount_set_product="setProduct"
+        @unmount_db_set_product="infoModalProduct"
+      />
+      <TableCbed
+        @filter_function="filterFn"
+        @unmount_set_cbed="setCbed"
+        @unmount_db_set_cbed="infoModalCbed"
+      />
+      <TableDetal
+        @filter_function="filterFn"
+        @unmount_set_detal="setDetals"
+        @unmount_db_set_detal="infoDetal"
+      />
     </section>
-  <div class="detailsdb__editing" v-if="state.hasAcess">
-    <YButton size="small" @click="router.push('/detal/add')">
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
-      </template>
-      Создать
-    </YButton>
-    <YButton size="small" disabled @click="createCopy">
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
-      </template>
+    <div class="detailsdb__editing" v-if="state.hasAcess">
+      <YButton size="small">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать
+      </YButton>
+      <YButton size="small" disabled @click="createCopy">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
 
-      Создать копированием
-    </YButton>
-    <YButton size="small" disabled @click="editDetal">
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="editing" />
-      </template>
-      Редактировать
-    </YButton>
-    <YButton size="small" disabled @click="deleteDetal">
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="archive" />
-      </template>
-      В архив
-    </YButton>
-  </div>
+        Создать копированием
+      </YButton>
+      <YButton size="small" disabled @click="editDetal">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+      <YButton size="small" disabled @click="deleteDetal">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        В архив
+      </YButton>
+    </div>
   </main>
 
   <ModalDetal
@@ -108,6 +92,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
+import FilterDetal from '@/components/BaseDetal/FilterDetal';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import TableCbed from '@/components/CbEd/TableCbed';
@@ -145,11 +130,49 @@ const state = reactive({
   oneProductListDetal: [],
   loader: false,
 
+  isSortedByAttention: false,
+  isSortedByDate: false,
+  isSortedByOwn: false,
+  isClear: false,
+
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
+
+const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
+
+const filterFn = async () => {
+  state.loader = true;
+  await emit('filter_function', {
+    page: state.currentPage,
+    searchString: state.searchData,
+    isSortedByAttention: state.isSortedByAttention,
+    isSortedByDate: state.isSortedByDate,
+    isSortedByOwn: state.isSortedByOwn,
+    isSortedByOperations: state.isSortedByOperations,
+    listCbed: JSON.stringify(state.oneProductListCbed),
+    listDetal: JSON.stringify(state.oneProductListDetal)
+  });
+  state.loader = false;
+};
+
+const keySearch = async string => {
+  state.loader = true;
+  emit('clearAllItemsMutation');
+  state.searchData = string.trim();
+  state.currentPage = 1;
+  await filterFn();
+  state.loader = false;
+};
+
+const clearFilters = () => {
+  state.isClear = false;
+  state.isSortedByDate = false;
+  state.isSortedByDate = false;
+  state.isSortedByOwn = false;
+};
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
@@ -292,40 +315,27 @@ const deleteProduct = async () => {
 </script>
 
 <style scoped>
-
-
 :global(.container) {
-    margin-left: 240px;
+  margin-left: 240px;
 }
 .detailsdb {
-    display: grid;
+  display: grid;
 }
 
 :global(tr.table-yui-kit__tr.passive) {
-  background: #F8F8F9;
-}
-
-.button-yui-kit {
-  border: none;
-  height: 40px;
-}
-
-.detailsdb__filters {
-    display: flex;
-    flex-direction: row;
-    column-gap: 10px;
+  background: #f8f8f9;
 }
 
 .detailsdb__title {
-    margin: 15px 0;
+  margin: 15px 0;
 }
 
 .detailsdb__tables {
-    display: grid;
-    grid-template-columns: repeat(3,0.9fr);
-    justify-items: center;
-    justify-content: center;
-    gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 0.9fr);
+  justify-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .detailsdb__editing {

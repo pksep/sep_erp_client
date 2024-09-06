@@ -1,61 +1,43 @@
 <template>
   <div>
-  <div class="data-items" :style="{ width: props.width }">
-    <span
-      >Кол-во:
-      <span class="data-items__count"> {{ props.totalItemsCount }}</span></span
-    >
-    <span>
-      Без операций:
-      <span class="data-items__count">
-        {{ props.withOperationsItemsCount }}
+    <div class="data-items" :style="{ width: props.width }">
+      <span
+        >Кол-во:
+        <span class="data-items__count">
+          {{ props.totalItemsCount }}</span
+        ></span
+      >
+      <span>
+        Без операций:
+        <span class="data-items__count">
+          {{ props.withOperationsItemsCount }}
+        </span>
       </span>
-    </span>
-  </div>
-  <custom-scrollbar :thumbWidth="2">
-    <div
-      :style="{ width: props.width }"
-      :class="`base-pagination-table ${props.type}`"
-      ref="scrollRef"
-    >
-      <h3>{{ props.title }}</h3>
-      <!--
-    <QuickFilter
-      @attention="
-        () => {
-          state.isSortedByAttention = !state.isSortedByAttention;
-        }
-      "
-      @date_first="
-        () => {
-          state.isSortedByDate = !state.isSortedByDate;
-        }
-      "
-      @my_object="
-        () => {
-          state.isSortedByOwn = !state.isSortedByOwn;
-        }
-      "
-      :hide_filter_responsibil="props.isShowResponsibleFilter"
-    />
-  -->
-      <MiniLoader v-if="state.loader" />
-      <table class="table-yui-kit">
-        <tbody>
-          <slot name="header"></slot>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td" colspan="3">
-              <YSearch
-                :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount="keySearch"
-              />
-            </td>
-          </tr>
-        </tbody>
-        <slot name="table-body"> </slot>
-      </table>
     </div>
-  </custom-scrollbar>
+    <custom-scrollbar :thumbWidth="2">
+      <div
+        :style="{ width: props.width }"
+        :class="`base-pagination-table ${props.type}`"
+        ref="scrollRef"
+      >
+        <h3>{{ props.title }}</h3>
+        <MiniLoader v-if="state.loader" />
+        <table class="table-yui-kit">
+          <tbody>
+            <slot name="header"></slot>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td" colspan="3">
+                <YSearch
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount="keySearch"
+                />
+              </td>
+            </tr>
+          </tbody>
+          <slot name="table-body"> </slot>
+        </table>
+      </div>
+    </custom-scrollbar>
   </div>
 </template>
 <script setup lang="ts">
@@ -64,6 +46,7 @@ import { handleScroll } from '@/utils/pagination';
 import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
+
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   width: '470px',
   itemsLength: 0,
@@ -77,9 +60,6 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 const state = reactive({
   currentPage: 1,
   searchData: '',
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
   isSortedByOperations: false,
   isScrolling: false,
   loader: false
@@ -102,17 +82,6 @@ watch(
     clearFilters();
     await updateData();
     state.loader = false;
-  }
-);
-watch(
-  [
-    () => state.isSortedByAttention,
-    () => state.isSortedByDate,
-    () => state.isSortedByOwn,
-    () => state.isSortedByOperations
-  ],
-  () => {
-    keySearch('');
   }
 );
 
@@ -138,15 +107,6 @@ const updateData = async () => {
     listCbed: JSON.stringify(props.listCbed),
     listDetal: JSON.stringify(props.listDetal)
   });
-  state.loader = false;
-};
-
-const keySearch = async string => {
-  state.loader = true;
-  emit('clearAllItemsMutation');
-  state.searchData = string.trim();
-  state.currentPage = 1;
-  await updateData();
   state.loader = false;
 };
 
@@ -212,14 +172,12 @@ onUnmounted(() => {
   margin-bottom: 10px;
   margin-top: 10px;
   & .data-items__count {
-     color: black;
+    color: black;
   }
   & span {
-      color: #757D8A;
-
+    color: #757d8a;
   }
 }
-
 
 .base-pagination-table {
   display: grid;
@@ -236,10 +194,16 @@ onUnmounted(() => {
     font-weight: bold;
     font-size: 16px;
   }
+  & tbody {
+    position: sticky;
+    top: 0px;
+    background: white;
+  }
   & table.table-yui-kit {
     width: initial;
     margin: 12px;
     overflow-y: auto;
+    height: 765px;
   }
 }
 </style>

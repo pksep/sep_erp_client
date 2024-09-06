@@ -3,11 +3,7 @@
   <BasePaginationTable
     title="Деталь (Тип Д)"
     :width="props.width"
-    @paginationFetch="
-      data => {
-        detalStore.getAllDetalPagination(data);
-      }
-    "
+    @paginationFetch="dataFetch"
     :isShowResponsibleFilter="false"
     :itemsLength="state.allDetal?.length || 0"
     type="detal"
@@ -68,7 +64,11 @@ const detalStore = useDetalStore();
 const props = withDefaults(defineProps<ITableDetalProps>(), {
   width: '545px'
 });
-const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
+
+const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal', 'filter_function']);
+
+const dataFetch = data => emit('filter_function', detalStore.getAllDetalPagination(data));
+
 const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
