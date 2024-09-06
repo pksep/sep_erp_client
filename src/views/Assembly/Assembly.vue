@@ -512,7 +512,7 @@ watch(
     if (newVal !== oldVal) {
       state.loader = true;
       assembleStore.clearAssemble();
-
+      clearPaginationData();
       state.sortTypeValue = newVal;
       await updateData();
       state.loader = false;
@@ -525,6 +525,7 @@ watch(
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
+      clearPaginationData();
       assembleStore.clearAssemble();
       state.sortReadinessValue = newVal;
       await updateData();

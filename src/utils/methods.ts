@@ -32,13 +32,14 @@ function eSelectSpan(
  */
 function compareShipmentWorkingDate(obj) {
   if (!obj) return '-';
-  const shipmentDateShipment = new Date(obj.shipment?.date_shipments);
-  const workingDateShipment = new Date(obj.working?.date_shipments);
+  const shipmentDateShipment = obj.shipment?.date_shipments;
+  const workingDateShipment = obj.working?.date_shipments;
   if (!shipmentDateShipment && !workingDateShipment) return '-';
-  if (!shipmentDateShipment) return workingDateShipment;
-  if (!workingDateShipment) return shipmentDateShipment;
+  if (!shipmentDateShipment) return dateToFormat(workingDateShipment);
+  if (!workingDateShipment) return dateToFormat(shipmentDateShipment);
 
-  return shipmentDateShipment.getTime() < workingDateShipment.getTime()
+  return new Date(shipmentDateShipment).getTime() <
+    new Date(workingDateShipment).getTime()
     ? dateToFormat(shipmentDateShipment)
     : dateToFormat(workingDateShipment);
 }
