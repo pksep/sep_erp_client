@@ -394,9 +394,11 @@ const checkDesignationUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
+    state.loader = true;
     const result = await detalStore.checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
+    state.loader = false;
   }
   if (
     (state.idWithThisDesignation !== Number(route.params.id) ||
