@@ -4,12 +4,13 @@
     title="Сборочная единица (Тип СБ)"
     :width="props.width"
     type="cbed"
+    :filterParams="props.filterParams"
     @paginationFetch="
-      data => {
+     data => {
         if (props.idsToIgnore?.length) {
           data.idsToIgnore = props.idsToIgnore;
         }
-        cbedStore.getAllCbedPagination(data);
+       cbedStore.getAllCbedPagination(data);
       }
     "
     :isShowResponsibleFilter="false"

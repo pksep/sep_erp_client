@@ -4,7 +4,6 @@
       class="detailsdb__btn"
       type="secondary"
       size="small"
-      backgroundColor="#fff"
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
@@ -18,7 +17,6 @@
       class="detailsdb__btn"
       type="secondary"
       size="small"
-      backgroundColor="#fff"
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
@@ -32,7 +30,6 @@
       class="detailsdb__btn"
       type="secondary"
       size="small"
-      backgroundColor="#fff"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
@@ -43,7 +40,7 @@
       Показать мои
     </YButton>
     <YButton
-      class="detailsdb__btn"
+      class="detailsdb__btn-clear"
       type="secondar"
       size="small"
       :disabled="!state.isClear"
@@ -91,5 +88,13 @@ const clearFilters = () => {
   display: flex;
   flex-direction: row;
   column-gap: 10px;
+}
+
+.detailsdb__btn {
+  background-color: white !important;
+}
+
+.detailsdb__btn-clear {
+  color: #757D8A !important;
 }
 </style>

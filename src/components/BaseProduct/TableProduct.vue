@@ -5,9 +5,10 @@
     :width="props.width"
     @paginationFetch="
       data => {
-        productStore.getAllProductPagination(data);
+       productStore.getAllProductPagination(data);
       }
     "
+    :filterParams="props.filterParams"
     :isShowResponsibleFilter="false"
     type="product"
     :itemsLength="state.allProduct?.length || 0"

@@ -4,6 +4,7 @@
     title="Деталь (Тип Д)"
     :width="props.width"
     @paginationFetch="dataFetch"
+    :filterParams="props.filterParams"
     :isShowResponsibleFilter="false"
     :itemsLength="state.allDetal?.length || 0"
     type="detal"
@@ -55,7 +56,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable1';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 
@@ -78,23 +79,8 @@ const state = reactive({
   isSortedByAttention: false
 });
 
-// Модификация фильтра с паганацией и тд и делаем запрос
-// Получаем параметры для фильтрации как из родителя
-// так и из BasePaginationTable
-
-watch(
-  () => props.filterParams,
-  ({ isSortedByAttention }) => {
-    state.isSortedByAttention = isSortedByAttention;
-  }
-);
-
 const dataFetch = async data => {
-  data.isSortedByAttention = state.isSortedByAttention;
-  data.isSortedByDate = props.filterParams.isSortedByDate;
-  data.isSortedByOwn = props.filterParams.isSortedByOwn;
   await detalStore.getAllDetalPagination(data);
-  console.log('deltaStore', data);
 };
 
 onMounted(async () => {

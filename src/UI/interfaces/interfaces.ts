@@ -6,11 +6,18 @@ type listItem = {
   units: number;
 };
 
+interface FilterParams {
+    isSortedByOwn: boolean;
+    isSortedByDate: boolean;
+    isSortedByAttention: boolean;
+}
+
 export interface IBasePaginationTableProps {
   title?: string;
   type: string;
   width?: string;
   itemsLength?: number;
+  filterParams?: FilterParams;
   isShowResponsibleFilter?: boolean;
   totalItemsCount?: number;
   withOperationsItemsCount?: number;

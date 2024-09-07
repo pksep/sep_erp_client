@@ -59,10 +59,6 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 const state = reactive({
   currentPage: 1,
   searchData: '',
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
-  isSortedByOperations: false,
   isScrolling: false,
   loader: false
 });
@@ -86,13 +82,7 @@ watch(
     state.loader = false;
   }
 );
-watch(
-  [
-    () => state.isSortedByAttention,
-    () => state.isSortedByDate,
-    () => state.isSortedByOwn,
-    () => state.isSortedByOperations
-  ],
+watch(() => props.filterParams,
   () => {
     keySearch('');
   }
@@ -100,10 +90,6 @@ watch(
 
 const clearFilters = () => {
   emit('clearAllItemsMutation');
-  state.isSortedByAttention = false;
-  state.isSortedByDate = false;
-  state.isSortedByOperations = false;
-  state.isSortedByOwn = false;
   state.searchData = '';
   state.currentPage = 1;
 };
@@ -113,10 +99,9 @@ const updateData = async () => {
   await emit('paginationFetch', {
     page: state.currentPage,
     searchString: state.searchData,
-    isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate,
-    isSortedByOwn: state.isSortedByOwn,
-    isSortedByOperations: state.isSortedByOperations,
+    isSortedByAttention: props.filterParams.isSortedByAttention,
+    isSortedByDate: props.filterParams.isSortedByDate,
+    isSortedByOwn: props.filterParams.isSortedByOwn,
     listCbed: JSON.stringify(props.listCbed),
     listDetal: JSON.stringify(props.listDetal)
   });
