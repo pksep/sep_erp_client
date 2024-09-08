@@ -9,7 +9,7 @@
         <th class="table-yui-kit__th colored">Примечание</th>
       </tr>
       <tr class="table-yui-kit__tr">
-        <td colspan="5" class="table-yui-kit__td">
+        <td colspan="5" class="table-yui-kit__td table-yui-kit__td-search">
           <YSearch
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
@@ -31,7 +31,7 @@
     >
       <td class="table-yui-kit__td">{{ inx + 1 }}</td>
       <td class="table-yui-kit__td">{{ file.type }}</td>
-      <td class="table-yui-kit__td">{{ file.name }}</td>
+      <td class="table-yui-kit__td table-name">{{ file.name }}</td>
       <td class="table-yui-kit__td">
         {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
       </td>
@@ -81,6 +81,10 @@ const keySearch = str => {
 table.table-yui-kit {
   width: 58rem;
   height: 548px;
+}
+
+.table-name {
+  width: 100px;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

@@ -1,7 +1,7 @@
 <template>
   <div class="right-div-bfp">
-    <custom-scrollbar :thumbwidth="4">
-      <div class="scroll-table accessory-yui">
+    <custom-scrollbar :thumbwidth="2" :style="{ height: '47.55em' }">
+      <div class="accessory-yui">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
           <details class="details-yui-kit">
@@ -13,7 +13,7 @@
             <div class="scroll-table table-fbp">
               <table class="table-yui-kit" v-if="accessory.props.length != 0">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th">№</th>
+                  <th class="table-yui-kit__th table-yui-kit__th-number">№</th>
                   <template
                     v-for="column of accessory.tableColumns"
                     :key="column.title"
@@ -155,15 +155,6 @@ const setProvider = (provider, e) => {
 .scrollbar__wrapper {
   width: 35.5em;
 }
-.scrollbar__thumbPlaceholder--vertical {
-  width: 6px;
-  background-color: #ecf3ff;
-  border-radius: 5px !important;
-}
-.scrollbar__thumb {
-  background-color: #ecf3ff !important;
-  border-radius: 5px !important;
-}
 
 th {
   width: 35em;
@@ -190,7 +181,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   width: 35em;
   padding: 0 20px;
   background: white;
-  height: 47.55em;
+  /* height: 47.55em; */
   border-radius: 5px;
   & h3 {
     align-self: center;
@@ -245,6 +236,10 @@ details.details-yui-kit[open] summary.details-yui-kit__summary {
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+.table-yui-kit__th-number {
+  width: 68px;
 }
 
 .button-yui-kit {

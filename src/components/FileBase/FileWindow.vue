@@ -58,6 +58,7 @@ const state = reactive({
   filesByParams: computed(() => filesStore.filesByParams),
   categories: [
     { title: 'Медиа (тип МД)', active: false },
+    { title: 'PDF', active: false },
     { title: 'Конструкторская документация (тип КД)', active: false },
     { title: 'Чертежи (тип ЧЖ)', active: false },
     { title: 'Сопутствующие документы (тип СД)', active: false }
@@ -137,6 +138,10 @@ const getType = async (types, e = state.targetLink) => {
       state.nowType = 'ban';
       state.currentParam = 'ban';
       break;
+    case 'PDF':
+      state.nowType = 'pdf';
+      state.currentParam = 'pdf';
+      break;
     default:
       state.nowType = 'typesFile';
       state.currentParam = types;
@@ -208,28 +213,8 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-:global(div.table-scroll-yui::-webkit-scrollbar) {
-  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
-}
-
-:global(div.table-scroll-yui) {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-}
-
 .scrollbar__wrapper {
   width: 59.5rem;
-}
-
-.scrollbar__thumbPlaceholder--vertical {
-  width: 6px;
-  background-color: #77a6ff;
-  border-radius: 5px !important;
-}
-
-.scrollbar__thumb {
-  background-color: #77a6ff !important;
-  border-radius: 5px !important;
 }
 
 .table-scroll-yui {
@@ -238,10 +223,10 @@ onUnmounted(() => {
   align-items: center;
   padding: 0.05rem 0.75rem;
   overflow-y: auto;
-  overflow-x: hidden;
+  /* overflow-x: hidden; */
   background-color: white;
-  border-radius: 10px;
-  height: 577px;
+  border-radius: 15px;
+  /* height: 577px; */
   border: 0.5px solid #e0e0e0;
 }
 
@@ -254,6 +239,7 @@ onUnmounted(() => {
   button {
     padding: 11px 13px;
     height: inherit;
+    font-size: 14px;
     &.active {
       background-color: white;
     }
@@ -261,6 +247,7 @@ onUnmounted(() => {
 }
 
 .file-window__switch {
-  width: 30rem !important;
+  width: 35rem !important;
+  gap: 10px;
 }
 </style>

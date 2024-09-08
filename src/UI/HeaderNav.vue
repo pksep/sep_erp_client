@@ -78,7 +78,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 <style scoped>
 .header {
   width: 100vw;
-  max-height: 68px;
+  height: 68px;
   padding: 10px 25px;
   display: flex;
   justify-content: space-between;
