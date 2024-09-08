@@ -247,7 +247,12 @@ onUnmounted(() => {
 }
 
 .file-window__switch {
-  width: 35rem !important;
+  width: 23rem !important;
   gap: 10px;
+  font-size: 14px;
+}
+
+:global(.switch-yui-kit-item) {
+  width: initial !important;
 }
 </style>
