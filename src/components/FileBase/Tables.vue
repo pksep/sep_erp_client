@@ -2,11 +2,11 @@
   <table class="table-yui-kit">
     <thead class="sticky-head">
       <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th colored">№</th>
-        <th class="table-yui-kit__th colored">Тип</th>
-        <th class="table-yui-kit__th colored">Наименование</th>
-        <th class="table-yui-kit__th colored">Дата</th>
-        <th class="table-yui-kit__th colored">Примечание</th>
+        <th class="table-yui-kit__th colored" width="68px">№</th>
+        <th class="table-yui-kit__th colored" width="104px">Тип</th>
+        <th class="table-yui-kit__th colored" width="475px">Наименование</th>
+        <th class="table-yui-kit__th colored" width="104px">Дата</th>
+        <th class="table-yui-kit__th colored" width="178px">Примечание</th>
       </tr>
       <tr class="table-yui-kit__tr">
         <td colspan="5" class="table-yui-kit__td table-yui-kit__td-search">
@@ -29,9 +29,9 @@
         ava: file.ava
       }"
     >
-      <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-      <td class="table-yui-kit__td">{{ file.type }}</td>
-      <td class="table-yui-kit__td table-name">{{ file.name }}</td>
+      <td class="table-yui-kit__td"> {{ inx + 1 }}</td>
+      <td class="table-yui-kit__td"> {{ file.type }}</td>
+      <td class="table-yui-kit__td"> {{ file.name }}</td>
       <td class="table-yui-kit__td">
         {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
       </td>
@@ -79,12 +79,15 @@ const keySearch = str => {
 }
 
 table.table-yui-kit {
+  table-layout: fixed;
   width: 58rem;
   height: 548px;
 }
 
-.table-name {
-  width: 100px;
+table.table-yui-kit td.table-yui-kit__td {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
