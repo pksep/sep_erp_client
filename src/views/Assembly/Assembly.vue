@@ -77,7 +77,7 @@
               />
             </th>
             <th id="th4">
-              Артикул
+              Обозначение
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -510,12 +510,14 @@ watch(
   () => state.sort_type,
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
+      state.isScrolling = true;
       state.loader = true;
       assembleStore.clearAssemble();
       clearPaginationData();
       state.sortTypeValue = newVal;
       await updateData();
       state.loader = false;
+      state.isScrolling = false;
     }
   }
 );
@@ -524,12 +526,14 @@ watch(
   () => state.sort_readiness,
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
+      state.isScrolling = true;
       state.loader = true;
       clearPaginationData();
       assembleStore.clearAssemble();
       state.sortReadinessValue = newVal;
       await updateData();
       state.loader = false;
+      state.isScrolling = false;
     }
   }
 );
