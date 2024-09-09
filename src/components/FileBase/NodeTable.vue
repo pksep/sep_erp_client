@@ -1,331 +1,70 @@
 <template>
   <div class="right-div-bfp">
-    <h3>Принадлежность</h3>
-    <div class="block scroll-table node_item">
-      <h3 class="link_h3" @click="state.showIzd = !state.showIzd">
-        Изделие {{ props.file.products ? props.file.products.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showIzd">
-        <table>
-          <tr>
-            <th>Обозначение</th>
-            <th>Наименование</th>
-          </tr>
-          <tr
-            v-for="product in props.file.products"
-            :key="product"
-            class="td-row"
-          >
-            <td>{{ product.designation }}</td>
-            <td>{{ product.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
-          </tr>
-        </table>
+    <custom-scrollbar :thumbwidth="4">
+      <div class="scroll-table accessory-yui">
+        <h3>Принадлежность</h3>
+        <template v-for="accessory of infoAccessories" :key="accessory.name">
+          <details class="details-yui-kit">
+            <summary class="details-yui-kit__summary">
+              {{ accessory.name }} ({{ accessory.props?.length || '0' }})
+              <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
+              <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
+            </summary>
+            <div class="scroll-table table-fbp">
+              <table class="table-yui-kit" v-if="accessory.props.length != 0">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th">№</th>
+                  <template
+                    v-for="column of accessory.tableColumns"
+                    :key="column.title"
+                  >
+                    <th v-if="column.title !== '№'" class="table-yui-kit__th">
+                      {{ column.title }}
+                    </th>
+                  </template>
+                </tr>
+                <tr
+                  v-for="(product, index) in accessory.props"
+                  :key="product.id"
+                  class="table-yui-kit__tr"
+                  @click="
+                    e =>
+                      accessory.hasOwnProperty('clickFn')
+                        ? accessory.clickFn(e, product)
+                        : null
+                  "
+                >
+                  <td class="table-yui-kit__td">
+                    {{ index + 1 }}
+                  </td>
+                  <template
+                    v-for="column of accessory.tableColumns"
+                    :key="column.title"
+                  >
+                    <td
+                      v-if="column.data != 'date_shipments'"
+                      class="table-yui-kit__td"
+                    >
+                      {{ product[column.data] }}
+                    </td>
+                    <td v-else class="table-yui-kit__td">
+                      {{ dateToFormat(product[column.data]) }}
+                    </td>
+                  </template>
+                </tr>
+              </table>
+            </div>
+          </details>
+        </template>
       </div>
-      <h3 class="link_h3" @click="state.showSB = !state.showSB">
-        Сборочная единица {{ props.file.cbeds ? props.file.cbeds.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showSB">
-        <table>
-          <tr class="td-row">
-            <th>Обозначение</th>
-            <th>Наименование</th>
-          </tr>
-          <tr v-for="cbed in props.file.cbeds" :key="cbed" class="td-row">
-            <td>{{ cbed.designation }}</td>
-            <td>{{ cbed.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-      <h3 class="link_h3" @click="state.showDetal = !state.showDetal">
-        Деталь {{ props.file.detals ? props.file.detals.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showDetal">
-        <table>
-          <tr class="td-row">
-            <th>Артикул</th>
-            <th>Наименование</th>
-          </tr>
-          <tr
-            v-for="detal in props.file.detals"
-            :key="detal"
-            class="td-row"
-            @click="
-              e => setDetals(detal, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ detal.designation }}</td>
-            <td>{{ detal.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-
-      <h3 class="link_h3" @click="state.showMat = !state.showMat">
-        Материал {{ props.file.materials ? props.file.materials.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showMat">
-        <table>
-          <tr class="td-row">
-            <th>Наименование</th>
-          </tr>
-          <tr
-            v-for="material in props.file.materials"
-            :key="material"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ material.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-
-      <h3 class="link_h3" @click="state.showEQ = !state.showEQ">
-        Оборудование
-        {{ props.file.equipments ? props.file.equipments.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showEQ">
-        <table>
-          <tr class="td-row">
-            <th>Наименование</th>
-          </tr>
-          <tr
-            v-for="equipment in props.file.equipments"
-            :key="equipment"
-            class="td-row"
-            @click="
-              e => setEq(equipment, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ equipment.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-
-      <h3 class="link_h3" @click="state.showProvider = !state.showProvider">
-        Поставищики
-        {{ props.file.providers ? props.file.providers.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showProvider">
-        <table>
-          <tr class="td-row">
-            <th>Наименование</th>
-          </tr>
-          <tr
-            v-for="provider in props.file.providers"
-            :key="provider"
-            class="td-row"
-            @click="
-              e =>
-                setProvider(provider, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ provider.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-
-      <h3 class="link_h3" @click="state.showUsers = !state.showUsers">
-        Пользователи {{ props.file.users ? props.file.users.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showUsers">
-        <table>
-          <tr class="td-row">
-            <th>Инициалы</th>
-          </tr>
-          <tr
-            v-for="user in props.file.users"
-            :key="user"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ user.initial }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-
-      <h3 class="link_h3" @click="state.showInstrument = !state.showInstrument">
-        Инструмент и оснатка
-        {{ props.file.instrument ? props.file.instrument.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showInstrument">
-        <table>
-          <tr class="td-row">
-            <th>Инициалы</th>
-          </tr>
-          <tr
-            v-for="instr in props.file.instrument"
-            :key="instr"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ instr.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-
-      <h3 class="link_h3" @click="state.showInventary = !state.showInventary">
-        Техника и Инвентарь
-        {{ props.file.inventary ? props.file.inventary.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showInventary">
-        <table>
-          <tr class="td-row">
-            <th>Инициалы</th>
-          </tr>
-          <tr
-            v-for="inv in props.file.inventary"
-            :key="inv"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ inv.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-      <h3 class="link_h3" @click="state.showShipments = !state.showShipments">
-        Задачи на отгрузку
-        {{ props.file.shipments ? props.file.shipments.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showShipments">
-        <table>
-          <tr class="td-row">
-            <th>Номер заказа</th>
-            <th>Дата отгрузки</th>
-          </tr>
-          <tr
-            v-for="shipment in props.file.shipments"
-            :key="shipment"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ shipment.number_order }}</td>
-            <td>{{ dateToFormat(shipment.date_shipments) }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-      <h3 class="link_h3" @click="state.showDelivery = !state.showDelivery">
-        Поставки {{ props.file.deliveries ? props.file.deliveries.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showDelivery">
-        <table>
-          <tr class="td-row">
-            <th>Номер чека</th>
-            <th>Дата отгрузки</th>
-          </tr>
-          <tr
-            v-for="(delivery, inx) in props.file.deliveries"
-            :key="inx"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ delivery.number_check }}</td>
-            <td>{{ delivery.date_shipments }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-      <h3 class="link_h3" @click="state.showIssues = !state.showIssues">
-        Задачи {{ props.file.issues ? props.file.issues.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showDelivery">
-        <table>
-          <tr class="td-row">
-            <th>Названия</th>
-          </tr>
-          <tr
-            v-for="issue in props.file.issues"
-            :key="issue"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ issue.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-      <h3 class="link_h3" @click="state.showWaybill = !state.showWaybill">
-        Накладная {{ props.file.waybills ? props.file.waybills.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showWaybill">
-        <table>
-          <tr class="td-row">
-            <th>Названия</th>
-          </tr>
-          <tr
-            v-for="waybill in props.file.waybills"
-            :key="waybill"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ waybill.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-      <h3 class="link_h3" @click="state.showBuyers = !state.showBuyers">
-        Покупатели {{ props.file.buyers ? props.file.buyers.length : '' }}
-      </h3>
-      <div class="scroll-table table-fbp" v-if="state.showBuyers">
-        <table>
-          <tr class="td-row">
-            <th>Названия</th>
-          </tr>
-          <tr
-            v-for="buyer in props.file.buyers"
-            :key="buyer"
-            class="td-row"
-            @click="e => setTr((e.target as HTMLElement).parentElement)"
-          >
-            <td>{{ buyer.name }}</td>
-          </tr>
-          <tr class="td-row">
-            <td>...</td>
-          </tr>
-        </table>
-      </div>
-    </div>
+    </custom-scrollbar>
     <div class="btn-control">
-      <button class="btn-small">Сохранить в виде отчета EXEL</button>
+      <YButton type="outline" size="small">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="uploadCloud" />
+        </template>
+        Сохранить в виде отчета EXEL
+      </YButton>
     </div>
     <ModalDetal
       :key="state.detalModalKey"
@@ -353,25 +92,21 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/utils';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
+import { accessories } from '@/components/FileBase/info-accessories.ts';
 
 const props = withDefaults(defineProps<INodeTableProps>(), {});
 
-const state = reactive({
-  showIzd: false,
-  showSB: false,
-  showDetal: false,
-  showMat: false,
-  showEQ: false,
-  showProvider: false,
-  showUsers: false,
-  showBuyers: false,
-  showWaybill: false,
-  showInstrument: false,
-  showInventary: false,
-  showShipments: false,
-  showDelivery: false,
-  showIssues: false,
+const infoAccessories = accessories({
+  props: props,
+  functions: {
+    detals: (e, detal) => setDetals(detal, e),
+    tr: e => setTr(e),
+    equipments: (e, equipment) => setEq(equipment, e),
+    providers: (e, provider) => setProvider(provider, e)
+  }
+});
 
+const state = reactive({
   tr: null,
 
   detalModalKey: random(1, 999),
@@ -385,7 +120,7 @@ const state = reactive({
 });
 
 const setTr = e => {
-  state.tr = eSelectSpan(state.tr, e);
+  state.tr = eSelectSpan(state.tr, e, 'active');
 };
 
 const setDetals = (detal, e) => {
@@ -408,20 +143,113 @@ const setProvider = (provider, e) => {
 </script>
 
 <style scoped>
-.right-div-bfp {
-  width: 414px;
-  margin-left: 10px;
+:global(div.accessory-yui::-webkit-scrollbar) {
+  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
 }
+
+:global(div.accessory-yui) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.scrollbar__wrapper {
+  width: 35.5em;
+}
+.scrollbar__thumbPlaceholder--vertical {
+  width: 6px;
+  background-color: #ecf3ff;
+  border-radius: 5px !important;
+}
+.scrollbar__thumb {
+  background-color: #ecf3ff !important;
+  border-radius: 5px !important;
+}
+
 th {
-  width: 350px;
+  width: 35em;
 }
-.node_item {
-  width: 400px;
-  height: 700px;
-}
+
 .table-fbp {
   width: 100%;
   max-height: 250px;
   height: auto;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  color: black;
+  &:hover,
+  &.active {
+    cursor: pointer;
+    background-color: #eaf2ff !important;
+  }
+}
+
+.accessory-yui {
+  display: flex;
+  flex-direction: column;
+  width: 35em;
+  padding: 0 20px;
+  background: white;
+  height: 47.55em;
+  border-radius: 5px;
+  & h3 {
+    align-self: center;
+    margin-top: 15px;
+    margin-bottom: 25px;
+  }
+}
+
+details.details-yui-kit {
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 0.63rem;
+  color: #6498ec;
+  background: #f9fbff;
+  &:hover {
+    background: #f4f8ff;
+  }
+}
+table.table-yui-kit {
+  background: white;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  color: black;
+}
+
+summary.details-yui-kit__summary {
+  list-style: none;
+  display: grid;
+  justify-content: center;
+  grid-template-columns: 1fr 0.1fr;
+  svg.chevron-up {
+    pointer-events: none;
+    display: none;
+  }
+  svg.chevron-down {
+    pointer-events: none;
+    justify-self: end;
+  }
+}
+
+details.details-yui-kit[open] summary.details-yui-kit__summary {
+  border-bottom: 1px solid #d6e4ff;
+  svg.chevron-up {
+    display: block;
+    justify-self: end;
+  }
+  svg.chevron-down {
+    display: none;
+  }
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.button-yui-kit {
+  margin-top: 1rem;
+  height: 40px;
+  border: none;
 }
 </style>

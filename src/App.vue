@@ -10,11 +10,14 @@
     <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
-      <NavigationPanel />
-
       <UserActionNotificationsVue />
 
       <div class="container">
+        <YBreadCrumbs
+          :items="routes"
+          :key="routes.length"
+          @click="routesSelect"
+        />
         <Suspense>
           <template #default>
             <router-view />
@@ -39,16 +42,38 @@ import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import { computed, reactive } from 'vue';
-import NavigationPanel from '@/components/NavigationPanel';
+import { computed, reactive, ref, watch } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 const globalStore = useGlobalStore();
 const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
+
+const routes = ref([
+  {
+    title: 'Главная',
+    path: '/'
+  }
+]);
+
+watch(
+  route,
+  () =>
+    route.path !== '/' &&
+    routes.value.splice(1, 1, {
+      title: route.name,
+      path: route.path
+    })
+);
+
+const routesSelect = item => {
+  routes.value = routes.value.slice(0, item.inx);
+  router.push(item);
+};
 
 const state = reactive({
   renderApplication: computed(
@@ -84,12 +109,14 @@ if (localStorage.getItem('dark-mode')) {
   left: 0;
   top: 0;
 }
+
 .btn-sub-group {
   display: flex;
   gap: 10px;
 }
 body {
   margin: 0px;
+  background-color: #f8f9fd;
 }
 
 h3 {
@@ -103,19 +130,18 @@ h3 {
 }
 
 table {
-  border: 1px solid #d3d3d3;
-  border-collapse: collapse;
-  margin-top: 10px;
+  /*  border: 1px solid #d3d3d3; */
+  /* border-collapse: collapse; */
   font-size: 16px;
 }
 
 th {
-  border: 1px solid #d3d3d3;
-  padding: 6px !important;
+  /* border: 1px solid #d3d3d3; */
+  /* padding: 6px !important; */
 }
 
 td {
-  border: 1px solid #d3d3d3;
+  /* border: 1px solid #d3d3d3; */
   padding: 5px;
   white-space: pre-wrap;
 }
@@ -179,5 +205,9 @@ input {
   border: 1px solid #d3d3d3;
   padding: 5px;
   width: max-content;
+}
+
+.fullName-yui-kit {
+  z-index: 10 !important;
 }
 </style>

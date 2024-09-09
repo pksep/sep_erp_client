@@ -92,3 +92,5 @@ onMounted(async () => {
   state.loader = false;
 });
 </script>
+
+<style scoped></style>

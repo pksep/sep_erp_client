@@ -1,51 +1,46 @@
 <template>
-  <table>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th>№</th>
-        <th>Тип</th>
-        <th>Наименование</th>
-        <th>Дата</th>
-        <th>Примечание</th>
+  <table class="table-yui-kit">
+    <thead class="sticky-head">
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th colored">№</th>
+        <th class="table-yui-kit__th colored">Тип</th>
+        <th class="table-yui-kit__th colored">Наименование</th>
+        <th class="table-yui-kit__th colored">Дата</th>
+        <th class="table-yui-kit__th colored">Примечание</th>
       </tr>
-      <tr>
-        <td colspan="5">
-          <Search
+      <tr class="table-yui-kit__tr">
+        <td colspan="5" class="table-yui-kit__td">
+          <YSearch
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
-            :search_data="props.search_data"
+            :searchValue="props.search_data"
           />
         </td>
       </tr>
-    </tbody>
+    </thead>
     <tr
       v-for="(file, inx) in props.documents"
       :key="file"
-      class="td-row"
+      class="table-yui-kit__tr"
       @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
       @dblclick="dbEvent(file)"
-      :class="file.ban ? 'del_background' : ''"
-      :style="file.ava ? 'background: orange;' : ''"
+      :class="{
+        ban: file.ban,
+        ava: file.ava
+      }"
     >
-      <td class="center" style="width: 10px">{{ inx + 1 }}</td>
-      <td style="width: 10px">{{ file.type }}</td>
-      <td width="400px">{{ file.name }}</td>
-      <td width="100px">
+      <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+      <td class="table-yui-kit__td">{{ file.type }}</td>
+      <td class="table-yui-kit__td">{{ file.name }}</td>
+      <td class="table-yui-kit__td">
         {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
       </td>
-      <td class="width-350">{{ file.description }}</td>
-    </tr>
-
-    <tr class="td-row">
-      <td>...</td>
-      <td width="400px">...</td>
-      <td>...</td>
-      <td class="width-350">...</td>
+      <td class="table-yui-kit__td">{{ file.description }}</td>
     </tr>
   </table>
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/utils/';
+import { getReversDate } from '@/utils';
 import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
@@ -62,7 +57,7 @@ const getDateRevers = date => {
 };
 
 const propEvent = (file, e) => {
-  state.td = eSelectSpan(state.td, e);
+  state.td = eSelectSpan(state.td, e, 'active');
 
   emit('pushFile', file);
 };
@@ -77,8 +72,22 @@ const keySearch = str => {
 </script>
 
 <style scoped>
-table {
-  user-select: none;
-  width: 890px;
+.sticky-head {
+  position: sticky;
+  top: -2px;
+  background: white;
+}
+
+table.table-yui-kit {
+  width: 58rem;
+  height: 548px;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  &:hover,
+  &.active {
+    cursor: pointer;
+    background-color: #eaf2ff !important;
+  }
 }
 </style>

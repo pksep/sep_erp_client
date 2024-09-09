@@ -18,6 +18,8 @@ import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
+
+import 'custom-vue-scrollbar/dist/style.css';
 import CustomScrollbar from 'custom-vue-scrollbar';
 
 const app = createApp(App);
@@ -31,7 +33,6 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   if (translite === fullKey && subKey) {
     return subKey;
   }
-
   return translite;
 };
 

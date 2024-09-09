@@ -453,8 +453,8 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import { ProductionOperationType, EntityTypes } from '@/utils/enums/common';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
@@ -592,6 +592,7 @@ const setObject = ass => {
 const keySearch = async str => {
   state.loader = true;
   emit('unmount_clear_filters');
+  assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
   await initialAssembleTypeOperation();
