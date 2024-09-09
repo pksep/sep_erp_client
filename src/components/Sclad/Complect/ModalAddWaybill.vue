@@ -108,7 +108,7 @@
                     {{ item.number_order }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
-                    {{ dateToFormat(item.date_order) }}
+                    {{ dateToFormat(item.date_shipments) }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
                     {{ getBuyer(item?.buyerId) }}
