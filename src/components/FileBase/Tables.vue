@@ -18,6 +18,8 @@
         </td>
       </tr>
     </thead>
+    <tbody>
+    <tr class="table-yui-kit__empty"></tr>
     <tr
       v-for="(file, inx) in props.documents"
       :key="file"
@@ -37,6 +39,7 @@
       </td>
       <td class="table-yui-kit__td">{{ file.description }}</td>
     </tr>
+    </tbody>
   </table>
 </template>
 <script setup lang="ts">
@@ -81,13 +84,21 @@ const keySearch = str => {
 table.table-yui-kit {
   table-layout: fixed;
   width: 58rem;
-  height: 548px;
+  height: 450px;
+  & .table-yui-kit__empty {
+    height: 100%;
+  }
 }
 
 table.table-yui-kit td.table-yui-kit__td {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+
+
+table.table-yui-kit th.table-yui-kit__th {
+    height: 68px;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

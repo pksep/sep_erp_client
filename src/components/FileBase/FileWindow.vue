@@ -226,8 +226,9 @@ onUnmounted(() => {
   overflow-x: hidden;
   background-color: white;
   border-radius: 15px;
+  height: 100%;
   /* height: 577px; */
-  border: 0.5px solid #e0e0e0;
+ /* border: 0.5px solid #e0e0e0; */
 }
 
 .buttons-yui {
