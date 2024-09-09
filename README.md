@@ -44,7 +44,7 @@ pnpm run lint
 - структура файла в компонентах ВСЕГДА:
   export default () => ({
   port: process.env.PORT || 4527,
-  node_env: process.env.NODE_ENV || 'development',
+  node*env: process.env.NODE_ENV || 'development',
   http: {
   log: {
   host: process.env.HTTP_LOG_HOST || undefined,
@@ -54,8 +54,8 @@ pnpm run lint
   timeout: process.env.HTTP_TIMEOUT || 60000
   }
   });
-  _ html
-  _ script \* css
+  * html
+  \_ script \* css
   > Docker используется для запуска в тестовом режиме на проде
   > Проект билдится с помощью make файла и загружается в директорию `/var/www/html` автоматически
 

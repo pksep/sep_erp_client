@@ -128,15 +128,6 @@ const state = reactive({
   )
 });
 
-const types = [
-  'Изменить тип',
-  'Медиа (тип МД)',
-  'Конструкторская документация (тип КД)',
-  'Чертежи (тип ЧЖ)',
-  'Сопутствующие документы (тип СД)',
-  'Резка листа (тип DXF)'
-];
-
 const unmount = res => {
   if (!res) {
     state.docFiles = [];
@@ -197,6 +188,7 @@ const editFile = () => {
   dbPushFile(state.itemFiles);
 };
 
+/*
 const changeTypeF = () => {
   if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w', this);
   if (state.itemFiles.type == state.changeType)
@@ -214,6 +206,7 @@ const changeTypeF = () => {
         });
   });
 };
+*/
 
 const changeBanned = () => {
   if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');

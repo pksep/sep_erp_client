@@ -145,7 +145,7 @@ const setProvider = (provider, e) => {
 <style scoped>
 .scrollbar__wrapper {
   width: 35.5em;
- /* height: 47.55em; */
+  /* height: 47.55em; */
 }
 
 th {

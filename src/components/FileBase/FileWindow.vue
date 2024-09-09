@@ -245,7 +245,7 @@ onUnmounted(() => {
     }
     &.active {
       background-color: white;
-      color: #77A6FF;
+      color: #77a6ff;
     }
   }
 }
