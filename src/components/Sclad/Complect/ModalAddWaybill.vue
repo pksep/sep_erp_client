@@ -92,7 +92,7 @@
               <table>
                 <tr>
                   <th class="th_black">№ Заказа</th>
-                  <th class="th_black">Дата</th>
+                  <th class="th_black">Дата планируемой отгрузки</th>
                   <th class="th_black" style="width: 200px">Заказчик</th>
                   <th class="th_black">Кол-во</th>
                   <th class="th_black">
@@ -926,7 +926,7 @@
 import print from 'print-js';
 import { dataFormat } from '@/utils/';
 import { showMessage } from '@/utils/';
-import { random } from 'lodash';
+import { random, isArray } from 'lodash';
 import { compareShipmentWorkingDate, lessPlusNum } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -1374,10 +1374,21 @@ const initFetch = async () => {
 
   await buyerStore.fetchAllBuyers(true);
 
+  state.loader = true;
+  const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
+  state.loader = false;
+
   state.me_kolvo = moreMinusNum(
-    moreMinusNum(state.ass.kolvo_shipments - state.ass.kolvo_create) -
-      state.ass.collected
+    state.ass.kolvo_shipments - state.ass.kolvo_create
   );
+  if (complitKits && isArray(complitKits)) {
+    for (const item of complitKits) {
+      if (item.ban) continue;
+      state.kit_collection += item.kolvo_collected;
+    }
+
+    state.me_kolvo = moreMinusNum(state.me_kolvo - state.kit_collection);
+  }
 
   watchCountsForComplit();
 };
