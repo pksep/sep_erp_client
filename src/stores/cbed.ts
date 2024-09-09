@@ -125,7 +125,16 @@ export const useCbedStore = defineStore('cbed', {
      * @returns { documents: [], id }
      */
     async getOneCbEdField(data) {
-      const res = await Req(`api/cbed/field/${data.fields}/${data.id}`);
+      const res = await Req(`api/cbed/field/${data.id}`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          includes: data?.includes || []
+        })
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

@@ -143,15 +143,6 @@ const setProvider = (provider, e) => {
 </script>
 
 <style scoped>
-:global(div.accessory-yui::-webkit-scrollbar) {
-  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
-}
-
-:global(div.accessory-yui) {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-}
-
 .scrollbar__wrapper {
   width: 35.5em;
  /* height: 47.55em; */

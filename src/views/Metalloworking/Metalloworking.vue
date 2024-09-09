@@ -237,7 +237,7 @@
                   alt=""
                 />
               </td>
-              <td id="th3" npo-copy>
+              <td id="th3" npo-copy npo-copy-content>
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
               </td>
               <!-- Обозначение Детали -->
@@ -434,7 +434,7 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import SelectObject from '@/UI/SelectObject';
@@ -457,7 +457,6 @@ import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations'
 import { usePrintTable } from '@/extensions/use-print-table';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { dateToFormat } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
@@ -600,16 +599,7 @@ const precentWorks = metal => {
 };
 
 const returnFirstDate = metall => {
-  if (!metall) return '-';
-  const shipmentDateShipment = new Date(metall.shipment?.date_shipments);
-  const workingDateShipment = new Date(metall.working?.date_shipments);
-  if (!shipmentDateShipment && !workingDateShipment) return '-';
-  if (!shipmentDateShipment) return workingDateShipment;
-  if (!workingDateShipment) return shipmentDateShipment;
-
-  return shipmentDateShipment > workingDateShipment
-    ? dateToFormat(shipmentDateShipment)
-    : dateToFormat(workingDateShipment);
+  return compareShipmentWorkingDate(metall);
 };
 
 const combackArchive = async () => {

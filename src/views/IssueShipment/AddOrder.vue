@@ -704,28 +704,30 @@ const selectProduct = () => {
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-  if (res && res.type === IzdType.cbed) {
-    state.loader = true;
-    let isChange = false;
+  state.loader = true;
+  let isChange = false;
 
-    state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
-      if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
-        isChange = true;
-        return {
-          ...listItem,
-          kol: listItem.kol + kolvo
-        };
-      } else {
-        return listItem;
-      }
-    });
-
-    if (!isChange) {
-      state.list_cbed_detal.push(
-        organiseListCbedDetal({ ...res.obj, quantity: kolvo }, IzdType.cbed)
-      );
+  state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
+    if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
+      isChange = true;
+      return {
+        ...listItem,
+        kol: listItem.kol + kolvo
+      };
+    } else {
+      return listItem;
     }
+  });
 
+  if (!isChange) {
+    state.list_cbed_detal.push(
+      organiseListCbedDetal(
+        { ...res.obj, quantity: kolvo },
+        IzdType.cbed === res.type ? IzdType.cbed : IzdType.detal
+      )
+    );
+  }
+  if (res.type === IzdType.cbed) {
     state.list_hidden_cbed_detal =
       await shipmentsStore.fetchOrganiseChildrenList({
         entity: JSON.stringify([
@@ -737,10 +739,9 @@ const responseDetalCb = async (res, kolvo = 1) => {
         ]),
         listHidden: JSON.stringify(state.list_hidden_cbed_detal)
       });
-    state.loader = false;
-  } else {
-    state.list_cbed_detal.push(organiseListCbedDetal(res.obj, IzdType.detal));
   }
+
+  state.loader = false;
 };
 
 // ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
@@ -758,9 +759,7 @@ const updateKolvo = async () => {
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
   for (const item of difference_array) {
-    if (item.type != 'cbed') {
-      state.list_cbed_detal.push(item);
-    } else await responseDetalCb(item, item.kol);
+    await responseDetalCb(item, item.kol);
   }
 
   state.tr = null;

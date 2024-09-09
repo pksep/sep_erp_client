@@ -592,6 +592,7 @@ const setObject = ass => {
 const keySearch = async str => {
   state.loader = true;
   emit('unmount_clear_filters');
+  assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
   await initialAssembleTypeOperation();

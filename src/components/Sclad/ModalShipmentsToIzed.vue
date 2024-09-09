@@ -205,11 +205,11 @@ const computedShipments = async () => {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
-          fields: 'shipments'
+          includes: ['shipments']
         });
         const { working_items } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
-          fields: 'working_items'
+          includes: ['working_items']
         });
         WI = working_items || [];
         state.shipments_arr = shipments || [];

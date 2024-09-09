@@ -105,6 +105,7 @@ label.dnd-yui-kit__label {
 
 div.dnd-yui-kit label.dnd-yui-kit__label {
   display: flex;
+  background: white;
   align-items: center;
   justify-content: center;
   border-radius: 5px;

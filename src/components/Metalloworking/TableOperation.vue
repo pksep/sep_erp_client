@@ -384,7 +384,7 @@
             <td id="th10">
               {{ metal?.entity?.mat_za_obj?.name || 'Нет заготовки' }}
             </td>
-            <!-- Заготовка -->
+            <!-- Операции -->
 
             <td class="center" id="th11">
               <p>{{ showOperationLength(metal) }}</p>
@@ -429,9 +429,7 @@
               {{ returnStatus(metal) }}
             </td>
             <!-- Статус -->
-            <td id="th14" class="center">
-              {{ metal.current.createCount }}
-            </td>
+            <td id="th14" class="center">{{ metal.current.createCount }}</td>
             <!-- Сделано шт. -->
             <td id="th15" class="center">
               {{
@@ -853,7 +851,6 @@ const responsible = metal => {
 
 const addMark = metal => {
   state.markKey = random(1, 999);
-  console.log(metal);
   state.metalId = metal.id;
   state.metalTOperationId = metal.current.tOperationId;
 };

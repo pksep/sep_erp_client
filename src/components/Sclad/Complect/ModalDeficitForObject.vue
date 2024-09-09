@@ -499,7 +499,7 @@ const pushingComplect = async () => {
       cbed.collected = collected;
 
       const { assemble } = await cbedStore.getOneCbEdField({
-        fields: 'assemble',
+        includes: ['assemble'],
         id: cbed.id
       });
 
@@ -671,7 +671,7 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
   const { assemble } =
     type === 'cbed'
       ? await cbedStore.getOneCbEdField({
-          fields: 'assemble',
+          includes: ['assemble'],
           id: objId
         })
       : await productStore.fetchIncludesProduct({
