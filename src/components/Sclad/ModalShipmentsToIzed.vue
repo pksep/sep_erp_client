@@ -1,5 +1,6 @@
 <template>
-  <div class="right-menu-modal">
+  <Loader v-if="state.loader" />
+  <div v-else class="right-menu-modal">
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -99,7 +100,6 @@
     @unmountUpdateTreatment="unmountUpdateTreatment"
     @unmountDeleteTreatment="unmountDeleteTreatment"
   />
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -232,7 +232,9 @@ const computedShipments = async () => {
 };
 
 onBeforeMount(async () => {
+  state.loader = true;
   await computedShipments();
+  state.loader = false;
 });
 </script>
 
