@@ -66,6 +66,7 @@
     v-if="state.showBaseProductKey"
     :key="state.showBaseProductKey"
     :enum="'three'"
+    :is-show-detal="props.isShowDetal"
     @unmount="unmountObjectModal"
     :selectIsMany="props.selectIsMany"
   />
@@ -77,7 +78,9 @@ import { computed, reactive } from 'vue';
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { ISelectObjectProps } from '@/UI/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ISelectObjectProps>(), {});
+const props = withDefaults(defineProps<ISelectObjectProps>(), {
+  isShowDetal: true
+});
 
 const emits = defineEmits(['unmount']);
 
