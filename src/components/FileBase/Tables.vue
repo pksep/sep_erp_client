@@ -19,26 +19,26 @@
       </tr>
     </thead>
     <tbody>
-    <tr class="table-yui-kit__empty"></tr>
-    <tr
-      v-for="(file, inx) in props.documents"
-      :key="file"
-      class="table-yui-kit__tr"
-      @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
-      @dblclick="dbEvent(file)"
-      :class="{
-        ban: file.ban,
-        ava: file.ava
-      }"
-    >
-      <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-      <td class="table-yui-kit__td">{{ file.type }}</td>
-      <td class="table-yui-kit__td">{{ file.name }}</td>
-      <td class="table-yui-kit__td">
-        {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
-      </td>
-      <td class="table-yui-kit__td">{{ file.description }}</td>
-    </tr>
+      <tr class="table-yui-kit__empty"></tr>
+      <tr
+        v-for="(file, inx) in props.documents"
+        :key="file"
+        class="table-yui-kit__tr"
+        @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
+        @dblclick="dbEvent(file)"
+        :class="{
+          ban: file.ban,
+          ava: file.ava
+        }"
+      >
+        <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+        <td class="table-yui-kit__td">{{ file.type }}</td>
+        <td class="table-yui-kit__td">{{ file.name }}</td>
+        <td class="table-yui-kit__td">
+          {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
+        </td>
+        <td class="table-yui-kit__td">{{ file.description }}</td>
+      </tr>
     </tbody>
   </table>
 </template>
@@ -96,9 +96,8 @@ table.table-yui-kit td.table-yui-kit__td {
   overflow: hidden;
 }
 
-
 table.table-yui-kit th.table-yui-kit__th {
-    height: 68px;
+  height: 68px;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -106,6 +105,21 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &.active {
     cursor: pointer;
     background-color: #eaf2ff !important;
+  }
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  &.ava:hover {
+    background-color: #ffebc1 !important;
+  }
+  &.ava.active {
+    background-color: #ffebc1 !important;
+  }
+  &.ban:hover {
+    background-color: #ffd3ca !important;
+  }
+  &.ban.active {
+    background-color: #ffd3ca !important;
   }
 }
 
