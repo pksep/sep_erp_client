@@ -1,30 +1,3 @@
-type listItem = {
-  id: number;
-  name: string;
-  designation: string;
-  quantity: number;
-  units: number;
-};
-
-interface FilterParams {
-    isSortedByOwn: boolean;
-    isSortedByDate: boolean;
-    isSortedByAttention: boolean;
-}
-
-export interface IBasePaginationTableProps {
-  title?: string;
-  type: string;
-  width?: string;
-  itemsLength?: number;
-  filterParams?: FilterParams;
-  isShowResponsibleFilter?: boolean;
-  totalItemsCount?: number;
-  withOperationsItemsCount?: number;
-  listCbed?: listItem[];
-  listDetal?: listItem[];
-}
-
 export interface ICheckboxProps {
   defaultValue?: boolean;
   item?: any;

@@ -1,3 +1,5 @@
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+
 type listCbedType = {
   id: number;
   name: string;
@@ -5,12 +7,6 @@ type listCbedType = {
   designation: string;
   quantity: number;
 };
-
-interface FilterParams {
-    isSortedByOwn: boolean;
-    isSortedByDate: boolean;
-    isSortedByAttention: boolean;
-}
 
 export interface IModalBaseCbedProps {
   getListCbed?: boolean;
@@ -27,7 +23,7 @@ export interface ITableCbedProps {
   listCbed?: listCbedType[];
   idsToIgnore?: number[];
   width?: string;
-  filterParams?: FilterParams;
+  filterParams?: IFilterBaseDetal;
 }
 
 export interface ITableSptificationProps {

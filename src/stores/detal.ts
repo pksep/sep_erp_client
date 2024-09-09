@@ -5,6 +5,16 @@ import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 
+export interface IGetAllDetalPagination {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
+  listCbed: string;
+  listDetal: string;
+  page: number;
+  searchString: string;
+}
+
 export const useDetalStore = defineStore('detal', {
   state: () => ({
     _detal: [],
@@ -22,7 +32,9 @@ export const useDetalStore = defineStore('detal', {
     allDetalCount: state => state._detalCount
   },
   actions: {
-    async getAllDetalPagination(data) {
+    async getAllDetalPagination(
+      data: IGetAllDetalPagination
+    ): Promise<boolean> {
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {

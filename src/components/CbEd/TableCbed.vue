@@ -4,15 +4,7 @@
     title="Сборочная единица (Тип СБ)"
     :width="props.width"
     type="cbed"
-    :filterParams="props.filterParams"
-    @paginationFetch="
-     data => {
-        if (props.idsToIgnore?.length) {
-          data.idsToIgnore = props.idsToIgnore;
-        }
-       cbedStore.getAllCbedPagination(data);
-      }
-    "
+    @unmount-pagination="updateDataFetch"
     :isShowResponsibleFilter="false"
     :itemsLength="state.allCbed?.length || 0"
     @clearAllItemsMutation="
@@ -62,22 +54,39 @@
   </BasePaginationTable>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable1';
+import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
   width: '545px'
 });
+
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
+
 const state = reactive({
   loader: false,
   withOperationsCbedCount: [],
   allCbed: computed(() => cbedStore.allCbed)
 });
+
+const updateDataFetch = async (data: IUnmountPagination): Promise<void> => {
+  state.loader = true;
+
+  const parametrs = {
+    ...data,
+    isSortedByAttention: props.filterParams.isSortedByAttention,
+    isSortedByDate: props.filterParams.isSortedByDate,
+    isSortedByOwn: props.filterParams.isSortedByOwn,
+    idsToIgnore: props.idsToIgnore || []
+  };
+  await cbedStore.getAllCbedPagination(parametrs);
+  state.loader = false;
+};
 
 onMounted(async () => {
   state.loader = true;

@@ -1,12 +1,8 @@
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+
 export interface IModalBaseProductAllProps {
   enum: string;
   selectIsMany?: boolean;
-}
-
-interface FilterParams {
-    isSortedByOwn: boolean;
-    isSortedByDate: boolean;
-    isSortedByAttention: boolean;
 }
 
 export interface IModalComplectProps {
@@ -29,5 +25,5 @@ export interface IModalProductListProps {
 
 export interface ITableProductProps {
   width?: string;
-  filterParams?: FilterParams;
+  filterParams?: IFilterBaseDetal;
 }

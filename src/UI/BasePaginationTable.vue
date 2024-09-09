@@ -4,24 +4,6 @@
     :class="`scroll-table ${props.type}`"
     ref="scrollRef"
   >
-    <QuickFilter
-      @attention="
-        () => {
-          state.isSortedByAttention = !state.isSortedByAttention;
-        }
-      "
-      @date_first="
-        () => {
-          state.isSortedByDate = !state.isSortedByDate;
-        }
-      "
-      @my_object="
-        () => {
-          state.isSortedByOwn = !state.isSortedByOwn;
-        }
-      "
-      :hide_filter_responsibil="props.isShowResponsibleFilter"
-    />
     <MiniLoader v-if="state.loader" />
     <table class="table-base-detal">
       <tr>
@@ -30,48 +12,31 @@
           Без операций:
           {{ props.withOperationsItemsCount }}
         </th>
-        <th style="font-size: 12px">
-          <span
-            class="hover tooltip"
-            @click="
-              () => {
-                state.isSortedByOperations = !state.isSortedByOperations;
-              }
-            "
-            >Сортировать
-            <span class="tooltiptext"
-              >Показать
-              {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
-            ></span
-          >
-        </th>
       </tr>
       <tbody class="fixed_table_10">
         <slot name="header"></slot>
         <tr>
           <td colspan="3">
             <Search
-              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
+              :placeholder="'Поиск по Обозначению и Наименованию'"
               @unmount="keySearch"
             />
           </td>
         </tr>
       </tbody>
       <slot name="table-body"> </slot>
-      <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-      </tr>
     </table>
   </div>
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
+import {
+  IBasePaginationTableProps,
+  IUnmountPagination
+} from './interfaces/base-pagination-table';
 
-const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
+const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   width: '470px',
   itemsLength: 0,
@@ -85,10 +50,6 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 const state = reactive({
   currentPage: 1,
   searchData: '',
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
-  isSortedByOperations: false,
   isScrolling: false,
   loader: false
 });
@@ -112,40 +73,23 @@ watch(
     state.loader = false;
   }
 );
-watch(
-  [
-    () => state.isSortedByAttention,
-    () => state.isSortedByDate,
-    () => state.isSortedByOwn,
-    () => state.isSortedByOperations
-  ],
-  () => {
-    keySearch('');
-  }
-);
 
 const clearFilters = () => {
   emit('clearAllItemsMutation');
-  state.isSortedByAttention = false;
-  state.isSortedByDate = false;
-  state.isSortedByOperations = false;
-  state.isSortedByOwn = false;
   state.searchData = '';
   state.currentPage = 1;
 };
 
 const updateData = async () => {
   state.loader = true;
-  await emit('paginationFetch', {
+  const payload: IUnmountPagination = {
     page: state.currentPage,
     searchString: state.searchData,
-    isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate,
-    isSortedByOwn: state.isSortedByOwn,
-    isSortedByOperations: state.isSortedByOperations,
     listCbed: JSON.stringify(props.listCbed),
     listDetal: JSON.stringify(props.listDetal)
-  });
+  };
+
+  await emit('unmountPagination', payload);
   state.loader = false;
 };
 
@@ -159,6 +103,7 @@ const keySearch = async string => {
 };
 
 const changeScroll = parametr => {
+  console.log('changeScroll', parametr);
   state.isScrolling = parametr;
 };
 

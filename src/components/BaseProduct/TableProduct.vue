@@ -3,12 +3,7 @@
   <BasePaginationTable
     title="Изделие"
     :width="props.width"
-    @paginationFetch="
-      data => {
-       productStore.getAllProductPagination(data);
-      }
-    "
-    :filterParams="props.filterParams"
+    @unmount-pagination="updateDataFetch"
     :isShowResponsibleFilter="false"
     type="product"
     :itemsLength="state.allProduct?.length || 0"
@@ -56,10 +51,11 @@
   </BasePaginationTable>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable1';
+import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
+import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const productStore = useProductStore();
 
@@ -74,6 +70,20 @@ const state = reactive({
   withOperationsProductsCount: [],
   allProduct: computed(() => productStore.allProduct)
 });
+
+const updateDataFetch = async (data: IUnmountPagination): Promise<void> => {
+  state.loader = true;
+
+  const parametrs = {
+    ...data,
+    isSortedByAttention: props.filterParams.isSortedByAttention,
+    isSortedByDate: props.filterParams.isSortedByDate,
+    isSortedByOwn: props.filterParams.isSortedByOwn
+  };
+  await productStore.getAllProductPagination(parametrs);
+
+  state.loader = false;
+};
 
 onMounted(async () => {
   state.loader = true;

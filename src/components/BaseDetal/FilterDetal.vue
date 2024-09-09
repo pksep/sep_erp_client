@@ -95,6 +95,6 @@ const clearFilters = () => {
 }
 
 .detailsdb__btn-clear {
-  color: #757D8A !important;
+  color: #757d8a !important;
 }
 </style>

@@ -2,23 +2,23 @@
   <main class="detailsdb">
     <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <FilterDetal @unmount="filterFn" />
+      <FilterDetal @unmount="unmountFilterParams" />
     </div>
     <section class="detailsdb__tables">
       <TableProduct
         @unmount_set_product="setProduct"
         @unmount_db_set_product="infoModalProduct"
-        :filterParams="state.filterParams"
+        :filter-params="state.filterParams"
       />
       <TableCbed
-        :filterParams="state.filterParams"
         @unmount_set_cbed="setCbed"
         @unmount_db_set_cbed="infoModalCbed"
+        :filter-params="state.filterParams"
       />
       <TableDetal
         @unmount_set_detal="setDetals"
         @unmount_db_set_detal="infoDetal"
-        :filterParams="state.filterParams"
+        :filter-params="state.filterParams"
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
@@ -125,15 +125,8 @@ const state = reactive({
   )
 });
 
-const filterFn = async (filter: IStateFilterDetal) => {
-  state.loader = true;
-  state.filterParams = {
-    isSortedByAttention: filter.isSortedByAttention,
-    isSortedByDate: filter.isSortedByDate,
-    isSortedByOwn: filter.isSortedByOwn
-  };
-  state.loader = false;
-};
+const unmountFilterParams = async (filter: IStateFilterDetal) =>
+  (state.filterParams = filter);
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;

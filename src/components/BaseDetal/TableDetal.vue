@@ -3,10 +3,9 @@
   <BasePaginationTable
     title="Деталь (Тип Д)"
     :width="props.width"
-    @paginationFetch="dataFetch"
-    :filterParams="props.filterParams"
-    :isShowResponsibleFilter="false"
-    :itemsLength="state.allDetal?.length || 0"
+    @unmount-pagination="unmountPagination"
+    :is-show-responsible-filter="false"
+    :items-length="state.allDetal?.length || 0"
     type="detal"
     @clearAllItemsMutation="
       () => {
@@ -55,10 +54,11 @@
   </BasePaginationTable>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable1';
-import { computed, onMounted, reactive } from 'vue';
+import BasePaginationTable from '@/UI/BasePaginationTable';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const detalStore = useDetalStore();
 
@@ -66,6 +66,7 @@ const props = withDefaults(defineProps<ITableDetalProps>(), {
   width: '545px'
 });
 
+console.log('props, ', props);
 const emit = defineEmits([
   'unmount_set_detal',
   'unmount_db_set_detal',
@@ -76,11 +77,31 @@ const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
   allDetal: computed(() => detalStore.allDetal),
-  isSortedByAttention: false
+  unmounPaginationData: null
 });
 
-const dataFetch = async data => {
-  await detalStore.getAllDetalPagination(data);
+watch(
+  () => props.filterParams,
+  () => {
+    updateDataFetch();
+  },
+  { deep: true }
+);
+
+const unmountPagination = (data: IUnmountPagination): void => {
+  state.unmounPaginationData = data;
+  updateDataFetch();
+};
+
+const updateDataFetch = async (): Promise<void> => {
+  const parametrs = {
+    ...state.unmounPaginationData,
+    isSortedByAttention: props.filterParams.isSortedByAttention,
+    isSortedByDate: props.filterParams.isSortedByDate,
+    isSortedByOwn: props.filterParams.isSortedByOwn
+  };
+
+  await detalStore.getAllDetalPagination(parametrs);
 };
 
 onMounted(async () => {
