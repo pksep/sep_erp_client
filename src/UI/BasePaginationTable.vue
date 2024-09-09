@@ -1,5 +1,5 @@
 <template>
-  <div ref="scrollRef">
+  <div>
     <div class="data-items" :style="{ width: props.width }">
       <span
         >Кол-во:
@@ -92,6 +92,10 @@ const clearFilters = () => {
   state.currentPage = 1;
 };
 
+defineExpose({
+  clearFilters
+})
+
 const updateData = async () => {
   state.loader = true;
   const payload: IUnmountPagination = {
@@ -115,7 +119,6 @@ const keySearch = async string => {
 };
 
 const changeScroll = parametr => {
-  console.log('changeScroll', parametr);
   state.isScrolling = parametr;
 };
 

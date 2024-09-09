@@ -1,17 +1,14 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    ref="basePaginationTable"
     title="Деталь (Тип Д)"
     :width="props.width"
     @unmount-pagination="unmountPagination"
     :is-show-responsible-filter="false"
     :items-length="state.allDetal?.length || 0"
     type="detal"
-    @clearAllItemsMutation="
-      () => {
-        detalStore.clearDetal();
-      }
-    "
+    @clearAllItemsMutation="detalStore.clearDetal()"
     :totalItemsCount="detalStore.allDetalCount"
     :withOperationsItemsCount="state.withOperationsDetalCount.length"
     :listDetal="props.listDetal"
@@ -55,7 +52,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
@@ -66,11 +63,9 @@ const props = withDefaults(defineProps<ITableDetalProps>(), {
   width: '545px'
 });
 
-console.log('props, ', props);
 const emit = defineEmits([
   'unmount_set_detal',
-  'unmount_db_set_detal',
-  'filterParams'
+  'unmount_db_set_detal'
 ]);
 
 const state = reactive({
@@ -79,6 +74,8 @@ const state = reactive({
   allDetal: computed(() => detalStore.allDetal),
   unmounPaginationData: null
 });
+
+const basePaginationTable = ref(null)
 
 watch(
   () => props.filterParams,
@@ -94,6 +91,7 @@ const unmountPagination = (data: IUnmountPagination): void => {
 };
 
 const updateDataFetch = async (): Promise<void> => {
+  basePaginationTable.value.clearFilters();
   const parametrs = {
     ...state.unmounPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,

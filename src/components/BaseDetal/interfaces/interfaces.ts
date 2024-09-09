@@ -51,4 +51,5 @@ export interface IFilterBaseDetal {
   isSortedByDate: boolean;
   isSortedByOwn: boolean;
 }
+
 export interface IStateFilterDetal extends IFilterBaseDetal {}

@@ -1,17 +1,14 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    ref="basePaginationTable"
     title="Сборочная единица (Тип СБ)"
     :width="props.width"
     type="cbed"
-    @unmount-pagination="updateDataFetch"
-    :isShowResponsibleFilter="false"
+    @unmount-pagination="unmountPagination"
+    :is-show-responsibleFilter="false"
     :itemsLength="state.allCbed?.length || 0"
-    @clearAllItemsMutation="
-      () => {
-        cbedStore.clearAllCbed();
-      }
-    "
+    @clearAllItemsMutation="cbedStore.clearAllCbed()"
     :totalItemsCount="cbedStore.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"
@@ -55,7 +52,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
@@ -68,17 +65,36 @@ const props = withDefaults(defineProps<ITableCbedProps>(), {
 
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 
+const basePaginationTable = ref(null);
+
 const state = reactive({
   loader: false,
   withOperationsCbedCount: [],
-  allCbed: computed(() => cbedStore.allCbed)
+  allCbed: computed(() => cbedStore.allCbed),
+  unmountPaginationData: null
 });
 
-const updateDataFetch = async (data: IUnmountPagination): Promise<void> => {
+watch(
+  () => props.filterParams,
+  () => {
+    updateDataFetch();
+  },
+  { deep: true }
+);
+
+const unmountPagination = (data: IUnmountPagination): void => {
   state.loader = true;
+  state.unmountPaginationData = data;
+  updateDataFetch();
+  state.loader = false;
+};
+
+const updateDataFetch = async (): Promise<void> => {
+  state.loader = true;
+  basePaginationTable.value.clearFilters();
 
   const parametrs = {
-    ...data,
+    ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
     isSortedByDate: props.filterParams.isSortedByDate,
     isSortedByOwn: props.filterParams.isSortedByOwn,

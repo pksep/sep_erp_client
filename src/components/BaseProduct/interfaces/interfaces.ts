@@ -25,5 +25,7 @@ export interface IModalProductListProps {
 
 export interface ITableProductProps {
   width?: string;
-  filterParams?: IFilterBaseDetal;
+  filterParams?: IStateFilterProduct;
 }
+
+export interface IStateFilterProduct extends IFilterBaseDetal {}

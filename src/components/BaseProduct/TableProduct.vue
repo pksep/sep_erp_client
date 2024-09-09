@@ -1,17 +1,14 @@
 <template>
   <Loader v-if="state.loader" />
   <BasePaginationTable
+    ref="basePaginationTable"
     title="Изделие"
     :width="props.width"
-    @unmount-pagination="updateDataFetch"
-    :isShowResponsibleFilter="false"
+    @unmount-pagination="unmountPagination"
+    :is-show-responsible-filter="false"
     type="product"
     :itemsLength="state.allProduct?.length || 0"
-    @clearAllItemsMutation="
-      () => {
-        productStore.clearProduct();
-      }
-    "
+    @clearAllItemsMutation="productStore.clearProduct()"
     :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
@@ -52,7 +49,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
@@ -63,26 +60,41 @@ const props = withDefaults(defineProps<ITableProductProps>(), {
   width: '545px'
 });
 
+const basePaginationTable = ref(null);
+
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 
 const state = reactive({
   loader: false,
   withOperationsProductsCount: [],
-  allProduct: computed(() => productStore.allProduct)
+  allProduct: computed(() => productStore.allProduct),
+  unmountPaginationData: null
 });
 
-const updateDataFetch = async (data: IUnmountPagination): Promise<void> => {
-  state.loader = true;
+watch(
+  () => props.filterParams,
+  () => {
+    updateDataFetch();
+  },
+  { deep: true }
+);
 
+const unmountPagination = (data: IUnmountPagination): void => {
+  state.loader = true;
+  state.unmountPaginationData = data;
+  updateDataFetch();
+  state.loader = false;
+};
+
+const updateDataFetch = async (): Promise<void> => {
+  basePaginationTable.value.clearFilters();
   const parametrs = {
-    ...data,
+    ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
     isSortedByDate: props.filterParams.isSortedByDate,
     isSortedByOwn: props.filterParams.isSortedByOwn
   };
   await productStore.getAllProductPagination(parametrs);
-
-  state.loader = false;
 };
 
 onMounted(async () => {
