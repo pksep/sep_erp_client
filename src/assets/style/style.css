@@ -1264,12 +1264,12 @@ textarea {
 
 .scrollbar__thumbPlaceholder--vertical {
   width: 6px;
-  background-color: #ecf3ff;
+  background-color: #77A6FF;
   border-radius: 5px !important;
 }
 
 .scrollbar__thumb {
-  background-color: #ecf3ff !important;
+  background-color: #77A6FF !important;
   border-radius: 5px !important;
 }
 

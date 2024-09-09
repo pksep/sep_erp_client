@@ -14,7 +14,7 @@
         </span>
       </span>
     </div>
-    <custom-scrollbar :thumbWidth="2">
+    <custom-scrollbar :thumbWidth="4" :style="{ height: '765px'}">
       <div
         :style="{ width: props.width }"
         :class="`base-pagination-table ${props.type}`"
@@ -22,8 +22,8 @@
       >
         <h3>{{ props.title }}</h3>
         <MiniLoader v-if="state.loader" />
-        <table class="table-yui-kit">
-          <tbody>
+        <table class="table-yui-kit" :style="{ width: addPxValues(props.width,'-24px') }">
+          <thead>
             <slot name="header"></slot>
             <tr class="table-yui-kit__tr">
               <td class="table-yui-kit__td" colspan="3">
@@ -33,8 +33,11 @@
                 />
               </td>
             </tr>
+          </thead>
+          <tbody>
+              <tr class="table-yui-kit__empty"></tr>
+              <slot name="table-body"> </slot>
           </tbody>
-          <slot name="table-body"> </slot>
         </table>
       </div>
     </custom-scrollbar>
@@ -67,6 +70,13 @@ const state = reactive({
 });
 const scrollRef = ref(null);
 
+const addPxValues = (pxString, appendValue) => {
+  const currentValue = parseInt(pxString.replace('px', ''));
+  const appendValueInt = parseInt(appendValue.replace('px', ''));
+  const result = currentValue + appendValueInt;
+  return result + 'px';
+};
+
 watch(
   () => props.listDetal,
   async () => {
@@ -94,7 +104,7 @@ const clearFilters = () => {
 
 defineExpose({
   clearFilters
-})
+});
 
 const updateData = async () => {
   state.loader = true;
@@ -171,7 +181,7 @@ onUnmounted(() => {
 </script>
 <style scoped>
 .scrollbar__wrapper {
-  width: 551px;
+  width: 546px;
 }
 .data-items {
   background: white;
@@ -189,11 +199,11 @@ onUnmounted(() => {
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  height: 765px;
   background: white;
   border-radius: 10px;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
+  /* height: 765px; */
   align-content: start;
   overflow-x: hidden;
   & h3 {
@@ -201,16 +211,20 @@ onUnmounted(() => {
     font-weight: bold;
     font-size: 16px;
   }
-  & tbody {
+  & thead {
     position: sticky;
     top: 0px;
     background: white;
   }
+  & .table-yui-kit__empty {
+      height: 100%;
+  }
   & table.table-yui-kit {
     width: initial;
+    height: 765px;
+    table-layout: fixed;
     margin: 12px;
     overflow-y: auto;
-    height: 765px;
   }
 }
 </style>

@@ -63,10 +63,7 @@ const props = withDefaults(defineProps<ITableDetalProps>(), {
   width: '545px'
 });
 
-const emit = defineEmits([
-  'unmount_set_detal',
-  'unmount_db_set_detal'
-]);
+const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 
 const state = reactive({
   loader: false,
@@ -75,7 +72,7 @@ const state = reactive({
   unmounPaginationData: null
 });
 
-const basePaginationTable = ref(null)
+const basePaginationTable = ref(null);
 
 watch(
   () => props.filterParams,
