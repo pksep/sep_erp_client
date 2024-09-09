@@ -1,9 +1,9 @@
 BRANCH ?= main
 
 git:
+	git reset --hard origin/$(BRANCH)
 	git fetch
 	git checkout $(BRANCH)
-	git reset --hard origin/$(BRANCH)
 	git pull origin $(BRANCH)
 	git status
 

@@ -39,7 +39,9 @@
                   </tr>
                   <tr v-if="state.ass">
                     <td class="center" npo-copy npo-copy-content>
-                      {{ state.ass?.cbed?.designation }}
+                      {{
+                        state.ass?.cbed?.designation || state.ass?.cbed?.articl
+                      }}
                     </td>
                     <!-- Обозначение сборки -->
                     <td class="center" npo-copy npo-copy-content>
@@ -90,7 +92,7 @@
               <table>
                 <tr>
                   <th class="th_black">№ Заказа</th>
-                  <th class="th_black">Дата</th>
+                  <th class="th_black">Дата планируемой отгрузки</th>
                   <th class="th_black" style="width: 200px">Заказчик</th>
                   <th class="th_black">Кол-во</th>
                   <th class="th_black">
@@ -106,7 +108,7 @@
                     {{ item.number_order }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
-                    {{ dateToFormat(item.date_order) }}
+                    {{ dateToFormat(item.date_shipments) }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
                     {{ getBuyer(item?.buyerId) }}
@@ -114,23 +116,13 @@
                   <td class="center">{{ item.kolvoIzd }}</td>
                   <td class="center">
                     <div
-                      v-if="hasShipments(item)"
                       class="center_block checkbox_parent"
                       style="border: none; border-bottom: 1px solid #e4e4e4ce"
                     >
                       <p
-                        class="checkbox_block checkbox_block_shipments"
-                        @click="
-                          e =>
-                            addShipments(
-                              item,
-                              (e.target as Element).closest('.checkbox_block')
-                            )
-                        "
+                        @click="e => addShipments(item)"
+                        :class="`checkbox_block checkbox_block_shipments ${item.id === state.activeShipmentId ? 'checkbox_block_select' : ''}`"
                       ></p>
-                    </div>
-                    <div v-else class="center_block checkbox_parent">
-                      <p class="checkbox_block_select"></p>
                     </div>
                   </td>
                 </tr>
@@ -144,13 +136,7 @@
                     >
                       <p
                         class="checkbox_block"
-                        @click="
-                          e =>
-                            addShipments(
-                              null,
-                              (e.target as Element).closest('.checkbox_block')
-                            )
-                        "
+                        @click="e => addShipments(null)"
                       ></p>
                     </div>
                     <div v-else class="center_block checkbox_parent">
@@ -940,7 +926,7 @@
 import print from 'print-js';
 import { dataFormat } from '@/utils/';
 import { showMessage } from '@/utils/';
-import { random } from 'lodash';
+import { random, isArray } from 'lodash';
 import { compareShipmentWorkingDate, lessPlusNum } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -1039,7 +1025,7 @@ const state = reactive({
   type_open_waybill: 'open',
   selected_assembly: null,
   is_can_completations: true,
-
+  activeShipmentId: null,
   key_coming: null,
   modal_need_ship_key: 0,
   select_izd: null,
@@ -1318,16 +1304,11 @@ const createWaybill = () => {
   state.key_coming = random(1, 999);
 };
 
-const addShipments = (item, e) => {
-  e.classList.toggle('checkbox_block_select');
-
+const addShipments = item => {
   if (item === null) {
+    state.activeShipmentId = null;
     state.setToScladKits = true;
     state.has_shipments_ids = [];
-    const checkboxedHTML = document.querySelectorAll(
-      '.checkbox_block_shipments'
-    );
-    checkboxedHTML.forEach(el => el.classList.remove('checkbox_block_select'));
     return;
   }
 
@@ -1340,22 +1321,8 @@ const addShipments = (item, e) => {
 
     return;
   }
+  state.activeShipmentId = item.id;
   state.has_shipments_ids.push(item.id);
-};
-
-const hasShipments = item => {
-  const { assembly_kits } = state.ass;
-  if (!assembly_kits) return false;
-
-  for (const ak of assembly_kits) {
-    const { shipments } = ak;
-    if (!shipments) continue;
-    for (const sh of shipments) {
-      if (sh.id == item.id) return false;
-    }
-  }
-
-  return true;
 };
 
 const initFetch = async () => {
@@ -1407,10 +1374,21 @@ const initFetch = async () => {
 
   await buyerStore.fetchAllBuyers(true);
 
+  state.loader = true;
+  const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
+  state.loader = false;
+
   state.me_kolvo = moreMinusNum(
-    moreMinusNum(state.ass.kolvo_shipments - state.ass.kolvo_create) -
-      state.ass.collected
+    state.ass.kolvo_shipments - state.ass.kolvo_create
   );
+  if (complitKits && isArray(complitKits)) {
+    for (const item of complitKits) {
+      if (item.ban) continue;
+      state.kit_collection += item.kolvo_collected;
+    }
+
+    state.me_kolvo = moreMinusNum(state.me_kolvo - state.kit_collection);
+  }
 
   watchCountsForComplit();
 };
@@ -1436,6 +1414,7 @@ onMounted(async () => {
 .header_waybill img {
   max-width: 100%;
   max-height: 100%;
+  margin-left: 15%;
 }
 .header_waybill > div:last-child {
   width: 30%;
@@ -1477,6 +1456,7 @@ th {
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
+
 @keyframes width {
   from {
     width: 1vw;

@@ -77,7 +77,7 @@
               />
             </th>
             <th id="th4">
-              Артикул
+              Обозначение
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -512,7 +512,7 @@ watch(
     if (newVal !== oldVal) {
       state.loader = true;
       assembleStore.clearAssemble();
-
+      clearPaginationData();
       state.sortTypeValue = newVal;
       await updateData();
       state.loader = false;
@@ -525,6 +525,7 @@ watch(
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
+      clearPaginationData();
       assembleStore.clearAssemble();
       state.sortReadinessValue = newVal;
       await updateData();
@@ -535,9 +536,9 @@ watch(
 
 const unmountUser = async (user: any): Promise<void> => {
   if (!user?.id) return;
-
   state.loader = true;
   assembleStore.clearAssemble();
+  clearPaginationData();
   state.responsibleUserId = user.id;
   await updateData();
   state.loader = false;
@@ -783,10 +784,12 @@ const clearAllAssemble = async (data?: any): Promise<void> => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getAssembles.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const changeScroll = parametr => {
