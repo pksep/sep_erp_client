@@ -274,6 +274,6 @@ div.dropdown-yui-kit {
 
 div.dnd-yui-kit__wrapper {
   height: 65px;
-  width: 59em;
+  width: 59.5rem;
 }
 </style>

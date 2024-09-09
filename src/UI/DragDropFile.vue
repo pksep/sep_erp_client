@@ -100,17 +100,18 @@ label.dnd-yui-kit__label {
   margin-top: 16px;
   width: 100%;
   height: 100%;
+  background: white;
 }
 
 div.dnd-yui-kit label.dnd-yui-kit__label {
   display: flex;
-  background: white;
   align-items: center;
   justify-content: center;
   border-radius: 5px;
   border-radius: none;
   font-size: 20px;
   color: #a6a3ad;
+  margin-left: 1px;
   svg {
     margin-right: 10px;
   }

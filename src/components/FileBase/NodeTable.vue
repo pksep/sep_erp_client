@@ -1,6 +1,6 @@
 <template>
-  <div class="right-div-bfp">
-    <custom-scrollbar :thumbwidth="2" :style="{ height: '47.55em' }">
+  <div class="node-table">
+    <custom-scrollbar :thumbwidth="2" :style="{ height: '48.45em' }">
       <div class="accessory-yui">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
@@ -154,6 +154,7 @@ const setProvider = (provider, e) => {
 
 .scrollbar__wrapper {
   width: 35.5em;
+ /* height: 47.55em; */
 }
 
 th {
@@ -181,7 +182,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
   width: 35em;
   padding: 0 20px;
   background: white;
-  /* height: 47.55em; */
   border-radius: 5px;
   & h3 {
     align-self: center;

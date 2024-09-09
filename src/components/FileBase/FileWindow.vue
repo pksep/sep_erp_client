@@ -223,7 +223,7 @@ onUnmounted(() => {
   align-items: center;
   padding: 0.05rem 0.75rem;
   overflow-y: auto;
-  /* overflow-x: hidden; */
+  overflow-x: hidden;
   background-color: white;
   border-radius: 15px;
   /* height: 577px; */
@@ -240,8 +240,12 @@ onUnmounted(() => {
     padding: 11px 13px;
     height: inherit;
     font-size: 14px;
+    &:hover {
+      background-color: white;
+    }
     &.active {
       background-color: white;
+      color: #77A6FF;
     }
   }
 }

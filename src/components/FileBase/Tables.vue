@@ -29,9 +29,9 @@
         ava: file.ava
       }"
     >
-      <td class="table-yui-kit__td"> {{ inx + 1 }}</td>
-      <td class="table-yui-kit__td"> {{ file.type }}</td>
-      <td class="table-yui-kit__td"> {{ file.name }}</td>
+      <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+      <td class="table-yui-kit__td">{{ file.type }}</td>
+      <td class="table-yui-kit__td">{{ file.name }}</td>
       <td class="table-yui-kit__td">
         {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
       </td>
@@ -96,5 +96,9 @@ table.table-yui-kit tr.table-yui-kit__tr {
     cursor: pointer;
     background-color: #eaf2ff !important;
   }
+}
+
+.table-yui-kit__td-search {
+   padding: 5px !important;
 }
 </style>
