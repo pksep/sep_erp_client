@@ -1,31 +1,43 @@
 <template>
-  <div
-    :style="{ width: props.width }"
-    :class="`scroll-table ${props.type}`"
-    ref="scrollRef"
-  >
-    <MiniLoader v-if="state.loader" />
-    <table class="table-base-detal">
-      <tr>
-        <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
-        <th style="font-size: 12px">
-          Без операций:
+  <div ref="scrollRef">
+    <div class="data-items" :style="{ width: props.width }">
+      <span
+        >Кол-во:
+        <span class="data-items__count">
+          {{ props.totalItemsCount }}</span
+        ></span
+      >
+      <span>
+        Без операций:
+        <span class="data-items__count">
           {{ props.withOperationsItemsCount }}
-        </th>
-      </tr>
-      <tbody class="fixed_table_10">
-        <slot name="header"></slot>
-        <tr>
-          <td colspan="3">
-            <Search
-              :placeholder="'Поиск по Обозначению и Наименованию'"
-              @unmount="keySearch"
-            />
-          </td>
-        </tr>
-      </tbody>
-      <slot name="table-body"> </slot>
-    </table>
+        </span>
+      </span>
+    </div>
+    <custom-scrollbar :thumbWidth="2">
+      <div
+        :style="{ width: props.width }"
+        :class="`base-pagination-table ${props.type}`"
+        ref="scrollRef"
+      >
+        <h3>{{ props.title }}</h3>
+        <MiniLoader v-if="state.loader" />
+        <table class="table-yui-kit">
+          <tbody>
+            <slot name="header"></slot>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td" colspan="3">
+                <YSearch
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount="keySearch"
+                />
+              </td>
+            </tr>
+          </tbody>
+          <slot name="table-body"> </slot>
+        </table>
+      </div>
+    </custom-scrollbar>
   </div>
 </template>
 <script setup lang="ts">
@@ -155,21 +167,47 @@ onUnmounted(() => {
 });
 </script>
 <style scoped>
-.table-base-detal {
-  float: left;
-  width: 100%;
+.scrollbar__wrapper {
+  width: 551px;
 }
-
-td {
-  height: 10px;
+.data-items {
+  background: white;
+  border-radius: 5px;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  margin-top: 10px;
+  & .data-items__count {
+    color: black;
+  }
+  & span {
+    color: #757d8a;
+  }
 }
-
-.scroll-table {
-  height: 700px;
-  position: relative;
-}
-
-table {
-  font-size: 14px;
+.base-pagination-table {
+  display: grid;
+  justify-items: center;
+  height: 765px;
+  background: white;
+  border-radius: 10px;
+  border: 0.5px solid #e0e0e0;
+  overflow-y: auto;
+  align-content: start;
+  overflow-x: hidden;
+  & h3 {
+    color: #77a6ff;
+    font-weight: bold;
+    font-size: 16px;
+  }
+  & tbody {
+    position: sticky;
+    top: 0px;
+    background: white;
+  }
+  & table.table-yui-kit {
+    width: initial;
+    margin: 12px;
+    overflow-y: auto;
+    height: 765px;
+  }
 }
 </style>
