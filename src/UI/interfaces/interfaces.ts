@@ -99,4 +99,5 @@ export interface ISearchProps {
 
 export interface ISelectObjectProps {
   selectIsMany?: boolean;
+  isShowDetal?: boolean;
 }

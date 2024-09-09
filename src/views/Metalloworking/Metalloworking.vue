@@ -9,7 +9,11 @@
     </div>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
+    <SelectObject
+      @unmount="unmountSelectObject"
+      ref="selectObjectRef"
+      :is-show-detal="false"
+    />
     <div class="table_block_relative">
       <div class="table_block">
         <div class="filters">
@@ -780,10 +784,12 @@ const clearAllMetallworking = async (data?) => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getMetaloworkings.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const changeScroll = parametr => {
