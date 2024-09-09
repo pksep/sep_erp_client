@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import { reactive, ref } from 'vue';
+import { reactive, ref, onMounted } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IDragDropFileProps>(), {});
@@ -73,10 +73,16 @@ const drop = event => {
 };
 
 const addDock = () => {
-  onChange();
   state.isPressed = false;
+  onChange();
   state.keyWhenModalGenerate = random(10, 999);
 };
+
+onMounted(() => {
+  fileRef.value.addEventListener('cancel', () => {
+    state.isPressed = false;
+  });
+});
 </script>
 
 <style scoped>
