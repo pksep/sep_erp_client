@@ -281,7 +281,7 @@ const deleteProduct = async () => {
 }
 
 .detailsdb__title {
-  margin: 15px 0;
+  margin: 10px 0 15px;
 }
 
 .detailsdb__tables {

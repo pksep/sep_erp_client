@@ -1263,12 +1263,7 @@ textarea {
 }
 
 .scrollbar__thumbPlaceholder--vertical {
-  width: 6px;
-  background-color: #77A6FF;
-  border-radius: 5px !important;
-}
-
-.scrollbar__thumb {
+  width: 12px;
   background-color: #77A6FF !important;
   border-radius: 5px !important;
 }
@@ -1287,3 +1282,6 @@ textarea {
   height: 40px;
 }
 
+.table-yui-kit__td-search {
+  padding: 5px !important;
+}

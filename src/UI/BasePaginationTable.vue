@@ -14,7 +14,7 @@
         </span>
       </span>
     </div>
-    <custom-scrollbar :thumbWidth="4" :style="{ height: '765px'}">
+    <custom-scrollbar :thumbWidth="4" :style="{ width: props.width, height: '765px'}">
       <div
         :style="{ width: props.width }"
         :class="`base-pagination-table ${props.type}`"
@@ -26,7 +26,7 @@
           <thead>
             <slot name="header"></slot>
             <tr class="table-yui-kit__tr">
-              <td class="table-yui-kit__td" colspan="3">
+              <td class="table-yui-kit__td-search" colspan="3">
                 <YSearch
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount="keySearch"
@@ -181,11 +181,13 @@ onUnmounted(() => {
 </script>
 <style scoped>
 .scrollbar__wrapper {
-  width: 546px;
+  width: 542px;
 }
+
 .data-items {
   background: white;
   border-radius: 5px;
+  border: 0.5px solid #E7E7E7;
   padding: 10px 15px;
   margin-bottom: 10px;
   margin-top: 10px;
@@ -210,6 +212,7 @@ onUnmounted(() => {
     color: #77a6ff;
     font-weight: bold;
     font-size: 16px;
+    margin: 15px;
   }
   & thead {
     position: sticky;
@@ -217,14 +220,22 @@ onUnmounted(() => {
     background: white;
   }
   & .table-yui-kit__empty {
-      height: 100%;
+    height: 100%;
   }
   & table.table-yui-kit {
     width: initial;
     height: 765px;
     table-layout: fixed;
-    margin: 12px;
+    margin: 0 12px 12px;
     overflow-y: auto;
   }
+}
+
+table.table-yui-kit td {
+  border: initial;
+}
+
+:global(table.table-yui-kit th.table-yui-kit__th) {
+  height: 68px;
 }
 </style>
