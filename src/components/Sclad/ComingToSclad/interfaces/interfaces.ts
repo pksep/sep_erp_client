@@ -13,3 +13,9 @@ export interface IModalUpComingProps {
   order: any;
   waybill_id: number;
 }
+
+export interface IModalComingTableProps {
+  items: any[];
+  count: number;
+  typeComing: 'Поставщики' | 'Сборка' | 'Металлообработка';
+}

@@ -11,6 +11,7 @@ import {
 } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
+import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -42,6 +43,22 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+
+    async fetchAssembleComing(data: GetAssembleComingDto) {
+      const res = await Req(`api/assemble/coming/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemblePagination(result);
+    },
+
     async fetchAssemblePagination(
       data: IFetchAssemblePagination
     ): Promise<boolean | void> {
@@ -278,6 +295,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
     clearAssemble() {
       this._assembles = [];
+      this._assembleCount = 0;
     },
     updateProcessAssemble(newAssemble) {
       const index = this._assembles.findIndex(obj => obj.id === newAssemble.id);

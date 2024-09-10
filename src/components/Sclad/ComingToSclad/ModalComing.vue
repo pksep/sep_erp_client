@@ -150,144 +150,41 @@
           </div>
 
           <!-- Металл и Сборка -->
-          <div v-if="state.typeComing !== 'Поставщики'">
-            <div class="table-scroll">
-              <table>
-                <tbody class="fixed_table_10">
-                  <tr>
-                    <th
-                      style="cursor: pointer"
-                      @click="allItemsAdd('sclad', state.scladArr)"
-                    >
-                      <unicon name="check" fill="royalblue" width="20" />
-                    </th>
-                    <th>Обозначение</th>
-                    <th>Наименование</th>
-                    <th>Заказано/Сделано/Осталось</th>
-                    <th>ЕИ</th>
-                    <th>Тип</th>
-                    <th>Кол-во/План приход</th>
-                    <th>Заказы</th>
-                    <th>Процент готовности</th>
-                    <th>План. дата прихода</th>
-                  </tr>
-                  <tr id="search">
-                    <th colspan="10">
-                      <Search
-                        :placeholder="'Поиск по Артиклу и Наименованию'"
-                        @unmount="keySearch"
-                      />
-                    </th>
-                  </tr>
-                </tbody>
-                <tr
-                  v-for="(prod, inx) of state.scladArr"
-                  :key="prod"
-                  :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
-                >
-                  <td
-                    class="center_block checkbox_parent"
-                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                  >
-                    <p
-                      class="checkbox_block"
-                      @click="
-                        toggleSelect(
-                          prod,
-                          state.scladArrSelected,
-                          state.scladArr
-                        )
-                      "
-                    ></p>
-                  </td>
-                  <td contenteditable="true">
-                    {{ prod.designation }}
-                  </td>
-                  <!-- Обозначение -->
-                  <td
-                    class="td-row"
-                    @click="showInformIzdel(prod.id, prod.type)"
-                  >
-                    {{ prod.name }}
-                  </td>
-                  <td class="center">
-                    {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
-                    {{
-                      moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0)
-                    }}
-                  </td>
-                  <!-- Заказано/Сделано/Осталось -->
-                  <td class="center">шт</td>
-                  <!-- ЕИ -->
-                  <td class="center">
-                    {{
-                      prod.type == 'cbed'
-                        ? 'СБ'
-                        : prod.type == 'prod'
-                          ? 'Изд.'
-                          : prod.type == 'met' || prod.type == 'detal'
-                            ? 'Д'
-                            : '-'
-                    }}
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      @change="
-                        e =>
-                          editKol(
-                            inx,
-                            (e.target as HTMLInputElement).value,
-                            state.scladArr
-                          )
-                      "
-                      min="0"
-                      :value="prod.kol"
-                      :max="getMaxValue(prod)"
-                    />
-                  </td>
-                  <!-- Кол-во/План приход -->
-                  <td class="center">
-                    <img
-                      src="@/assets/img/link.jpg"
-                      @click="returnShipmentsDateModal(prod)"
-                      class="link_img"
-                      atl="Показать"
-                    />
-                  </td>
-                  <!-- Заказы -->
-                  <td
-                    :class="
-                      returnAStatus(prod?.status, prod?.precentCreated) +
-                      ' tooltip center'
-                    "
-                  >
-                    {{ prod?.precent || 0 }} %
-                  </td>
-                  <td class="center">{{ prod.date }}</td>
-                </tr>
-              </table>
-            </div>
-            <div
-              class="btn-control"
-              v-if="state.hasAcess && state.typeComing === 'Сборка'"
-            >
-              <button class="btn-small" @click="openIzdModal">
-                Добавить Изделие
-              </button>
-              <button class="btn-small" @click="openCbedModal">
-                Добавить Сборку
-              </button>
-            </div>
-            <div
-              class="btn-control"
-              v-else-if="state.typeComing === 'Металлообработка'"
-            >
-              <button class="btn-small" @click="openModalDetal">
-                Добавить Деталь из базы
-              </button>
-            </div>
-          </div>
+          <ModalComingTableMetaloworking
+            @unmountReturnObject="toggleSelectMetalloworking"
+            v-if="state.typeComing === 'Металлообработка'"
+            @unmountFetchItems="
+              async data => {
+                await metalWorkingStore.fetchMetaloworkingComing(data);
+              }
+            "
+            @unmountClearItems="
+              () => {
+                metalWorkingStore.clearMetallworking();
+              }
+            "
+            :type-coming="state.typeComing"
+            :count="state.getMetaloworkingsCount"
+            :items="state.getMetaloworkings"
+          />
+
+          <ModalComingTableAssemble
+            @unmountReturnObject="toggleSelectAssembly"
+            v-if="state.typeComing === 'Сборка'"
+            @unmountFetchItems="
+              async data => {
+                await assembleStore.fetchAssembleComing(data);
+              }
+            "
+            @unmountClearItems="
+              () => {
+                assembleStore.clearAssemble();
+              }
+            "
+            :type-coming="state.typeComing"
+            :count="state.getAssemblesCount"
+            :items="state.getAssembles"
+          />
         </div>
 
         <!-- Выбранные позиции -->
@@ -366,16 +263,14 @@
                 >
                   <p
                     class="checkbox_block_del"
-                    @click="
-                      toggleSelect(prod, state.scladArr, state.scladArrSelected)
-                    "
+                    @click="deleteOneSelectItem(prod)"
                   ></p>
                 </td>
                 <td>{{ prod.designation }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">шт</td>
                 <td class="center">{{ prod.kol }}</td>
-                <td class="center">{{ prod.date }}</td>
+                <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
               </tr>
             </table>
           </div>
@@ -470,22 +365,6 @@
       @unmount="prod => unmount_product([prod], 'prod')"
     />
 
-    <ModalDetal
-      :key="state.detalModalKey"
-      v-if="state.parametrs_detal"
-      :id="state.parametrs_detal"
-    />
-    <ModalCbed
-      :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
-    />
-    <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
-      v-if="state.parametrs_product"
-    />
-
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -494,8 +373,8 @@
     />
 
     <ModalKitsList
-      v-if="state.selectAssembly?.worker_id && state.kitsListKey"
-      :assemblyId="state.selectAssembly?.worker_id"
+      v-if="state.selectAssembly?.id && state.kitsListKey"
+      :assemblyId="state.selectAssembly?.id"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
     />
@@ -519,18 +398,14 @@ import { showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/utils/edizm';
-import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { returnStatus } from '@/utils/operation';
+import { compareShipmentWorkingDate } from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/utils/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAssembleStore } from '@/stores/assemble';
 import { useProvidersStore } from '@/stores/providers';
@@ -541,7 +416,9 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
 import { useWorkingStore } from '@/stores/working';
 import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+
+import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable';
+import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable';
 
 const workingsStore = useWorkingStore();
 const materialStore = useMaterialStore();
@@ -611,7 +488,11 @@ const state = reactive({
   selectAssembly: null,
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
+  getMetaloworkingsCount: computed(
+    () => metalWorkingStore.getMetaloworkingsCount
+  ),
   getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -626,26 +507,29 @@ watch(
   () => state.typeComing,
   async news => {
     if (news !== 'Поставщики') state.sclad = true;
-    else state.sclad = false;
-    state.scladArr = [];
-    state.middleware_sclad = [];
-    state.scladArrSelected = [];
-    state.selected_products = [];
-    state.product = [];
+    else {
+      editVariable();
+      state.sclad = false;
+    }
+    // state.scladArr = [];
+    // state.middleware_sclad = [];
+    // state.scladArrSelected = [];
+    // state.selected_products = [];
+    // state.product = [];
 
-    if (news == 'Металлообработка') {
-      state.loader = true;
-      metalWorkingStore.clearAllMetallworkingData();
-      await metalWorkingStore.fetchMetaloworking();
-      formingMetatall();
-      state.loader = false;
-    } else if (news === 'Сборка') {
-      state.loader = true;
-      assembleStore.clearAssemble();
-      await assembleStore.fetchAssemble();
-      formingAss();
-      state.loader = false;
-    } else editVariable();
+    // if (news == 'Металлообработка') {
+    //   state.loader = true;
+    //   metalWorkingStore.clearAllMetallworkingData();
+    //   await metalWorkingStore.fetchMetaloworking();
+    //   formingMetatall();
+    //   state.loader = false;
+    // } else if (news === 'Сборка') {
+    //   state.loader = true;
+    //   assembleStore.clearAssemble();
+    //   await assembleStore.fetchAssemble();
+    //   formingAss();
+    //   state.loader = false;
+    // } else editVariable();
   }
 );
 
@@ -657,7 +541,7 @@ const unmount_kits_list = data => {
       'i'
     );
   }
-
+  console.log(data);
   let count = 0;
   state.selectAssembly.kitsSelected = data.map(el => {
     count += Number(el?.count_to_received) || 0;
@@ -667,18 +551,17 @@ const unmount_kits_list = data => {
     };
   });
 
-  for (const inx in state.scladArr) {
+  for (const inx in state.getAssembles) {
     const isFind =
-      state.scladArr[inx].id == state.selectAssembly.id &&
-      state.scladArr[inx].designation == state.selectAssembly.designation;
+      state.getAssembles[inx].id == state.selectAssembly.id &&
+      state.getAssembles[inx].designation == state.selectAssembly.designation;
 
     if (isFind) {
       state.selectAssembly.kol = count;
       state.scladArrSelected.push(state.selectAssembly);
-      state.scladArr.splice(Number(inx), 1);
+      state.getAssembles.splice(Number(inx), 1);
     }
   }
-
   state.selectAssembly = 0;
 };
 
@@ -783,6 +666,12 @@ const formingMetatall = () => {
   }
 };
 
+const deleteOneSelectItem = item => {
+  if (item.type === 'detal')
+    toggleSelect(item, state.getMetaloworkings, state.scladArrSelected);
+  else toggleSelect(item, state.getAssembles, state.scladArrSelected);
+};
+
 const formingAss = () => {
   for (const item of state.getAssembles) {
     if (props.serch_in_array_cbeds.length) {
@@ -826,44 +715,44 @@ const formingAss = () => {
   }
 };
 
-const moreMinNull = num => {
-  return moreMinusNum(num);
-};
+// const moreMinNull = num => {
+//   return moreMinusNum(num);
+// };
 
-const returnAStatus = (status, precent) => {
-  return returnStatus(status, precent);
-};
+// const returnAStatus = (status, precent) => {
+//   return returnStatus(status, precent);
+// };
 
-const keySearch = str => {
-  if (!state.middleware_sclad.length) state.middleware_sclad = state.scladArr;
+// const keySearch = str => {
+//   if (!state.middleware_sclad.length) state.middleware_sclad = state.scladArr;
 
-  state.scladArr = state.middleware_sclad.filter(
-    el =>
-      String(el.designation).slice(0, String(str).length) == String(str) ||
-      el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-  );
-};
+//   state.scladArr = state.middleware_sclad.filter(
+//     el =>
+//       String(el.designation).slice(0, String(str).length) == String(str) ||
+//       el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
+//   );
+// };
 
-const openModalDetal = () => {
-  state.scladArr = [];
-  state.middleware_sclad = [];
-  state.detalModalKey = random(1, 999);
-  state.detalModalIs = true;
-};
+// const openModalDetal = () => {
+//   state.scladArr = [];
+//   state.middleware_sclad = [];
+//   state.detalModalKey = random(1, 999);
+//   state.detalModalIs = true;
+// };
 
-const openCbedModal = () => {
-  state.scladArr = [];
-  state.middleware_sclad = [];
-  state.cbedModalKey = random(1, 999);
-  state.cbedModalIs = true;
-};
+// const openCbedModal = () => {
+//   state.scladArr = [];
+//   state.middleware_sclad = [];
+//   state.cbedModalKey = random(1, 999);
+//   state.cbedModalIs = true;
+// };
 
-const openIzdModal = () => {
-  state.scladArr = [];
-  state.middleware_sclad = [];
-  state.izdModalKey = random(1, 999);
-  state.izdModalIs = true;
-};
+// const openIzdModal = () => {
+//   state.scladArr = [];
+//   state.middleware_sclad = [];
+//   state.izdModalKey = random(1, 999);
+//   state.izdModalIs = true;
+// };
 
 const returnEzNames = ez => {
   return returnEzName(ez);
@@ -957,6 +846,23 @@ const toggleSelect = (prod, arr, select_arr) => {
   }
 };
 
+const toggleSelectMetalloworking = prod => {
+  state.scladArrSelected.push(prod);
+  const index = state.getMetaloworkings.findIndex(
+    item => item.id === prod.id && item.designation === prod.designation
+  );
+
+  if (index !== -1) {
+    state.getMetaloworkings.splice(index, 1);
+  }
+};
+
+const toggleSelectAssembly = prod => {
+  state.selectAssembly = prod;
+  state.kitsListKey = random(1, 999);
+  return;
+};
+
 const allItemsAdd = async (type, arr) => {
   if (state.typeComing === 'Сборка') return;
   for (const prod of arr) {
@@ -972,7 +878,15 @@ const allItemsAdd = async (type, arr) => {
 const allItemsDel = (type, arr) => {
   for (const prod of arr) {
     type == 'provider' ? state.product.push(prod) : state.scladArr.push(prod);
+    if (type == 'provider') {
+      state.product.push(prod);
+    } else if (prod.type === 'detal') {
+      state.getMetaloworkings.push(prod);
+    } else {
+      state.getAssembles.push(prod);
+    }
   }
+
   type == 'provider'
     ? (state.selected_products = [])
     : (state.scladArrSelected = []);
@@ -1019,40 +933,40 @@ const showInformIzdel = (id, type) => {
   }
 };
 
-const returnShipmentsDateModal = async prod => {
-  state.loader = true;
-  const { type } = prod;
-  const { id } = prod;
-  if (!id || !type)
-    return showMessage('', 'Не удалось получить заказы #1', 'i');
+// const returnShipmentsDateModal = async prod => {
+//   state.loader = true;
+//   const { type } = prod;
+//   const { id } = prod;
+//   if (!id || !type)
+//     return showMessage('', 'Не удалось получить заказы #1', 'i');
 
-  if (type == 'cbed') state.typeForShipment = EntityTypes.cbed;
-  if (type == 'prod') state.typeForShipment = EntityTypes.product;
+//   if (type == 'cbed') state.typeForShipment = EntityTypes.cbed;
+//   if (type == 'prod') state.typeForShipment = EntityTypes.product;
 
-  if (type == 'met' || type == 'detal') {
-    state.typeForShipment = EntityTypes.detal;
-  }
+//   if (type == 'met' || type == 'detal') {
+//     state.typeForShipment = EntityTypes.detal;
+//   }
 
-  state.typeForShipment = type;
-  state.idForSchipment = id;
-  state.shipmentKey = random(1, 999);
+//   state.typeForShipment = type;
+//   state.idForSchipment = id;
+//   state.shipmentKey = random(1, 999);
 
-  state.loader = false;
-};
+//   state.loader = false;
+// };
 
-const getMaxValue = ({
-  type,
-  kolvo_create,
-  collected,
-  kolvo_shipments,
-  kol
-}) => {
-  if (type == 'cbed' || type == 'prod') {
-    return moreMinusNum(collected - kolvo_create);
-  }
+// const getMaxValue = ({
+//   type,
+//   kolvo_create,
+//   collected,
+//   kolvo_shipments,
+//   kol
+// }) => {
+//   if (type == 'cbed' || type == 'prod') {
+//     return moreMinusNum(collected - kolvo_create);
+//   }
 
-  return kolvo_shipments || kol || 0;
-};
+//   return kolvo_shipments || kol || 0;
+// };
 
 onMounted(async () => {
   state.loader = true;
