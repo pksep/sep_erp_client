@@ -109,45 +109,6 @@
         </table>
       </div>
     </div>
-    <ModalAddFile
-      :parametrs="state.docFiles"
-      v-if="state.isChangeFolderFile"
-      @unmount="unmount"
-      :typeGetFile="'getfile'"
-      :key="state.keyWhenModalGenerate"
-    />
-
-    <ModalProvider
-      :key="state.key_provider_modal"
-      v-if="state.key_provider_modal"
-      :allProvider="state.allProvider"
-      :getProvider="true"
-      @unmount="unmount_provider"
-    />
-
-    <ModalNewPosition
-      :key="state.key_position"
-      v-if="state.show_position"
-      @unmount="unmount_position"
-    />
-    <ModalBaseDetal
-      :key="state.detalModalKey"
-      v-if="state.detalModalIs"
-      :getListDetal="state.scladArr"
-      @responsDetal="unmount_product"
-    />
-    <ModalBaseCbed
-      :key="state.cbedModalKey"
-      v-if="state.cbedModalIs"
-      :getListCbed="state.scladArr"
-      @responsCbed="unmount_product"
-    />
-    <ModalAllProduct
-      :key="state.izdModalKey"
-      v-if="state.izdModalIs"
-      :getListCbed="state.scladArr"
-      @unmount="prod => unmount_product([prod], 'prod')"
-    />
 
     <ModalDetal
       :key="state.detalModalKey"
@@ -172,12 +133,6 @@
       :type="state.typeForShipment"
     />
 
-    <ModalKitsList
-      v-if="state.selectAssembly?.worker_id && state.kitsListKey"
-      :assemblyId="state.selectAssembly?.worker_id"
-      :key="state.kitsListKey"
-      @unmount="unmount_kits_list"
-    />
     <Loader
       v-if="state.loader"
       :key="state.description_loader"
@@ -193,37 +148,18 @@
  * Кликнул на "создать приход"
  */
 
-import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
 import { showMessage } from '@/utils/';
-import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
 import { returnStatus } from '@/utils/operation';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import { posToDeliveries } from '@/utils/methods';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
-import { useAssembleStore } from '@/stores/assemble';
-import { useProvidersStore } from '@/stores/providers';
-import { onMounted, reactive, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth';
-import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useMaterialStore } from '@/stores/material';
+import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { EntityTypes } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
-
-const materialStore = useMaterialStore();
-const authStore = useAuthStore();
-const assembleStore = useAssembleStore();
-const providerStore = useProvidersStore();
-const metalWorkingStore = useMetalworkingStore();
 
 const emit = defineEmits([
   'unmountReturnObject',
@@ -235,22 +171,11 @@ const props = withDefaults(defineProps<IModalComingTableProps>(), {
 });
 
 const state = reactive({
-  docFiles: [],
-  keyWhenModalGenerate: random(1, 999),
-  isChangeFolderFile: false,
-  document: '',
   formData: new FormData(),
 
   key_position: random(1, 999),
-  show_position: false,
 
-  key_provider_modal: null,
-  allProvider: [],
-  provider: null,
   sclad: false,
-
-  product: [],
-  selected_products: [],
 
   scladArr: [],
   scladArrSelected: [],
@@ -269,10 +194,8 @@ const state = reactive({
   detalModalKey: random(1, 999),
   detalModalIs: false,
   cbedModalKey: random(1, 999),
-  cbedModalIs: false,
   middleware_sclad: [],
 
-  izdModalKey: random(1, 999),
   izdModalIs: false,
 
   parametrs_product: null,
@@ -284,117 +207,8 @@ const state = reactive({
   typeForShipment: null,
   shipmentKey: null,
 
-  kitsListKey: null,
-  selectAssembly: null,
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  getAssembles: computed(() => assembleStore.getAssembles),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'sclad',
-      'changeEverything',
-      'receiptsWarehouseForSuppliersAndProduction',
-      true
-    )
-  )
+  selectAssembly: null
 });
-
-const unmount_kits_list = data => {
-  if (!data?.length) {
-    return showMessage(
-      '',
-      'Нельзя отгрузить сборку не указав комплектации',
-      'i'
-    );
-  }
-
-  let count = 0;
-  state.selectAssembly.kitsSelected = data.map(el => {
-    count += Number(el?.count_to_received) || 0;
-    return {
-      id: el.id,
-      count_to_received: el.count_to_received
-    };
-  });
-
-  for (const inx in state.scladArr) {
-    const isFind =
-      state.scladArr[inx].id == state.selectAssembly.id &&
-      state.scladArr[inx].designation == state.selectAssembly.designation;
-
-    if (isFind) {
-      state.selectAssembly.kol = count;
-      state.scladArrSelected.push(state.selectAssembly);
-      state.scladArr.splice(Number(inx), 1);
-    }
-  }
-
-  state.selectAssembly = 0;
-};
-
-const unmount = e => {
-  if (!e) return 0;
-  state.formData = e.formData;
-  if (state.formData.get('document'))
-    state.document = state.formData.get('document').name;
-};
-
-const unmount_provider = async provider => {
-  if (provider && provider.product) {
-    state.provider = provider;
-    const { product } = provider;
-    state.product = [];
-    if (!product || !product.length) return false;
-
-    for (const item of product) {
-      if (item.type == 'mat') {
-        const material = await materialStore.fetchGetOneMaterial({
-          id: item.id,
-          light: true
-        });
-        material.type = item.type;
-        const new_item = posToDeliveries(material, state.product);
-        if (new_item) state.product.push(new_item);
-      }
-    }
-  }
-};
-
-const unmount_position = position_list => {
-  if (!position_list) return false;
-
-  for (const item of position_list) {
-    const position = item.obj;
-    position.type = item.type;
-
-    const result = posToDeliveries(position, state.product);
-    if (!result) continue;
-
-    state.product.push(result);
-  }
-};
-
-const unmount_product = (arr, typeProd = '') => {
-  if (!arr || !arr.length) return false;
-  for (const item of arr) {
-    const obj = state.typeComing == 'Металлообработка' ? item.det : item.cb;
-    const type = state.typeComing == 'Металлообработка' ? 'met' : 'cbed';
-
-    state.scladArr.push({
-      designation: item?.designation,
-      name: obj?.name || item.name,
-      id: obj?.id || item.id,
-      kol: item?.kol || 1,
-      units_type: 1,
-      description: '',
-      sum: 0,
-      date: '-',
-      number_order: '-',
-      type: typeProd || type,
-      ban: obj.ban
-    });
-  }
-};
 
 const moreMinNull = num => {
   return moreMinusNum(num);

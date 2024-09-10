@@ -541,7 +541,7 @@ const unmount_kits_list = data => {
       'i'
     );
   }
-  console.log(data);
+
   let count = 0;
   state.selectAssembly.kitsSelected = data.map(el => {
     count += Number(el?.count_to_received) || 0;
