@@ -9,8 +9,8 @@
     :items-length="state.allDetal?.length || 0"
     type="detal"
     @clearAllItemsMutation="detalStore.clearDetal()"
-    :totalItemsCount="detalStore.allDetalCount"
-    :withOperationsItemsCount="state.withOperationsDetalCount.length"
+    :total-items-count="detalStore.allDetalCount"
+    :with-operations-items-count="state.withOperationsDetalCount.length"
     :listDetal="props.listDetal"
   >
     <template v-slot:header>

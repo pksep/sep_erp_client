@@ -76,21 +76,22 @@ const state = reactive({
 
 watch(
   () => props.filterParams,
-  () => {
-    updateDataFetch();
+  async () => {
+    await updateDataFetch();
   },
   { deep: true }
 );
 
-const unmountPagination = (data: IUnmountPagination): void => {
+const unmountPagination = async (data: IUnmountPagination): void => {
   state.loader = true;
   state.unmountPaginationData = data;
-  updateDataFetch();
+  await updateDataFetch();
   state.loader = false;
 };
 
 const updateDataFetch = async (): Promise<void> => {
   state.loader = true;
+
   basePaginationTable.value.clearFilters();
 
   const parametrs = {

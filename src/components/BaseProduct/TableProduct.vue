@@ -8,7 +8,7 @@
     :is-show-responsible-filter="false"
     type="product"
     :itemsLength="state.allProduct?.length || 0"
-    @clearAllItemsMutation="productStore.clearProduct()"
+    @clear-all-items-mutation="productStore.clearProduct()"
     :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
@@ -73,16 +73,16 @@ const state = reactive({
 
 watch(
   () => props.filterParams,
-  () => {
-    updateDataFetch();
+  async () => {
+    await updateDataFetch();
   },
   { deep: true }
 );
 
-const unmountPagination = (data: IUnmountPagination): void => {
+const unmountPagination = async (data: IUnmountPagination): void => {
   state.loader = true;
   state.unmountPaginationData = data;
-  updateDataFetch();
+  await updateDataFetch();
   state.loader = false;
 };
 
