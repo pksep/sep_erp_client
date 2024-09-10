@@ -1,12 +1,12 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 
-type listCbedType = {
+interface listCbedType {
   id: number;
   name: string;
   units: number;
   designation: string;
   quantity: number;
-};
+}
 
 export interface IModalBaseCbedProps {
   getListCbed?: boolean;

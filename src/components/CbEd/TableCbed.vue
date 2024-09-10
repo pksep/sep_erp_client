@@ -63,6 +63,7 @@ const props = withDefaults(defineProps<ITableCbedProps>(), {
   width: '545px'
 });
 
+
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 
 const basePaginationTable = ref(null);

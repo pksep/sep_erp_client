@@ -35,8 +35,8 @@
             </tr>
           </thead>
           <tbody>
-              <tr class="table-yui-kit__empty"></tr>
               <slot name="table-body"> </slot>
+              <tr class="table-yui-kit__empty"></tr>
           </tbody>
         </table>
       </div>
@@ -101,10 +101,6 @@ const clearFilters = () => {
   state.searchData = '';
   state.currentPage = 1;
 };
-
-defineExpose({
-  clearFilters
-});
 
 const updateData = async () => {
   state.loader = true;
@@ -177,6 +173,10 @@ onUnmounted(() => {
       scrollRef.value.removeEventListener('scroll', callPagination);
     }
   });
+});
+
+defineExpose({
+  clearFilters
 });
 </script>
 <style scoped>

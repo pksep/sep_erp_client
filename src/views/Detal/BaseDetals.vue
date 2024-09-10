@@ -14,11 +14,13 @@
         @unmount_set_cbed="setCbed"
         @unmount_db_set_cbed="infoModalCbed"
         :filter-params="state.filterParams"
+        :listCbed="state.oneProductListCbed"
       />
       <TableDetal
         @unmount_set_detal="setDetals"
         @unmount_db_set_detal="infoDetal"
         :filter-params="state.filterParams"
+        :listDetal="state.oneProductListDetal"
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
