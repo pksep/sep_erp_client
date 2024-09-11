@@ -54,7 +54,6 @@ const handleClick = () => {
 
 const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
-  console.log(options);
   switch (options) {
     case 'profile':
       router.push(`/employee/edit/${state.getAuth.id}`);
