@@ -1,7 +1,7 @@
 <template>
-  <div class="detailsdb__filters">
+  <div class="filters">
     <YButton
-      class="detailsdb__btn"
+      class="filters__btn"
       type="secondary"
       size="small"
       @click="
@@ -14,7 +14,7 @@
       Сортировать по отметке
     </YButton>
     <YButton
-      class="detailsdb__btn"
+      class="filters__btn"
       type="secondary"
       size="small"
       @click="
@@ -27,7 +27,7 @@
       Сортировать по дате создания
     </YButton>
     <YButton
-      class="detailsdb__btn"
+      class="filters__btn"
       type="secondary"
       size="small"
       @click="
@@ -40,7 +40,7 @@
       Показать мои
     </YButton>
     <YButton
-      class="detailsdb__btn-clear"
+      class="filters__btn-clear"
       type="secondar"
       size="small"
       :disabled="!state.isClear"
@@ -84,17 +84,17 @@ const clearFilters = () => {
 </script>
 
 <style scoped>
-.detailsdb__filters {
+div.filters {
   display: flex;
   flex-direction: row;
   column-gap: 10px;
 }
 
-.detailsdb__btn {
+button.filters__btn {
   background-color: white !important;
 }
 
-.detailsdb__btn-clear {
+button.filters__btn-clear {
   color: #757d8a !important;
 }
 </style>

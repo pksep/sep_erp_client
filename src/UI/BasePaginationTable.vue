@@ -14,7 +14,10 @@
         </span>
       </span>
     </div>
-    <custom-scrollbar :thumbWidth="4" :style="{ width: props.width, height: '765px'}">
+    <custom-scrollbar
+      :thumbWidth="4"
+      :style="{ width: props.width, height: '765px' }"
+    >
       <div
         :style="{ width: props.width }"
         :class="`base-pagination-table ${props.type}`"
@@ -22,7 +25,10 @@
       >
         <h3>{{ props.title }}</h3>
         <MiniLoader v-if="state.loader" />
-        <table class="table-yui-kit" :style="{ width: addPxValues(props.width,'-24px') }">
+        <table
+          class="table-yui-kit"
+          :style="{ width: addPxValues(props.width, '-24px') }"
+        >
           <thead>
             <slot name="header"></slot>
             <tr class="table-yui-kit__tr">
@@ -35,8 +41,8 @@
             </tr>
           </thead>
           <tbody>
-              <slot name="table-body"> </slot>
-              <tr class="table-yui-kit__empty"></tr>
+            <slot name="table-body"> </slot>
+            <tr class="table-yui-kit__empty"></tr>
           </tbody>
         </table>
       </div>
@@ -187,7 +193,7 @@ defineExpose({
 .data-items {
   background: white;
   border-radius: 5px;
-  border: 0.5px solid #E7E7E7;
+  border: 0.5px solid #e7e7e7;
   padding: 10px 15px;
   margin-bottom: 10px;
   margin-top: 10px;
@@ -205,7 +211,6 @@ defineExpose({
   border-radius: 10px;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
-  /* height: 765px; */
   align-content: start;
   overflow-x: hidden;
   & h3 {

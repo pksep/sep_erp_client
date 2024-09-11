@@ -8,10 +8,10 @@
     @unmount-pagination="unmountPagination"
     :is-show-responsibleFilter="false"
     :itemsLength="state.allCbed?.length || 0"
-    @clearAllItemsMutation="cbedStore.clearAllCbed()"
-    :totalItemsCount="cbedStore.totalCbedCount"
-    :withOperationsItemsCount="state.withOperationsCbedCount.length"
-    :listCbed="props.listCbed"
+    @clear-all-items-mutation="cbedStore.clearAllCbed()"
+    :total-items-count="cbedStore.totalCbedCount"
+    :with-operations-items-count="state.withOperationsCbedCount.length"
+    :list-cbed="props.listCbed"
   >
     <template v-slot:header>
       <tr class="table-yui-kit__tr">
@@ -62,7 +62,6 @@ const cbedStore = useCbedStore();
 const props = withDefaults(defineProps<ITableCbedProps>(), {
   width: '545px'
 });
-
 
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 

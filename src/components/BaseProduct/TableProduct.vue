@@ -9,8 +9,8 @@
     type="product"
     :itemsLength="state.allProduct?.length || 0"
     @clear-all-items-mutation="productStore.clearProduct()"
-    :totalItemsCount="productStore.allProductsCount"
-    :withOperationsItemsCount="state.withOperationsProductsCount.length"
+    :total-items-count="productStore.allProductsCount"
+    :with-operations-items-count="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
       <tr class="table-yui-kit__tr">

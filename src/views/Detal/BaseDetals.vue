@@ -223,52 +223,6 @@ const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
   await detalStore.deleteDetelyId(state.selectedDetal.id);
 };
-
-/*
-const createProduct = () => {
-  router.push('/createproduct');
-};
-
-const createCopyProduct = () => {
-  if (!state.selecteProduct) return 0;
-  router.push({
-    path: `/product/edit/true/${state.selecteProduct.id}`
-  });
-};
-
-const editProduct = () => {
-  if (!state.selecteProduct) return 0;
-
-  router.push({
-    path: `/product/edit/false/${state.selecteProduct.id}`
-  });
-};
-
-const createCbed = () => {
-  router.push({ path: '/cbed/create' });
-};
-
-const createCopyCbed = () => {
-  if (!state.selectedCbEd?.id) return 0;
-
-  router.push({ path: `/cbed/edit/true/${state.selectedCbEd?.id}` });
-};
-
-const editCbEd = () => {
-  if (!state.selectedCbEd) return 0;
-  router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
-};
-
-const deleteCbed = async () => {
-  if (!state.selectedCbEd) return 0;
-  await cbedStore.deleteCbedById(state.selectedCbEd.id);
-};
-
-const deleteProduct = async () => {
-  if (!state.selecteProduct) return 0;
-  await productStore.fetchDeleteProduct(state.selecteProduct.id);
-};
-*/
 </script>
 
 <style scoped>

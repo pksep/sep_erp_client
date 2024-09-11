@@ -8,10 +8,10 @@
     :is-show-responsible-filter="false"
     :items-length="state.allDetal?.length || 0"
     type="detal"
-    @clearAllItemsMutation="detalStore.clearDetal()"
+    @clear-all-items-mutation="detalStore.clearDetal()"
     :total-items-count="detalStore.allDetalCount"
     :with-operations-items-count="state.withOperationsDetalCount.length"
-    :listDetal="props.listDetal"
+    :list-detal="props.listDetal"
   >
     <template v-slot:header>
       <tr class="table-yui-kit__tr">
