@@ -228,8 +228,8 @@ div.base-file-page__btns {
   margin-top: 15px;
   gap: 20px;
   & button.button-yui-kit {
-      border: none;
-      height: 40px;
-    }
+    border: none;
+    height: 40px;
+  }
 }
 </style>
