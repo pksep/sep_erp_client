@@ -1,5 +1,5 @@
 <template>
-  <DragAndDrop @unmount="data => (state.docFiles = data)" />
+  <DragAndDrop @fileDropped="fileDropped" />
   <ModalAddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"
@@ -26,6 +26,8 @@ const state = reactive({
 });
 
 const unmount = res => emits('unmount', res);
+
+const fileDropped = data => (state.docFiles = [...data]);
 
 watch(
   () => state.docFiles,
