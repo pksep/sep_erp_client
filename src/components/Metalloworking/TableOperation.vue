@@ -440,17 +440,17 @@
             <td id="th16" v-if="!state.showNormTime"></td>
             <!-- Норма времени (подготовительное), шт -->
             <td id="th17" class="center" v-if="state.showNormTime">
-              {{ Number(getTime(metal.before)?.preTime) || 0 }}
+              {{ Number(metal.current?.preTime) || 0 }}
             </td>
             <td id="th18" class="center" v-if="state.showNormTime">
-              {{ Number(getTime(metal.before)?.helperTime) || 0 }}
+              {{ Number(metal.current?.helperTime) || 0 }}
             </td>
             <td id="th19" class="center" v-if="state.showNormTime">
-              {{ Number(getTime(metal.before)?.mainTime) || 0 }}
+              {{ Number(metal.current?.mainTime) || 0 }}
             </td>
             <!-- Норма времени (общее на парт.), ч -->
             <td id="th20" class="center">
-              {{ manyIzdTime(metal.before, metal.kolvo_shipments) || 0 }}
+              {{ manyIzdTime(metal.current, metal.kolvo_shipments) || 0 }}
             </td>
             <td id="th21" class="center">{{ returnDateExist(metal) }}</td>
             <!-- Дата исполнения -->
@@ -645,6 +645,7 @@ const state = reactive({
   metalId: null,
   metalTOperationId: null
 });
+
 watch(
   () => props.selectStatusOperation,
   async newVal => {
@@ -655,6 +656,7 @@ watch(
     await fetchMetallworking();
   }
 );
+
 watch(
   () => props.parentData,
   async newVal => {
@@ -689,9 +691,11 @@ const changeShowZag = parametr => {
 const changeNormTime = parametr => {
   state.showNormTime = parametr;
 };
+
 const changeCss = parametr => {
   state.css.tbody_header = parametr;
 };
+
 const clearAllMetallworking = async (data?: { detalIds?: number[] }) => {
   state.loader = true;
   metalWorkingStore.clearMetallworking();
@@ -751,6 +755,7 @@ const openOperation = (metal, type) => {
   if (!type) return false;
   const operation = metal[type];
   if (!operation) return showMessage('', 'Нет операций', 'w');
+
   window.open(
     `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`
   );
@@ -769,16 +774,6 @@ const openDocuments = id => {
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
   state.description = description;
-};
-
-const getTime = metal => {
-  if (!metal) {
-    showMessage('', 'Нет операций', 'w');
-    return null;
-  }
-
-  const ot = new OperationTime(metal);
-  return ot;
 };
 
 const manyIzdTime = (operation, kol_create_detal) => {
@@ -922,12 +917,14 @@ onMounted(async () => {
   await fetchMetallworking();
   state.loader = false;
 });
+
 onUnmounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   metalWorkingStore.clearMetallworking();
   state.loader = false;
 });
+
 defineExpose({
   clearAllMetallworking,
   changeShowZag,
