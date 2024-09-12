@@ -176,12 +176,12 @@ table.table-yui-kit tr.table-yui-kit__tr {
   & h3 {
     align-self: center;
     margin-top: 15px;
-    margin-bottom: 25px;
+    margin-bottom: 15px;
   }
 }
 
 details.details-yui-kit {
-  padding: 10px;
+  padding: 15px;
   border-radius: 5px;
   margin-bottom: 0.63rem;
   color: #6498ec;

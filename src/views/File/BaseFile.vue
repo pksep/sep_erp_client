@@ -218,7 +218,9 @@ div.base-file-page {
 
 div.base-file-page__dnd {
   height: 65px;
-  width: 59.5rem;
+  width: 59.5em;
+  margin-top: 16px;
+  margin-left: 1px;
 }
 
 div.base-file-page__btns {
@@ -228,6 +230,7 @@ div.base-file-page__btns {
   margin-top: 15px;
   gap: 20px;
   & button.button-yui-kit {
+    padding: 11px 13px;
     border: none;
     height: 40px;
   }
