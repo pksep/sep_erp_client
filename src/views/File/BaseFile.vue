@@ -223,6 +223,10 @@ div.base-file-page__dnd {
   margin-left: 1px;
 }
 
+:global(.dnd-yui-kit__label) {
+  margin-left: 1px;
+}
+
 div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
