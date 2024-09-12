@@ -196,15 +196,7 @@ const toRouter = (path, element) => {
 .scrollbar__wrapper {
   width: 225px;
 }
-.scrollbar__thumbPlaceholder--vertical {
-  width: 4px;
-  background-color: #ecf3ff;
-  border-radius: 5px !important;
-}
-.scrollbar__thumb {
-  background-color: #ecf3ff !important;
-  border-radius: 5px !important;
-}
+
 .menu__list-icon--fix-position {
   margin-left: 4px;
   margin-top: 4px;

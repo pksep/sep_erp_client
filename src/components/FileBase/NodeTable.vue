@@ -214,7 +214,6 @@ summary.details-yui-kit__summary {
 }
 
 details.details-yui-kit[open] summary.details-yui-kit__summary {
-  border-bottom: 1px solid #d6e4ff;
   svg.chevron-up {
     display: block;
     justify-self: end;

@@ -18,8 +18,7 @@
         </td>
       </tr>
     </thead>
-    <tbody>
-      <tr class="table-yui-kit__empty"></tr>
+    <tbody class="table-yui-kit__tbody">
       <tr
         v-for="(file, inx) in props.documents"
         :key="file"
@@ -39,6 +38,7 @@
         </td>
         <td class="table-yui-kit__td">{{ file.description }}</td>
       </tr>
+      <tr class="table-yui-kit__empty"></tr>
     </tbody>
   </table>
 </template>
@@ -47,6 +47,7 @@ import { getReversDate } from '@/utils';
 import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
+
 
 const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
@@ -90,6 +91,12 @@ table.table-yui-kit {
   }
 }
 
+table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n+2) {
+    td.table-yui-kit__td {
+      border-bottom: none;
+  }
+}
+
 table.table-yui-kit td.table-yui-kit__td {
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -98,9 +105,21 @@ table.table-yui-kit td.table-yui-kit__td {
 
 table.table-yui-kit th.table-yui-kit__th {
   height: 68px;
+  color: #1D2433;
+  &:first-child {
+      border-left: 0.5px solid #E0E0E0;
+  }
+  &:last-child {
+      border-right: 0.5px solid #E0E0E0;
+  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
+    &:first-child {
+        td.table-yui-kit__td {
+            border-top: 0.5px solid #E0E0E0;
+        }
+  }
   &:hover,
   &.active {
     cursor: pointer;
@@ -125,5 +144,9 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 .table-yui-kit__td-search {
   padding: 5px !important;
+}
+
+.table-yui-kit__tbody {
+  margin-bottom: 105px;
 }
 </style>

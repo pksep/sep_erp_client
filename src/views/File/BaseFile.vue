@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <main>
     <h3 class="base-file__heading">База файлов</h3>
     <div class="base-file-page">
       <div>
@@ -88,7 +88,7 @@
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-  </div>
+  </main>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -219,7 +219,7 @@ div.base-file-page {
 div.base-file-page__dnd {
   height: 65px;
   width: 59.5em;
-  margin-top: 16px;
+  margin-top: 10px;
   margin-left: 1px;
 }
 
@@ -228,7 +228,7 @@ div.base-file-page__btns {
   justify-content: flex-end;
   align-items: center;
   margin-top: 15px;
-  gap: 20px;
+  gap: 16px;
   & button.button-yui-kit {
     padding: 11px 13px;
     border: none;
