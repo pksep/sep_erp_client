@@ -1,4 +1,3 @@
-<!-- @TODO разобраться с глоабльной переменной $tt. компилятор ts её не воспринимает -->
 <template>
   <nav class="menu">
     <custom-scrollbar
@@ -9,24 +8,15 @@
         <li
           v-if="state.hasAcess('baseProduct', 'read')"
           class="menu__list-item active"
-          @click="
-            e =>
-              toRouter('/', (e.target as Element).closest('.menu__list-item'))
-          "
+          @click="e => toRouter('/', e.target)"
         >
           <YIcon class="menu__list-icon" name="mainPage" />
-          <span class="text-item">Главная</span>
+          <span class="text-item"> {{ $tt('leftMenu.generalPage') }} </span>
         </li>
         <li
           v-if="state.hasAcess('workResult', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/resultwork',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/resultwork', e.target)"
         >
           <YIcon class="menu__list-icon" name="chartLine" />
           <span class="text-item">{{ $tt('leftMenu.results') }}</span>
@@ -34,13 +24,7 @@
         <li
           v-if="state.hasAcess('library', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/library',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/library', e.target)"
         >
           <YIcon class="menu__list-icon" name="bookOpen" />
           <span class="text-item">{{ $tt('leftMenu.library') }}</span>
@@ -48,13 +32,7 @@
         <li
           v-if="state.hasAcess('issue', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/issues',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/issues', e.target)"
         >
           <YIcon class="menu__list-icon" name="document" />
           <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
@@ -62,13 +40,7 @@
         <li
           v-if="state.hasAcess('baseDetal', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/basedetals',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/basedetals', e.target)"
         >
           <YIcon class="menu__list-icon" name="baseDetail" />
           <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
@@ -76,13 +48,7 @@
         <li
           v-if="state.hasAcess('baseMaterial', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/basematerial',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/basematerial', e.target)"
         >
           <YIcon class="menu__list-icon" name="theDatabaseOfMaterials" />
           <span class="text-item">{{ $tt('leftMenu.material') }}</span>
@@ -90,13 +56,7 @@
         <li
           v-if="state.hasAcess('baseTools', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/basetools',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/basetools', e.target)"
         >
           <YIcon class="menu__list-icon" name="theBaseOfTheTool" />
           <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
@@ -104,13 +64,7 @@
         <li
           v-if="state.hasAcess('baseEquipment', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/baseequipment',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/baseequipment', e.target)"
         >
           <YIcon class="menu__list-icon" name="equipmentBase" />
           <span class="text-item">{{ $tt('leftMenu.base') }}</span>
@@ -118,13 +72,7 @@
         <li
           v-if="state.hasAcess('baseTech', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/inventary',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/inventary', e.target)"
         >
           <YIcon class="menu__list-icon" name="baseOfEquipmentAndInventory" />
           <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
@@ -132,13 +80,7 @@
         <li
           v-if="state.hasAcess('baseProvider', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/baseprovider',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/baseprovider', e.target)"
         >
           <YIcon class="menu__list-icon" name="supplierDatabase" />
           <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
@@ -146,13 +88,7 @@
         <li
           v-if="state.hasAcess('baseBuyer', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/basebuyer',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/basebuyer', e.target)"
         >
           <YIcon class="menu__list-icon" name="usersGroup" />
           <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
@@ -160,13 +96,7 @@
         <li
           v-if="state.hasAcess('baseFile', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/filebase',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/filebase', e.target)"
         >
           <YIcon class="menu__list-icon" name="fileDatabase" />
           <span class="text-item">{{ $tt('leftMenu.file') }}</span>
@@ -174,13 +104,7 @@
         <li
           v-if="state.hasAcess('issueShipments', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/issueshipment',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/issueshipment', e.target)"
         >
           <YIcon class="menu__list-icon" name="shippingTasks" />
           <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
@@ -188,26 +112,14 @@
         <li
           v-if="state.hasAcess('sclad', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/sclad',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/sclad', e.target)"
         >
           <YIcon class="menu__list-icon" name="warehouse" />
           <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
         </li>
         <li
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/production',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/production', e.target)"
         >
           <YIcon class="menu__list-icon" name="production" />
           <span class="text-item">{{ $tt('leftMenu.production') }}</span>
@@ -231,13 +143,7 @@
         <li
           v-if="state.hasAcess('complaint', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/layot',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/layot', e.target)"
         >
           <YIcon class="menu__list-icon" name="theComplaint" />
           <span>{{ $tt('leftMenu.reclamation') }}</span>
@@ -245,13 +151,7 @@
         <li
           v-if="state.hasAcess('archive', 'read')"
           class="menu__list-item"
-          @click="
-            e =>
-              toRouter(
-                '/archive',
-                (e.target as Element).closest('.menu__list-item')
-              )
-          "
+          @click="e => toRouter('/archive', e.target)"
         >
           <YIcon
             class="menu__list-icon menu__list-icon--fix-position"
@@ -284,7 +184,8 @@ const handleClick = (element: Element) => {
 };
 
 const toRouter = (path, element) => {
-  state.select_li = eSelectSpan(state.select_li, element, 'li_hover_select');
+  const el = element.closest('.menu__list-item');
+  state.select_li = eSelectSpan(state.select_li, el, 'li_hover_select');
   router.push(path);
 
   handleClick(element);

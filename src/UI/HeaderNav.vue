@@ -54,7 +54,6 @@ const handleClick = () => {
 
 const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
-  console.log(options);
   switch (options) {
     case 'profile':
       router.push(`/employee/edit/${state.getAuth.id}`);
@@ -78,7 +77,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 <style scoped>
 .header {
   width: 100vw;
-  max-height: 68px;
+  height: 68px;
   padding: 10px 25px;
   display: flex;
   justify-content: space-between;

@@ -101,6 +101,7 @@ if (localStorage.getItem('dark-mode')) {
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
+
 <style>
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
@@ -130,18 +131,18 @@ h3 {
 }
 
 table {
-  /*  border: 1px solid #d3d3d3; */
-  /* border-collapse: collapse; */
+  border: 1px solid #d3d3d3;
+  border-collapse: collapse;
   font-size: 16px;
 }
 
 th {
-  /* border: 1px solid #d3d3d3; */
-  /* padding: 6px !important; */
+  border: 1px solid #d3d3d3;
+  padding: 6px !important;
 }
 
 td {
-  /* border: 1px solid #d3d3d3; */
+  border: 1px solid #d3d3d3;
   padding: 5px;
   white-space: pre-wrap;
 }

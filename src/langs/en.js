@@ -5,6 +5,7 @@ export default {
     }
   },
   leftMenu: {
+    generalPage: 'Main',
     products: 'NPO Avtomotiv products',
     results: 'Performance results',
     library: 'Library',

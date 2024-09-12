@@ -13,11 +13,12 @@ import InformFolder from '@/UI/InformFolder.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { Calendar, DatePicker } from 'v-calendar';
-import setupCalendar from "v-calendar"
+import setupCalendar from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
+import '@fontsource-variable/inter';
 
 import 'custom-vue-scrollbar/dist/style.css';
 import CustomScrollbar from 'custom-vue-scrollbar';
