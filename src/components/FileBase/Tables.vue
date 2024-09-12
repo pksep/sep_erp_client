@@ -48,7 +48,6 @@ import { eSelectSpan } from '@/utils/methods';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 
-
 const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
 
@@ -91,9 +90,9 @@ table.table-yui-kit {
   }
 }
 
-table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n+2) {
-    td.table-yui-kit__td {
-      border-bottom: none;
+table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n + 2) {
+  td.table-yui-kit__td {
+    border-bottom: none;
   }
 }
 
@@ -105,20 +104,20 @@ table.table-yui-kit td.table-yui-kit__td {
 
 table.table-yui-kit th.table-yui-kit__th {
   height: 68px;
-  color: #1D2433;
+  color: #1d2433;
   &:first-child {
-      border-left: 0.5px solid #E0E0E0;
+    border-left: 0.5px solid #e0e0e0;
   }
   &:last-child {
-      border-right: 0.5px solid #E0E0E0;
+    border-right: 0.5px solid #e0e0e0;
   }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-    &:first-child {
-        td.table-yui-kit__td {
-            border-top: 0.5px solid #E0E0E0;
-        }
+  &:first-child {
+    td.table-yui-kit__td {
+      border-top: 0.5px solid #e0e0e0;
+    }
   }
   &:hover,
   &.active {
