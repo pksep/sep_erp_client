@@ -144,8 +144,4 @@ table.table-yui-kit tr.table-yui-kit__tr {
 .table-yui-kit__td-search {
   padding: 5px !important;
 }
-
-.table-yui-kit__tbody {
-  margin-bottom: 105px;
-}
 </style>
