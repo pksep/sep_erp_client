@@ -16,7 +16,7 @@
     </div>
     <custom-scrollbar
       :thumbWidth="4"
-      :style="{ width: props.width, height: '68vh' }"
+      :style="{ width: props.width, height: '60vh' }"
     >
       <div
         :style="{ width: props.width }"
