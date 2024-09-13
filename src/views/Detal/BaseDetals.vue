@@ -30,20 +30,20 @@
         </template>
         Создать
       </YButton>
-      <YButton size="small" disabled @click="createCopy">
+      <YButton size="small" :disabled="state.isDisabled" @click="createCopy">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
 
         Создать копированием
       </YButton>
-      <YButton size="small" disabled @click="editDetal">
+      <YButton size="small" :disabled="state.isDisabled" @click="editDetal">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" disabled @click="deleteDetal">
+      <YButton size="small" :disabled="state.isDisabled" @click="deleteDetal">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -114,6 +114,7 @@ const state = reactive({
   oneProductListCbed: [],
   oneProductListDetal: [],
   loader: false,
+  isDisabled: true,
 
   filterParams: {
     isSortedByAttention: false,
@@ -152,6 +153,7 @@ const setDetals = async ({ detal, e }) => {
   detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e, 'active');
+  state.tr_cb.classList.replace('active', 'passive');
 };
 
 const infoDetal = () => {
@@ -166,6 +168,7 @@ const setCbed = async ({ cbed, e }) => {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('passive');
     state.oneProductListDetal = [];
+    state.isDisabled = true;
     return (state.selectedCbEd = null);
   }
   const res = await cbedStore.getOneCbEdById({
@@ -181,8 +184,10 @@ const setCbed = async ({ cbed, e }) => {
   state.oneProductListDetal = result.listDetal;
   state.selectedCbEd = res;
   cbedStore.setOneCbed(res);
+  state.isDisabled = false;
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'passive');
+  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
+  state.tr_product.classList.replace('active', 'passive');
 };
 
 const setProduct = async ({ product, e }) => {
@@ -193,6 +198,7 @@ const setProduct = async ({ product, e }) => {
     state.oneProductListDetal = [];
     e.classList.remove('passive');
     state.selecteProduct = null;
+    state.isDisabled = true;
     return;
   }
 
@@ -206,7 +212,8 @@ const setProduct = async ({ product, e }) => {
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr_product = eSelectSpan(state.tr_product, e, 'passive');
+  state.isDisabled = false;
+  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
 
 const editDetal = () => {

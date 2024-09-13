@@ -16,7 +16,7 @@
     </div>
     <custom-scrollbar
       :thumbWidth="4"
-      :style="{ width: props.width, height: '765px' }"
+      :style="{ width: props.width, height: '68vh' }"
     >
       <div
         :style="{ width: props.width }"
@@ -229,7 +229,7 @@ defineExpose({
   }
   & table.table-yui-kit {
     width: initial;
-    height: 765px;
+    height: 68vh;
     table-layout: fixed;
     margin: 0 12px 12px;
     overflow-y: auto;
@@ -237,7 +237,11 @@ defineExpose({
 }
 
 table.table-yui-kit td {
-  border: initial;
+  border: inherit;
+}
+
+:global(table.table-yui-kit > tbody > tr.table-yui-kit__tr) {
+  cursor: pointer;
 }
 
 :global(table.table-yui-kit th.table-yui-kit__th) {
