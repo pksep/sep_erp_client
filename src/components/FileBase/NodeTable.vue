@@ -1,7 +1,7 @@
 <template>
   <div class="node-table">
-    <custom-scrollbar :thumbwidth="2" :style="{ height: '48.45em' }">
-      <div class="accessory-yui">
+    <custom-scrollbar :thumbwidth="2" :style="{ height: '100%' }">
+      <div class="accessory">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
           <details class="details-yui-kit">
@@ -145,6 +145,7 @@ const setProvider = (provider, e) => {
 <style scoped>
 .scrollbar__wrapper {
   width: 35.5em;
+  height: 77.9vh;
 }
 
 th {
@@ -166,7 +167,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
-.accessory-yui {
+.accessory {
   display: flex;
   flex-direction: column;
   width: 35em;

@@ -19,7 +19,7 @@
       </YButton>
     </div>
 
-    <custom-scrollbar :thumbwidth="2" :style="{ height: '577px' }">
+    <custom-scrollbar :thumbwidth="2" :style="{ height: '100%' }">
       <div class="table-scroll-yui" ref="scrollRef">
         <Tables
           :documents="state.filesByParams"
@@ -222,18 +222,18 @@ onUnmounted(() => {
   justify-items: center;
   align-items: center;
   padding: 0.05rem 0.75rem;
+  height: 58vh;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: white;
   border-radius: 15px;
-  height: 100%;
 }
 
 .buttons-yui {
   display: flex;
   flex-direction: row;
-  margin-top: 20px;
-  margin-bottom: 20px;
+  margin-top: 10px;
+  margin-bottom: 10px;
   place-content: space-between;
   button {
     padding: 11px 13px;
