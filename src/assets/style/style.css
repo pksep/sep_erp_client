@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 
-.menu_span>span {
+.menu_span > span {
   border-right: 1px solid #d3d3d3;
   padding: 4px;
 }
@@ -111,14 +111,14 @@
   box-shadow: 3px 1px 3px 1px #bfbfbf;
 }
 
-.type-operation>span:first-child,
-.card>span:first-child {
+.type-operation > span:first-child,
+.card > span:first-child {
   width: 10%;
   text-align: center;
 }
 
-.type-operation>span:last-child,
-.card>span:first-child {
+.type-operation > span:last-child,
+.card > span:first-child {
   width: 85%;
   margin-left: 5px;
   text-align: center;
@@ -323,15 +323,21 @@ table th {
 }
 
 .link_gradient {
-  background: linear-gradient(217deg,
+  background: linear-gradient(
+      217deg,
       rgba(255, 255, 255, 0.67),
-      rgba(255, 0, 0, 0) 70.71%),
-    linear-gradient(127deg,
+      rgba(255, 0, 0, 0) 70.71%
+    ),
+    linear-gradient(
+      127deg,
       rgba(255, 255, 255, 0.74),
-      rgba(0, 255, 0, 0) 70.71%),
-    linear-gradient(336deg,
+      rgba(0, 255, 0, 0) 70.71%
+    ),
+    linear-gradient(
+      336deg,
       rgb(255, 255, 255),
-      rgba(253, 253, 253, 0.66) 70.71%);
+      rgba(253, 253, 253, 0.66) 70.71%
+    );
 
   border-bottom: 2px solid #141414;
 }
@@ -360,7 +366,7 @@ table th {
 
 html,
 html * {
-  scrollbar-color: #77A6FF #F5F5F5;
+  scrollbar-color: #77a6ff #f5f5f5;
   scrollbar-width: auto;
   scrollbar-width: 4px;
 }
@@ -432,7 +438,7 @@ html * {
   margin-bottom: 5px;
 }
 
-.main-dive>div {
+.main-dive > div {
   display: flex;
   flex-direction: column;
 }
@@ -557,16 +563,16 @@ textarea {
     left 0.3s cubic-bezier(0.18, 0.89, 0.35, 1.15);
 }
 
-.button-3 .checkbox:checked+.knobs:before {
+.button-3 .checkbox:checked + .knobs:before {
   left: 25px;
   background-color: #ffffff;
 }
 
-.button-3 .checkbox:checked~.layer {
+.button-3 .checkbox:checked ~ .layer {
   background-color: #46c7ff;
 }
 
-.btn-control>* {
+.btn-control > * {
   z-index: 4;
   margin: 5px;
   padding-left: 5px;
@@ -824,7 +830,7 @@ textarea {
   top: 0;
 }
 
-.content-modal-right-menu>div {
+.content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
 
@@ -840,7 +846,7 @@ textarea {
   animation: width-replace 1s 1 ease;
 }
 
-.content-modal-right-menu-hidden>div {
+.content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
 
@@ -973,7 +979,7 @@ textarea {
   }
 }
 
-.pointer-files-to-add>label {
+.pointer-files-to-add > label {
   border: 1px dotted black;
   font-weight: bold;
   color: #9d9d9d;
@@ -991,7 +997,8 @@ textarea {
   font-family: 'CasperRegular';
   src: url('../fonts/CasperRegular/CasperRegular.eot');
   src:
-    url('../fonts/CasperRegular/CasperRegular.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/CasperRegular/CasperRegular.eot?#iefix')
+      format('embedded-opentype'),
     url('../fonts/CasperRegular/CasperRegular.woff') format('woff'),
     url('../fonts/CasperRegular/CasperRegular.ttf') format('truetype');
   font-style: normal;
@@ -1013,7 +1020,8 @@ textarea {
   font-family: 'CasperItalic';
   src: url('../fonts/CasperItalic/CasperItalic.eot');
   src:
-    url('../fonts/CasperItalic/CasperItalic.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/CasperItalic/CasperItalic.eot?#iefix')
+      format('embedded-opentype'),
     url('../fonts/CasperItalic/CasperItalic.woff') format('woff'),
     url('../fonts/CasperItalic/CasperItalic.ttf') format('truetype');
   font-style: normal;
@@ -1024,7 +1032,8 @@ textarea {
   font-family: 'CasperBoldItalic';
   src: url('../fonts/CasperBoldItalic/CasperBoldItalic.eot');
   src:
-    url('../fonts/CasperBoldItalic/CasperBoldItalic.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/CasperBoldItalic/CasperBoldItalic.eot?#iefix')
+      format('embedded-opentype'),
     url('../fonts/CasperBoldItalic/CasperBoldItalic.woff') format('woff'),
     url('../fonts/CasperBoldItalic/CasperBoldItalic.ttf') format('truetype');
   font-style: normal;
@@ -1035,7 +1044,8 @@ textarea {
   font-family: 'UniversLTCYR-45Light';
   src: url('../fonts/UniversCYR/UniversLTCYR-45Light.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-45Light.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-45Light.eot?#iefix')
+      format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-45Light.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-45Light.ttf') format('truetype');
   font-style: normal;
@@ -1046,7 +1056,8 @@ textarea {
   font-family: 'UniversLTCYR-55Roman';
   src: url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix')
+      format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-55Roman.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-55Roman.ttf') format('truetype');
   font-style: normal;
@@ -1057,7 +1068,8 @@ textarea {
   font-family: 'UniversLTCYR-65Bold';
   src: url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot?#iefix') format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot?#iefix')
+      format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.ttf') format('truetype');
   font-style: normal;
@@ -1262,21 +1274,6 @@ textarea {
   font-weight: bold;
 }
 
-.scrollbar__thumbPlaceholder--vertical {
-  width: 12px;
-  background-color: #77A6FF !important;
-  border-radius: 5px !important;
-}
-
-.base-pagination-table::-webkit-scrollbar {
-  display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
-}
-
-.base-pagination-table {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-}
-
 .button-yui-kit {
   border: none;
   height: 40px;
@@ -1290,4 +1287,28 @@ table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n+2) {
     td.table-yui-kit__td {
       border-bottom: none !important;
   }
+}
+
+.scrollbar__thumbPlaceholder--vertical {
+  width: 6px;
+}
+
+.scrollbar__thumb {
+  border-radius: 5px;
+  background-color: #77a6ff !important;
+}
+
+.base-pagination-table,
+div.accessory-yui,
+div.table-scroll-yui {
+  & ::-webkit-scrollbar {
+    display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
+  }
+}
+
+.base-pagination-table,
+div.accessory-yui,
+div.table-scroll-yui {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
 }

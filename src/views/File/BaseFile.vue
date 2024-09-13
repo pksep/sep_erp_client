@@ -1,7 +1,7 @@
 <template>
   <div>
-    <h3>База файлов</h3>
-    <div class="base-file-page-yui">
+    <h3 class="base-file__heading">База файлов</h3>
+    <div class="base-file-page">
       <div>
         <FileWindow
           @getFilesToClick="getFilesToClick"
@@ -9,28 +9,10 @@
           @changeEnv="changeEnv"
         />
         <div>
-          <div class="dnd-yui-kit__wrapper">
+          <div class="base-file-page__dnd">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="base-file-page-yui__btns" v-if="state.hasAcess">
-            <YDropdown
-              :options="types"
-              v-model="state.changeType"
-              @change="changeTypeF"
-            />
-            <YButton size="small">
-              <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="plus" />
-              </template>
-              Создать
-            </YButton>
-            <YButton
-              @click="state.showMiniModal = !state.showMiniModal"
-              :disabled="state.isDisabled"
-              size="small"
-            >
-              Присвоить
-            </YButton>
+          <div class="base-file-page__btns" v-if="state.hasAcess">
             <YButton
               @click="editFile"
               :disabled="state.isDisabled"
@@ -40,6 +22,14 @@
                 <YIcon width="16" height="16" name="editing" />
               </template>
               Редактировать
+            </YButton>
+
+            <YButton
+              @click="state.showMiniModal = !state.showMiniModal"
+              :disabled="state.isDisabled"
+              size="small"
+            >
+              Присвоить
             </YButton>
             <template v-if="state.hasAcess">
               <YButton
@@ -138,15 +128,6 @@ const state = reactive({
   )
 });
 
-const types = [
-  'Изменить тип',
-  'Медиа (тип МД)',
-  'Конструкторская документация (тип КД)',
-  'Чертежи (тип ЧЖ)',
-  'Сопутствующие документы (тип СД)',
-  'Резка листа (тип DXF)'
-];
-
 const unmount = res => {
   if (!res) {
     state.docFiles = [];
@@ -207,24 +188,6 @@ const editFile = () => {
   dbPushFile(state.itemFiles);
 };
 
-const changeTypeF = () => {
-  if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w', this);
-  if (state.itemFiles.type == state.changeType)
-    return showMessage('', 'Файлу уже присвоен выбранный вами Тип', 'w');
-  state.typeDocs.forEach(type => {
-    if (type == state.changeType)
-      filesStore
-        .checkedType({
-          id: state.itemFiles.id,
-          type: state.changeType
-        })
-        .then(f => {
-          showMessage('', f.message, f.type, this);
-          state.changeType = 'Изменить тип';
-        });
-  });
-};
-
 const changeBanned = () => {
   if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
 
@@ -240,40 +203,33 @@ const exitModalAttach = () => {
 :global(.container) {
   margin-left: 240px;
 }
-h3 {
+
+h3.base-file__heading {
   margin-bottom: 15px;
   margin-top: 10px;
 }
-.base-file-page-yui {
+
+div.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
   gap: 2.2rem;
   width: 59.5em;
 }
 
-.base-file-page-yui__btns {
+div.base-file-page__dnd {
+  height: 65px;
+  width: 59.5rem;
+}
+
+div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   margin-top: 15px;
   gap: 20px;
-  & > :first-child {
-    margin-right: auto;
+  & button.button-yui-kit {
+    border: none;
+    height: 40px;
   }
-}
-
-.button-yui-kit {
-  border: none;
-  height: 40px;
-  /* padding: 8px; */
-}
-
-div.dropdown-yui-kit {
-  width: 20em;
-}
-
-div.dnd-yui-kit__wrapper {
-  height: 65px;
-  width: 59em;
 }
 </style>
