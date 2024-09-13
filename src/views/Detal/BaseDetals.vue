@@ -167,6 +167,7 @@ const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('passive');
+    e.classList.remove('active');
     state.oneProductListDetal = [];
     state.isDisabled = true;
     return (state.selectedCbEd = null);
@@ -197,6 +198,7 @@ const setProduct = async ({ product, e }) => {
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
     e.classList.remove('passive');
+    e.classList.remove('active');
     state.selecteProduct = null;
     state.isDisabled = true;
     return;
