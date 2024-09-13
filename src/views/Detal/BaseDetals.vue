@@ -24,7 +24,7 @@
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
-      <YButton size="small">
+      <YButton size="small" @click="state.dialogOpen = true">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
@@ -52,6 +52,25 @@
     </div>
   </main>
 
+  <YDialog
+    class="detailsdb-dialog"
+    :open="state.dialogOpen"
+    width="606px"
+    height="260px"
+    @close="state.dialogOpen = false"
+  >
+    <template v-for="element in createDialogElements" :key="element.text">
+      <YCard class="detailsdb-dialog__card">
+        <YIcon
+          class="detailsdb-dialog__icon"
+          :class="{ assembly: element.icon === 'baseOfAssemblyUnits' }"
+          :name="element.icon"
+          color="#77A6FF"
+        />
+        {{ element.text }}
+      </YCard>
+    </template>
+  </YDialog>
   <ModalDetal
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
@@ -94,6 +113,21 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const router = useRouter();
 
+const createDialogElements = [
+  {
+    text: 'Изделие',
+    icon: 'baseDetail'
+  },
+  {
+    text: 'Сборочную единицу',
+    icon: 'baseOfAssemblyUnits'
+  },
+  {
+    text: 'Деталь',
+    icon: 'baseDetail'
+  }
+];
+
 const state = reactive({
   selectedCbEd: null,
   selecteProduct: null,
@@ -107,6 +141,7 @@ const state = reactive({
   parametrs_detal: null,
   parametrs_product: null,
   productModalKey: random(1, 999),
+  dialogOpen: false,
 
   productOperation: [],
   cbedOperation: [],
@@ -265,4 +300,25 @@ const deleteDetal = async () => {
   margin-top: 20px;
   justify-content: flex-end;
 }
+
+.detailsdb-dialog__card {
+  width: 162px;
+  height: 140px;
+  margin-right: 20px;
+}
+
+.detailsdb-dialog__icon {
+  width: 40px;
+  height: 40px;
+  margin-right: 5px;
+  &.assembly {
+    width: 58px;
+  }
+}
+
+/*
+.detailsdb-dialog__icon:nth-child(1) {
+    width: 60px;
+}
+            */
 </style>
