@@ -44,8 +44,8 @@ dependencies:
     specifier: ^1.6.0
     version: 1.6.0
   sep-yui:
-    specifier: ^0.0.42
-    version: 0.0.42(storybook@8.2.9)(typescript@4.5.5)(vue@3.3.7)
+    specifier: ^0.0.51
+    version: 0.0.51(storybook@8.2.9)(typescript@4.5.5)(vue@3.3.7)
   simplebar:
     specifier: ^6.2.7
     version: 6.2.7
@@ -5860,6 +5860,10 @@ packages:
     resolution: {integrity: sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==}
     dev: false
 
+  /perfect-scrollbar@1.5.5:
+    resolution: {integrity: sha512-dzalfutyP3e/FOpdlhVryN4AJ5XDVauVWxybSkLZmakFE2sS3y3pc4JnSprw8tGmHvkaG5Edr5T7LBTZ+WWU2g==}
+    dev: false
+
   /picocolors@1.1.0:
     resolution: {integrity: sha512-TQ92mBOW0l3LeMeyLV6mzy/kWr8lkd/hp3mTg7wYK7zJhuBStmGMBG0BdeDZS/dZx1IukaX6Bk11zcln25o1Aw==}
 
@@ -6320,15 +6324,17 @@ packages:
       - supports-color
     dev: false
 
-  /sep-yui@0.0.42(storybook@8.2.9)(typescript@4.5.5)(vue@3.3.7):
-    resolution: {integrity: sha512-5dcvpL5tqH0hMyNBQ0EJH07BpLuO6P6gvBo8wNEi3SeWGGA0SfYqHHv0mGIOsJW0YS/btYN7nVN/pw6tDcz3kw==}
+  /sep-yui@0.0.51(storybook@8.2.9)(typescript@4.5.5)(vue@3.3.7):
+    resolution: {integrity: sha512-VftQ0gWg/+fbqSQaZtnHb6YMr9HXK8DLaCYAJS6kB6JwZFxMwE+aOJntEQWUkQhLoVZpnDucoVJJ4sV21JW6yA==}
     peerDependencies:
       vue: '>=3'
     dependencies:
+      '@fontsource-variable/inter': 5.0.21
       '@storybook/addon-a11y': 8.2.9(storybook@8.2.9)
       '@vueuse/core': 11.0.3(vue@3.3.7)
       pinia: 2.1.7(typescript@4.5.5)(vue@3.3.7)
       vue: 3.3.7(typescript@4.5.5)
+      vue3-perfect-scrollbar: 2.0.0(vue@3.3.7)
     transitivePeerDependencies:
       - '@vue/composition-api'
       - storybook
@@ -7271,6 +7277,15 @@ packages:
       - bluebird
       - debug
       - supports-color
+    dev: false
+
+  /vue3-perfect-scrollbar@2.0.0(vue@3.3.7):
+    resolution: {integrity: sha512-nSWVcRyViCgt0Pe3RhU3w/BllLcFSrEzYOGlRBjSyhVmiZlERHHziffW+9P8L0IMEWouC5t+uYrgNJGSAElqMA==}
+    peerDependencies:
+      vue: ^3.0.0
+    dependencies:
+      perfect-scrollbar: 1.5.5
+      vue: 3.3.7(typescript@4.5.5)
     dev: false
 
   /vue@2.7.16:
