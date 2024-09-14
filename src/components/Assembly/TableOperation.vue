@@ -336,7 +336,7 @@
             </td>
             <!-- Сделано шт. -->
             <td :rowspan="tdRowspan(ass)" id="th11" class="center">
-              {{ moreMinusNum(ass.kolvo_shipments - ass.current.createCount) }}
+              {{ countBeforeOperation(ass.current, ass) }}
             </td>
             <!-- Осталось шт. -->
             <td
@@ -450,7 +450,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@/utils/methods';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -470,6 +469,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
+import { countBeforeOperation } from '@/utils/operation';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -576,9 +576,6 @@ const unmount_operation_path = async assemble => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assemblySet && state.assemblySet?.marks)
-      state.assemblySet?.marks.push(res);
-
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');

@@ -195,7 +195,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
-import { returnKolvoCreate } from '@/utils/operation';
+import { countBeforeOperation, returnKolvoCreate } from '@/utils/operation';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
@@ -220,7 +220,7 @@ const state = reactive({
   loader: false,
   izd: null,
   objName: null,
-  objMaxDet: 1,
+  objMaxDet: 0,
   objKolvoCreateInOperation: 0,
   objKolvoAll: 0,
   minDet: 1,
@@ -382,7 +382,7 @@ onMounted(async () => {
       state.izd.kolvo_create >
       returnKolvoCreate(state.izd?.current || state.izd)
     ) {
-      state.objMaxDet = state.izd.kolvo_shipments - state.izd.kolvo_create;
+      state.objMaxDet = countBeforeOperation(state.izd.current, state.izd);
       state.objKolvoCreateInOperation = state.izd.kolvo_create;
     } else {
       state.objMaxDet =

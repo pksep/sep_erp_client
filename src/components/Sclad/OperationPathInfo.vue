@@ -30,27 +30,32 @@
           <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
             {{ inx + 1 }}
           </td>
+          <!-- № -->
           <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
             {{ operation.full_name }}
           </td>
+          <!-- Операции -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
             {{ worksHorsHandle(operation) }}
           </td>
+          <!-- Норма времени на 1 шт.,час -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
             {{ worksHorsHandle(operation, props.izdeles.shipments_kolvo) }}
           </td>
+          <!-- Норма времени, итого -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
             {{ workingForMarksHandle(operation, operation.marks) }}
           </td>
+          <!-- Выполнено в н/ч -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             v-if="returnStatus(operation)"
@@ -58,6 +63,7 @@
           >
             Готово
           </td>
+          <!-- Статус -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             v-else
@@ -65,18 +71,21 @@
           >
             В процессе
           </td>
+          <!-- Статус -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
             {{ returnKolvoCreateMark(operation, false) }}
           </td>
+          <!-- Сделано, шт. -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
-            {{ returnKolvoBefore(operation) }}
+            {{ countBeforeOperation(operation, props.izdeles) }}
           </td>
+          <!-- Осталось сделать, шт. -->
         </tr>
 
         <tr
@@ -90,12 +99,15 @@
           <td class="center">
             {{ mark.date_build }}
           </td>
+          <!-- Дата исполнения -->
           <td class="center">
-            {{ mark.kol }}
+            {{ moreMinusNum(mark.kol - mark.quantity_shipped) }}
           </td>
+          <!-- Кол-во сделано, шт. -->
           <td class="center">
             {{ returnUser(mark.user_id) }}
           </td>
+          <!-- Исполнитель -->
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
@@ -104,6 +116,7 @@
               atl="Показать"
             />
           </td>
+          <!-- Примечание -->
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
@@ -112,6 +125,7 @@
               atl="Обновить"
             />
           </td>
+          <!-- Обновить отметку -->
         </tr>
       </tbody>
     </table>
@@ -140,13 +154,13 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { returnKolvoCreate } from '@/utils/operation';
+import { countBeforeOperation, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { ProductionOperationType } from '@/utils/enums/common';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, moreMinusNum } from '@/utils/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
@@ -260,13 +274,6 @@ const worksHorsHandle = (operation, kolvo_all = 1) => {
 
 const workingForMarksHandle = (operation, marks) => {
   return workingForMarks(operation, marks);
-};
-
-const returnKolvoBefore = oper => {
-  const create = returnKolvoCreateMark(oper, false);
-  return props.izdeles.kolvo_shipments - create < 0
-    ? 0
-    : props.izdeles.kolvo_shipments - create;
 };
 
 const returnUser = user_id => {
