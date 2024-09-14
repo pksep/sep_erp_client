@@ -39,19 +39,18 @@
                   </tr>
                   <tr v-if="state.ass">
                     <td class="center" npo-copy npo-copy-content>
-                      {{ state.ass?.cbed?.designation }}
+                      {{
+                        state.ass?.cbed?.designation || state.ass?.cbed?.articl
+                      }}
                     </td>
                     <!-- Обозначение сборки -->
                     <td class="center" npo-copy npo-copy-content>
                       {{ state.ass?.cbed?.name }}
                     </td>
+
                     <!-- Наименование сборки -->
                     <td class="center">
-                      {{
-                        returnFirstDate(state.ass?.cbed?.shipments) == '-'
-                          ? returnFirstDate(state.ass?.workings)
-                          : returnFirstDate(state.ass?.cbed?.shipments)
-                      }}
+                      {{ returnFirstDate(state.ass) }}
                     </td>
                     <!-- Дата отгрузки -->
                     <td class="center">
@@ -93,7 +92,7 @@
               <table>
                 <tr>
                   <th class="th_black">№ Заказа</th>
-                  <th class="th_black">Дата</th>
+                  <th class="th_black">Дата планируемой отгрузки</th>
                   <th class="th_black" style="width: 200px">Заказчик</th>
                   <th class="th_black">Кол-во</th>
                   <th class="th_black">
@@ -109,7 +108,7 @@
                     {{ item.number_order }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
-                    {{ dateToFormat(item.date_order) }}
+                    {{ dateToFormat(item.date_shipments) }}
                   </td>
                   <td class="center" @click="openShipments(item.id)">
                     {{ getBuyer(item?.buyerId) }}
@@ -117,23 +116,13 @@
                   <td class="center">{{ item.kolvoIzd }}</td>
                   <td class="center">
                     <div
-                      v-if="hasShipments(item)"
                       class="center_block checkbox_parent"
                       style="border: none; border-bottom: 1px solid #e4e4e4ce"
                     >
                       <p
-                        class="checkbox_block checkbox_block_shipments"
-                        @click="
-                          e =>
-                            addShipments(
-                              item,
-                              (e.target as Element).closest('.checkbox_block')
-                            )
-                        "
+                        @click="e => addShipments(item)"
+                        :class="`checkbox_block checkbox_block_shipments ${item.id === state.activeShipmentId ? 'checkbox_block_select' : ''}`"
                       ></p>
-                    </div>
-                    <div v-else class="center_block checkbox_parent">
-                      <p class="checkbox_block_select"></p>
                     </div>
                   </td>
                 </tr>
@@ -147,13 +136,7 @@
                     >
                       <p
                         class="checkbox_block"
-                        @click="
-                          e =>
-                            addShipments(
-                              null,
-                              (e.target as Element).closest('.checkbox_block')
-                            )
-                        "
+                        @click="e => addShipments(null)"
                       ></p>
                     </div>
                     <div v-else class="center_block checkbox_parent">
@@ -191,7 +174,7 @@
           <div class="main_img_container">
             <img
               v-if="state.ava_path"
-              :src="state.ava_path"
+              :src="PATH_TO_FILE_CDN + state.ava_path"
               alt="Изображение"
             />
             <img
@@ -251,7 +234,7 @@
                   <img
                     class="img_preload"
                     v-if="cbed.ava_path"
-                    :src="cbed.ava_path"
+                    :src="PATH_TO_FILE_CDN + cbed.ava_path"
                     alt="Изображение"
                   />
                   <img
@@ -459,7 +442,7 @@
                   <img
                     class="img_preload"
                     v-if="det.ava_path"
-                    :src="det.ava_path"
+                    :src="PATH_TO_FILE_CDN + det.ava_path"
                     alt="Изображение"
                   />
                   <img
@@ -943,8 +926,8 @@
 import print from 'print-js';
 import { dataFormat } from '@/utils/';
 import { showMessage } from '@/utils/';
-import { isArray, random } from 'lodash';
-import { lessPlusNum } from '@/utils/methods';
+import { random, isArray } from 'lodash';
+import { compareShipmentWorkingDate, lessPlusNum } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -954,7 +937,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { returnShipmentsDate, returnStatus } from '@/utils/operation';
+import { returnStatus } from '@/utils/operation';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -966,11 +949,7 @@ import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useScladStore } from '@/stores/sclad';
 import { useAssembleStore } from '@/stores/assemble';
-import { useProductStore } from '@/stores/product';
 import { useWorkingStore } from '@/stores/working';
 import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -979,12 +958,8 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { EntityTypes } from '@/utils/enums/common';
 
 const workingsStore = useWorkingStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
-const scladStore = useScladStore();
 const assembleStore = useAssembleStore();
 const metalWorkingStore = useMetalworkingStore();
 
@@ -1050,7 +1025,7 @@ const state = reactive({
   type_open_waybill: 'open',
   selected_assembly: null,
   is_can_completations: true,
-
+  activeShipmentId: null,
   key_coming: null,
   modal_need_ship_key: 0,
   select_izd: null,
@@ -1149,8 +1124,8 @@ const returnDeficit = (needs, kolvo) => {
   return -moreMinusNum(needs - kolvo);
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
+const returnFirstDate = shipments => {
+  return compareShipmentWorkingDate(shipments);
 };
 
 const getOneWorks = working => {
@@ -1283,11 +1258,6 @@ const openCbed = (cbed, type_open = 'information') => {
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
 };
 
-const slicePathName = str => {
-  if (!str) return '';
-  return PATH_TO_FILE_CDN + str;
-};
-
 const getBuyer = buyerId => {
   for (const item of state.allBuyer) {
     if (item.id === buyerId) return item?.name;
@@ -1334,16 +1304,11 @@ const createWaybill = () => {
   state.key_coming = random(1, 999);
 };
 
-const addShipments = (item, e) => {
-  e.classList.toggle('checkbox_block_select');
-
+const addShipments = item => {
   if (item === null) {
+    state.activeShipmentId = null;
     state.setToScladKits = true;
     state.has_shipments_ids = [];
-    const checkboxedHTML = document.querySelectorAll(
-      '.checkbox_block_shipments'
-    );
-    checkboxedHTML.forEach(el => el.classList.remove('checkbox_block_select'));
     return;
   }
 
@@ -1356,22 +1321,8 @@ const addShipments = (item, e) => {
 
     return;
   }
+  state.activeShipmentId = item.id;
   state.has_shipments_ids.push(item.id);
-};
-
-const hasShipments = item => {
-  const { assembly_kits } = state.ass;
-  if (!assembly_kits) return false;
-
-  for (const ak of assembly_kits) {
-    const { shipments } = ak;
-    if (!shipments) continue;
-    for (const sh of shipments) {
-      if (sh.id == item.id) return false;
-    }
-  }
-
-  return true;
 };
 
 const initFetch = async () => {
@@ -1381,40 +1332,11 @@ const initFetch = async () => {
   }
 
   state.loader = true;
-  const assembly = await assembleStore.fetchAssembleById(props.assemblyId);
+  state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
 
-  if (!assembly) {
-    showMessage('', 'Не удалось получить сборку', 'i');
-    return destroyModalF();
-  }
+  const shipments = state.ass.shipments;
 
-  state.ass = assembly;
-
-  state.loader = true;
-  const ass = await scladStore.fetchComplitAssembly({
-    id: state.ass.cbed.id,
-    type_izd: state.ass.type_izd
-  });
-  state.loader = false;
-  if (!ass) {
-    showMessage('', 'Сборка не запущена на производство', 'i');
-    return destroyModalF();
-  }
-  state.loader = true;
-  const { shipments } =
-    state.ass.type_izd === AssembleFilterTypeIzd.cbed
-      ? await cbedStore.getOneCbEdField({
-          fields: 'shipments',
-          id: state.ass.cbed.id
-        })
-      : await productStore.fetchIncludesProduct({
-          includes: ['shipments'],
-          id: state.ass.cbed.id
-        });
-  state.loader = false;
-
-  state.ass.shipments;
   if (shipments) {
     try {
       for (const item of shipments) {
@@ -1431,34 +1353,12 @@ const initFetch = async () => {
       console.error(err);
     }
   }
+  state.cbed = state.ass.cbeds;
+  state.detal = state.ass.detal;
+  state.materialPok = state.ass.materialPok;
+  state.material = state.ass.material;
 
-  state.cbed = [];
-  state.detal = [];
-  for (const item of ass.cbed) {
-    const ava = await cbedStore.fetchCbedAva(item.id);
-    if (ava) item.ava_path = slicePathName(ava?.path);
-    state.cbed.push(item);
-  }
-  for (const item of ass.detal) {
-    const ava = await detalStore.fetchDetalAva(item.id);
-    if (ava) item.ava_path = slicePathName(ava?.path);
-    item.material = item?.metaloworking[0]?.detal?.mat_za_obj?.name || null;
-    state.detal.push(item);
-  }
-
-  state.materialPok = ass.materialPok;
-  state.material = ass.material;
-
-  state.loader = true;
-  await workingsStore.fetchAllWorkings();
-
-  const ava =
-    state.ass.type_izd === AssembleFilterTypeIzd.cbed
-      ? await cbedStore.fetchCbedAva(state.ass.cbed.id)
-      : await productStore.fetchProductAva(state.ass.cbed.id);
-  state.loader = false;
-
-  if (ava) state.ava_path = slicePathName(ava?.path);
+  state.ava_path = state.ass.ava_path;
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
@@ -1514,6 +1414,7 @@ onMounted(async () => {
 .header_waybill img {
   max-width: 100%;
   max-height: 100%;
+  margin-left: 15%;
 }
 .header_waybill > div:last-child {
   width: 30%;
@@ -1555,6 +1456,7 @@ th {
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
+
 @keyframes width {
   from {
     width: 1vw;

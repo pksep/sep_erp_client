@@ -350,7 +350,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.preTime || 0 }}
+              {{ ass.current?.preTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -358,7 +358,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.helperTime || 0 }}
+              {{ ass.current?.helperTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -366,7 +366,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.mainTime || 0 }}
+              {{ ass.current?.mainTime || 0 }}
             </td>
             <td
               v-if="!ass?.current?.marks?.length"
@@ -450,7 +450,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -589,6 +588,7 @@ const setObject = ass => {
 const keySearch = async str => {
   state.loader = true;
   emit('unmount_clear_filters');
+  assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
   await initialAssembleTypeOperation();
@@ -613,15 +613,6 @@ const openObject = (cbed, type) => {
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
   state.description = description;
-};
-
-const getTime = operation => {
-  if (!operation) {
-    showMessage('', 'Нет оп =>ераций', 'w');
-    return null;
-  }
-  const ot = new OperationTime(operation);
-  return ot;
 };
 
 const returnStatus = ass => {

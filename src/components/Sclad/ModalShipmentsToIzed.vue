@@ -1,5 +1,6 @@
 <template>
-  <div class="right-menu-modal">
+  <Loader v-if="state.loader" />
+  <div v-else class="right-menu-modal">
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -66,10 +67,7 @@
                 <td>{{ work?.working?.number_order + '_' + work.id }}</td>
                 <td class="center">{{ work?.working?.date_order }}</td>
                 <td class="center">
-                  {{
-                    returnShipmentsKolvo(state.shipments_arr) ||
-                    work?.working?.date_shipments
-                  }}
+                  {{ dateToFormat(work?.working?.date_shipments) || '-' }}
                 </td>
                 <td class="center">{{ work.count_shipments }}</td>
                 <td class="center">{{ work.count_create }}</td>
@@ -102,7 +100,6 @@
     @unmountUpdateTreatment="unmountUpdateTreatment"
     @unmountDeleteTreatment="unmountDeleteTreatment"
   />
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -178,12 +175,6 @@ const openScladShipments = work => {
   state.key_worker = random(1, 999);
 };
 
-const returnShipmentsKolvo = shipments => {
-  for (const item of shipments) {
-    if (item.date_shipments) return dateToFormat(item.date_shipments);
-  }
-};
-
 const computedShipments = async () => {
   state.loader = true;
 
@@ -206,11 +197,11 @@ const computedShipments = async () => {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
-          fields: 'shipments'
+          includes: ['shipments']
         });
         const { working_items } = await cbedStore.getOneCbEdField({
           id: state.izdels?.id,
-          fields: 'working_items'
+          includes: ['working_items']
         });
         WI = working_items || [];
         state.shipments_arr = shipments || [];
@@ -241,7 +232,9 @@ const computedShipments = async () => {
 };
 
 onBeforeMount(async () => {
+  state.loader = true;
   await computedShipments();
+  state.loader = false;
 });
 </script>
 

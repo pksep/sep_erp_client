@@ -77,7 +77,7 @@
               />
             </th>
             <th id="th4">
-              Артикул
+              Обозначение
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -406,8 +406,8 @@
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { showMessage } from '@/utils/';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
@@ -485,6 +485,7 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   cbedIds: [],
+  productIds: [],
   searchString: '',
 
   sort_type: AssembleFilterTypeIzd.all,
@@ -511,6 +512,7 @@ watch(
     if (newVal !== oldVal) {
       state.loader = true;
       assembleStore.clearAssemble();
+      clearPaginationData();
       state.sortTypeValue = newVal;
       await updateData();
       state.loader = false;
@@ -523,6 +525,7 @@ watch(
   async (newVal, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
+      clearPaginationData();
       assembleStore.clearAssemble();
       state.sortReadinessValue = newVal;
       await updateData();
@@ -533,9 +536,9 @@ watch(
 
 const unmountUser = async (user: any): Promise<void> => {
   if (!user?.id) return;
-
   state.loader = true;
   assembleStore.clearAssemble();
+  clearPaginationData();
   state.responsibleUserId = user.id;
   await updateData();
   state.loader = false;
@@ -561,11 +564,12 @@ const keySearch = async str => {
   state.loader = true;
   state.responsibleUserId = null;
   assembleStore.clearAssemble();
-  if (state.cbedIds.length) {
+  if (state.cbedIds.length || state.productIds.length) {
     shipmentListRef.value.clearFilter();
   }
 
   state.cbedIds = [];
+  state.productIds = [];
   clearPaginationData();
   state.searchString = str || '';
   await updateData();
@@ -642,7 +646,7 @@ const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
     type_izd === AssemblyTypeIzdEnum.cbed
-      ? await cbedStore.getOneCbEdField({ fields: 'documents', id })
+      ? await cbedStore.getOneCbEdField({ includes: ['documents'], id })
       : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id
@@ -668,13 +672,7 @@ const openOperation = () => {
 };
 
 const returnFirstDate = ass => {
-  if (!ass) return '-';
-  const shipmentDateShipment = ass.shipment?.date_shipments;
-  const workingDateShipment = ass.working?.date_shipments;
-  if (!shipmentDateShipment && !workingDateShipment) return '-';
-  return shipmentDateShipment
-    ? dateToFormat(shipmentDateShipment)
-    : dateToFormat(workingDateShipment);
+  return compareShipmentWorkingDate(ass);
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -734,13 +732,20 @@ const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
 
 const toSetOrders = async shipments => {
   state.loader = true;
-  await clearAllAssemble({ cbed_ids: shipments.cbed_ids });
+
+  await clearAllAssemble({
+    cbed_ids: shipments.cbed_ids,
+    product_ids: [shipments.product_id]
+  });
   state.loader = false;
 };
 
 const toSetOrdersAss = async work => {
   state.loader = true;
-  await clearAllAssemble({ cbed_ids: work.cbed_ids });
+  await clearAllAssemble({
+    cbed_ids: work.cbed_ids,
+    product_ids: work.product_ids
+  });
   state.loader = false;
 };
 
@@ -749,6 +754,7 @@ const updateData = async () => {
   await assembleStore.fetchAssemblePagination({
     page: state.currentPage,
     isBan: state.isArchive,
+    productIds: state.productIds,
     cbedIds: state.cbedIds,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
@@ -771,16 +777,19 @@ const clearAllAssemble = async (data?: any): Promise<void> => {
   state.sortTypeValue = AssembleFilterTypeIzd.all;
   state.sortReadinessValue = 'any';
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
+  state.productIds = data?.product_ids?.length ? data.product_ids : [];
   clearPaginationData();
   await updateData();
   state.loader = false;
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getAssembles.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const changeScroll = parametr => {

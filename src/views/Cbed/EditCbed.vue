@@ -351,6 +351,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { sha256 } from 'js-sha256';
 
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -368,6 +369,7 @@ const state = reactive({
     parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
     characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }]
   },
+
   selectedCbedNode: null,
   attention: false,
   docFiles: [],
@@ -413,7 +415,8 @@ const state = reactive({
   getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  )
+  ),
+  isEditAndCopt: computed(() => route.params.copy === 'true')
 });
 
 watch(
@@ -472,7 +475,7 @@ const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
     return;
   }
@@ -480,18 +483,22 @@ const checkDesignationUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
+    state.loader = true;
     const result = await cbedStore.checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
+    state.loader = false;
   }
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveCbed = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
       '',
@@ -499,7 +506,8 @@ const saveCbed = async () => {
       'w'
     );
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
@@ -687,7 +695,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   let izd_products = await cbedStore.getOneCbEdField({
-    fields: 'products',
+    includes: ['products'],
     id: state.getOneSelectCbEd.id
   });
   !izd_products ? (izd_products = []) : (izd_products = izd_products.products);

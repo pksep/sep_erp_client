@@ -43,9 +43,7 @@
           </th>
           <th colspan="13"></th>
         </tr>
-        {{
-          console.log(state.getAssembles)
-        }}
+
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
             @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
@@ -287,7 +285,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { returnStatus } from '@/utils/operation';
@@ -313,7 +311,6 @@ import {
 } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/utils';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { EntityTypes } from '@/utils/enums/common';
 
@@ -437,10 +434,7 @@ const toUnmountSetOrdersAss = async work => {
 };
 
 const returnFirstDate = ass => {
-  const { shipments } = ass?.cbed;
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
+  return compareShipmentWorkingDate(ass);
 };
 
 const showOperationLength = obj => {

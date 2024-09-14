@@ -16,6 +16,7 @@ export interface IFetchAssemblePagination {
   page: number;
   isBan: boolean;
   cbedIds: number[];
+  productIds: number[];
   searchString: string;
   type_izd: AssembleFilterTypeIzd;
   sortReadines: string;
@@ -125,6 +126,11 @@ export const useAssembleStore = defineStore('assemble', {
         body: JSON.stringify(data)
       });
       if (result) this.allAssemblePagination(result);
+      return result;
+    },
+    async fetchAssembleWaybil(assembleId) {
+      const result = await Reqi(`api/assemble/waybill/${assembleId}`);
+      if (!result) return null;
       return result;
     },
     async fetchCreateAssembleKit(data) {
@@ -279,18 +285,22 @@ export const useAssembleStore = defineStore('assemble', {
       if (index !== -1) {
         newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
         if (this._assembles[index]?.current) {
-          this._assembles[index].current =
-            newAssemble.tech_process.operations.find(
-              operation => this._assembles[index].current.id === operation.id
-            );
+          const updatedAssemble = newAssemble.tech_process.operations.find(
+            operation => this._assembles[index].current.id === operation.id
+          );
+          this._assembles[index].current = {
+            ...updatedAssemble,
+            createCount: updatedAssemble.marks.reduce((summ, currentMark) => {
+              if (!currentMark.brak) return (summ += currentMark.kol);
+              else return summ;
+            }, 0)
+          };
         }
-
         this._assembles[index].tech_process = newAssemble.tech_process;
         this._assembles[index].precentCreated = newAssemble.precentCreated;
         this._assembles[index].kolComplitOperation =
           newAssemble.kolComplitOperation;
         this._assembles[index].cbed = newAssemble.cbed;
-        // this._assembles[index] = newAssemble;
       }
     },
     allAssemblePagination(res) {
