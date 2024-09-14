@@ -1,5 +1,5 @@
 <template>
-  <DragAndDrop @fileDropped="fileDropped" />
+  <YDragAndDrop @fileDropped="fileDropped" />
   <ModalAddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"
@@ -12,7 +12,6 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import DragAndDrop from '@/UI/DragAndDrop';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
