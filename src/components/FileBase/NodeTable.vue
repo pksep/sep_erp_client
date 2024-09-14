@@ -1,6 +1,6 @@
 <template>
-  <div class="node-table">
-    <YScroll :style="{ height: '77.5vh' }">
+  <div>
+    <YScroll :style="{ height: '69.4vh' }">
       <div class="accessory">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
@@ -152,6 +152,7 @@ th {
   max-height: 250px;
   height: auto;
 }
+
 
 table.table-yui-kit tr.table-yui-kit__tr {
   color: black;

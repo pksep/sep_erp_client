@@ -218,7 +218,7 @@ onUnmounted(() => {
   justify-items: center;
   align-items: center;
   padding: 0.05rem 0.75rem;
-  height: 58vh;
+  height: 50vh;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: white;
@@ -246,7 +246,7 @@ onUnmounted(() => {
 }
 
 .file-window__switch {
-  width: 24rem !important;
+  width: 40% !important;
   gap: 10px;
   font-size: 14px;
 }
