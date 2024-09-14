@@ -6,7 +6,7 @@
       class="file-window__switch"
       ref="allFilesLink"
     />
-    <div class="buttons-yui">
+    <div class="file-window__buttons">
       <YButton
         v-for="item of state.categories"
         :key="item.title"
@@ -19,8 +19,8 @@
       </YButton>
     </div>
 
-    <custom-scrollbar :thumbwidth="2" :style="{ height: '100%' }">
-      <div class="table-scroll-yui" ref="scrollRef">
+    <YScroll :style="{ height: '100%' }">
+      <div class="file-window__table-scroll" ref="scrollRef">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -29,7 +29,7 @@
           @keySearch="keySearch"
         />
       </div>
-    </custom-scrollbar>
+    </YScroll>
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -213,11 +213,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.scrollbar__wrapper {
-  width: 59.5rem;
-}
-
-.table-scroll-yui {
+.file-window__table-scroll {
   display: grid;
   justify-items: center;
   align-items: center;
@@ -229,7 +225,7 @@ onUnmounted(() => {
   border-radius: 15px;
 }
 
-.buttons-yui {
+.file-window__buttons {
   display: flex;
   flex-direction: row;
   margin-top: 10px;
@@ -250,7 +246,7 @@ onUnmounted(() => {
 }
 
 .file-window__switch {
-  width: 23rem !important;
+  width: 24rem !important;
   gap: 10px;
   font-size: 14px;
 }

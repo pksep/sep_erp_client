@@ -1,7 +1,6 @@
 <template>
   <nav class="menu">
-    <custom-scrollbar
-      :thumbwidth="4"
+    <YScroll
       :style="{ width: '230px', height: '90vh' }"
     >
       <ul class="menu__list">
@@ -160,7 +159,7 @@
           <span class="menu__list-text">{{ $tt('leftMenu.archive') }}</span>
         </li>
       </ul>
-    </custom-scrollbar>
+    </YScroll>
   </nav>
 </template>
 

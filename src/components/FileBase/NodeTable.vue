@@ -1,6 +1,6 @@
 <template>
   <div class="node-table">
-    <custom-scrollbar :thumbwidth="2" :style="{ height: '100%' }">
+    <YScroll :style="{ height: '77.5vh' }">
       <div class="accessory">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
@@ -57,7 +57,7 @@
           </details>
         </template>
       </div>
-    </custom-scrollbar>
+    </YScroll>
     <div class="btn-control">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
@@ -143,11 +143,6 @@ const setProvider = (provider, e) => {
 </script>
 
 <style scoped>
-.scrollbar__wrapper {
-  width: 35.5em;
-  height: 77.9vh;
-}
-
 th {
   width: 35em;
 }
