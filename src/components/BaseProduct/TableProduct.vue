@@ -1,51 +1,53 @@
 <template>
-  <Loader v-if="state.loader" />
-  <BasePaginationTable
-    ref="basePaginationTable"
-    title="Изделие"
-    :width="props.width"
-    @unmount-pagination="unmountPagination"
-    :is-show-responsible-filter="false"
-    type="product"
-    :items-length="state.allProduct?.length || 0"
-    @clear-all-items-mutation="productStore.clearProduct()"
-    :total-items-count="productStore.allProductsCount"
-    :with-operations-items-count="state.withOperationsProductsCount.length"
-  >
-    <template v-slot:header>
-      <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
-        <th class="table-yui-kit__th colored" width="30%">Артикул</th>
-        <th class="table-yui-kit__th colored" width="40%">Наименование</th>
-      </tr>
-    </template>
-    <template v-slot:table-body>
-      <tr
-        v-for="product in state.allProduct"
-        :key="product"
-        class="table-yui-kit__tr"
-        @click="
-          e =>
-            emit('unmount_set_product', {
-              product,
-              e: (e.target as HTMLElement).parentElement
-            })
-        "
-        @dblclick="
-          () => {
-            emit('unmount_db_set_product', product);
-          }
-        "
-      >
-        <td class="table-yui-kit__td">{{ product.designation }}</td>
-        <td class="table-yui-kit__td">{{ product.articl }}</td>
-        <td class="table-yui-kit__td">
-          {{ product.name }}
-          <span class="exclamation_item" v-if="product.attention">!</span>
-        </td>
-      </tr>
-    </template>
-  </BasePaginationTable>
+  <div>
+    <Loader v-if="state.loader" />
+    <BasePaginationTable
+      ref="basePaginationTable"
+      title="Изделие"
+      :width="props.width"
+      @unmount-pagination="unmountPagination"
+      :is-show-responsible-filter="false"
+      type="product"
+      :items-length="state.allProduct?.length || 0"
+      @clear-all-items-mutation="productStore.clearProduct()"
+      :total-items-count="productStore.allProductsCount"
+      :with-operations-items-count="state.withOperationsProductsCount.length"
+    >
+      <template v-slot:header>
+        <tr class="table-yui-kit__tr">
+          <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
+          <th class="table-yui-kit__th colored" width="30%">Артикул</th>
+          <th class="table-yui-kit__th colored" width="40%">Наименование</th>
+        </tr>
+      </template>
+      <template v-slot:table-body>
+        <tr
+          v-for="product in state.allProduct"
+          :key="product"
+          class="table-yui-kit__tr"
+          @click="
+            e =>
+              emit('unmount_set_product', {
+                product,
+                e: (e.target as HTMLElement).parentElement
+              })
+          "
+          @dblclick="
+            () => {
+              emit('unmount_db_set_product', product);
+            }
+          "
+        >
+          <td class="table-yui-kit__td">{{ product.designation }}</td>
+          <td class="table-yui-kit__td">{{ product.articl }}</td>
+          <td class="table-yui-kit__td">
+            {{ product.name }}
+            <span class="exclamation_item" v-if="product.attention">!</span>
+          </td>
+        </tr>
+      </template>
+    </BasePaginationTable>
+  </div>
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
@@ -80,10 +82,8 @@ watch(
 );
 
 const unmountPagination = async (data: IUnmountPagination): void => {
-  state.loader = true;
   state.unmountPaginationData = data;
   await updateDataFetch();
-  state.loader = false;
 };
 
 const updateDataFetch = async (): Promise<void> => {

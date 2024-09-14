@@ -16,8 +16,8 @@
     </div>
     <YScroll :style="{ width: props.width, height: '100%' }">
       <div :class="`base-pagination-table ${props.type}`" ref="scrollRef">
-        <h3>{{ props.title }}</h3>
         <MiniLoader v-if="state.loader" />
+        <h3>{{ props.title }}</h3>
         <table
           class="table-yui-kit"
           :style="{ width: addPxValues(props.width, '-24px') }"
@@ -211,18 +211,20 @@ defineExpose({
     margin: 15px;
   }
 }
+</style>
 
-:global(table.table-yui-kit thead.table-yui-kit__thead) {
+<style>
+table.table-yui-kit thead.table-yui-kit__thead {
   position: sticky;
   top: 0px;
   background: white;
 }
 
-:global(table.table-yui-kit tr.table-yui-kit__empty) {
+table.table-yui-kit tr.table-yui-kit__empty {
   height: 100%;
 }
 
-:global(table.table-yui-kit) {
+table.table-yui-kit {
   width: initial;
   table-layout: fixed;
   height: 60vh;
@@ -230,14 +232,29 @@ defineExpose({
 }
 
 table.table-yui-kit td {
-  border: inherit;
+  border: initial;
 }
 
-:global(table.table-yui-kit > tbody > tr.table-yui-kit__tr) {
+table.table-yui-kit tr.table-yui-kit__tr {
+  &:first-child {
+    td.table-yui-kit__td {
+      border-top: 0.5px solid #e0e0e0;
+    }
+  }
+}
+
+table.table-yui-kit > tbody > tr.table-yui-kit__tr {
   cursor: pointer;
 }
 
-:global(table.table-yui-kit th.table-yui-kit__th) {
+table.table-yui-kit th.table-yui-kit__th {
   height: 68px;
+  color: #1d2433;
+  &:first-child {
+    border-left: 0.5px solid #e0e0e0;
+  }
+  &:last-child {
+    border-right: 0.5px solid #e0e0e0;
+  }
 }
 </style>

@@ -1,54 +1,56 @@
 <template>
-  <Loader v-if="state.loader" />
-  <BasePaginationTable
-    ref="basePaginationTable"
-    title="Сборочная единица (Тип СБ)"
-    :width="props.width"
-    type="cbed"
-    @unmount-pagination="unmountPagination"
-    :is-show-responsibleFilter="false"
-    :itemsLength="state.allCbed?.length || 0"
-    @clear-all-items-mutation="cbedStore.clearAllCbed()"
-    :total-items-count="cbedStore.totalCbedCount"
-    :with-operations-items-count="state.withOperationsCbedCount.length"
-    :list-cbed="props.listCbed"
-  >
-    <template v-slot:header>
-      <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th colored">Обозначение</th>
-        <th class="table-yui-kit__th colored">Наименование</th>
-        <th class="table-yui-kit__th colored">Кол-во СБ на Изделие</th>
-      </tr>
-    </template>
-    <template v-slot:table-body>
-      <tr
-        v-for="cb in state.allCbed"
-        :key="cb"
-        class="table-yui-kit__tr"
-        @click="
-          e =>
-            emit('unmount_set_cbed', {
-              cbed: cb,
-              e: (e.target as HTMLElement).parentElement
-            })
-        "
-        @dblclick="
-          () => {
-            emit('unmount_db_set_cbed', { cb });
-          }
-        "
-      >
-        <td class="table-yui-kit__td">{{ cb.designation }}</td>
-        <td class="table-yui-kit__td">
-          {{ cb.name }}
-          <span class="exclamation_item" v-if="cb.attention">!</span>
-        </td>
-        <td class="table-yui-kit__td center">
-          {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-        </td>
-      </tr>
-    </template>
-  </BasePaginationTable>
+  <div>
+    <Loader v-if="state.loader" />
+    <BasePaginationTable
+      ref="basePaginationTable"
+      title="Сборочная единица (Тип СБ)"
+      :width="props.width"
+      type="cbed"
+      @unmount-pagination="unmountPagination"
+      :is-show-responsibleFilter="false"
+      :itemsLength="state.allCbed?.length || 0"
+      @clear-all-items-mutation="cbedStore.clearAllCbed()"
+      :total-items-count="cbedStore.totalCbedCount"
+      :with-operations-items-count="state.withOperationsCbedCount.length"
+      :list-cbed="props.listCbed"
+    >
+      <template v-slot:header>
+        <tr class="table-yui-kit__tr">
+          <th class="table-yui-kit__th colored">Обозначение</th>
+          <th class="table-yui-kit__th colored">Наименование</th>
+          <th class="table-yui-kit__th colored">Кол-во СБ на Изделие</th>
+        </tr>
+      </template>
+      <template v-slot:table-body>
+        <tr
+          v-for="cb in state.allCbed"
+          :key="cb"
+          class="table-yui-kit__tr"
+          @click="
+            e =>
+              emit('unmount_set_cbed', {
+                cbed: cb,
+                e: (e.target as HTMLElement).parentElement
+              })
+          "
+          @dblclick="
+            () => {
+              emit('unmount_db_set_cbed', { cb });
+            }
+          "
+        >
+          <td class="table-yui-kit__td">{{ cb.designation }}</td>
+          <td class="table-yui-kit__td">
+            {{ cb.name }}
+            <span class="exclamation_item" v-if="cb.attention">!</span>
+          </td>
+          <td class="table-yui-kit__td center">
+            {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
+          </td>
+        </tr>
+      </template>
+    </BasePaginationTable>
+  </div>
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
@@ -83,10 +85,8 @@ watch(
 );
 
 const unmountPagination = async (data: IUnmountPagination): void => {
-  state.loader = true;
   state.unmountPaginationData = data;
   await updateDataFetch();
-  state.loader = false;
 };
 
 const updateDataFetch = async (): Promise<void> => {
