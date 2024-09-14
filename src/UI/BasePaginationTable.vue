@@ -14,22 +14,15 @@
         </span>
       </span>
     </div>
-    <custom-scrollbar
-      :thumbWidth="4"
-      :style="{ width: props.width, height: '60vh' }"
-    >
-      <div
-        :style="{ width: props.width }"
-        :class="`base-pagination-table ${props.type}`"
-        ref="scrollRef"
-      >
+    <YScroll :style="{ width: props.width, height: '100%' }">
+      <div :class="`base-pagination-table ${props.type}`" ref="scrollRef">
         <h3>{{ props.title }}</h3>
         <MiniLoader v-if="state.loader" />
         <table
           class="table-yui-kit"
           :style="{ width: addPxValues(props.width, '-24px') }"
         >
-          <thead>
+          <thead class="table-yui-kit__thead">
             <slot name="header"></slot>
             <tr class="table-yui-kit__tr">
               <td class="table-yui-kit__td-search" colspan="3">
@@ -46,7 +39,7 @@
           </tbody>
         </table>
       </div>
-    </custom-scrollbar>
+    </YScroll>
   </div>
 </template>
 <script setup lang="ts">
@@ -186,10 +179,6 @@ defineExpose({
 });
 </script>
 <style scoped>
-.scrollbar__wrapper {
-  width: 542px;
-}
-
 .data-items {
   background: white;
   border-radius: 5px;
@@ -204,11 +193,13 @@ defineExpose({
     color: #757d8a;
   }
 }
+
 .base-pagination-table {
   display: grid;
   justify-items: center;
   background: white;
   border-radius: 10px;
+  height: 62vh;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
   align-content: start;
@@ -219,21 +210,23 @@ defineExpose({
     font-size: 16px;
     margin: 15px;
   }
-  & thead {
-    position: sticky;
-    top: 0px;
-    background: white;
-  }
-  & .table-yui-kit__empty {
-    height: 100%;
-  }
-  & table.table-yui-kit {
-    width: initial;
-    height: 68vh;
-    table-layout: fixed;
-    margin: 0 12px 12px;
-    overflow-y: auto;
-  }
+}
+
+:global(table.table-yui-kit thead.table-yui-kit__thead) {
+  position: sticky;
+  top: 0px;
+  background: white;
+}
+
+:global(table.table-yui-kit tr.table-yui-kit__empty) {
+  height: 100%;
+}
+
+:global(table.table-yui-kit) {
+  width: initial;
+  table-layout: fixed;
+  height: 60vh;
+  margin: 0 12px 12px;
 }
 
 table.table-yui-kit td {

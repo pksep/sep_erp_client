@@ -7,16 +7,16 @@
     @unmount-pagination="unmountPagination"
     :is-show-responsible-filter="false"
     type="product"
-    :itemsLength="state.allProduct?.length || 0"
+    :items-length="state.allProduct?.length || 0"
     @clear-all-items-mutation="productStore.clearProduct()"
     :total-items-count="productStore.allProductsCount"
     :with-operations-items-count="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
       <tr class="table-yui-kit__tr">
-        <th class="table-yui-kit__th colored">Обозначение</th>
-        <th class="table-yui-kit__th colored">Артикул</th>
-        <th class="table-yui-kit__th colored">Наименование</th>
+        <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
+        <th class="table-yui-kit__th colored" width="30%">Артикул</th>
+        <th class="table-yui-kit__th colored" width="40%">Наименование</th>
       </tr>
     </template>
     <template v-slot:table-body>
