@@ -1275,14 +1275,14 @@ textarea {
 }
 
 div.node-table__accessory,
-.file-window__table {
+.file-window__table > div:first-child{
   & ::-webkit-scrollbar {
     display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
   }
 }
 
 div.node-table__accessory,
-.file-window__table {
+.file-window__table > div:first-child {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }

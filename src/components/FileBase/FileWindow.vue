@@ -10,19 +10,20 @@
 
       <YDropdown
         :options="state.categories"
-        @click="e => changeCategoriesType(item, e.target)"
+        @click="item => changeCategoriesType(item)"
       />
     </div>
 
-    <div class="custom">
+    <div class="file-window__table">
       <YScroll
-        :style="{ height: '50vh', 'padding-right': '15px' }"
+        class="file-window__table-scroll"
+        :style="{ height: '50vh', 'padding-right': '12px' }"
         :railStyle="{
           y: {
             right: '4px'
           }
         }"
-        ref="scrollRef"
+        @scroll="nextTick(() => callPagination)"
       >
         <Tables
           :documents="state.filesByParams"
@@ -69,7 +70,6 @@ const state = reactive({
   ]
 });
 
-const scrollRef = ref(null);
 const allFilesLink = ref();
 
 const getFilesToClick = file => {
@@ -89,29 +89,25 @@ const fetchFiles = async () => {
   });
 };
 
-const changeCategoriesType = async (item: string, e): void => {
+const changeCategoriesType = async (item: string): void => {
   const categoriestTitle =
-    item !== 'PDF' ? String(item.title).slice(-3).split(')')[0] : item;
-  await getType(categoriestTitle, e);
+    item !== 'PDF' || item !== 'DXF' ? String(item).slice(-3).split(')')[0] : item;
+  await getType(categoriestTitle);
 };
 
 const getType = async (types, e = state.targetLink) => {
   switch (e.textContent) {
     case 'Все':
       types = 'all';
-      state.categories.map(el => (el.active = false));
       break;
     case 'Архив':
       types = 'ban';
-      state.categories.map(el => (el.active = false));
       break;
     case 'Без связи':
       types = 'noTies';
-      state.categories.map(el => (el.active = false));
       break;
     case 'Без типа':
       types = 'nonType';
-      state.categories.map(el => (el.active = false));
       break;
     default:
       break;
@@ -134,7 +130,7 @@ const getType = async (types, e = state.targetLink) => {
       state.currentParam = 'ban';
       break;
     case 'PDF':
-      state.nowType = 'pdf';
+      state.nowType = 'typesFile';
       state.currentParam = 'pdf';
       break;
     default:
@@ -189,30 +185,17 @@ onMounted(async () => {
   filesStore.cleaerAllFiles();
   await fetchFiles();
   state.loader = false;
-
-  scrollRef.value = document.querySelector('.file-window__table-scroll');
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
-});
-
-onUnmounted(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
 });
 </script>
 
 <style scoped>
-.file-window__table {
+.file-window__table > div:first-child {
   display: grid;
   justify-items: center;
   align-items: center;
-  padding: 0.05rem 0.75rem;
+  padding-bottom: 15px;
+  padding-top: 15px;
+  padding-left: 15px;
   width: 59.5rem;
   height: 50vh;
   overflow-y: auto;
@@ -228,17 +211,6 @@ onUnmounted(() => {
 
 :global(.switch-yui-kit-item) {
   width: initial !important;
-}
-
-.custom > div:first-child {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #ffffff;
-  padding-bottom: 15px;
-  padding-top: 15px;
-  border-radius: 15px;
-  padding-left: 15px;
 }
 
 .file-window__filters {
