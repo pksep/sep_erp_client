@@ -12,6 +12,7 @@ import {
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
+import { returnKolvoCreate } from '@/utils/operation';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -297,28 +298,22 @@ export const useAssembleStore = defineStore('assemble', {
       this._assembles = [];
       this._assembleCount = 0;
     },
-    updateProcessAssemble(newAssemble) {
-      const index = this._assembles.findIndex(obj => obj.id === newAssemble.id);
+    updateProcessAssemble(newAssemble: any): void {
+      console.log('updateProcessAssemble');
+      const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
+      if (!assembly) return;
 
-      if (index !== -1) {
-        newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
-        if (this._assembles[index]?.current) {
-          const updatedAssemble = newAssemble.tech_process.operations.find(
-            operation => this._assembles[index].current.id === operation.id
-          );
-          this._assembles[index].current = {
-            ...updatedAssemble,
-            createCount: updatedAssemble.marks.reduce((summ, currentMark) => {
-              if (!currentMark.brak) return (summ += currentMark.kol);
-              else return summ;
-            }, 0)
-          };
-        }
-        this._assembles[index].tech_process = newAssemble.tech_process;
-        this._assembles[index].precentCreated = newAssemble.precentCreated;
-        this._assembles[index].kolComplitOperation =
-          newAssemble.kolComplitOperation;
-        this._assembles[index].cbed = newAssemble.cbed;
+      Object.assign(assembly, newAssemble);
+      assembly.precentCreated = precentWorksAsOperation(newAssemble);
+
+      if (assembly?.current) {
+        const updatedOperations = newAssemble.tech_process.operations.find(
+          operation => assembly.current.id === operation.id
+        );
+        assembly.current = {
+          ...updatedOperations,
+          createCount: returnKolvoCreate(updatedOperations)
+        };
       }
     },
     allAssemblePagination(res) {

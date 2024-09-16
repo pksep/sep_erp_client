@@ -278,11 +278,11 @@
               id="th12"
               v-if="metalowork.status !== 'Проведено'"
               :class="
-                returnAStatus(metalowork.status, precentWorks(metalowork)) +
+                returnAStatus(metalowork.status, metalowork.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(metalowork) }}</span>
+              <span>{{ metalowork.precentCreated }}%</span>
               <span class="tooltiptext">{{ metalowork.status }}</span>
             </td>
             <td
@@ -573,10 +573,6 @@ const setAllItemTr = () => {
 
 const returnAStatus = (status, precent = '0') => {
   return returnStatus(status, precent);
-};
-
-const precentWorks = metal => {
-  return metal.precentCreated + '%';
 };
 
 const returnDificits = detal => {
