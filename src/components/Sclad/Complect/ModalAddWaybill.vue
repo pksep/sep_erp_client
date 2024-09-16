@@ -902,9 +902,6 @@
       v-if="state.key_coming"
       :parametrs="state.parametrs"
       @unmount="unmount_waybill"
-      :serch_in_array_detals="state.detal"
-      :serch_in_array_cbeds="state.cbed"
-      :serch_in_array_materials="state.material"
     />
     <ModalNeedShipmentsToSclad
       :id="state.select_izd?.id"

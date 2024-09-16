@@ -346,31 +346,6 @@
       v-if="state.show_position"
       @unmount="unmount_position"
     />
-    <ModalBaseDetal
-      :key="state.detalModalKey"
-      v-if="state.detalModalIs"
-      :getListDetal="state.scladArr"
-      @responsDetal="unmount_product"
-    />
-    <ModalBaseCbed
-      :key="state.cbedModalKey"
-      v-if="state.cbedModalIs"
-      :getListCbed="state.scladArr"
-      @responsCbed="unmount_product"
-    />
-    <ModalAllProduct
-      :key="state.izdModalKey"
-      v-if="state.izdModalIs"
-      :getListCbed="state.scladArr"
-      @unmount="prod => unmount_product([prod], 'prod')"
-    />
-
-    <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :id="state.idForSchipment"
-      :type="state.typeForShipment"
-    />
 
     <ModalKitsList
       v-if="state.selectAssembly?.id && state.kitsListKey"
@@ -401,12 +376,8 @@ import { returnEzName } from '@/utils/edizm';
 import { compareShipmentWorkingDate } from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import { returnTypePosition, posToDeliveries } from '@/utils/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
-import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import { useAssembleStore } from '@/stores/assemble';
 import { useProvidersStore } from '@/stores/providers';
 import { onMounted, reactive, computed, watch } from 'vue';
@@ -429,10 +400,7 @@ const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalComingProps>(), {
-  parametrs: 0,
-  serch_in_array_cbeds: () => [],
-  serch_in_array_detals: () => [],
-  serch_in_array_materials: () => []
+  parametrs: 0
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -460,30 +428,10 @@ const state = reactive({
   scladArrSelected: [],
   description: '',
 
-  select_m: null,
-
   loader: false,
   description_loader: '',
 
   typeComing: '',
-  detalModalKey: random(1, 999),
-  detalModalIs: false,
-  cbedModalKey: random(1, 999),
-  cbedModalIs: false,
-  middleware_sclad: [],
-
-  izdModalKey: random(1, 999),
-  izdModalIs: false,
-
-  parametrs_product: null,
-  parametrs_cbed: null,
-  parametrs_detal: null,
-  productModalKey: random(1, 999),
-
-  idForSchipment: null,
-  typeForShipment: null,
-  shipmentKey: null,
-
   kitsListKey: null,
   selectAssembly: null,
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
@@ -511,25 +459,6 @@ watch(
       editVariable();
       state.sclad = false;
     }
-    // state.scladArr = [];
-    // state.middleware_sclad = [];
-    // state.scladArrSelected = [];
-    // state.selected_products = [];
-    // state.product = [];
-
-    // if (news == 'Металлообработка') {
-    //   state.loader = true;
-    //   metalWorkingStore.clearAllMetallworkingData();
-    //   await metalWorkingStore.fetchMetaloworking();
-    //   formingMetatall();
-    //   state.loader = false;
-    // } else if (news === 'Сборка') {
-    //   state.loader = true;
-    //   assembleStore.clearAssemble();
-    //   await assembleStore.fetchAssemble();
-    //   formingAss();
-    //   state.loader = false;
-    // } else editVariable();
   }
 );
 
@@ -607,152 +536,11 @@ const unmount_position = position_list => {
   }
 };
 
-const unmount_product = (arr, typeProd = '') => {
-  if (!arr || !arr.length) return false;
-  for (const item of arr) {
-    const obj = state.typeComing == 'Металлообработка' ? item.det : item.cb;
-    const type = state.typeComing == 'Металлообработка' ? 'met' : 'cbed';
-
-    state.scladArr.push({
-      designation: item?.designation,
-      name: obj?.name || item.name,
-      id: obj?.id || item.id,
-      kol: item?.kol || 1,
-      units_type: 1,
-      description: '',
-      sum: 0,
-      date: '-',
-      number_order: '-',
-      type: typeProd || type,
-      ban: obj.ban
-    });
-  }
-};
-
-const formingMetatall = () => {
-  metalWorkingStore.sortMetalloworkignByPrecent();
-
-  for (const item of state.getMetaloworkings) {
-    if (!item?.detal?.designation || !item?.detal?.name || !item?.detal?.id)
-      continue;
-
-    if (props.serch_in_array_detals.length) {
-      let find = false;
-
-      for (const det of props.serch_in_array_detals) {
-        if (det.id == item.detal.id) find = true;
-      }
-      if (!find) continue;
-    }
-
-    state.scladArr.push({
-      designation: item?.detal?.designation,
-      name: item?.detal?.name,
-      id: item?.detal?.id,
-      kol: item.kolvo_shipments - item.kolvo_create || 1,
-      ez: 1,
-      description: '',
-      sum: 0,
-      date: compareShipmentWorkingDate(item),
-      number_order: item.number_order || '-',
-      worker_id: item.id,
-      type: 'met',
-      ban: item.detal.ban,
-      precent: item.precentCreated,
-      status: item.status,
-      kolvo_shipments: item.kolvo_shipments,
-      kolvo_create: item.kolvo_create
-    });
-  }
-};
-
 const deleteOneSelectItem = item => {
   if (item.type === 'detal')
     toggleSelect(item, state.getMetaloworkings, state.scladArrSelected);
   else toggleSelect(item, state.getAssembles, state.scladArrSelected);
 };
-
-const formingAss = () => {
-  for (const item of state.getAssembles) {
-    if (props.serch_in_array_cbeds.length) {
-      let find = false;
-
-      for (const det of props.serch_in_array_cbeds) {
-        if (det.id == item.cbed?.id) find = true;
-      }
-      if (!find) continue;
-    }
-
-    const submitted = item?.submitted || 0; // 1
-    const remain = item.kolvo_shipments - item.kolvo_create; // 4
-    const diff = submitted - item.kolvo_create;
-
-    let kol;
-    if (diff < 0) kol = 0;
-    else if (submitted > remain) kol = remain;
-    else kol = diff;
-
-    state.scladArr.push({
-      designation: item?.cbed.designation,
-      name: item?.cbed?.name,
-      id: item?.cbed.id,
-      kol: kol,
-      ez: 1,
-      description: '',
-      sum: 0,
-      date: compareShipmentWorkingDate(item),
-      number_order: item.number_order || '-',
-      worker_id: item.id,
-      type: item.type_izd == 'cbed' ? 'cbed' : 'prod',
-      ban: item?.cbed?.ban,
-      precent: 0,
-      status: item.status,
-      kolvo_shipments: item.kolvo_shipments,
-      kolvo_create: item.kolvo_create,
-      collected: item.collected,
-      submitted: item.submitted
-    });
-  }
-};
-
-// const moreMinNull = num => {
-//   return moreMinusNum(num);
-// };
-
-// const returnAStatus = (status, precent) => {
-//   return returnStatus(status, precent);
-// };
-
-// const keySearch = str => {
-//   if (!state.middleware_sclad.length) state.middleware_sclad = state.scladArr;
-
-//   state.scladArr = state.middleware_sclad.filter(
-//     el =>
-//       String(el.designation).slice(0, String(str).length) == String(str) ||
-//       el.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-//   );
-// };
-
-// const openModalDetal = () => {
-//   state.scladArr = [];
-//   state.middleware_sclad = [];
-//   state.detalModalKey = random(1, 999);
-//   state.detalModalIs = true;
-// };
-
-// const openCbedModal = () => {
-//   state.scladArr = [];
-//   state.middleware_sclad = [];
-//   state.cbedModalKey = random(1, 999);
-//   state.cbedModalIs = true;
-// };
-
-// const openIzdModal = () => {
-//   state.scladArr = [];
-//   state.middleware_sclad = [];
-//   state.izdModalKey = random(1, 999);
-//   state.izdModalIs = true;
-// };
 
 const returnEzNames = ez => {
   return returnEzName(ez);
@@ -911,62 +699,6 @@ const editKol = (inx, val, arr) => {
 const editSum = (inx, val) => {
   state.product[inx].sum = val;
 };
-
-const showInformIzdel = (id, type) => {
-  if (type == 'cbed') {
-    if (id) {
-      state.parametrs_cbed = id;
-      state.cbedModalKey = random(1, 999);
-    }
-  }
-  if (type == 'prod') {
-    if (id) {
-      state.parametrs_product = id;
-      state.productModalKey = random(1, 999);
-    }
-  }
-  if (type == 'met' || type == 'detal') {
-    if (id) {
-      state.parametrs_detal = id;
-      state.detalModalKey = random(1, 999);
-    }
-  }
-};
-
-// const returnShipmentsDateModal = async prod => {
-//   state.loader = true;
-//   const { type } = prod;
-//   const { id } = prod;
-//   if (!id || !type)
-//     return showMessage('', 'Не удалось получить заказы #1', 'i');
-
-//   if (type == 'cbed') state.typeForShipment = EntityTypes.cbed;
-//   if (type == 'prod') state.typeForShipment = EntityTypes.product;
-
-//   if (type == 'met' || type == 'detal') {
-//     state.typeForShipment = EntityTypes.detal;
-//   }
-
-//   state.typeForShipment = type;
-//   state.idForSchipment = id;
-//   state.shipmentKey = random(1, 999);
-
-//   state.loader = false;
-// };
-
-// const getMaxValue = ({
-//   type,
-//   kolvo_create,
-//   collected,
-//   kolvo_shipments,
-//   kol
-// }) => {
-//   if (type == 'cbed' || type == 'prod') {
-//     return moreMinusNum(collected - kolvo_create);
-//   }
-
-//   return kolvo_shipments || kol || 0;
-// };
 
 onMounted(async () => {
   state.loader = true;
