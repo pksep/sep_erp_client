@@ -102,7 +102,7 @@
                 ' tooltip center'
               "
             >
-              {{ precentWorksAsOperation(prod) }} %
+              {{ precentWorksAsOperation(prod) }}
             </td>
             <!-- процент готовности -->
             <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
