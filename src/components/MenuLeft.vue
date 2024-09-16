@@ -1,8 +1,6 @@
 <template>
   <nav class="menu">
-    <YScroll
-      :style="{ width: '230px', height: '90vh' }"
-    >
+    <YScroll :style="{ width: '230px', height: '90vh' }">
       <ul class="menu__list">
         <li
           v-if="state.hasAcess('baseProduct', 'read')"

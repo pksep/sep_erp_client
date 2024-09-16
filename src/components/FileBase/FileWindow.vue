@@ -19,8 +19,8 @@
       </YButton>
     </div>
 
-    <YScroll :style="{ height: '100%' }">
-      <div class="file-window__table-scroll" ref="scrollRef">
+    <div class="file-window__table-scroll" ref="scrollRef">
+      <YScroll :style="{ width: '59.5rem', height: '50vh' }">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -28,8 +28,8 @@
           @dbPushFile="dbPushFile"
           @keySearch="keySearch"
         />
-      </div>
-    </YScroll>
+      </YScroll>
+    </div>
     <Loader v-if="state.loader" />
   </div>
 </template>

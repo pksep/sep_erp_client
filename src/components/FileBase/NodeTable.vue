@@ -153,7 +153,6 @@ th {
   height: auto;
 }
 
-
 table.table-yui-kit tr.table-yui-kit__tr {
   color: black;
   &:hover,
