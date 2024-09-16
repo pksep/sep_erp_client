@@ -9,3 +9,8 @@ export class GetRemainsProductDto {
   page: number;
   searchString: number;
 }
+
+export class GetIncludeProductDto {
+  id: number;
+  includes?: string[] = [];
+}
