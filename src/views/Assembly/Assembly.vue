@@ -226,7 +226,9 @@
               />
             </td>
             <td class="center" id="th3">
-              <strong>{{ assemble.type_izd == 'product' ? 'Изд.' : 'СБ' }}</strong>
+              <strong>{{
+                assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
+              }}</strong>
             </td>
             <td npo-copy npo-copy-content id="th4">
               {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
