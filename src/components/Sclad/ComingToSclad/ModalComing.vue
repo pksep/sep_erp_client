@@ -691,7 +691,14 @@ const editDesignation = (inx, val, arr) => {
 
 const editKol = (inx, val, arr) => {
   const check = toNumber(val);
-  if (!check) return (arr[inx].kol = 0);
+  if (isNaN(check) || check < 1) {
+    showMessage(
+      '',
+      'Значение должно быть числом и не может быть меньше 1',
+      'w'
+    );
+    return (arr[inx].kol = 0);
+  }
 
   arr[inx].kol = toNumber(val);
 };

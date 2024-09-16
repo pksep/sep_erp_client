@@ -47,7 +47,7 @@
                 @unmount_db_set_detal="infoDetal"
                 :listDetal="state.oneProductListDetal"
               />
-              <p class="btn_align_p">
+              <p v-if="props.isShowDetal" class="btn_align_p">
                 <button
                   class="btn-small btn-add"
                   @click="selectElement('detal')"
@@ -176,7 +176,8 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
-  selectIsMany: false
+  selectIsMany: false,
+  isShowDetal: true
 });
 
 const state = reactive({

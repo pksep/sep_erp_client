@@ -336,7 +336,7 @@
             </td>
             <!-- Сделано шт. -->
             <td :rowspan="tdRowspan(ass)" id="th11" class="center">
-              {{ moreMinusNum(ass.kolvo_shipments - ass.current.createCount) }}
+              {{ countBeforeOperation(ass.current, ass) }}
             </td>
             <!-- Осталось шт. -->
             <td
@@ -350,7 +350,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.preTime || 0 }}
+              {{ ass.current?.preTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -358,7 +358,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.helperTime || 0 }}
+              {{ ass.current?.helperTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -366,7 +366,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.mainTime || 0 }}
+              {{ ass.current?.mainTime || 0 }}
             </td>
             <td
               v-if="!ass?.current?.marks?.length"
@@ -450,8 +450,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@/utils/methods';
-import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -471,6 +469,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
+import { countBeforeOperation } from '@/utils/operation';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -577,9 +576,6 @@ const unmount_operation_path = async assemble => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assemblySet && state.assemblySet?.marks)
-      state.assemblySet?.marks.push(res);
-
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
@@ -617,15 +613,6 @@ const openObject = (cbed, type) => {
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
   state.description = description;
-};
-
-const getTime = operation => {
-  if (!operation) {
-    showMessage('', 'Нет оп =>ераций', 'w');
-    return null;
-  }
-  const ot = new OperationTime(operation);
-  return ot;
 };
 
 const returnStatus = ass => {

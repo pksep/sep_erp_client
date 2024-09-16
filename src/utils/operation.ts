@@ -4,6 +4,7 @@ import {
   dateToFormat
 } from '@/utils/index';
 import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
+import { moreMinusNum } from './methods';
 
 /**
  * 
@@ -43,8 +44,8 @@ export function afterAndBeforeOperation(tp, operation_id, type = 'all') {
     }
   }
 
-  if (type == 'before') return beforeOperation;
-  else if (type == 'after') return afterOperation;
+  if (type === 'before') return beforeOperation;
+  else if (type === 'after') return afterOperation;
   else
     return {
       before: beforeOperation,
@@ -129,14 +130,8 @@ export function workingForMarks(operation, marks: any[]): number {
   return count;
 }
 
-export function returnKolvoBefore(oper): number {
-  const create = this.returnKolvoCreate(oper);
-  return this.$props.izdeles.kolvo_shipments - create < 0
-    ? 0
-    : this.$props.izdeles.kolvo_shipments - create;
-}
 /**
- *
+ * Возвращает актуальное количество сделанных отметок по операции
  * @param {*} oper
  * @returns number
  */
@@ -144,7 +139,12 @@ export function returnKolvoCreate(oper: any, brakConsider = true): number {
   if (!oper?.marks?.length) return 0;
 
   return oper.marks.reduce((kol: number, mark: any) => {
-    return kol + (brakConsider && mark.brak ? 0 : mark.kol);
+    return (
+      kol +
+      (brakConsider && mark.brak
+        ? 0
+        : moreMinusNum(mark.kol - mark.quantity_shipped))
+    );
   }, 0);
 }
 
@@ -282,3 +282,21 @@ export function returnStatus(
   if (status == statusWorkingsEnum.process) return 'work_operation';
   return 'delete_operation';
 }
+
+/**
+ * Возвращает количество необходимое для выполнения операции
+ * @param operation
+ * @param productionOperation
+ * @returns
+ */
+export const countBeforeOperation = (
+  operation: any,
+  productionOperation: any
+): number => {
+  const create = returnKolvoCreate(operation, false);
+  return moreMinusNum(
+    productionOperation.kolvo_shipments -
+      productionOperation.kolvo_create -
+      create
+  );
+};

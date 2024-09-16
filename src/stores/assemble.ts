@@ -432,7 +432,10 @@ export const useAssembleStore = defineStore('assemble', {
     },
     addMarksForAssembly(newMarks) {
       for (const item of this._assembles) {
-        if (item.id === newMarks.assemble_id) item.current.marks.push(newMarks);
+        if (item.id === newMarks.assemble_id) {
+          item.current.createCount += newMarks.kol;
+          item.current.marks.push(newMarks);
+        }
       }
     }
   }
