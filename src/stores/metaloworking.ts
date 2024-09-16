@@ -9,6 +9,7 @@ import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
+import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -114,6 +115,21 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
+    async fetchMetaloworkingComing(data: GetMetaloworkingComingDto) {
+      const res = await Req(`api/metaloworking/coming/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addMetallworkingPagination(result);
+    },
+
     /**
      * Получаем excel таблицу Металлообработку в blob
      * @returns
@@ -127,6 +143,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     },
     clearMetallworking() {
       this._metaloworkings = [];
+      this._metaloworkingsCount = 0;
     },
     clearAllMetallworkingData() {
       this._metaloworkings = [];
@@ -168,6 +185,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
         metal => metal.id != id
       );
     },
+
     allMetaloworkingOperation(result) {
       this._metaloworkings = [];
       const arr = [];
