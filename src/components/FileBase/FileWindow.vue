@@ -91,7 +91,9 @@ const fetchFiles = async () => {
 
 const changeCategoriesType = async (item: string): void => {
   const categoriestTitle =
-    item !== 'PDF' || item !== 'DXF' ? String(item).slice(-3).split(')')[0] : item;
+    item !== 'PDF' || item !== 'DXF'
+      ? String(item).slice(-3).split(')')[0]
+      : item;
   await getType(categoriestTitle);
 };
 
