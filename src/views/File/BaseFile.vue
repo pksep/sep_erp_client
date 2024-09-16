@@ -212,7 +212,7 @@ h3.base-file__heading {
 div.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
-  gap: 2.2rem;
+  gap: 2.6rem;
   width: 59.5em;
 }
 

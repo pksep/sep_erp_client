@@ -1,6 +1,6 @@
 <template>
   <div class="node-table">
-    <YScroll :style="{ height: '69.5vh' }">
+    <YScroll :style="{ height: '600px' }">
       <div class="node-table__accessory">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
@@ -10,7 +10,7 @@
               <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
               <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
             </summary>
-            <div class="scroll-table table-fbp">
+            <div class="node-table__tables">
               <table class="table-yui-kit" v-if="accessory.props.length != 0">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th table-yui-kit__th-number">№</th>
@@ -145,19 +145,24 @@ const setProvider = (provider, e) => {
 <style scoped>
 .node-table {
   display: grid;
+  height: 620px;
   & .node-table__btns {
+    margin-top: 0.625rem;
     justify-self: end;
   }
 }
 
-th {
-  width: 35em;
-}
-
-.table-fbp {
+.node-table__tables {
   width: 100%;
+  overflow: hidden;
   max-height: 250px;
   height: auto;
+  & th {
+    width: 35em;
+  }
+  & .table-yui-kit__th-number {
+    width: 68px;
+  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -173,10 +178,10 @@ table.table-yui-kit tr.table-yui-kit__tr {
   display: flex;
   flex-direction: column;
   width: 35em;
+  height: 100%;
   padding: 0 20px;
   background: white;
   border-radius: 5px;
-  height: 100%;
   overflow: auto;
   & h3 {
     align-self: center;
@@ -188,7 +193,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 details.details-yui-kit {
   padding: 15px;
   border-radius: 5px;
-  margin-bottom: 0.63rem;
+  margin-bottom: 0.625rem;
   color: #6498ec;
   background: #f9fbff;
   &:hover {
@@ -232,12 +237,7 @@ summary::-webkit-details-marker {
   display: none;
 }
 
-.table-yui-kit__th-number {
-  width: 68px;
-}
-
 .button-yui-kit {
-  margin-top: 1rem;
   height: 40px;
   border: none;
 }
