@@ -19,8 +19,8 @@
       </YButton>
     </div>
 
-    <div class="file-window__table-scroll" ref="scrollRef">
-      <YScroll :style="{ width: '59.5rem', height: '50vh' }">
+    <div class="file-window__table">
+      <YScroll class="file-window__table-scroll" :style="{ width: '58.7rem', height: '50vh' }" ref="scrollRef">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -182,7 +182,7 @@ const callPagination = event => {
     allFilesLength: state.filesByParams.length,
     changeIsScrol: changeScroll,
     isScrolling: state.isScrolling,
-    scrollElement: '.table-scroll-yui',
+    scrollElement: '.file-window__table-scroll',
     el: document
   });
 };
@@ -195,7 +195,7 @@ onMounted(async () => {
   await fetchFiles();
   state.loader = false;
 
-  scrollRef.value = document.querySelector('.table-scroll-yui');
+  scrollRef.value = document.querySelector('.file-window__table-scroll');
   nextTick(() => {
     if (scrollRef.value) {
       scrollRef.value.addEventListener('scroll', callPagination);
@@ -213,11 +213,12 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.file-window__table-scroll {
+.file-window__table {
   display: grid;
   justify-items: center;
   align-items: center;
   padding: 0.05rem 0.75rem;
+  width: 59.5rem;
   height: 50vh;
   overflow-y: auto;
   overflow-x: hidden;

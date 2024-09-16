@@ -1,7 +1,7 @@
 <template>
-  <div>
-    <YScroll :style="{ height: '69.4vh' }">
-      <div class="accessory">
+  <div class="node-table">
+    <YScroll :style="{ height: '69.5vh' }">
+      <div class="node-table__accessory">
         <h3>Принадлежность</h3>
         <template v-for="accessory of infoAccessories" :key="accessory.name">
           <details class="details-yui-kit">
@@ -58,7 +58,7 @@
         </template>
       </div>
     </YScroll>
-    <div class="btn-control">
+    <div class="node-table__btns">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="uploadCloud" />
@@ -143,6 +143,13 @@ const setProvider = (provider, e) => {
 </script>
 
 <style scoped>
+.node-table {
+    display: grid;
+    & .node-table__btns {
+        justify-self: end;
+    }
+}
+
 th {
   width: 35em;
 }
@@ -162,13 +169,15 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
-.accessory {
+.node-table__accessory {
   display: flex;
   flex-direction: column;
   width: 35em;
   padding: 0 20px;
   background: white;
   border-radius: 5px;
+  height: 100%;
+  overflow: auto;
   & h3 {
     align-self: center;
     margin-top: 15px;

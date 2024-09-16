@@ -1274,15 +1274,15 @@ textarea {
   font-weight: bold;
 }
 
-div.accessory,
-.file-window__table-scroll {
+div.node-table__accessory,
+.file-window__table {
   & ::-webkit-scrollbar {
     display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
   }
 }
 
-div.accessory,
-.file-window__table-scroll {
+div.node-table__accessory,
+.file-window__table {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
