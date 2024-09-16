@@ -3,4 +3,4 @@ export enum StatusKitsEnum {
   processing = 'Выполняется',
   ready = 'Готово'
 }
-export type returnCountIzdType = 'prod' | 'material' | 'cbed' | 'det';
+export type returnCountIzdType = 'product' | 'material' | 'cbed' | 'det';

@@ -80,7 +80,7 @@
               />
             </td>
             <td class="center" id="th3">
-              <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
+              <strong>{{ assemble.type_izd == 'product' ? 'Изд.' : 'СБ' }}</strong>
             </td>
             <td npo-copy npo-copy-content id="th4">
               {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
@@ -363,7 +363,7 @@ const unmount_select_object = async data => {
 
   let children_cbeds = null;
   // Получить всех детей по выбранному объекту
-  if (select_type == 'prod') {
+  if (select_type == 'product') {
     const { cbeds } = await productStore.getAllChildrensListProduct({
       product_id: obj.id
     });

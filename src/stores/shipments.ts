@@ -442,11 +442,11 @@ export const useShipmentStore = defineStore('shipments', {
 
       this._shComplits = this._strSortComplit;
       this._shComplits = this._shComplits.filter(el => {
-        const prod = el?.shipments?.product?.articl;
-        if (prod && el.number_complit) {
+        const productArticl = el?.shipments?.product?.articl;
+        if (productArticl && el.number_complit) {
           return (
-            prod.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-            prod.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
+            productArticl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+            productArticl.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
             el.number_complit.slice(0, str.length).toLowerCase() ==
               str.toLowerCase() ||
             el.number_complit.toLowerCase().indexOf(str.toLowerCase(), 0) != -1

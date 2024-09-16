@@ -584,7 +584,7 @@ const showInformIzdel = ass => {
   if (type_izd === 'cbed') {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
-  } else if (type_izd === 'prod') {
+  } else if (type_izd === 'product') {
     state.parametrs_product = cbed.id;
     state.productModalKey = random(1, 999);
   }

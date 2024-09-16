@@ -226,7 +226,7 @@ onMounted(async () => {
   state.parents = await deficitStore.fetchMatRemParent(props.mat_id);
   if (!state.parents) return destroyModalF();
 
-  state.products = state.parents.filter(el => el.type == 'prod');
+  state.products = state.parents.filter(el => el.type == 'product');
   state.cbeds = state.parents.filter(el => el.type == 'cbed');
   state.detals = state.parents.filter(el => el.type == 'detal');
 

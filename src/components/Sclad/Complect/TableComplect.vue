@@ -87,7 +87,7 @@
               @dblclick="addWaybill()"
             >
               {{
-                props.type === 'prod' ? ass.cbed.articl : ass.cbed.designation
+                props.type === 'product' ? ass.cbed.articl : ass.cbed.designation
               }}
             </td>
             <td

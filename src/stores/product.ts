@@ -265,17 +265,17 @@ export const useProductStore = defineStore('product', {
       this._select_product = product;
     },
     deleteProductById(id) {
-      this._product = this._product.filter(prod => prod.id != id);
+      this._product = this._product.filter(product => product.id != id);
     },
     searchProduct(str) {
       if (!this._filterProduct.length) this._filterProduct = this._product;
       this._product = this._filterProduct;
       return (this._product = this._product.filter(
-        prod =>
-          prod.articl?.slice(0, str.length).toLowerCase() ==
+        product =>
+          product.articl?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase() ||
-          prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-          prod.designation?.slice(0, str.length).toLowerCase() ==
+            product.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
+            product.designation?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase()
       ));
     },

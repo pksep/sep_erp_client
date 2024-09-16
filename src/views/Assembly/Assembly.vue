@@ -9,7 +9,7 @@
       <select class="btn-small select-small" v-model="state.sort_type">
         <option :value="AssembleFilterTypeIzd.all">Все</option>
         <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
-        <option :value="AssembleFilterTypeIzd.prod">Изделия</option>
+        <option :value="AssembleFilterTypeIzd.product">Изделия</option>
       </select>
 
       <strong style="margin-left: 20px">Готовность к сборке:</strong>
@@ -226,7 +226,7 @@
               />
             </td>
             <td class="center" id="th3">
-              <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
+              <strong>{{ assemble.type_izd == 'product' ? 'Изд.' : 'СБ' }}</strong>
             </td>
             <td npo-copy npo-copy-content id="th4">
               {{ assemble?.cbed?.designation || 'Нет Обозначения' }}

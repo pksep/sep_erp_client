@@ -8,7 +8,7 @@ const shipmentForIzd = state => {
     izd: any,
     type: returnCountIzdType
   ): number => {
-    if (type == 'prod') return item.kol || 0;
+    if (type == 'product') return item.kol || 0;
     if (type == 'material') return item.shipments_material || 0;
 
     try {

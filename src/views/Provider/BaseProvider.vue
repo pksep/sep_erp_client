@@ -333,8 +333,8 @@ const clearFilterByNode = () => {
 const getDetals = order => {
   if (order.product) {
     try {
-      const prod = JSON.parse(order.product);
-      state.detals_order = prod;
+      const product = JSON.parse(order.product);
+      state.detals_order = product;
     } catch (e) {
       console.error(e);
     }

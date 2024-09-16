@@ -24,14 +24,14 @@
       </tr>
     </tbody>
     <tr
-      v-for="prod in state.allProduct"
-      :key="prod"
+      v-for="product in state.allProduct"
+      :key="product"
       class="td-row"
-      @click="e => setObject(prod, (e.target as HTMLElement).parentElement)"
+      @click="e => setObject(product, (e.target as HTMLElement).parentElement)"
     >
-      <td>{{ prod.designation }}</td>
-      <td>{{ prod.articl }}</td>
-      <td>{{ prod.name }}</td>
+      <td>{{ product.designation }}</td>
+      <td>{{ product.articl }}</td>
+      <td>{{ product.name }}</td>
     </tr>
   </table>
 
@@ -57,13 +57,13 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct)
 });
 
-const setObject = (prod, e) => {
-  state.selected = prod;
+const setObject = (product, e) => {
+  state.selected = product;
   state.tr = eSelectSpan(state.tr, e);
 
-  if (!prod.id) return false;
+  if (!product.id) return false;
 
-  state.parametrs_product = prod.id;
+  state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
 

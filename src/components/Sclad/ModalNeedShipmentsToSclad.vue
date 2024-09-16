@@ -152,7 +152,7 @@ const showShipments = (izd, type) => {
 const openModalInformation = (type, _id) => {
   state.modal_info_props_id = _id;
 
-  if (type == 'prod') state.product_info_key = random(1, 999);
+  if (type == 'product') state.product_info_key = random(1, 999);
   else if (type == 'cbed') state.cbed_info_key = random(1, 999);
 };
 
@@ -173,7 +173,7 @@ onMounted(async () => {
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
-    item.type = 'prod';
+    item.type = 'product';
     state.parents.push(item);
 
     state.all_needs_count += item.needs_for_izd_sclad;

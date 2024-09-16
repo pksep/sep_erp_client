@@ -258,7 +258,7 @@ const openInformationModal = item => {
 
   if (item?.type_izd) {
     if (item.type_izd === IzdType.cbed) state.randomKeyCbedModal = uuidv4();
-    if (item.type_izd === 'prod') state.randomKeyProductModal = uuidv4();
+    if (item.type_izd === IzdType.product) state.randomKeyProductModal = uuidv4();
     return;
   }
 

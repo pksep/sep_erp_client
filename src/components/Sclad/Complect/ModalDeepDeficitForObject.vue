@@ -750,7 +750,7 @@ const pushingComplect = async () => {
   const includes_detals = ['materials'];
 
   const { detals, cbeds, materials } =
-    props.assembly.type_izd === 'prod'
+    props.assembly.type_izd === 'product'
       ? await productStore.getAllChildrensListProduct({
           product_id: state.izdel.id,
           is_appended_materials: true,

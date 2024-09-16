@@ -8,7 +8,7 @@ export enum TypeComing {
 
 export enum AssemblyTypeIzdEnum {
   cbed = 'cbed',
-  prod = 'prod'
+  prod = 'product'
 }
 
 export interface IModalEditTreatmentProps {
@@ -31,7 +31,7 @@ export interface IModalNeedShipmentsToScladProps {
 }
 
 export interface IModalNormTimeOperationProps {
-  type: 'cbed' | 'det' | 'prod';
+  type: 'cbed' | 'det' | 'product';
   izdelie: any;
 }
 
@@ -45,7 +45,7 @@ export interface IModalShipmentsToIzedProps {
 export interface IModalStartProductionProps {
   parametrs: {
     izd: any;
-    type: 'cbed' | 'detal' | 'prod';
+    type: 'cbed' | 'detal' | 'product';
   };
 }
 

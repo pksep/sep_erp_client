@@ -15,7 +15,7 @@
               <p class="btn_align_p" v-if="props.enum == 'three'">
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('prod')"
+                  @click="selectElement('product')"
                 >
                   Выбрать
                 </button>
@@ -298,7 +298,7 @@ const selectElement = async type => {
       modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
     });
     if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
-  } else if (type === 'prod') {
+  } else if (type === 'product') {
     selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]

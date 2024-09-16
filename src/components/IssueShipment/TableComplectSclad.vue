@@ -265,7 +265,7 @@ const openWaybillModal = async shipments => {
   const { productId } = shipments;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
-    type_izd: 'prod'
+    type_izd: 'product'
   });
   state.selectedAss = assembly;
   state.loader = false;

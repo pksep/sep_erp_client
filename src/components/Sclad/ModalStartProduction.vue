@@ -45,7 +45,7 @@
             <tr v-for="(izd, idx) of state.komplect" :key="idx">
               <td class="center" v-if="props.parametrs.type == 'cbed'">СБ</td>
               <td class="center" v-if="props.parametrs.type == 'detal'">Д</td>
-              <td class="center" v-if="props.parametrs.type == 'prod'">И</td>
+              <td class="center" v-if="props.parametrs.type == 'product'">И</td>
               <td>{{ izd.designation }}</td>
               <td>{{ izd.name }}</td>
               <td class="center">{{ izd.shipments_kolvo }}</td>
@@ -163,7 +163,7 @@ const start = async () => {
     data['my_kolvo'] = komplect.my_kolvo;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
-    if (props.parametrs.type == 'cbed' || props.parametrs.type == 'prod') {
+    if (props.parametrs.type == 'cbed' || props.parametrs.type == 'product') {
       working.push({
         ...data,
         object_id: komplect.id

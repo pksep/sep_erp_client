@@ -71,7 +71,7 @@ onMounted(async () => {
       props.izdelie.id
     );
     state.tp = techProcesses;
-  } else if (type == 'prod') {
+  } else if (type == 'product') {
     const { techProcesses } = await productStore.getOneProductTechProcess(
       props.izdelie.id
     );

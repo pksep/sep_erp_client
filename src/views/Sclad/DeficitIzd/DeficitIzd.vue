@@ -227,7 +227,7 @@
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.select_izd"
-      :type="'prod'"
+      :type="'product'"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
@@ -405,7 +405,7 @@ const start = () => {
     return showMessage('', 'Для начала выберите Изделие', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
-    type: 'prod'
+    type: 'product'
   };
   state.startProductionModalKey = random(1, 999);
 };
