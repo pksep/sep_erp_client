@@ -272,7 +272,6 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { dateToFormat } from '@/utils';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
