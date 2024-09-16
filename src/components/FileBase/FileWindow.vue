@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 
 const categoriesFiles = ['Все', 'Архив', 'Без связи', 'Без типа'];
