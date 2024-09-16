@@ -66,7 +66,7 @@
                 :key="prod"
                 class="td-row"
               >
-                <td>{{ prod.art }}</td>
+                <td>{{ prod.designation }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">шт</td>
                 <td class="center">
@@ -84,7 +84,7 @@
                     :value="prod.kol"
                   />
                 </td>
-                <td class="center">{{ prod.date }}</td>
+                <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
               </tr>
             </table>
           </div>
@@ -140,7 +140,10 @@
 import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/utils/edizm';
-import { returnTypePosition } from '@/utils/methods';
+import {
+  compareShipmentWorkingDate,
+  returnTypePosition
+} from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
@@ -235,7 +238,6 @@ onMounted(async () => {
     state.loader = false;
 
     if (!waybill) destroyModalF();
-    console.log('waybill: ', waybill);
     state.waybill = waybill;
   }
   state.loader = false;

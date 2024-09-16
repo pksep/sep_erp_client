@@ -95,7 +95,7 @@
             </td>
             <!-- Заказано -->
             <td class="center" id="th7">
-              {{ returnFirstDate(assemble) }}
+              {{ compareShipmentWorkingDate(assemble) }}
             </td>
             <!-- Дата план. отгрузки -->
             <td class="center" id="th8">
@@ -254,7 +254,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
@@ -509,14 +509,6 @@ const openIzd = ass => {
     state.parametrs_product = id;
     state.productModalKey = random(1, 999);
   }
-};
-
-const returnFirstDate = ass => {
-  const { shipments } = ass?.cbed;
-
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
 };
 
 const toSetOrdersAss = work => {
