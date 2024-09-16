@@ -14,10 +14,12 @@
         </span>
       </span>
     </div>
-      <div :class="`base-pagination-table ${props.type}`" ref="scrollRef">
-        <MiniLoader v-if="state.loader" />
-        <h3>{{ props.title }}</h3>
-        <YScroll :style="{ width: props.width, height: '62vh' }">
+    <div :class="`base-pagination-table ${props.type}`" ref="scrollRef">
+      <MiniLoader v-if="state.loader" />
+      <h3>{{ props.title }}</h3>
+      <YScroll
+        :style="{ width: addPxValues(props.width, '-5px'), height: '62vh' }"
+      >
         <table
           class="table-yui-kit"
           :style="{ width: addPxValues(props.width, '-24px') }"
@@ -38,8 +40,8 @@
             <tr class="table-yui-kit__empty"></tr>
           </tbody>
         </table>
-        </YScroll>
-      </div>
+      </YScroll>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -256,5 +258,10 @@ table.table-yui-kit th.table-yui-kit__th {
   &:last-child {
     border-right: 0.5px solid #e0e0e0;
   }
+}
+
+.ps__thumb-x,
+.ps__rail-x {
+  display: none;
 }
 </style>
