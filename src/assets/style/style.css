@@ -1286,3 +1286,27 @@ div.node-table__accessory,
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
+
+/* TODO: MOVE OR REMOVE THIS BLOCK */
+.select-small {
+  width: 98%;
+}
+.container {
+  flex-direction: column;
+  padding: 10px;
+  margin: 40px;
+  margin-left: 260px;
+  padding-top: 40px;
+}
+th {
+  border: 1px solid #d3d3d3;
+}
+td {
+  border: 1px solid #d3d3d3;
+}
+table {
+  border: 1px solid #d3d3d3;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+/* END TODO */

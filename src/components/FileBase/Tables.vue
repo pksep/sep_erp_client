@@ -18,6 +18,7 @@
         </td>
       </tr>
     </thead>
+
     <tbody class="table-yui-kit__tbody">
       <tr
         v-for="(file, inx) in props.documents"
@@ -77,13 +78,14 @@ const keySearch = str => {
 <style scoped>
 .sticky-head {
   position: sticky;
-  top: -2px;
+  top: 0px;
   background: white;
 }
 
 table.table-yui-kit {
   table-layout: fixed;
   width: 58rem;
+
   height: 450px;
   & .table-yui-kit__empty {
     height: 100%;

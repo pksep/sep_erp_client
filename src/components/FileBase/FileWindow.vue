@@ -1,26 +1,29 @@
 <template>
   <div>
-    <YSwitch
-      :items="categoriesFiles"
-      @click="e => getType('all', e.target)"
-      class="file-window__switch"
-      ref="allFilesLink"
-    />
-    <div class="file-window__buttons">
-      <YButton
-        v-for="item of state.categories"
-        :key="item.title"
-        :class="{ active: item.active }"
-        type="ghost"
-        size="medium"
+    <div class="file-window__filters">
+      <YSwitch
+        :items="categoriesFiles"
+        @click="e => getType('all', e.target)"
+        class="file-window__switch"
+        ref="allFilesLink"
+      />
+
+      <YDropdown
+        :options="state.categories"
         @click="e => changeCategoriesType(item, e.target)"
-      >
-        {{ item.title }}
-      </YButton>
+      />
     </div>
 
-    <div class="file-window__table">
-      <YScroll class="file-window__table-scroll" :style="{ width: '58.7rem', height: '50vh' }" ref="scrollRef">
+    <div class="custom">
+      <YScroll
+        :style="{ height: '50vh', 'padding-right': '15px' }"
+        :railStyle="{
+          y: {
+            right: '4px'
+          }
+        }"
+        ref="scrollRef"
+      >
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -30,6 +33,7 @@
         />
       </YScroll>
     </div>
+
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -38,9 +42,8 @@ import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
-import { ICategoriesFile } from './interfaces/file-window';
 
-const categoriesFiles = ['Все', 'Архив', 'DXF', 'Без связи', 'Без типа'];
+const categoriesFiles = ['Все', 'Архив', 'Без связи', 'Без типа'];
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
@@ -57,11 +60,12 @@ const state = reactive({
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   categories: [
-    { title: 'Медиа (тип МД)', active: false },
-    { title: 'PDF', active: false },
-    { title: 'Конструкторская документация (тип КД)', active: false },
-    { title: 'Чертежи (тип ЧЖ)', active: false },
-    { title: 'Сопутствующие документы (тип СД)', active: false }
+    'Медиа (тип МД)',
+    'DXF',
+    'PDF',
+    'Конструкторская документация (тип КД)',
+    'Чертежи (тип ЧЖ)',
+    'Сопутствующие документы (тип СД)'
   ]
 });
 
@@ -85,14 +89,9 @@ const fetchFiles = async () => {
   });
 };
 
-const changeCategoriesType = async (item: ICategoriesFile, e): void => {
-  state.categories.map(el => (el.active = false));
-  item.active = true;
-
+const changeCategoriesType = async (item: string, e): void => {
   const categoriestTitle =
-    item.title !== 'PDF'
-      ? String(item.title).slice(-3).split(')')[0]
-      : item.title;
+    item !== 'PDF' ? String(item.title).slice(-3).split(')')[0] : item;
   await getType(categoriestTitle, e);
 };
 
@@ -112,10 +111,6 @@ const getType = async (types, e = state.targetLink) => {
       break;
     case 'Без типа':
       types = 'nonType';
-      state.categories.map(el => (el.active = false));
-      break;
-    case 'DXF':
-      types = 'DXF';
       state.categories.map(el => (el.active = false));
       break;
     default:
@@ -226,33 +221,34 @@ onUnmounted(() => {
   border-radius: 15px;
 }
 
-.file-window__buttons {
-  display: flex;
-  flex-direction: row;
-  margin-top: 10px;
-  margin-bottom: 10px;
-  place-content: space-between;
-  button {
-    padding: 11px 13px;
-    height: inherit;
-    font-size: 14px;
-    &:hover {
-      background-color: white;
-    }
-    &.active {
-      background-color: white;
-      color: #77a6ff;
-    }
-  }
-}
-
 .file-window__switch {
-  width: 40% !important;
   gap: 10px;
   font-size: 14px;
 }
 
 :global(.switch-yui-kit-item) {
   width: initial !important;
+}
+
+.custom > div:first-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  padding-bottom: 15px;
+  padding-top: 15px;
+  border-radius: 15px;
+  padding-left: 15px;
+}
+
+.file-window__filters {
+  display: flex;
+  margin-bottom: 15px;
+}
+
+.dropdown-yui-kit {
+  margin-left: 19px;
+  width: 354px !important;
+  height: inherit !important;
 }
 </style>

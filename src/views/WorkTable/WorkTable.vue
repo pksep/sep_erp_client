@@ -83,31 +83,9 @@ onMounted(async () => {
 });
 </script>
 
-<style>
-.select-small {
-  width: 98%;
-}
-.container {
-  flex-direction: column;
-  padding: 10px;
-  margin: 40px;
-  margin-left: 260px;
-  padding-top: 40px;
-}
-table {
-  border: 1px solid #d3d3d3;
-  border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 16px;
-}
+<style scoped>
 .wort-page-table {
   font-size: 16px;
-}
-th {
-  border: 1px solid #d3d3d3;
-}
-td {
-  border: 1px solid #d3d3d3;
 }
 .block-one {
   width: max-content;

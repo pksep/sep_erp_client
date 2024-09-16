@@ -144,10 +144,10 @@ const setProvider = (provider, e) => {
 
 <style scoped>
 .node-table {
-    display: grid;
-    & .node-table__btns {
-        justify-self: end;
-    }
+  display: grid;
+  & .node-table__btns {
+    justify-self: end;
+  }
 }
 
 th {
