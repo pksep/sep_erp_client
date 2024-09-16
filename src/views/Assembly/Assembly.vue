@@ -269,11 +269,11 @@
               id="th10"
               v-if="assemble.status !== 'Проведено'"
               :class="
-                returnStatus(assemble.status, precentWorks(assemble)) +
+                returnStatus(assemble.status, assemble.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(assemble) }}</span>
+              <span>{{ assemble.precentCreated }}</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
@@ -414,7 +414,6 @@ import { statusWorkings } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/utils/operation';
 import {
   computed,
   onBeforeUnmount,
@@ -608,10 +607,6 @@ const printPage = () => {
 
 const moreMinNull = num => {
   return moreMinusNum(num);
-};
-
-const precentWorks = sclad_issue => {
-  return precentWorksAsOperation(sclad_issue);
 };
 
 const returnStatus = (status, precent = null) => {

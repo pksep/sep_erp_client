@@ -303,11 +303,11 @@
                 id="th11"
                 v-if="metalowork.status !== 'Проведено'"
                 :class="
-                  returnStatus(metalowork.status, precentWorks(metalowork)) +
+                  returnStatus(metalowork.status, metalowork.precentCreated) +
                   ' tooltip center'
                 "
               >
-                <span>{{ precentWorks(metalowork) }} </span>
+                <span>{{ metalowork.precentCreated }}% </span>
                 <span class="tooltiptext">{{ metalowork.status }} </span>
               </td>
               <td
@@ -596,10 +596,6 @@ const showInformIzdel = id => {
   if (!id) return false;
   state.parametrs_detal = id;
   state.detalModalKey = random(1, 999);
-};
-
-const precentWorks = metal => {
-  return metal.precentCreated + '%';
 };
 
 const returnFirstDate = metall => {

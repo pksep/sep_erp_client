@@ -135,11 +135,11 @@
               v-if="assemble.status !== 'Проведено'"
               id="th13"
               :class="
-                returnStatus(assemble.status, precentWorks(assemble)) +
+                returnStatus(assemble.status, assemble.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(assemble) }}</span>
+              <span>{{ assemble.precentCreated }}%</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
@@ -261,7 +261,6 @@ import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/utils/operation';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { moreMinusNum, returnDificit } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
@@ -478,10 +477,6 @@ const exportToExcel = async () => {
 
 const moreMinNull = num => {
   return moreMinusNum(num);
-};
-
-const precentWorks = ass => {
-  return precentWorksAsOperation(ass);
 };
 
 const returnStatus = (status, precent = null) => {
