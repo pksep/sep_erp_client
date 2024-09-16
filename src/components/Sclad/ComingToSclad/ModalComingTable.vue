@@ -102,8 +102,9 @@
                 ' tooltip center'
               "
             >
-              {{ prod?.precentCreated || 0 }} %
+              {{ precentWorksAsOperation(prod) }} %
             </td>
+            <!-- процент готовности -->
             <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
           </tr>
         </table>
@@ -151,7 +152,7 @@
 import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
 import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { returnStatus } from '@/utils/operation';
+import { precentWorksAsOperation, returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -270,19 +271,24 @@ const showInformIzdel = (item, type) => {
 const returnShipmentsDateModal = async prod => {
   state.loader = true;
   const { type } = prod;
-  const { id } = prod;
-  if (!id || !type)
-    return showMessage('', 'Не удалось получить заказы #1', 'i');
 
-  if (type == 'cbed') state.typeForShipment = EntityTypes.cbed;
-  if (type == 'prod') state.typeForShipment = EntityTypes.product;
+  if (!type) return showMessage('', 'Не удалось получить заказы #1', 'i');
+
+  if (type == 'cbed') {
+    state.typeForShipment = EntityTypes.cbed;
+    state.idForSchipment = prod.cbed_id;
+  }
+  if (type == 'prod') {
+    state.idForSchipment = prod.product_id;
+    state.typeForShipment = EntityTypes.product;
+  }
 
   if (type == 'met' || type == 'detal') {
+    state.idForSchipment = prod.detal_id;
     state.typeForShipment = EntityTypes.detal;
   }
 
-  state.typeForShipment = type;
-  state.idForSchipment = id;
+  console.log(prod);
   state.shipmentKey = random(1, 999);
 
   state.loader = false;

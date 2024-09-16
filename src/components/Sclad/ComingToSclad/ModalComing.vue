@@ -253,7 +253,7 @@
                 <th>План. дата прихода</th>
               </tr>
               <tr
-                v-for="prod of state.scladArrSelected"
+                v-for="(prod, inx) of state.scladArrSelected"
                 :key="prod"
                 class="td-row"
               >
@@ -269,7 +269,22 @@
                 <td>{{ prod.designation }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">шт</td>
-                <td class="center">{{ prod.kol }}</td>
+                <td class="center">
+                  <input
+                    type="number"
+                    @change="
+                      e =>
+                        editKolMoAss(
+                          inx,
+                          (e.target as HTMLInputElement).value,
+                          state.scladArrSelected
+                        )
+                    "
+                    min="0"
+                    :value="prod.kol"
+                    :max="getMaxValue(prod)"
+                  />
+                </td>
                 <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
               </tr>
             </table>
@@ -373,7 +388,7 @@ import { showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/utils/edizm';
-import { compareShipmentWorkingDate } from '@/utils/methods';
+import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
 import { returnTypePosition, posToDeliveries } from '@/utils/methods';
@@ -538,8 +553,8 @@ const unmount_position = position_list => {
 
 const deleteOneSelectItem = item => {
   if (item.type === 'detal')
-    toggleSelect(item, state.getMetaloworkings, state.scladArrSelected);
-  else toggleSelect(item, state.getAssembles, state.scladArrSelected);
+    toggleSelectReturn(item, state.getMetaloworkings, state.scladArrSelected);
+  else toggleSelectReturn(item, state.getAssembles, state.scladArrSelected);
 };
 
 const returnEzNames = ez => {
@@ -624,7 +639,6 @@ const toggleSelect = (prod, arr, select_arr) => {
     state.kitsListKey = random(1, 999);
     return;
   }
-
   arr.push(prod);
   const index = select_arr.findIndex(
     item => item.id === prod.id && item.designation === prod.designation
@@ -632,6 +646,39 @@ const toggleSelect = (prod, arr, select_arr) => {
   if (index !== -1) {
     select_arr.splice(index, 1);
   }
+};
+
+const toggleSelectReturn = (prod, arr, select_arr) => {
+  const prodDateShipments = compareShipmentWorkingDate(prod);
+
+  if (prodDateShipments === '-') {
+    arr.push(prod);
+  } else {
+    const prodDate = parseDate(prodDateShipments);
+
+    const insertIndex = arr.findIndex(item => {
+      const itemDateShipments = compareShipmentWorkingDate(item);
+      if (itemDateShipments === '-') return false;
+      const itemDate = parseDate(itemDateShipments);
+      return itemDate > prodDate;
+    });
+    if (insertIndex === -1) {
+      arr.push(prod);
+    } else {
+      arr.splice(insertIndex, 0, prod);
+    }
+  }
+
+  const index = select_arr.findIndex(
+    item => item.id === prod.id && item.designation === prod.designation
+  );
+  if (index !== -1) {
+    select_arr.splice(index, 1);
+  }
+};
+const parseDate = dateString => {
+  const [day, month, year] = dateString.split('.');
+  return new Date(year, month - 1, day);
 };
 
 const toggleSelectMetalloworking = prod => {
@@ -687,6 +734,27 @@ const newPosition = () => {
 
 const editDesignation = (inx, val, arr) => {
   arr[inx].designation = val;
+};
+
+const editKolMoAss = (inx, val, arr) => {
+  const check = toNumber(val);
+  if (!check) return (arr[inx].kol = 0);
+
+  arr[inx].kol = toNumber(val);
+};
+
+const getMaxValue = ({
+  type,
+  kolvo_create,
+  collected,
+  kolvo_shipments,
+  kol
+}) => {
+  if (type == 'cbed' || type == 'prod') {
+    return moreMinusNum(collected - kolvo_create);
+  }
+
+  return kolvo_shipments || kol || 0;
 };
 
 const editKol = (inx, val, arr) => {
