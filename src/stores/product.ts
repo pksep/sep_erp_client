@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
+  GetIncludeProductDto,
   GetOneProductDto,
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
@@ -53,7 +54,7 @@ export const useProductStore = defineStore('product', {
      * @example {includes: ['documents'], id}
      * @returns {documents: [], id}
      */
-    async fetchIncludesProduct(data) {
+    async fetchIncludesProduct(data: GetIncludeProductDto) {
       const res = await Req(`api/product/getinclude/${data.id}/`, {
         method: 'post',
         headers: {

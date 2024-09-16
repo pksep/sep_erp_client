@@ -777,7 +777,7 @@ const pushingComplect = async () => {
   for (let cbed of cbeds) {
     cbed = await appendCollectedCountParent(cbed, 'cbed');
 
-    const { assemble } = await cbedStore.getOneCbEdField({
+    const { assemble } = await cbedStore.fetchIncludesCbed({
       includes: ['assemble'],
       id: cbed.id
     });
@@ -970,7 +970,7 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
   state.loader = true;
   const { assemble } =
     parent_type === 'cbed'
-      ? await cbedStore.getOneCbEdField({
+      ? await cbedStore.fetchIncludesCbed({
           id: parent_id,
           includes: ['assemble']
         })
@@ -1030,7 +1030,7 @@ const initFetch = async () => {
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
-        ? await cbedStore.getOneCbEdField({
+        ? await cbedStore.fetchIncludesCbed({
             includes: ['shipments'],
             id: state.izdel.id
           })

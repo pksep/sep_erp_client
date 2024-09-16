@@ -1,7 +1,11 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
-import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
+import {
+  GetIncludeCbedDto,
+  GetOneCbedDto,
+  GetRemainsCbedDto
+} from '@/stores/dto/cbed.dto';
 import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
 
 export const useCbedStore = defineStore('cbed', {
@@ -124,8 +128,8 @@ export const useCbedStore = defineStore('cbed', {
      * @example {fields: 'documents', id}
      * @returns { documents: [], id }
      */
-    async getOneCbEdField(data) {
-      const res = await Req(`api/cbed/field/${data.id}`, {
+    async fetchIncludesCbed(data: GetIncludeCbedDto) {
+      const res = await Req(`api/cbed/getinclude/${data.id}`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
