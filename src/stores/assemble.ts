@@ -299,7 +299,6 @@ export const useAssembleStore = defineStore('assemble', {
       this._assembleCount = 0;
     },
     updateProcessAssemble(newAssemble: any): void {
-      console.log('updateProcessAssemble');
       const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
       if (!assembly) return;
 
