@@ -169,6 +169,13 @@
       :key="state.keyAddWaybill"
       :type_open="'open'"
       :assemblyId="state.selectedAss?.id"
+      @unmount="
+        async () => {
+          state.loader = true;
+          await keySearch('');
+          state.loader = false;
+        }
+      "
     />
   </div>
 </template>
