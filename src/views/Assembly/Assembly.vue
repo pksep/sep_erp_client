@@ -273,7 +273,7 @@
                 ' tooltip center'
               "
             >
-              <span>{{ assemble.precentCreated }}</span>
+              <span>{{ assemble.precentCreated }}%</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
