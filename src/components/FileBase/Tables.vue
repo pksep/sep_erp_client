@@ -14,6 +14,7 @@
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
             :searchValue="props.search_data"
+            :showHistory="true"
           />
         </td>
       </tr>

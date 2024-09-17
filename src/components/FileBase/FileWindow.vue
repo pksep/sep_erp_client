@@ -61,6 +61,7 @@ const state = reactive({
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   categories: [
+    'Фильтрация по типу',
     'Медиа (тип МД)',
     'DXF',
     'PDF',
@@ -94,25 +95,31 @@ const changeCategoriesType = async (item: string): void => {
     item !== 'PDF' || item !== 'DXF'
       ? String(item).slice(-3).split(')')[0]
       : item;
-  await getType(categoriestTitle);
+
+  if (categoriestTitle === 'ипу') {
+    return await getType('all', null, false);
+  }
+  await getType(categoriestTitle, null, false);
 };
 
-const getType = async (types, e = state.targetLink) => {
-  switch (e.textContent) {
-    case 'Все':
-      types = 'all';
-      break;
-    case 'Архив':
-      types = 'ban';
-      break;
-    case 'Без связи':
-      types = 'noTies';
-      break;
-    case 'Без типа':
-      types = 'nonType';
-      break;
-    default:
-      break;
+const getType = async (types, e = state.targetLink, isSwitch = true) => {
+  if (isSwitch) {
+    switch (e.textContent) {
+      case 'Все':
+        types = 'all';
+        break;
+      case 'Архив':
+        types = 'ban';
+        break;
+      case 'Без связи':
+        types = 'noTies';
+        break;
+      case 'Без типа':
+        types = 'nonType';
+        break;
+      default:
+        break;
+    }
   }
 
   if (state.currentParam === types) return;
@@ -140,6 +147,7 @@ const getType = async (types, e = state.targetLink) => {
       state.currentParam = types;
       break;
   }
+
   emit('changeEnv', { nowType: state.nowType });
   await fetchFiles();
   state.loader = false;
@@ -226,5 +234,6 @@ onMounted(async () => {
   margin-left: 19px;
   width: 354px !important;
   height: inherit !important;
+  font-size: 14px;
 }
 </style>
