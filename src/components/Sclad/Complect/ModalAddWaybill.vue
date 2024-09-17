@@ -896,6 +896,13 @@
       :key="state.keyAddWaybill"
       :type_open="props.type_open"
       :assemblyId="state.selected_assembly?.id"
+      @unmount="
+        async () => {
+          state.loader = true;
+          await initFetch();
+          state.loader = false;
+        }
+      "
     />
     <ModalComing
       :key="state.key_coming"
