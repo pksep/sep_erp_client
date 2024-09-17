@@ -247,9 +247,11 @@ const returnKolvoCreateMark = (oper, brak = true) => {
 };
 
 const returnStatus = oper => {
-  const creater = returnKolvoCreateMark(oper, false);
-  if (creater >= props.izdeles.kolvo_shipments) return 1;
-  else return 0;
+  const { kolvo_shipments, kolvo_create } = props.izdeles;
+
+  const created = returnKolvoCreateMark(oper, false);
+  if (created >= kolvo_shipments - kolvo_create) return true;
+  else return false;
 };
 
 const returnStatusMarks = mark => {

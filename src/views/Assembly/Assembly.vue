@@ -270,10 +270,11 @@
               v-if="assemble.status !== 'Проведено'"
               :class="
                 returnStatus(assemble.status, assemble.precentCreated) +
+                returnStatus(assemble.status, assemble.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ assemble.precentCreated }}</span>
+              <span>{{ assemble.precentCreated }}%</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
