@@ -63,7 +63,7 @@
       <YCard class="detailsdb-dialog__card">
         <YIcon
           class="detailsdb-dialog__icon"
-          :class="{ assembly: element.icon === 'baseOfAssemblyUnits' }"
+          :class="{ assembly: element.icon === 'base-of-assembly-units' }"
           :name="element.icon"
           color="#77A6FF"
         />
