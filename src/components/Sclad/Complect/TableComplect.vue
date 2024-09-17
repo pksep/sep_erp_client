@@ -87,7 +87,7 @@
               @dblclick="addWaybill()"
             >
               {{
-                props.type === 'prod' ? ass.cbed.articl : ass.cbed.designation
+                props.type === 'prod' ? ass.cbed?.articl : ass.cbed?.designation
               }}
             </td>
             <td
@@ -97,7 +97,7 @@
               class="center"
               @dblclick="showInformIzdel(ass.cbed)"
             >
-              {{ ass.cbed.name }}
+              {{ ass.cbed?.name }}
             </td>
             <td
               class="center"
@@ -240,6 +240,7 @@
       :key="state.keyAddWaybill"
       :type_open="state.type_open"
       :assemblyId="state.selectedAss?.id"
+      @unmount="clearFetchAssemble"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"

@@ -799,7 +799,7 @@
               class="btn-status"
               @click="
                 () => {
-                  destroyModalF();
+                  destroyModalF('unmount');
                 }
               "
             >
@@ -1227,7 +1227,7 @@ const createComplectKit = async () => {
   if (res) showMessage('', 'Собрано!', 's');
   else showMessage('', 'Произошла ошибка', 'e');
 
-  return destroyModalF();
+  return destroyModalF('unmount');
 };
 
 const openDetal = det => {
@@ -1325,7 +1325,7 @@ const addShipments = item => {
 const initFetch = async () => {
   if (!props.type_open || !props.assemblyId) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
-    return destroyModalF();
+    return destroyModalF('unmount');
   }
 
   state.loader = true;
