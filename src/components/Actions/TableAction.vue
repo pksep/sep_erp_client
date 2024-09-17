@@ -6,6 +6,7 @@
         <th>Инициатор</th>
         <th>Тип объекта</th>
         <th>Действие</th>
+        <th>Подробно</th>
       </thead>
       <tbody>
         <tr
@@ -23,9 +24,50 @@
             class="center action-description"
             v-html="formatForTables(item.action)"
           ></td>
+          <td class="center">
+            <img
+              src="@/assets/img/link.jpg"
+              @click="
+                () => {
+                  checkModalType(item);
+                }
+              "
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
         </tr>
       </tbody>
     </table>
+
+    <ModalCbed
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
+      :id="state.entityId"
+    />
+    <ModalDetal
+      :key="state.modalDetalKey"
+      v-if="state.modalDetalKey"
+      :id="state.entityId"
+    />
+
+    <ModalOperationPath
+      :assembleId="state.entityId"
+      v-if="state.modalAssKey"
+      :key="state.modalAssKey"
+    />
+
+    <ModalProduct
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
+      :id="state.entityId"
+    />
+
+    <ModalOpenFile
+      :parametrs="{ id: state.entityId }"
+      v-if="state.modalDocumentKey"
+      :key="state.modalDocumentKey"
+    />
   </div>
 </template>
 
@@ -39,10 +81,18 @@ import {
   ref,
   watch
 } from 'vue';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
 import { handleScroll } from '@/utils/pagination';
 import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
+import { random } from 'lodash';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import { openInNewTab } from '@/utils/methods';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import { ActionObjectTypes } from '@/utils/enums/actions';
 
 const actionsStore = useActionsStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
@@ -52,6 +102,12 @@ const state = reactive({
   responsible_id: null,
   id_object: null,
   offset: 0,
+  entityId: null,
+  modalDetalKey: null,
+  modalCbedKey: null,
+  modalProductKey: null,
+  modalDocumentKey: null,
+  modalAssKey: null,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
   getActionsCount: computed(() => actionsStore.getActionsCount)
@@ -77,6 +133,44 @@ watch(
 
 const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
+};
+
+const checkModalType = item => {
+  console.log(item);
+  switch (item.type_object) {
+    case ActionObjectTypes.detal:
+      state.modalDetalKey = random(1, 999);
+      state.entityId = item.detal_id;
+      break;
+    case ActionObjectTypes.cbed:
+      state.modalCbedKey = random(1, 999);
+      state.entityId = item.cbed_id;
+      break;
+    case ActionObjectTypes.ass:
+      state.modalAssKey = random(1, 999);
+      state.entityId = item.ass_id;
+      break;
+    case ActionObjectTypes.product:
+      state.modalProductKey = random(1, 999);
+      state.entityId = item.product_id;
+      break;
+    case ActionObjectTypes.material:
+      openInNewTab(`/material/add/edit/${item.material_id}`);
+      break;
+    case ActionObjectTypes.instrument:
+      openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
+      break;
+    case ActionObjectTypes.inventary:
+      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      break;
+    case ActionObjectTypes.equipment:
+      openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
+      break;
+    case ActionObjectTypes.document:
+      state.modalDocumentKey = random(1, 999);
+      state.entityId = item.document_id;
+      break;
+  }
 };
 
 const showAction = item => {
