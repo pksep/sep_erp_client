@@ -408,7 +408,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalDescription
-      v-if="state.description"
+      v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
@@ -463,13 +463,13 @@ import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onBeforeMount, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { dateToFormat } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 import { countBeforeOperation } from '@/utils/operation';
+import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -498,7 +498,7 @@ const state = reactive({
   assembleTOId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: random(1, 999),
+  descriptionKey: null,
   description: '',
 
   markKey: random(1, 999),
@@ -596,10 +596,7 @@ const keySearch = async str => {
 };
 
 const returnDateShipments = ass => {
-  const shipments = ass?.shipment;
-
-  if (!shipments) return '-';
-  return dateToFormat(shipments?.date_shipments);
+  return compareShipmentWorkingDate(ass);
 };
 
 const openObject = (cbed, type) => {
