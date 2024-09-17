@@ -7,8 +7,8 @@
           <details class="details-yui-kit">
             <summary class="details-yui-kit__summary">
               {{ accessory.name }} ({{ accessory.props?.length || '0' }})
-              <YIcon name="chevronUp" class="chevron-up" stroke-width="2" />
-              <YIcon name="chevronDown" class="chevron-down" stroke-width="2" />
+              <YIcon name="chevron-up" class="chevron-up" stroke-width="2" />
+              <YIcon name="chevron-down" class="chevron-down" stroke-width="2" />
             </summary>
             <div class="node-table__tables">
               <table class="table-yui-kit" v-if="accessory.props.length != 0">
@@ -61,7 +61,7 @@
     <div class="node-table__btns">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="uploadCloud" />
+          <YIcon width="16" height="16" name="upload-cloud" />
         </template>
         Сохранить в виде отчета EXEL
       </YButton>

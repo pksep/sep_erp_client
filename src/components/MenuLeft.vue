@@ -7,7 +7,7 @@
           class="menu__list-item active"
           @click="e => toRouter('/', e.target)"
         >
-          <YIcon class="menu__list-icon" name="mainPage" />
+          <YIcon class="menu__list-icon" name="main-page" />
           <span class="text-item"> {{ $tt('leftMenu.generalPage') }} </span>
         </li>
         <li
@@ -15,7 +15,7 @@
           class="menu__list-item"
           @click="e => toRouter('/resultwork', e.target)"
         >
-          <YIcon class="menu__list-icon" name="chartLine" />
+          <YIcon class="menu__list-icon" name="chart-line" />
           <span class="text-item">{{ $tt('leftMenu.results') }}</span>
         </li>
         <li
@@ -23,7 +23,7 @@
           class="menu__list-item"
           @click="e => toRouter('/library', e.target)"
         >
-          <YIcon class="menu__list-icon" name="bookOpen" />
+          <YIcon class="menu__list-icon" name="book-open" />
           <span class="text-item">{{ $tt('leftMenu.library') }}</span>
         </li>
         <li
@@ -39,7 +39,7 @@
           class="menu__list-item"
           @click="e => toRouter('/basedetals', e.target)"
         >
-          <YIcon class="menu__list-icon" name="baseDetail" />
+          <YIcon class="menu__list-icon" name="base-detail" />
           <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
         </li>
         <li
@@ -47,7 +47,7 @@
           class="menu__list-item"
           @click="e => toRouter('/basematerial', e.target)"
         >
-          <YIcon class="menu__list-icon" name="theDatabaseOfMaterials" />
+          <YIcon class="menu__list-icon" name="the-database-of-materials" />
           <span class="text-item">{{ $tt('leftMenu.material') }}</span>
         </li>
         <li
@@ -55,7 +55,7 @@
           class="menu__list-item"
           @click="e => toRouter('/basetools', e.target)"
         >
-          <YIcon class="menu__list-icon" name="theBaseOfTheTool" />
+          <YIcon class="menu__list-icon" name="the-base-of-the-tool" />
           <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
         </li>
         <li
@@ -63,7 +63,7 @@
           class="menu__list-item"
           @click="e => toRouter('/baseequipment', e.target)"
         >
-          <YIcon class="menu__list-icon" name="equipmentBase" />
+          <YIcon class="menu__list-icon" name="equipment-base" />
           <span class="text-item">{{ $tt('leftMenu.base') }}</span>
         </li>
         <li
@@ -71,7 +71,7 @@
           class="menu__list-item"
           @click="e => toRouter('/inventary', e.target)"
         >
-          <YIcon class="menu__list-icon" name="baseOfEquipmentAndInventory" />
+          <YIcon class="menu__list-icon" name="base-of-equipment-and-inventory" />
           <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
         </li>
         <li
@@ -79,7 +79,7 @@
           class="menu__list-item"
           @click="e => toRouter('/baseprovider', e.target)"
         >
-          <YIcon class="menu__list-icon" name="supplierDatabase" />
+          <YIcon class="menu__list-icon" name="supplier-database" />
           <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
         </li>
         <li
@@ -87,7 +87,7 @@
           class="menu__list-item"
           @click="e => toRouter('/basebuyer', e.target)"
         >
-          <YIcon class="menu__list-icon" name="usersGroup" />
+          <YIcon class="menu__list-icon" name="users-group" />
           <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
         </li>
         <li
@@ -95,7 +95,7 @@
           class="menu__list-item"
           @click="e => toRouter('/filebase', e.target)"
         >
-          <YIcon class="menu__list-icon" name="fileDatabase" />
+          <YIcon class="menu__list-icon" name="file-database" />
           <span class="text-item">{{ $tt('leftMenu.file') }}</span>
         </li>
         <li
@@ -103,7 +103,7 @@
           class="menu__list-item"
           @click="e => toRouter('/issueshipment', e.target)"
         >
-          <YIcon class="menu__list-icon" name="shippingTasks" />
+          <YIcon class="menu__list-icon" name="shipping-tasks" />
           <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
         </li>
         <li
@@ -130,7 +130,7 @@
           <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
         </li>
         <li v-if="state.hasAcess('writeOff', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name="writeDowns" />
+          <YIcon class="menu__list-icon" name="write-downs" />
           <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
         </li>
         <li v-if="state.hasAcess('raport', 'read')" class="menu__list-item">
@@ -142,7 +142,7 @@
           class="menu__list-item"
           @click="e => toRouter('/layot', e.target)"
         >
-          <YIcon class="menu__list-icon" name="theComplaint" />
+          <YIcon class="menu__list-icon" name="the-complaint" />
           <span>{{ $tt('leftMenu.reclamation') }}</span>
         </li>
         <li
