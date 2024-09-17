@@ -283,6 +283,7 @@ const deleteDetal = async () => {
 
 .detailsdb__title {
   margin: 10px 0 15px;
+  font-size: 18px;
 }
 
 .detailsdb__tables {

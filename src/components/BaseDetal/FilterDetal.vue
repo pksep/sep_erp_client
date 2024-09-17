@@ -44,7 +44,7 @@
     </YButton>
     <YButton
       class="filters__btn-clear"
-      :class="{ active: state.isSortedByOwn }"
+      :class="{ active: state.isClear }"
       type="secondary"
       size="small"
       :disabled="!state.isClear"
