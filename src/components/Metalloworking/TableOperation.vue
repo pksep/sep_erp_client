@@ -340,7 +340,7 @@
               />
             </td>
             <!--  Обозначение Детали  -->
-            <td id="th3">
+            <td id="th3" npo-copy npo-copy-content>
               {{ metal.entity ? metal.entity.designation : 'Нет детали' }}
             </td>
             <!--  Наименование Детали  -->
@@ -468,11 +468,12 @@
             <td class="center" id="th25">
               <img
                 src="@/assets/img/link.jpg"
-                @click="openDocuments(metal.operation_id)"
+                @click="openDocuments(metal.id)"
                 class="link_img"
                 atl="Показать"
               />
             </td>
+            <!-- документы -->
             <td class="center" id="th26">
               <img
                 src="@/assets/img/link.jpg"
@@ -494,7 +495,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalDescription
-      v-if="state.description"
+      v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
@@ -563,12 +564,12 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/utils';
 import { ModuleInclude } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
 import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { countBeforeOperation } from '@/utils/operation';
+import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -596,7 +597,7 @@ const state = reactive({
 
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: random(1, 999),
+  descriptionKey: null,
   description: '',
 
   markKey: random(1, 999),
@@ -732,10 +733,7 @@ const keySearch = async (str: string) => {
 };
 
 const returnDateShipments = metall => {
-  const date_shipments = metall?.shipment?.date_shipments;
-
-  if (!date_shipments) return '-';
-  return dateToFormat(date_shipments);
+  return compareShipmentWorkingDate(metall);
 };
 
 const openDetal = detal => {
@@ -770,6 +768,7 @@ const openDocuments = id => {
 };
 
 const openDescription = description => {
+  console.log(description);
   state.descriptionKey = random(1, 999);
   state.description = description;
 };
