@@ -17,10 +17,10 @@
     <div class="file-window__table">
       <YScroll
         class="file-window__table-scroll"
-        :style="{ height: '50vh', 'padding-right': '12px' }"
+        :style="{ height: '50vh', 'padding-right': '9px' }"
         :railStyle="{
           y: {
-            right: '4px'
+            right: '0px'
           }
         }"
         @scroll="nextTick(() => callPagination)"
@@ -175,7 +175,7 @@ const callPagination = event => {
     allFilesLength: state.filesByParams.length,
     changeIsScrol: changeScroll,
     isScrolling: state.isScrolling,
-    scrollElement: '.file-window__table-scroll',
+    scrollElement: '.file-window__table > div:first-child',
     el: document
   });
 };
@@ -191,18 +191,20 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.file-window__table {
+  padding-top: 15px;
+  padding-left: 9px;
+  background-color: white;
+}
 .file-window__table > div:first-child {
   display: grid;
   justify-items: center;
   align-items: center;
   padding-bottom: 15px;
-  padding-top: 15px;
-  padding-left: 15px;
   width: 59.5rem;
   height: 50vh;
   overflow-y: auto;
   overflow-x: hidden;
-  background-color: white;
   border-radius: 15px;
 }
 

@@ -207,6 +207,7 @@ const exitModalAttach = () => {
 h3.base-file__heading {
   margin-bottom: 15px;
   margin-top: 10px;
+  font-size: 18px;
 }
 
 div.base-file-page {
@@ -220,11 +221,10 @@ div.base-file-page__dnd {
   height: 65px;
   width: 59.5em;
   margin-top: 10px;
-  margin-left: 1px;
 }
 
 :global(.dnd-yui-kit__label) {
-  margin-left: 1px;
+  margin: 0;
 }
 
 div.base-file-page__btns {

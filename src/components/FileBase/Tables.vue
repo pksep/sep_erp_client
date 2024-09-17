@@ -102,6 +102,7 @@ table.table-yui-kit td.table-yui-kit__td {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+  padding: 10px 8px;
 }
 
 table.table-yui-kit th.table-yui-kit__th {

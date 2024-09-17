@@ -157,12 +157,17 @@ const setProvider = (provider, e) => {
   overflow: hidden;
   max-height: 250px;
   height: auto;
+  margin-top: 20px;
   & th {
     width: 35em;
   }
   & .table-yui-kit__th-number {
     width: 68px;
   }
+}
+
+table.table-yui-kit {
+  background: white;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -174,12 +179,15 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
+table.table-yui-kit th.table-yui-kit__th {
+  color: black;
+}
+
 .node-table__accessory {
   display: flex;
   flex-direction: column;
   width: 35em;
-  height: 100%;
-  padding: 0 20px;
+  padding: 10px 20px;
   background: white;
   border-radius: 5px;
   overflow: auto;
@@ -199,13 +207,6 @@ details.details-yui-kit {
   &:hover {
     background: #f4f8ff;
   }
-}
-table.table-yui-kit {
-  background: white;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  color: black;
 }
 
 summary.details-yui-kit__summary {
