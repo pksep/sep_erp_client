@@ -10,8 +10,8 @@ export interface IModalKitsListProps {
 }
 
 export interface IModalUpComingProps {
-  order: any;
-  waybill_id: number;
+  order?: any;
+  waybill_id?: number;
 }
 
 export interface IModalComingTableProps {
