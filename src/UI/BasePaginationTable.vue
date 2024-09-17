@@ -30,6 +30,7 @@
               <td class="table-yui-kit__td-search" colspan="3">
                 <YSearch
                   :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :showHistory="true"
                   @unmount="keySearch"
                 />
               </td>

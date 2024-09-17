@@ -97,8 +97,4 @@ div.filters {
 button.filters__btn {
   background-color: white;
 }
-
-button.filters__btn-clear {
-  color: #757d8a !important;
-}
 </style>
