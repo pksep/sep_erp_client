@@ -270,6 +270,7 @@
               v-if="assemble.status !== 'Проведено'"
               :class="
                 returnStatus(assemble.status, assemble.precentCreated) +
+                returnStatus(assemble.status, assemble.precentCreated) +
                 ' tooltip center'
               "
             >

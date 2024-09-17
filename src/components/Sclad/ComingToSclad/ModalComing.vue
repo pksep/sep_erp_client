@@ -633,7 +633,7 @@ const pushToServer = async () => {
 };
 
 const toggleSelect = (prod, arr, select_arr) => {
-  const isAssembly = ['cbed', 'prod'].includes(prod?.type) && prod.worker_id;
+  const isAssembly = ['cbed', 'prod'].includes(prod?.type) && prod.id;
   if (isAssembly) {
     state.selectAssembly = prod;
     state.kitsListKey = random(1, 999);
