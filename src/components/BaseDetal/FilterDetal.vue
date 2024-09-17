@@ -2,6 +2,7 @@
   <div class="filters">
     <YButton
       class="filters__btn"
+      :class="{ active: state.isSortedByAttention }"
       type="secondary"
       size="small"
       @click="
@@ -17,6 +18,7 @@
       class="filters__btn"
       type="secondary"
       size="small"
+      :class="{ active: state.isSortedByDate }"
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
@@ -30,6 +32,7 @@
       class="filters__btn"
       type="secondary"
       size="small"
+      :class="{ active: state.isSortedByOwn }"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
@@ -41,7 +44,8 @@
     </YButton>
     <YButton
       class="filters__btn-clear"
-      type="secondar"
+      :class="{ active: state.isSortedByOwn }"
+      type="secondary"
       size="small"
       :disabled="!state.isClear"
       @click="clearFilters"
@@ -91,7 +95,7 @@ div.filters {
 }
 
 button.filters__btn {
-  background-color: white !important;
+  background-color: white;
 }
 
 button.filters__btn-clear {

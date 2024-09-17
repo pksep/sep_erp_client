@@ -185,11 +185,12 @@ defineExpose({
   background: white;
   border-radius: 5px;
   border: 0.5px solid #e7e7e7;
-  padding: 10px 15px;
+  padding: 10px 20px;
   margin-bottom: 10px;
   margin-top: 10px;
   & .data-items__count {
     color: black;
+    margin-left: 5px;
   }
   & span {
     color: #757d8a;
@@ -235,6 +236,7 @@ table.table-yui-kit {
 
 table.table-yui-kit td {
   border: initial;
+  text-align: left;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
