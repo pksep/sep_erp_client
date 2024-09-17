@@ -768,7 +768,6 @@ const openDocuments = id => {
 };
 
 const openDescription = description => {
-  console.log(description);
   state.descriptionKey = random(1, 999);
   state.description = description;
 };
