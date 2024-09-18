@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state.typeComing !== 'Поставщики'">
+  <div v-if="state.typeComing !== WaybilTypeComingEnums.provider">
     <div>
       <div @scroll="callPagination" class="table-scroll">
         <table>
@@ -165,6 +165,7 @@ import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { EntityTypes } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
+import { WaybilTypeComingEnums } from '@/stores/dto/waybill/create-waybill.dto';
 
 const emit = defineEmits([
   'unmountReturnObject',
@@ -238,7 +239,7 @@ const clearPaginationData = () => {
 };
 
 const allItemsAdd = async arr => {
-  if (state.typeComing === 'Сборка') return;
+  if (state.typeComing === WaybilTypeComingEnums.cbed) return;
   for (const prod of arr) {
     emit('unmountReturnObject', prod);
   }
