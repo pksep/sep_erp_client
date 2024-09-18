@@ -655,15 +655,19 @@ const toggleSelectReturn = (prod, arr, select_arr) => {
     arr.push(prod);
   } else {
     const prodDate = parseDate(prodDateShipments);
-
+    const firstDashIndex = arr.findIndex(
+      item => compareShipmentWorkingDate(item) === '-'
+    );
     const insertIndex = arr.findIndex(item => {
       const itemDateShipments = compareShipmentWorkingDate(item);
       if (itemDateShipments === '-') return false;
       const itemDate = parseDate(itemDateShipments);
+
       return itemDate > prodDate;
     });
+
     if (insertIndex === -1) {
-      arr.push(prod);
+      arr.splice(firstDashIndex, 0, prod);
     } else {
       arr.splice(insertIndex, 0, prod);
     }
