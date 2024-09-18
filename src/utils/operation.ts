@@ -294,9 +294,5 @@ export const countBeforeOperation = (
   productionOperation: any
 ): number => {
   const create = returnKolvoCreate(operation, false);
-  return moreMinusNum(
-    productionOperation.kolvo_shipments -
-      productionOperation.kolvo_create -
-      create
-  );
+  return moreMinusNum(productionOperation.kolvo_shipments - create);
 };

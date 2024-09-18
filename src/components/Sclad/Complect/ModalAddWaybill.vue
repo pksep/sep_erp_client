@@ -799,7 +799,7 @@
               class="btn-status"
               @click="
                 () => {
-                  destroyModalF();
+                  destroyModalF('unmount');
                 }
               "
             >
@@ -896,15 +896,19 @@
       :key="state.keyAddWaybill"
       :type_open="props.type_open"
       :assemblyId="state.selected_assembly?.id"
+      @unmount="
+        async () => {
+          state.loader = true;
+          await initFetch();
+          state.loader = false;
+        }
+      "
     />
     <ModalComing
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
       @unmount="unmount_waybill"
-      :serch_in_array_detals="state.detal"
-      :serch_in_array_cbeds="state.cbed"
-      :serch_in_array_materials="state.material"
     />
     <ModalNeedShipmentsToSclad
       :id="state.select_izd?.id"
@@ -1230,7 +1234,7 @@ const createComplectKit = async () => {
   if (res) showMessage('', 'Собрано!', 's');
   else showMessage('', 'Произошла ошибка', 'e');
 
-  return destroyModalF();
+  return destroyModalF('unmount');
 };
 
 const openDetal = det => {
@@ -1328,7 +1332,7 @@ const addShipments = item => {
 const initFetch = async () => {
   if (!props.type_open || !props.assemblyId) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
-    return destroyModalF();
+    return destroyModalF('unmount');
   }
 
   state.loader = true;

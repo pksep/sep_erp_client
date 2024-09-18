@@ -240,7 +240,7 @@
             </td>
             <!-- Заказано -->
             <td id="th6" class="center">
-              {{ returnFirstDate(metalowork) }}
+              {{ compareShipmentWorkingDate(metalowork) }}
             </td>
             <!-- Дата план отгрузки -->
             <td id="th7" class="center">
@@ -278,11 +278,11 @@
               id="th12"
               v-if="metalowork.status !== 'Проведено'"
               :class="
-                returnAStatus(metalowork.status, precentWorks(metalowork)) +
+                returnAStatus(metalowork.status, metalowork.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(metalowork) }}</span>
+              <span>{{ metalowork.precentCreated }}%</span>
               <span class="tooltiptext">{{ metalowork.status }}</span>
             </td>
             <td
@@ -403,7 +403,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { returnDificit } from '@/utils/methods';
@@ -420,7 +420,6 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { dateToFormat } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
@@ -575,10 +574,6 @@ const returnAStatus = (status, precent = '0') => {
   return returnStatus(status, precent);
 };
 
-const precentWorks = metal => {
-  return metal.precentCreated + '%';
-};
-
 const returnDificits = detal => {
   if (!detal) return 0;
   const kol = detal?.quantity;
@@ -615,13 +610,6 @@ const showInformIzdel = id => {
   if (!id) return false;
   state.parametrs_detal = id;
   state.detalModalKey = random(1, 999);
-};
-
-const returnFirstDate = metall => {
-  const { shipments } = metall?.detal;
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
 };
 
 const setObject = (obj, e) => {

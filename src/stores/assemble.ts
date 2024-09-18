@@ -11,6 +11,8 @@ import {
 } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
+import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
+import { returnKolvoCreate } from '@/utils/operation';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -42,6 +44,22 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+
+    async fetchAssembleComing(data: GetAssembleComingDto) {
+      const res = await Req(`api/assemble/coming/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemblePagination(result);
+    },
+
     async fetchAssemblePagination(
       data: IFetchAssemblePagination
     ): Promise<boolean | void> {
@@ -278,29 +296,23 @@ export const useAssembleStore = defineStore('assemble', {
     },
     clearAssemble() {
       this._assembles = [];
+      this._assembleCount = 0;
     },
-    updateProcessAssemble(newAssemble) {
-      const index = this._assembles.findIndex(obj => obj.id === newAssemble.id);
+    updateProcessAssemble(newAssemble: any): void {
+      const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
+      if (!assembly) return;
 
-      if (index !== -1) {
-        newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
-        if (this._assembles[index]?.current) {
-          const updatedAssemble = newAssemble.tech_process.operations.find(
-            operation => this._assembles[index].current.id === operation.id
-          );
-          this._assembles[index].current = {
-            ...updatedAssemble,
-            createCount: updatedAssemble.marks.reduce((summ, currentMark) => {
-              if (!currentMark.brak) return (summ += currentMark.kol);
-              else return summ;
-            }, 0)
-          };
-        }
-        this._assembles[index].tech_process = newAssemble.tech_process;
-        this._assembles[index].precentCreated = newAssemble.precentCreated;
-        this._assembles[index].kolComplitOperation =
-          newAssemble.kolComplitOperation;
-        this._assembles[index].cbed = newAssemble.cbed;
+      Object.assign(assembly, newAssemble);
+      assembly.precentCreated = precentWorksAsOperation(newAssemble);
+
+      if (assembly?.current) {
+        const updatedOperations = newAssemble.tech_process.operations.find(
+          operation => assembly.current.id === operation.id
+        );
+        assembly.current = {
+          ...updatedOperations,
+          createCount: returnKolvoCreate(updatedOperations)
+        };
       }
     },
     allAssemblePagination(res) {

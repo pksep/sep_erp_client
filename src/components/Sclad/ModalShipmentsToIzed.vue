@@ -195,11 +195,11 @@ const computedShipments = async () => {
     case EntityTypes.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
-        const { shipments } = await cbedStore.getOneCbEdField({
+        const { shipments } = await cbedStore.fetchIncludesCbed({
           id: state.izdels?.id,
           includes: ['shipments']
         });
-        const { working_items } = await cbedStore.getOneCbEdField({
+        const { working_items } = await cbedStore.fetchIncludesCbed({
           id: state.izdels?.id,
           includes: ['working_items']
         });

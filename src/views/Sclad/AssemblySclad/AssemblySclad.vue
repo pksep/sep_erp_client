@@ -95,7 +95,7 @@
             </td>
             <!-- Заказано -->
             <td class="center" id="th7">
-              {{ returnFirstDate(assemble) }}
+              {{ compareShipmentWorkingDate(assemble) }}
             </td>
             <!-- Дата план. отгрузки -->
             <td class="center" id="th8">
@@ -135,11 +135,11 @@
               v-if="assemble.status !== 'Проведено'"
               id="th13"
               :class="
-                returnStatus(assemble.status, precentWorks(assemble)) +
+                returnStatus(assemble.status, assemble.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(assemble) }}</span>
+              <span>{{ assemble.precentCreated }}%</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
@@ -254,14 +254,13 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/utils/operation';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { moreMinusNum, returnDificit } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
@@ -272,7 +271,6 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { dateToFormat } from '@/utils';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
@@ -480,10 +478,6 @@ const moreMinNull = num => {
   return moreMinusNum(num);
 };
 
-const precentWorks = ass => {
-  return precentWorksAsOperation(ass);
-};
-
 const returnStatus = (status, precent = null) => {
   if (
     status == state.statusWorkings[1] ||
@@ -509,14 +503,6 @@ const openIzd = ass => {
     state.parametrs_product = id;
     state.productModalKey = random(1, 999);
   }
-};
-
-const returnFirstDate = ass => {
-  const { shipments } = ass?.cbed;
-
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
 };
 
 const toSetOrdersAss = work => {

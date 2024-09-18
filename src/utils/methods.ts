@@ -243,20 +243,24 @@ export function copyObject(object): any {
  * @param {*} work - metall || ass
  * @returns
  */
-function precentWorksAsOperation(work, brak = false): string {
+function precentWorksAsOperation(work: any, brak = false): string | number {
   const tp =
     work?.detal?.techProcesses ||
     work?.cbed?.techProcesses ||
+    work?.entity?.techProcesses ||
     work?.product?.techProcesses;
-  if (!tp || !tp.operations || !tp.operations.length) return '0';
+  if (!tp?.operations?.length) return 0;
 
   let kolComplit = 0;
   for (const item of tp.operations) {
-    if (!item?.marks.length) continue;
+    if (!item.marks?.length) continue;
     kolComplit += returnKolvoCreate(item, brak);
   }
-  const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-  const precent = ((kolComplit * 100) / kolDetalForOpetaion).toFixed(0);
+
+  const quantityNeedByOpetaion =
+    tp.operations.length *
+    moreMinusNum(work.kolvo_shipments - work.kolvo_create);
+  const precent = ((kolComplit * 100) / quantityNeedByOpetaion).toFixed(0);
 
   work.kolComplitOperation = kolComplit;
   return precent;
@@ -271,14 +275,14 @@ function openInNewTab(url: string): void {
  * @param {*} oper
  * @returns number
  */
-function returnKolvoCreate(oper, brak = true): number {
-  if (!oper.marks || !oper.marks.length) return 0;
-  // Брак не берем в учет
+function returnKolvoCreate(oper: any, brak = true) {
+  if (!oper?.marks?.length) return 0;
+  // Брак не берем в учетwork
   const sortMarks = oper.marks.filter(el => el.brak == brak || el.ban);
 
   let kol = 0;
   for (const mark of sortMarks) {
-    kol += mark.kol;
+    kol += moreMinusNum(mark.kol - mark.quantity_shipped);
   }
   return kol;
 }

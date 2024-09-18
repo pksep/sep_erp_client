@@ -269,11 +269,12 @@
               id="th10"
               v-if="assemble.status !== 'Проведено'"
               :class="
-                returnStatus(assemble.status, precentWorks(assemble)) +
+                returnStatus(assemble.status, assemble.precentCreated) +
+                returnStatus(assemble.status, assemble.precentCreated) +
                 ' tooltip center'
               "
             >
-              <span>{{ precentWorks(assemble) }}</span>
+              <span>{{ precentWorksAsOperation(assemble) }}% 111</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
@@ -407,14 +408,17 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
+import {
+  compareShipmentWorkingDate,
+  eSelectSpan,
+  precentWorksAsOperation
+} from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/utils/operation';
 import {
   computed,
   onBeforeUnmount,
@@ -610,10 +614,6 @@ const moreMinNull = num => {
   return moreMinusNum(num);
 };
 
-const precentWorks = sclad_issue => {
-  return precentWorksAsOperation(sclad_issue);
-};
-
 const returnStatus = (status, precent = null) => {
   if (
     status == state.statusWorkings[1] ||
@@ -646,7 +646,7 @@ const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
     type_izd === AssemblyTypeIzdEnum.cbed
-      ? await cbedStore.getOneCbEdField({ includes: ['documents'], id })
+      ? await cbedStore.fetchIncludesCbed({ includes: ['documents'], id })
       : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id

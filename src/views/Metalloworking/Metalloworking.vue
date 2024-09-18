@@ -303,11 +303,11 @@
                 id="th11"
                 v-if="metalowork.status !== 'Проведено'"
                 :class="
-                  returnStatus(metalowork.status, precentWorks(metalowork)) +
+                  returnStatus(metalowork.status, metalowork.precentCreated) +
                   ' tooltip center'
                 "
               >
-                <span>{{ precentWorks(metalowork) }} </span>
+                <span>{{ precentWorksAsOperation(metalowork) }}% </span>
                 <span class="tooltiptext">{{ metalowork.status }} </span>
               </td>
               <td
@@ -438,7 +438,11 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
+import {
+  compareShipmentWorkingDate,
+  eSelectSpan,
+  precentWorksAsOperation
+} from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import SelectObject from '@/UI/SelectObject';
@@ -596,10 +600,6 @@ const showInformIzdel = id => {
   if (!id) return false;
   state.parametrs_detal = id;
   state.detalModalKey = random(1, 999);
-};
-
-const precentWorks = metal => {
-  return metal.precentCreated + '%';
 };
 
 const returnFirstDate = metall => {
