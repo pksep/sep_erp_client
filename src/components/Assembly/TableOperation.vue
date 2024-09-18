@@ -279,7 +279,7 @@
               {{ ass.entity.name }}
             </td>
             <td :rowspan="tdRowspan(ass)" id="th5" class="center">
-              {{ ass.kolvo_shipments }}
+              {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
             </td>
             <!-- Кол-во, шт -->
             <td :rowspan="tdRowspan(ass)" id="th6" class="center">
@@ -309,7 +309,12 @@
             <td
               :rowspan="tdRowspan(ass)"
               id="th9"
-              v-if="ass.kolvo_shipments - ass.current.createCount <= 0"
+              v-if="
+                ass.kolvo_shipments -
+                  ass.kolvo_create -
+                  ass.current.createCount <=
+                0
+              "
               class="success_operation center"
             >
               {{ returnStatus(ass) }}
@@ -336,7 +341,7 @@
             </td>
             <!-- Сделано шт. -->
             <td :rowspan="tdRowspan(ass)" id="th11" class="center">
-              {{ countBeforeOperation(ass.current, ass) }}
+              {{ leftToDoByMarks(ass.current, ass) }}
             </td>
             <!-- Осталось шт. -->
             <td
@@ -468,8 +473,9 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
-import { countBeforeOperation } from '@/utils/operation';
+import { leftToDoByMarks } from '@/utils/operation';
 import { compareShipmentWorkingDate } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -613,7 +619,7 @@ const openDescription = description => {
 };
 
 const returnStatus = ass => {
-  const countShipments = ass.kolvo_shipments;
+  const countShipments = ass.kolvo_shipments - ass.kolvo_create;
   const countCreate = ass.current.createCount;
 
   if (countShipments - countCreate <= 0) return 'Готово';

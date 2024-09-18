@@ -132,23 +132,14 @@
             </td>
             <!-- Операции -->
             <td
-              v-if="assemble.status !== 'Проведено'"
+              v-if="assemble.precentCreated >= 100"
               id="th13"
-              :class="
-                returnStatus(assemble.status, assemble.precentCreated) +
-                ' tooltip center'
-              "
+              :class="'success_operation tooltip center'"
             >
               <span>{{ assemble.precentCreated }}%</span>
-              <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
-            <td
-              v-else
-              id="th13"
-              :class="returnStatus(assemble.status) + ' tooltip center'"
-            >
-              <span class="tooltiptext">{{ assemble.status }}</span>
-              <unicon name="check" fill="black" />
+            <td v-else id="th13" :class="'work_operation tooltip center'">
+              <span>{{ assemble.precentCreated }}%</span>
             </td>
             <!-- Готовность -->
             <td class="center" id="th14">
@@ -476,17 +467,6 @@ const exportToExcel = async () => {
 
 const moreMinNull = num => {
   return moreMinusNum(num);
-};
-
-const returnStatus = (status, precent = null) => {
-  if (
-    status == state.statusWorkings[1] ||
-    status == state.statusWorkings[4] ||
-    precent == '100%'
-  )
-    return 'success_operation';
-  if (status == state.statusWorkings[0]) return 'work_operation';
-  return 'delete_operation';
 };
 
 const toSetOrders = shipments => {

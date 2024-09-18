@@ -151,11 +151,8 @@
 
 import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
-import {
-  compareShipmentWorkingDate,
-  moreMinusNum,
-  precentWorksAsOperation
-} from '@/utils/methods';
+import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
+import { precentWorksAsOperation } from '@/utils/operation';
 import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';

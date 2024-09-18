@@ -276,22 +276,13 @@
             <!-- Операции -->
             <td
               id="th12"
-              v-if="metalowork.status !== 'Проведено'"
-              :class="
-                returnAStatus(metalowork.status, metalowork.precentCreated) +
-                ' tooltip center'
-              "
+              v-if="metalowork.precentCreated >= 100"
+              :class="'success_operation tooltip center'"
             >
               <span>{{ metalowork.precentCreated }}%</span>
-              <span class="tooltiptext">{{ metalowork.status }}</span>
             </td>
-            <td
-              id="th12"
-              v-else
-              :class="returnAStatus(metalowork.status) + ' tooltip center'"
-            >
-              <span class="tooltiptext">{{ metalowork.status }}</span>
-              <unicon name="check" fill="black" />
+            <td id="th12" v-else :class="'work_operation tooltip center'">
+              <span>{{ metalowork.precentCreated }}%</span>
             </td>
             <!-- Готовность -->
             <td id="th13" class="center">
@@ -413,7 +404,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
-import { statusWorkings, returnStatus } from '@/utils/operation';
+import { statusWorkings } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -568,10 +559,6 @@ const setAllItemTr = () => {
   for (const item of items) {
     item?.classList?.remove('checkbox_block_select');
   }
-};
-
-const returnAStatus = (status, precent = '0') => {
-  return returnStatus(status, precent);
 };
 
 const returnDificits = detal => {
