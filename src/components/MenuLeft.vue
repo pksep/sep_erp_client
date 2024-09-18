@@ -71,7 +71,10 @@
           class="menu__list-item"
           @click="e => toRouter('/inventary', e.target)"
         >
-          <YIcon class="menu__list-icon" name="base-of-equipment-and-inventory" />
+          <YIcon
+            class="menu__list-icon"
+            name="base-of-equipment-and-inventory"
+          />
           <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
         </li>
         <li

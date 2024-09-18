@@ -8,7 +8,11 @@
             <summary class="details-yui-kit__summary">
               {{ accessory.name }} ({{ accessory.props?.length || '0' }})
               <YIcon name="chevron-up" class="chevron-up" stroke-width="2" />
-              <YIcon name="chevron-down" class="chevron-down" stroke-width="2" />
+              <YIcon
+                name="chevron-down"
+                class="chevron-down"
+                stroke-width="2"
+              />
             </summary>
             <div class="node-table__tables">
               <table class="table-yui-kit" v-if="accessory.props.length != 0">
