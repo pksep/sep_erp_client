@@ -200,6 +200,7 @@ export function returnShipmentsDate(
  * @returns
  */
 export function precentWorksAsOperation(work, brak = true): string {
+  console.log('hi');
   const tp =
     work.tech_process ||
     work['product']?.techProcesses ||
