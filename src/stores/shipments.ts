@@ -1,8 +1,14 @@
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments, comparison, shipmentsNull } from '@/utils/';
+import {
+  differencesShipments,
+  comparison,
+  shipmentsNull,
+  dateToFormat
+} from '@/utils/';
 import { defineStore } from 'pinia';
 import { ShipmentsListPagination } from '@/stores/dto/shipments/shipments.dto';
 import { OrganiseChildrenListDto } from './dto/shipments/organise-children-list.dto';
+import { ShipmentCheckPaginationDto } from './dto/shipments/sh-check-pagination.dto';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -41,6 +47,19 @@ export const useShipmentStore = defineStore('shipments', {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
         body: data
+      });
+
+      if (!res.ok) return false;
+      return true;
+    },
+    async fetchShComplitPagination(data: ShipmentCheckPaginationDto) {
+      const res = await Req(`api/shipments/shcheck/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
       });
 
       if (!res.ok) return false;
@@ -431,8 +450,8 @@ export const useShipmentStore = defineStore('shipments', {
       this._shComplits = this._dateSortShcomplit.filter(el => {
         if (
           el.date_order &&
-          comparison(start, el.date_shipments_fakt, '<=') &&
-          comparison(end, el.date_shipments_fakt, '>=')
+          comparison(start, dateToFormat(el.date_shipments_fakt), '<=') &&
+          comparison(end, dateToFormat(el.date_shipments_fakt), '>=')
         )
           return el;
       });

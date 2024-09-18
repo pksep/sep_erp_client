@@ -49,7 +49,9 @@
             @dblclick="openComplitModal(sh_complit)"
           >
             <td class="center">{{ inx + 1 }}</td>
-            <td class="center">{{ sh_complit.date_shipments_fakt }}</td>
+            <td class="center">
+              {{ dateToFormat(sh_complit.date_shipments_fakt) }}
+            </td>
             <td class="center">{{ sh_complit.number_complit }}</td>
             <td class="center fix_size">
               {{ getBuyer(sh_complit?.shipments) }}
@@ -112,7 +114,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import { eSelectSpan } from '@/utils/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
@@ -130,7 +132,9 @@ const state = reactive({
   loader: false,
 
   tr: null,
-
+  page: 0,
+  searchString: '',
+  dateRange: { start: dateToFormat(new Date()), end: dateToFormat(new Date()) },
   showDescriptionModal: false,
   descriptionKey: random(1, 999),
   description: '',
@@ -207,9 +211,17 @@ const openComplitModal = sh_complit => {
   state.shipment_key = random(1, 999);
 };
 
+const updateData = async () => {
+  await shipmentsStore.fetchShComplitPagination({
+    page: state.page,
+    searchString: state.searchString,
+    dateRange: state.dateRange
+  });
+};
+
 onMounted(async () => {
   state.loader = true;
-  await shipmentsStore.fetchShComplit();
+  await updateData();
   state.loader = false;
 });
 </script>

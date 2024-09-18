@@ -30,7 +30,7 @@
               <span>Дата фактический отгрузки: </span>
               <DatePicterCustom
                 :key="state.date_shipments_fakt"
-                :dateStart="state.date_shipments_fakt"
+                :dateStart="dateToFormat(state.date_shipments_fakt)"
               />
             </span>
             <span>Транспортная компания: </span>
@@ -387,7 +387,10 @@ const fetchSave = async (child = [], sh_id = state.shipments.id) => {
     'date_shipments',
     dateToTimestampFormat(state.date_shipments)
   );
-  state.formData.append('date_shipments_fakt', state.date_shipments_fakt);
+  state.formData.append(
+    'date_shipments_fakt',
+    dateToTimestampFormat(state.date_shipments_fakt)
+  );
   state.formData.append('fabric_number', state.fabric_number);
   state.formData.append('description', state.description);
   state.formData.append('name_check', state.name_check);

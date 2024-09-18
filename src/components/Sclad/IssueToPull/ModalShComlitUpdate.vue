@@ -218,7 +218,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -373,7 +373,7 @@ const childrenSord = async id => {
 
 const update = async () => {
   state.date_shipments = props.complit.date_shipments;
-  state.date_shipments_fakt = props.complit.date_shipments_fakt;
+  state.date_shipments_fakt = dateToFormat(props.complit.date_shipments_fakt);
   state.transport = props.complit.transport;
   state.number_complit = props.complit.number_complit;
 
