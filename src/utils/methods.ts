@@ -237,54 +237,8 @@ export function copyObject(object): any {
   return newObject;
 }
 
-/**
- * Процент готовности, рассчитывается соотношения заказанного кол-ва
- * и кол-ва отметок об выполнении во всех операциях
- * @param {*} work - metall || ass
- * @returns
- */
-function precentWorksAsOperation(work: any, brak = false): string | number {
-  const tp =
-    work?.detal?.techProcesses ||
-    work?.cbed?.techProcesses ||
-    work?.entity?.techProcesses ||
-    work?.product?.techProcesses;
-  if (!tp?.operations?.length) return 0;
-
-  let kolComplit = 0;
-  for (const item of tp.operations) {
-    if (!item.marks?.length) continue;
-    kolComplit += returnKolvoCreate(item, brak);
-  }
-
-  const quantityNeedByOpetaion =
-    tp.operations.length *
-    moreMinusNum(work.kolvo_shipments - work.kolvo_create);
-  const precent = ((kolComplit * 100) / quantityNeedByOpetaion).toFixed(0);
-
-  work.kolComplitOperation = kolComplit;
-  return precent;
-}
-
 function openInNewTab(url: string): void {
   window.open(url, '_blank');
-}
-
-/**
- * Возвращаем кол-во выполнненых отметок
- * @param {*} oper
- * @returns number
- */
-function returnKolvoCreate(oper: any, brak = true) {
-  if (!oper?.marks?.length) return 0;
-  // Брак не берем в учетwork
-  const sortMarks = oper.marks.filter(el => el.brak == brak || el.ban);
-
-  let kol = 0;
-  for (const mark of sortMarks) {
-    kol += moreMinusNum(mark.kol - mark.quantity_shipped);
-  }
-  return kol;
 }
 
 const computedClass = (obj): string => {
@@ -298,7 +252,6 @@ const computedClass = (obj): string => {
 };
 
 export {
-  precentWorksAsOperation,
   eSelectSpan,
   posToDeliveries,
   returnTypePosition,
