@@ -1312,3 +1312,7 @@ div.table-scroll-yui {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
+
+.button-yui-kit.small {
+  padding: 11px 13px;
+}

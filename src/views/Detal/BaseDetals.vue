@@ -45,7 +45,7 @@
       </YButton>
       <YButton size="small" :disabled="state.isDisabled" @click="deleteDetal">
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="archive" />
+          <YIcon width="24" height="24" name="archive" />
         </template>
         В архив
       </YButton>
@@ -317,9 +317,4 @@ const deleteDetal = async () => {
   }
 }
 
-/*
-.detailsdb-dialog__icon:nth-child(1) {
-    width: 60px;
-}
-            */
 </style>
