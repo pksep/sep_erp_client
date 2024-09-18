@@ -284,15 +284,17 @@ export function returnStatus(
 }
 
 /**
- * Возвращает количество необходимое для выполнения операции
+ *
  * @param operation
  * @param productionOperation
  * @returns
  */
-export const countBeforeOperation = (
+export const leftToDoByMarks = (
   operation: any,
   productionOperation: any
 ): number => {
+  const { kolvo_shipments, kolvo_create } = productionOperation;
   const create = returnKolvoCreate(operation, false);
-  return moreMinusNum(productionOperation.kolvo_shipments - create);
+  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
+  return moreMinusNum(actualShipments - create);
 };
