@@ -45,6 +45,11 @@
           :disabled="route.params.edit === 'true' && state.isCustomProduct"
           id="is_custom_product"
           type="checkbox"
+          @change="
+            () => {
+              state.isSwitchedProduct = true;
+            }
+          "
           v-model="state.isCustomProduct"
         />
 
@@ -804,9 +809,7 @@ const saveOrder = async () => {
 
   if (!state.buyer)
     return showMessage('', 'Выберите Покупателя или склад', 'w');
-  if (state.isSwitchedProduct) {
-    await productStore.fetchDeleteProduct(state.getOneShipments.productId);
-  }
+
   const data = {
     date_order: state.date_order,
     date_shipments: state.date_shipments,
