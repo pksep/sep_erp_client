@@ -1,5 +1,5 @@
 <template>
-  <h3>База инструмента и оснастки</h3>
+  <h3 class="basetools__heading">База инструмента и оснастки</h3>
 
   <div class="main_content">
     <div class="body_table">
@@ -10,19 +10,33 @@
         style="margin-top: 10px"
         v-if="state.hasAcess"
       >
-        <button
-          class="btn-small btn-add"
+        <YButton
+          size="small"
           @click="$router.push({ path: '/instrument/add/create/' })"
         >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
           Создать
-        </button>
-        <button class="btn-small btn-add" @click="addCopy">
+        </YButton>
+        <YButton size="small" :disabled="state.isDisabled" @click="addCopy">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
           Создать копированием
-        </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
-      </div>
-      <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
+        </YButton>
+        <YButton size="small" :disabled="state.isDisabled" @click="edit">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton size="small" :disabled="state.isDisabled" @click="banned">
+          <template v-slot:left-icon>
+            <YIcon width="24" height="24" name="archive" />
+          </template>
+          В архив
+        </YButton>
       </div>
     </div>
 
@@ -108,6 +122,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
   loader: false,
+  isDisabled: true,
 
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
@@ -153,6 +168,10 @@ const providershow = () => {
 </script>
 
 <style scoped>
+.basetools__heading {
+  font-size: 18px;
+}
+
 .title_span {
   font-weight: bold;
   font-size: 13px;

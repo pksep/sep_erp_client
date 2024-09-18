@@ -1,55 +1,47 @@
 <template>
-  <div>
-    <div
-      @scroll="callPagination"
-      :class="`cont scroll-table scrolls-type-490 ${props.type}`"
-    >
-      <QuickFilter
-        v-if="props.attention"
-        @attention="unmount_filter_attention"
-        @date_first="unmount_filter_time"
-        @my_object="unmount_filter_own"
-        :hide_filter_responsibil="props.hide_filter_responsibil"
-      />
-
-      <table class="type-table">
-        <tbody class="fixed_table_10">
-          <tr>
-            <th :style="{ width: `${props.width}px` }">
-              {{ props.title }}
-            </th>
-          </tr>
-          <tr>
-            <td>
-              <Search
-                :placeholder="`Поиск по наименованиям`"
-                @unmount="keySearch"
-              />
+  <div class="pagination-table">
+    <YScroll @scroll="callPagination">
+      <div :class="`cont scroll-table scrolls-type-490 ${props.type}`">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th
+                class="table-yui-kit__th colored"
+                :style="{ width: `${props.width}px` }"
+              >
+                {{ props.title }}
+              </th>
+            </tr>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td">
+                <YSearch
+                  :placeholder="`Поиск по наименованиям`"
+                  @unmount="keySearch"
+                  :showHistory="true"
+                />
+              </td>
+            </tr>
+          </thead>
+          <MiniLoader v-if="state.loader" />
+          <tr
+            v-else
+            v-for="item in props.items"
+            :class="`table-yui-kit__tr ${getClassForItem(item, state.activeId)}`"
+            :key="item"
+            @click="
+              e => {
+                clickItem(item);
+              }
+            "
+          >
+            <td class="table-yui-kit__td">
+              {{ item.name
+              }}<span class="exclamation_item" v-if="item.attention">!</span>
             </td>
           </tr>
-        </tbody>
-        <MiniLoader v-if="state.loader" />
-        <tr
-          v-else
-          v-for="item in props.items"
-          :class="getClassForItem(item, state.activeId)"
-          :key="item"
-          @click="
-            e => {
-              clickItem(item);
-            }
-          "
-        >
-          <td>
-            {{ item.name
-            }}<span class="exclamation_item" v-if="item.attention">!</span>
-          </td>
-        </tr>
-        <tr>
-          <td>...</td>
-        </tr>
-      </table>
-    </div>
+        </table>
+      </div>
+    </YScroll>
   </div>
 </template>
 <script setup lang="ts">
@@ -245,19 +237,14 @@ defineExpose({
 });
 </script>
 <style scoped>
-.scroll-table {
-  height: 490px;
-  overflow-y: scroll;
-  direction: none !important;
-  width: max-content;
+.pagination-table {
+  border-radius: 10px;
+  margin: 12px;
+  background: white;
 }
 
 .width-150 {
   width: 150px;
-}
-
-.cont {
-  float: none !important;
 }
 
 .scrolls-type-490 {

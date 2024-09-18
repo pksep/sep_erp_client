@@ -8,19 +8,22 @@
         style="margin-top: 10px"
         v-if="state.hasAcess"
       >
-        <button
-          class="btn-small btn-add"
+        <YButton
+          size="small"
+          type="primary"
           @click="$router.push({ path: '/inventary/create/' })"
         >
           Создать
-        </button>
-        <button class="btn-small btn-add" @click="copy">
+        </YButton>
+        <YButton size="small" type="primary" disabled @click="copy">
           Создать копированием
-        </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
-      </div>
-      <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
+        </YButton>
+        <YButton size="small" type="primary" disabled @click="edit">
+          Редактировать
+        </YButton>
+        <YButton size="small" type="primary" disabled @click="banned">
+          В архив
+        </YButton>
       </div>
     </div>
 

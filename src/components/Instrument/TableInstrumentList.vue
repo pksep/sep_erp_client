@@ -1,13 +1,8 @@
 <template>
-  <div class="type-issue">
-    <span ref="allRefs" class="active" @click="e => instansTools(0, e.target)"
-      >Все</span
-    >
-    <span @click="e => instansTools(1, e.target)">Инструмент</span>
-    <span @click="e => instansTools(2, e.target)">Оснастка</span>
-    <span @click="e => instansTools(3, e.target)">Мерительный инструмент</span>
+  <div class="instruments">
+    <YSwitch :items="instruments" @click="e => instansTools(e.target)" />
   </div>
-  <div class="main_content">
+  <section class="instrument-tables">
     <PaginationTable
       ref="typeInstrumentRef"
       :items="state.allTypeInstrument"
@@ -54,7 +49,7 @@
     />
 
     <Loader v-if="state.loader" />
-  </div>
+  </section>
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
@@ -63,8 +58,9 @@ import PaginationTable from '@/UI/PaginationTable';
 
 const instrumentStore = useInstrumentStore();
 
+const instruments = ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'];
+
 const state = reactive({
-  span: null,
   loader: false,
   typeId: null,
   subTypeId: null,
@@ -84,7 +80,6 @@ const state = reactive({
 const instrumentRef = ref(null);
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
-const allRefs = ref(null);
 
 const clickItem = async (instrument, type) => {
   state.loader = true;
@@ -131,40 +126,18 @@ const clearInstrument = () => {
   instrumentStore.clearInstrument();
 };
 
-const instansTools = (tools, span) => {
-  if (!state.span) state.span = allRefs.value;
-  if (span.classList.contains('active')) return 0;
-  state.span.classList.remove('active');
-  span.classList.add('active');
-  state.span = span;
-  state.instanceType = tools;
-};
+const instansTools = li =>
+  (state.instanceType = instruments.indexOf(li.textContent));
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
+.instruments {
+  width: 30vw;
 }
 
-.main_content {
-  width: 1600px;
-  display: flex;
-  flex-direction: row;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
+.instrument-tables {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 </style>
