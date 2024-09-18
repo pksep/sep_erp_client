@@ -46,11 +46,11 @@
               ></p>
             </td>
             <td contenteditable="true">
-              {{ prod.designation }}
+              {{ prod.designation || '-' }}
             </td>
             <!-- Обозначение -->
             <td class="td-row" @click="showInformIzdel(prod, prod.type)">
-              {{ prod.name }}
+              {{ prod.name || '-' }}
             </td>
             <td class="center">
               {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
@@ -102,7 +102,7 @@
                 ' tooltip center'
               "
             >
-              {{ precentWorksAsOperation(prod) }}
+              {{ precentWorksAsOperation(prod) }}%
             </td>
             <!-- процент готовности -->
             <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
@@ -151,8 +151,12 @@
 
 import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
-import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { precentWorksAsOperation, returnStatus } from '@/utils/operation';
+import {
+  compareShipmentWorkingDate,
+  moreMinusNum,
+  precentWorksAsOperation
+} from '@/utils/methods';
+import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -288,7 +292,6 @@ const returnShipmentsDateModal = async prod => {
     state.typeForShipment = EntityTypes.detal;
   }
 
-  console.log(prod);
   state.shipmentKey = random(1, 999);
 
   state.loader = false;

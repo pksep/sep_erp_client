@@ -274,7 +274,7 @@
                 ' tooltip center'
               "
             >
-              <span>{{ assemble.precentCreated }}%</span>
+              <span>{{ precentWorksAsOperation(assemble) }}% 111</span>
               <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
             <td
@@ -408,7 +408,11 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
+import {
+  compareShipmentWorkingDate,
+  eSelectSpan,
+  precentWorksAsOperation
+} from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';

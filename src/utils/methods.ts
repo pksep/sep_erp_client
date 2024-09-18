@@ -247,6 +247,7 @@ function precentWorksAsOperation(work: any, brak = false): string | number {
   const tp =
     work?.detal?.techProcesses ||
     work?.cbed?.techProcesses ||
+    work?.entity?.techProcesses ||
     work?.product?.techProcesses;
   if (!tp?.operations?.length) return 0;
 
@@ -255,6 +256,7 @@ function precentWorksAsOperation(work: any, brak = false): string | number {
     if (!item.marks?.length) continue;
     kolComplit += returnKolvoCreate(item, brak);
   }
+
   const quantityNeedByOpetaion =
     tp.operations.length *
     moreMinusNum(work.kolvo_shipments - work.kolvo_create);
