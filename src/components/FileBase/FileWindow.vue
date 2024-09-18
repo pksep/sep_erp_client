@@ -91,15 +91,19 @@ const fetchFiles = async () => {
 };
 
 const changeCategoriesType = async (item: string): void => {
-  const categoriestTitle =
+  const categoriestTitle = item =>
     item !== 'PDF' || item !== 'DXF'
       ? String(item).slice(-3).split(')')[0]
       : item;
 
-  if (categoriestTitle === 'ипу') {
-    return await getType('all', null, false);
+  const categoriesTypes = state.categories.map(i => categoriestTitle(i));
+  if (categoriestTitle(item) === 'ипу') {
+    if (categoriesTypes.filter(i => i !== 'ипу').includes(state.currentParam)) {
+      return await getType('all', null, false);
+    }
+    return await getType(state.currentParam, null, false);
   }
-  await getType(categoriestTitle, null, false);
+  await getType(categoriestTitle(item), null, false);
 };
 
 const getType = async (types, e = state.targetLink, isSwitch = true) => {
