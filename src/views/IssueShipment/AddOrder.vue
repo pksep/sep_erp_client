@@ -20,36 +20,36 @@
         />
         <span>Выбрать изделие: </span>
         <span
-          v-if="
-            state.selectProduct &&
-            (!state.isCustomProduct || route.params.edit === 'true')
-          "
+          v-if="state.selectProduct"
           class="select_span_href"
           @click="openIzd(state.selectProduct)"
           >{{ sliceNameHandle(state.selectProduct.name) }}</span
         >
-        <button
-          class="btn-small btn-add"
-          @click="selectProduct"
-          :disabled="state.isCustomProduct"
-          v-if="!state.isCustomProduct"
-        >
+        <button class="btn-small btn-add" @click="selectProduct">
           Выбрать
         </button>
 
         <input
           type="text"
           v-model="state.nameCustomProduct"
-          v-if="state.isCustomProduct && route.params.edit !== 'true'"
+          v-if="
+            (state.isCustomProduct && route.params.edit !== 'true') ||
+            (state.isCustomProduct && state.isSwitchedProduct)
+          "
           @blur="checkDesignationUniq"
           placeholder="Введите название изделия"
           style="width: 200px"
         />
         <label for="is_custom_product">Кастомное изделие ?:</label>
         <input
-          :disabled="route.params.edit === 'true'"
+          :disabled="route.params.edit === 'true' && state.isCustomProduct"
           id="is_custom_product"
           type="checkbox"
+          @change="
+            () => {
+              state.isSwitchedProduct = true;
+            }
+          "
           v-model="state.isCustomProduct"
         />
 
@@ -374,7 +374,7 @@ const router = useRouter();
 const state = reactive({
   showProduct: false,
   keyProductModal: random(1, 999),
-
+  isSwitchedProduct: false,
   idWithThisDesignation: Number(route.params.id),
   hashObjet: {},
   showModalDetalCb: false,
@@ -494,6 +494,10 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
 const unmount_product = async product => {
   if (!product) return 0;
   state.loader = true;
+  if (route.params.edit === 'true' && state.isCustomProduct) {
+    state.isSwitchedProduct = true;
+  }
+  state.isCustomProduct = false;
   state.list_cbed_detal = [];
   for (const listCbedItem of product.listCbed) {
     state.list_cbed_detal.push(

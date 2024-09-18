@@ -28,7 +28,11 @@
       </p>
     </div>
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
+    <SelectObject
+      @unmount="unmountSelectObject"
+      ref="selectObjectRef"
+      :is-show-detal="false"
+    />
 
     <div class="body_container">
       <div class="shipments_block">

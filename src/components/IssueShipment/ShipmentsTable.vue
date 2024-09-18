@@ -174,6 +174,11 @@
       :key="state.keyAddWaybill"
       :type_open="'open'"
       :assemblyId="state.selectedAss?.id"
+      @unmount="
+        () => {
+          keySearch('');
+        }
+      "
     />
   </div>
 </template>
