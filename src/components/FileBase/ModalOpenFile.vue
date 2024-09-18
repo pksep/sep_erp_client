@@ -367,6 +367,7 @@ const printAllDoc = () => {
 
 onMounted(async () => {
   usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  let file;
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {
@@ -376,6 +377,9 @@ onMounted(async () => {
     state.name = props.parametrs.name;
     state.version = props.parametrs.version;
     state.id = props.parametrs.id;
+    file = props.parametrs;
+  } else {
+    file = await filesStore.fetchFileById(props.parametrs.id);
   }
   if (props.parametrs && props.parametrs.responsible_user_id) {
     for (const user of state.getUsers) {
@@ -385,7 +389,6 @@ onMounted(async () => {
     }
   }
 
-  const file = props.parametrs;
   if (isArray(file)) state.file = file;
   else state.file.push(file);
 

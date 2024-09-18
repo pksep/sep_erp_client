@@ -11,6 +11,7 @@ export enum ActionObjectTypes {
   buyer = 'buyer',
   inventary = 'inventary',
   shipment = 'shipment',
+  shcomplit = 'shcomplit',
   metaloworking = 'metaloworking',
   ass = 'ass',
   assembly_kit = 'assembly_kit',
