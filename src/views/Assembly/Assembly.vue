@@ -267,23 +267,13 @@
             <!-- Операции -->
             <td
               id="th10"
-              v-if="assemble.status !== 'Проведено'"
-              :class="
-                returnStatus(assemble.status, assemble.precentCreated) +
-                returnStatus(assemble.status, assemble.precentCreated) +
-                ' tooltip center'
-              "
+              v-if="assemble.precentCreated >= 100"
+              :class="'success_operation tooltip center'"
             >
               <span>{{ assemble.precentCreated }}%</span>
-              <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
-            <td
-              v-else
-              :class="returnStatus(assemble.status) + ' tooltip center'"
-              id="th10"
-            >
-              <span class="tooltiptext">{{ assemble.status }}</span>
-              <unicon name="check" fill="black" />
+            <td v-else id="th13" :class="'work_operation tooltip center'">
+              <span>{{ assemble.precentCreated }}%</span>
             </td>
             <!-- Готовность -->
             <td class="center" id="th11">
@@ -608,17 +598,6 @@ const printPage = () => {
 
 const moreMinNull = num => {
   return moreMinusNum(num);
-};
-
-const returnStatus = (status, precent = null) => {
-  if (
-    status == state.statusWorkings[1] ||
-    status == state.statusWorkings[4] ||
-    precent == '100%'
-  )
-    return 'success_operation';
-  if (status == state.statusWorkings[0]) return 'work_operation';
-  return 'delete_operation';
 };
 
 const openIzd = ass => {

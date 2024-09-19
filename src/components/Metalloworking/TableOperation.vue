@@ -348,7 +348,9 @@
               {{ metal.entity ? metal.entity.name : 'Нет детали' }}
             </td>
             <!--  Кол-во, шт  -->
-            <td id="th5" class="center">{{ metal.kolvo_shipments }}</td>
+            <td id="th5" class="center">
+              {{ moreMinusNum(metal.kolvo_shipments - metal.kolvo_create) }}
+            </td>
             <!--  Срок отгрузки  -->
             <td id="th6" class="center">
               {{ returnDateShipments(metal) }}
@@ -413,7 +415,12 @@
             </td>
             <td
               id="th13"
-              v-if="metal.kolvo_shipments - metal.current.createCount <= 0"
+              v-if="
+                metal.kolvo_shipments -
+                  metal.kolvo_create -
+                  metal.current.createCount <=
+                0
+              "
               class="success_operation center"
             >
               {{ returnStatus(metal) }}
@@ -432,7 +439,7 @@
             <td id="th14" class="center">{{ metal.current.createCount }}</td>
             <!-- Сделано шт. -->
             <td id="th15" class="center">
-              {{ countBeforeOperation(metal.current, metal) }}
+              {{ leftToDoByMarks(metal.current, metal) }}
             </td>
             <!-- Осталось шт. -->
             <td id="th16" v-if="!state.showNormTime"></td>
@@ -546,6 +553,7 @@
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { moreMinusNum } from '@/utils/methods';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
@@ -568,7 +576,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
 import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
-import { countBeforeOperation } from '@/utils/operation';
+import { leftToDoByMarks } from '@/utils/operation';
 import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
@@ -780,7 +788,7 @@ const manyIzdTime = (operation, kol_create_detal) => {
 };
 
 const returnStatus = metal => {
-  const countShipment = metal.kolvo_shipments;
+  const countShipment = metal.kolvo_shipments - metal.kolvo_create;
 
   const countCreate = metal.current.createCount;
 
@@ -849,10 +857,11 @@ const addMark = metal => {
 /**
  * @return { "1 из 13" }
  * */
-const beforeOperationCount = productionOperation =>
-  productionOperation.before?.createCount
-    ? `${productionOperation.before.createCount} из ${productionOperation.kolvo_shipments}`
-    : 0;
+const beforeOperationCount = (productionOperation): number => {
+  if (!productionOperation.before?.createCount) return 0;
+  const { before, kolvo_shipments, kolvo_create } = productionOperation;
+  return `${before.createCount} из ${moreMinusNum(kolvo_shipments - kolvo_create)}`;
+};
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;

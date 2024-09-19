@@ -301,22 +301,13 @@
               <!-- Операции -->
               <td
                 id="th11"
-                v-if="metalowork.status !== 'Проведено'"
-                :class="
-                  returnStatus(metalowork.status, metalowork.precentCreated) +
-                  ' tooltip center'
-                "
+                v-if="metalowork.precentCreated >= 100"
+                :class="'success_operation tooltip center'"
               >
                 <span>{{ metalowork.precentCreated }}% </span>
-                <span class="tooltiptext">{{ metalowork.status }} </span>
               </td>
-              <td
-                id="th11"
-                v-else
-                :class="returnStatus(metalowork.status) + ' tooltip center'"
-              >
-                <span class="tooltiptext">{{ metalowork.status }}</span>
-                <unicon name="check" fill="black" />
+              <td id="th11" v-else :class="'work_operation tooltip center'">
+                <span>{{ metalowork.precentCreated }}% </span>
               </td>
               <!-- Готовность -->
               <td class="center" id="th12">
@@ -455,7 +446,7 @@ import {
   ref
 } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import { statusWorkings, returnStatus } from '@/utils/operation';
+import { statusWorkings } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import { usePrintTable } from '@/extensions/use-print-table';

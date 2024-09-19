@@ -195,7 +195,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
-import { countBeforeOperation, returnKolvoCreate } from '@/utils/operation';
+import { leftToDoByMarks, returnKolvoCreate } from '@/utils/operation';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
@@ -204,6 +204,7 @@ import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import { ProductionOperationType } from '@/utils/enums/common';
+import { moreMinusNum } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -378,22 +379,17 @@ onMounted(async () => {
       }
     }
 
-    if (
-      state.izd.kolvo_create >
-      returnKolvoCreate(state.izd?.current || state.izd)
-    ) {
-      state.objMaxDet = countBeforeOperation(state.izd.current, state.izd);
-      state.objKolvoCreateInOperation = state.izd.kolvo_create;
-    } else {
-      state.objMaxDet =
-        state.izd.kolvo_shipments -
-        returnKolvoCreate(state.izd?.current || state.izd);
-      state.objKolvoCreateInOperation = returnKolvoCreate(
-        state.izd?.current || state.izd
-      );
-    }
+    const countCreate = returnKolvoCreate(state.izd?.current || state.izd);
+    const actualCreateByOrder = moreMinusNum(
+      state.izd.kolvo_shipments - state.izd.kolvo_create
+    );
+    // Максимальное число которое может быть выполнено
+    state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+    // Количество сделанных по операции
+    state.objKolvoCreateInOperation = countCreate;
+    // Количество всех сделанных по заказу
+    state.objKolvoAll = actualCreateByOrder;
 
-    state.objKolvoAll = state.izd.kolvo_shipments;
     state.operation_id = state.izd.operation_id || state.izd.current.id;
 
     if (state.objMaxDet <= 0) state.minDet = 0;

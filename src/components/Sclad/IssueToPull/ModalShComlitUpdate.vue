@@ -372,12 +372,15 @@ const childrenSord = async id => {
 };
 
 const update = async () => {
-  state.date_shipments = props.complit.date_shipments;
-  state.date_shipments_fakt = dateToFormat(props.complit.date_shipments_fakt);
-  state.transport = props.complit.transport;
-  state.number_complit = props.complit.number_complit;
+  state.loader = true;
+  const res = await shipmentsStore.fetchShComplitById(props.complit.id);
 
-  state.child = props.complit.shipments;
+  state.date_shipments = res.date_shipments;
+  state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
+  state.transport = res.transport;
+  state.number_complit = res.number_complit;
+
+  state.child = res.shipments;
 
   let find = null;
   for (const item of state.child) {
@@ -386,8 +389,9 @@ const update = async () => {
   if (find) await childrenSord(find.id);
   else if (state.child?.length) await childrenSord(state.child[0].id);
 
-  state.description = props.complit.description;
-  state.documentsData = props.complit?.documents || [];
+  state.description = res.description;
+  state.documentsData = res?.documents || [];
+  state.loader = false;
 };
 
 const combackComplit = async () => {

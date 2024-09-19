@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state.typeComing !== 'Поставщики'">
+  <div v-if="state.typeComing !== WaybilTypeComingEnums.provider">
     <div>
       <div @scroll="callPagination" class="table-scroll">
         <table>
@@ -46,11 +46,11 @@
               ></p>
             </td>
             <td contenteditable="true">
-              {{ prod.designation }}
+              {{ prod.designation || '-' }}
             </td>
             <!-- Обозначение -->
             <td class="td-row" @click="showInformIzdel(prod, prod.type)">
-              {{ prod.name }}
+              {{ prod.name || '-' }}
             </td>
             <td class="center">
               {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
@@ -102,7 +102,7 @@
                 ' tooltip center'
               "
             >
-              {{ precentWorksAsOperation(prod) }}
+              {{ precentWorksAsOperation(prod) }}%
             </td>
             <!-- процент готовности -->
             <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
@@ -152,7 +152,8 @@
 import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
 import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { precentWorksAsOperation, returnStatus } from '@/utils/operation';
+import { precentWorksAsOperation } from '@/utils/operation';
+import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -161,6 +162,7 @@ import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { EntityTypes } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
+import { WaybilTypeComingEnums } from '@/stores/dto/waybill/create-waybill.dto';
 
 const emit = defineEmits([
   'unmountReturnObject',
@@ -234,7 +236,7 @@ const clearPaginationData = () => {
 };
 
 const allItemsAdd = async arr => {
-  if (state.typeComing === 'Сборка') return;
+  if (state.typeComing === WaybilTypeComingEnums.cbed) return;
   for (const prod of arr) {
     emit('unmountReturnObject', prod);
   }
@@ -288,7 +290,6 @@ const returnShipmentsDateModal = async prod => {
     state.typeForShipment = EntityTypes.detal;
   }
 
-  console.log(prod);
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
