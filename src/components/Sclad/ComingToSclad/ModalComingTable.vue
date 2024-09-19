@@ -98,7 +98,7 @@
             <!-- Заказы -->
             <td
               :class="
-                returnAStatus(prod?.status, prod?.precentCreated) +
+                returnAStatus(prod?.status, precentWorksAsOperation(prod)) +
                 ' tooltip center'
               "
             >

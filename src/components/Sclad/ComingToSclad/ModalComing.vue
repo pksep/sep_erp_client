@@ -191,7 +191,7 @@
         <div>
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
-            <table v-if="state.typeComing === WaybilTypeComingEnums.cbed">
+            <table v-if="state.typeComing === WaybilTypeComingEnums.provider">
               <tr>
                 <th
                   style="cursor: pointer"
@@ -407,6 +407,7 @@ import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/Moda
 import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable';
 import {
   IProductList,
+  PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
 
@@ -608,11 +609,17 @@ const returnTypePositions = type => {
 };
 
 const generateProductList = (data): IProductList[] => {
+  console.log(data);
+
   return data.map(currentElemet => {
+    const id =
+      currentElemet.entityId || currentElemet.type === PositionItemType.cbed
+        ? currentElemet.cbed_id
+        : currentElemet.product_id;
     return {
       art: currentElemet.designation || currentElemet.articl,
       name: currentElemet.name,
-      id: currentElemet.entityId,
+      id: id,
       kol: currentElemet.kol,
       ez: 'шт',
       worker_id: currentElemet.worker_id,
