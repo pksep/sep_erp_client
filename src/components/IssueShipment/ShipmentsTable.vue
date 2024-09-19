@@ -131,7 +131,7 @@
         <td>
           {{ dateToFormat(shipments.date_shipments) }}
         </td>
-        <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
+        <td>{{ dateToFormat(shipments?.sh_complit?.date_shipments_fakt) }}</td>
         <td class="center fix_size" v-if="!state.description_show">
           <img
             src="@/assets/img/link.jpg"

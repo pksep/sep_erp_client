@@ -112,6 +112,7 @@
             <th style="width: 400px">Наименование СБ или детали</th>
             <th>Кол-во</th>
           </tr>
+
           <tbody v-for="(obj, inx) of state.list_cbed_detal" :key="obj">
             <tr
               style="position: relative"
@@ -447,8 +448,10 @@ watch(
     if (val) {
       state.selectProduct = null;
     } else {
-      state.list_cbed_detal = [];
-      state.list_hidden_cbed_detal = [];
+      if (state.isSwitchedProduct) {
+        state.list_cbed_detal = [];
+        state.list_hidden_cbed_detal = [];
+      }
     }
   }
 );
@@ -493,21 +496,22 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
 };
 const unmount_product = async product => {
   if (!product) return 0;
+  state.isCustomProduct = false;
+  state.list_cbed_detal = [];
   state.loader = true;
   if (route.params.edit === 'true' && state.isCustomProduct) {
     state.isSwitchedProduct = true;
   }
-  state.isCustomProduct = false;
-  state.list_cbed_detal = [];
   for (const listCbedItem of product.listCbed) {
     state.list_cbed_detal.push(
       organiseListCbedDetal(listCbedItem, IzdType.cbed)
     );
   }
+  const cbedDetalCopy = state.list_cbed_detal.slice(0);
   state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
     {
       entity: JSON.stringify(
-        state.list_cbed_detal.map(cbedDetalEntity => {
+        cbedDetalCopy.map(cbedDetalEntity => {
           return {
             id: cbedDetalEntity.obj.id,
             quantity: cbedDetalEntity.kol,
@@ -525,7 +529,6 @@ const unmount_product = async product => {
 
   state.kol = 1;
   state.selectProduct = product;
-
   state.loader = false;
 };
 

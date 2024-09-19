@@ -35,6 +35,7 @@ function compareShipmentWorkingDate(obj) {
   const shipmentDateShipment = obj.shipment?.date_shipments;
   const workingDateShipment = obj.working?.date_shipments;
   if (!shipmentDateShipment && !workingDateShipment) return '-';
+  if (shipmentDateShipment) return dateToFormat(shipmentDateShipment);
   if (!shipmentDateShipment) return dateToFormat(workingDateShipment);
   if (!workingDateShipment) return dateToFormat(shipmentDateShipment);
 

@@ -21,6 +21,7 @@ export enum WaybilTypeComingEnums {
 }
 
 export enum PositionItemType {
+  prod = 'prod',
   product = ActionObjectTypes.product,
   cbed = ActionObjectTypes.cbed,
   material = ActionObjectTypes.material,

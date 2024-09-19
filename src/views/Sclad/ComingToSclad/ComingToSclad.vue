@@ -71,6 +71,7 @@
             <td @click="openCheck(waybill.documents)" class="select_span_href">
               {{ waybill.documents.length ? waybill.documents[0].name : '' }}
             </td>
+            <!-- Основание -->
             <td class="center">{{ getAllSum(waybill.product) }}</td>
             <td @click="OpenDescription(waybill.description)" class="center">
               <img
