@@ -98,8 +98,12 @@
             <!-- Заказы -->
             <td
               :class="
-                returnAStatus(prod?.status, precentWorksAsOperation(prod)) +
-                ' tooltip center'
+                returnAStatus(
+                  Number(precentWorksAsOperation(prod)) < 100
+                    ? statusWorkingsEnum.process
+                    : prod?.status,
+                  precentWorksAsOperation(prod)
+                ) + ' tooltip center'
               "
             >
               {{ precentWorksAsOperation(prod) }}%
@@ -150,7 +154,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, toNumber } from 'lodash';
+import { random, toNumber, debounce } from 'lodash';
 import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
 import { precentWorksAsOperation } from '@/utils/operation';
 import { returnStatus } from '@/utils/operation';
@@ -166,6 +170,7 @@ import {
   PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
+import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmountReturnObject',
@@ -189,7 +194,7 @@ const state = reactive({
 
   select_m: null,
 
-  loader: false,
+  loader: true,
   description_loader: '',
 
   isScrolling: false,
@@ -292,7 +297,6 @@ const returnShipmentsDateModal = async prod => {
     state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.detal;
   }
-  console.log(type, prod, state.idForSchipment);
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
@@ -314,7 +318,8 @@ const getMaxValue = ({
 
 const updateData = async () => {
   state.loader = true;
-  await emit('unmountFetchItems', {
+
+  await props.fetchFunction({
     page: state.page,
     searchString: state.searchString
   });
@@ -323,31 +328,22 @@ const updateData = async () => {
 
 const paginationFetch = async () => {
   if (props.items.length) {
-    state.loader = true;
     state.page += 1;
     await updateData();
-    state.loader = false;
   }
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
-const callPagination = async event => {
-  state.loader = true;
+const callPagination = debounce(async event => {
   await handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: props.count,
     allFilesLength: props.items.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.table-scroll',
     el: document
   });
-  state.loader = false;
-};
+}, 300);
 
 onMounted(async () => {
   state.loader = true;

@@ -89,10 +89,6 @@ const paginationFetch = async () => {
   return res;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   if (scrollRef.value) {
     handleScroll({
@@ -100,8 +96,7 @@ const callPagination = event => {
       fetchFunction: paginationFetch,
       filesCount: filesStore.filesByParamsCount,
       allFilesLength: filesStore.filesByParams.length,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
+      state: state,
       scrollElement: '.scroll-table',
       el: document
     });

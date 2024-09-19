@@ -143,16 +143,13 @@
           <ModalComingTableMetaloworking
             @unmountReturnObject="toggleSelectMetalloworking"
             v-if="state.typeComing === WaybilTypeComingEnums.metal"
-            @unmountFetchItems="
-              async data => {
-                await metalWorkingStore.fetchMetaloworkingComing(data);
-              }
-            "
+            @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
             @unmountClearItems="
               () => {
                 metalWorkingStore.clearMetallworking();
               }
             "
+            :fetch-function="metalWorkingStore.fetchMetaloworkingComing"
             :type-coming="state.typeComing"
             :count="state.getMetaloworkingsCount"
             :items="state.getMetaloworkings"
@@ -161,16 +158,12 @@
           <ModalComingTableAssemble
             @unmountReturnObject="toggleSelectAssembly"
             v-if="state.typeComing === WaybilTypeComingEnums.cbed"
-            @unmountFetchItems="
-              async data => {
-                await assembleStore.fetchAssembleComing(data);
-              }
-            "
             @unmountClearItems="
               () => {
                 assembleStore.clearAssemble();
               }
             "
+            :fetch-function="assembleStore.fetchAssembleComing"
             :type-coming="state.typeComing"
             :count="state.getAssemblesCount"
             :items="state.getAssembles"
@@ -758,17 +751,14 @@ const allItemsAdd = async (type, arr) => {
 };
 
 const allItemsDel = (type, arr) => {
-  for (const prod of arr) {
+  const copyArr = arr.splice(0);
+  copyArr.forEach(prod => {
     if (type == 'provider') {
       state.product.push(prod);
     } else {
       deleteOneSelectItem(prod);
     }
-  }
-
-  type == 'provider'
-    ? (state.selected_products = [])
-    : (state.scladArrSelected = []);
+  });
 };
 
 const newPosition = () => {
