@@ -29,7 +29,7 @@
           <div class="wh_50p">
             <h3>Файлы</h3>
             <TableDocument
-              v-if="state.documentsData.length"
+              v-if="state.documentsData?.length"
               :title="''"
               :key="state.table_document_key"
               :documents="state.documentsData"
@@ -112,13 +112,13 @@
           <div
             v-if="
               state.childrens &&
-              state.childrens.length &&
+              state.childrens?.length &&
               state.getOneShipments?.id
             "
           >
             <h4>Позиции по Счету:</h4>
             <TableShipments
-              v-if="state.childrens.length"
+              v-if="state.childrens?.length"
               :fixed_table="'fixed_table_10'"
               :shipmentsArr="state.childrens"
               :cheked_show="true"
@@ -384,10 +384,10 @@ const update = async () => {
     if (!item.parent_id) find = item;
   }
   if (find) await childrenSord(find.id);
-  else if (state.child.length) await childrenSord(state.child[0].id);
+  else if (state.child?.length) await childrenSord(state.child[0].id);
 
   state.description = props.complit.description;
-  state.documentsData = props.complit.documents;
+  state.documentsData = props.complit?.documents || [];
 };
 
 const combackComplit = async () => {
@@ -432,7 +432,6 @@ onMounted(async () => {
   if (!props.complit) return destroyModalF();
   await buyerStore.fetchAllBuyers(true);
   await update();
-
   state.loader = false;
 });
 </script>

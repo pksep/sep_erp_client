@@ -15,7 +15,7 @@ export const useShipmentStore = defineStore('shipments', {
     _shipments: [],
     _shipmentsCount: 0,
     _shipmentsParents: [],
-
+    _shComplitsCount: 0,
     _shComplits: [],
     _dateSortShcomplit: [],
     _strSortComplit: [],
@@ -32,7 +32,8 @@ export const useShipmentStore = defineStore('shipments', {
     getShipmentsCount: state => state._shipmentsCount,
     getOneShipments: state => state._oneShipments,
     getParentsShipments: state => state._shipmentsParents,
-    getShComplits: state => state._shComplits
+    getShComplits: state => state._shComplits,
+    getShComplitsCount: state => state._shComplitsCount
   },
   actions: {
     async fetchCreateShipments(data) {
@@ -63,6 +64,8 @@ export const useShipmentStore = defineStore('shipments', {
       });
 
       if (!res.ok) return false;
+      const result = await res.json();
+      this.allShipmentsComplitPagination(result);
       return true;
     },
     async fetchCreateShUpdate(data) {
@@ -403,6 +406,10 @@ export const useShipmentStore = defineStore('shipments', {
       this._shipments = this._shipments.concat(result.rows);
       this._shipmentsCount = result.rows.length ? result.count : 0;
     },
+    allShipmentsComplitPagination(result) {
+      this._shComplits = this._shComplits.concat(result.rows);
+      this._shComplitsCount = result.rows.length ? result.count : 0;
+    },
     pushAddShipments(result) {
       this._shipments = result;
     },
@@ -414,6 +421,10 @@ export const useShipmentStore = defineStore('shipments', {
     },
     filterToParentShipments(id) {
       this._shipmentsParents = this._shipments.filter(ship => ship.id == id);
+    },
+    clearShipmentsComplit() {
+      this._shComplits = [];
+      this._shComplitsCount = 0;
     },
     setStatusShipments(sh_id) {
       for (const item of this._shipments) {

@@ -3,19 +3,16 @@
     <h3>
       Отгруженные задачи
       <label style="color: black"
-        >(всего: {{ state.getShComplits.length }})</label
+        >(всего: {{ state.getShComplitsCount }})</label
       >
     </h3>
     <div>
       <div class="block header_block">
-        <DatePicterRange
-          @unmount="changeDatePicterRange"
-          v-if="!state.loader"
-        />
+        <DatePicterRange @unmount="changeDatePicterRange" />
       </div>
     </div>
     <div>
-      <div class="pretable">
+      <div class="scroll-table" @scroll="callPagination">
         <table>
           <tbody class="fixed_table_85">
             <tr>
@@ -38,6 +35,7 @@
               </th>
             </tr>
           </tbody>
+
           <tr
             v-for="(sh_complit, inx) of state.getShComplits"
             :key="sh_complit"
@@ -114,14 +112,15 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { dateToFormat, dateToTimestampFormat, showMessage } from '@/utils/';
 import { eSelectSpan } from '@/utils/methods';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, computed } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
+import { handleScroll } from '@/utils/pagination';
 
 const shipmentsStore = useShipmentStore();
 
@@ -130,7 +129,7 @@ const state = reactive({
   shipmentKey: random(1, 999),
   select_shipments: null,
   loader: false,
-
+  isScrolling: false,
   tr: null,
   page: 0,
   searchString: '',
@@ -144,12 +143,13 @@ const state = reactive({
 
   shipment_key: random(1, 999),
   selected_complit: null,
-  getShComplits: computed(() => shipmentsStore.getShComplits)
+  getShComplits: computed(() => shipmentsStore.getShComplits),
+  getShComplitsCount: computed(() => shipmentsStore.getShComplitsCount)
 });
 
 const unmount_complit_modal = async () => {
   state.loader = true;
-  await shipmentsStore.fetchShComplit();
+  await keySearch('');
   state.loader = false;
 };
 
@@ -178,12 +178,12 @@ const getProduct = (ship = []) => {
   };
 };
 
-const changeDatePicterRange = val => {
-  shipmentsStore.filterShComplitData(val);
-};
-
-const keySearch = str => {
-  shipmentsStore.searchComplitSh(String(str));
+const keySearch = async str => {
+  state.loader = true;
+  clearPaginationData();
+  state.searchString = str;
+  await updateData();
+  state.loader = false;
 };
 
 const openDescription = description => {
@@ -211,19 +211,59 @@ const openComplitModal = sh_complit => {
   state.shipment_key = random(1, 999);
 };
 
+const changeDatePicterRange = async val => {
+  if (
+    String(val.end) !== String(state.dateRange.end) ||
+    String(val.start) !== String(state.dateRange.start)
+  ) {
+    clearPaginationData();
+    state.dateRange = val;
+    await updateData();
+  }
+};
+
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
+  shipmentsStore.clearShipmentsComplit();
+};
+
 const updateData = async () => {
   await shipmentsStore.fetchShComplitPagination({
     page: state.page,
     searchString: state.searchString,
-    dateRange: state.dateRange
+    dateRange: {
+      start: dateToTimestampFormat(state.dateRange.start, false),
+      end: dateToTimestampFormat(state.dateRange.end)
+    }
   });
 };
 
-onMounted(async () => {
-  state.loader = true;
-  await updateData();
-  state.loader = false;
-});
+const paginationFetch = async () => {
+  if (state.getShComplits.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const changeScroll = parametr => {
+  state.isScrolling = parametr;
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getShComplitsCount,
+    allFilesLength: state.getShComplits.length,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: '.scroll-table',
+    el: document
+  });
+};
 </script>
 
 <style scoped>
@@ -239,12 +279,26 @@ onMounted(async () => {
 .komplect_td {
   padding: 0px !important;
 }
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
+}
+
 .kol {
   width: 30px;
   justify-content: center;
   align-items: center;
   display: flex;
 }
+
+.scroll-table {
+  width: 1100px;
+  height: 70vh !important;
+  overflow-y: scroll;
+}
+
 .prod_name {
   width: 100px;
   height: fit-content;
