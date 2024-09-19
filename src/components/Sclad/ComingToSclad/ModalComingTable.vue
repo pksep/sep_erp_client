@@ -45,7 +45,7 @@
                 "
               ></p>
             </td>
-            <td contenteditable="true">
+            <td>
               {{ prod.designation || '-' }}
             </td>
             <!-- Обозначение -->

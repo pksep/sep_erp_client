@@ -72,17 +72,7 @@
                       "
                     ></p>
                   </td>
-                  <td
-                    contenteditable="true"
-                    @keyup="
-                      e =>
-                        editDesignation(
-                          inx,
-                          (e.target as HTMLElement).innerText,
-                          state.product
-                        )
-                    "
-                  >
+                  <td>
                     {{ prod.designation }}
                   </td>
                   <td>{{ returnTypePositions(prod.type) }}</td>
@@ -384,7 +374,7 @@
  */
 
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
-import { showMessage } from '@/utils/';
+import { comparisonTimestamp, showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/utils/edizm';
@@ -490,7 +480,13 @@ const unmount_kits_list = data => {
       'i'
     );
   }
-
+  const isCurrentElementInArr = state.scladArrSelected.findIndex(
+    item => state.selectAssembly.id === item.id
+  );
+  if (isCurrentElementInArr !== -1) {
+    state.getAssembles.splice(Number(isCurrentElementInArr), 1);
+    return;
+  }
   let count = 0;
   state.selectAssembly.kitsSelected = data.map(el => {
     count += Number(el?.count_to_received) || 0;
@@ -680,7 +676,12 @@ const toggleSelect = (prod, arr, select_arr) => {
 
 const toggleSelectReturn = (prod, arr, select_arr) => {
   const prodDateShipments = compareShipmentWorkingDate(prod);
+  const isCurrentElementInArr = arr.findIndex(item => prod.id === item.id);
 
+  if (isCurrentElementInArr?.id) {
+    arr.splice(isCurrentElementInArr, 0);
+    return;
+  }
   if (prodDateShipments === '-') {
     arr.push(prod);
   } else {
@@ -716,6 +717,15 @@ const parseDate = dateString => {
 };
 
 const toggleSelectMetalloworking = prod => {
+  const isCurrentElementInArr = state.scladArrSelected.findIndex(
+    item => prod.id === item.id
+  );
+
+  if (isCurrentElementInArr !== -1) {
+    state.getMetaloworkings.splice(isCurrentElementInArr, 1);
+    return;
+  }
+
   state.scladArrSelected.push(prod);
   const index = state.getMetaloworkings.findIndex(
     item => item.id === prod.id && item.designation === prod.designation
@@ -746,13 +756,10 @@ const allItemsAdd = async (type, arr) => {
 
 const allItemsDel = (type, arr) => {
   for (const prod of arr) {
-    type == 'provider' ? state.product.push(prod) : state.scladArr.push(prod);
     if (type == 'provider') {
       state.product.push(prod);
-    } else if (prod.type === 'detal') {
-      state.getMetaloworkings.push(prod);
     } else {
-      state.getAssembles.push(prod);
+      deleteOneSelectItem(prod);
     }
   }
 
@@ -764,10 +771,6 @@ const allItemsDel = (type, arr) => {
 const newPosition = () => {
   state.key_position = random(1, 999);
   state.show_position = true;
-};
-
-const editDesignation = (inx, val, arr) => {
-  arr[inx].designation = val;
 };
 
 const editKolMoAss = (inx, val, arr) => {
