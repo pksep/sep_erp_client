@@ -672,18 +672,13 @@ const paginationAssembleFetch = async () => {
   return res;
 };
 
-const changeScrollAssemble = parametr => {
-  state.isAssembleScroll = parametr;
-};
-
 const callPaginationAssmeble = event => {
   handleScroll({
     event,
     fetchFunction: paginationAssembleFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScrollAssemble,
-    isScrolling: state.isAssembleScroll,
+    state: state,
     scrollElement: '.table-scroll__listener',
     el: document
   });

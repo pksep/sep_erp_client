@@ -8,11 +8,10 @@ export type listItem = {
 
 export type IHandleScroll = {
   event: any;
-  fetchFunction: () => void;
+  fetchFunction: () => Promise<void>;
   filesCount: number;
   allFilesLength: number;
-  changeIsScrol: (isScrolling: boolean) => void;
-  isScrolling: boolean;
+  state: any;
   scrollElement: string;
   el: any;
 };

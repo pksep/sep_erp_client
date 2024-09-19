@@ -115,18 +115,13 @@ const paginationFetch = async () => {
   await updateData();
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getRevisionCount,
     allFilesLength: state.getRevisions.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.main_container__table-content-history',
     el: document
   });

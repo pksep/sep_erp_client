@@ -28,11 +28,11 @@
             </td>
           </tr>
         </tbody>
-        <MiniLoader v-if="loader" />
+        <MiniLoader v-if="state.loader" />
         <tr
           v-else
           v-for="mat in items"
-          :class="`td-row ${mat?.ban ? 'del_background' : ''} ${activeTd === mat.id ? 'td-row-all' : ''}`"
+          :class="`td-row ${mat?.ban ? 'del_background' : ''} ${state.activeTd === mat.id ? 'td-row-all' : ''}`"
           :key="mat.id"
           @click="
             e => {
@@ -54,7 +54,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, toRefs, watch } from 'vue';
+import { onMounted, reactive, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
@@ -85,21 +85,23 @@ const {
   typeMaterialId
 } = toRefs(props);
 
+const state = reactive({
+  page: 1,
+  seatchString: '',
+  loader: false,
+  filterByAttention: false,
+  filterByTime: false,
+  activeTd: null,
+  typeMaterialIdFromProps: null,
+  subtypeMaterialIdFromProps: null
+});
+
 const tableContainerRef = ref(null);
-const page = ref(1);
-const loader = ref(false);
-const seatchString = ref('');
-const isTableScrolling = ref(false);
-const filterByAttention = ref(false);
-const filterByTime = ref(false);
-const activeTd = ref(null);
-const typeMaterialIdFromProps = ref(null);
-const subtypeMaterialIdFromProps = ref(null);
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
     clearPaginationData();
-    activeTd.value = null;
+    state.activeTd = null;
     await updateData();
   }
 });
@@ -109,97 +111,94 @@ watch(typeMaterialId, async (newValue, oldValue) => {
     type.value !== 'typeMaterial' &&
     newValue !== null
   ) {
-    typeMaterialIdFromProps.value = newValue;
-    activeTd.value = null;
+    state.typeMaterialIdFromProps = newValue;
+    state.activeTd = null;
     clearPaginationData();
     await updateData();
   }
 });
 watch(subtypeMaterialId, async (newValue, oldValue) => {
   if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
-    subtypeMaterialIdFromProps.value = newValue;
-    activeTd.value = null;
+    state.subtypeMaterialIdFromProps = newValue;
+    state.activeTd = null;
     clearPaginationData();
     await updateData();
   }
 });
 
 const unmount_filter_attention = async () => {
-  filterByAttention.value = !filterByAttention.value;
+  state.filterByAttention = !state.filterByAttention;
   emit('unmount_clear_items');
   await updateData();
 };
 
 const unmount_filter_time = async () => {
-  filterByTime.value = !filterByTime.value;
+  state.filterByTime = !state.filterByTime;
   emit('unmount_clear_items');
   await updateData();
 };
 
 const active = id => {
-  activeTd.value = id;
+  state.activeTd = id;
 };
 
 const clearFilters = async () => {
-  loader.value = true;
-  subtypeMaterialIdFromProps.value = null;
-  typeMaterialIdFromProps.value = null;
+  state.loader = true;
+  state.subtypeMaterialIdFromProps = null;
+  state.typeMaterialIdFromProps = null;
   clearPaginationData();
   await updateData();
-  loader.value = false;
+  state.loader = false;
 };
 
 const clearPaginationData = () => {
-  seatchString.value = '';
-  page.value = 1;
-  filterByTime.value = false;
-  filterByAttention.value = false;
+  state.seatchString = '';
+  state.page = 1;
+  state.filterByTime = false;
+  state.filterByAttention = false;
   emit('unmount_clear_items');
 };
 
 const keySearch = async key => {
   clearPaginationData();
-  activeTd.value = null;
-  seatchString.value = String(key);
+  state.activeTd = null;
+  state.seatchString = String(key);
   await updateData();
 };
 
 const updateData = async () => {
-  loader.value = true;
+  state.loader = true;
   await materialStore[pagination_req.value]({
-    page: page.value,
+    page: state.page,
     instans: instans.value,
-    searchString: seatchString.value,
-    subtypeMaterialId: subtypeMaterialIdFromProps.value,
-    typeMaterialId: typeMaterialIdFromProps.value,
-    filterByAttention: filterByAttention.value,
-    filterByTime: filterByTime.value
+    searchString: state.seatchString,
+    subtypeMaterialId: state.subtypeMaterialIdFromProps,
+    typeMaterialId: state.typeMaterialIdFromProps,
+    filterByAttention: state.filterByAttention,
+    filterByTime: state.filterByTime
   });
-  loader.value = false;
+  state.loader = false;
 };
-const changeTableScroll = parametr => {
-  isTableScrolling.value = parametr;
-};
+
 const paginationFetch = async () => {
-  loader.value = true;
-  page.value += 1;
+  state.loader = true;
+  state.page += 1;
   await updateData();
-  loader.value = false;
+  state.loader = false;
 };
 const callPagination = async event => {
-  loader.value = true;
+  state.loader = true;
   await handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: count.value,
     allFilesLength: items.value.length,
-    changeIsScrol: changeTableScroll,
-    isScrolling: isTableScrolling.value,
+    state: state,
     scrollElement: `.${type.value}`,
     el: document
   });
 
-  loader.value = false;
+  state.loader = false;
 };
 onMounted(async () => {
   emit('unmount_clear_items');

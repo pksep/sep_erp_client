@@ -697,10 +697,6 @@ const initialAssembleTypeOperation = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const clearPaginationData = () => {
   state.selectStatusOperationFromProps = AssembleStatus.all;
   state.currentPage = 0;
@@ -720,8 +716,7 @@ const callPagination = event => {
     fetchFunction: paginationFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });

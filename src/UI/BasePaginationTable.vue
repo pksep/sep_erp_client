@@ -158,10 +158,6 @@ const keySearch = async string => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
@@ -178,8 +174,7 @@ const callPagination = event => {
       fetchFunction: paginationFetch,
       filesCount: props.totalItemsCount,
       allFilesLength: props.itemsLength,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
+      state: state,
       scrollElement: `.${props.type}`,
       el: document
     });

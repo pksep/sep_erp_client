@@ -179,7 +179,7 @@ const emit = defineEmits([
 
 const state = reactive({
   currentPageShipments: 1,
-  isShipmentsScroll: false,
+  isScrolling: false,
   serchDataShipment: '',
   metalloworing: [],
   loader: false,
@@ -340,18 +340,13 @@ const paginationFetch = async () => {
   return res;
 };
 
-const changeScrollShipments = parametr => {
-  state.isShipmentsScroll = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getShipmentsCount + state.getWorkingsCount,
     allFilesLength: state.getShipments.length + state.getWorkings.length,
-    changeIsScrol: changeScrollShipments,
-    isScrolling: state.isShipmentsScroll,
+    state: state,
     scrollElement: '.shipment_container',
     el: document
   });
