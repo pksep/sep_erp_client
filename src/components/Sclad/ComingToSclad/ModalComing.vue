@@ -609,8 +609,6 @@ const returnTypePositions = type => {
 };
 
 const generateProductList = (data): IProductList[] => {
-  console.log(data);
-
   return data.map(currentElemet => {
     const id =
       currentElemet.entityId || currentElemet.type === PositionItemType.cbed
