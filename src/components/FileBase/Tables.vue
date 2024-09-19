@@ -13,8 +13,8 @@
           <YSearch
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
-            :searchValue="props.search_data"
-            :showHistory="true"
+            :show-history="true"
+            :search-value="props.search_data"
           />
         </td>
       </tr>
@@ -102,7 +102,6 @@ table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n + 2) {
 table.table-yui-kit td.table-yui-kit__td {
   text-overflow: ellipsis;
   white-space: nowrap;
-  overflow: hidden;
   padding: 10px 8px;
 }
 
@@ -148,5 +147,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 .table-yui-kit__td-search {
   padding: 5px !important;
+  overflow: visible !important;
 }
 </style>

@@ -7,7 +7,7 @@
     </div>
 
     <div class="header__search">
-      <YSearch showHistory="true" placeholder="Поиск" />
+      <YSearch :showHistory="true" placeholder="Поиск" />
     </div>
     <div class="header__user-menu">
       <YButton class="header__btn-pro"> Улучшить до PRO </YButton>
