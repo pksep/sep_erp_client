@@ -155,10 +155,7 @@
                 returnStatusHandle(ass.status, ass.precentCreated) + ' center'
               "
             >
-              <p class="tooltip">
-                {{ ass.status }}
-                <small class="tooltiptext">{{ ass.precentCreated }}%</small>
-              </p>
+              <p>{{ ass.precentCreated }}%</p>
             </td>
             <!-- Статус -->
             <td

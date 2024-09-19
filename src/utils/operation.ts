@@ -237,18 +237,14 @@ export const statusWorkings = [
   'Проведено'
 ];
 
-export function returnStatus(
-  status: statusWorkingsEnum,
-  precent = '0'
-): string {
+export function returnStatus(status: statusWorkingsEnum, precent = 0): string {
   if (!status) return 'work_operation';
-  if (
-    status == statusWorkingsEnum.ready ||
-    status == statusWorkingsEnum.done ||
-    precent == '100%'
-  )
-    return 'success_operation';
-  if (status == statusWorkingsEnum.process) return 'work_operation';
+
+  const successStatus =
+    status == statusWorkingsEnum.ready || status == statusWorkingsEnum.done;
+  if (successStatus && precent >= 100) return 'success_operation';
+  if (status == statusWorkingsEnum.process || precent < 100)
+    return 'work_operation';
   return 'delete_operation';
 }
 
