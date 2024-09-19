@@ -98,8 +98,12 @@
             <!-- Заказы -->
             <td
               :class="
-                returnAStatus(prod?.status, precentWorksAsOperation(prod)) +
-                ' tooltip center'
+                returnAStatus(
+                  Number(precentWorksAsOperation(prod)) < 100
+                    ? statusWorkingsEnum.process
+                    : prod?.status,
+                  precentWorksAsOperation(prod)
+                ) + ' tooltip center'
               "
             >
               {{ precentWorksAsOperation(prod) }}%
@@ -166,6 +170,7 @@ import {
   PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
+import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmountReturnObject',

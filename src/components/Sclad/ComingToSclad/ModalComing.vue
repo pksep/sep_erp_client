@@ -751,17 +751,14 @@ const allItemsAdd = async (type, arr) => {
 };
 
 const allItemsDel = (type, arr) => {
-  for (const prod of arr) {
+  const copyArr = arr.splice(0);
+  copyArr.forEach(prod => {
     if (type == 'provider') {
       state.product.push(prod);
     } else {
       deleteOneSelectItem(prod);
     }
-  }
-
-  type == 'provider'
-    ? (state.selected_products = [])
-    : (state.scladArrSelected = []);
+  });
 };
 
 const newPosition = () => {
