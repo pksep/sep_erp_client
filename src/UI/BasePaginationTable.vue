@@ -233,6 +233,7 @@ table.table-yui-kit {
   table-layout: fixed;
   height: 60vh;
   margin: 0 12px 12px;
+  margin-bottom: 12px !important;
 }
 
 table.table-yui-kit td {

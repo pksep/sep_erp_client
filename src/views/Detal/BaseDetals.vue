@@ -47,7 +47,7 @@
         <template v-slot:left-icon>
           <YIcon width="24" height="24" name="archive" />
         </template>
-        В архив
+        Архив
       </YButton>
     </div>
   </main>
@@ -316,5 +316,4 @@ const deleteDetal = async () => {
     width: 58px;
   }
 }
-
 </style>
