@@ -374,7 +374,7 @@
  */
 
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
-import { comparisonTimestamp, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
 import { returnEzName } from '@/utils/edizm';
