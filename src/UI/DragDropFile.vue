@@ -51,4 +51,8 @@ watch(
   background: rgb(110, 110, 110);
   color: black;
 }
+
+:global(.dnd-yui-kit__label) {
+  cursor: pointer;
+}
 </style>

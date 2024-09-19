@@ -1309,4 +1309,11 @@ table {
   border-collapse: collapse;
   font-size: 16px;
 }
+
+.button-yui-kit {
+  height: 40px;
+  border: none;
+}
 /* END TODO */
+
+

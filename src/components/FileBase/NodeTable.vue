@@ -1,65 +1,81 @@
 <template>
   <div class="node-table">
-    <YScroll :style="{ height: '600px' }">
+    <YScroll
+      :style="{
+        height: '600px',
+        'align-content': isArrayExist(infoAccessories) ? 'inital' : 'center'
+      }"
+      class="node-table__scroll"
+    >
       <div class="node-table__accessory">
-        <h3>Принадлежность</h3>
-        <template v-for="accessory of infoAccessories" :key="accessory.name">
-          <details class="details-yui-kit">
-            <summary class="details-yui-kit__summary">
-              {{ accessory.name }} ({{ accessory.props?.length || '0' }})
-              <YIcon name="chevron-up" class="chevron-up" stroke-width="2" />
-              <YIcon
-                name="chevron-down"
-                class="chevron-down"
-                stroke-width="2"
-              />
-            </summary>
-            <div class="node-table__tables">
-              <table class="table-yui-kit" v-if="accessory.props.length != 0">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th table-yui-kit__th-number">№</th>
-                  <template
-                    v-for="column of accessory.tableColumns"
-                    :key="column.title"
-                  >
-                    <th v-if="column.title !== '№'" class="table-yui-kit__th">
-                      {{ column.title }}
+        <template v-if="isArrayExist(infoAccessories)">
+          <h3>Принадлежность</h3>
+          <template v-for="accessory of infoAccessories" :key="accessory.name">
+            <details
+              class="details-yui-kit"
+              v-if="accessory.props?.length !== 0"
+            >
+              <summary class="details-yui-kit__summary">
+                {{ accessory.name }} ({{ accessory.props?.length }})
+                <YIcon name="chevron-up" class="chevron-up" stroke-width="2" />
+                <YIcon
+                  name="chevron-down"
+                  class="chevron-down"
+                  stroke-width="2"
+                />
+              </summary>
+              <div class="node-table__tables">
+                <table class="table-yui-kit">
+                  <tr class="table-yui-kit__tr">
+                    <th class="table-yui-kit__th table-yui-kit__th-number">
+                      №
                     </th>
-                  </template>
-                </tr>
-                <tr
-                  v-for="(product, index) in accessory.props"
-                  :key="product.id"
-                  class="table-yui-kit__tr"
-                  @click="
-                    e =>
-                      accessory.hasOwnProperty('clickFn')
-                        ? accessory.clickFn(e, product)
-                        : null
-                  "
-                >
-                  <td class="table-yui-kit__td">
-                    {{ index + 1 }}
-                  </td>
-                  <template
-                    v-for="column of accessory.tableColumns"
-                    :key="column.title"
-                  >
-                    <td
-                      v-if="column.data != 'date_shipments'"
-                      class="table-yui-kit__td"
+                    <template
+                      v-for="column of accessory.tableColumns"
+                      :key="column.title"
                     >
-                      {{ product[column.data] }}
+                      <th v-if="column.title !== '№'" class="table-yui-kit__th">
+                        {{ column.title }}
+                      </th>
+                    </template>
+                  </tr>
+                  <tr
+                    v-for="(product, index) in accessory.props"
+                    :key="product.id"
+                    class="table-yui-kit__tr"
+                    @click="
+                      e =>
+                        accessory.hasOwnProperty('clickFn')
+                          ? accessory.clickFn(e, product)
+                          : null
+                    "
+                  >
+                    <td class="table-yui-kit__td">
+                      {{ index + 1 }}
                     </td>
-                    <td v-else class="table-yui-kit__td">
-                      {{ dateToFormat(product[column.data]) }}
-                    </td>
-                  </template>
-                </tr>
-              </table>
-            </div>
-          </details>
+                    <template
+                      v-for="column of accessory.tableColumns"
+                      :key="column.title"
+                    >
+                      <td
+                        v-if="column.data != 'date_shipments'"
+                        class="table-yui-kit__td"
+                      >
+                        {{ product[column.data] }}
+                      </td>
+                      <td v-else class="table-yui-kit__td">
+                        {{ dateToFormat(product[column.data]) }}
+                      </td>
+                    </template>
+                  </tr>
+                </table>
+              </div>
+            </details>
+          </template>
         </template>
+        <div v-else class="node-table__no-accessory">
+          <span>Принадлежности нет</span>
+        </div>
       </div>
     </YScroll>
     <div class="node-table__btns">
@@ -110,6 +126,9 @@ const infoAccessories = accessories({
   }
 });
 
+const isArrayExist = arr =>
+  arr.map(el => el.props?.length).reduce((acc, a) => acc + a, 0) > 0;
+
 const state = reactive({
   tr: null,
 
@@ -150,9 +169,16 @@ const setProvider = (provider, e) => {
 .node-table {
   display: grid;
   height: 620px;
+  & > div:first-child {
+    border-radius: 5px;
+    background: white;
+  }
   & .node-table__btns {
     margin-top: 0.625rem;
     justify-self: end;
+  }
+  & .node-table__scroll {
+    border-radius: 5px;
   }
 }
 
@@ -172,6 +198,7 @@ const setProvider = (provider, e) => {
 
 table.table-yui-kit {
   background: white;
+  margin-bottom: 0;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -185,21 +212,26 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 table.table-yui-kit th.table-yui-kit__th {
   color: black;
+  font-size: 14px;
 }
 
 .node-table__accessory {
   display: flex;
   flex-direction: column;
   width: 35em;
-  padding: 10px 20px;
-  background: white;
+  padding: 0 15px 20px;
   border-radius: 5px;
   overflow: auto;
   & h3 {
     align-self: center;
     margin-top: 15px;
+    font-size: 20px;
     margin-bottom: 15px;
   }
+}
+
+.node-table__no-accessory {
+  align-self: center;
 }
 
 details.details-yui-kit {
@@ -240,10 +272,5 @@ details.details-yui-kit[open] summary.details-yui-kit__summary {
 
 summary::-webkit-details-marker {
   display: none;
-}
-
-.button-yui-kit {
-  height: 40px;
-  border: none;
 }
 </style>

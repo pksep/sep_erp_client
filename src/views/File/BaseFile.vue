@@ -52,7 +52,7 @@
                 <template v-slot:left-icon>
                   <YIcon name="archive" />
                 </template>
-                В архив
+                Архив
               </YButton>
             </template>
           </div>
@@ -219,7 +219,6 @@ div.base-file-page {
 
 div.base-file-page__dnd {
   height: 65px;
-  width: 59.5em;
   margin-top: 10px;
 }
 
@@ -231,12 +230,11 @@ div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin-top: 15px;
-  gap: 16px;
+  margin-top: 10px;
+  gap: 10px;
   & button.button-yui-kit {
+    font-size: 14px;
     padding: 11px 13px;
-    border: none;
-    height: 40px;
   }
 }
 </style>

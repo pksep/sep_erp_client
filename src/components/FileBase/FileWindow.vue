@@ -207,12 +207,12 @@ onMounted(async () => {
   padding-top: 15px;
   padding-left: 9px;
   background-color: white;
+  border-radius: 15px;
 }
 .file-window__table > div:first-child {
   display: grid;
   justify-items: center;
   align-items: center;
-  padding-bottom: 15px;
   width: 59.5rem;
   height: 50vh;
   overflow-y: auto;
