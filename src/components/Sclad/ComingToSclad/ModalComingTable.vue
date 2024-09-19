@@ -279,20 +279,20 @@ const returnShipmentsDateModal = async prod => {
 
   if (!type) return showMessage('', 'Не удалось получить заказы #1', 'i');
 
-  if (type == PositionItemType.cbed) {
+  if (type === PositionItemType.cbed) {
     state.typeForShipment = EntityTypes.cbed;
-    state.idForSchipment = prod.cbed_id;
+    state.idForSchipment = prod.entityId;
   }
-  if (type == PositionItemType.prod) {
-    state.idForSchipment = prod.product_id;
+  if (type === PositionItemType.prod) {
+    state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.product;
   }
 
-  if (type == 'met' || type == PositionItemType.detal) {
-    state.idForSchipment = prod.detal_id;
+  if (type == 'met' || type === PositionItemType.detal) {
+    state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.detal;
   }
-
+  console.log(type, prod, state.idForSchipment);
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
