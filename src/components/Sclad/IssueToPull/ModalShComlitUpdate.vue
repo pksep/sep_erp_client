@@ -29,7 +29,7 @@
           <div class="wh_50p">
             <h3>Файлы</h3>
             <TableDocument
-              v-if="state.documentsData.length"
+              v-if="state.documentsData?.length"
               :title="''"
               :key="state.table_document_key"
               :documents="state.documentsData"
@@ -112,13 +112,13 @@
           <div
             v-if="
               state.childrens &&
-              state.childrens.length &&
+              state.childrens?.length &&
               state.getOneShipments?.id
             "
           >
             <h4>Позиции по Счету:</h4>
             <TableShipments
-              v-if="state.childrens.length"
+              v-if="state.childrens?.length"
               :fixed_table="'fixed_table_10'"
               :shipmentsArr="state.childrens"
               :cheked_show="true"
@@ -218,7 +218,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -376,7 +376,7 @@ const update = async () => {
   const res = await shipmentsStore.fetchShComplitById(props.complit.id);
 
   state.date_shipments = res.date_shipments;
-  state.date_shipments_fakt = res.date_shipments_fakt;
+  state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
   state.transport = res.transport;
   state.number_complit = res.number_complit;
 
@@ -387,10 +387,10 @@ const update = async () => {
     if (!item.parent_id) find = item;
   }
   if (find) await childrenSord(find.id);
-  else if (state.child.length) await childrenSord(state.child[0].id);
+  else if (state.child?.length) await childrenSord(state.child[0].id);
 
   state.description = res.description;
-  state.documentsData = res.documents;
+  state.documentsData = res?.documents || [];
   state.loader = false;
 };
 
@@ -436,7 +436,6 @@ onMounted(async () => {
   if (!props.complit) return destroyModalF();
   await buyerStore.fetchAllBuyers(true);
   await update();
-
   state.loader = false;
 });
 </script>

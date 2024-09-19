@@ -147,7 +147,7 @@
         <!-- Статус -->
         <td class="center">{{ dateToFormat(shipments.date_shipments) }}</td>
         <!-- Дата отгрузки -->
-        <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
+        <td>{{ dateToFormat(shipments?.sh_complit?.date_shipments_fakt) }}</td>
         <!-- Дата ФАКТ отгрузки -->
         <td></td>
         <td></td>
