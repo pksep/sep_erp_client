@@ -606,10 +606,12 @@ const returnTypePositions = type => {
 
 const generateProductList = (data): IProductList[] => {
   return data.map(currentElemet => {
+    console.log(data);
     const id =
-      currentElemet.entityId || currentElemet.type === PositionItemType.cbed
+      currentElemet.entityId ||
+      (currentElemet.type === PositionItemType.cbed
         ? currentElemet.cbed_id
-        : currentElemet.product_id;
+        : currentElemet.product_id);
     return {
       art: currentElemet.designation || currentElemet.articl,
       name: currentElemet.name,
@@ -659,7 +661,9 @@ const pushToServer = async () => {
 };
 
 const toggleSelect = (prod, arr, select_arr) => {
-  const isAssembly = ['cbed', 'prod'].includes(prod?.type) && prod.id;
+  const isAssembly =
+    [PositionItemType.cbed, PositionItemType.product].includes(prod?.type) &&
+    prod.id;
   if (isAssembly) {
     state.selectAssembly = prod;
     state.kitsListKey = random(1, 999);
@@ -787,7 +791,7 @@ const getMaxValue = ({
   kolvo_shipments,
   kol
 }) => {
-  if (type == 'cbed' || type == 'prod') {
+  if (type == PositionItemType.cbed || type == PositionItemType.product) {
     return moreMinusNum(collected - kolvo_create);
   }
 
