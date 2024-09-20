@@ -88,9 +88,6 @@ table.table-yui-kit {
   width: 58rem;
 
   height: 450px;
-  & .table-yui-kit__empty {
-    height: 100%;
-  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n + 2) {
@@ -118,10 +115,8 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-  &:first-child {
-    td.table-yui-kit__td {
-      border-top: 0.5px solid #e0e0e0;
-    }
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0 !important;
   }
   &:hover,
   &.active {
