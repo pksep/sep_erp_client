@@ -225,10 +225,6 @@ table.table-yui-kit thead.table-yui-kit__thead {
   background: white;
 }
 
-table.table-yui-kit tr.table-yui-kit__empty {
-  height: 100%;
-}
-
 table.table-yui-kit {
   width: initial;
   table-layout: fixed;
@@ -243,11 +239,9 @@ table.table-yui-kit td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-  &:first-child {
-    td.table-yui-kit__td {
-      border-top: 0.5px solid #e0e0e0;
+   & td.table-yui-kit__td-search {
+      border-bottom: 0.5px solid #e0e0e0;
     }
-  }
 }
 
 table.table-yui-kit > tbody > tr.table-yui-kit__tr {
@@ -267,6 +261,6 @@ table.table-yui-kit th.table-yui-kit__th {
 
 .ps__thumb-x,
 .ps__rail-x {
-  display: none;
+  display: none !important;
 }
 </style>
