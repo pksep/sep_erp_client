@@ -51,12 +51,6 @@
       :id="state.entityId"
     />
 
-    <ModalOperationPath
-      :assembleId="state.entityId"
-      v-if="state.modalAssKey"
-      :key="state.modalAssKey"
-    />
-
     <ModalProduct
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
@@ -150,7 +144,6 @@ const state = reactive({
   modalCbedKey: null,
   modalProductKey: null,
   modalDocumentKey: null,
-  modalAssKey: null,
   modalMarkKey: null,
   modalTechProcessKey: null,
   modalOperationKey: null,
@@ -193,10 +186,6 @@ const checkModalType = item => {
     case ActionObjectTypes.cbed:
       state.modalCbedKey = random(1, 999);
       state.entityId = item.cbed_id;
-      break;
-    case ActionObjectTypes.ass:
-      state.modalAssKey = random(1, 999);
-      state.entityId = item.ass_id;
       break;
     case ActionObjectTypes.product:
       state.modalProductKey = random(1, 999);
