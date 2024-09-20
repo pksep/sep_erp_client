@@ -186,9 +186,10 @@ defineExpose({
   background: white;
   border-radius: 5px;
   border: 0.5px solid #e7e7e7;
-  padding: 10px 20px;
+  padding: 10px 15px;
   margin-bottom: 10px;
-  margin-top: 10px;
+  height: 39px;
+  margin-top: 15px;
   & .data-items__count {
     color: black;
     margin-left: 5px;

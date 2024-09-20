@@ -275,6 +275,7 @@ const deleteDetal = async () => {
 }
 .detailsdb {
   display: grid;
+  justify-content: start;
 }
 
 :global(tr.table-yui-kit__tr.passive) {
@@ -288,7 +289,7 @@ const deleteDetal = async () => {
 
 .detailsdb__tables {
   display: grid;
-  grid-template-columns: repeat(3, 0.9fr);
+  grid-template-columns: repeat(3, 0.8fr);
   justify-items: center;
   justify-content: center;
   gap: 10px;
@@ -298,7 +299,7 @@ const deleteDetal = async () => {
   display: flex;
   flex-direction: row;
   column-gap: 10px;
-  margin-top: 20px;
+  margin-top: 10px;
   justify-content: flex-end;
 }
 

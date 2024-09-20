@@ -43,8 +43,7 @@
       Показать мои
     </YButton>
     <YButton
-      class="filters__btn-clear"
-      :class="{ active: state.isClear }"
+      class="filters__btn"
       type="secondary"
       size="small"
       :disabled="!state.isClear"
