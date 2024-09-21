@@ -51,12 +51,6 @@
       :id="state.entityId"
     />
 
-    <ModalOperationPath
-      :assembleId="state.entityId"
-      v-if="state.modalAssKey"
-      :key="state.modalAssKey"
-    />
-
     <ModalProduct
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
@@ -67,6 +61,43 @@
       :parametrs="{ id: state.entityId }"
       v-if="state.modalDocumentKey"
       :key="state.modalDocumentKey"
+    />
+
+    <ModalTechProcess
+      v-if="state.modalTechProcessKey"
+      :key="state.modalTechProcessKey"
+      :techProcessID="state.entityId"
+    />
+
+    <ModalShipments
+      :key="state.modalShipmentKey"
+      v-if="state.modalShipmentKey"
+      :id_shipments="state.entityId"
+    />
+
+    <ModalUpComing
+      :key="state.modalWaybillKey"
+      v-if="state.modalWaybillKey"
+      :waybill_id="state.entityId"
+    />
+
+    <ModalShComlitUpdate
+      v-if="state.modalShComplitKey"
+      :key="state.modalShComplitKey"
+      :complit="{ id: state.entityId }"
+    />
+
+    <ModalAddOperation
+      v-if="state.modalOperationKey"
+      :key="state.modalOperationKey"
+      :operation="{ id: state.entityId }"
+    />
+
+    <ModalMark
+      v-if="state.modalMarkKey"
+      :key="state.modalMarkKey"
+      :update="true"
+      :markId="state.entityId"
     />
   </div>
 </template>
@@ -95,10 +126,10 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { ActionObjectTypes } from '@/utils/enums/actions';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import { showMessage } from '@/utils';
 
 const actionsStore = useActionsStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
@@ -144,6 +175,10 @@ watch(
 
 const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
+};
+
+const additionalNotAvailiable = () => {
+  showMessage('', 'Дополнительная информация недоступна', 'w');
 };
 
 const checkModalType = item => {
@@ -199,6 +234,9 @@ const checkModalType = item => {
     case ActionObjectTypes.mark:
       state.modalMarkKey = random(1, 999);
       state.entityId = item.mark_id;
+      break;
+    default:
+      additionalNotAvailiable();
       break;
   }
 };
