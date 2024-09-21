@@ -25,50 +25,55 @@
                 />
               </summary>
               <div class="node-table__tables">
-                <table class="table-yui-kit">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th table-yui-kit__th-number">
-                      №
-                    </th>
-                    <template
-                      v-for="column of accessory.tableColumns"
-                      :key="column.title"
-                    >
-                      <th v-if="column.title !== '№'" class="table-yui-kit__th">
-                        {{ column.title }}
+                <div class="table-yui-kit__border">
+                  <table class="table-yui-kit">
+                    <tr class="table-yui-kit__tr">
+                      <th class="table-yui-kit__th table-yui-kit__th-number">
+                        №
                       </th>
-                    </template>
-                  </tr>
-                  <tr
-                    v-for="(product, index) in accessory.props"
-                    :key="product.id"
-                    class="table-yui-kit__tr"
-                    @click="
-                      e =>
-                        accessory.hasOwnProperty('clickFn')
-                          ? accessory.clickFn(e, product)
-                          : null
-                    "
-                  >
-                    <td class="table-yui-kit__td">
-                      {{ index + 1 }}
-                    </td>
-                    <template
-                      v-for="column of accessory.tableColumns"
-                      :key="column.title"
-                    >
-                      <td
-                        v-if="column.data != 'date_shipments'"
-                        class="table-yui-kit__td"
+                      <template
+                        v-for="column of accessory.tableColumns"
+                        :key="column.title"
                       >
-                        {{ product[column.data] }}
+                        <th
+                          v-if="column.title !== '№'"
+                          class="table-yui-kit__th"
+                        >
+                          {{ column.title }}
+                        </th>
+                      </template>
+                    </tr>
+                    <tr
+                      v-for="(product, index) in accessory.props"
+                      :key="product.id"
+                      class="table-yui-kit__tr"
+                      @click="
+                        e =>
+                          accessory.hasOwnProperty('clickFn')
+                            ? accessory.clickFn(e, product)
+                            : null
+                      "
+                    >
+                      <td class="table-yui-kit__td">
+                        {{ index + 1 }}
                       </td>
-                      <td v-else class="table-yui-kit__td">
-                        {{ dateToFormat(product[column.data]) }}
-                      </td>
-                    </template>
-                  </tr>
-                </table>
+                      <template
+                        v-for="column of accessory.tableColumns"
+                        :key="column.title"
+                      >
+                        <td
+                          v-if="column.data != 'date_shipments'"
+                          class="table-yui-kit__td"
+                        >
+                          {{ product[column.data] }}
+                        </td>
+                        <td v-else class="table-yui-kit__td">
+                          {{ dateToFormat(product[column.data]) }}
+                        </td>
+                      </template>
+                    </tr>
+                  </table>
+                </div>
               </div>
             </details>
           </template>
@@ -189,16 +194,25 @@ const setProvider = (provider, e) => {
   height: auto;
   margin-top: 20px;
   & th {
-    width: 35em;
+    width: 40em;
   }
   & .table-yui-kit__th-number {
-    width: 68px;
+    width: 12.5em;
   }
+}
+
+.table-yui-kit__td-left {
+  text-align: left;
 }
 
 table.table-yui-kit {
   background: white;
   margin-bottom: 0;
+  border: none;
+}
+
+td.table-yui-kit__td:not(:first-child) {
+  text-align: left;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -210,6 +224,10 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 12px 8px;
+}
+
 table.table-yui-kit th.table-yui-kit__th {
   color: black;
   font-size: 14px;
@@ -218,7 +236,7 @@ table.table-yui-kit th.table-yui-kit__th {
 .node-table__accessory {
   display: flex;
   flex-direction: column;
-  width: 35em;
+  width: 40em;
   padding: 0 15px 20px;
   border-radius: 5px;
   overflow: auto;
@@ -272,5 +290,11 @@ details.details-yui-kit[open] summary.details-yui-kit__summary {
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+button.button-yui-kit {
+  font-size: 14px;
+  padding: 11px 13px;
+  gap: 10px;
 }
 </style>

@@ -221,7 +221,7 @@ onMounted(async () => {
 }
 
 .file-window__switch {
-  gap: 10px;
+  gap: 6px;
   font-size: 14px;
 }
 
@@ -239,5 +239,9 @@ onMounted(async () => {
   width: 354px !important;
   height: inherit !important;
   font-size: 14px;
+}
+
+:global(.dropdown-yui-kit__list) {
+  width: 354px !important;
 }
 </style>

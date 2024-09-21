@@ -39,7 +39,7 @@
                 @click="changeBanned"
               >
                 <template v-slot:left-icon>
-                  <YIcon name="archive" />
+                  <YIcon name="archive" width="16" height="16" />
                 </template>
                 Вернуть из архива
               </YButton>
@@ -50,7 +50,7 @@
                 :disabled="state.isDisabled"
               >
                 <template v-slot:left-icon>
-                  <YIcon name="archive" />
+                  <YIcon name="archive" width="18" height="18" />
                 </template>
                 Архив
               </YButton>
@@ -213,7 +213,7 @@ h3.base-file__heading {
 div.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
-  gap: 2.6rem;
+  gap: 20px;
   width: 59.5em;
 }
 
@@ -235,6 +235,7 @@ div.base-file-page__btns {
   & button.button-yui-kit {
     font-size: 14px;
     padding: 11px 13px;
+    gap: 10px;
   }
 }
 </style>
