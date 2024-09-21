@@ -81,7 +81,11 @@ import {
   ref,
   watch
 } from 'vue';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
@@ -93,6 +97,8 @@ import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { ActionObjectTypes } from '@/utils/enums/actions';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 
 const actionsStore = useActionsStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
@@ -107,7 +113,12 @@ const state = reactive({
   modalCbedKey: null,
   modalProductKey: null,
   modalDocumentKey: null,
-  modalAssKey: null,
+  modalMarkKey: null,
+  modalTechProcessKey: null,
+  modalOperationKey: null,
+  modalShipmentKey: null,
+  modalWaybillKey: null,
+  modalShComplitKey: null,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
   getActionsCount: computed(() => actionsStore.getActionsCount)
@@ -136,7 +147,6 @@ const typeObjectsHandle = ({ type_object }) => {
 };
 
 const checkModalType = item => {
-  console.log(item);
   switch (item.type_object) {
     case ActionObjectTypes.detal:
       state.modalDetalKey = random(1, 999);
@@ -145,10 +155,6 @@ const checkModalType = item => {
     case ActionObjectTypes.cbed:
       state.modalCbedKey = random(1, 999);
       state.entityId = item.cbed_id;
-      break;
-    case ActionObjectTypes.ass:
-      state.modalAssKey = random(1, 999);
-      state.entityId = item.ass_id;
       break;
     case ActionObjectTypes.product:
       state.modalProductKey = random(1, 999);
@@ -169,6 +175,30 @@ const checkModalType = item => {
     case ActionObjectTypes.document:
       state.modalDocumentKey = random(1, 999);
       state.entityId = item.document_id;
+      break;
+    case ActionObjectTypes.tech_process:
+      state.modalTechProcessKey = random(1, 999);
+      state.entityId = item.tech_process_id;
+      break;
+    case ActionObjectTypes.operation:
+      state.modalOperationKey = random(1, 999);
+      state.entityId = item.operation_id;
+      break;
+    case ActionObjectTypes.shipment:
+      state.modalShipmentKey = random(1, 999);
+      state.entityId = item.shipment_id;
+      break;
+    case ActionObjectTypes.waybill:
+      state.modalWaybillKey = random(1, 999);
+      state.entityId = item.waybill_id;
+      break;
+    case ActionObjectTypes.shcomplit:
+      state.modalShComplitKey = random(1, 999);
+      state.entityId = item.shcomplit_id;
+      break;
+    case ActionObjectTypes.mark:
+      state.modalMarkKey = random(1, 999);
+      state.entityId = item.mark_id;
       break;
   }
 };
@@ -203,10 +233,6 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   if (scrollRef.value) {
     handleScroll({
@@ -214,8 +240,7 @@ const callPagination = event => {
       fetchFunction: paginationFetch,
       filesCount: state.getActionsCount,
       allFilesLength: state.getActions.length,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
+      state: state,
       scrollElement: '.scroll-table',
       el: document
     });

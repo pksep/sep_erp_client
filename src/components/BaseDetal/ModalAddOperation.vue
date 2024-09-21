@@ -415,7 +415,7 @@ const saveOperation = () => {
     'eqList',
     state.eqList.length ? JSON.stringify(state.eqList) : null
   );
-  if (props.operation && state.id) {
+  if (props.operation?.id && state.id) {
     state.formData.append('id', state.id);
     operationStore.updateOperation(state.formData);
     destroyModalF();
@@ -471,8 +471,8 @@ const openDock = () => {
 onMounted(async () => {
   operationStore.getAllTypeOperations();
 
-  if (props.operation) {
-    const op = props.operation;
+  if (props.operation?.id) {
+    const op = await operationStore.fetchOneOperationById(props.operation.id);
     state.id = op.id;
     state.name = op.name;
     state.preTime = op.preTime;
@@ -491,11 +491,10 @@ onMounted(async () => {
     if (op.eqList) state.eqList = JSON.parse(op.eqList);
 
     // получать полностью всю операцию для отрисовки документов
-    const res = await operationStore.fetchOneOperationById(op.id);
-    state.documentsOperationList = res.documents;
+    state.documentsOperationList = op.documents;
 
-    if (res.documents)
-      res.documents.forEach(d =>
+    if (op.documents)
+      op.documents.forEach(d =>
         state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
       );
 

@@ -128,12 +128,21 @@ const dateToFormat = (date: string | Date): string =>
 /**
  * функция приводит дату к формату timestamp
  * @param  date = '22.05.2024'
+ * @param isStartDay - нужно ли получать дату от 12 часов дня
  * @returns 2024-05-22 00:00:00.000+03'
  */
-const dateToTimestampFormat = (date): string =>
-  date.length === 10
-    ? date.split('.').reverse().join('-') + ' 12:00:00.000+03'
-    : new Date(date).toISOString().replace('T', ' ').replace('Z', '+03');
+const dateToTimestampFormat = (date, isStartDay = true) => {
+  if (date.length === 10) {
+    const formattedDate = date.split('.').reverse().join('-');
+    return `${formattedDate} ${isStartDay ? '12' : '01'}:00:00.000+03`;
+  } else {
+    const parsedDate = new Date(date);
+    if (!isStartDay) {
+      parsedDate.setHours(6, 0, 0, 0);
+    }
+    return parsedDate.toISOString().replace('T', ' ').replace('Z', '+03');
+  }
+};
 
 /**
  * Приводим дату к формату

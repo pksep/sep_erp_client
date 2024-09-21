@@ -177,7 +177,6 @@ const openScladShipments = work => {
 
 const computedShipments = async () => {
   state.loader = true;
-
   let WI = [];
   switch (props.type) {
     case EntityTypes.detal:

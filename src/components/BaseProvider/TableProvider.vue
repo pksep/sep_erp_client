@@ -119,9 +119,6 @@ const keySearch = async key => {
   await updateData();
   state.loader = false;
 };
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
 
 const updateData = async () => {
   const materialProvidersIds = state.materialProvidersFromProps.map(
@@ -149,8 +146,7 @@ const callPagination = event => {
     fetchFunction: paginationFetch,
     filesCount: state.allProviderCount,
     allFilesLength: state.allProvider.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });

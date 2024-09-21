@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state.typeComing !== 'Поставщики'">
+  <div v-if="state.typeComing !== WaybilTypeComingEnums.provider">
     <div>
       <div @scroll="callPagination" class="table-scroll">
         <table>
@@ -45,12 +45,12 @@
                 "
               ></p>
             </td>
-            <td contenteditable="true">
-              {{ prod.designation }}
+            <td>
+              {{ prod.designation || '-' }}
             </td>
             <!-- Обозначение -->
             <td class="td-row" @click="showInformIzdel(prod, prod.type)">
-              {{ prod.name }}
+              {{ prod.name || '-' }}
             </td>
             <td class="center">
               {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
@@ -61,11 +61,11 @@
             <!-- ЕИ -->
             <td class="center">
               {{
-                prod.type == 'cbed'
+                prod.type == PositionItemType.cbed
                   ? 'СБ'
-                  : prod.type == 'prod'
+                  : prod.type == PositionItemType.prod
                     ? 'Изд.'
-                    : prod.type == 'detal'
+                    : prod.type == PositionItemType.detal
                       ? 'Д'
                       : '-'
               }}
@@ -98,11 +98,15 @@
             <!-- Заказы -->
             <td
               :class="
-                returnAStatus(prod?.status, prod?.precentCreated) +
-                ' tooltip center'
+                returnAStatus(
+                  Number(precentWorksAsOperation(prod)) < 100
+                    ? statusWorkingsEnum.process
+                    : prod?.status,
+                  precentWorksAsOperation(prod)
+                ) + ' tooltip center'
               "
             >
-              {{ precentWorksAsOperation(prod) }}
+              {{ precentWorksAsOperation(prod) }}%
             </td>
             <!-- процент готовности -->
             <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
@@ -150,9 +154,10 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, toNumber } from 'lodash';
+import { random, toNumber, debounce } from 'lodash';
 import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { precentWorksAsOperation, returnStatus } from '@/utils/operation';
+import { precentWorksAsOperation } from '@/utils/operation';
+import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -161,6 +166,11 @@ import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { EntityTypes } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
+import {
+  PositionItemType,
+  WaybilTypeComingEnums
+} from '@/stores/dto/waybill/create-waybill.dto';
+import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmountReturnObject',
@@ -184,7 +194,7 @@ const state = reactive({
 
   select_m: null,
 
-  loader: false,
+  loader: true,
   description_loader: '',
 
   isScrolling: false,
@@ -234,7 +244,7 @@ const clearPaginationData = () => {
 };
 
 const allItemsAdd = async arr => {
-  if (state.typeComing === 'Сборка') return;
+  if (state.typeComing === WaybilTypeComingEnums.cbed) return;
   for (const prod of arr) {
     emit('unmountReturnObject', prod);
   }
@@ -248,19 +258,19 @@ const editKol = (inx, val, arr) => {
 };
 
 const showInformIzdel = (item, type) => {
-  if (type == 'cbed') {
+  if (type == PositionItemType.cbed) {
     if (item) {
       state.parametrs_cbed = item.cbed_id;
       state.cbedModalKey = random(1, 999);
     }
   }
-  if (type == 'prod') {
+  if (type == PositionItemType.prod) {
     if (item) {
       state.parametrs_product = item.product_id;
       state.productModalKey = random(1, 999);
     }
   }
-  if (type == 'met' || type == 'detal') {
+  if (type == PositionItemType.detal) {
     if (item) {
       state.parametrs_detal = item.detal_id;
       state.detalModalKey = random(1, 999);
@@ -274,21 +284,19 @@ const returnShipmentsDateModal = async prod => {
 
   if (!type) return showMessage('', 'Не удалось получить заказы #1', 'i');
 
-  if (type == 'cbed') {
+  if (type === PositionItemType.cbed) {
     state.typeForShipment = EntityTypes.cbed;
-    state.idForSchipment = prod.cbed_id;
+    state.idForSchipment = prod.entityId;
   }
-  if (type == 'prod') {
-    state.idForSchipment = prod.product_id;
+  if (type === PositionItemType.prod) {
+    state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.product;
   }
 
-  if (type == 'met' || type == 'detal') {
-    state.idForSchipment = prod.detal_id;
+  if (type == 'met' || type === PositionItemType.detal) {
+    state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.detal;
   }
-
-  console.log(prod);
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
@@ -301,7 +309,7 @@ const getMaxValue = ({
   kolvo_shipments,
   kol
 }) => {
-  if (type == 'cbed' || type == 'prod') {
+  if (type == PositionItemType.cbed || type == PositionItemType.prod) {
     return moreMinusNum(collected - kolvo_create);
   }
 
@@ -310,7 +318,8 @@ const getMaxValue = ({
 
 const updateData = async () => {
   state.loader = true;
-  await emit('unmountFetchItems', {
+
+  await props.fetchFunction({
     page: state.page,
     searchString: state.searchString
   });
@@ -319,31 +328,22 @@ const updateData = async () => {
 
 const paginationFetch = async () => {
   if (props.items.length) {
-    state.loader = true;
     state.page += 1;
     await updateData();
-    state.loader = false;
   }
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
-const callPagination = async event => {
-  state.loader = true;
+const callPagination = debounce(async event => {
   await handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: props.count,
     allFilesLength: props.items.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.table-scroll',
     el: document
   });
-  state.loader = false;
-};
+}, 300);
 
 onMounted(async () => {
   state.loader = true;
