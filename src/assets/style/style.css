@@ -420,7 +420,7 @@ html * {
   justify-content: flex-end;
   position: fixed;
   bottom: 10px;
-  width: 1200px;
+  width: 80vh;
   background-color: #fdfdfd;
 }
 
