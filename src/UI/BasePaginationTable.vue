@@ -18,11 +18,19 @@
       <MiniLoader v-if="state.loader" />
       <h3>{{ props.title }}</h3>
       <YScroll
-        :style="{ width: addPxValues(props.width, '-5px'), height: '62vh' }"
+        :style="{ width: props.width, height: '62vh' }"
+        :railStyle="{
+          y: {
+            right: '4px'
+          }
+        }"
       >
+      <div
+            class="table-yui-kit__border"
+          :style="{ width: addPxValues(props.width, '-25px') }"
+          >
         <table
           class="table-yui-kit"
-          :style="{ width: addPxValues(props.width, '-24px') }"
         >
           <thead class="table-yui-kit__thead">
             <slot name="header"></slot>
@@ -41,6 +49,7 @@
             <tr class="table-yui-kit__empty"></tr>
           </tbody>
         </table>
+      </div>
       </YScroll>
     </div>
   </div>
@@ -219,18 +228,19 @@ defineExpose({
 </style>
 
 <style>
-table.table-yui-kit thead.table-yui-kit__thead {
-  position: sticky;
-  top: 0px;
-  background: white;
+div.table-yui-kit__border {
+  margin: 0 12px 12px;
+  margin-bottom: 12px !important;
+  overflow: clip !important;
 }
 
 table.table-yui-kit {
   width: initial;
+  border: none;
   table-layout: fixed;
   height: 60vh;
-  margin: 0 12px 12px;
-  margin-bottom: 12px !important;
+  margin-top: 0;
+  font-size: 14px;
 }
 
 table.table-yui-kit td {
@@ -251,12 +261,6 @@ table.table-yui-kit > tbody > tr.table-yui-kit__tr {
 table.table-yui-kit th.table-yui-kit__th {
   height: 68px;
   color: #1d2433;
-  &:first-child {
-    border-left: 0.5px solid #e0e0e0;
-  }
-  &:last-child {
-    border-right: 0.5px solid #e0e0e0;
-  }
 }
 
 .ps__thumb-x,

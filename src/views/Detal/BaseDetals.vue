@@ -45,7 +45,7 @@
       </YButton>
       <YButton size="small" :disabled="state.isDisabled" @click="deleteDetal">
         <template v-slot:left-icon>
-          <YIcon width="24" height="24" name="archive" />
+          <YIcon width="16" height="16" name="archive" />
         </template>
         Архив
       </YButton>

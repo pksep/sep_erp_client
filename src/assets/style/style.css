@@ -1300,6 +1300,7 @@ table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n+2) {
 
 .base-pagination-table,
 div.accessory-yui,
+div.table-yui-kit__border,
 div.table-scroll-yui {
   & ::-webkit-scrollbar {
     display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
@@ -1308,6 +1309,7 @@ div.table-scroll-yui {
 
 .base-pagination-table,
 div.accessory-yui,
+div.table-yui-kit__border,
 div.table-scroll-yui {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
