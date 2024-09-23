@@ -32,6 +32,9 @@ importers:
       darkreader:
         specifier: ^4.9.69
         version: 4.9.89
+      erp-zod-shared:
+        specifier: ^0.0.1
+        version: 0.0.1
       js-sha256:
         specifier: ^0.11.0
         version: 0.11.0
@@ -1918,6 +1921,9 @@ packages:
     resolution: {integrity: sha512-cvcaMr7KqXVh4nyzGTVqTum+gAiL265x5jUWQIDLq//zOGbW+gSW/C+OWLleY/rs9Qole6AZLMXPbtIFQbqu+Q==}
     engines: {node: '>=4'}
     hasBin: true
+
+  erp-zod-shared@0.0.1:
+    resolution: {integrity: sha512-t6hsrU99bXDh+ID6XQwYaZycc4mmLA/XduMbzf/bZoQccSc3z6I7X2idozqZuUquirT2FdeLfNzQZ7p2UIvH5A==}
 
   err-code@2.0.3:
     resolution: {integrity: sha512-2bmlRpNKBxT/CRmPOlyISQpNj+qSeYvcym/uT0Jx2bMOlKLtSy1ZmLuVxSEKKyor/N5yhvp/ZiG1oE3DEYMSFA==}
@@ -3964,6 +3970,9 @@ packages:
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
+
+  zod@3.23.8:
+    resolution: {integrity: sha512-XBx9AXhXktjUqnepgTiE5flcKIYWi/rme0Eaj+5Y0lftuGBq+jyRu/md4WnuxqgP1ubdpNCsYEYPxrzVHD8d6g==}
 
 snapshots:
 
@@ -6090,6 +6099,10 @@ snapshots:
   env-paths@2.2.1: {}
 
   envinfo@7.13.0: {}
+
+  erp-zod-shared@0.0.1:
+    dependencies:
+      zod: 3.23.8
 
   err-code@2.0.3: {}
 
@@ -8463,3 +8476,5 @@ snapshots:
   yallist@4.0.0: {}
 
   yocto-queue@0.1.0: {}
+
+  zod@3.23.8: {}
