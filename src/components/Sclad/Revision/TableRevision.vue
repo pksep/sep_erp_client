@@ -22,7 +22,7 @@
       <tr v-for="(item, key) of state.getRevisions" :key="key">
         <td class="center">{{ key + 1 }}</td>
         <td v-if="props.typeObject !== EntityTypes.material">
-          {{ item.designation }}
+          {{ item.articl || item.designation || '-' }}
         </td>
         <td>{{ item.name }}</td>
         <td class="center">{{ getUserLogin(item.user_id) }}</td>

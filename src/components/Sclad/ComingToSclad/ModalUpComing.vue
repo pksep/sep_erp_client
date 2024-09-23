@@ -66,7 +66,7 @@
                 :key="prod"
                 class="td-row"
               >
-                <td>{{ prod.designation }}</td>
+                <td>{{ prod.designation || prod.art }}</td>
                 <td>{{ prod.name }}</td>
                 <td class="center">шт</td>
                 <td class="center">
