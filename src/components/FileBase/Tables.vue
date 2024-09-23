@@ -108,7 +108,7 @@ table.table-yui-kit:has(.table-yui-kit__empty) {
 table.table-yui-kit td.table-yui-kit__td {
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 10px 8px;
+  padding: 11.5px 8px;
 }
 
 table.table-yui-kit th.table-yui-kit__th {

@@ -206,7 +206,7 @@ const exitModalAttach = () => {
 
 h3.base-file__heading {
   margin-bottom: 15px;
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 18px;
 }
 
@@ -234,7 +234,7 @@ div.base-file-page__btns {
   gap: 10px;
   & button.button-yui-kit {
     font-size: 14px;
-    padding: 11px 13px;
+    padding: 11.5px 13px;
     gap: 10px;
   }
 }

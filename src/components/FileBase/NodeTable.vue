@@ -28,7 +28,10 @@
                 <div class="table-yui-kit__border">
                   <table class="table-yui-kit">
                     <tr class="table-yui-kit__tr">
-                      <th class="table-yui-kit__th table-yui-kit__th-number">
+                      <th
+                        class="table-yui-kit__th table-yui-kit__th-number"
+                        width="68"
+                      >
                         №
                       </th>
                       <template
@@ -38,6 +41,7 @@
                         <th
                           v-if="column.title !== '№'"
                           class="table-yui-kit__th"
+                          width="220"
                         >
                           {{ column.title }}
                         </th>
@@ -209,6 +213,12 @@ table.table-yui-kit {
   background: white;
   margin-bottom: 0;
   border: none;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+div.table-yui-kit__border {
+  margin-bottom: 0;
 }
 
 td.table-yui-kit__td:not(:first-child) {
@@ -225,7 +235,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 12px 8px;
+  padding: 11.5px 8px;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -294,7 +304,7 @@ summary::-webkit-details-marker {
 
 button.button-yui-kit {
   font-size: 14px;
-  padding: 11px 13px;
+  padding: 11.5px 13px;
   gap: 10px;
 }
 </style>

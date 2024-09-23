@@ -217,7 +217,7 @@ onMounted(async () => {
   height: 50vh;
   overflow-y: auto;
   overflow-x: hidden;
-  border-radius: 15px;
+  border-radius: 5px;
 }
 
 .file-window__switch {
