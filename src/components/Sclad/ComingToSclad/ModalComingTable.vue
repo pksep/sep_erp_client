@@ -130,7 +130,6 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -321,7 +320,11 @@ const updateData = async () => {
 
   await props.fetchFunction({
     page: state.page,
-    searchString: state.searchString
+    searchString: state.searchString,
+    parentData: {
+      parentType: props.parentData?.parentType || null,
+      parentId: props.parentData?.parentId || null
+    }
   });
   state.loader = false;
 };

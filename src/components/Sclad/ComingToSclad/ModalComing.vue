@@ -143,6 +143,7 @@
           <ModalComingTableMetaloworking
             @unmountReturnObject="toggleSelectMetalloworking"
             v-if="state.typeComing === WaybilTypeComingEnums.metal"
+            :parent-data="props.parentData"
             @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
             @unmountClearItems="
               () => {
@@ -163,6 +164,7 @@
                 assembleStore.clearAssemble();
               }
             "
+            :parent-data="props.parentData"
             :fetch-function="assembleStore.fetchAssembleComing"
             :type-coming="state.typeComing"
             :count="state.getAssemblesCount"

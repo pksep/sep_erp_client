@@ -819,6 +819,13 @@
       "
     />
     <ModalComing
+      :parent-data="{
+        parentId:
+          state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+            ? state.ass.cbed_id
+            : state.ass.product_id,
+        parentType: state.ass?.type_izd
+      }"
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
