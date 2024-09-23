@@ -1282,6 +1282,8 @@ textarea {
   background-color: #77a6ff !important;
 }
 
+.material-tables__table,
+div.table-yui-kit__border,
 div.accessory-yui,
 div.table-scroll-yui {
   & ::-webkit-scrollbar {
@@ -1289,6 +1291,7 @@ div.table-scroll-yui {
   }
 }
 
+.material-tables__table,
 div.accessory-yui,
 div.table-scroll-yui {
   scrollbar-width: none; /* Firefox */

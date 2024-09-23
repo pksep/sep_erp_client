@@ -1,39 +1,42 @@
 <template>
-  <div>
-    <div class="nav-base-file-page">
-      <div class="left-div-bfp">
-        <h3>База материалов</h3>
-        <div class="nav-base-file-page">
-          <div class="cont">
-            <MaterialTableList @set_material="unmount_set_material" />
-            <div
-              class="btn-control"
-              style="margin-top: 10px"
-              v-if="state.hasAcess"
-            >
-              <button
-                class="btn-small btn-add"
-                @click="router.push({ path: `/material/add/create/0` })"
-              >
-                Создать
-              </button>
-              <button class="btn-small btn-add" @click="createCopy">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editMaterial">
-                Редактировать
-              </button>
-            </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small" @click="banMaterial">В архив</button>
-            </div>
-          </div>
-          <TableNode v-if="state.material" :izd="state.material" />
-        </div>
+  <main>
+    <h3 class="material-head">База материалов</h3>
+    <section class="material-section">
+      <MaterialTableList @set_material="unmount_set_material" />
+      <div class="btn-control" style="margin-top: 10px" v-if="state.hasAcess">
+        <YButton
+          size="small"
+          type="primary"
+          @click="router.push({ path: `/material/add/create/0` })"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать
+        </YButton>
+        <YButton size="small" type="primary" disabled @click="createCopy">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать копированием
+        </YButton>
+        <YButton size="small" type="primary" disabled @click="editMaterial">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton size="small" type="primary" disabled @click="banMaterial">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
       </div>
-      <Loader v-if="state.loader" />
-    </div>
-  </div>
+    </section>
+    <TableNode v-if="state.material" :izd="state.material" />
+    <Loader v-if="state.loader" />
+  </main>
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
@@ -85,12 +88,15 @@ const banMaterial = async () => {
 };
 </script>
 <style scoped>
-.cont {
-  display: flex;
-  flex-direction: column;
+.material-section {
+  display: grid;
+  align-content: start;
+  gap: 15px;
 }
 
-.nav-base-file-page {
-  display: flex;
+.material-head {
+  font-size: 18px;
+  margin-top: 10px;
+  margin-bottom: 15px;
 }
 </style>

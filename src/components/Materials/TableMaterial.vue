@@ -1,56 +1,50 @@
 <template>
-  <div>
-    <div
-      ref="tableContainerRef"
-      :class="`cont scroll-table scrolls-type-490 ${type}`"
-    >
-      <QuickFilter
-        v-if="attention"
-        @attention="unmount_filter_attention"
-        @date_first="unmount_filter_time"
-        @my_object="emit('sortToMyObject')"
-        :hide_filter_responsibil="hide_filter_responsibil"
-      />
-
-      <table class="type-table">
-        <tbody class="fixed_table_10">
-          <tr>
-            <th :class="width ? width : 'width-350'">
-              {{ title }}
-            </th>
-          </tr>
-          <tr>
-            <td>
-              <Search
-                :placeholder="`Поиск по наименованиям`"
-                @unmount="keySearch"
-              />
+  <div ref="tableContainerRef" :class="`material-tables__table ${type}`">
+      <YScroll :style="{ height: '70vh', width: '532px'}"
+       :railStyle="{
+          y: {
+            right: '4px'
+          }
+        }">
+      <div class="table-yui-kit__border">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="520">
+                {{ title }}
+              </th>
+            </tr>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td table-yui-kit__td-search">
+                <YSearch
+                  :placeholder="`Поиск по наименованиям`"
+                  @unmount="keySearch"
+                  :showHistory="true"
+                />
+              </td>
+            </tr>
+          </thead>
+          <MiniLoader v-if="loader" />
+          <tr
+            v-else
+            v-for="mat in items"
+            class="table-yui-kit__tr"
+            :key="mat.id"
+            @click="
+              e => {
+                emit('clickMat', mat, type);
+                active(mat.id);
+              }
+            "
+          >
+            <td class="table-yui-kit__td">
+              {{ mat.name }}
+              <span class="exclamation_item" v-if="mat.attention">!</span>
             </td>
           </tr>
-        </tbody>
-        <MiniLoader v-if="loader" />
-        <tr
-          v-else
-          v-for="mat in items"
-          :class="`td-row ${mat?.ban ? 'del_background' : ''} ${activeTd === mat.id ? 'td-row-all' : ''}`"
-          :key="mat.id"
-          @click="
-            e => {
-              emit('clickMat', mat, type);
-              active(mat.id);
-            }
-          "
-        >
-          <td>
-            {{ mat.name
-            }}<span class="exclamation_item" v-if="mat.attention">!</span>
-          </td>
-        </tr>
-        <tr>
-          <td>...</td>
-        </tr>
-      </table>
-    </div>
+        </table>
+      </div>
+    </YScroll>
   </div>
 </template>
 <script setup lang="ts">
@@ -211,18 +205,40 @@ defineExpose({
 });
 </script>
 <style scoped>
-.scroll-table {
-  height: 490px;
-  overflow-y: scroll;
-  direction: none !important;
-  width: max-content;
+div.table-yui-kit__border {
+  overflow: clip !important;
+  width: 520px;
 }
 
-.cont {
-  float: none !important;
+table.table-yui-kit tr.table-yui-kit__tr {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #E2E2E2;
+  }
 }
 
-.scrolls-type-490 {
-  height: 490px !important;
+.table-yui-kit {
+  font-size: 14px;
+  margin-top: 0;
+  border: none;
+  width: 520px;
+  table-layout: fixed;
+  & td {
+    text-align: left;
+  }
+}
+
+.material-tables__table {
+  padding: 12px;
+  width: 545px;
+  border-radius: 10px;
+  background: white;
+  overflow-y: auto;
+  height: 70vh;
+}
+
+
+.ps__thumb-x,
+.ps__rail-x {
+  display: none !important;
 }
 </style>

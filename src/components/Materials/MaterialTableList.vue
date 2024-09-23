@@ -1,90 +1,70 @@
 <template>
-  <div>
-    <div class="type-issue">
-      <span
-        ref="all"
-        :class="!instansLet ? 'active' : ''"
-        @click="e => instansMaterial(0, e.target)"
-        >Все</span
-      >
-      <span
-        :class="instansLet === InstansMaterial.parts ? 'active' : ''"
-        @click="e => instansMaterial(InstansMaterial.parts, e.target)"
-        >Материалы для деталей</span
-      >
-      <span
-        :class="instansLet === InstansMaterial.purchased ? 'active' : ''"
-        @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
-        >Покупные детали</span
-      >
-      <span
-        :class="instansLet === InstansMaterial.consumable ? 'active' : ''"
-        @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
-        >Расходные материалы</span
-      >
-    </div>
-    <div class="nav-base-file-page">
-      <TableMaterial
-        :items="allTypeMaterials"
-        :count="getMaterialTypesCount"
-        :subtypeMaterialId="subtypeMaterialId"
-        :typeMaterialId="typeMaterialId"
-        :instans="instansLet"
-        :pagination_req="'fetchAllTypeMaterialPagination'"
-        :title="
-          instansLet != 0 && instansLet != 1
-            ? 'Тип (Категория)'
-            : 'Тип (Тип профиля заготовки)'
-        "
-        :type="'typeMaterial'"
-        @unmount_clear_items="clearTypeMaterial"
-        @clickMat="clickMat"
-      />
-      <TableMaterial
-        ref="selectedSubtypeypeMaterialTable"
-        :items="allSubTypeMaterial"
-        :count="getSubtypeMaterialsCount"
-        :pagination_req="'fetchAllSubtypeMaterialPagination'"
-        :subtypeMaterialId="subtypeMaterialId"
-        :typeMaterialId="typeMaterialId"
-        :instans="instansLet"
-        :title="
-          instansLet != 0 && instansLet != 1
-            ? 'Подтип (Материал)'
-            : 'Подтип (Материал заготовки)'
-        "
-        :type="'subtypeMaterial'"
-        @clickMat="clickMat"
-        @unmount_clear_items="clearSubtypeMaterial"
-      />
-      <TableMaterial
-        ref="selectedMaterialTable"
-        :items="getAllMaterials"
-        :title="'Наименование (Марка / типоразмер)'"
-        :type="'material'"
-        :subtypeMaterialId="subtypeMaterialId"
-        :typeMaterialId="typeMaterialId"
-        :attention="true"
-        :pagination_req="'fetchGetAllMaterialsPagination'"
-        :count="getAllMaterialsCount"
-        :hide_filter_responsibil="true"
-        :instans="instansLet"
-        @unmount_clear_items="clearMaterial"
-        @clickMat="clickMat"
-        @dbClickMat="
-          () => {
-            emit('unmount_db_click');
-          }
-        "
-      />
-      <ModalOpenFile
-        :parametrs="itemFiles"
-        v-if="itemFiles != null"
-        :key="keyWhenModalGenerateFileOpen"
-      />
-    </div>
-    <Loader v-if="loader" />
+  <YSwitch
+    class="material-switch"
+    :items="materialCategory"
+    @click="e => instansMaterial(e.target.textContent)"
+  />
+  <div class="material-tables">
+    <TableMaterial
+      :items="allTypeMaterials"
+      :count="getMaterialTypesCount"
+      :subtypeMaterialId="subtypeMaterialId"
+      :typeMaterialId="typeMaterialId"
+      :instans="instansLet"
+      :pagination_req="'fetchAllTypeMaterialPagination'"
+      :title="
+        instansLet != 0 && instansLet != 1
+          ? 'Тип (Категория)'
+          : 'Тип (Тип профиля заготовки)'
+      "
+      :type="'typeMaterial'"
+      @unmount_clear_items="clearTypeMaterial"
+      @clickMat="clickMat"
+    />
+    <TableMaterial
+      ref="selectedSubtypeypeMaterialTable"
+      :items="allSubTypeMaterial"
+      :count="getSubtypeMaterialsCount"
+      :pagination_req="'fetchAllSubtypeMaterialPagination'"
+      :subtypeMaterialId="subtypeMaterialId"
+      :typeMaterialId="typeMaterialId"
+      :instans="instansLet"
+      :title="
+        instansLet != 0 && instansLet != 1
+          ? 'Подтип (Материал)'
+          : 'Подтип (Материал заготовки)'
+      "
+      :type="'subtypeMaterial'"
+      @clickMat="clickMat"
+      @unmount_clear_items="clearSubtypeMaterial"
+    />
+    <TableMaterial
+      ref="selectedMaterialTable"
+      :items="getAllMaterials"
+      :title="'Наименование (Марка / типоразмер)'"
+      :type="'material'"
+      :subtypeMaterialId="subtypeMaterialId"
+      :typeMaterialId="typeMaterialId"
+      :attention="true"
+      :pagination_req="'fetchGetAllMaterialsPagination'"
+      :count="getAllMaterialsCount"
+      :hide_filter_responsibil="true"
+      :instans="instansLet"
+      @unmount_clear_items="clearMaterial"
+      @clickMat="clickMat"
+      @dbClickMat="
+        () => {
+          emit('unmount_db_click');
+        }
+      "
+    />
+    <ModalOpenFile
+      :parametrs="itemFiles"
+      v-if="itemFiles != null"
+      :key="keyWhenModalGenerateFileOpen"
+    />
   </div>
+  <Loader v-if="loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -92,10 +72,16 @@ import { ref, computed, onMounted } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@/utils/enums/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
+
+const materialCategory = [
+  'Все',
+  'Материалы для деталей',
+  'Покупные детали',
+  'Расходные материалы'
+];
 
 const { defaultInstans } = withDefaults(
   defineProps<IMaterialTableListProps>(),
@@ -125,25 +111,12 @@ const selectedSubtypeypeMaterialTable = ref(null);
 
 /**
  * Меняем инстанс и изменяем выбранный материал
- * @param instans: InstansMaterial
- * @param spanRef
  */
-const instansMaterial = (instans: InstansMaterial, spanRef) => {
-  const spans = document.querySelectorAll('.type-issue span');
-  let activeSpan = null;
-  spans.forEach(span => {
-    if (span.classList.contains('active')) {
-      activeSpan = span;
-      activeSpan.classList.remove('active');
-    }
-  });
-
-  spanRef.classList.add('active');
-  activeSpan = spanRef;
+const instansMaterial = instans => {
   typeMaterialId.value = null;
   subtypeMaterialId.value = null;
   material.value = null;
-  instansLet.value = instans;
+  instansLet.value = materialCategory.indexOf(instans);
 };
 
 const clearSubtypeMaterial = () => {
@@ -229,7 +202,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.nav-base-file-page {
-  display: flex;
+.material-switch {
+  width: 40vw;
+}
+.material-tables {
+  display: grid;
+  grid-template-columns: repeat(3, 0.9fr);
+  gap: 10px;
 }
 </style>
