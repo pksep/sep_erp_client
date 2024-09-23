@@ -46,7 +46,7 @@ export const useUsersStore = defineStore('users', {
         result
       };
     },
-    async updateUser(data) {
+    async updateUser(data: UpCreateUserDto) {
       const res = await Req(`api/users/update`, {
         method: 'post',
         body: data

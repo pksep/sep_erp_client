@@ -48,8 +48,8 @@ importers:
         specifier: ^0.0.25
         version: 0.0.25(storybook@8.2.9(@babel/preset-env@7.25.4(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.4.38(typescript@4.5.5))
       sep_erp_shared:
-        specifier: ^1.0.5
-        version: 1.0.5
+        specifier: ^1.0.7
+        version: 1.0.7
       socket.io-client:
         specifier: ^4.7.2
         version: 4.7.5
@@ -3363,8 +3363,8 @@ packages:
     peerDependencies:
       vue: '>=3'
 
-  sep_erp_shared@1.0.5:
-    resolution: {integrity: sha512-qeA6ToVmrHP0hpmKbGLaI8U8JQTxMnLSRto5H6tAp4boGIAgIYT9LI0nwUa60o3TtIBBMmk4jb8mrMDnVs4ZLQ==}
+  sep_erp_shared@1.0.7:
+    resolution: {integrity: sha512-v48huuXc+jxGF3V3ciuJHvByjG0rIzZVdIzwud5FnfdPpmavEK8m2s6HuF+zF+mI2cWOieX9u95aUB9pp1q+1w==}
 
   serialize-svg-path@0.1.0:
     resolution: {integrity: sha512-LMZ0YVyo1xZrBGOf2PTMDYqIl5j5YhROr9jLUXROowaKdGZGmSw1mvVojiTes6Uula26MQEq18RyioiaGNRswA==}
@@ -7810,7 +7810,7 @@ snapshots:
       - storybook
       - typescript
 
-  sep_erp_shared@1.0.5:
+  sep_erp_shared@1.0.7:
     dependencies:
       zod: 3.23.8
 

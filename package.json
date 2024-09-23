@@ -24,7 +24,7 @@
     "pinia": "^2.1.7",
     "print-js": "^1.6.0",
     "sep-yui": "^0.0.25",
-    "sep_erp_shared": "^1.0.5",
+    "sep_erp_shared": "^1.0.7",
     "socket.io-client": "^4.7.2",
     "uuid": "^9.0.1",
     "v-calendar": "^3.0.0-alpha.5",
