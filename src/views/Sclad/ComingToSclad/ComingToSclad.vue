@@ -91,12 +91,13 @@
                     <th>Сумма, руб (за шт.)</th>
                     <th>Примечание</th>
                   </tr>
+
                   <tr
                     v-for="prod of state.detals_order"
                     :key="prod"
                     class="td-row"
                   >
-                    <td>{{ prod.designation }}</td>
+                    <td>{{ prod.designation || prod.art }}</td>
                     <td>{{ prod.name }}</td>
                     <td>
                       <span :value="1" v-if="prod.units_type == 1">шт</span>
