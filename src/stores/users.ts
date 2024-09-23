@@ -5,7 +5,7 @@ import {
   DeleteFileFromUserDto,
   GetUsersDto,
   UpCreateUserDto
-} from 'sep_erp_shared';
+} from 'erp-zod-shared';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
