@@ -1,11 +1,13 @@
 <template>
   <div ref="tableContainerRef" :class="`material-tables__table ${type}`">
-      <YScroll :style="{ height: '70vh', width: '532px'}"
-       :railStyle="{
-          y: {
-            right: '4px'
-          }
-        }">
+    <YScroll
+      :style="{ height: '70vh', width: '532px' }"
+      :railStyle="{
+        y: {
+          right: '4px'
+        }
+      }"
+    >
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
@@ -212,7 +214,7 @@ div.table-yui-kit__border {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid #E2E2E2;
+    border-bottom: 0.5px solid #e2e2e2;
   }
 }
 
@@ -235,7 +237,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
   overflow-y: auto;
   height: 70vh;
 }
-
 
 .ps__thumb-x,
 .ps__rail-x {

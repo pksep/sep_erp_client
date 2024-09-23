@@ -33,9 +33,9 @@
         </YButton>
         <YButton size="small" :disabled="state.isDisabled" @click="banned">
           <template v-slot:left-icon>
-            <YIcon width="24" height="24" name="archive" />
+            <YIcon width="16" height="16" name="archive" />
           </template>
-          В архив
+          Архив
         </YButton>
       </div>
     </div>

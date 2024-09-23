@@ -1,5 +1,5 @@
 <template>
-  <div class="main_content">
+  <main>
     <PaginationTable
       ref="typeEquipmentRef"
       :items="state.allEquipmentType"
@@ -42,7 +42,7 @@
     />
 
     <Loader v-if="state.loader" />
-  </div>
+  </main>
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';

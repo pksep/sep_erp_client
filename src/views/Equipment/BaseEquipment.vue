@@ -1,27 +1,36 @@
 <template>
   <h3>База Оборудования</h3>
-  <div class="main_content">
-    <div class="body_table">
-      <TableEquipmentList />
-      <div
-        class="btn-control btn-control-eq-w"
-        style="margin-top: 10px"
-        v-if="state.hasAcess"
-      >
-        <button
-          class="btn-small btn-add"
-          @click="$router.push({ path: '/equipment/add' })"
-        >
-          Создать
-        </button>
-        <button class="btn-small btn-add" @click="copyEquipment">
-          Создать копированием
-        </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
-      </div>
-      <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
-      </div>
+  <main>
+    <TableEquipmentList />
+    <div
+      class="btn-control btn-control-eq-w"
+      style="margin-top: 10px"
+      v-if="state.hasAcess"
+    >
+      <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать
+      </YButton>
+      <YButton size="small" :disabled="state.isDisabled" @click="copyEquipment">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать копированием
+      </YButton>
+      <YButton size="small" :disabled="state.isDisabled" @click="edit">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+      <YButton size="small" :disabled="state.isDisabled" @click="banned">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
     </div>
 
     <div class="right_info_block" v-if="state.equipment?.name">
@@ -81,7 +90,7 @@
         />
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -105,6 +114,7 @@ const state = reactive({
   showProviders: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
+  isDisabled: true,
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
