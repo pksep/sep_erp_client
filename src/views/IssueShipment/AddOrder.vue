@@ -61,7 +61,11 @@
           :disabled="state.isCustomProduct"
         />
         <button
-          v-if="state.hasAcess && state.changeKol"
+          v-if="
+            state.hasAcess &&
+            state.changeKol &&
+            state.getOneShipments.kol !== state.kol
+          "
           class="btn-add"
           @click="changeKolStart"
         >
