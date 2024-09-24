@@ -591,7 +591,7 @@ const props = withDefaults(defineProps<ITableOperationProps>(), {
   filterByIds: () => []
 });
 
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
   'th11',
@@ -703,6 +703,9 @@ const changeCss = parametr => {
   state.css.tbody_header = parametr;
 };
 
+const returnHidesTh = () => {
+  return [...hide_ths_print.value];
+};
 const clearAllMetallworking = async (data?: { detalIds?: number[] }) => {
   state.loader = true;
   metalWorkingStore.clearMetallworking();
@@ -857,7 +860,7 @@ const addMark = metal => {
 /**
  * @return { "1 из 13" }
  * */
-const beforeOperationCount = (productionOperation): number => {
+const beforeOperationCount = (productionOperation): number | string => {
   if (!productionOperation.before?.createCount) return 0;
   const { before, kolvo_shipments, kolvo_create } = productionOperation;
   return `${before.createCount} из ${moreMinusNum(kolvo_shipments - kolvo_create)}`;
@@ -929,7 +932,8 @@ defineExpose({
   clearAllMetallworking,
   changeShowZag,
   changeNormTime,
-  changeCss
+  changeCss,
+  returnHidesTh
 });
 </script>
 
