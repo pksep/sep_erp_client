@@ -226,7 +226,7 @@ import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/use-modal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/utils/';
-import { computed, onBeforeMount, onMounted, reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
