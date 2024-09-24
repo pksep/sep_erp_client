@@ -3,7 +3,7 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmount_select_object" :is-show-detal="false" />
 
     <div class="table_block">
       <ShipmentList
@@ -172,6 +172,7 @@
             </th>
             <th colspan="13"></th>
           </tr>
+
           <tr
             v-for="(assemble, inx) of state.getAssembles"
             :key="assemble"
@@ -383,14 +384,10 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { EntityTypes } from '@/utils/enums/common';
 import { usePrintTable } from '@/extensions/use-print-table';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
@@ -399,7 +396,12 @@ const state = reactive({
   description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-
+  cbedIds: [],
+  productIds: [],
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
   operation_stack: [],
 
   idForSchipment: null,
@@ -478,29 +480,12 @@ const unmount_select_object = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-
-  let children_cbeds = null;
-  // Получить всех детей по выбранному объекту
-  if (select_type == 'prod') {
-    const { cbeds } = await productStore.getAllChildrensListProduct({
-      product_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  } else if (select_type == 'cbed') {
-    const { cbeds } = await cbedStore.getAllChildrensListCbed({
-      cbed_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  }
+  state.parentData = {
+    parentId: obj.id,
+    parentType: select_type
+  };
+  await filterDataByParent();
   state.loader = false;
-
-  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
-  else
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
 };
 
 const unmount_promt = async isOk => {
@@ -596,8 +581,10 @@ const moreMinNull = num => {
   return moreMinusNum(num);
 };
 
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
+const toSetOrders = async shipments => {
+  state.cbedIds = shipments.cbed_ids;
+  state.productIds = [shipments.product_id];
+  await filterDataByParent();
 };
 
 const openIzd = ass => {
@@ -612,8 +599,20 @@ const openIzd = ass => {
   }
 };
 
-const toSetOrdersAss = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
+const filterDataByParent = async () => {
+  state.loader = true;
+  await assembleStore.fetchAssemblyByParent({
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    productIds: state.productIds
+  });
+  state.loader = false;
+};
+
+const toSetOrdersAss = async work => {
+  state.cbedIds = work.cbed_ids;
+  state.productIds = work.product_ids;
+  await filterDataByParent();
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -660,6 +659,7 @@ const clearAllAssemble = async () => {
 
 onMounted(async () => {
   state.loader = true;
+  assembleStore.clearAssemble();
   await assembleStore.fetchAssemble();
   state.loader = false;
 });

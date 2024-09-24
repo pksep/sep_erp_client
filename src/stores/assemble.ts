@@ -9,6 +9,7 @@ import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { precentWorksAsOperation, returnKolvoCreate } from '@/utils/operation';
+import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -223,6 +224,25 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    /**
+     * получает сборку с учетом фильтрации по родителю
+     */
+    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
+      const res = await Req(`api/assemble/relative`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setFIlterAssembly();
+      this.allAssemble(result);
+      return result;
+    },
     async fetchAssembleKitByAssId(assembly_id) {
       const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`
@@ -359,16 +379,19 @@ export const useAssembleStore = defineStore('assemble', {
       for (const ass of this._assembles) {
         for (const { id } of cbeds) {
           if (!ass.cbed) continue;
-          if (id == ass.cbed.id) new_arr.push(ass);
+          if (id == ass.cbed.id && ass.type_izd == 'cbed') new_arr.push(ass);
         }
       }
       if (this._filterAssembl.length == 0)
         this._filterAssembl = this._assembles;
-
       this._assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl() {
       if (this._filterAssembl.length) this._assembles = this._filterAssembl;
+    },
+    setFIlterAssembly() {
+      this._filterAssembl = this._assembles;
+      this.clearAssemble();
     },
     sortAssemply(str) {
       if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
