@@ -99,7 +99,6 @@ import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { computed, nextTick, reactive, ref } from 'vue';
-import { usePrintTable } from '@/extensions/use-print-table';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
@@ -116,15 +115,6 @@ const emits = defineEmits(['unmountResponsibleUsers']);
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {
   filterByIds: () => []
 });
-
-const { hide_ths_print } = usePrintTable([
-  'th7',
-  'th8',
-  'th11',
-  'th25',
-  'th26',
-  'th27'
-]);
 
 const state = reactive({
   loader: false,
@@ -221,13 +211,16 @@ const printPage = async () => {
   operationTableRef.value.changeCss('');
 
   await nextTick();
-
   print({
     printable: 'tablebody',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+    ignoreElements: [
+      ...operationTableRef.value.returnHidesTh(),
+      'checbox_th',
+      'search_th'
+    ],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
