@@ -71,6 +71,7 @@
             <td @click="openCheck(waybill.documents)" class="select_span_href">
               {{ waybill.documents.length ? waybill.documents[0].name : '' }}
             </td>
+            <!-- Основание -->
             <td class="center">{{ getAllSum(waybill.product) }}</td>
             <td @click="OpenDescription(waybill.description)" class="center">
               <img
@@ -90,12 +91,13 @@
                     <th>Сумма, руб (за шт.)</th>
                     <th>Примечание</th>
                   </tr>
+
                   <tr
                     v-for="prod of state.detals_order"
                     :key="prod"
                     class="td-row"
                   >
-                    <td>{{ prod.designation }}</td>
+                    <td>{{ prod.designation || prod.art }}</td>
                     <td>{{ prod.name }}</td>
                     <td>
                       <span :value="1" v-if="prod.units_type == 1">шт</span>
@@ -293,18 +295,13 @@ const paginationFetch = async () => {
   return res;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getAllWaybillsCount,
     allFilesLength: state.getAllWaybills.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.table-scroll',
     el: document
   });

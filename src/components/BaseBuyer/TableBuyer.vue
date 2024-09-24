@@ -101,10 +101,6 @@ const keySearch = async key => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const updateData = async () => {
   state.loader = true;
   await buyerStore.fetchAllBuyersPaginatoin({
@@ -130,8 +126,7 @@ const callPagination = event => {
     fetchFunction: paginationFetch,
     filesCount: state.allBuyerCount,
     allFilesLength: state.allBuyer.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });

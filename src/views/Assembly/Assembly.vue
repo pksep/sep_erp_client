@@ -267,23 +267,13 @@
             <!-- Операции -->
             <td
               id="th10"
-              v-if="assemble.status !== 'Проведено'"
-              :class="
-                returnStatus(assemble.status, assemble.precentCreated) +
-                returnStatus(assemble.status, assemble.precentCreated) +
-                ' tooltip center'
-              "
+              v-if="assemble.precentCreated >= 100"
+              :class="'success_operation tooltip center'"
             >
-              <span>{{ precentWorksAsOperation(assemble) }}% 111</span>
-              <span class="tooltiptext">{{ assemble.status }}</span>
+              <span>{{ assemble.precentCreated }}%</span>
             </td>
-            <td
-              v-else
-              :class="returnStatus(assemble.status) + ' tooltip center'"
-              id="th10"
-            >
-              <span class="tooltiptext">{{ assemble.status }}</span>
-              <unicon name="check" fill="black" />
+            <td v-else id="th13" :class="'work_operation tooltip center'">
+              <span>{{ assemble.precentCreated }}%</span>
             </td>
             <!-- Готовность -->
             <td class="center" id="th11">
@@ -408,11 +398,7 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import {
-  compareShipmentWorkingDate,
-  eSelectSpan,
-  precentWorksAsOperation
-} from '@/utils/methods';
+import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
@@ -614,17 +600,6 @@ const moreMinNull = num => {
   return moreMinusNum(num);
 };
 
-const returnStatus = (status, precent = null) => {
-  if (
-    status == state.statusWorkings[1] ||
-    status == state.statusWorkings[4] ||
-    precent == '100%'
-  )
-    return 'success_operation';
-  if (status == state.statusWorkings[0]) return 'work_operation';
-  return 'delete_operation';
-};
-
 const openIzd = ass => {
   const id = ass.cbed.id;
   if (!id) return false;
@@ -792,18 +767,13 @@ const paginationFetch = async () => {
   }
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });

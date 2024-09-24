@@ -51,12 +51,6 @@
       :id="state.entityId"
     />
 
-    <ModalOperationPath
-      :assembleId="state.entityId"
-      v-if="state.modalAssKey"
-      :key="state.modalAssKey"
-    />
-
     <ModalProduct
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
@@ -132,10 +126,10 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { ActionObjectTypes } from '@/utils/enums/actions';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import { showMessage } from '@/utils';
 
 const actionsStore = useActionsStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
@@ -150,7 +144,6 @@ const state = reactive({
   modalCbedKey: null,
   modalProductKey: null,
   modalDocumentKey: null,
-  modalAssKey: null,
   modalMarkKey: null,
   modalTechProcessKey: null,
   modalOperationKey: null,
@@ -184,6 +177,10 @@ const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
 };
 
+const additionalNotAvailiable = () => {
+  showMessage('', 'Дополнительная информация недоступна', 'w');
+};
+
 const checkModalType = item => {
   switch (item.type_object) {
     case ActionObjectTypes.detal:
@@ -193,10 +190,6 @@ const checkModalType = item => {
     case ActionObjectTypes.cbed:
       state.modalCbedKey = random(1, 999);
       state.entityId = item.cbed_id;
-      break;
-    case ActionObjectTypes.ass:
-      state.modalAssKey = random(1, 999);
-      state.entityId = item.ass_id;
       break;
     case ActionObjectTypes.product:
       state.modalProductKey = random(1, 999);
@@ -242,6 +235,9 @@ const checkModalType = item => {
       state.modalMarkKey = random(1, 999);
       state.entityId = item.mark_id;
       break;
+    default:
+      additionalNotAvailiable();
+      break;
   }
 };
 
@@ -275,10 +271,6 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   if (scrollRef.value) {
     handleScroll({
@@ -286,8 +278,7 @@ const callPagination = event => {
       fetchFunction: paginationFetch,
       filesCount: state.getActionsCount,
       allFilesLength: state.getActions.length,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
+      state: state,
       scrollElement: '.scroll-table',
       el: document
     });

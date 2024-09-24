@@ -155,10 +155,7 @@
                 returnStatusHandle(ass.status, ass.precentCreated) + ' center'
               "
             >
-              <p class="tooltip">
-                {{ ass.status }}
-                <small class="tooltiptext">{{ ass.precentCreated }}%</small>
-              </p>
+              <p>{{ ass.precentCreated }}%</p>
             </td>
             <!-- Статус -->
             <td
@@ -558,18 +555,13 @@ const paginationFetch = async () => {
   return res;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.table-scroll__listener',
     el: document
   });

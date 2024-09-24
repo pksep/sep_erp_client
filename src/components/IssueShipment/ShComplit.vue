@@ -157,7 +157,7 @@ const update = complite => {
   state.date_shipments = complite.date_shipments;
   state.description = complite.description;
   state.transport = complite.transport;
-  state.date_shipments_fakt = complite.date_shipments_fakt;
+  state.date_shipments_fakt = dateToFormat(complite.date_shipments_fakt);
   state.name_check = complite.name_check;
   state.documentsData = complite.documents;
 };

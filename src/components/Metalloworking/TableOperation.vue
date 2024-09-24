@@ -84,11 +84,7 @@
                 @change="thToggleShow('th8')"
               />
             </th>
-            <th
-              id="th9"
-              class="th_showZagParam"
-              @click="state.showZagParam = !state.showZagParam"
-            >
+            <th id="th9" class="th_showZagParam" @click="changeShowParametrs">
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -166,7 +162,7 @@
               id="th16"
               class="th_showZagParam"
               v-if="!state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTime"
             >
               <input
                 type="checkbox"
@@ -180,11 +176,7 @@
                 <span class="tooltiptext">Показать Норма времени </span>
               </p>
             </th>
-            <th
-              id="th17"
-              v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
-            >
+            <th id="th17" v-if="state.showNormTime" @click="changeShowNormTime">
               Норма времени (подготовительное), шт
               <input
                 type="checkbox"
@@ -194,11 +186,7 @@
                 @change="thToggleShow('th17')"
               />
             </th>
-            <th
-              id="th18"
-              v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
-            >
+            <th id="th18" v-if="state.showNormTime" @click="changeShowNormTime">
               Норма времени (вспомогательное), шт
               <input
                 type="checkbox"
@@ -208,11 +196,7 @@
                 @change="thToggleShow('th18')"
               />
             </th>
-            <th
-              id="th19"
-              v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
-            >
+            <th id="th19" v-if="state.showNormTime" @click="changeShowNormTime">
               Норма времени (основное), шт
 
               <input
@@ -348,7 +332,9 @@
               {{ metal.entity ? metal.entity.name : 'Нет детали' }}
             </td>
             <!--  Кол-во, шт  -->
-            <td id="th5" class="center">{{ metal.kolvo_shipments }}</td>
+            <td id="th5" class="center">
+              {{ moreMinusNum(metal.kolvo_shipments - metal.kolvo_create) }}
+            </td>
             <!--  Срок отгрузки  -->
             <td id="th6" class="center">
               {{ returnDateShipments(metal) }}
@@ -413,7 +399,12 @@
             </td>
             <td
               id="th13"
-              v-if="metal.kolvo_shipments - metal.current.createCount <= 0"
+              v-if="
+                metal.kolvo_shipments -
+                  metal.kolvo_create -
+                  metal.current.createCount <=
+                0
+              "
               class="success_operation center"
             >
               {{ returnStatus(metal) }}
@@ -432,7 +423,7 @@
             <td id="th14" class="center">{{ metal.current.createCount }}</td>
             <!-- Сделано шт. -->
             <td id="th15" class="center">
-              {{ countBeforeOperation(metal.current, metal) }}
+              {{ leftToDoByMarks(metal.current, metal) }}
             </td>
             <!-- Осталось шт. -->
             <td id="th16" v-if="!state.showNormTime"></td>
@@ -546,6 +537,7 @@
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { moreMinusNum } from '@/utils/methods';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
@@ -568,7 +560,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { handleScroll } from '@/utils/pagination';
 import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
-import { countBeforeOperation } from '@/utils/operation';
+import { leftToDoByMarks } from '@/utils/operation';
 import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
@@ -583,7 +575,7 @@ const props = withDefaults(defineProps<ITableOperationProps>(), {
   filterByIds: () => []
 });
 
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
   'th8',
   'th11',
@@ -695,6 +687,9 @@ const changeCss = parametr => {
   state.css.tbody_header = parametr;
 };
 
+const returnHidesTh = () => {
+  return [...hide_ths_print.value];
+};
 const clearAllMetallworking = async (data?: { detalIds?: number[] }) => {
   state.loader = true;
   metalWorkingStore.clearMetallworking();
@@ -730,6 +725,14 @@ const keySearch = async (str: string) => {
   state.searchString = str;
   await fetchMetallworking();
   state.loader = false;
+};
+
+const changeShowNormTime = () => {
+  if (!props.starting_print) state.showNormTime = !state.showNormTime;
+};
+
+const changeShowParametrs = () => {
+  if (!props.starting_print) state.showZagParam = !state.showZagParam;
 };
 
 const returnDateShipments = metall => {
@@ -780,7 +783,7 @@ const manyIzdTime = (operation, kol_create_detal) => {
 };
 
 const returnStatus = metal => {
-  const countShipment = metal.kolvo_shipments;
+  const countShipment = metal.kolvo_shipments - metal.kolvo_create;
 
   const countCreate = metal.current.createCount;
 
@@ -849,10 +852,11 @@ const addMark = metal => {
 /**
  * @return { "1 из 13" }
  * */
-const beforeOperationCount = productionOperation =>
-  productionOperation.before?.createCount
-    ? `${productionOperation.before.createCount} из ${productionOperation.kolvo_shipments}`
-    : 0;
+const beforeOperationCount = (productionOperation): number | string => {
+  if (!productionOperation.before?.createCount) return 0;
+  const { before, kolvo_shipments, kolvo_create } = productionOperation;
+  return `${before.createCount} из ${moreMinusNum(kolvo_shipments - kolvo_create)}`;
+};
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
@@ -888,18 +892,13 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getMetaloworkingsCount,
     allFilesLength: state.getMetaloworkings.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });
@@ -925,7 +924,8 @@ defineExpose({
   clearAllMetallworking,
   changeShowZag,
   changeNormTime,
-  changeCss
+  changeCss,
+  returnHidesTh
 });
 </script>
 

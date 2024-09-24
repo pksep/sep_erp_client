@@ -22,7 +22,7 @@
       <tr v-for="(item, key) of state.getRevisions" :key="key">
         <td class="center">{{ key + 1 }}</td>
         <td v-if="props.typeObject !== EntityTypes.material">
-          {{ item.designation }}
+          {{ item.articl || item.designation || '-' }}
         </td>
         <td>{{ item.name }}</td>
         <td class="center">{{ getUserLogin(item.user_id) }}</td>
@@ -115,18 +115,13 @@ const paginationFetch = async () => {
   await updateData();
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getRevisionCount,
     allFilesLength: state.getRevisions.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.main_container__table-content-history',
     el: document
   });

@@ -299,24 +299,12 @@
                 <!-- Место -->
                 <td
                   :class="
-                    getStatus(
-                      cbed.production_ordered,
-                      cbed.deficit_by_sclad,
-                      cbed.quantity
-                    )
+                    cbed.production_ordered
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
                 >
-                  {{
-                    getStatus(
-                      cbed.production_ordered,
-                      cbed.deficit_by_sclad,
-                      cbed.quantity
-                    )
-                      ? trueStatus()
-                      : falseStatus()
-                  }}
+                  {{ cbed.production_ordered ? trueStatus() : falseStatus() }}
                 </td>
                 <!-- Статус -->
                 <td class="center">{{ cbed.production_ordered }}</td>
@@ -331,35 +319,13 @@
                 </td>
                 <!-- Операции -->
                 <td
-                  v-if="
-                    getOneWorks(cbed.assemble)?.status !== 'Проведено' &&
-                    getOneWorks(cbed.assemble)?.kolvo_shipments -
-                      state.me_kolvo <
-                      -1
-                  "
-                  :class="
-                    returnStatusHandle(
-                      getOneWorks(cbed.assemble)?.status,
-                      precentWorks(getOneWorks(cbed.assemble))
-                    ) + ' tooltip center'
-                  "
+                  v-if="cbed.assemble.precentCreated >= 100"
+                  :class="'success_operation tooltip center'"
                 >
-                  <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
-                  <span class="tooltiptext">{{
-                    getOneWorks(cbed.assemble)?.status
-                  }}</span>
+                  <span>{{ cbed.assemble.precentCreated }}</span>
                 </td>
-                <td
-                  v-else
-                  :class="
-                    returnStatusHandle(getOneWorks(cbed.assemble)?.status) +
-                    ' tooltip center'
-                  "
-                >
-                  <span class="tooltiptext">{{
-                    getOneWorks(cbed.assemble)?.status
-                  }}</span>
-                  <unicon name="check" fill="black" />
+                <td v-else :class="'work_operation tooltip center'">
+                  <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
                 </td>
                 <!-- Готовность -->
                 <td class="center">
@@ -511,24 +477,12 @@
                 <!-- Место -->
                 <td
                   :class="
-                    getStatus(
-                      det.production_ordered,
-                      det.deficit_by_sclad,
-                      det.quantity
-                    )
+                    det.production_ordered
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
                 >
-                  {{
-                    getStatus(
-                      det.production_ordered,
-                      det.deficit_by_sclad,
-                      det.quantity
-                    )
-                      ? trueStatus()
-                      : falseStatus()
-                  }}
+                  {{ det.production_ordered ? trueStatus() : falseStatus() }}
                 </td>
                 <!-- Статус со склада -->
                 <td class="center">{{ det.production_ordered }}</td>
@@ -543,37 +497,17 @@
                 </td>
                 <!-- Операции -->
                 <td
-                  v-if="
-                    getOneWorks(det.metaloworking)?.status !== 'Проведено' &&
-                    getOneWorks(det.metaloworking)?.kolvo_shipments -
-                      state.me_kolvo <
-                      -1
-                  "
-                  :class="
-                    returnStatusHandle(
-                      getOneWorks(det.metaloworking)?.status,
-                      precentWorks(getOneWorks(det.metaloworking))
-                    ) + ' tooltip center'
-                  "
+                  v-if="det.metaloworking.precentCreated >= 100"
+                  :class="'success_operation tooltip center'"
                 >
                   <span>{{
                     precentWorks(getOneWorks(det.metaloworking))
                   }}</span>
-                  <span class="tooltiptext">{{
-                    getOneWorks(det.metaloworking)?.status
-                  }}</span>
                 </td>
-                <td
-                  v-else
-                  :class="
-                    returnStatusHandle(getOneWorks(det.metaloworking)?.status) +
-                    ' tooltip center'
-                  "
-                >
-                  <span class="tooltiptext">{{
-                    getOneWorks(det.metaloworking)?.status
+                <td v-else :class="'work_operation tooltip center'">
+                  <span>{{
+                    precentWorks(getOneWorks(det.metaloworking))
                   }}</span>
-                  <unicon name="check" fill="black" />
                 </td>
                 <!-- Готовность -->
                 <td class="center">
@@ -655,22 +589,12 @@
                 <td class="center">{{ '-' }}</td>
                 <td
                   :class="
-                    mat.deliveries_kolvo &&
-                    morePlusNums(
-                      mat.quantity - mat.kolForIzd * state.me_kolvo
-                    ) > 0
+                    mat.deliveries_kolvo
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
                 >
-                  {{
-                    mat.deliveries_kolvo &&
-                    morePlusNums(
-                      mat.quantity - mat.kolForIzd * state.me_kolvo
-                    ) > 0
-                      ? trueStatus()
-                      : falseStatus()
-                  }}
+                  {{ mat.deliveries_kolvo ? trueStatus() : falseStatus() }}
                 </td>
                 <!-- Статус -->
                 <td class="center">{{ mat.deliveries_kolvo }}</td>
@@ -744,22 +668,12 @@
                 <td class="center">{{ '-' }}</td>
                 <td
                   :class="
-                    mat.deliveries_kolvo &&
-                    morePlusNums(
-                      mat.quantity - mat.kolForIzd * state.me_kolvo
-                    ) > 0
+                    mat.deliveries_kolvo
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
                 >
-                  {{
-                    mat.deliveries_kolvo &&
-                    morePlusNums(
-                      mat.quantity - mat.kolForIzd * state.me_kolvo
-                    ) > 0
-                      ? trueStatus()
-                      : falseStatus()
-                  }}
+                  {{ mat.deliveries_kolvo ? trueStatus() : falseStatus() }}
                 </td>
                 <td class="center">{{ mat.deliveries_kolvo }}</td>
                 <td class="center">{{ '-' }}</td>
@@ -905,6 +819,10 @@
       "
     />
     <ModalComing
+      :parent-data="{
+        parentId: state.ass.cbed_id,
+        parentType: state.ass?.type_izd
+      }"
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
@@ -941,7 +859,6 @@ import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { returnStatus } from '@/utils/operation';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -1116,10 +1033,6 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.type_select_izd = type;
 };
 
-const getStatus = (workings, deficit_by_sclad, kolvo) => {
-  return workings + kolvo >= deficit_by_sclad;
-};
-
 const dataReturn = () => {
   return dataFormat();
 };
@@ -1179,10 +1092,6 @@ const morePlusNums = nums => {
 const precentWorks = work => {
   if (!work) return 0 + '%';
   return work.precentCreated + '%';
-};
-
-const returnStatusHandle = (status, precent = '0') => {
-  return returnStatus(status, precent);
 };
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {

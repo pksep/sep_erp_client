@@ -226,7 +226,7 @@ import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/use-modal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/utils/';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
@@ -398,7 +398,7 @@ const openShipment = () => {
   state.shipmentKey = random(1, 999);
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   state.loader = true;
   await buyerStore.fetchAllBuyers(true);
   try {

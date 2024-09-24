@@ -83,7 +83,7 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
-            {{ countBeforeOperation(operation, props.izdeles) }}
+            {{ leftToDoByMarks(operation, props.izdeles) }}
           </td>
           <!-- Осталось сделать, шт. -->
         </tr>
@@ -154,7 +154,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { countBeforeOperation, returnKolvoCreate } from '@/utils/operation';
+import { leftToDoByMarks, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { ProductionOperationType } from '@/utils/enums/common';
 import ModalDescription from '@/UI/ModalDescription';

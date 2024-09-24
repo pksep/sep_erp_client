@@ -3,7 +3,7 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmount_select_object" :is-show-detal="false" />
 
     <div class="table_block">
       <ShipmentList
@@ -15,21 +15,140 @@
       <div class="table-scroll" style="margin-left: 5px">
         <table id="tablebody">
           <tr class="fixed_table_85">
-            <th id="th1">№</th>
-            <th id="th2">Изображение</th>
-            <th id="th3">Тип</th>
-            <th id="th4">Обозначение</th>
-            <th id="th5">Наименование</th>
-            <th id="th6">Заказано</th>
-            <th id="th7">Дата план. отгрузки</th>
-            <th id="th8">Заказы</th>
-            <th id="th9">Потребность по заказам покупателя</th>
-            <th id="th10">Дефицит с уч. мин. остатка</th>
-            <th id="th11">Кол-во на складе</th>
-            <th id="th12">Операции</th>
-            <th id="th13">Готовность в %</th>
-            <th id="th14">Редактировать</th>
+            <th id="th1">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th1')"
+                @change="thToggleShow('th1')"
+              />№
+            </th>
+            <th id="th2">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th2')"
+                @change="thToggleShow('th2')"
+              />Изображение
+            </th>
+            <th id="th3">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th3')"
+                @change="thToggleShow('th3')"
+              />Тип
+            </th>
+            <th id="th4">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th4')"
+                @change="thToggleShow('th4')"
+              />Обозначение
+            </th>
+            <th id="th5">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th5')"
+                @change="thToggleShow('th5')"
+              />Наименование
+            </th>
+            <th id="th6">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th6')"
+                @change="thToggleShow('th6')"
+              />Заказано
+            </th>
+            <th id="th7">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th7')"
+                @change="thToggleShow('th7')"
+              />Дата план. отгрузки
+            </th>
+            <th id="th8">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th8')"
+                @change="thToggleShow('th8')"
+              />Заказы
+            </th>
+            <th id="th9">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th9')"
+                @change="thToggleShow('th9')"
+              />Потребность по заказам покупателя
+            </th>
+            <th id="th10">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th10')"
+                @change="thToggleShow('th10')"
+              />Дефицит с уч. мин. остатка
+            </th>
+            <th id="th11">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th11')"
+                @change="thToggleShow('th11')"
+              />Кол-во на складе
+            </th>
+            <th id="th12">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th12')"
+                @change="thToggleShow('th12')"
+              />Операции
+            </th>
+            <th id="th13">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th13')"
+                @change="thToggleShow('th13')"
+              />Готовность в %
+            </th>
+            <th id="th14">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th14')"
+                @change="thToggleShow('th14')"
+              />Редактировать
+            </th>
             <th style="cursor: pointer" id="th15">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th15')"
+                @change="thToggleShow('th15')"
+              />
               <unicon
                 name="check"
                 fill="royalblue"
@@ -53,6 +172,7 @@
             </th>
             <th colspan="13"></th>
           </tr>
+
           <tr
             v-for="(assemble, inx) of state.getAssembles"
             :key="assemble"
@@ -62,7 +182,9 @@
             @dblclick="openIzd(assemble)"
             class="td-row"
           >
-            <td class="center" id="th1">{{ inx + 1 }}</td>
+            <td class="center" id="th1">
+              {{ inx + 1 }}
+            </td>
             <td class="center" id="th2">
               <img
                 v-if="assemble?.cbed?.ava_path"
@@ -132,23 +254,14 @@
             </td>
             <!-- Операции -->
             <td
-              v-if="assemble.status !== 'Проведено'"
+              v-if="assemble.precentCreated >= 100"
               id="th13"
-              :class="
-                returnStatus(assemble.status, assemble.precentCreated) +
-                ' tooltip center'
-              "
+              :class="'success_operation tooltip center'"
             >
               <span>{{ assemble.precentCreated }}%</span>
-              <span class="tooltiptext">{{ assemble.status }}</span>
             </td>
-            <td
-              v-else
-              id="th13"
-              :class="returnStatus(assemble.status) + ' tooltip center'"
-            >
-              <span class="tooltiptext">{{ assemble.status }}</span>
-              <unicon name="check" fill="black" />
+            <td v-else id="th13" :class="'work_operation tooltip center'">
+              <span>{{ assemble.precentCreated }}%</span>
             </td>
             <!-- Готовность -->
             <td class="center" id="th14">
@@ -271,13 +384,10 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { EntityTypes } from '@/utils/enums/common';
+import { usePrintTable } from '@/extensions/use-print-table';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
@@ -286,7 +396,12 @@ const state = reactive({
   description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-
+  cbedIds: [],
+  productIds: [],
+  parentData: {
+    parentType: null,
+    parentId: null
+  },
   operation_stack: [],
 
   idForSchipment: null,
@@ -335,6 +450,13 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
+
 watch(
   () => state.sort_type,
   function (val) {
@@ -358,29 +480,12 @@ const unmount_select_object = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-
-  let children_cbeds = null;
-  // Получить всех детей по выбранному объекту
-  if (select_type == 'prod') {
-    const { cbeds } = await productStore.getAllChildrensListProduct({
-      product_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  } else if (select_type == 'cbed') {
-    const { cbeds } = await cbedStore.getAllChildrensListCbed({
-      cbed_id: obj.id
-    });
-    if (cbeds) children_cbeds = cbeds;
-  }
+  state.parentData = {
+    parentId: obj.id,
+    parentType: select_type
+  };
+  await filterDataByParent();
   state.loader = false;
-
-  if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
-  else
-    return showMessage(
-      '',
-      'Не удалось получить детали для выбранного объекта',
-      'e'
-    );
 };
 
 const unmount_promt = async isOk => {
@@ -413,7 +518,6 @@ const selectAllObject = actions => {
 const setAllItemTr = () => {
   const items = document.getElementsByClassName('checkbox_block_select');
   for (const item of items) {
-    console.log(item);
     item?.classList?.remove('checkbox_block_select');
   }
 };
@@ -439,7 +543,6 @@ const showOperationLength = obj => {
 };
 
 const setObject = (obj, e) => {
-  console.log(obj);
   state.span = eSelectSpan(state.span, e);
   state.selectAssembly = obj;
 };
@@ -450,7 +553,7 @@ const printPage = () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
-    ignoreElements: [...state.hide_ths_print, 'checbox_th', 'search_th'],
+    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
     font_size: '10pt'
   });
 
@@ -478,19 +581,10 @@ const moreMinNull = num => {
   return moreMinusNum(num);
 };
 
-const returnStatus = (status, precent = null) => {
-  if (
-    status == state.statusWorkings[1] ||
-    status == state.statusWorkings[4] ||
-    precent == '100%'
-  )
-    return 'success_operation';
-  if (status == state.statusWorkings[0]) return 'work_operation';
-  return 'delete_operation';
-};
-
-const toSetOrders = shipments => {
-  assembleStore.filterAssemblByShipments(shipments.cbed_ids);
+const toSetOrders = async shipments => {
+  state.cbedIds = shipments.cbed_ids;
+  state.productIds = [shipments.product_id];
+  await filterDataByParent();
 };
 
 const openIzd = ass => {
@@ -505,8 +599,20 @@ const openIzd = ass => {
   }
 };
 
-const toSetOrdersAss = work => {
-  assembleStore.filterAssemblByShipments(work.cbed_ids);
+const filterDataByParent = async () => {
+  state.loader = true;
+  await assembleStore.fetchAssemblyByParent({
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    productIds: state.productIds
+  });
+  state.loader = false;
+};
+
+const toSetOrdersAss = async work => {
+  state.cbedIds = work.cbed_ids;
+  state.productIds = work.product_ids;
+  await filterDataByParent();
 };
 
 const returnShipmentsDateModal = (izd, type) => {
@@ -553,6 +659,7 @@ const clearAllAssemble = async () => {
 
 onMounted(async () => {
   state.loader = true;
+  assembleStore.clearAssemble();
   await assembleStore.fetchAssemble();
   state.loader = false;
 });

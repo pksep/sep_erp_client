@@ -231,7 +231,7 @@ const storeAuth = useAuthStore();
 
 const router = useRouter();
 const state = reactive({
-  hasAcess: computed(() => storeAuth.hasRoleAccess),  
+  hasAcess: computed(() => storeAuth.hasRoleAccess),
   select_li: null
 });
 
