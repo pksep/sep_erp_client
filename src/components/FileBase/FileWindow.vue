@@ -9,6 +9,7 @@
       />
 
       <YDropdown
+        width="354px"
         :options="state.categories"
         @click="item => changeCategoriesType(item)"
       />
@@ -236,12 +237,6 @@ onMounted(async () => {
 
 .dropdown-yui-kit {
   margin-left: 19px;
-  width: 354px !important;
-  height: inherit !important;
   font-size: 14px;
-}
-
-:global(.dropdown-yui-kit__list) {
-  width: 354px !important;
 }
 </style>
