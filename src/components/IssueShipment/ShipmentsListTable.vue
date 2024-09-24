@@ -285,7 +285,7 @@ const toSetOrders = async (shipments, e) => {
     return;
   }
   emit('unmount_set', res);
-  if (shipments.number_order) await keySearch(shipments.number_order, true);
+  if (shipments.number_order) await keySearch(shipments.number_order, false);
 };
 
 const keySearch = async (str, filterByOrder = false) => {
@@ -294,7 +294,7 @@ const keySearch = async (str, filterByOrder = false) => {
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
   workingsStore.clearWorkings();
-  if (!filterByOrder) emit('update_data');
+  if (filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;
 };
@@ -368,6 +368,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  state.miniData = false;
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   nextTick(() => {
