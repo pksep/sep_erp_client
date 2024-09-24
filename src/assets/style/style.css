@@ -1277,6 +1277,11 @@ textarea {
 .button-yui-kit {
   border: none;
   height: 40px;
+  font-size: 14px;
+  &.small {
+      padding: 11px 12.5px !important;
+      gap: 10px !important;
+  }
 }
 
 .table-yui-kit__td-search {

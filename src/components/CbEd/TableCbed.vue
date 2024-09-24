@@ -18,7 +18,9 @@
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="110px">Обозначение</th>
           <th class="table-yui-kit__th colored" width="275px">Наименование</th>
-          <th class="table-yui-kit__th colored" width="125px">Кол-во СБ на Изделие</th>
+          <th class="table-yui-kit__th colored" width="125px">
+            Кол-во СБ на Изделие
+          </th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -62,7 +64,7 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  width: '545px'
+  width: '540px'
 });
 
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);

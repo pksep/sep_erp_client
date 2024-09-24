@@ -69,6 +69,8 @@ const state = reactive({
 watch(
   state,
   () => {
+    state.isClear =
+      state.isSortedByAttention || state.isSortedByDate || state.isSortedByOwn;
     emits('unmount', {
       isSortedByAttention: state.isSortedByAttention,
       isSortedByDate: state.isSortedByDate,

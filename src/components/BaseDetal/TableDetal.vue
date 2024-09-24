@@ -18,7 +18,9 @@
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="110px">Обозначение</th>
           <th class="table-yui-kit__th colored" width="270px">Наименование</th>
-          <th class="table-yui-kit__th colored" width="120px">Кол-во Д на СБ</th>
+          <th class="table-yui-kit__th colored" width="120px">
+            Кол-во Д на СБ
+          </th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -62,7 +64,7 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
-  width: '545px'
+  width: '540px'
 });
 
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);

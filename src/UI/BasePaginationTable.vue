@@ -4,9 +4,9 @@
       <span
         >Кол-во:
         <span class="data-items__count">
-          {{ props.totalItemsCount }}</span
-        ></span
-      >
+          {{ props.totalItemsCount }}
+        </span>
+      </span>
       <span>
         Без операций:
         <span class="data-items__count">
@@ -25,31 +25,29 @@
           }
         }"
       >
-      <div
-            class="table-yui-kit__border"
-          :style="{ width: addPxValues(props.width, '-25px') }"
-          >
-        <table
-          class="table-yui-kit"
+        <div
+          class="table-yui-kit__border"
+          :style="{ width: addPxValues(props.width, '-23px') }"
         >
-          <thead class="table-yui-kit__thead">
-            <slot name="header"></slot>
-            <tr class="table-yui-kit__tr">
-              <td class="table-yui-kit__td-search" colspan="3">
-                <YSearch
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  :showHistory="true"
-                  @unmount="keySearch"
-                />
-              </td>
-            </tr>
-          </thead>
-          <tbody>
-            <slot name="table-body"> </slot>
-            <tr class="table-yui-kit__empty"></tr>
-          </tbody>
-        </table>
-      </div>
+          <table class="table-yui-kit">
+            <thead class="table-yui-kit__thead">
+              <slot name="header"></slot>
+              <tr class="table-yui-kit__tr">
+                <td class="table-yui-kit__td-search" colspan="3">
+                  <YSearch
+                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    :showHistory="true"
+                    @unmount="keySearch"
+                  />
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <slot name="table-body"> </slot>
+              <tr class="table-yui-kit__empty"></tr>
+            </tbody>
+          </table>
+        </div>
       </YScroll>
     </div>
   </div>
@@ -197,14 +195,14 @@ defineExpose({
   border: 0.5px solid #e7e7e7;
   padding: 10px 15px;
   margin-bottom: 10px;
-  height: 39px;
   margin-top: 15px;
   & .data-items__count {
     color: black;
-    margin-left: 5px;
+    margin-left: 3px;
   }
   & span {
     color: #757d8a;
+    font-size: 16px;
   }
 }
 
@@ -229,7 +227,10 @@ defineExpose({
 
 <style>
 div.table-yui-kit__border {
-  margin: 0 12px 12px;
+  margin: 0 10px 8px;
+  margin-top: 0;
+  margin-left: 10px;
+  margin-right: 8px;
   margin-bottom: 12px !important;
   overflow: clip !important;
 }
@@ -249,9 +250,9 @@ table.table-yui-kit td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-   & td.table-yui-kit__td-search {
-      border-bottom: 0.5px solid #e0e0e0;
-    }
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
 }
 
 table.table-yui-kit > tbody > tr.table-yui-kit__tr {
@@ -261,6 +262,7 @@ table.table-yui-kit > tbody > tr.table-yui-kit__tr {
 table.table-yui-kit th.table-yui-kit__th {
   height: 68px;
   color: #1d2433;
+  font-size: 14px;
 }
 
 .ps__thumb-x,
