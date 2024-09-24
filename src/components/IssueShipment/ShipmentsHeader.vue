@@ -82,7 +82,7 @@ import { random } from 'lodash';
 import { sliceName } from '@/utils/methods';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, onMounted, reactive, watchEffect } from 'vue';
+import { computed, onMounted, reactive, watch, watchEffect } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
@@ -110,11 +110,14 @@ const state = reactive({
     return str;
   })
 });
-watchEffect(async () => {
-  if (state.getOneShipments) {
-    await initFetch();
+watch(
+  () => state.getOneShipments,
+  async () => {
+    if (state.getOneShipments) {
+      await initFetch();
+    }
   }
-});
+);
 
 const openIzd = izd => {
   if (!izd || !izd.id) return false;
