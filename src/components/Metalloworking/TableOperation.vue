@@ -84,11 +84,7 @@
                 @change="thToggleShow('th8')"
               />
             </th>
-            <th
-              id="th9"
-              class="th_showZagParam"
-              @click="state.showZagParam = !state.showZagParam"
-            >
+            <th id="th9" class="th_showZagParam" @click="changeShowParametrs">
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -166,7 +162,7 @@
               id="th16"
               class="th_showZagParam"
               v-if="!state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTime"
             >
               <input
                 type="checkbox"
@@ -180,11 +176,7 @@
                 <span class="tooltiptext">Показать Норма времени </span>
               </p>
             </th>
-            <th
-              id="th17"
-              v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
-            >
+            <th id="th17" v-if="state.showNormTime" @click="changeShowNormTime">
               Норма времени (подготовительное), шт
               <input
                 type="checkbox"
@@ -194,11 +186,7 @@
                 @change="thToggleShow('th17')"
               />
             </th>
-            <th
-              id="th18"
-              v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
-            >
+            <th id="th18" v-if="state.showNormTime" @click="changeShowNormTime">
               Норма времени (вспомогательное), шт
               <input
                 type="checkbox"
@@ -208,11 +196,7 @@
                 @change="thToggleShow('th18')"
               />
             </th>
-            <th
-              id="th19"
-              v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
-            >
+            <th id="th19" v-if="state.showNormTime" @click="changeShowNormTime">
               Норма времени (основное), шт
 
               <input
@@ -741,6 +725,14 @@ const keySearch = async (str: string) => {
   state.searchString = str;
   await fetchMetallworking();
   state.loader = false;
+};
+
+const changeShowNormTime = () => {
+  if (!props.starting_print) state.showNormTime = !state.showNormTime;
+};
+
+const changeShowParametrs = () => {
+  if (!props.starting_print) state.showZagParam = !state.showZagParam;
 };
 
 const returnDateShipments = metall => {
