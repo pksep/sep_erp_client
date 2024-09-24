@@ -3,7 +3,7 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" />
+    <SelectObject @unmount="unmount_select_object" :is-show-detal="false" />
 
     <div class="table_block">
       <ShipmentList
@@ -172,6 +172,7 @@
             </th>
             <th colspan="13"></th>
           </tr>
+
           <tr
             v-for="(assemble, inx) of state.getAssembles"
             :key="assemble"
@@ -493,7 +494,6 @@ const unmount_select_object = async data => {
     if (cbeds) children_cbeds = cbeds;
   }
   state.loader = false;
-
   if (children_cbeds) assembleStore.filterAssemblByShipments(children_cbeds);
   else
     return showMessage(
@@ -660,6 +660,7 @@ const clearAllAssemble = async () => {
 
 onMounted(async () => {
   state.loader = true;
+  assembleStore.clearAssemble();
   await assembleStore.fetchAssemble();
   state.loader = false;
 });
