@@ -15,21 +15,140 @@
       <div class="table-scroll" style="margin-left: 5px">
         <table id="tablebody">
           <tr class="fixed_table_85">
-            <th id="th1">№</th>
-            <th id="th2">Изображение</th>
-            <th id="th3">Тип</th>
-            <th id="th4">Обозначение</th>
-            <th id="th5">Наименование</th>
-            <th id="th6">Заказано</th>
-            <th id="th7">Дата план. отгрузки</th>
-            <th id="th8">Заказы</th>
-            <th id="th9">Потребность по заказам покупателя</th>
-            <th id="th10">Дефицит с уч. мин. остатка</th>
-            <th id="th11">Кол-во на складе</th>
-            <th id="th12">Операции</th>
-            <th id="th13">Готовность в %</th>
-            <th id="th14">Редактировать</th>
+            <th id="th1">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th1')"
+                @change="thToggleShow('th1')"
+              />№
+            </th>
+            <th id="th2">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th2')"
+                @change="thToggleShow('th2')"
+              />Изображение
+            </th>
+            <th id="th3">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th3')"
+                @change="thToggleShow('th3')"
+              />Тип
+            </th>
+            <th id="th4">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th4')"
+                @change="thToggleShow('th4')"
+              />Обозначение
+            </th>
+            <th id="th5">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th5')"
+                @change="thToggleShow('th5')"
+              />Наименование
+            </th>
+            <th id="th6">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th6')"
+                @change="thToggleShow('th6')"
+              />Заказано
+            </th>
+            <th id="th7">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th7')"
+                @change="thToggleShow('th7')"
+              />Дата план. отгрузки
+            </th>
+            <th id="th8">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th8')"
+                @change="thToggleShow('th8')"
+              />Заказы
+            </th>
+            <th id="th9">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th9')"
+                @change="thToggleShow('th9')"
+              />Потребность по заказам покупателя
+            </th>
+            <th id="th10">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th10')"
+                @change="thToggleShow('th10')"
+              />Дефицит с уч. мин. остатка
+            </th>
+            <th id="th11">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th11')"
+                @change="thToggleShow('th11')"
+              />Кол-во на складе
+            </th>
+            <th id="th12">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th12')"
+                @change="thToggleShow('th12')"
+              />Операции
+            </th>
+            <th id="th13">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th13')"
+                @change="thToggleShow('th13')"
+              />Готовность в %
+            </th>
+            <th id="th14">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th14')"
+                @change="thToggleShow('th14')"
+              />Редактировать
+            </th>
             <th style="cursor: pointer" id="th15">
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="state.starting_print"
+                :checked="showOrHiddenTh('th15')"
+                @change="thToggleShow('th15')"
+              />
               <unicon
                 name="check"
                 fill="royalblue"
@@ -63,13 +182,6 @@
             class="td-row"
           >
             <td class="center" id="th1">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th1')"
-                @change="thToggleShow('th1')"
-              />
               {{ inx + 1 }}
             </td>
             <td class="center" id="th2">
