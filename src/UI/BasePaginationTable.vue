@@ -191,6 +191,8 @@ defineExpose({
 <style scoped>
 .data-items {
   background: white;
+  display: flex;
+  gap: 30px;
   border-radius: 5px;
   border: 0.5px solid #e7e7e7;
   padding: 10px 15px;
@@ -227,9 +229,8 @@ defineExpose({
 
 <style>
 div.table-yui-kit__border {
-  margin: 0 10px 8px;
   margin-top: 0;
-  margin-left: 10px;
+  margin-left: 12px;
   margin-right: 8px;
   margin-bottom: 12px !important;
   overflow: clip !important;
