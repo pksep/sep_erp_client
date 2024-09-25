@@ -256,11 +256,13 @@ const tooltipInfo = async order => {
 };
 
 const openShipments = id => {
+  state.miniData = false;
   state.ship_id = id;
   state.key_modal_shipments = random(1, 999);
 };
 
 const toSetOrders = async (shipments, e) => {
+  state.miniData = false;
   if (props.musiltiselect) {
     e.classList.toggle('checkbox_block_select');
     const findShipments = state.multiSelectShipments.find(
