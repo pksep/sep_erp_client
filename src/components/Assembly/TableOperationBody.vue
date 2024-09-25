@@ -225,7 +225,11 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+    ignoreElements: [
+      ...tableOperationRef.value.hideThisTh(),
+      'checbox_th',
+      'search_th'
+    ],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
