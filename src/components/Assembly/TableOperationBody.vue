@@ -93,7 +93,6 @@ import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { AssembleStatus } from '@/utils/assembly/assembly.enum';
-import { usePrintTable } from '@/extensions/use-print-table';
 import {
   onBeforeMount,
   reactive,
@@ -118,7 +117,6 @@ const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
-const { hide_ths_print } = usePrintTable(['th8', 'th9', 'th12', 'th14']);
 
 const state = reactive({
   loader: true,
