@@ -73,6 +73,8 @@ export default function accessesFunction(path: string, accesses: any) {
       return accesses.sclad.childrens.stockOrderAssembly.read;
     case '/consumptionall':
       return accesses.sclad.childrens.averageConsumption.read;
+    case '/racks':
+      return true;
     case '/comingsclad':
       return accesses.sclad.childrens.receiptsWarehouseForSuppliersAndProduction
         .read;

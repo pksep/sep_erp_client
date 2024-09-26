@@ -1,11 +1,10 @@
 import Req, { Reqi } from '@/utils/req';
-
 import { defineStore } from 'pinia';
 import {
   DeleteFileFromUserDto,
   GetUsersDto,
   UpCreateUserDto
-} from 'erp-zod-shared';
+} from '@sep-erp-server/zod-shared';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({

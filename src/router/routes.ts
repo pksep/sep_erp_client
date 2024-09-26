@@ -67,6 +67,7 @@ import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall';
 import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit';
 import Revision from '@/views/Sclad/Revision/Revision';
 import MovementObject from '@/views/Sclad/MovementObject/MovementObject';
+import Rack from '@/views/Sclad/Racks/Rack.vue';
 
 import BaseInventary from '@/views/Inventary/BaseInventary';
 import BaseInventaryEdit from '@/views/Inventary/AddEdit';
@@ -143,6 +144,11 @@ export const routes = [
     path: '/consumptionall',
     name: 'Расход всего',
     component: ConsumptionAll
+  },
+  {
+    path: '/racks',
+    name: 'Стеллаж',
+    component: Rack
   },
   {
     path: '/cuttinglist',
