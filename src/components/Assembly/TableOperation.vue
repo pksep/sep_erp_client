@@ -122,7 +122,7 @@
               id="th12"
               class="th_showZagParam"
               v-if="!state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               <p class="showZagParam tooltip">
                 <span class="tooltiptext">Показать Норма времени</span>
@@ -140,7 +140,7 @@
             <th
               id="th13"
               v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               Норма времени (подготовительное), шт
               <input
@@ -154,7 +154,7 @@
             <th
               id="th14"
               v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               Норма времени (вспомогательное), шт
               <input
@@ -168,7 +168,7 @@
             <th
               id="th15"
               v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               Норма времени (основное), шт
 
@@ -491,7 +491,7 @@ const props = withDefaults(defineProps<ITableOperationProps>(), {
   selectStatusOperation: () => AssembleStatus.all
 });
 
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
@@ -599,6 +599,10 @@ const keySearch = async str => {
   state.searchString = str;
   await initialAssembleTypeOperation();
   state.loader = false;
+};
+
+const changeShowNormTyime = () => {
+  if (!props.starting_print) state.showNormTime = !state.showNormTime;
 };
 
 const returnDateShipments = ass => {
@@ -710,6 +714,8 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
+const hideThisTh = () => [...hide_ths_print.value];
+
 const callPagination = event => {
   handleScroll({
     event,
@@ -734,7 +740,8 @@ onBeforeMount(async () => {
 defineExpose({
   clearAllAssembly,
   changeNormTime,
-  changeCss
+  changeCss,
+  hideThisTh
 });
 </script>
 

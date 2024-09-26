@@ -93,7 +93,6 @@ import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { AssembleStatus } from '@/utils/assembly/assembly.enum';
-import { usePrintTable } from '@/extensions/use-print-table';
 import {
   onBeforeMount,
   reactive,
@@ -118,7 +117,6 @@ const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
-const { hide_ths_print } = usePrintTable(['th8', 'th9', 'th12', 'th14']);
 
 const state = reactive({
   loader: true,
@@ -225,7 +223,11 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+    ignoreElements: [
+      ...tableOperationRef.value.hideThisTh(),
+      'checbox_th',
+      'search_th'
+    ],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
