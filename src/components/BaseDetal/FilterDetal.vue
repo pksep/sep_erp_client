@@ -44,7 +44,7 @@
     </YButton>
     <YButton
       class="filters__btn"
-      type="secondary"
+      type="ghost"
       size="small"
       :disabled="!state.isClear"
       @click="clearFilters"
@@ -95,7 +95,14 @@ div.filters {
   column-gap: 10px;
 }
 
-button.filters__btn {
+button.filters__btn:not(:last-child) {
   background-color: white;
+}
+
+button.filters__btn:last-child {
+  &:disabled {
+    background-color: #f5f5f5;
+    color: #757d8a;
+  }
 }
 </style>

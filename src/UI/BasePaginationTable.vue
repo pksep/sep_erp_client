@@ -27,7 +27,7 @@
       >
         <div
           class="table-yui-kit__border"
-          :style="{ width: addPxValues(props.width, '-23px') }"
+          :style="{ width: addPxValues(props.width, '-25px') }"
         >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
@@ -231,7 +231,7 @@ defineExpose({
 div.table-yui-kit__border {
   margin-top: 0;
   margin-left: 12px;
-  margin-right: 8px;
+  margin-right: 12px;
   margin-bottom: 12px !important;
   overflow: clip !important;
 }
