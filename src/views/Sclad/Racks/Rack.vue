@@ -1,31 +1,41 @@
 <template>
   <div>
     <h3>Стеллажи</h3>
-    <PaginationTable
-      :width="350"
-      ref="tableRackRef"
-      :items="state.allRacks"
-      :count="state.allRacksCount"
-      :title="'Стеллажи'"
-      :type="'rack'"
-      @paginationfunction="unmountPaginationFetch"
-      @unmount_clear_items="clearAllRacks"
-      @clickItem="clickItem"
-    />
+    <div class="main-container">
+      <PaginationTable
+        :width="350"
+        ref="tableRackRef"
+        :items="state.allRacks"
+        :count="state.allRacksCount"
+        :title="'Стеллажи'"
+        :type="'rack'"
+        @paginationfunction="unmountPaginationFetch"
+        @unmount_clear_items="clearAllRacks"
+        @clickItem="clickItem"
+      />
+      <div class="btn-control">
+        <button class="btn-small btn-add" @click="createRack">Создать</button>
+        <button class="btn-small btn-add" @click="editRack">
+          Редактировать
+        </button>
+      </div>
+    </div>
+
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { useRackStore } from '@/stores/rack';
 import PaginationTable from '@/UI/PaginationTable';
+import { showMessage } from '@/utils';
+import { openInNewTab } from '@/utils/methods';
 import { reactive, computed, ref } from 'vue';
 
 const rackStore = useRackStore();
 
 const state = reactive({
   loader: false,
-  rackModalKey: null,
+  selectedRackId: null,
   allRacks: computed(() => rackStore.allRacks),
   allRacksCount: computed(() => rackStore.allRacksCount)
 });
@@ -40,41 +50,40 @@ const unmountPaginationFetch = async data => {
 const clearAllRacks = () => {
   rackStore.clearRacks();
 };
+
 const clickItem = async rack => {
-  if (!rack?.id) return;
-  await rackStore.getOneRack(rack.id);
-  state.rackModalKey = random(1, 999);
+  if (!rack?.id) {
+    state.selectedRackId = null;
+    return;
+  }
+  state.selectedRackId = rack.id;
+};
+
+const createRack = () => {
+  openInNewTab(`/racks/create`);
+};
+
+const editRack = () => {
+  if (!state.selectedRackId) {
+    showMessage(' ', 'Сначала выберите стеллаж', 'w');
+    return;
+  }
+  openInNewTab(`/racks/edit/${state.selectedRackId}`);
 };
 </script>
 
 <style scoped>
-.table-base-detal {
-  float: left;
-  width: 470px;
-}
-.main {
-  width: fit-content;
-}
-td {
-  height: 10px;
-}
-.scroll-table {
-  height: 700px;
-}
-.tb-title {
-  text-align: center;
-}
 .btn-control {
-  flex-direction: column;
-  align-items: flex-end;
+  gap: 15px;
+  align-items: flex-start;
 }
 .btn-control button {
   margin: 2px;
 }
-table {
-  font-size: 14px;
-}
-.main_table_control {
+.main-container {
   display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
 }
 </style>

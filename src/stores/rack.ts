@@ -68,13 +68,13 @@ export const useRackStore = defineStore('rack', {
       return result;
     },
 
-    async getOneRack(id: number) {
+    async getOneRack(id: number): RackType | null {
       const res = await Req(`api/rack/${id}`);
 
       if (!res.ok) return null;
 
       const result = await res.json();
-      this.setAllRack(result);
+      this.setOneRack(result);
       return result;
     },
 

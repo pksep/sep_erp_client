@@ -43,6 +43,8 @@ export default function accessesFunction(path: string, accesses: any) {
     case '/detal/edit/false' || '/detal/edit/true' || '/detal/add':
       return accesses.baseDetal.changeEverything;
     // SCLAD
+    case '/racks/edit' || '/racks/create':
+      return true;
     case '/sclad':
       return accesses.sclad.read;
     case '/deficitizd':
