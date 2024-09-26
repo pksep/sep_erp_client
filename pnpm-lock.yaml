@@ -48,8 +48,8 @@ dependencies:
     specifier: ^1.6.0
     version: 1.6.0
   sep-yui:
-    specifier: ^0.0.55
-    version: 0.0.55(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7)
+    specifier: ^0.0.56
+    version: 0.0.56(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7)
   simplebar:
     specifier: ^6.2.7
     version: 6.2.7
@@ -4891,8 +4891,8 @@ packages:
       - supports-color
     dev: false
 
-  /sep-yui@0.0.55(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7):
-    resolution: {integrity: sha512-tybs17vdYeQOZQsYLgZG1vWX5DE33p83Wya2BQZi8v1yN6THP/0GU6BkuuF0Tfcgg5Fslf+pseKcLyda3Fj5qw==}
+  /sep-yui@0.0.56(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7):
+    resolution: {integrity: sha512-NKFs7Jp7qsxqXMYFBo0a4Agp0we7ohic5RDZlg7honCWEqIyjwmOfI9ITtQFPT1w+NnClKDu+UdwZ/i82UB2JA==}
     peerDependencies:
       vue: '>=3'
     dependencies:
