@@ -256,11 +256,13 @@ const tooltipInfo = async order => {
 };
 
 const openShipments = id => {
+  state.miniData = false;
   state.ship_id = id;
   state.key_modal_shipments = random(1, 999);
 };
 
 const toSetOrders = async (shipments, e) => {
+  state.miniData = false;
   if (props.musiltiselect) {
     e.classList.toggle('checkbox_block_select');
     const findShipments = state.multiSelectShipments.find(
@@ -285,7 +287,7 @@ const toSetOrders = async (shipments, e) => {
     return;
   }
   emit('unmount_set', res);
-  if (shipments.number_order) await keySearch(shipments.number_order, true);
+  if (shipments.number_order) await keySearch(shipments.number_order, false);
 };
 
 const keySearch = async (str, filterByOrder = false) => {
@@ -294,7 +296,7 @@ const keySearch = async (str, filterByOrder = false) => {
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
   workingsStore.clearWorkings();
-  if (!filterByOrder) emit('update_data');
+  if (filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;
 };
@@ -368,6 +370,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  state.miniData = false;
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   nextTick(() => {
