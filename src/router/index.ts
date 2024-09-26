@@ -24,7 +24,6 @@ router.beforeEach(
     from: RouteLocationNormalized,
     next: NavigationGuardNext
   ) => {
-    console.log(to);
     const authStore = useAuthStore();
     routerSseEvents.setStore();
 

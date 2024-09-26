@@ -68,7 +68,7 @@ export const useRackStore = defineStore('rack', {
       return result;
     },
 
-    async getOneRack(id: number): RackType | null {
+    async getOneRack(id: number): Promise<RackType | null> {
       const res = await Req(`api/rack/${id}`);
 
       if (!res.ok) return null;
