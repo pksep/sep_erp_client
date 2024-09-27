@@ -185,6 +185,7 @@ const setDetals = async ({ detal, e }) => {
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
   state.selectedDetal = res;
+  state.isDisabled = false;
   detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e, 'active');
@@ -206,7 +207,6 @@ const setCbed = async ({ cbed, e }) => {
   }
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('passive');
     e.classList.remove('active');
     state.oneProductListDetal = [];
     state.isDisabled = true;
@@ -227,7 +227,7 @@ const setCbed = async ({ cbed, e }) => {
   cbedStore.setOneCbed(res);
   state.isDisabled = false;
 
-  if (state.tr_product.classList.contains('active')) {
+  if (state.tr_product && state.tr_product.classList.contains('active')) {
     state.tr_product.classList.replace('active', 'passive');
   }
 
