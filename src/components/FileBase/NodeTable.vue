@@ -28,10 +28,7 @@
                 <div class="table-yui-kit__border">
                   <table class="table-yui-kit">
                     <tr class="table-yui-kit__tr">
-                      <th
-                        class="table-yui-kit__th table-yui-kit__th-number"
-                        width="68"
-                      >
+                      <th class="table-yui-kit__th table-yui-kit__th-number">
                         №
                       </th>
                       <template
@@ -41,7 +38,6 @@
                         <th
                           v-if="column.title !== '№'"
                           class="table-yui-kit__th"
-                          width="220"
                         >
                           {{ column.title }}
                         </th>
@@ -183,7 +179,7 @@ const setProvider = (provider, e) => {
     background: white;
   }
   & .node-table__btns {
-    margin-top: 0.625rem;
+    margin-top: 0.938rem;
     justify-self: end;
   }
   & .node-table__scroll {
@@ -201,7 +197,7 @@ const setProvider = (provider, e) => {
     width: 40em;
   }
   & .table-yui-kit__th-number {
-    width: 12.5em;
+    width: 15%;
   }
 }
 
@@ -241,6 +237,7 @@ table.table-yui-kit td.table-yui-kit__td {
 table.table-yui-kit th.table-yui-kit__th {
   color: black;
   font-size: 14px;
+  height: 40px;
 }
 
 .node-table__accessory {
@@ -263,7 +260,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 details.details-yui-kit {
-  padding: 15px;
+  padding: 18px 15px;
   border-radius: 5px;
   margin-bottom: 0.625rem;
   color: #6498ec;
@@ -288,13 +285,16 @@ summary.details-yui-kit__summary {
   }
 }
 
-details.details-yui-kit[open] summary.details-yui-kit__summary {
-  svg.chevron-up {
-    display: block;
-    justify-self: end;
-  }
-  svg.chevron-down {
-    display: none;
+details.details-yui-kit[open] {
+  padding: 15px;
+  summary.details-yui-kit__summary {
+    svg.chevron-up {
+      display: block;
+      justify-self: end;
+    }
+    svg.chevron-down {
+      display: none;
+    }
   }
 }
 
