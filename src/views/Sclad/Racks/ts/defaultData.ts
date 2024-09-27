@@ -1,8 +1,8 @@
 import { CellType, ShelfType } from '@sep-erp-server/zod-shared';
 
-export const returnEmptyCell = (): CellType => {
+export const returnEmptyCell = (widthToSet?: number): CellType => {
   return {
-    width: 1,
+    width: widthToSet || 1,
     cbed_ids: [],
     detal_ids: [],
     product_ids: [],

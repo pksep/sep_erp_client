@@ -60,8 +60,11 @@
               </template>
             </th>
           </tr>
-          <tr v-for="yIndex in state.shelfs.length">
-            <td v-for="xIndex in state.shelfs[0].cells.length + 1">
+          <tr v-for="yIndex in state.shelfs.length" :key="`${yIndex}-y`">
+            <td
+              v-for="xIndex in state.shelfs[0].cells.length + 1"
+              :key="`${xIndex}-x`"
+            >
               <template v-if="xIndex === 1">
                 <input
                   id="y-size"
@@ -79,18 +82,21 @@
           </tr>
         </table>
       </div>
+      <div class="btn-control">
+        <button class="btn-small btn-add" @click="createRack">Создать</button>
+      </div>
     </div>
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { useRackStore } from '@/stores/rack';
-import { computed, reactive } from 'vue';
-import { useRoute } from 'vue-router';
+import { reactive } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
+import { isValidNumber } from '@/utils/methods';
+import { showMessage } from '@/utils';
 
-const route = useRoute();
 const rackStore = useRackStore();
 
 const state = reactive({
@@ -100,24 +106,12 @@ const state = reactive({
     x: 1,
     y: 1
   },
-  shelfs: [returnEmptyShelf()],
-  routeParamsId: computed(() => Number(route.params.id))
+  shelfs: [returnEmptyShelf()]
 });
 
 const shelfSizeChange = () => {
   if (state.size.x > 0 && state.size.y > 0)
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
-};
-
-const isValidNumber = (event, number: number) => {
-  const value = event.target.value;
-  const isValid = /^\d+$/.test(value);
-  if (!isValid || Number(value) < 1) {
-    event.target.value = number;
-    return false;
-  } else {
-    return true;
-  }
 };
 
 const validateXSize = event => {
@@ -127,7 +121,6 @@ const validateXSize = event => {
 };
 
 const validateDeeptSize = event => {
-  state.deept = isValidNumber(event, state.deept);
   if (isValidNumber(event, state.deept)) {
     state.deept = Number(event.target.value);
   }
@@ -170,6 +163,17 @@ const validateWidth = (event, indexToChangeWidth) => {
       };
     });
   }
+};
+
+const createRack = async () => {
+  state.loader = true;
+  const res = await rackStore.createRack({
+    is_active: true,
+    shelf: JSON.stringify(state.shelfs),
+    deept: state.deept
+  });
+  state.loader = false;
+  if (res.id) return showMessage('', 'Стеллаж создан успешно', '');
 };
 </script>
 
