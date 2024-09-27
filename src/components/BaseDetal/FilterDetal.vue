@@ -97,6 +97,9 @@ div.filters {
 
 button.filters__btn:not(:last-child) {
   background-color: white;
+  &.active {
+    background-color: #ecf3ff;
+  }
 }
 
 button.filters__btn:last-child {
@@ -104,5 +107,9 @@ button.filters__btn:last-child {
     background-color: #f5f5f5;
     color: #757d8a;
   }
+}
+
+button.ghost-yui-kit {
+  background-color: white;
 }
 </style>

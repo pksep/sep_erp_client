@@ -44,7 +44,9 @@
           <td class="table-yui-kit__td">{{ cb.designation }}</td>
           <td class="table-yui-kit__td">
             {{ cb.name }}
-            <span class="exclamation_item" v-if="cb.attention">!</span>
+            <span class="warning-block">
+              <YIcon name="alert-triangle" v-if="cb.attention" />
+            </span>
           </td>
           <td class="table-yui-kit__td center">
             {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}

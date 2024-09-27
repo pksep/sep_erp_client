@@ -266,6 +266,12 @@ table.table-yui-kit th.table-yui-kit__th {
   font-size: 14px;
 }
 
+.warning-block {
+  color: #FFB833;
+  margin: 0 8px;
+  vertical-align: middle;
+}
+
 .ps__thumb-x,
 .ps__rail-x {
   display: none !important;

@@ -9,7 +9,7 @@
       :is-show-responsible-filter="false"
       type="product"
       :items-length="state.allProduct?.length || 0"
-      @clear-all-items-mutation="productStore.clearProduct()"
+      @clear-all-items-mutation="productStore.clearProduct"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.withOperationsProductsCount.length"
     >
@@ -42,7 +42,9 @@
           <td class="table-yui-kit__td">{{ product.articl }}</td>
           <td class="table-yui-kit__td">
             {{ product.name }}
-            <span class="exclamation_item" v-if="product.attention">!</span>
+            <span class="warning-block">
+              <YIcon name="alert-triangle" v-if="product.attention" />
+            </span>
           </td>
         </tr>
       </template>

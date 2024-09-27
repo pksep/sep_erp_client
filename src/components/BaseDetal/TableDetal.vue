@@ -42,7 +42,9 @@
           <td class="table-yui-kit__td">{{ detal.designation }}</td>
           <td class="table-yui-kit__td">
             {{ detal.name }}
-            <span class="exclamation_item" v-if="detal.attention">!</span>
+            <span class="warning-block">
+              <YIcon name="alert-triangle" v-if="detal.attention" />
+            </span>
           </td>
           <td class="table-yui-kit__td center">
             {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}

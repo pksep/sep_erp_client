@@ -188,7 +188,9 @@ const setDetals = async ({ detal, e }) => {
   detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e, 'active');
-  state.tr_cb.classList.replace('active', 'passive');
+  if (state.tr_cb.classList.contains('active')) {
+    state.tr_cb.classList.replace('active', 'passive');
+  }
 };
 
 const infoDetal = () => {
@@ -199,6 +201,9 @@ const infoDetal = () => {
 };
 
 const setCbed = async ({ cbed, e }) => {
+  if (state.selectedCbEd !== null) {
+    state.tr_cb.classList.remove('passive');
+  }
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('passive');
@@ -222,18 +227,23 @@ const setCbed = async ({ cbed, e }) => {
   cbedStore.setOneCbed(res);
   state.isDisabled = false;
 
+  if (state.tr_product.classList.contains('active')) {
+    state.tr_product.classList.replace('active', 'passive');
+  }
+
   state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
-  state.tr_product.classList.replace('active', 'passive');
 };
 
 const setProduct = async ({ product, e }) => {
+  if (state.selecteProduct !== null) {
+    state.tr_product.classList.remove('passive');
+  }
   if (state.selecteProduct?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
+    e.classList.remove('active');
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    e.classList.remove('passive');
-    e.classList.remove('active');
     state.selecteProduct = null;
     state.isDisabled = true;
     return;
