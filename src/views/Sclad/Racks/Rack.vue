@@ -18,6 +18,7 @@
         <button class="btn-small btn-add" @click="editRack">
           Редактировать
         </button>
+        <button class="btn-small btn-del" @click="banRack">В архив</button>
       </div>
     </div>
 
@@ -61,6 +62,15 @@ const clickItem = async rack => {
 
 const createRack = () => {
   openInNewTab(`/racks/create`);
+};
+
+const banRack = async () => {
+  if (!state.selectedRackId) {
+    showMessage(' ', 'Сначала выберите стеллаж', 'w');
+    return;
+  }
+  const res = await rackStore.banRack(state.selectedRackId);
+  if (res.id) showMessage('', 'Стеллаж отправлен в архив', 's');
 };
 
 const editRack = () => {

@@ -37,7 +37,7 @@
         </div>
       </div>
       <div class="table">
-        <table>
+        <table class="center">
           <tr>
             <th
               class="width"
@@ -48,6 +48,7 @@
               <template v-else>
                 №{{ index - 1 }}
                 <input
+                  class="input"
                   id="y-size"
                   type="number"
                   @input="
@@ -67,6 +68,7 @@
             >
               <template v-if="xIndex === 1">
                 <input
+                  class="input"
                   id="y-size"
                   type="number"
                   @input="
@@ -96,8 +98,10 @@ import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { isValidNumber } from '@/utils/methods';
 import { showMessage } from '@/utils';
+import { useRouter } from 'vue-router';
 
 const rackStore = useRackStore();
+const router = useRouter();
 
 const state = reactive({
   loader: false,
@@ -173,7 +177,15 @@ const createRack = async () => {
     deept: state.deept
   });
   state.loader = false;
-  if (res.id) return showMessage('', 'Стеллаж создан успешно', '');
+
+  if (res.id) {
+    showMessage('', 'Стеллаж создан успешно', '');
+    setTimeout(() => {
+      router.push({
+        path: `/racks/edit/${res.id}`
+      });
+    }, 3000);
+  }
 };
 </script>
 
@@ -191,5 +203,13 @@ const createRack = async () => {
 .label {
   display: flex;
   flex-direction: column;
+}
+
+.center {
+  text-align: center;
+}
+
+.input {
+  width: 75px;
 }
 </style>

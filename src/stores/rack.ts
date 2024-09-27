@@ -86,7 +86,7 @@ export const useRackStore = defineStore('rack', {
       if (!res.ok) return null;
 
       const result: RackType = await res.json();
-
+      this.deleteOneRack(rackId);
       return result;
     },
 
@@ -97,6 +97,12 @@ export const useRackStore = defineStore('rack', {
 
     setOneRack(result) {
       this._oneSelectedRack = result;
+    },
+
+    deleteOneRack(rackIdToDelete) {
+      this._allRacks = this._allRacks.filter(
+        currentRack => currentRack.id !== rackIdToDelete
+      );
     },
 
     clearRacks() {
