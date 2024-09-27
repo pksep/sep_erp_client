@@ -221,12 +221,20 @@ td.table-yui-kit__td:not(:first-child) {
   text-align: left;
 }
 
-table.table-yui-kit tr.table-yui-kit__tr {
+table.table-yui-kit tr.table-yui-kit__tr:not(:first-child) {
   color: black;
   &:hover,
   &.active {
     cursor: pointer;
+    color: black;
     background-color: #eaf2ff !important;
+  }
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:first-child {
+  &:hover,
+  &.active {
+    background-color: white !important;
   }
 }
 
@@ -266,6 +274,7 @@ details.details-yui-kit {
   color: #6498ec;
   background: #f9fbff;
   &:hover {
+    cursor: pointer;
     background: #f4f8ff;
   }
 }
