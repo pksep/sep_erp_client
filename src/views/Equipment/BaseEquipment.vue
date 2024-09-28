@@ -1,12 +1,9 @@
 <template>
-  <h3>База Оборудования</h3>
-  <main>
+  <main class="equipment">
+    <h3 class="equipment-heading">База Оборудования</h3>
+    <Filter />
     <TableEquipmentList />
-    <div
-      class="btn-control btn-control-eq-w"
-      style="margin-top: 10px"
-      v-if="state.hasAcess"
-    >
+    <div class="equipment-btns" v-if="state.hasAcess">
       <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -32,77 +29,17 @@
         Архив
       </YButton>
     </div>
-
-    <div class="right_info_block" v-if="state.equipment?.name">
-      <div class="block">
-        <h3>Краткая Информация об оборудовании</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span>{{ state.equipment?.name }}</span>
-        </p>
-        <MediaSlider
-          v-if="state.equipment?.documents?.length"
-          :data="state.equipment.documents"
-          :key="state.equipment.documents"
-        />
-        <div>
-          <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="state.equipment?.description"
-          >
-          </textarea>
-        </div>
-        <div v-if="state.equipment?.documents?.length > 0">
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.equipment?.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
-          </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
-          </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.showFile"
-            :key="state.keyWhenModalGenerateFileOpen"
-          />
-        </div>
-        <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.equipment?.providers?.length }}
-        </h3>
-        <ModalProvider
-          :allProvider="state.equipment?.providers"
-          :key="state.keyProvidersModal"
-          v-if="state.showProviders"
-        />
-      </div>
-    </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { isEmpty, random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
+import Filter from '@/UI/Filter';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
@@ -158,29 +95,19 @@ const providershow = () => {
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
+.equipment {
+  display: grid;
+  gap: 10px;
 }
 
-.main_content {
-  width: 1600px;
+.equipment-btns {
   display: flex;
-  flex-direction: row;
+  justify-self: end;
+  gap: 10px;
 }
 
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-eq-w {
-  width: 1100px;
+.equipment-heading {
+  font-size: 18px;
+  margin: 8px 0 0;
 }
 </style>

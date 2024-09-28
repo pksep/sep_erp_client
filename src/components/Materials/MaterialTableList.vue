@@ -1,4 +1,5 @@
 <template>
+  <Filter />
   <YSwitch
     class="material-switch"
     :items="materialCategory"
@@ -69,6 +70,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { ref, computed, onMounted } from 'vue';
+import Filter from "@/UI/Filter"
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
@@ -209,5 +211,9 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(3, 0.9fr);
   gap: 10px;
+}
+
+.filters {
+  margin-bottom: -5px;
 }
 </style>

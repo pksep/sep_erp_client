@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <section class="equipment-section">
     <PaginationTable
       ref="typeEquipmentRef"
       :items="state.allEquipmentType"
@@ -42,7 +42,7 @@
     />
 
     <Loader v-if="state.loader" />
-  </main>
+  </section>
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
@@ -115,16 +115,16 @@ const clearEquipment = () => {
 </script>
 
 <style scoped>
+.equipment-section {
+    display: grid;
+    grid-template-columns: repeat(3, 0.9fr);
+    gap: 10px;
+}
+
 .title_span {
   font-weight: bold;
   font-size: 13px;
   color: #009fff;
-}
-
-.main_content {
-  width: 1600px;
-  display: flex;
-  flex-direction: row;
 }
 
 .body_table {
