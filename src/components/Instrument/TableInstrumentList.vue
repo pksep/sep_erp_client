@@ -1,4 +1,5 @@
 <template>
+  <Filter />
   <div class="instruments">
     <YSwitch :items="instruments" @click="e => instansTools(e.target)" />
   </div>
@@ -54,6 +55,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
+import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';
 
 const instrumentStore = useInstrumentStore();
@@ -132,7 +134,7 @@ const instansTools = li =>
 
 <style scoped>
 .instruments {
-  width: 30vw;
+  width: 26vw;
 }
 
 .instrument-tables {

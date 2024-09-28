@@ -1284,6 +1284,7 @@ textarea {
 
 .material-tables__table,
 div.table-yui-kit__border,
+.pagination-table,
 div.accessory-yui,
 div.table-scroll-yui {
   & ::-webkit-scrollbar {
@@ -1292,6 +1293,7 @@ div.table-scroll-yui {
 }
 
 .material-tables__table,
+.pagination-table,
 div.accessory-yui,
 div.table-scroll-yui {
   scrollbar-width: none; /* Firefox */
@@ -1305,4 +1307,11 @@ div.table-scroll-yui {
 
 .button-yui-kit.small {
   padding: 11px 13px;
+}
+
+table.table-yui-kit {
+    border: none;
+    width: initial;
+    table-layout: fixed;
+    margin-top: 0;
 }

@@ -1,15 +1,11 @@
 <template>
   <h3 class="basetools__heading">База инструмента и оснастки</h3>
 
-  <div class="main_content">
-    <div class="body_table">
+  <main>
+    <section class="basetools__section">
       <TableInstrumentList />
 
-      <div
-        class="btn-control btn-control-tools-w"
-        style="margin-top: 10px"
-        v-if="state.hasAcess"
-      >
+      <div class="basetools__btns" v-if="state.hasAcess">
         <YButton
           size="small"
           @click="$router.push({ path: '/instrument/add/create/' })"
@@ -38,74 +34,13 @@
           Архив
         </YButton>
       </div>
-    </div>
-
-    <div class="right_info_block" v-if="state.getOneNameInstrument?.name">
-      <div class="block">
-        <h3>Краткая Информация о инструменте или оснастки</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span>{{ state.getOneNameInstrument.name }}</span>
-        </p>
-        <MediaSlider
-          v-if="state.getOneNameInstrument.documents.length"
-          :data="state.getOneNameInstrument.documents"
-          :key="state.getOneNameInstrument.documents"
-        />
-        <div>
-          <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="state.getOneNameInstrument.description"
-          >
-          </textarea>
-        </div>
-        <div v-if="state.getOneNameInstrument.documents.length">
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.getOneNameInstrument.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
-          </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
-          </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.showFile"
-            :key="state.keyWhenModalGenerateFileOpen"
-          />
-        </div>
-        <h3 @click="providershow" style="cursor: pointer">
-          Поставщики {{ state.getOneNameInstrument.providers.length }}
-        </h3>
-        <ModalProvider
-          :allProvider="state.getOneNameInstrument.providers"
-          :key="state.keyProvidersModal"
-          v-if="state.showProviders"
-        />
-      </div>
-    </div>
+    </section>
     <Loader v-if="state.loader" />
-  </div>
+  </main>
 </template>
 <script setup lang="ts">
 import { isEmpty, random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
@@ -170,32 +105,24 @@ const providershow = () => {
 <style scoped>
 .basetools__heading {
   font-size: 18px;
+  margin-top: 8px;
+  margin-bottom: 15px;
 }
 
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
-}
-
-.main_content {
-  width: 1600px;
+.basetools__btns {
   display: flex;
-  flex-direction: row;
+  margin-top: -5px;
+  justify-self: end;
+  gap: 10px;
 }
 
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
+.basetools__section {
+  display: grid;
+  gap: 15px;
 }
 
 .right_info_block {
   margin-top: 40px;
   width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
 }
 </style>

@@ -1,47 +1,61 @@
 <template>
   <div class="pagination-table">
-    <YScroll @scroll="callPagination">
-      <div :class="`cont scroll-table scrolls-type-490 ${props.type}`">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th
-                class="table-yui-kit__th colored"
-                :style="{ width: `${props.width}px` }"
+    <div :class="`${props.type}`">
+      <YScroll
+        :style="{ height: '63vh', width: '532px' }"
+        :railStyle="{
+          y: {
+            right: '4px'
+          }
+        }"
+        @scroll="callPagination"
+      >
+        <div class="table-yui-kit__border">
+          <table class="table-yui-kit">
+            <thead class="table-yui-kit__thead">
+              <tr class="table-yui-kit__tr">
+                <th
+                  class="table-yui-kit__th colored"
+                  :width="`${props.width}px`"
+                >
+                  {{ props.title }}
+                </th>
+              </tr>
+              <tr class="table-yui-kit__tr">
+                <td class="table-yui-kit__td">
+                  <YSearch
+                    :placeholder="`Поиск по наименованиям`"
+                    @unmount="keySearch"
+                    :showHistory="true"
+                  />
+                </td>
+              </tr>
+            </thead>
+            <MiniLoader v-if="state.loader" />
+            <tbody v-else>
+              <tr
+                v-for="item in props.items"
+                :class="`table-yui-kit__tr ${getClassForItem(item, state.activeId)}`"
+                :key="item"
+                @click="
+                  e => {
+                    clickItem(item);
+                  }
+                "
               >
-                {{ props.title }}
-              </th>
-            </tr>
-            <tr class="table-yui-kit__tr">
-              <td class="table-yui-kit__td">
-                <YSearch
-                  :placeholder="`Поиск по наименованиям`"
-                  @unmount="keySearch"
-                  :showHistory="true"
-                />
-              </td>
-            </tr>
-          </thead>
-          <MiniLoader v-if="state.loader" />
-          <tr
-            v-else
-            v-for="item in props.items"
-            :class="`table-yui-kit__tr ${getClassForItem(item, state.activeId)}`"
-            :key="item"
-            @click="
-              e => {
-                clickItem(item);
-              }
-            "
-          >
-            <td class="table-yui-kit__td">
-              {{ item.name
-              }}<span class="exclamation_item" v-if="item.attention">!</span>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </YScroll>
+                <td class="table-yui-kit__td">
+                  {{ item.name
+                  }}<span class="exclamation_item" v-if="item.attention"
+                    >!</span
+                  >
+                </td>
+              </tr>
+              <tr class="table-yui-kit__empty"></tr>
+            </tbody>
+          </table>
+        </div>
+      </YScroll>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -60,7 +74,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   items: () => [],
   type: '',
   title: '',
-  width: 350,
+  width: 532,
   attention: false,
   isTypeTable: false,
   isMainTable: false,
@@ -156,9 +170,8 @@ const active = id => {
 
 const getClassForItem = (item, activeId) =>
   computedClass({
-    'td-row': true,
-    del_background: item?.ban,
-    'td-row-all': activeId === item.id
+    ban: item?.ban,
+    active: activeId === item.id
   });
 
 const clearFilters = async () => {
@@ -236,18 +249,32 @@ defineExpose({
   clearFilters
 });
 </script>
+
 <style scoped>
 .pagination-table {
   border-radius: 10px;
-  margin: 12px;
+  display: grid;
+  justify-items: center;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: white;
 }
 
-.width-150 {
-  width: 150px;
+div.table-yui-kit__border {
+  margin-top: 12px;
+  margin-left: 12px;
+  margin-right: 12px;
+  margin-bottom: 12px !important;
+  overflow: clip !important;
 }
 
-.scrolls-type-490 {
-  height: 490px !important;
+:global(table.table-yui-kit) {
+  height: 60vh;
+}
+
+:global(table.table-yui-kit td) {
+  border: initial;
+  text-align: left;
+  white-space: pre-wrap !important;
 }
 </style>
