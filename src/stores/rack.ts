@@ -3,6 +3,7 @@ import {
   CreateRackDto,
   GetAllRacksDto,
   RackType,
+  UpdateCellDto,
   UpdateRackDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -37,6 +38,63 @@ export const useRackStore = defineStore('rack', {
 
     async updateRack(data: UpdateRackDto) {
       const res = await Req(`api/rack/`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return null;
+
+      const result: RackType = await res.json();
+      return result;
+    },
+
+    /**
+     * удаляет выбранные id из ячейки, отправленные в дто
+     */
+    async deleteDataByIds(data: UpdateCellDto) {
+      const res = await Req(`api/rack/delete/cell`, {
+        method: 'delete',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return null;
+
+      const result: RackType = await res.json();
+      return result;
+    },
+
+    /**
+     * Присваивает данные для ячейки, отправленные в дто добавляя их к старым
+     */
+    async addDataToCell(data: UpdateCellDto) {
+      const res = await Req(`api/rack/add/cell`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return null;
+
+      const result: RackType = await res.json();
+      return result;
+    },
+
+    /**
+     * Присваивает данные для ячейки, отправленные в дто удаляя старые
+     */
+    async updateCell(data: UpdateRackDto) {
+      const res = await Req(`api/rack/update/cell`, {
         method: 'put',
         headers: {
           Accept: 'application/json',

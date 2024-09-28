@@ -19,6 +19,7 @@
             <input
               id="x-size"
               type="number"
+              @keyup.enter="shelfSizeChange"
               @blur="shelfSizeChange"
               @input="validateXSize"
               :value="state.size.x"
@@ -29,6 +30,7 @@
             <input
               id="y-size"
               type="number"
+              @keyup.enter="shelfSizeChange"
               @blur="shelfSizeChange"
               @input="validateYSize"
               :value="state.size.y"
@@ -192,6 +194,7 @@ const createRack = async () => {
 <style scoped>
 .btn-control {
   display: flex;
+  align-items: center;
 }
 
 .main-block {
@@ -211,5 +214,10 @@ const createRack = async () => {
 
 .input {
   width: 75px;
+}
+
+.coordinates {
+  display: flex;
+  gap: 20px;
 }
 </style>

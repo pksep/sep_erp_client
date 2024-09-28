@@ -15,10 +15,20 @@
       />
       <div class="btn-control">
         <button class="btn-small btn-add" @click="createRack">Создать</button>
-        <button class="btn-small btn-add" @click="editRack">
+        <button
+          class="btn-small btn-add"
+          :disabled="state.selectedRackId"
+          @click="editRack"
+        >
           Редактировать
         </button>
-        <button class="btn-small btn-del" @click="banRack">В архив</button>
+        <button
+          class="btn-small btn-del"
+          :disabled="state.selectedRackId"
+          @click="banRack"
+        >
+          В архив
+        </button>
       </div>
     </div>
 

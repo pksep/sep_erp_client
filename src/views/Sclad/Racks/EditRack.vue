@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>Редактировать стеллаж</h3>
+    <h3>Редактировать стеллаж №{{ state.rackRouterId }}</h3>
 
     <div v-if="state.shelfs?.length" class="main-block">
       <div class="btn-control">
@@ -20,6 +20,7 @@
               id="x-size"
               type="number"
               @blur="shelfSizeChange"
+              @keyup.enter="shelfSizeChange"
               @input="validateXSize"
               :value="state.size.x"
             />
@@ -30,6 +31,7 @@
               id="y-size"
               type="number"
               @blur="shelfSizeChange"
+              @keyup.enter="shelfSizeChange"
               @input="validateYSize"
               :value="state.size.y"
             />
@@ -204,6 +206,7 @@ onBeforeMount(async () => {
 <style scoped>
 .btn-control {
   display: flex;
+  align-items: center;
 }
 
 .main-block {
@@ -223,5 +226,10 @@ onBeforeMount(async () => {
 
 .input {
   width: 75px;
+}
+
+.coordinates {
+  display: flex;
+  gap: 20px;
 }
 </style>
