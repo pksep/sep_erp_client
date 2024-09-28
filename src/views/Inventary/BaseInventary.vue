@@ -1,11 +1,10 @@
 <template>
-  <h3>База техники и инвентаря</h3>
-  <div class="main_content">
-    <div class="body_table">
+  <h3 class="inventary__heading">База техники и инвентаря</h3>
+  <main class="inventary">
+      <Filter />
       <TableInventaryList />
       <div
-        class="btn-control btn-control-tools-w"
-        style="margin-top: 10px"
+        class="inventary__btns"
         v-if="state.hasAcess"
       >
         <YButton
@@ -13,91 +12,42 @@
           type="primary"
           @click="$router.push({ path: '/inventary/create/' })"
         >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
           Создать
         </YButton>
         <YButton size="small" type="primary" disabled @click="copy">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
           Создать копированием
         </YButton>
         <YButton size="small" type="primary" disabled @click="edit">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
           Редактировать
         </YButton>
         <YButton size="small" type="primary" disabled @click="banned">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
           В архив
         </YButton>
       </div>
-    </div>
-
-    <div class="right_info_block" v-if="state.getOneInventary?.name">
-      <div class="block">
-        <h3>Краткая Информация</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span>{{ state.getOneInventary.name }}</span>
-        </p>
-        <MediaSlider
-          v-if="state.getOneInventary?.documents?.length"
-          :data="state.getOneInventary.documents"
-          :key="state.getOneInventary.documents"
-        />
-        <div>
-          <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="state.getOneInventary.description"
-          >
-          </textarea>
-        </div>
-        <div v-if="state.getOneInventary?.documents?.length">
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.getOneInventary.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
-          </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
-          </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.showFile"
-            :key="state.keyWhenModalGenerateFileOpen"
-          />
-        </div>
-        <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.getOneInventary?.providers?.length }}
-        </h3>
-        <ModalProvider
-          :allProvider="state.getOneInventary.providers"
-          :key="state.keyProvidersModal"
-          v-if="state.showProviders"
-        />
-      </div>
-    </div>
     <Loader v-if="state.loader" />
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
 import { random, isEmpty } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
+import Filter from "@/UI/Filter"
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -154,29 +104,21 @@ const providershow = () => {
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
+.inventary__heading {
+  font-size: 18px;
+  margin-top: 8px;
+  margin-bottom: 15px;
 }
 
-.main_content {
-  width: 1600px;
+.inventary {
+  display: grid;
+  gap: 15px;
+}
+
+.inventary__btns {
   display: flex;
-  flex-direction: row;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
+  margin-top: -5px;
+  justify-self: end;
+  gap: 10px;
 }
 </style>

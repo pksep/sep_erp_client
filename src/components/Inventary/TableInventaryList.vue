@@ -1,5 +1,5 @@
 <template>
-  <div class="main_content">
+  <section class="inventary__section">
     <PaginationTable
       ref="typeInventarRef"
       :items="state.getTypeInventary"
@@ -42,7 +42,7 @@
     />
 
     <Loader v-if="state.loader" />
-  </div>
+  </section>
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
@@ -115,29 +115,9 @@ const clearInventary = () => {
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
-}
-
-.main_content {
-  width: 1600px;
-  display: flex;
-  flex-direction: row;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
+.inventary__section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
 }
 </style>
