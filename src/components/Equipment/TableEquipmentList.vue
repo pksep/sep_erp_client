@@ -1,5 +1,6 @@
 <template>
-  <section class="equipment-section">
+  <Filter @unmount="unmountFilterParams" />
+  <section class="equipment__section">
     <PaginationTable
       ref="typeEquipmentRef"
       :items="state.allEquipmentType"
@@ -9,8 +10,9 @@
       :title="'Тип'"
       :isTypeTable="true"
       :type="'typeEquipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentTypePagination"
+      @pagination-function="data => paginationFunction.type(data, parametrs)"
       @unmount_clear_items="clearEquipmentType"
+      :filter-params="state.filterParams"
       @clickItem="clickItem"
     />
     <PaginationTable
@@ -21,7 +23,7 @@
       :typeId="state.typeId"
       :title="'Подтип'"
       :type="'subtypeEquipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentSubypePagination"
+      @pagination-function="data => paginationFunction.subType(data, parametrs)"
       @unmount_clear_items="clearEquipmentSubtype"
       @clickItem="clickItem"
     />
@@ -36,18 +38,20 @@
       :isMainTable="true"
       :title="'Наименование (Марка / типоразмер)'"
       :type="'equipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentPagination"
+      @pagination-function="
+        data => paginationFunction.equipment(data, parametrs)
+      "
       @unmount_clear_items="clearEquipment"
       @clickItem="clickItem"
     />
-
     <Loader v-if="state.loader" />
   </section>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useEquipmentStore } from '@/stores/equipment';
+import Filter from '@/UI/Filter';
 
 const equipmentStore = useEquipmentStore();
 
@@ -55,6 +59,11 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
@@ -63,8 +72,14 @@ const state = reactive({
     () => equipmentStore.allEquipmentSubtypeCount
   ),
   allEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
-  equipment: computed(() => equipmentStore.equipment)
+  equipment: computed(() => equipmentStore.equipment),
+  unmountPagination: {
+    type: null,
+    subType: null,
+    equipment: null
+  }
 });
+
 const equipmentRef = ref(null);
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
@@ -112,32 +127,50 @@ const clearEquipmentSubtype = () => {
 const clearEquipment = () => {
   equipmentStore.clearEquipment();
 };
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
+
+watch(
+  () => state.filterParams,
+  () => {
+    updateDataFetch();
+  },
+  { deep: true }
+);
+
+const updateDataFetch = async () => {
+  equipmentStore.clearEquipmentType();
+
+  const parametrs = {
+    ...state.unmountPagination.type,
+    isSortedByAttention: state.filterParams.isSortedByAttention,
+    isSortedByDate: state.filterParams.isSortedByDate,
+    isSortedByOwn: state.filterParams.isSortedByOwn
+  };
+
+  await equipmentStore.fetchEquipmentTypePagination(parametrs);
+};
+
+const paginationFunction = {
+  type: async data => {
+    state.unmountPagination.type = data;
+    await updateDataFetch();
+  },
+  subType: async (data, parametrs) => {
+    clearEquipmentSubtype();
+    await equipmentStore.fetchEquipmentSubypePagination({ ...data, parametrs });
+  },
+  equipment: async (data, parametrs) => {
+    clearEquipment();
+    await equipmentStore.fetchEquipmentPagination({ ...data, parametrs });
+  }
+};
 </script>
 
 <style scoped>
-.equipment-section {
-    display: grid;
-    grid-template-columns: repeat(3, 0.9fr);
-    gap: 10px;
-}
-
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
+.equipment__section {
+  display: grid;
+  grid-template-columns: repeat(3, 0.9fr);
+  gap: 10px;
 }
 </style>

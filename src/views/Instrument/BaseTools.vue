@@ -39,7 +39,7 @@
   </main>
 </template>
 <script setup lang="ts">
-import { isEmpty, random } from 'lodash';
+import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -82,23 +82,6 @@ const addCopy = () => {
 const banned = async () => {
   if (!state.getOneNameInstrument) return 0;
   await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
-};
-
-const setDocs = dc => {
-  state.itemFiles = dc;
-};
-
-const openDock = () => {
-  if (isEmpty(state.itemFiles)) return 0;
-  state.showFile = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
-
-const providershow = () => {
-  if (state.getOneNameInstrument.providers.length > 0) {
-    state.keyProvidersModal = random(1, 999);
-    state.showProviders = true;
-  }
 };
 </script>
 

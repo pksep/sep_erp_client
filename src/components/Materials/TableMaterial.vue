@@ -71,9 +71,6 @@ const {
   items,
   type,
   title,
-  width,
-  attention,
-  hide_filter_responsibil,
   count,
   pagination_req,
   instans,
@@ -119,18 +116,6 @@ watch(subtypeMaterialId, async (newValue, oldValue) => {
     await updateData();
   }
 });
-
-const unmount_filter_attention = async () => {
-  filterByAttention.value = !filterByAttention.value;
-  emit('unmount_clear_items');
-  await updateData();
-};
-
-const unmount_filter_time = async () => {
-  filterByTime.value = !filterByTime.value;
-  emit('unmount_clear_items');
-  await updateData();
-};
 
 const active = id => {
   activeTd.value = id;

@@ -70,7 +70,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { ref, computed, onMounted } from 'vue';
-import Filter from "@/UI/Filter"
+import Filter from '@/UI/Filter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';

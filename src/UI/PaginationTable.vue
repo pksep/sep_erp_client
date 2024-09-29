@@ -68,7 +68,7 @@ const emit = defineEmits([
   'unmount_clear_items',
   'clickItem',
   'sortToMyObject',
-  'paginationfunction'
+  'paginationFunction'
 ]);
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
   items: () => [],
@@ -90,9 +90,6 @@ const state = reactive({
   loader: false,
   searchString: '',
   isTableScrolling: false,
-  filterByAttention: false,
-  filtereByOwn: false,
-  filterByTime: false,
   activeId: null,
   typeIdFromProps: null,
   subtypeIdFromProps: null
@@ -141,29 +138,6 @@ const clickItem = item => {
   }
 };
 
-const unmount_filter_attention = async () => {
-  state.searchString = '';
-  state.page = 0;
-  state.filterByAttention = !state.filterByAttention;
-  emit('unmount_clear_items');
-  await updateData();
-};
-
-const unmount_filter_time = async () => {
-  state.searchString = '';
-  state.page = 0;
-  state.filterByTime = !state.filterByTime;
-  emit('unmount_clear_items');
-  await updateData();
-};
-
-const unmount_filter_own = async () => {
-  state.searchString = '';
-  state.page = 0;
-  state.filtereByOwn = !state.filtereByOwn;
-  emit('unmount_clear_items');
-  await updateData();
-};
 const active = id => {
   state.activeId = id;
 };
@@ -205,15 +179,12 @@ const updateData = async () => {
     page: state.page,
     searchString: state.searchString,
     subTypeId: state.subtypeIdFromProps,
-    typeId: state.typeIdFromProps,
-    isFilteredByDate: state.filterByTime,
-    isFilteredByOwn: state.filtereByOwn,
-    isFilteredByAttention: state.filterByAttention
+    typeId: state.typeIdFromProps
   };
   if (!props.instans) {
     data.instance_type = props.instans;
   }
-  await emit('paginationfunction', data);
+  await emit('paginationFunction', data);
   state.loader = false;
 };
 const changeTableScroll = parametr => {
@@ -245,6 +216,7 @@ onMounted(async () => {
   await clearFilters();
   state.loader = false;
 });
+
 defineExpose({
   clearFilters
 });
