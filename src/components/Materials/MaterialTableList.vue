@@ -205,7 +205,7 @@ onMounted(async () => {
 
 <style scoped>
 .material-switch {
-  width: 40vw;
+  width: 33vw !important;
 }
 .material-tables {
   display: grid;

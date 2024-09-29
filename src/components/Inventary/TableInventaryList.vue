@@ -9,7 +9,7 @@
       :title="'Тип'"
       :isTypeTable="true"
       :type="'typeInventary'"
-      @paginationfunction="inventaryStore.fetchInventaryTypePagination"
+      @pagination-function="inventaryStore.fetchInventaryTypePagination"
       @unmount_clear_items="clearInventaryType"
       @clickItem="clickItem"
     />
@@ -21,7 +21,7 @@
       :typeId="state.typeId"
       :title="'Подтип'"
       :type="'subtypeInventary'"
-      @paginationfunction="inventaryStore.fetchInventarySubypePagination"
+      @pagination-function="inventaryStore.fetchInventarySubypePagination"
       @unmount_clear_items="clearInventarySubtype"
       @clickItem="clickItem"
     />
@@ -36,7 +36,7 @@
       :isMainTable="true"
       :title="'Наименование (Марка / типоразмер)'"
       :type="'inventary'"
-      @paginationfunction="inventaryStore.fetchInventaryPagination"
+      @pagination-function="inventaryStore.fetchInventaryPagination"
       @unmount_clear_items="clearInventary"
       @clickItem="clickItem"
     />

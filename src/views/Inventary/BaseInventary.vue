@@ -30,7 +30,7 @@
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
-        В архив
+        Архив
       </YButton>
     </div>
     <Loader v-if="state.loader" />

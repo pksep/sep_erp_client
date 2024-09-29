@@ -15,7 +15,7 @@
       :isTypeTable="true"
       :type="'typeInstrument'"
       :store="instrumentStore"
-      @paginationfunction="instrumentStore.fetchAllTypeInstrumentPagination"
+      @pagination-function="instrumentStore.fetchAllTypeInstrumentPagination"
       @unmount_clear_items="clearTypeInstrument"
       @clickItem="clickItem"
     />
@@ -28,7 +28,7 @@
       :instans="state.instanceType"
       :title="'Подтип'"
       :type="'subtypeInstrument'"
-      @paginationfunction="instrumentStore.fetchAllSubtypeInstrumentPagination"
+      @pagination-function="instrumentStore.fetchAllSubtypeInstrumentPagination"
       @unmount_clear_items="clearSubtypeInstrument"
       @clickItem="clickItem"
     />
@@ -44,7 +44,7 @@
       :isMainTable="true"
       :title="'Наименование (Марка / типоразмер)'"
       :type="'instrument'"
-      @paginationfunction="instrumentStore.fetchAllInstrumentPagination"
+      @pagination-function="instrumentStore.fetchAllInstrumentPagination"
       @unmount_clear_items="clearInstrument"
       @clickItem="clickItem"
     />

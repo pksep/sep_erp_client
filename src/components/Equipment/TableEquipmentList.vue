@@ -130,39 +130,66 @@ const clearEquipment = () => {
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 
+const updateDataFetch = async (data, fn) => {
+  fn.clear();
+
+  const parametrs = {
+    ...data,
+    isFilteredByAttention: state.filterParams.isSortedByAttention,
+    isFilteredByDate: state.filterParams.isSortedByDate,
+    isFilteredByOwn: state.filterParams.isSortedByOwn
+  };
+
+  await fn.fetch(parametrs);
+};
+
 watch(
   () => state.filterParams,
   () => {
-    updateDataFetch();
+    updateDataFetch(state.unmountPagination.type, {
+      clear: () => clearEquipmentType(),
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentTypePagination(parametrs)
+    });
+    updateDataFetch(state.unmountPagination.subType, {
+      clear: () => clearEquipmentSubtype(),
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentSubypePagination(parametrs)
+    });
+
+    updateDataFetch(state.unmountPagination.equipment, {
+      clear: () => clearEquipment(),
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentPagination(parametrs)
+    });
   },
   { deep: true }
 );
 
-const updateDataFetch = async () => {
-  equipmentStore.clearEquipmentType();
-
-  const parametrs = {
-    ...state.unmountPagination.type,
-    isSortedByAttention: state.filterParams.isSortedByAttention,
-    isSortedByDate: state.filterParams.isSortedByDate,
-    isSortedByOwn: state.filterParams.isSortedByOwn
-  };
-
-  await equipmentStore.fetchEquipmentTypePagination(parametrs);
-};
-
 const paginationFunction = {
-  type: async data => {
+  type: data => {
     state.unmountPagination.type = data;
-    await updateDataFetch();
+    updateDataFetch(state.unmountPagination.type, {
+      clear: () => clearEquipmentType(),
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentTypePagination(parametrs)
+    });
   },
-  subType: async (data, parametrs) => {
-    clearEquipmentSubtype();
-    await equipmentStore.fetchEquipmentSubypePagination({ ...data, parametrs });
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateDataFetch(state.unmountPagination.subType, {
+      clear: () => clearEquipmentSubtype(),
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentSubypePagination(parametrs)
+    });
   },
-  equipment: async (data, parametrs) => {
-    clearEquipment();
-    await equipmentStore.fetchEquipmentPagination({ ...data, parametrs });
+  equipment: data => {
+    state.unmountPagination.equipment = data;
+    updateDataFetch(state.unmountPagination.equipment, {
+      clear: () => clearEquipment(),
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentPagination(parametrs)
+    });
   }
 };
 </script>
