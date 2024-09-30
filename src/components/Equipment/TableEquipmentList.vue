@@ -10,7 +10,7 @@
       :title="'Тип'"
       :isTypeTable="true"
       :type="'typeEquipment'"
-      @pagination-function="data => paginationFunction.type(data, parametrs)"
+      @pagination-function="data => paginationFunction.type(data)"
       @unmount_clear_items="clearEquipmentType"
       :filter-params="state.filterParams"
       @clickItem="clickItem"
@@ -23,7 +23,7 @@
       :typeId="state.typeId"
       :title="'Подтип'"
       :type="'subtypeEquipment'"
-      @pagination-function="data => paginationFunction.subType(data, parametrs)"
+      @pagination-function="data => paginationFunction.subType(data)"
       @unmount_clear_items="clearEquipmentSubtype"
       @clickItem="clickItem"
     />
@@ -39,7 +39,7 @@
       :title="'Наименование (Марка / типоразмер)'"
       :type="'equipment'"
       @pagination-function="
-        data => paginationFunction.equipment(data, parametrs)
+        data => paginationFunction.equipment(data)
       "
       @unmount_clear_items="clearEquipment"
       @clickItem="clickItem"
@@ -52,6 +52,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
+import { useFilterFetch } from '@/extensions/use-filter-fetch';
 
 const equipmentStore = useEquipmentStore();
 
@@ -130,19 +131,6 @@ const clearEquipment = () => {
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 
-const updateDataFetch = async (data, fn) => {
-  fn.clear();
-
-  const parametrs = {
-    ...data,
-    isFilteredByAttention: state.filterParams.isSortedByAttention,
-    isFilteredByDate: state.filterParams.isSortedByDate,
-    isFilteredByOwn: state.filterParams.isSortedByOwn
-  };
-
-  await fn.fetch(parametrs);
-};
-
 watch(
   () => state.filterParams,
   () => {
@@ -165,6 +153,8 @@ watch(
   },
   { deep: true }
 );
+
+const updateDataFetch = async (data, fn) => await useFilterFetch(data,fn,state.filterParams);
 
 const paginationFunction = {
   type: data => {
