@@ -178,7 +178,7 @@ const updateRack = async () => {
   const res = await rackStore.updateRack({
     id: state.rackRouterId,
     is_active: true,
-    shelf: state.shelfs,
+    shelf: JSON.stringify(state.shelfs),
     deept: state.deept
   });
   state.loader = false;
