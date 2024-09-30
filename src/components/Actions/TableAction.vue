@@ -126,7 +126,7 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ActionObjectTypes } from '@/utils/enums/actions';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';

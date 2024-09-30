@@ -242,6 +242,24 @@ function openInNewTab(url: string): void {
   window.open(url, '_blank');
 }
 
+/**
+ *
+ * @param event
+ * @param number
+ * получает евент и отправляет булеву переменную в зависимости от того,
+ * является ли его значение положительным целым числом
+ */
+const isValidNumber = (event, number: number): boolean => {
+  const value = event.target.value;
+  const isValid = /^\d+$/.test(value);
+  if (!isValid || Number(value) < 1) {
+    event.target.value = number;
+    return false;
+  } else {
+    return true;
+  }
+};
+
 const computedClass = (obj): string => {
   return (
     Object.entries(obj)
@@ -266,5 +284,6 @@ export {
   computedClass,
   isThisExclusionDesignation,
   openInNewTab,
-  compareShipmentWorkingDate
+  compareShipmentWorkingDate,
+  isValidNumber
 };

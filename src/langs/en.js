@@ -47,6 +47,7 @@ export default {
     metalworking: 'Stock order for Metalworking',
     stockOrder: 'Stock order for Assembly',
     consumption: 'Average Consumption / Consumption TOTAL',
+    racks: 'Racks',
     warehouse: 'Receipt to the warehouse from suppliers and production',
     consumptionFromWarehouse: 'Consumption from warehouse',
     office: 'Movement: warehouse / production / office',
