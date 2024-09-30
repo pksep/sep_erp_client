@@ -402,6 +402,7 @@
                 <th>Готовность в %</th>
                 <th>Заказы</th>
               </tr>
+
               <tr v-for="(det, inx) of state.detal" :key="det" class="td-row">
                 <td class="center">{{ inx + 1 }}</td>
                 <td class="center img_preload">
@@ -1243,6 +1244,12 @@ const initFetch = async () => {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
     return destroyModalF('unmount');
   }
+
+  state.allKolvo = 0;
+  state.allKolvoSclad = 0;
+  state.allKolvoLeftToDo = 0;
+  state.sclad_arr = [];
+  state.shipments_arr = [];
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
