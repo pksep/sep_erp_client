@@ -38,9 +38,7 @@
       :isMainTable="true"
       :title="'Наименование (Марка / типоразмер)'"
       :type="'equipment'"
-      @pagination-function="
-        data => paginationFunction.equipment(data)
-      "
+      @pagination-function="data => paginationFunction.equipment(data)"
       @unmount_clear_items="clearEquipment"
       @clickItem="clickItem"
     />
@@ -154,7 +152,8 @@ watch(
   { deep: true }
 );
 
-const updateDataFetch = async (data, fn) => await useFilterFetch(data,fn,state.filterParams);
+const updateDataFetch = async (data, fn) =>
+  await useFilterFetch(data, fn, state.filterParams);
 
 const paginationFunction = {
   type: data => {

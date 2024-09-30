@@ -187,6 +187,7 @@ onMounted(async () => {
   await updateData();
   tableContainerRef.value.addEventListener('scroll', callPagination);
 });
+
 defineExpose({
   clearFilters
 });

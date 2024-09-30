@@ -1,5 +1,5 @@
 <template>
-  <Filter />
+  <Filter @unmount="unmountFilterParams" />
   <YSwitch
     class="material-switch"
     :items="materialCategory"

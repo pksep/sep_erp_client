@@ -1,8 +1,8 @@
 <template>
   <h3 class="inventary__heading">База техники и инвентаря</h3>
   <main class="inventary">
-    <Filter />
-    <TableInventaryList />
+    <Filter @unmount="unmountFilterParams" />
+    <TableInventaryList :filterParams="state.filterParams" />
     <div class="inventary__btns" v-if="state.hasAcess">
       <YButton
         size="small"
@@ -57,6 +57,11 @@ const state = reactive({
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
   loader: false,
 
   getOneInventary: computed(() => inventaryStore.getOneInventary),
@@ -66,6 +71,8 @@ const state = reactive({
     authStore.hasRoleAccess('baseTech', 'changeEverything')
   )
 });
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
 
 const edit = () => {
   if (!state.getOneInventary) return 0;

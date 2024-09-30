@@ -44,9 +44,7 @@
       :isMainTable="true"
       :title="'Наименование (Марка / типоразмер)'"
       :type="'instrument'"
-      @pagination-function="
-        data => paginationFunction.instrument(data)
-      "
+      @pagination-function="data => paginationFunction.instrument(data)"
       @unmount_clear_items="clearInstrument"
       @clickItem="clickItem"
     />
@@ -142,16 +140,18 @@ const clearInstrument = () => {
   instrumentStore.clearInstrument();
 };
 
-const instansTools = li => state.instanceType = instruments.indexOf(li.textContent);
+const instansTools = li =>
+  (state.instanceType = instruments.indexOf(li.textContent));
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 
-const updateDataFetch = async (data,fn) => useFilterFetch(data,fn,state.filterParams);
+const updateDataFetch = async (data, fn) =>
+  useFilterFetch(data, fn, state.filterParams);
 
 watch(
   () => state.filterParams,
   () => {
-   updateDataFetch(state.unmountPagination.type, {
+    updateDataFetch(state.unmountPagination.type, {
       clear: () => clearTypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
@@ -169,8 +169,6 @@ watch(
   },
   { deep: true }
 );
-
-
 
 const paginationFunction = {
   type: data => {
