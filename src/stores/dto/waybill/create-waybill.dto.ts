@@ -1,4 +1,4 @@
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared/dist';
 
 export interface IProductList {
   art: string;
