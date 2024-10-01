@@ -67,7 +67,9 @@
           :name="element.icon"
           color="#77A6FF"
         />
-        {{ element.text }}
+        <a :href="element.href">
+          {{ element.text }}
+        </a>
       </YCard>
     </template>
   </YDialog>
@@ -116,15 +118,18 @@ const router = useRouter();
 const createDialogElements = [
   {
     text: 'Изделие',
-    icon: 'baseDetail'
+    icon: 'baseDetail',
+    href: '/createproduct'
   },
   {
     text: 'Сборочную единицу',
-    icon: 'baseOfAssemblyUnits'
+    icon: 'baseOfAssemblyUnits',
+    href: '/cbed/create'
   },
   {
     text: 'Деталь',
-    icon: 'baseDetail'
+    icon: 'baseDetail',
+    href: '/detal/add'
   }
 ];
 
