@@ -54,13 +54,8 @@ export const useOperationStore = defineStore('operation', {
      *
      * @returns
      */
-    async getAllTypeOperationsStatic({
-      forWorking = 'metall',
-      continueNoWorking = true
-    }) {
-      const res = await Req(
-        `api/operation/typeoperation/static/${forWorking}/${continueNoWorking}`
-      );
+    async getAllTypeOperationsStatic({ forWorking = 'metall' }) {
+      const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
       if (!res.ok) return false;
 
       const result = await res.json();
