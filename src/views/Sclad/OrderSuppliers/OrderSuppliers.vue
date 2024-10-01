@@ -421,7 +421,8 @@ onMounted(async () => {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 70vh !important;
+  height: 90vh;
+  max-height: 650px;
   overflow-y: scroll;
 }
 </style>

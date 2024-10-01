@@ -4,7 +4,7 @@
       <div class="left-block-bprovider">
         <div>
           <h3>База Покупателей</h3>
-          <div class="table-scroll">
+          <div>
             <TableBuyer
               @unmount="setBuyer"
               :attention="true"
