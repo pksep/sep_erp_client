@@ -143,6 +143,7 @@ onMounted(async () => {
 
 <style scoped>
 .scroll-table {
-  height: 100%;
+  height: 90vh;
+  max-height: 650px;
 }
 </style>

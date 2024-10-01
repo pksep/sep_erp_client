@@ -593,7 +593,7 @@ onUnmounted(() => {
 <style scoped>
 .table-scroll__listener {
   overflow-y: scroll;
-  max-height: 75vh;
+  max-height: 1000px;
 }
 .fixed_table_85 {
   position: sticky;

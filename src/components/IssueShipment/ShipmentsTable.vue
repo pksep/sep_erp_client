@@ -490,6 +490,7 @@ defineExpose({
 }
 .scroll-table {
   height: 90vh;
+  max-height: 1000px;
   overflow-y: scroll;
   direction: ltr;
   width: 100%;

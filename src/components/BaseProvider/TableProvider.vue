@@ -160,7 +160,8 @@ onMounted(async () => {
 </script>
 <style scoped>
 .scroll-table {
-  height: 100%;
+  height: 90vh;
+  max-height: 650px;
   overflow: auto;
   direction: ltr;
   width: max-content;
