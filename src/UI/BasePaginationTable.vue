@@ -37,7 +37,7 @@
                   <YSearch
                     :placeholder="'Поиск по Артиклу и Наименованию'"
                     :showHistory="true"
-                    @unmount="keySearch"
+                    @input="keySearch"
                   />
                 </td>
               </tr>
@@ -230,8 +230,8 @@ defineExpose({
 <style>
 div.table-yui-kit__border {
   margin-top: 0;
-  margin-left: 12px;
-  margin-right: 12px;
+  margin-left: 10px;
+  margin-right: 10px;
   margin-bottom: 12px !important;
   overflow: clip !important;
 }
@@ -267,7 +267,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 .warning-block {
-  color: #FFB833;
+  color: #ffb833;
   margin: 0 8px;
   vertical-align: middle;
 }

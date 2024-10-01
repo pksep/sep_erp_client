@@ -37,13 +37,13 @@
 
         Создать копированием
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="editDetal">
+      <YButton size="small" :disabled="state.isDisabled" @click="edit">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="deleteDetal">
+      <YButton size="small" :disabled="state.isDisabled" @click="ban">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -129,11 +129,8 @@ const createDialogElements = [
 ];
 
 const state = reactive({
-  selectedCbEd: null,
-  selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-  selectedDetal: null,
   tr: null,
   detalModalKey: random(1, 999),
   cbedModalKey: random(1, 999),
@@ -156,7 +153,11 @@ const state = reactive({
     isSortedByDate: false,
     isSortedByOwn: false
   },
-
+  selected: {
+    detal: null,
+    product: null,
+    cbed: null
+  },
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -179,38 +180,38 @@ const infoModalProduct = product => {
 };
 
 const setDetals = async ({ detal, e }) => {
-  if (state.selectedDetal?.id === detal.id) return;
+  if (state.selected.detal?.id === detal.id) return;
   const res = await detalStore.getOneDetal({
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
-  state.selectedDetal = res;
+  state.selected.detal = res;
   state.isDisabled = false;
   detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e, 'active');
-  if (state.tr_cb.classList.contains('active')) {
+  if (state.tr_cb?.classList.contains('active')) {
     state.tr_cb.classList.replace('active', 'passive');
   }
 };
 
 const infoDetal = () => {
-  if (!state.selectedDetal) return false;
+  if (!state.selected.detal) return false;
 
   state.detalModalKey = random(1, 999);
-  state.parametrs_detal = state.selectedDetal.id;
+  state.parametrs_detal = state.selected.detal.id;
 };
 
 const setCbed = async ({ cbed, e }) => {
-  if (state.selectedCbEd !== null) {
-    state.tr_cb.classList.remove('passive');
+  if (state.selected.cbed !== null) {
+    state.tr_cb?.classList.remove('passive');
   }
-  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
+  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('active');
     state.oneProductListDetal = [];
     state.isDisabled = true;
-    return (state.selectedCbEd = null);
+    return (state.selected.cbed = null);
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id
@@ -223,7 +224,7 @@ const setCbed = async ({ cbed, e }) => {
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
-  state.selectedCbEd = res;
+  state.selected.cbed = res;
   cbedStore.setOneCbed(res);
   state.isDisabled = false;
 
@@ -235,16 +236,16 @@ const setCbed = async ({ cbed, e }) => {
 };
 
 const setProduct = async ({ product, e }) => {
-  if (state.selecteProduct !== null) {
+  if (state.selected.product !== null) {
     state.tr_product.classList.remove('passive');
   }
-  if (state.selecteProduct?.id === product.id) {
+  if (state.selected.product?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('active');
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    state.selecteProduct = null;
+    state.selected.product = null;
     state.isDisabled = true;
     return;
   }
@@ -253,7 +254,7 @@ const setProduct = async ({ product, e }) => {
     id: product.id
   });
   if (!res) return false;
-  state.selecteProduct = res;
+  state.selected.product = res;
 
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
@@ -263,19 +264,28 @@ const setProduct = async ({ product, e }) => {
   state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
 
-const editDetal = () => {
-  if (!state.selectedDetal) return 0;
-  router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
-};
-
 const createCopy = () => {
-  if (!state.selectedDetal) return 0;
-  router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
+  Object.values(state.selected).map(category => {
+    if (category != null) {
+      router.push({ path: `/detal/edit/true/${category.id}` });
+    }
+  });
 };
 
-const deleteDetal = async () => {
-  if (!state.selectedDetal) return 0;
-  await detalStore.deleteDetelyId(state.selectedDetal.id);
+const edit = () => {
+  Object.values(state.selected).map(category => {
+    if (category != null) {
+      router.push({ path: `/detal/edit/false/${category.id}` });
+    }
+  });
+};
+
+const ban = async () => {
+  Object.values(state.selected).map(async category => {
+    if (category != null) {
+      await detalStore.deleteDetelyId(category.id);
+    }
+  });
 };
 </script>
 
