@@ -18,7 +18,7 @@
       <MiniLoader v-if="state.loader" />
       <h3>{{ props.title }}</h3>
       <YScroll
-        :style="{ width: props.width, height: '60vh' }"
+        :style="{ width: props.width, height: '62vh' }"
         :railStyle="{
           y: {
             right: '4px'
@@ -28,7 +28,7 @@
       >
         <div
           class="table-yui-kit__border"
-          :style="{width: '27vw'}"
+          :style="{width: '26.9vw'}"
         >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
@@ -46,9 +46,9 @@
             <tbody>
               <slot name="table-body"> </slot>
               <tr class="table-yui-kit__empty">
-                  <td></td>
-                  <td></td>
-                  <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
               </tr>
             </tbody>
           </table>
@@ -228,8 +228,8 @@ defineExpose({
 <style>
 div.table-yui-kit__border {
   margin-top: 0;
-  margin-left: 10px;
-  margin-right: 10px;
+  margin-left: 12px;
+  margin-right: 12px;
   margin-bottom: 12px !important;
   overflow: clip !important;
 }
@@ -265,7 +265,7 @@ table.table-yui-kit > tbody > tr.table-yui-kit__tr {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  height: 68px;
+  height: 66px;
   color: #1d2433;
   font-size: 14px;
 }
