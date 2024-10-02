@@ -971,7 +971,7 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
 watch(
   () => state.me_kolvo,
   num => {
-    if (num > state.ass.kolvo_shipments - state.kit_collection) {
+    if (num > state.allKolvoLeftToDo) {
       if (state.me_kolvo > 0) state.me_kolvo--;
       return showMessage(
         '',
