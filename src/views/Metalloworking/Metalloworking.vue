@@ -339,6 +339,7 @@
                   atl="Показать"
                 />
               </td>
+              <!-- Примечание -->
             </tr>
           </table>
         </div>
@@ -384,7 +385,7 @@
     </div>
 
     <ModalDescription
-      v-if="state.description"
+      v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
@@ -467,7 +468,7 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   searchString: '',
-  descriptionKey: random(1, 999),
+  descriptionKey: null,
   description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),

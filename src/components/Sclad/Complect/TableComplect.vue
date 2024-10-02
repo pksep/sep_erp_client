@@ -224,8 +224,10 @@
                 atl="Показать"
                 @click="openDescription(kit.description)"
               />
+
               <!-- Примечание -->
             </td>
+
             <!-- Дата исполнения -->
           </tr>
         </tbody>
@@ -257,7 +259,7 @@
       :key="state.keyOperationPathModal"
     />
     <ModalDescription
-      v-if="state.description"
+      v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
@@ -350,7 +352,7 @@ const state = reactive({
   keyOperationPathModal: 0,
   ass_props: null,
   description: '',
-  descriptionKey: random(1, 999),
+  descriptionKey: null,
 
   parametrs_cbed: null,
   informModalKey: null,
@@ -456,7 +458,7 @@ const openOperationPath = ass => {
   state.keyOperationPathModal = random(1, 999);
 };
 
-const returnStatusHandle = (status, precent = '0') => {
+const returnStatusHandle = (status, precent = 0) => {
   return returnStatus(status, precent);
 };
 
