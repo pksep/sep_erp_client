@@ -506,9 +506,9 @@
                   }}</span>
                 </td>
                 <td v-else :class="'work_operation tooltip center'">
-                  <span>{{
-                    precentWorks(getOneWorks(det.metaloworking))
-                  }}</span>
+                  <span
+                    >{{ precentWorks(getOneWorks(det.metaloworking)) }}
+                  </span>
                 </td>
                 <!-- Готовность -->
                 <td class="center">
@@ -1091,7 +1091,7 @@ const morePlusNums = nums => {
 };
 
 const precentWorks = work => {
-  if (!work) return 0 + '%';
+  if (!work?.precentCreated) return 0 + '%';
   return work.precentCreated + '%';
 };
 
