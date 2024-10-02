@@ -15,7 +15,7 @@
         </label>
         <div class="coordinates">
           <label for="x-size" class="label">
-            Ширина стеллажа
+            Кол-во ячеек на полке
             <input
               id="x-size"
               type="number"
@@ -26,7 +26,7 @@
             />
           </label>
           <label for="y-size" class="label">
-            Высота стеллажа
+            кол-во полок
             <input
               id="y-size"
               type="number"
@@ -81,7 +81,9 @@
                   :value="state.shelfs[yIndex - 1].height"
                 />
               </template>
-              <template v-else> X{{ xIndex - 1 }}/Y{{ yIndex }} </template>
+              <template v-else>
+                П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
+              </template>
             </td>
           </tr>
         </table>

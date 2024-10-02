@@ -13,15 +13,20 @@ export const generateShelfArray = (
   ySize: number,
   currentArray: ShelfType[]
 ): ShelfType[] => {
-  let newArray = currentArray.slice(0, ySize);
+  let newArray = currentArray.slice();
+
+  if (currentArray.length > ySize) {
+    newArray = newArray.slice(currentArray.length - ySize);
+  }
+
+  for (let yIndex = 0; yIndex < ySize - currentArray.length; yIndex++) {
+    newArray.unshift(returnEmptyShelf());
+  }
 
   for (let yIndex = 0; yIndex < ySize; yIndex++) {
-    if (!newArray[yIndex]) {
-      newArray[yIndex] = returnEmptyShelf();
-    }
-    newArray[yIndex].cells = newArray[yIndex].cells.splice(0, xSize);
+    newArray[yIndex].cells = newArray[yIndex].cells.slice(0, xSize);
     for (let xIndex = 0; xIndex < xSize; xIndex++) {
-      if (!newArray[yIndex]?.cells[xIndex]) {
+      if (!newArray[yIndex].cells[xIndex]) {
         newArray[yIndex].cells[xIndex] = returnEmptyCell();
       }
       if (
