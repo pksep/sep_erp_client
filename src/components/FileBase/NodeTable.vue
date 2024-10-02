@@ -2,7 +2,7 @@
   <div class="node-table">
     <YScroll
       :style="{
-        height: '600px',
+        height: '60vh',
         'align-content': isArrayExist(infoAccessories) ? 'inital' : 'center'
       }"
       class="node-table__scroll"
@@ -251,7 +251,7 @@ table.table-yui-kit th.table-yui-kit__th {
 .node-table__accessory {
   display: flex;
   flex-direction: column;
-  width: 40em;
+  width: 33vw;
   padding: 0 20px 20px;
   border-radius: 5px;
   overflow: auto;

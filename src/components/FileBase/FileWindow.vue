@@ -18,7 +18,7 @@
     <div class="file-window__table">
       <YScroll
         class="file-window__table-scroll"
-        :style="{ height: '59vh', 'padding-right': '9px' }"
+        :style="{ height: '59vh', 'padding-right': '15px' }"
         :railStyle="{
           y: {
             right: '0px'
@@ -206,7 +206,7 @@ onMounted(async () => {
 <style scoped>
 .file-window__table {
   padding-top: 15px;
-  padding-left: 9px;
+  padding-left: 15px;
   background-color: white;
   border-radius: 15px;
 }
@@ -214,7 +214,7 @@ onMounted(async () => {
   display: grid;
   justify-items: center;
   align-items: center;
-  width: 59.5rem;
+  width: 49.2vw;
   height: 59vh;
   overflow-y: auto;
   overflow-x: hidden;

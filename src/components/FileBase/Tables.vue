@@ -90,7 +90,7 @@ div.table-yui-kit__border {
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
-  width: 58rem;
+  width: 48.2vw;
 }
 
 .table-yui-kit__td-left {

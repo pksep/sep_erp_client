@@ -214,7 +214,8 @@ div.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
   gap: 20px;
-  width: 59.5em;
+  /* width: 59.5em; */
+  width: 49vw;
 }
 
 div.base-file-page__dnd {
