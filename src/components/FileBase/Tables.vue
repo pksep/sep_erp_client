@@ -13,7 +13,7 @@
           <td colspan="5" class="table-yui-kit__td table-yui-kit__td-search">
             <YSearch
               :placeholder="'Поиск по Наименованию'"
-              @unmount="keySearch"
+              @input="keySearch"
               :show-history="true"
               :search-value="props.search_data"
             />
@@ -90,7 +90,7 @@ div.table-yui-kit__border {
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
-  width: 48.2vw;
+  min-width: 49.2vw;
 }
 
 .table-yui-kit__td-left {
