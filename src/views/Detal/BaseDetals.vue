@@ -60,6 +60,7 @@
     @close="state.dialogOpen = false"
   >
     <template v-for="element in createDialogElements" :key="element.text">
+    <RouterLink :to="element.href">
       <YCard class="detailsdb-dialog__card">
         <YIcon
           class="detailsdb-dialog__icon"
@@ -67,10 +68,9 @@
           :name="element.icon"
           color="#77A6FF"
         />
-        <a :href="element.href">
           {{ element.text }}
-        </a>
       </YCard>
+    </RouterLink>
     </template>
   </YDialog>
   <ModalDetal

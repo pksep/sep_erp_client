@@ -4,7 +4,6 @@
     <BasePaginationTable
       ref="basePaginationTable"
       title="Изделие"
-      :width="props.width"
       @unmount-pagination="unmountPagination"
       :is-show-responsible-filter="false"
       type="product"

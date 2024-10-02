@@ -4,7 +4,6 @@
     <BasePaginationTable
       ref="basePaginationTable"
       title="Деталь (Тип Д)"
-      :width="props.width"
       @unmount-pagination="unmountPagination"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
@@ -64,7 +63,6 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
-  width: '540px'
 });
 
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);

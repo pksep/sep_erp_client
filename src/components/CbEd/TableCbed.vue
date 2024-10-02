@@ -4,7 +4,6 @@
     <BasePaginationTable
       ref="basePaginationTable"
       title="Сборочная единица (Тип СБ)"
-      :width="props.width"
       type="cbed"
       @unmount-pagination="unmountPagination"
       :is-show-responsibleFilter="false"

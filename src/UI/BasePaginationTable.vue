@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="data-items" :style="{ width: props.width }">
+    <div class="data-items">
       <span
         >Кол-во:
         <span class="data-items__count">
@@ -18,16 +18,17 @@
       <MiniLoader v-if="state.loader" />
       <h3>{{ props.title }}</h3>
       <YScroll
-        :style="{ width: props.width, height: '62vh' }"
+        :style="{ width: props.width, height: '60vh' }"
         :railStyle="{
           y: {
             right: '4px'
           }
         }"
+       @scroll="nextTick(callPagination())"
       >
         <div
           class="table-yui-kit__border"
-          :style="{ width: addPxValues(props.width, '-25px') }"
+          :style="{width: '27vw'}"
         >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
@@ -44,7 +45,11 @@
             </thead>
             <tbody>
               <slot name="table-body"> </slot>
-              <tr class="table-yui-kit__empty"></tr>
+              <tr class="table-yui-kit__empty">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -62,7 +67,7 @@ import {
 
 const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
-  width: '470px',
+  width: '28.2vw',
   itemsLength: 0,
   isShowResponsibleFilter: true,
   totalItemsCount: 0,
@@ -78,13 +83,6 @@ const state = reactive({
   loader: false
 });
 const scrollRef = ref(null);
-
-const addPxValues = (pxString, appendValue) => {
-  const currentValue = parseInt(pxString.replace('px', ''));
-  const appendValueInt = parseInt(appendValue.replace('px', ''));
-  const result = currentValue + appendValueInt;
-  return result + 'px';
-};
 
 watch(
   () => props.listDetal,
@@ -243,6 +241,12 @@ table.table-yui-kit {
   height: 60vh;
   margin-top: 0;
   font-size: 14px;
+}
+
+table.table-yui-kit tr.table-yui-kit__empty {
+  td {
+    border-top: 0.5px solid #e0e0e0;
+  }
 }
 
 table.table-yui-kit td {
