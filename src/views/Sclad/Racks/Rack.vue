@@ -4,6 +4,7 @@
     <div class="main-container">
       <PaginationTable
         :width="350"
+        :show-search="false"
         ref="tableRackRef"
         :items="state.allRacks"
         :count="state.allRacksCount"
@@ -17,14 +18,14 @@
         <button class="btn-small btn-add" @click="createRack">Создать</button>
         <button
           class="btn-small btn-add"
-          :disabled="state.selectedRackId"
+          :disabled="!state.selectedRackId"
           @click="editRack"
         >
           Редактировать
         </button>
         <button
           class="btn-small btn-del"
-          :disabled="state.selectedRackId"
+          :disabled="!state.selectedRackId"
           @click="banRack"
         >
           В архив

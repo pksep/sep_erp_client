@@ -19,7 +19,7 @@
               {{ props.title }}
             </th>
           </tr>
-          <tr>
+          <tr v-if="props.showSearch">
             <td>
               <Search
                 :placeholder="`Поиск по наименованиям`"
@@ -65,6 +65,7 @@ const emit = defineEmits([
   'paginationfunction'
 ]);
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
+  showSearch: true,
   items: () => [],
   type: '',
   title: '',
