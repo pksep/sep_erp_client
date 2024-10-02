@@ -1090,10 +1090,7 @@ const morePlusNums = nums => {
   return lessPlusNum(nums);
 };
 
-const precentWorks = work => {
-  if (!work?.precentCreated) return 0 + '%';
-  return work.precentCreated + '%';
-};
+const precentWorks = work => (work?.precentCreated || 0) + '%';
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
   state.typeForShipment = type;
