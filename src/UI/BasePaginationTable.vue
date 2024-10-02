@@ -24,6 +24,7 @@
     />
     <MiniLoader v-if="state.loader" />
     <table class="table-base-detal">
+   <thead>
       <tr>
         <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
         <th style="font-size: 12px">
@@ -46,6 +47,7 @@
           >
         </th>
       </tr>
+        </thead>
       <tbody class="fixed_table_10">
         <slot name="header"></slot>
         <tr>

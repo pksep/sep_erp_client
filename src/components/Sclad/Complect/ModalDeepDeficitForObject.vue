@@ -11,6 +11,7 @@
 
           <div class="header-izd-block">
             <table class="fix_height">
+            <thead>
               <tr>
                 <th class="th_black">Изображение</th>
                 <th class="th_black">Обозначение сборки</th>
@@ -18,6 +19,8 @@
                 <th class="th_black">Дата отгрузки</th>
                 <th class="th_black">Необходимое кол-во <br /></th>
               </tr>
+            </thead>
+            <tbody>
               <tr>
                 <td class="td_img">
                   <img v-if="state.ava" :src="state.ava" alt="Изображение" />
@@ -44,15 +47,18 @@
                   {{ leftToDoIzd() }}
                 </td>
               </tr>
+            </tbody>
             </table>
 
             <table>
+              <thead>
               <tr>
                 <th class="th_black">№ Заказа</th>
                 <th class="th_black">Дата</th>
                 <th class="th_black" style="width: 200px">Заказчик</th>
                 <th class="th_black">Кол-во</th>
               </tr>
+              </thead>
 
               <tr
                 v-for="item of state.shipments_arr"
@@ -71,13 +77,16 @@
                 <td class="center">{{ item.kolvoIzd }}</td>
               </tr>
 
+              <thead>
               <tr>
                 <th colspan="5">Всего: {{ state.allKolvo }}</th>
               </tr>
 
+
               <tr>
                 <th colspan="5">Заказы склада</th>
               </tr>
+              </thead>
 
               <tr
                 v-for="item of state.sclad_arr"
@@ -92,9 +101,11 @@
                 <td class="center">{{ 'Склад' }}</td>
                 <td class="center">{{ item?.count_shipments }}</td>
               </tr>
+              <thead>
               <tr>
                 <th colspan="5">Всего: {{ state.allKolvoSclad }}</th>
               </tr>
+              </thead>
             </table>
           </div>
 
@@ -111,6 +122,7 @@
           <h3>Комплектация</h3>
 
           <table v-if="!state.loader" style="width: 100%">
+              <thead>
             <tr class="fixed_table">
               <th class="th_black" rowspan="2" v-if="state.isPrintProcess">
                 Выбрать для печати
@@ -139,6 +151,7 @@
               <th>В наборах</th>
               <th>Место</th>
             </tr>
+            </thead>
             <tr v-if="state.izdel.cbs.length">
               <td colspan="15" class="center">
                 <h3>Сборки</h3>
