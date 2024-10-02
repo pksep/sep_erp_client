@@ -179,7 +179,7 @@ const setProvider = (provider, e) => {
     background: white;
   }
   & .node-table__btns {
-    margin-top: 0.938rem;
+    margin-top: 0.625rem;
     justify-self: end;
   }
   & .node-table__scroll {
@@ -252,7 +252,7 @@ table.table-yui-kit th.table-yui-kit__th {
   display: flex;
   flex-direction: column;
   width: 40em;
-  padding: 0 15px 20px;
+  padding: 0 20px 20px;
   border-radius: 5px;
   overflow: auto;
   & h3 {

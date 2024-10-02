@@ -112,7 +112,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  height: 68px;
+  height: 66px;
   font-size: 14px;
   color: #1d2433;
 }
