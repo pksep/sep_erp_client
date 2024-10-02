@@ -28,6 +28,7 @@
             </td>
           </tr>
         </tbody>
+        <tbody>
         <MiniLoader v-if="state.loader" />
         <tr
           v-else
@@ -48,6 +49,7 @@
         <tr>
           <td>...</td>
         </tr>
+        </tbody>
       </table>
     </div>
   </div>

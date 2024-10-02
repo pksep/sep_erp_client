@@ -43,6 +43,7 @@
 
             <h3 class="center">Сборочная единицы ({{ state.cbeds.length }})</h3>
             <table>
+             <thead>
               <tr>
                 <th>№</th>
                 <th>Фото</th>
@@ -50,6 +51,8 @@
                 <th>Наименование СБ</th>
                 <th>Кол-во</th>
               </tr>
+              </thead>
+              <tbody>
               <tr
                 v-for="(cbed, inx) of state.cbeds"
                 :key="cbed.id"
@@ -74,6 +77,7 @@
                 </td>
                 <td class="center">{{ cbed.count_to_obj }}</td>
               </tr>
+              </tbody>
             </table>
 
             <h3 class="center">Детали ({{ state.detals.length }})</h3>
@@ -160,11 +164,13 @@
               Покупные материалы ({{ state.materials.two.length }})
             </h3>
             <table>
+            <thead>
               <tr>
                 <th>№</th>
                 <th>Наименование</th>
                 <th>Кол-во</th>
               </tr>
+            </thead>
               <tbody
                 v-for="(material, inx) of state.materials.two"
                 :key="material.id"
