@@ -542,10 +542,15 @@ const setDocs = dc => {
 };
 
 const changeKolStart = async () => {
-  state.changeKol = false;
-
   if (!state.selectProduct) return 0;
   state.loader = true;
+  const savedKol = state.kol;
+
+  await unmount_product(state.selectProduct);
+
+  state.kol = savedKol;
+  state.changeKol = false;
+
   state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
     return {
       ...listCbedDetal,
