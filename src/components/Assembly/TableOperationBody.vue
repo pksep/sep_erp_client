@@ -67,7 +67,7 @@
           <button
             class="btn-small"
             v-if="!state.starting_print"
-            @click="state.starting_print = true"
+            @click="selectTablecolum"
           >
             Выбрать столбцы для печати
           </button>
@@ -121,7 +121,6 @@ const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
 const state = reactive({
   loader: true,
 
-  showNormTime: false,
   statusOperation: [
     AssembleStatus.all,
     AssembleStatus.calculating,
@@ -213,7 +212,6 @@ const shapeBid = async () => {
 };
 
 const printPage = async () => {
-  state.showNormTime = true;
   state.css.tbody_header = '';
 
   await nextTick();
@@ -277,6 +275,11 @@ const uploadToExcel = () => {
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;
   window.location.href = mediaType;
+};
+
+const selectTablecolum = () => {
+  tableOperationRef.value.changeNormTime(true);
+  state.starting_print = true;
 };
 
 const clearAllAssembly = async () => {
