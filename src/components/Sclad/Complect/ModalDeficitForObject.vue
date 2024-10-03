@@ -89,10 +89,16 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
-              <td class="hover" @dblclick="openDefitObj(item, 'cbed', true)">
+              <td
+                class="hover"
+                @dblclick="openDefitObj(item, ActionObjectTypes.cbed, true)"
+              >
                 {{ item.designation }}
               </td>
-              <td class="hover" @dblclick="setObject(item, 'cbed')">
+              <td
+                class="hover"
+                @dblclick="setObject(item, ActionObjectTypes.cbed)"
+              >
                 {{ item.name }}
               </td>
               <td class="center">ШТ</td>
@@ -116,7 +122,9 @@
               <!-- Свободное Кол-во -->
               <td class="center">{{ item.quantity }}</td>
               <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'cbed') }}</td>
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+              </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
@@ -142,7 +150,9 @@
                 />
               </td>
               <!-- Операции -->
-              <td class="center">{{ getPrecentDone(item, 'cbed') }}</td>
+              <td class="center">
+                {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+              </td>
               <!-- % Готовности -->
             </tr>
 
@@ -361,7 +371,7 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
-      :prevIzd="state.prevIzdArray"
+      :prev-izd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
     />
 
@@ -371,7 +381,7 @@
       v-if="
         state.selectAssemblyId && state.keyDefKomplectObjectChild && state.izdel
       "
-      :prevIzd="
+      :prev-izd="
         state.prevIzdArray.concat({
           id: state.izdel.id,
           type: state.assembly.type_izd
@@ -429,6 +439,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -511,7 +522,7 @@ const pushingComplect = async () => {
 
       const { collected } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
-        izd_type: 'cbed'
+        izd_type: ActionObjectTypes.cbed
       });
       cbed.collected = collected;
 
@@ -683,10 +694,10 @@ const printInit = () => {
   } as any);
 };
 
-const openDefitObj = async ({ id: objId }, type = 'cbed', isForChild) => {
+const openDefitObj = async ({ id: objId }, type, isForChild) => {
   state.loader = true;
   const { assemble } =
-    type === 'cbed'
+    type === ActionObjectTypes.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['assemble'],
           id: objId
@@ -739,7 +750,8 @@ const needs = item => {
 
 const getDeficit = (item, type) => {
   let part_count = freeQuantity(item) + (item?.collected || 0);
-  if (type !== 'cbed') part_count = part_count * item.count_to_obj;
+  if (type !== ActionObjectTypes.cbed)
+    part_count = part_count * item.count_to_obj;
 
   const part_needs = needs(item);
   return morePlusNums(part_count - part_needs);
@@ -772,7 +784,8 @@ const openOperationPathMetall = async detal => {
  * Получаем % готовности
  */
 const getPrecentDone = (item, type) => {
-  const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
+  const sclad_issue =
+    type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
   if (!sclad_issue) return `0%`;
 
   return precentWorksAsOperation(sclad_issue);
