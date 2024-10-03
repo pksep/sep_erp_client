@@ -25,6 +25,7 @@
           }
         }"
         @scroll="nextTick(() => callPagination)"
+        ref="scroll"
       >
         <Tables
           :documents="state.filesByParams"
@@ -73,6 +74,7 @@ const state = reactive({
 });
 
 const allFilesLink = ref();
+const scroll = ref(null);
 
 const getFilesToClick = file => {
   emit('getFilesToClick', file);
@@ -108,6 +110,8 @@ const changeCategoriesType = async (item: string): void => {
 };
 
 const getType = async (types, e = state.targetLink, isSwitch = true) => {
+  scroll.value.scrollToTop();
+
   if (isSwitch) {
     switch (e.textContent) {
       case 'Все':
