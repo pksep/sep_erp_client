@@ -419,6 +419,7 @@
     />
     <ModalMark
       v-if="state.assembleId"
+      :mark-index="state.markIndex"
       :key="state.markKey"
       :tOperationId="state.assembleTOId"
       :id="state.assembleId"
@@ -500,6 +501,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: true,
+  markIndex: null,
   assembleId: null,
   assembleTOId: null,
   itemFiles: [],
@@ -642,6 +644,7 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = ass => {
+  state.markIndex = ass.current.idx;
   state.assembleTOId = ass.current.tOperationId;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);

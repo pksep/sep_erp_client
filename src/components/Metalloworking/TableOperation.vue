@@ -493,6 +493,7 @@
     <ModalMark
       v-if="state.metalId"
       :id="state.metalId"
+      :mark-index="state.markIndex"
       :tOperationId="state.metalTOperationId"
       :key="state.markKey"
       :typeIzd="ProductionOperationType.metalworking"
@@ -586,7 +587,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: false,
-
+  markIndex: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   descriptionKey: null,
@@ -846,6 +847,7 @@ const responsible = metal => {
 const addMark = metal => {
   state.markKey = random(1, 999);
   state.metalId = metal.id;
+  state.markIndex = metal.current.idx;
   state.metalTOperationId = metal.current.tOperationId;
 };
 
