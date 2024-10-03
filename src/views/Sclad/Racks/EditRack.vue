@@ -26,7 +26,7 @@
             />
           </label>
           <label for="y-size" class="label">
-            кол-во полок
+            Кол-во полок
             <input
               id="y-size"
               type="number"
@@ -39,7 +39,7 @@
         </div>
       </div>
       <div class="table">
-        <table class="center">
+        <table class="center" id="qr_table">
           <tr>
             <th
               class="width"
@@ -82,7 +82,18 @@
                 />
               </template>
               <template v-else>
-                П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
+                <div v-if="!state.isPrint">
+                  П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
+                </div>
+                <div v-else>
+                  1
+                  <qrcode-vue
+                    :value="`/cell/${state.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
+                    :size="100"
+                    level="H"
+                    render-as="svg"
+                  />
+                </div>
               </template>
             </td>
           </tr>
@@ -90,6 +101,13 @@
       </div>
       <div class="btn-control">
         <button class="btn-small btn-add" @click="updateRack">Сохранить</button>
+        <button
+          class="btn-small btn-add"
+          v-if="!state.isRackChanged"
+          @click="generateQRTable"
+        >
+          Сгенерировать QR
+        </button>
       </div>
     </div>
     <Loader v-if="state.loader" />
@@ -97,11 +115,13 @@
 </template>
 <script setup lang="ts">
 import { useRackStore } from '@/stores/rack';
-import { computed, onBeforeMount, reactive } from 'vue';
+import { computed, nextTick, onBeforeMount, reactive } from 'vue';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { isValidNumber } from '@/utils/methods';
 import { showMessage } from '@/utils';
+import print from 'print-js';
 import { useRoute, useRouter } from 'vue-router';
+import QrcodeVue from 'qrcode.vue';
 
 const rackStore = useRackStore();
 const router = useRouter();
@@ -109,6 +129,8 @@ const route = useRoute();
 
 const state = reactive({
   loader: false,
+  isRackChanged: false,
+  isPrint: false,
   deept: 1,
   size: {
     x: null,
@@ -120,24 +142,29 @@ const state = reactive({
 });
 
 const shelfSizeChange = () => {
-  if (state.size.x > 0 && state.size.y > 0)
+  if (state.size.x > 0 && state.size.y > 0) {
+    state.isRackChanged = true;
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
+  }
 };
 
 const validateXSize = event => {
   if (isValidNumber(event, state.size.x)) {
+    state.isRackChanged = true;
     state.size.x = Number(event.target.value);
   }
 };
 
 const validateDeeptSize = event => {
   if (isValidNumber(event, state.deept)) {
+    state.isRackChanged = true;
     state.deept = Number(event.target.value);
   }
 };
 
 const validateYSize = event => {
   if (isValidNumber(event, state.size.y)) {
+    state.isRackChanged = true;
     state.size.y = Number(event.target.value);
   }
 };
@@ -154,6 +181,7 @@ const validateHeigth = (event, indexToChangeHeight) => {
           shelfIndex === indexToChangeHeight ? newVal : currentShelf.height
       };
     });
+    state.isRackChanged = true;
   }
 };
 
@@ -172,7 +200,24 @@ const validateWidth = (event, indexToChangeWidth) => {
         })
       };
     });
+    state.isRackChanged = true;
   }
+};
+
+const generateQRTable = async () => {
+  state.isPrint = true;
+  await nextTick();
+  print({
+    printable: 'qr_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button'],
+    documentTitle: `Стеллаж - №${state.rackRouterId}`,
+    font_size: '10pt',
+    onLoadingEnd: () => {
+      state.isPrint = false;
+    }
+  });
 };
 
 const updateRack = async () => {
@@ -187,11 +232,12 @@ const updateRack = async () => {
 
   if (res.id) {
     showMessage('', 'Стеллаж создан обновлен', '');
+    state.isRackChanged = false;
     setTimeout(() => {
       router.push({
         path: `/racks/edit/${res.id}`
       });
-    }, 3000);
+    }, 1000);
   }
 };
 

@@ -26,7 +26,7 @@
             />
           </label>
           <label for="y-size" class="label">
-            кол-во полок
+            Кол-во полок
             <input
               id="y-size"
               type="number"
@@ -82,12 +82,7 @@
                 />
               </template>
               <template v-else>
-                П{{ state.shelfs.length - (yIndex - 1) }}-{{
-                  xIndex - 1
-                }}
-                В/Ш-{{ state.shelfs[yIndex - 1].height }}/{{
-                  state.shelfs[0].cells[xIndex - 2].width
-                }}
+                П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
               </template>
             </td>
           </tr>
