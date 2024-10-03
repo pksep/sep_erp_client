@@ -10,6 +10,7 @@
 
       <YDropdown
         width="354px"
+        :defaultOption="state.dropdownDefaultValue"
         :options="state.categories"
         @click="item => changeCategoriesType(item)"
       />
@@ -70,7 +71,8 @@ const state = reactive({
     'Конструкторская документация (тип КД)',
     'Чертежи (тип ЧЖ)',
     'Сопутствующие документы (тип СД)'
-  ]
+  ],
+  dropdownDefaultValue: ''
 });
 
 const allFilesLink = ref();
@@ -116,15 +118,19 @@ const getType = async (types, e = state.targetLink, isSwitch = true) => {
     switch (e.textContent) {
       case 'Все':
         types = 'all';
+        state.dropdownDefaultValue = state.categories[0];
         break;
       case 'Архив':
         types = 'ban';
+        state.dropdownDefaultValue = state.categories[0];
         break;
       case 'Без связи':
         types = 'noTies';
+        state.dropdownDefaultValue = state.categories[0];
         break;
       case 'Без типа':
         types = 'nonType';
+        state.dropdownDefaultValue = state.categories[0];
         break;
       default:
         break;
