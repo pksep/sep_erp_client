@@ -219,7 +219,6 @@ const unmount_marks_create = result => {
 const addMark = operation => {
   state.isUpdate = false;
   state.set_operation = operation;
-  console.log(operation.idx);
   const obj = {
     ...operation,
     ...props.izdeles,
