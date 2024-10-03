@@ -255,6 +255,8 @@ watch(
   async () => {
     state.loader = true;
     shipmentsStore.clearShipments();
+    state.currentPage = 0;
+    state.searchString = '';
     await updateData();
     state.loader = false;
   }
@@ -449,10 +451,12 @@ const updateData = async () => {
   state.loader = false;
 };
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getShipments.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const callPagination = event => {
