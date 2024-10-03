@@ -205,7 +205,7 @@ const updateData = async () => {
     isFilteredByOwn: state.filtereByOwn,
     isFilteredByAttention: state.filterByAttention
   };
-  if (!props.instans) {
+  if (props.instans) {
     data.instance_type = props.instans;
   }
   await emit('paginationfunction', data);
