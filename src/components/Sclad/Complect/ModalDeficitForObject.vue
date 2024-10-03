@@ -89,7 +89,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
-              <td class="hover" @dblclick="openDefitObj(item)">
+              <td class="hover" @dblclick="openDefitObj(item, 'cbed', true)">
                 {{ item.designation }}
               </td>
               <td class="hover" @dblclick="setObject(item, 'cbed')">
@@ -361,12 +361,24 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
+      :prevIzd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
-      :prevIzd="{
-        id: state.izdel.id,
-        type: state.assembly.type_izd
-      }"
     />
+
+    <ModalDeficitForObjectChild
+      :assemblyIdProps="state.selectAssemblyId"
+      :key="state.keyDefKomplectObjectChild"
+      v-if="
+        state.selectAssemblyId && state.keyDefKomplectObjectChild && state.izdel
+      "
+      :prevIzd="
+        state.prevIzdArray.concat({
+          id: state.izdel.id,
+          type: state.assembly.type_izd
+        })
+      "
+    />
+
     <ModalDeepDeficitForObject
       :assembly="copyObject(state.assembly)"
       v-if="state.keyDeepDeficitForObject"
@@ -406,6 +418,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
+import ModalDeficitForObjectChild from '@/components/Sclad/Complect/ModalDeficitForObject';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
@@ -426,7 +439,9 @@ const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 
-const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {});
+const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
+  prevIzd: () => []
+});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -434,6 +449,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   izdel: null,
   loader: true,
+  prevIzdArray: [],
 
   parametrs_detal: null,
   detalModalKey: null,
@@ -442,6 +458,7 @@ const state = reactive({
 
   selectAssemblyId: null,
   keyDefKomplectObject: null,
+  keyDefKomplectObjectChild: null,
   keyDeepDeficitForObject: null,
 
   assembly_props: null,
@@ -666,7 +683,7 @@ const printInit = () => {
   } as any);
 };
 
-const openDefitObj = async ({ id: objId }, type = 'cbed') => {
+const openDefitObj = async ({ id: objId }, type = 'cbed', isForChild) => {
   state.loader = true;
   const { assemble } =
     type === 'cbed'
@@ -687,7 +704,11 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
 
       return setTimeout(() => {
         state.selectAssemblyId = assemblyId;
-        state.keyDefKomplectObject = random(1, 999);
+        if (isForChild) {
+          state.keyDefKomplectObjectChild = random(1, 999);
+        } else {
+          state.keyDefKomplectObject = random(1, 999);
+        }
       }, 1000);
     }
   }
@@ -695,8 +716,9 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
 };
 
 const destroyLocal = async () => {
-  if (props.prevIzd) {
-    await openDefitObj(props.prevIzd, props.prevIzd.type);
+  const lastPrevIzd = state.prevIzdArray.pop();
+  if (lastPrevIzd) {
+    await openDefitObj(lastPrevIzd, lastPrevIzd.type, false);
   } else {
     return destroyModalF('unmount');
   }
@@ -768,6 +790,8 @@ const initFetch = async () => {
 
   state.assembly = assembly;
   state.izdel = state.assembly.cbed;
+
+  state.prevIzdArray = props.prevIzd.slice(0);
 
   try {
     state.loader = true;
