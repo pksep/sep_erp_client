@@ -125,7 +125,7 @@
             >
               <img
                 src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(ass?.cbed)"
+                @click="returnShipmentsDateModal(ass)"
                 class="link_img"
                 atl="Показать"
               />
@@ -447,11 +447,13 @@ const showOperationLength = obj => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd.id) return false;
+
+  state.selectedAss = izd;
   state.typeForShipment =
     state.selectedAss?.type_izd === EntityTypes.cbed
       ? EntityTypes.cbed
       : EntityTypes.product;
-  state.idForSchipment = izd.id;
+  state.idForSchipment = izd.cbed.id;
   state.shipmentKey = random(1, 999);
 };
 
