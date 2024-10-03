@@ -25,6 +25,7 @@
           }
         }"
        @scroll="nextTick(callPagination())"
+       ref="scroll"
       >
         <div
           class="table-yui-kit__border"
@@ -83,6 +84,7 @@ const state = reactive({
   loader: false
 });
 const scrollRef = ref(null);
+const scroll = ref(null);
 
 watch(
   () => props.listDetal,
@@ -90,6 +92,7 @@ watch(
     state.loader = true;
     clearFilters();
     await updateData();
+    scroll.value.scrollTop = 0;
     state.loader = false;
   }
 );
@@ -99,6 +102,7 @@ watch(
     state.loader = true;
     clearFilters();
     await updateData();
+    scroll.value.scrollTop = 0;
     state.loader = false;
   }
 );
