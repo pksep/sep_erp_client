@@ -24,7 +24,7 @@
             right: '4px'
           }
         }"
-        @scroll="nextTick(() => callPagination)"
+        @scroll="nextTick(() => callPagination())"
         ref="scroll"
       >
         <Tables
@@ -192,7 +192,7 @@ const callPagination = event => {
     allFilesLength: state.filesByParams.length,
     changeIsScrol: changeScroll,
     isScrolling: state.isScrolling,
-    scrollElement: '.file-window__table > div:first-child',
+    scrollElement: '.file-window__table',
     el: document
   });
 };
