@@ -62,8 +62,7 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const detalStore = useDetalStore();
 
-const props = withDefaults(defineProps<ITableDetalProps>(), {
-});
+const props = withDefaults(defineProps<ITableDetalProps>(), {});
 
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 
@@ -79,6 +78,7 @@ const basePaginationTable = ref(null);
 watch(
   () => props.filterParams,
   () => {
+    basePaginationTable.value.scrollToTop();
     updateDataFetch();
   },
   { deep: true }
@@ -90,6 +90,7 @@ const unmountPagination = (data: IUnmountPagination): void => {
 };
 
 const updateDataFetch = async (): Promise<void> => {
+  state.loader = true;
   basePaginationTable.value.clearFilters();
   const parametrs = {
     ...state.unmounPaginationData,
@@ -99,6 +100,7 @@ const updateDataFetch = async (): Promise<void> => {
   };
 
   await detalStore.getAllDetalPagination(parametrs);
+  state.loader = false;
 };
 
 onMounted(async () => {

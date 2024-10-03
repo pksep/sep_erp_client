@@ -14,9 +14,9 @@
         </span>
       </span>
     </div>
-    <div :class="`base-pagination-table ${props.type}`" ref="scrollRef">
-      <MiniLoader v-if="state.loader" />
+    <div :class="`base-pagination-table ${props.type}`">
       <h3>{{ props.title }}</h3>
+      <MiniLoader v-if="state.loader" />
       <YScroll
         :style="{ width: props.width, height: '62vh' }"
         :railStyle="{
@@ -24,13 +24,10 @@
             right: '4px'
           }
         }"
-       @scroll="nextTick(callPagination())"
-       ref="scroll"
+        @scroll="nextTick(() => callPagination())"
+        ref="scroll"
       >
-        <div
-          class="table-yui-kit__border"
-          :style="{width: '26.9vw'}"
-        >
+        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <slot name="header"></slot>
@@ -59,7 +56,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
+import { onMounted, reactive, watch, ref, nextTick } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import {
   IBasePaginationTableProps,
@@ -83,7 +80,7 @@ const state = reactive({
   isScrolling: false,
   loader: false
 });
-const scrollRef = ref(null);
+
 const scroll = ref(null);
 
 watch(
@@ -92,7 +89,7 @@ watch(
     state.loader = true;
     clearFilters();
     await updateData();
-    scroll.value.scrollTop = 0;
+    scroll.value.scrollToTop();
     state.loader = false;
   }
 );
@@ -102,7 +99,7 @@ watch(
     state.loader = true;
     clearFilters();
     await updateData();
-    scroll.value.scrollTop = 0;
+    scroll.value.scrollToTop();
     state.loader = false;
   }
 );
@@ -132,6 +129,7 @@ const keySearch = async string => {
   state.searchData = string.trim();
   state.currentPage = 1;
   await updateData();
+  scroll.value.scrollToTop();
   state.loader = false;
 };
 
@@ -148,21 +146,19 @@ const paginationFetch = async () => {
 };
 
 const callPagination = event => {
-  if (scrollRef.value) {
-    state.loader = true;
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      filesCount: props.totalItemsCount,
-      allFilesLength: props.itemsLength,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
-      scrollElement: `.${props.type}`,
-      el: document
-    });
+  state.loader = true;
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: props.totalItemsCount,
+    allFilesLength: props.itemsLength,
+    changeIsScrol: changeScroll,
+    isScrolling: state.isScrolling,
+    scrollElement: `.${props.type}`,
+    el: document
+  });
 
-    state.loader = false;
-  }
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -170,24 +166,11 @@ onMounted(async () => {
   clearFilters();
   await updateData();
   state.loader = false;
-  scrollRef.value = document.querySelector(`.${props.type}`);
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
-});
-
-onUnmounted(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
 });
 
 defineExpose({
-  clearFilters
+  clearFilters,
+  scrollToTop: scroll.value?.scrollToTop()
 });
 </script>
 <style scoped>

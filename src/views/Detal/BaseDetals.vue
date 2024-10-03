@@ -60,17 +60,17 @@
     @close="state.dialogOpen = false"
   >
     <template v-for="element in createDialogElements" :key="element.text">
-    <RouterLink :to="element.href">
-      <YCard class="detailsdb-dialog__card">
-        <YIcon
-          class="detailsdb-dialog__icon"
-          :class="{ assembly: element.icon === 'base-of-assembly-units' }"
-          :name="element.icon"
-          color="#77A6FF"
-        />
+      <RouterLink :to="element.href">
+        <YCard class="detailsdb-dialog__card">
+          <YIcon
+            class="detailsdb-dialog__icon"
+            :class="{ assembly: element.icon === 'base-of-assembly-units' }"
+            :name="element.icon"
+            color="#77A6FF"
+          />
           {{ element.text }}
-      </YCard>
-    </RouterLink>
+        </YCard>
+      </RouterLink>
     </template>
   </YDialog>
   <ModalDetal
