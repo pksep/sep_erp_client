@@ -271,6 +271,7 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectedAss.id"
       :key="state.keyDefKomplectObject"
+      :prev-izd="[]"
       v-if="state.selectedAss && state.keyDefKomplectObject"
     />
     <ModalProduct
