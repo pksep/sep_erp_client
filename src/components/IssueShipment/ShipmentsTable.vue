@@ -244,7 +244,7 @@ const state = reactive({
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
-  keyAddWaybill: random(1, 999),
+  keyAddWaybill: null,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(() => shipmentsStore.getShipments)
@@ -338,6 +338,7 @@ const openWaybillModal = async shipments => {
     id: productId,
     type_izd: 'prod'
   });
+  state.keyAddWaybill = random(1, 999);
   state.selectedAss = assembly;
   state.loader = false;
 };
