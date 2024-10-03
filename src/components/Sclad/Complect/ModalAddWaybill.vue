@@ -506,9 +506,9 @@
                   }}</span>
                 </td>
                 <td v-else :class="'work_operation tooltip center'">
-                  <span>{{
-                    precentWorks(getOneWorks(det.metaloworking))
-                  }}</span>
+                  <span
+                    >{{ precentWorks(getOneWorks(det.metaloworking)) }}
+                  </span>
                 </td>
                 <!-- Готовность -->
                 <td class="center">
@@ -1090,10 +1090,7 @@ const morePlusNums = nums => {
   return lessPlusNum(nums);
 };
 
-const precentWorks = work => {
-  if (!work) return 0 + '%';
-  return work.precentCreated + '%';
-};
+const precentWorks = work => (work?.precentCreated || 0) + '%';
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
   state.typeForShipment = type;
