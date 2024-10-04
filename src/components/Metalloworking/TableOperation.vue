@@ -1,6 +1,13 @@
 <template>
   <div>
-    <div @scroll="callPagination" class="scroll-table">
+    <div
+      @scroll="callPagination"
+      class="scroll-table"
+      :style="{
+        height: 100 + state.getMetaloworkings.length * 100 + 'px',
+        minHeight: 500 + 'px'
+      }"
+    >
       <table id="tablebody">
         <tbody :class="state.css.tbody_header">
           <tr>
@@ -933,7 +940,7 @@ defineExpose({
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 95vh !important;
+  max-height: 95vh;
   overflow-y: scroll;
 }
 th {
