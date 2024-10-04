@@ -340,7 +340,7 @@ onMounted(async () => {
     await operationStore.getAllTypeOperations();
 
     state.izd = await marksStore.fetchGetDataModelMarkObject({
-      index: props.markIndex,
+      operationId: props.operationId,
       id: props.id,
       typeIzd: props.typeIzd,
       tOperationId: props.tOperationId

@@ -17,7 +17,7 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
-  markIndex?: number;
+  operationId?: number;
   id?: number;
   typeIzd?: ProductionOperationType;
   tOperationId?: number;

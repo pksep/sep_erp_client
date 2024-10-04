@@ -145,7 +145,7 @@
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
-      :mark-index="state.markIndex"
+      :operation-id="state.operationId"
       :id="state.objId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
@@ -182,7 +182,7 @@ const state = reactive({
   mark_key: null,
   markId: null,
   isUpdate: null,
-  markIndex: null,
+  operationId: null,
   mark_data: null,
   objId: null,
   objOperationId: null,
@@ -222,14 +222,14 @@ const addMark = operation => {
   const obj = {
     ...operation,
     ...props.izdeles,
-    markIndex: operation.idx,
+    operationId: operation.id,
     description: operation.description,
     operation_id: operation.id,
     mark: operation.marks
   };
   state.mark_key = random(1, 999);
   state.objId = props.izdeles.id;
-  state.markIndex = operation.idx;
+  state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = obj;
 };
