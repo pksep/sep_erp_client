@@ -28,27 +28,31 @@
           <div>
             <h3>Комплектация</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th>Ед.</th>
-                <th>Кол-вл</th>
-              </tr>
-              <tr>
-                <th colspan="4">Расходные материалы (Тип РМ)</th>
-              </tr>
-              <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.designation }}</td>
-                <td>{{ material.name }}</td>
-                <td>
-                  <span v-if="material.units == 1"> шт</span>
-                  <span v-if="material.units == 2"> л </span>
-                  <span v-if="material.units == 3"> кг</span>
-                  <span v-if="material.units == 4"> м </span>
-                  <span v-if="material.units == 5"> м.куб</span>
-                </td>
-                <td>{{ material.quantity }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                  <th>Ед.</th>
+                  <th>Кол-вл</th>
+                </tr>
+                <tr>
+                  <th colspan="4">Расходные материалы (Тип РМ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="material in state.materialList" :key="material.mat">
+                  <td>{{ material.designation }}</td>
+                  <td>{{ material.name }}</td>
+                  <td>
+                    <span v-if="material.units == 1"> шт</span>
+                    <span v-if="material.units == 2"> л </span>
+                    <span v-if="material.units == 3"> кг</span>
+                    <span v-if="material.units == 4"> м </span>
+                    <span v-if="material.units == 5"> м.куб</span>
+                  </td>
+                  <td>{{ material.quantity }}</td>
+                </tr>
+              </tbody>
             </table>
             <ModalBaseMaterial
               :key="state.modalMaterialKey"

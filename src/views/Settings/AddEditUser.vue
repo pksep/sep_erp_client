@@ -77,48 +77,54 @@
         <div class="addedit-docks">
           <h3>Контактные данные</h3>
           <table>
-            <tr>
-              <th rowspan="1" scope="row" style="width: 250px">
-                Постоянный адрес проживания
-              </th>
-              <td style="width: 260px">
-                <input type="text" v-model="obj.adress" />
-              </td>
-            </tr>
-            <tr>
-              <th rowspan="1" scope="row">Адрес по прописке</th>
-              <td>
-                <input type="text" v-model="obj.adressProps" />
-              </td>
-            </tr>
-            <tr>
-              <th rowspan="1" scope="row">Моб. телефон</th>
-              <td>
-                <input type="text" v-model="obj.phone" />
-              </td>
-            </tr>
-            <tr>
-              <th rowspan="1" scope="row">Эл. почта</th>
-              <td>
-                <input type="text" v-model="obj.email" />
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th rowspan="1" scope="row" style="width: 250px">
+                  Постоянный адрес проживания
+                </th>
+                <td style="width: 260px">
+                  <input type="text" v-model="obj.adress" />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="1" scope="row">Адрес по прописке</th>
+                <td>
+                  <input type="text" v-model="obj.adressProps" />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="1" scope="row">Моб. телефон</th>
+                <td>
+                  <input type="text" v-model="obj.phone" />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="1" scope="row">Эл. почта</th>
+                <td>
+                  <input type="text" v-model="obj.email" />
+                </td>
+              </tr>
+            </thead>
           </table>
         </div>
         <div class="addedit-docks">
           <h3>Документы</h3>
           <table>
-            <tr>
-              <th class="width-350" style="width: 520px">Файл</th>
-            </tr>
-            <tr
-              v-for="file in state.file_base"
-              class="td-row"
-              @click="setDocs(file)"
-              :key="file"
-            >
-              <td>{{ file.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th class="width-350" style="width: 520px">Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="file in state.file_base"
+                class="td-row"
+                @click="setDocs(file)"
+                :key="file"
+              >
+                <td>{{ file.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div style="height: 50px">
             <FileLoader

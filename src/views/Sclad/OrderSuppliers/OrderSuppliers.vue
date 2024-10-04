@@ -28,24 +28,26 @@
         style="width: 99%; height: 550px"
       >
         <table>
-          <tr class="fixed_table_10">
-            <th>№ Заказа</th>
-            <th>Дата создания</th>
-            <th>Наименование поставщика</th>
-            <th>№ счета и Дата</th>
-            <th>Сумма, руб.</th>
-            <th>Дата прихода</th>
-            <th>Статус</th>
-            <th>Подробнее</th>
-          </tr>
-          <tr>
-            <td colspan="4">
-              <Search
-                :placeholder="'Поиск по Наименованию или Артиклу'"
-                @unmount="keySearch"
-              />
-            </td>
-          </tr>
+          <thead>
+            <tr class="fixed_table_10">
+              <th>№ Заказа</th>
+              <th>Дата создания</th>
+              <th>Наименование поставщика</th>
+              <th>№ счета и Дата</th>
+              <th>Сумма, руб.</th>
+              <th>Дата прихода</th>
+              <th>Статус</th>
+              <th>Подробнее</th>
+            </tr>
+            <tr>
+              <td colspan="4">
+                <Search
+                  :placeholder="'Поиск по Наименованию или Артиклу'"
+                  @unmount="keySearch"
+                />
+              </td>
+            </tr>
+          </thead>
           <tbody v-for="order of state.getAllDeliveries" :key="order">
             <tr
               class="td-row"

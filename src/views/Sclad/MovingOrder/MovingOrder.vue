@@ -10,68 +10,74 @@
     <div style="width: fit-content">
       <div class="scroll-table" style="width: 99%">
         <table>
-          <tr>
-            <th><unicon name="check" fill="royalblue" /></th>
-            <th>№ Перемещения</th>
-            <th>Дата перемещения</th>
-            <th>отправитель</th>
-            <th>Получатель</th>
-            <th>Примечание</th>
-            <th>Подробности</th>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="order of state.getAllDeliveries"
-            @click="
-              e => selectOrder(order, (e.target as HTMLElement).parentElement)
-            "
-            :key="order"
-          >
-            <td>{{ order.name }}</td>
-            <td>{{ order.date_create }}</td>
-            <td>{{ order.provider.name }}</td>
-            <td>{{ order.number_check }}</td>
-            <td>{{ order.count }}</td>
-            <td>{{ order.date_shipments }}</td>
-            <td>Заказано</td>
-            <td class="center tooltip" @mousemove="getDetals(order)">
-              <div class="tooltiptext">
-                <table>
-                  <tr>
-                    <th>Обозначение</th>
-                    <th>Наименование</th>
-                    <th>ЕИ</th>
-                    <th>Кол-во</th>
-                    <th>Сумма, руб (за шт.)</th>
-                    <th>Примечание</th>
-                  </tr>
-                  <tr
-                    v-for="material of state.detals_order"
-                    :key="material"
-                    class="td-row"
-                  >
-                    <td>{{ material.designation }}</td>
-                    <td>{{ material.name }}</td>
-                    <td v-html="material.ez"></td>
-                    <td>{{ material.kol }}</td>
-                    <td class="tooltip">
-                      {{ material.sum }}
-                      <span class="tooltiptext"
-                        >Общая сумма:
-                        {{ Number(material.kol) * Number(material.sum) }}</span
-                      >
-                    </td>
-                    <td>{{ material.description }}</td>
-                  </tr>
-                </table>
-              </div>
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th><unicon name="check" fill="royalblue" /></th>
+              <th>№ Перемещения</th>
+              <th>Дата перемещения</th>
+              <th>отправитель</th>
+              <th>Получатель</th>
+              <th>Примечание</th>
+              <th>Подробности</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="td-row"
+              v-for="order of state.getAllDeliveries"
+              @click="
+                e => selectOrder(order, (e.target as HTMLElement).parentElement)
+              "
+              :key="order"
+            >
+              <td>{{ order.name }}</td>
+              <td>{{ order.date_create }}</td>
+              <td>{{ order.provider.name }}</td>
+              <td>{{ order.number_check }}</td>
+              <td>{{ order.count }}</td>
+              <td>{{ order.date_shipments }}</td>
+              <td>Заказано</td>
+              <td class="center tooltip" @mousemove="getDetals(order)">
+                <div class="tooltiptext">
+                  <table>
+                    <tr>
+                      <th>Обозначение</th>
+                      <th>Наименование</th>
+                      <th>ЕИ</th>
+                      <th>Кол-во</th>
+                      <th>Сумма, руб (за шт.)</th>
+                      <th>Примечание</th>
+                    </tr>
+                    <tr
+                      v-for="material of state.detals_order"
+                      :key="material"
+                      class="td-row"
+                    >
+                      <td>{{ material.designation }}</td>
+                      <td>{{ material.name }}</td>
+                      <td v-html="material.ez"></td>
+                      <td>{{ material.kol }}</td>
+                      <td class="tooltip">
+                        {{ material.sum }}
+                        <span class="tooltiptext"
+                          >Общая сумма:
+                          {{
+                            Number(material.kol) * Number(material.sum)
+                          }}</span
+                        >
+                      </td>
+                      <td>{{ material.description }}</td>
+                    </tr>
+                  </table>
+                </div>
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="btn-control">

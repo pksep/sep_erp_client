@@ -153,65 +153,69 @@
       <div>
         <h3>Параметры</h3>
         <table class="tables_bf">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr
-            class="tr_haracteristic td-row"
-            v-for="(par, inx) in state.obj.parametrs"
-            :key="par.name + inx"
-            @click="state.selectParametrs = { par, inx }"
-          >
-            <td>
-              <input
-                type="text"
-                :value="par.name"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'name',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="par.ez"
-                style="width: 50px; text-align: center"
-                class="inputs-small small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'ez',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="par.znach"
-                style="width: 50px; text-align: center"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'znach',
-                      inx
-                    )
-                "
-              />
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th>Значение</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="tr_haracteristic td-row"
+              v-for="(par, inx) in state.obj.parametrs"
+              :key="par.name + inx"
+              @click="state.selectParametrs = { par, inx }"
+            >
+              <td>
+                <input
+                  type="text"
+                  :value="par.name"
+                  class="inputs-small"
+                  @change="
+                    e =>
+                      changeParametrs(
+                        (e.target as HTMLInputElement).value,
+                        'name',
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  :value="par.ez"
+                  style="width: 50px; text-align: center"
+                  class="inputs-small small"
+                  @change="
+                    e =>
+                      changeParametrs(
+                        (e.target as HTMLInputElement).value,
+                        'ez',
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  :value="par.znach"
+                  style="width: 50px; text-align: center"
+                  class="inputs-small"
+                  @change="
+                    e =>
+                      changeParametrs(
+                        (e.target as HTMLInputElement).value,
+                        'znach',
+                        inx
+                      )
+                  "
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
         <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-add btn-small" @click="addParametrs">

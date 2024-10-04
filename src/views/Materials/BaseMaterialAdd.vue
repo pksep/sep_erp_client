@@ -239,23 +239,28 @@
           <h3>Поставщики</h3>
 
           <table class="table_provider">
-            <tr>
-              <th style="width: 30px">
-                <unicon name="glass-tea" fill="#ee0942d0" width="15" />
-              </th>
-              <th>ИНН</th>
-              <th>Наименование</th>
-            </tr>
-            <tr v-for="prov in state.providers" :key="prov">
-              <td
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              >
-                <p class="checkbox_block_del" @click="delProvider(prov)"></p>
-              </td>
-              <td>{{ prov.inn }}</td>
-              <td>{{ prov.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th style="width: 30px">
+                  <unicon name="glass-tea" fill="#ee0942d0" width="15" />
+                </th>
+                <th>ИНН</th>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr v-for="prov in state.providers" :key="prov">
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p class="checkbox_block_del" @click="delProvider(prov)"></p>
+                </td>
+                <td>{{ prov.inn }}</td>
+                <td>{{ prov.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control" v-if="state.hasAcess" style="width: 84%">
             <button class="btn-small btn-add" @click="addProvider">

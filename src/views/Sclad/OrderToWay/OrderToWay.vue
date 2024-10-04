@@ -9,72 +9,80 @@
         <TableObjects @unmount="unmount_table" />
 
         <table>
-          <tr>
-            <th>№</th>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th style="width: 10px">Планируемый приход</th>
-            <th>Дата прихода</th>
-            <th style="width: 120px">
-              План. остаток после план прихода и план. расхода
-            </th>
-            <th>Поставщик</th>
-            <th>№ счета</th>
-          </tr>
-          <tr
-            v-for="(subtypeMaterial, inx) of state.getAllMaterials"
-            :key="subtypeMaterial"
-          >
-            <td class="center">{{ (state.inxMet = inx + 1) }}</td>
-            <td
-              @click="e => setMaterial(subtypeMaterial, e.target)"
-              class="td-row"
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th style="width: 10px">Планируемый приход</th>
+              <th>Дата прихода</th>
+              <th style="width: 120px">
+                План. остаток после план прихода и план. расхода
+              </th>
+              <th>Поставщик</th>
+              <th>№ счета</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(subtypeMaterial, inx) of state.getAllMaterials"
+              :key="subtypeMaterial"
             >
-              {{ subtypeMaterial.name }}
-            </td>
-            <td class="center" v-html="getComing(subtypeMaterial, 'ez')"></td>
-            <td class="center">{{ getComing(subtypeMaterial, 'kol') }}</td>
-            <td class="center">
-              {{
-                subtypeMaterial.dev ? subtypeMaterial.dev.date_shipments : ''
-              }}
-            </td>
-            <td class="center">{{ materialOstat(subtypeMaterial) }}</td>
-            <td>
-              {{
-                subtypeMaterial && subtypeMaterial.dev
-                  ? subtypeMaterial?.dev?.provider?.name
-                  : ''
-              }}
-            </td>
-            <td
-              @click="
-                subtypeMaterial.dev
-                  ? openCheck(subtypeMaterial.dev.documents)
-                  : false
-              "
-              class="select_span_href"
-            >
-              {{ subtypeMaterial.dev ? subtypeMaterial.dev.number_check : '' }}
-            </td>
-          </tr>
+              <td class="center">{{ (state.inxMet = inx + 1) }}</td>
+              <td
+                @click="e => setMaterial(subtypeMaterial, e.target)"
+                class="td-row"
+              >
+                {{ subtypeMaterial.name }}
+              </td>
+              <td class="center" v-html="getComing(subtypeMaterial, 'ez')"></td>
+              <td class="center">{{ getComing(subtypeMaterial, 'kol') }}</td>
+              <td class="center">
+                {{
+                  subtypeMaterial.dev ? subtypeMaterial.dev.date_shipments : ''
+                }}
+              </td>
+              <td class="center">{{ materialOstat(subtypeMaterial) }}</td>
+              <td>
+                {{
+                  subtypeMaterial && subtypeMaterial.dev
+                    ? subtypeMaterial?.dev?.provider?.name
+                    : ''
+                }}
+              </td>
+              <td
+                @click="
+                  subtypeMaterial.dev
+                    ? openCheck(subtypeMaterial.dev.documents)
+                    : false
+                "
+                class="select_span_href"
+              >
+                {{
+                  subtypeMaterial.dev ? subtypeMaterial.dev.number_check : ''
+                }}
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
 
       <div class="scroll-table" v-if="state.getWorkings.length">
         <table>
-          <tr class="fixed_table_10">
-            <th>№</th>
-            <th>№ Заказа</th>
-            <th>Дата создания</th>
-            <th>Тип Заказа</th>
-            <th>Наименование поставщика</th>
-            <th>№ счета и Дата</th>
-            <th>Сумма, руб.</th>
-            <th>Дата прихода</th>
-            <th>Статус</th>
-            <th>Подробнее</th>
-          </tr>
+          <thead>
+            <tr class="fixed_table_10">
+              <th>№</th>
+              <th>№ Заказа</th>
+              <th>Дата создания</th>
+              <th>Тип Заказа</th>
+              <th>Наименование поставщика</th>
+              <th>№ счета и Дата</th>
+              <th>Сумма, руб.</th>
+              <th>Дата прихода</th>
+              <th>Статус</th>
+              <th>Подробнее</th>
+            </tr>
+          </thead>
           <tbody v-for="(works, inx) of state.getWorkings" :key="works">
             <tr class="td-row" @click="setWorkers(works)">
               <td class="center">

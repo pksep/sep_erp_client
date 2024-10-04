@@ -102,145 +102,147 @@
                 </td>
               </tr>
             </tbody>
-            <tr
-              v-for="(detal, inx) of state.allDetal"
-              :key="detal"
-              class="td-row"
-              @click="setIzdels(detal)"
-            >
-              <td class="center">{{ inx + 1 }}</td>
-              <td>
-                <div
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            <tbody>
+              <tr
+                v-for="(detal, inx) of state.allDetal"
+                :key="detal"
+                class="td-row"
+                @click="setIzdels(detal)"
+              >
+                <td class="center">{{ inx + 1 }}</td>
+                <td>
+                  <div
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block"
+                      @click="e => toProduction(detal, e.target)"
+                    ></p>
+                  </div>
+                </td>
+                <td class="center" npo-copy npo-copy-content>
+                  {{ detal.designation }}
+                </td>
+                <td
+                  class="center"
+                  @dblclick="showInformIzdel(detal.id)"
+                  npo-copy
+                  npo-copy-content
                 >
-                  <p
-                    class="checkbox_block"
-                    @click="e => toProduction(detal, e.target)"
-                  ></p>
-                </div>
-              </td>
-              <td class="center" npo-copy npo-copy-content>
-                {{ detal.designation }}
-              </td>
-              <td
-                class="center"
-                @dblclick="showInformIzdel(detal.id)"
-                npo-copy
-                npo-copy-content
-              >
-                {{ detal.name }}
-              </td>
-              <td class="center">
-                {{
-                  detal.shipments[0]?.date_shipments
-                    ? dateToFormat(detal.shipments[0]?.date_shipments)
-                    : '-'
-                }}
-              </td>
-              <td class="center" @click="returnShipmentsDateModal(detal)">
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
+                  {{ detal.name }}
+                </td>
+                <td class="center">
+                  {{
+                    detal.shipments[0]?.date_shipments
+                      ? dateToFormat(detal.shipments[0]?.date_shipments)
+                      : '-'
+                  }}
+                </td>
+                <td class="center" @click="returnShipmentsDateModal(detal)">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
 
-              <td class="center">{{ detal.deficit }}</td>
-              <!-- Дефицит -->
-              <td
-                class="center min_width-100"
-                @click="openNeedsShipmentsToSclad(detal)"
-              >
-                <a class="href">{{ detal.deficit_by_sclad }} </a>
-              </td>
-              <!-- Потребность по заказам склада -->
-              <td class="center">{{ detal.quantity }}</td>
-              <!-- Количество деталей -->
-              <td class="center min_width-100">
-                {{ detal.remainder_after_coming - detal.min_remaining }}
-              </td>
-              <!-- С учетом прихода Сб. и Изд. -->
-              <td class="center">{{ detal.min_remaining }}</td>
-              <!-- Минимальный остаток -->
-              <td class="center">{{ detal.min_remaining * 3 }}</td>
-              <!-- Рекомендуемый остаток -->
-              <td class="center">{{ returnZnachCPU(detal) }}</td>
-              <!-- ЧПУ --->
-              <td class="center">
-                {{ detal?.parametrs?.preTime.znach || 0 }}
-              </td>
-              <!-- Норма времени (подготовительное) -->
-              <td class="center">
-                {{ detal?.parametrs?.helperTime.znach || 0 }}
-              </td>
-              <!-- Норма времени (вспомогательное) -->
-              <td class="center">
-                {{ detal?.parametrs?.mainTime.znach || 0 }}
-              </td>
-              <!-- Норма времени (основное) -->
-              <td class="center">
-                {{ getTimming(detal.parametrs, detal.shipments_kolvo) }}
-              </td>
-              <!-- Норма времени (общее на парт.) -->
-              <td
-                class="center"
-                contenteditable="true"
-                @keyup="e => alt(e.target)"
-              >
-                {{ detal?.my_kolvo || detal.min_remaining * 3 }}
-              </td>
-              <!-- СВОЕ кол-во -->
-              <td class="center">{{ detal.production_ordered }}</td>
-              <!-- Заказано на производстве -->
-              <td class="center">
-                {{ returnMinPlus(detal.deficit + detal.production_ordered) }}
-              </td>
-              <!-- Дефицит с учетом пр-ва -->
-              <td class="center">
-                {{
-                  detal.production_ordered +
-                  detal.quantity -
-                  detal.deficit_by_sclad
-                }}
-              </td>
-              <!-- Реальный остаток с учетом -->
-              <td
-                v-if="
-                  detal.production_ordered +
+                <td class="center">{{ detal.deficit }}</td>
+                <!-- Дефицит -->
+                <td
+                  class="center min_width-100"
+                  @click="openNeedsShipmentsToSclad(detal)"
+                >
+                  <a class="href">{{ detal.deficit_by_sclad }} </a>
+                </td>
+                <!-- Потребность по заказам склада -->
+                <td class="center">{{ detal.quantity }}</td>
+                <!-- Количество деталей -->
+                <td class="center min_width-100">
+                  {{ detal.remainder_after_coming - detal.min_remaining }}
+                </td>
+                <!-- С учетом прихода Сб. и Изд. -->
+                <td class="center">{{ detal.min_remaining }}</td>
+                <!-- Минимальный остаток -->
+                <td class="center">{{ detal.min_remaining * 3 }}</td>
+                <!-- Рекомендуемый остаток -->
+                <td class="center">{{ returnZnachCPU(detal) }}</td>
+                <!-- ЧПУ --->
+                <td class="center">
+                  {{ detal?.parametrs?.preTime.znach || 0 }}
+                </td>
+                <!-- Норма времени (подготовительное) -->
+                <td class="center">
+                  {{ detal?.parametrs?.helperTime.znach || 0 }}
+                </td>
+                <!-- Норма времени (вспомогательное) -->
+                <td class="center">
+                  {{ detal?.parametrs?.mainTime.znach || 0 }}
+                </td>
+                <!-- Норма времени (основное) -->
+                <td class="center">
+                  {{ getTimming(detal.parametrs, detal.shipments_kolvo) }}
+                </td>
+                <!-- Норма времени (общее на парт.) -->
+                <td
+                  class="center"
+                  contenteditable="true"
+                  @keyup="e => alt(e.target)"
+                >
+                  {{ detal?.my_kolvo || detal.min_remaining * 3 }}
+                </td>
+                <!-- СВОЕ кол-во -->
+                <td class="center">{{ detal.production_ordered }}</td>
+                <!-- Заказано на производстве -->
+                <td class="center">
+                  {{ returnMinPlus(detal.deficit + detal.production_ordered) }}
+                </td>
+                <!-- Дефицит с учетом пр-ва -->
+                <td class="center">
+                  {{
+                    detal.production_ordered +
                     detal.quantity -
-                    detal.deficit_by_sclad >=
-                  detal.min_remaining
-                "
-                class="center min_width-100 success_operation"
-              >
-                Заказано
-              </td>
-              <td v-else class="center min_width-100 work_operation">
-                Не заказано
-              </td>
-              <!-- Статус -->
-              <td class="center min_width-100 work_operation">0 %</td>
-              <!-- Готовность -->
-              <td class="center">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="showTechProcess(detal)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Техпроцесс -->
-              <td class="center">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openDescription(detal.description)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Примечание -->
-            </tr>
+                    detal.deficit_by_sclad
+                  }}
+                </td>
+                <!-- Реальный остаток с учетом -->
+                <td
+                  v-if="
+                    detal.production_ordered +
+                      detal.quantity -
+                      detal.deficit_by_sclad >=
+                    detal.min_remaining
+                  "
+                  class="center min_width-100 success_operation"
+                >
+                  Заказано
+                </td>
+                <td v-else class="center min_width-100 work_operation">
+                  Не заказано
+                </td>
+                <!-- Статус -->
+                <td class="center min_width-100 work_operation">0 %</td>
+                <!-- Готовность -->
+                <td class="center">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="showTechProcess(detal)"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
+                <!-- Техпроцесс -->
+                <td class="center">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="openDescription(detal.description)"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
+                <!-- Примечание -->
+              </tr>
+            </tbody>
           </table>
 
           <div class="container__out-btn-control">

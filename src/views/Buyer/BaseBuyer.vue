@@ -41,27 +41,31 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr
-                      class="td-row"
-                      v-for="rek in state.obj.rekvisit"
-                      :key="rek"
-                    >
-                      <th>{{ rek.name }}</th>
-                      <td>{{ rek.description }}</td>
-                    </tr>
+                    <tbody>
+                      <tr
+                        class="td-row"
+                        v-for="rek in state.obj.rekvisit"
+                        :key="rek"
+                      >
+                        <th>{{ rek.name }}</th>
+                        <td>{{ rek.description }}</td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <div>
                   <h3>Контакты</h3>
                   <table class="table_rek">
-                    <tr
-                      class="td-row"
-                      v-for="cont in state.obj.contact"
-                      :key="cont"
-                    >
-                      <th>{{ cont.initial }}</th>
-                      <th>{{ cont.description }}</th>
-                    </tr>
+                    <tbody>
+                      <tr
+                        class="td-row"
+                        v-for="cont in state.obj.contact"
+                        :key="cont"
+                      >
+                        <th>{{ cont.initial }}</th>
+                        <th>{{ cont.description }}</th>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <div>
@@ -77,17 +81,19 @@
                   <div>
                     <h3>Документы</h3>
                     <table style="width: 100%">
-                      <tr>
-                        <th>Файл</th>
-                      </tr>
-                      <tr
-                        class="td-row"
-                        v-for="doc in state.obj.documents"
-                        :key="doc"
-                        @click="clickDoc(doc)"
-                      >
-                        <td>{{ doc.name }}</td>
-                      </tr>
+                      <tbody>
+                        <tr>
+                          <th>Файл</th>
+                        </tr>
+                        <tr
+                          class="td-row"
+                          v-for="doc in state.obj.documents"
+                          :key="doc"
+                          @click="clickDoc(doc)"
+                        >
+                          <td>{{ doc.name }}</td>
+                        </tr>
+                      </tbody>
                     </table>
                   </div>
                   <h3 class="link_h3">История изменений</h3>
@@ -98,37 +104,41 @@
               <h3>Заказы покупателя</h3>
               <div class="scroll-table" v-if="state?.buyer?.shipments?.length">
                 <table>
-                  <tr>
-                    <th>№ Заказа</th>
-                    <th>Дата заказа</th>
-                    <th>Наименование изделия</th>
-                    <th>Кол-во, шт.</th>
-                    <th>Основание</th>
-                    <th>Дата отгрузки</th>
-                    <th>Примечание</th>
-                    <th>Статус</th>
-                  </tr>
-                  <tr
-                    v-for="shipments in state.buyer.shipments"
-                    :key="shipments"
-                    class="td-row"
-                  >
-                    <td>{{ shipments.number_order }}</td>
-                    <td>{{ dateToFormat(shipments.date_order) }}</td>
-                    <td>{{ returnNameProduct(shipments.productId) }}</td>
-                    <td class="center">{{ shipments.kol }}</td>
-                    <td>{{ shipments.base }}</td>
-                    <td>{{ dateToFormat(shipments.date_shipments) }}</td>
-                    <td class="center">
-                      <img
-                        src="@/assets/img/link.jpg"
-                        @click="openDescription(shipments.description)"
-                        class="link_img"
-                        atl="Показать"
-                      />
-                    </td>
-                    <td>{{ shipments.status }}</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>№ Заказа</th>
+                      <th>Дата заказа</th>
+                      <th>Наименование изделия</th>
+                      <th>Кол-во, шт.</th>
+                      <th>Основание</th>
+                      <th>Дата отгрузки</th>
+                      <th>Примечание</th>
+                      <th>Статус</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="shipments in state.buyer.shipments"
+                      :key="shipments"
+                      class="td-row"
+                    >
+                      <td>{{ shipments.number_order }}</td>
+                      <td>{{ dateToFormat(shipments.date_order) }}</td>
+                      <td>{{ returnNameProduct(shipments.productId) }}</td>
+                      <td class="center">{{ shipments.kol }}</td>
+                      <td>{{ shipments.base }}</td>
+                      <td>{{ dateToFormat(shipments.date_shipments) }}</td>
+                      <td class="center">
+                        <img
+                          src="@/assets/img/link.jpg"
+                          @click="openDescription(shipments.description)"
+                          class="link_img"
+                          atl="Показать"
+                        />
+                      </td>
+                      <td>{{ shipments.status }}</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div v-else>Нет заказов</div>
