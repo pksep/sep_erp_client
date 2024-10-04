@@ -111,10 +111,6 @@
                     <tr>
                       <td>...</td>
                     </tr>
-                    <tr
-                      v-for="(ins, inx) in state.instrumentList"
-                      :key="ins"
-                    ></tr>
                   </tbody>
                 </table>
               </div>

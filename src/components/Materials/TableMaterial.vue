@@ -29,9 +29,8 @@
           </tr>
         </tbody>
         <MiniLoader v-if="state.loader" />
-        <tbody>
+        <tbody v-else>
           <tr
-            v-else
             v-for="mat in items"
             :class="`td-row ${mat?.ban ? 'del_background' : ''} ${state.activeTd === mat.id ? 'td-row-all' : ''}`"
             :key="mat.id"
