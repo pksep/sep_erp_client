@@ -444,7 +444,6 @@ watch(
   () => state.kol,
   (newVal, OldVal) => {
     if (newVal !== OldVal) {
-      console.log('hello', newVal, OldVal);
       state.changeKol = true;
     }
   }
