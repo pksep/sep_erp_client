@@ -64,7 +64,8 @@
           v-if="
             state.hasAcess &&
             state.changeKol &&
-            state.getOneShipments.kol !== state.kol
+            (route.params?.edit !== 'true' ||
+              state.getOneShipments?.kol !== state.kol)
           "
           class="btn-add"
           @click="changeKolStart"
@@ -441,8 +442,11 @@ const state = reactive({
 
 watch(
   () => state.kol,
-  () => {
-    state.changeKol = true;
+  (newVal, OldVal) => {
+    if (newVal !== OldVal) {
+      console.log('hello', newVal, OldVal);
+      state.changeKol = true;
+    }
   }
 );
 
@@ -533,6 +537,7 @@ const unmount_product = async product => {
 
   state.kol = 1;
   state.selectProduct = product;
+  state.changeKol = false;
   state.loader = false;
 };
 
@@ -549,7 +554,7 @@ const changeKolStart = async () => {
   await unmount_product(state.selectProduct);
 
   state.kol = savedKol;
-  state.changeKol = false;
+  await nextTick();
 
   state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
     return {
@@ -566,6 +571,8 @@ const changeKolStart = async () => {
       };
     }
   );
+
+  state.changeKol = false;
   state.loader = false;
 };
 
