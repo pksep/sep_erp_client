@@ -18,30 +18,32 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="(file, inx) in props.documents"
-      :key="file"
-      class="td-row"
-      @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
-      @dblclick="dbEvent(file)"
-      :class="file.ban ? 'del_background' : ''"
-      :style="file.ava ? 'background: orange;' : ''"
-    >
-      <td class="center" style="width: 10px">{{ inx + 1 }}</td>
-      <td style="width: 10px">{{ file.type }}</td>
-      <td width="400px">{{ file.name }}</td>
-      <td width="100px">
-        {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
-      </td>
-      <td class="width-350">{{ file.description }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="(file, inx) in props.documents"
+        :key="file"
+        class="td-row"
+        @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
+        @dblclick="dbEvent(file)"
+        :class="file.ban ? 'del_background' : ''"
+        :style="file.ava ? 'background: orange;' : ''"
+      >
+        <td class="center" style="width: 10px">{{ inx + 1 }}</td>
+        <td style="width: 10px">{{ file.type }}</td>
+        <td width="400px">{{ file.name }}</td>
+        <td width="100px">
+          {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
+        </td>
+        <td class="width-350">{{ file.description }}</td>
+      </tr>
 
-    <tr class="td-row">
-      <td>...</td>
-      <td width="400px">...</td>
-      <td>...</td>
-      <td class="width-350">...</td>
-    </tr>
+      <tr class="td-row">
+        <td>...</td>
+        <td width="400px">...</td>
+        <td>...</td>
+        <td class="width-350">...</td>
+      </tr>
+    </tbody>
   </table>
 </template>
 <script setup lang="ts">

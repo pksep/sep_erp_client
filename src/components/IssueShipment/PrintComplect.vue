@@ -90,18 +90,22 @@
       {{ shipmentsNullOneHandle(state.getOneShipments?.number_order) }}
     </h4>
     <table>
-      <tr>
-        <th class="center">№</th>
-        <th class="center">Обозначение</th>
-        <th class="center">Наименование СБ или Детали</th>
-        <th class="center">Кол-во</th>
-      </tr>
-      <tr v-for="(ko, inx) of state.list_cbed_detal" :key="inx">
-        <td class="center">{{ inx + 1 }}</td>
-        <td class="center">{{ ko.obj.designation }}</td>
-        <td class="center">{{ ko.obj.name }}</td>
-        <td class="center">{{ ko.kol }}</td>
-      </tr>
+      <thead>
+        <tr>
+          <th class="center">№</th>
+          <th class="center">Обозначение</th>
+          <th class="center">Наименование СБ или Детали</th>
+          <th class="center">Кол-во</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(ko, inx) of state.list_cbed_detal" :key="inx">
+          <td class="center">{{ inx + 1 }}</td>
+          <td class="center">{{ ko.obj.designation }}</td>
+          <td class="center">{{ ko.obj.name }}</td>
+          <td class="center">{{ ko.kol }}</td>
+        </tr>
+      </tbody>
     </table>
     <ModalProduct
       :id="state.parametrs_product"

@@ -37,99 +37,104 @@
           <div v-if="state.typeComing === WaybilTypeComingEnums.provider">
             <div class="table-scroll">
               <table>
-                <tr>
-                  <th
-                    style="cursor: pointer"
-                    @click="allItemsAdd('provider', state.product)"
-                  >
-                    <unicon name="check" fill="royalblue" width="20" />
-                  </th>
-                  <th>Артикул</th>
-                  <th>Тип</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Кол-во</th>
-                  <th>Стоимость за ед., руб</th>
-                  <th>Сумма, руб</th>
-                </tr>
-                <tr
-                  v-for="(prod, inx) of state.product"
-                  :key="prod"
-                  class="td-row"
-                >
-                  <td
-                    class="center_block checkbox_parent"
-                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                  >
-                    <p
-                      class="checkbox_block"
-                      @click="
-                        toggleSelect(
-                          prod,
-                          state.selected_products,
-                          state.product
-                        )
-                      "
-                    ></p>
-                  </td>
-                  <td>
-                    {{ prod.designation }}
-                  </td>
-                  <td>{{ returnTypePositions(prod.type) }}</td>
-                  <td>{{ prod.name }}</td>
-                  <td class="center">
-                    <select
-                      class="select-small"
-                      v-model="prod.units_type"
-                      v-if="prod?.units_measurement"
+                <thead>
+                  <tr>
+                    <th
+                      style="cursor: pointer"
+                      @click="allItemsAdd('provider', state.product)"
                     >
-                      <option
-                        v-for="item of prod.units_measurement"
-                        :key="item"
-                        :value="item.units_type"
-                      >
-                        {{ returnEzNames(item.units_type) }}
-                      </option>
-                    </select>
-                    <span
-                      v-else
-                      :value="prod.units_type"
-                      v-text="returnEzNames(prod.units_type)"
-                    ></span>
-                  </td>
-                  <!-- ЕИ -->
-                  <td>
-                    <input
-                      type="number"
-                      @change="
-                        e =>
-                          editKol(
-                            inx,
-                            (e.target as HTMLInputElement).value,
+                      <unicon name="check" fill="royalblue" width="20" />
+                    </th>
+                    <th>Артикул</th>
+                    <th>Тип</th>
+                    <th>Наименование</th>
+                    <th>ЕИ</th>
+                    <th>Кол-во</th>
+                    <th>Стоимость за ед., руб</th>
+                    <th>Сумма, руб</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(prod, inx) of state.product"
+                    :key="prod"
+                    class="td-row"
+                  >
+                    <td
+                      class="center_block checkbox_parent"
+                      style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    >
+                      <p
+                        class="checkbox_block"
+                        @click="
+                          toggleSelect(
+                            prod,
+                            state.selected_products,
                             state.product
                           )
-                      "
-                      min="1"
-                      :value="prod.kol"
-                    />
-                  </td>
-                  <td class="tooltip">
-                    <input
-                      type="number"
-                      @change="
-                        e => editSum(inx, (e.target as HTMLInputElement).value)
-                      "
-                      min="1"
-                      :value="prod.sum"
-                    />
-                    <span class="tooltiptext" contenteditable="false">{{
-                      Number(prod.kol) * Number(prod.sum)
-                    }}</span>
-                  </td>
-                  <!-- Стоимость за ед., руб -->
-                  <td class="center">{{ prod.kol * prod.sum }}</td>
-                  <!-- Сумма, руб -->
-                </tr>
+                        "
+                      ></p>
+                    </td>
+                    <td>
+                      {{ prod.designation }}
+                    </td>
+                    <td>{{ returnTypePositions(prod.type) }}</td>
+                    <td>{{ prod.name }}</td>
+                    <td class="center">
+                      <select
+                        class="select-small"
+                        v-model="prod.units_type"
+                        v-if="prod?.units_measurement"
+                      >
+                        <option
+                          v-for="item of prod.units_measurement"
+                          :key="item"
+                          :value="item.units_type"
+                        >
+                          {{ returnEzNames(item.units_type) }}
+                        </option>
+                      </select>
+                      <span
+                        v-else
+                        :value="prod.units_type"
+                        v-text="returnEzNames(prod.units_type)"
+                      ></span>
+                    </td>
+                    <!-- ЕИ -->
+                    <td>
+                      <input
+                        type="number"
+                        @change="
+                          e =>
+                            editKol(
+                              inx,
+                              (e.target as HTMLInputElement).value,
+                              state.product
+                            )
+                        "
+                        min="1"
+                        :value="prod.kol"
+                      />
+                    </td>
+                    <td class="tooltip">
+                      <input
+                        type="number"
+                        @change="
+                          e =>
+                            editSum(inx, (e.target as HTMLInputElement).value)
+                        "
+                        min="1"
+                        :value="prod.sum"
+                      />
+                      <span class="tooltiptext" contenteditable="false">{{
+                        Number(prod.kol) * Number(prod.sum)
+                      }}</span>
+                    </td>
+                    <!-- Стоимость за ед., руб -->
+                    <td class="center">{{ prod.kol * prod.sum }}</td>
+                    <!-- Сумма, руб -->
+                  </tr>
+                </tbody>
               </table>
             </div>
             <div class="btn-control" v-if="state.hasAcess">
@@ -177,101 +182,113 @@
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
             <table v-if="state.typeComing === WaybilTypeComingEnums.provider">
-              <tr>
-                <th
-                  style="cursor: pointer"
-                  @click="allItemsDel('provider', state.selected_products)"
+              <thead>
+                <tr>
+                  <th
+                    style="cursor: pointer"
+                    @click="allItemsDel('provider', state.selected_products)"
+                  >
+                    <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+                  </th>
+                  <th>Артикул</th>
+                  <th>Тип</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во</th>
+                  <th>Стоимость за ед., руб</th>
+                  <th>Сумма, руб</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="prod of state.selected_products"
+                  :key="prod"
+                  class="td-row"
                 >
-                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
-                </th>
-                <th>Артикул</th>
-                <th>Тип</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во</th>
-                <th>Стоимость за ед., руб</th>
-                <th>Сумма, руб</th>
-              </tr>
-              <tr
-                v-for="prod of state.selected_products"
-                :key="prod"
-                class="td-row"
-              >
-                <td
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                >
-                  <p
-                    class="checkbox_block_del"
-                    @click="
-                      toggleSelect(prod, state.product, state.selected_products)
-                    "
-                  ></p>
-                </td>
-                <td>{{ prod.designation }}</td>
-                <td>{{ returnTypePositions(prod.type) }}</td>
-                <td>{{ prod.name }}</td>
-                <td class="center">
-                  <span
-                    :value="prod.units_type"
-                    v-text="returnEzNames(prod.units_type)"
-                  ></span>
-                </td>
-                <td class="center">{{ prod.kol }}</td>
-                <td class="center">{{ prod.sum }}</td>
-                <td class="center">{{ prod.kol * prod.sum }}</td>
-              </tr>
+                  <td
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block_del"
+                      @click="
+                        toggleSelect(
+                          prod,
+                          state.product,
+                          state.selected_products
+                        )
+                      "
+                    ></p>
+                  </td>
+                  <td>{{ prod.designation }}</td>
+                  <td>{{ returnTypePositions(prod.type) }}</td>
+                  <td>{{ prod.name }}</td>
+                  <td class="center">
+                    <span
+                      :value="prod.units_type"
+                      v-text="returnEzNames(prod.units_type)"
+                    ></span>
+                  </td>
+                  <td class="center">{{ prod.kol }}</td>
+                  <td class="center">{{ prod.sum }}</td>
+                  <td class="center">{{ prod.kol * prod.sum }}</td>
+                </tr>
+              </tbody>
             </table>
 
             <table v-else>
-              <tr>
-                <th
-                  style="cursor: pointer"
-                  @click="allItemsDel('sclad', state.scladArrSelected)"
+              <thead>
+                <tr>
+                  <th
+                    style="cursor: pointer"
+                    @click="allItemsDel('sclad', state.scladArrSelected)"
+                  >
+                    <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+                  </th>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во</th>
+                  <th>План. дата прихода</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(prod, inx) of state.scladArrSelected"
+                  :key="prod"
+                  class="td-row"
                 >
-                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
-                </th>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во</th>
-                <th>План. дата прихода</th>
-              </tr>
-              <tr
-                v-for="(prod, inx) of state.scladArrSelected"
-                :key="prod"
-                class="td-row"
-              >
-                <td
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                >
-                  <p
-                    class="checkbox_block_del"
-                    @click="deleteOneSelectItem(prod)"
-                  ></p>
-                </td>
-                <td>{{ prod.designation }}</td>
-                <td>{{ prod.name }}</td>
-                <td class="center">шт</td>
-                <td class="center">
-                  <input
-                    type="number"
-                    @change="
-                      e =>
-                        editKolMoAss(
-                          inx,
-                          (e.target as HTMLInputElement).value,
-                          state.scladArrSelected
-                        )
-                    "
-                    min="0"
-                    :value="prod.kol"
-                    :max="getMaxValue(prod)"
-                  />
-                </td>
-                <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
-              </tr>
+                  <td
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block_del"
+                      @click="deleteOneSelectItem(prod)"
+                    ></p>
+                  </td>
+                  <td>{{ prod.designation }}</td>
+                  <td>{{ prod.name }}</td>
+                  <td class="center">шт</td>
+                  <td class="center">
+                    <input
+                      type="number"
+                      @change="
+                        e =>
+                          editKolMoAss(
+                            inx,
+                            (e.target as HTMLInputElement).value,
+                            state.scladArrSelected
+                          )
+                      "
+                      min="0"
+                      :value="prod.kol"
+                      :max="getMaxValue(prod)"
+                    />
+                  </td>
+                  <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <h3>Примечание</h3>

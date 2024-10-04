@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ state.allDetal.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="2" style="font-size: 12px">
+          Кол-во: {{ state.allDetal.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Деталь (Тип Д)</th>
@@ -22,18 +24,20 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="detal in state.allDetal"
-      :key="detal"
-      class="td-row"
-      @click="e => setObject(detal, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ detal.designation }}</td>
-      <td>
-        {{ detal.name }}
-        <span class="exclamation_item" v-if="detal.attention">!</span>
-      </td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="detal in state.allDetal"
+        :key="detal"
+        class="td-row"
+        @click="e => setObject(detal, (e.target as HTMLElement).parentElement)"
+      >
+        <td>{{ detal.designation }}</td>
+        <td>
+          {{ detal.name }}
+          <span class="exclamation_item" v-if="detal.attention">!</span>
+        </td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalDetal

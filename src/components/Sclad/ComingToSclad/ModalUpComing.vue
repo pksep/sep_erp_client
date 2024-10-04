@@ -27,30 +27,37 @@
           <h3>Выбранные позиции</h3>
           <div class="table-scroll">
             <table v-if="state.typeComing === 'Постащики'">
-              <tr>
-                <th>Артикул</th>
-                <th>Тип</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во</th>
-                <th>Стоимость за ед., руб</th>
-                <th>Сумма, руб</th>
-              </tr>
-              <tr
-                v-for="prod of state.selected_products"
-                :key="prod"
-                class="td-row"
-              >
-                <td>{{ prod.art }}</td>
-                <td>{{ returnTypePositions(prod.type) }}</td>
-                <td>{{ prod.name }}</td>
-                <td class="center">
-                  <span :value="prod.ez" v-text="returnEzNames(prod.ez)"></span>
-                </td>
-                <td class="center">{{ prod.kol }}</td>
-                <td class="center">{{ prod.sum }}</td>
-                <td class="center">{{ prod.kol * prod.sum }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Тип</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во</th>
+                  <th>Стоимость за ед., руб</th>
+                  <th>Сумма, руб</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="prod of state.selected_products"
+                  :key="prod"
+                  class="td-row"
+                >
+                  <td>{{ prod.art }}</td>
+                  <td>{{ returnTypePositions(prod.type) }}</td>
+                  <td>{{ prod.name }}</td>
+                  <td class="center">
+                    <span
+                      :value="prod.ez"
+                      v-text="returnEzNames(prod.ez)"
+                    ></span>
+                  </td>
+                  <td class="center">{{ prod.kol }}</td>
+                  <td class="center">{{ prod.sum }}</td>
+                  <td class="center">{{ prod.kol * prod.sum }}</td>
+                </tr>
+              </tbody>
             </table>
 
             <table v-else>

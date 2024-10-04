@@ -38,15 +38,19 @@
               <h3>Выбор оборудования</h3>
               <div style="height: 200px" class="scroll-table">
                 <table>
-                  <tr>
-                    <th>Выбранное оборудование</th>
-                  </tr>
-                  <tr v-for="(eq, inx) in state.eqList" :key="eq">
-                    <td>{{ inx + 1 }}. {{ eq.name }}</td>
-                  </tr>
-                  <tr>
-                    <td>...</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>Выбранное оборудование</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(eq, inx) in state.eqList" :key="eq">
+                      <td>{{ inx + 1 }}. {{ eq.name }}</td>
+                    </tr>
+                    <tr>
+                      <td>...</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div class="btn-control" v-if="state.hasAcess">
@@ -62,15 +66,22 @@
               <h3>Выбор оснастки</h3>
               <div style="height: 200px" class="scroll-table">
                 <table>
-                  <tr>
-                    <th>Выбранная оснастка</th>
-                  </tr>
-                  <tr v-for="(ins, inx) in state.instrumentOsnList" :key="ins">
-                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
-                  </tr>
-                  <tr>
-                    <td>...</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>Выбранная оснастка</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="(ins, inx) in state.instrumentOsnList"
+                      :key="ins"
+                    >
+                      <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                    </tr>
+                    <tr>
+                      <td>...</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div class="btn-control" v-if="state.hasAcess">
@@ -88,15 +99,23 @@
               <h3>Выбор инструмента</h3>
               <div style="height: 200px" class="scroll-table">
                 <table>
-                  <tr>
-                    <th>Выбранный инструмент</th>
-                  </tr>
-                  <tr v-for="(ins, inx) in state.instrumentList" :key="ins">
-                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
-                  </tr>
-                  <tr>
-                    <td>...</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>Выбранный инструмент</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(ins, inx) in state.instrumentList" :key="ins">
+                      <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                    </tr>
+                    <tr>
+                      <td>...</td>
+                    </tr>
+                    <tr
+                      v-for="(ins, inx) in state.instrumentList"
+                      :key="ins"
+                    ></tr>
+                  </tbody>
                 </table>
               </div>
               <div class="btn-control" v-if="state.hasAcess">
@@ -112,15 +131,22 @@
               <h3>Выбор мерительного интрумента</h3>
               <div style="height: 200px" class="scroll-table">
                 <table>
-                  <tr>
-                    <th>Выбранный мерительный инструмент</th>
-                  </tr>
-                  <tr v-for="(ins, inx) in state.instrumentMerList" :key="ins">
-                    <td>{{ inx + 1 }}. {{ ins.name }}</td>
-                  </tr>
-                  <tr>
-                    <td>...</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>Выбранный мерительный инструмент</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="(ins, inx) in state.instrumentMerList"
+                      :key="ins"
+                    >
+                      <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                    </tr>
+                    <tr>
+                      <td>...</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div class="btn-control" v-if="state.hasAcess">
@@ -149,26 +175,30 @@
           <div>
             <h3>Документы</h3>
             <table>
-              <tr>
-                <th>Файл</th>
-              </tr>
-              <tr
-                v-for="doc in state.formData
-                  ? state.formData.getAll('document')
-                  : []"
-                :key="doc"
-                class="td-row"
-              >
-                <td>{{ doc.name }}</td>
-              </tr>
-              <tr
-                v-for="doc in state.documentsOperationList"
-                :key="doc"
-                class="td-row"
-                @click="setDocs(doc)"
-              >
-                <td>{{ doc.name }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Файл</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="doc in state.formData
+                    ? state.formData.getAll('document')
+                    : []"
+                  :key="doc"
+                  class="td-row"
+                >
+                  <td>{{ doc.name }}</td>
+                </tr>
+                <tr
+                  v-for="doc in state.documentsOperationList"
+                  :key="doc"
+                  class="td-row"
+                  @click="setDocs(doc)"
+                >
+                  <td>{{ doc.name }}</td>
+                </tr>
+              </tbody>
             </table>
             <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
               <button class="btn-small" @click="openDock">Открыть</button>

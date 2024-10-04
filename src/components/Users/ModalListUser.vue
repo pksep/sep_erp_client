@@ -23,17 +23,19 @@
         </div>
         <div v-if="state.userListArr.length">
           <table>
-            <tr v-for="(user, inx) in state.userListArr" :key="user">
-              <th>{{ inx + 1 }}</th>
-              <th>{{ user.login }}</th>
-              <th
-                class="delete_span"
-                v-if="state.hasAcess"
-                @click="deleteUser(user)"
-              >
-                удалить
-              </th>
-            </tr>
+            <thead>
+              <tr v-for="(user, inx) in state.userListArr" :key="user">
+                <th>{{ inx + 1 }}</th>
+                <th>{{ user.login }}</th>
+                <th
+                  class="delete_span"
+                  v-if="state.hasAcess"
+                  @click="deleteUser(user)"
+                >
+                  удалить
+                </th>
+              </tr>
+            </thead>
           </table>
         </div>
 

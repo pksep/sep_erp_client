@@ -16,39 +16,41 @@
             <th>Сотрудник</th>
             <th>Кол-во на отгрузку</th>
           </thead>
-          <tr v-for="(item, inx) in state.kits" :key="inx">
-            <td
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-            >
-              <p
-                class="checkbox_block"
-                @click="e => toggleKits(item, e.target)"
-              ></p>
-            </td>
-            <td class="center">{{ inx + 1 }}</td>
-            <td class="center">{{ item.number_order }}</td>
-            <td class="center">{{ item.kolvo_collected }}</td>
-            <td class="center">{{ item.quantity_received }}</td>
-            <td class="center">{{ item.user }}</td>
-            <td class="center">
-              {{ item.count_to_received }} из
-              {{ item.kolvo_collected - item.quantity_received }}
-              <br />
-              <input
-                :disabled="isDisabled(item)"
-                type="number"
-                :max="item.kolvo_collected - item.quantity_received"
-                :min="1"
-                v-model="item.count_to_received"
-              />
-            </td>
-          </tr>
-          <tr>
-            <th colspan="8" style="text-align: start">
-              Итого: {{ maxSelectReceived() }}
-            </th>
-          </tr>
+          <tbody>
+            <tr v-for="(item, inx) in state.kits" :key="inx">
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p
+                  class="checkbox_block"
+                  @click="e => toggleKits(item, e.target)"
+                ></p>
+              </td>
+              <td class="center">{{ inx + 1 }}</td>
+              <td class="center">{{ item.number_order }}</td>
+              <td class="center">{{ item.kolvo_collected }}</td>
+              <td class="center">{{ item.quantity_received }}</td>
+              <td class="center">{{ item.user }}</td>
+              <td class="center">
+                {{ item.count_to_received }} из
+                {{ item.kolvo_collected - item.quantity_received }}
+                <br />
+                <input
+                  :disabled="isDisabled(item)"
+                  type="number"
+                  :max="item.kolvo_collected - item.quantity_received"
+                  :min="1"
+                  v-model="item.count_to_received"
+                />
+              </td>
+            </tr>
+            <tr>
+              <th colspan="8" style="text-align: start">
+                Итого: {{ maxSelectReceived() }}
+              </th>
+            </tr>
+          </tbody>
         </table>
         <p v-else>Скомплектованные наборы отсутствуют</p>
         <div class="btn-control out-btn-control wh_20p">

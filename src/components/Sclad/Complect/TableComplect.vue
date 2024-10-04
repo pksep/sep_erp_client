@@ -15,35 +15,36 @@
       style="margin-left: 5px"
     >
       <table>
-        <tr class="fixed_table_85">
-          <th>№</th>
-          <th>Изображение</th>
-          <th>Обозначение</th>
-          <th>Наименование</th>
-          <th>Заказано</th>
-          <th>Срок отгрузки</th>
-          <th>Заказы</th>
-          <th>Операции</th>
-          <th>Статус</th>
-          <th>Дефициты</th>
-          <th>Ур. готовности к комплектации</th>
-          <th>Сделано, шт</th>
-          <th>Осталось, шт</th>
-          <th>Дата исполнения</th>
-          <th>Кол-во собрано</th>
-          <th>Исполнитель</th>
-          <th>Примечание</th>
-        </tr>
-        <tr>
-          <th colspan="4">
-            <Search
-              :placeholder="'Поиск по Обозначению и Наименованию'"
-              @unmount="keySearch"
-            />
-          </th>
-          <th colspan="13"></th>
-        </tr>
-
+        <thead>
+          <tr class="fixed_table_85">
+            <th>№</th>
+            <th>Изображение</th>
+            <th>Обозначение</th>
+            <th>Наименование</th>
+            <th>Заказано</th>
+            <th>Срок отгрузки</th>
+            <th>Заказы</th>
+            <th>Операции</th>
+            <th>Статус</th>
+            <th>Дефициты</th>
+            <th>Ур. готовности к комплектации</th>
+            <th>Сделано, шт</th>
+            <th>Осталось, шт</th>
+            <th>Дата исполнения</th>
+            <th>Кол-во собрано</th>
+            <th>Исполнитель</th>
+            <th>Примечание</th>
+          </tr>
+          <tr>
+            <th colspan="4">
+              <Search
+                :placeholder="'Поиск по Обозначению и Наименованию'"
+                @unmount="keySearch"
+              />
+            </th>
+            <th colspan="13"></th>
+          </tr>
+        </thead>
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
             @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"

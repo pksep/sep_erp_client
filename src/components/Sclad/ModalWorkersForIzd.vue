@@ -43,32 +43,34 @@
               <th>Перенести в архив</th>
             </tr>
           </tbody>
-          <tr v-for="(work, inx) of state.komplect" :key="inx" class="td-row">
-            <th class="center">{{ inx + 1 }}</th>
-            <td class="center">{{ work?.working?.number_order }}</td>
-            <td class="center">{{ work?.working?.date_order }}</td>
-            <td class="center">{{ work.count_create }}</td>
-            <td class="center">
-              <input
-                style="width: 40px"
-                :min="work.count_create"
-                v-model="work.count_shipments"
-                @keyup.enter="
-                  e =>
-                    changeKolShipments(
-                      (e.target as HTMLInputElement).value,
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-            >
-              <p class="checkbox_block_del" @click="delPos(work)"></p>
-            </td>
-          </tr>
+          <tbody>
+            <tr v-for="(work, inx) of state.komplect" :key="inx" class="td-row">
+              <th class="center">{{ inx + 1 }}</th>
+              <td class="center">{{ work?.working?.number_order }}</td>
+              <td class="center">{{ work?.working?.date_order }}</td>
+              <td class="center">{{ work.count_create }}</td>
+              <td class="center">
+                <input
+                  style="width: 40px"
+                  :min="work.count_create"
+                  v-model="work.count_shipments"
+                  @keyup.enter="
+                    e =>
+                      changeKolShipments(
+                        (e.target as HTMLInputElement).value,
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p class="checkbox_block_del" @click="delPos(work)"></p>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>

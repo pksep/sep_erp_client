@@ -3,65 +3,69 @@
     <div>
       <h3>Характеристики детали</h3>
       <table class="tables_bf">
-        <tr>
-          <th>Наименование</th>
-          <th>ЕИ</th>
-          <th>Значение</th>
-        </tr>
-        <tr
-          class="tr_haracteristic td-row"
-          v-for="(har, inx) in state.characteristic"
-          :key="inx"
-          @click="selectHaracteristicFunction(har, inx)"
-        >
-          <td>
-            <input
-              type="text"
-              :value="har.name"
-              class="inputs-small"
-              @change="
-                e =>
-                  changeHaracteristic(
-                    (e.target as HTMLInputElement).value,
-                    'name',
-                    inx
-                  )
-              "
-            />
-          </td>
-          <td class="center">
-            <input
-              type="text"
-              :value="har.ez"
-              style="width: 50px"
-              class="inputs-small center small"
-              @change="
-                e =>
-                  changeHaracteristic(
-                    (e.target as HTMLInputElement).value,
-                    'ez',
-                    inx
-                  )
-              "
-            />
-          </td>
-          <td class="center">
-            <input
-              type="text"
-              :value="har.znach"
-              style="width: 50px; text-align: center"
-              class="inputs-small"
-              @change="
-                e =>
-                  changeHaracteristic(
-                    (e.target as HTMLInputElement).value,
-                    'znach',
-                    inx
-                  )
-              "
-            />
-          </td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Наименование</th>
+            <th>ЕИ</th>
+            <th>Значение</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="tr_haracteristic td-row"
+            v-for="(har, inx) in state.characteristic"
+            :key="inx"
+            @click="selectHaracteristicFunction(har, inx)"
+          >
+            <td>
+              <input
+                type="text"
+                :value="har.name"
+                class="inputs-small"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'name',
+                      inx
+                    )
+                "
+              />
+            </td>
+            <td class="center">
+              <input
+                type="text"
+                :value="har.ez"
+                style="width: 50px"
+                class="inputs-small center small"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'ez',
+                      inx
+                    )
+                "
+              />
+            </td>
+            <td class="center">
+              <input
+                type="text"
+                :value="har.znach"
+                style="width: 50px; text-align: center"
+                class="inputs-small"
+                @change="
+                  e =>
+                    changeHaracteristic(
+                      (e.target as HTMLInputElement).value,
+                      'znach',
+                      inx
+                    )
+                "
+              />
+            </td>
+          </tr>
+        </tbody>
       </table>
       <div class="btn-control" v-if="props.acess">
         <button class="btn-add btn-small" @click="addHaracteristic">
@@ -74,157 +78,165 @@
     </div>
     <h3>Характеристики заготовки</h3>
     <table class="tables_bf">
-      <tr>
-        <th>Наименование</th>
-        <th>ЕИ</th>
-        <th>Значение</th>
-      </tr>
-      <tr>
-        <td>Материал заготовки</td>
-        <td class="center">шт</td>
-        <td
-          class="td_link center"
-          @click="getMaterialForDetal()"
-          v-text="state.mat_zag?.name || 'Задать'"
-        ></td>
-      </tr>
-      <tr>
-        <td>Материал заготовки(Заменитель)</td>
-        <td class="center">шт</td>
-        <td
-          class="td_link center"
-          @click="getMaterialForDetal(true)"
-          v-text="state.mat_zag_zam?.name || 'Задать'"
-        ></td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('length')">
-        <td>Длина (Д)</td>
-        <td class="center">мм</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization['length']"
-            :disabled="isDisabled('length')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('width')">
-        <td>Ширина (Ш)</td>
-        <td class="center">мм</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.width"
-            :disabled="isDisabled('width')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('height')">
-        <td>Высота (В)</td>
-        <td class="center">мм</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.height"
-            :disabled="isDisabled('height')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('wallThickness')">
-        <td>Толщина стенки (ТС)</td>
-        <td class="center">мм</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.wallThickness"
-            :disabled="isDisabled('wallThickness')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('outsideDiameter')">
-        <td>Диаметр (НД)</td>
-        <td class="center">мм</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.outsideDiameter"
-            :disabled="isDisabled('outsideDiameter')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('thickness')">
-        <td>Толщина (Т)</td>
-        <td class="center">мм</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.thickness"
-            :disabled="isDisabled('thickness')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('areaCrossSectional')">
-        <td>Площадь сечения (ПС)</td>
-        <td class="center">м.кв</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.areaCrossSectional"
-            :disabled="isDisabled('areaCrossSectional')"
-          />
-        </td>
-      </tr>
-      <tr v-if="state.table_key && isShowHaracteristics('areaCrossSectional')">
-        <td>Плотность (П)</td>
-        <td class="center">кг/м.куб</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.density"
-            :disabled="true"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td>Расчетная масса заготовки</td>
-        <td class="center">кг</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.mass"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td>Отходы</td>
-        <td class="center">кг</td>
-        <td class="center">
-          <input
-            type="number"
-            style="width: 100px; text-align: center"
-            class="inputs-small center"
-            v-model="state.workpiece_characterization.trash"
-          />
-        </td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Наименование</th>
+          <th>ЕИ</th>
+          <th>Значение</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Материал заготовки</td>
+          <td class="center">шт</td>
+          <td
+            class="td_link center"
+            @click="getMaterialForDetal()"
+            v-text="state.mat_zag?.name || 'Задать'"
+          ></td>
+        </tr>
+        <tr>
+          <td>Материал заготовки(Заменитель)</td>
+          <td class="center">шт</td>
+          <td
+            class="td_link center"
+            @click="getMaterialForDetal(true)"
+            v-text="state.mat_zag_zam?.name || 'Задать'"
+          ></td>
+        </tr>
+        <tr v-if="state.table_key && isShowHaracteristics('length')">
+          <td>Длина (Д)</td>
+          <td class="center">мм</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization['length']"
+              :disabled="isDisabled('length')"
+            />
+          </td>
+        </tr>
+        <tr v-if="state.table_key && isShowHaracteristics('width')">
+          <td>Ширина (Ш)</td>
+          <td class="center">мм</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.width"
+              :disabled="isDisabled('width')"
+            />
+          </td>
+        </tr>
+        <tr v-if="state.table_key && isShowHaracteristics('height')">
+          <td>Высота (В)</td>
+          <td class="center">мм</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.height"
+              :disabled="isDisabled('height')"
+            />
+          </td>
+        </tr>
+        <tr v-if="state.table_key && isShowHaracteristics('wallThickness')">
+          <td>Толщина стенки (ТС)</td>
+          <td class="center">мм</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.wallThickness"
+              :disabled="isDisabled('wallThickness')"
+            />
+          </td>
+        </tr>
+        <tr v-if="state.table_key && isShowHaracteristics('outsideDiameter')">
+          <td>Диаметр (НД)</td>
+          <td class="center">мм</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.outsideDiameter"
+              :disabled="isDisabled('outsideDiameter')"
+            />
+          </td>
+        </tr>
+        <tr v-if="state.table_key && isShowHaracteristics('thickness')">
+          <td>Толщина (Т)</td>
+          <td class="center">мм</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.thickness"
+              :disabled="isDisabled('thickness')"
+            />
+          </td>
+        </tr>
+        <tr
+          v-if="state.table_key && isShowHaracteristics('areaCrossSectional')"
+        >
+          <td>Площадь сечения (ПС)</td>
+          <td class="center">м.кв</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.areaCrossSectional"
+              :disabled="isDisabled('areaCrossSectional')"
+            />
+          </td>
+        </tr>
+        <tr
+          v-if="state.table_key && isShowHaracteristics('areaCrossSectional')"
+        >
+          <td>Плотность (П)</td>
+          <td class="center">кг/м.куб</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.density"
+              :disabled="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Расчетная масса заготовки</td>
+          <td class="center">кг</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.mass"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Отходы</td>
+          <td class="center">кг</td>
+          <td class="center">
+            <input
+              type="number"
+              style="width: 100px; text-align: center"
+              class="inputs-small center"
+              v-model="state.workpiece_characterization.trash"
+            />
+          </td>
+        </tr>
+      </tbody>
     </table>
     <ModalBaseMaterial
       :key="state.modalMaterialKey"

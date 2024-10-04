@@ -27,147 +27,160 @@
             <div class="flex">
               <div>
                 <table class="fix_height">
-                  <tr>
-                    <th class="th_black">Обозначение сборки</th>
-                    <th class="th_black">Наименование сборки</th>
-                    <th class="th_black">Дата отгрузки</th>
-                    <th class="th_black">
-                      Необходимое кол-во <br />
-                      по заказу склада
-                    </th>
-                    <th class="th_black">Скомплектовано</th>
-                  </tr>
-                  <tr v-if="state.ass">
-                    <td class="center" npo-copy npo-copy-content>
-                      {{
-                        state.ass?.cbed?.designation || state.ass?.cbed?.articl
-                      }}
-                    </td>
-                    <!-- Обозначение сборки -->
-                    <td class="center" npo-copy npo-copy-content>
-                      {{ state.ass?.cbed?.name }}
-                    </td>
+                  <thead>
+                    <tr>
+                      <th class="th_black">Обозначение сборки</th>
+                      <th class="th_black">Наименование сборки</th>
+                      <th class="th_black">Дата отгрузки</th>
+                      <th class="th_black">
+                        Необходимое кол-во <br />
+                        по заказу склада
+                      </th>
+                      <th class="th_black">Скомплектовано</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-if="state.ass">
+                      <td class="center" npo-copy npo-copy-content>
+                        {{
+                          state.ass?.cbed?.designation ||
+                          state.ass?.cbed?.articl
+                        }}
+                      </td>
+                      <!-- Обозначение сборки -->
+                      <td class="center" npo-copy npo-copy-content>
+                        {{ state.ass?.cbed?.name }}
+                      </td>
 
-                    <!-- Наименование сборки -->
-                    <td class="center">
-                      {{ returnFirstDate(state.ass) }}
-                    </td>
-                    <!-- Дата отгрузки -->
-                    <td class="center">
-                      {{ state.allKolvoLeftToDo }}
-                    </td>
-                    <!-- Необходимое кол-во -->
-                    <td class="center" v-if="state.kit_collection">
-                      <router-link
-                        :to="{ path: `/complect_kit/${state.ass.id}` }"
-                        target="_blank"
-                      >
-                        <span class="href">{{ state.kit_collection }}</span>
-                      </router-link>
-                    </td>
-                    <td class="center" v-else>{{ state.kit_collection }}</td>
-                    <!-- Скомплектовано -->
-                  </tr>
+                      <!-- Наименование сборки -->
+                      <td class="center">
+                        {{ returnFirstDate(state.ass) }}
+                      </td>
+                      <!-- Дата отгрузки -->
+                      <td class="center">
+                        {{ state.allKolvoLeftToDo }}
+                      </td>
+                      <!-- Необходимое кол-во -->
+                      <td class="center" v-if="state.kit_collection">
+                        <router-link
+                          :to="{ path: `/complect_kit/${state.ass.id}` }"
+                          target="_blank"
+                        >
+                          <span class="href">{{ state.kit_collection }}</span>
+                        </router-link>
+                      </td>
+                      <td class="center" v-else>{{ state.kit_collection }}</td>
+                      <!-- Скомплектовано -->
+                    </tr>
+                  </tbody>
                 </table>
 
                 <table>
-                  <tr class="th_black">
-                    <th>Свое кол-во</th>
-                    <th>Уровень комплектации</th>
-                  </tr>
-                  <tr>
-                    <td class="counter">
-                      <input
-                        type="number"
-                        v-model="state.me_kolvo"
-                        class="center"
-                        :min="1"
-                      />
-                    </td>
-                    <td class="center">0%</td>
-                  </tr>
+                  <thead>
+                    <tr class="th_black">
+                      <th>Свое кол-во</th>
+                      <th>Уровень комплектации</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="counter">
+                        <input
+                          type="number"
+                          v-model="state.me_kolvo"
+                          class="center"
+                          :min="1"
+                        />
+                      </td>
+                      <td class="center">0%</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
 
               <table>
-                <tr>
-                  <th class="th_black">№ Заказа</th>
-                  <th class="th_black">Дата планируемой отгрузки</th>
-                  <th class="th_black" style="width: 200px">Заказчик</th>
-                  <th class="th_black">Кол-во</th>
-                  <th class="th_black">
-                    <unicon name="check" fill="royalblue" />
-                  </th>
-                </tr>
-                <tr
-                  v-for="item of state.shipments_arr"
-                  :key="item.id"
-                  class="td-row"
-                >
-                  <td class="center" @click="openShipments(item.id)">
-                    {{ item.number_order }}
-                  </td>
-                  <td class="center" @click="openShipments(item.id)">
-                    {{ dateToFormat(item.date_shipments) }}
-                  </td>
-                  <td class="center" @click="openShipments(item.id)">
-                    {{ getBuyer(item?.buyerId) }}
-                  </td>
-                  <td class="center">{{ item.kolvoIzd }}</td>
-                  <td class="center">
-                    <div
-                      class="center_block checkbox_parent"
-                      style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    >
-                      <p
-                        @click="e => addShipments(item)"
-                        :class="`checkbox_block checkbox_block_shipments ${item.id === state.activeShipmentId ? 'checkbox_block_select' : ''}`"
-                      ></p>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="center" colspan="4">Набор на склад</td>
-                  <td class="center">
-                    <div
-                      v-if="!state.setToScladKits"
-                      class="center_block checkbox_parent"
-                      style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    >
-                      <p
-                        class="checkbox_block"
-                        @click="e => addShipments(null)"
-                      ></p>
-                    </div>
-                    <div v-else class="center_block checkbox_parent">
-                      <p class="checkbox_block_select"></p>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th colspan="5">Всего: {{ state.allKolvo }}</th>
-                </tr>
-                <tr>
-                  <th colspan="5">Заказы склада</th>
-                </tr>
-                <tr
-                  v-for="item of state.sclad_arr"
-                  :key="item.id"
-                  class="td-row"
-                  @click="openScladShipments(item)"
-                >
-                  <td class="center">№{{ item?.working?.number_order }}</td>
-                  <td class="center">
-                    {{ dateToFormat(item?.working?.date_shipments) }}
-                  </td>
-                  <td class="center">{{ 'Склад' }}</td>
-                  <td class="center">
-                    {{ item.count_shipments - item.count_create }}
-                  </td>
-                </tr>
-                <tr>
-                  <th colspan="5">Всего: {{ state.allKolvoLeftToDo }}</th>
-                </tr>
+                <thead>
+                  <tr>
+                    <th class="th_black">№ Заказа</th>
+                    <th class="th_black">Дата планируемой отгрузки</th>
+                    <th class="th_black" style="width: 200px">Заказчик</th>
+                    <th class="th_black">Кол-во</th>
+                    <th class="th_black">
+                      <unicon name="check" fill="royalblue" />
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="item of state.shipments_arr"
+                    :key="item.id"
+                    class="td-row"
+                  >
+                    <td class="center" @click="openShipments(item.id)">
+                      {{ item.number_order }}
+                    </td>
+                    <td class="center" @click="openShipments(item.id)">
+                      {{ dateToFormat(item.date_shipments) }}
+                    </td>
+                    <td class="center" @click="openShipments(item.id)">
+                      {{ getBuyer(item?.buyerId) }}
+                    </td>
+                    <td class="center">{{ item.kolvoIzd }}</td>
+                    <td class="center">
+                      <div
+                        class="center_block checkbox_parent"
+                        style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                      >
+                        <p
+                          @click="e => addShipments(item)"
+                          :class="`checkbox_block checkbox_block_shipments ${item.id === state.activeShipmentId ? 'checkbox_block_select' : ''}`"
+                        ></p>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="center" colspan="4">Набор на склад</td>
+                    <td class="center">
+                      <div
+                        v-if="!state.setToScladKits"
+                        class="center_block checkbox_parent"
+                        style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                      >
+                        <p
+                          class="checkbox_block"
+                          @click="e => addShipments(null)"
+                        ></p>
+                      </div>
+                      <div v-else class="center_block checkbox_parent">
+                        <p class="checkbox_block_select"></p>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th colspan="5">Всего: {{ state.allKolvo }}</th>
+                  </tr>
+                  <tr>
+                    <th colspan="5">Заказы склада</th>
+                  </tr>
+                  <tr
+                    v-for="item of state.sclad_arr"
+                    :key="item.id"
+                    class="td-row"
+                    @click="openScladShipments(item)"
+                  >
+                    <td class="center">№{{ item?.working?.number_order }}</td>
+                    <td class="center">
+                      {{ dateToFormat(item?.working?.date_shipments) }}
+                    </td>
+                    <td class="center">{{ 'Склад' }}</td>
+                    <td class="center">
+                      {{ item.count_shipments - item.count_create }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th colspan="5">Всего: {{ state.allKolvoLeftToDo }}</th>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>

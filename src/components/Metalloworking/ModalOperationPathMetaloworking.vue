@@ -9,6 +9,7 @@
         <h3>Производственный путь Детали</h3>
         <div class="block">
           <table v-if="state.shipments && state.fetchedMetaloworking">
+              <thead>
             <tr>
               <th>№ Заказа</th>
               <th>Срок отгрузки</th>
@@ -18,6 +19,8 @@
               <th>Кол-во, шт</th>
               <th>Готовность %</th>
             </tr>
+              </thead>
+              <tbody>
             <tr>
               <td>
                 {{ state.fetchedMetaloworking?.shipments?.number_order || '' }}
@@ -92,6 +95,7 @@
                 }}
               </td>
             </tr>
+              </tbody>
           </table>
         </div>
         <div class="operation_table">

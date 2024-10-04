@@ -1,8 +1,10 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th style="font-size: 12px">Кол-во: {{ state.getInventary.length }}</th>
-    </tr>
+    <thead>
+      <tr>
+        <th style="font-size: 12px">Кол-во: {{ state.getInventary.length }}</th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th>Инвентарь</th>
@@ -16,14 +18,16 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="inv in state.getInventary"
-      :key="inv"
-      class="td-row"
-      @click="e => setObject(inv, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ inv.name }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="inv in state.getInventary"
+        :key="inv"
+        class="td-row"
+        @click="e => setObject(inv, (e.target as HTMLElement).parentElement)"
+      >
+        <td>{{ inv.name }}</td>
+      </tr>
+    </tbody>
   </table>
 </template>
 <script setup lang="ts">

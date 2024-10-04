@@ -1,8 +1,10 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th style="font-size: 12px">Кол-во: {{ state.allEquipment.length }}</th>
-    </tr>
+    <thead>
+      <tr>
+        <th style="font-size: 12px">Кол-во: {{ state.allEquipment.length }}</th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th>Оборудование</th>
@@ -16,14 +18,16 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="eq in state.allEquipment"
-      :key="eq"
-      class="td-row"
-      @click="e => setObject(eq, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ eq.name }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="eq in state.allEquipment"
+        :key="eq"
+        class="td-row"
+        @click="e => setObject(eq, (e.target as HTMLElement).parentElement)"
+      >
+        <td>{{ eq.name }}</td>
+      </tr>
+    </tbody>
   </table>
 </template>
 <script setup lang="ts">

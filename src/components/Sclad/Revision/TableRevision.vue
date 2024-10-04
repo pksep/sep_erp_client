@@ -2,35 +2,44 @@
   <div class="main_container__table-content-history" @scroll="callPagination">
     <h3>История изменений</h3>
     <table>
-      <tr>
-        <th>№</th>
-        <th v-if="props.typeObject !== EntityTypes.material">Обозначение</th>
-        <th>Название</th>
-        <th>Ответственный</th>
-        <th>Было</th>
-        <th>Стало</th>
-        <th>Дата и Время изменения</th>
-        <th>Тип сущности</th>
-      </tr>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th v-if="props.typeObject !== EntityTypes.material">Обозначение</th>
+          <th>Название</th>
+          <th>Ответственный</th>
+          <th>Было</th>
+          <th>Стало</th>
+          <th>Дата и Время изменения</th>
+          <th>Тип сущности</th>
+        </tr>
 
-      <tr>
-        <td colspan="7">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
-        </td>
-      </tr>
+        <tr>
+          <td colspan="7">
+            <Search
+              :placeholder="'Поиск по Наименованию'"
+              @unmount="keySearch"
+            />
+          </td>
+        </tr>
+      </thead>
 
-      <tr v-for="(item, key) of state.getRevisions" :key="key">
-        <td class="center">{{ key + 1 }}</td>
-        <td v-if="props.typeObject !== EntityTypes.material">
-          {{ item.articl || item.designation || '-' }}
-        </td>
-        <td>{{ item.name }}</td>
-        <td class="center">{{ getUserLogin(item.user_id) }}</td>
-        <td class="center">{{ item.last_count }}</td>
-        <td class="center">{{ item.new_count }}</td>
-        <td class="center" v-html="getTimer(item.createdAt)"></td>
-        <td class="center">{{ $tt(`entityNames.${state.selectedObject}`) }}</td>
-      </tr>
+      <tbody>
+        <tr v-for="(item, key) of state.getRevisions" :key="key">
+          <td class="center">{{ key + 1 }}</td>
+          <td v-if="props.typeObject !== EntityTypes.material">
+            {{ item.articl || item.designation || '-' }}
+          </td>
+          <td>{{ item.name }}</td>
+          <td class="center">{{ getUserLogin(item.user_id) }}</td>
+          <td class="center">{{ item.last_count }}</td>
+          <td class="center">{{ item.new_count }}</td>
+          <td class="center" v-html="getTimer(item.createdAt)"></td>
+          <td class="center">
+            {{ $tt(`entityNames.${state.selectedObject}`) }}
+          </td>
+        </tr>
+      </tbody>
     </table>
   </div>
 </template>

@@ -43,111 +43,117 @@
 
             <h3 class="center">Сборочная единицы ({{ state.cbeds.length }})</h3>
             <table>
-             <thead>
-              <tr>
-                <th>№</th>
-                <th>Фото</th>
-                <th>Обозначение</th>
-                <th>Наименование СБ</th>
-                <th>Кол-во</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Фото</th>
+                  <th>Обозначение</th>
+                  <th>Наименование СБ</th>
+                  <th>Кол-во</th>
+                </tr>
               </thead>
               <tbody>
-              <tr
-                v-for="(cbed, inx) of state.cbeds"
-                :key="cbed.id"
-                class="td-row"
-              >
-                <td class="center">{{ inx + 1 }}</td>
-                <td class="center">
-                  <img
-                    class="img_preload"
-                    v-if="isImage(cbed?.ava_path)"
-                    :src="PATH_TO_FILE_CDN + cbed.ava_path"
-                  />
-                  <img
-                    class="img_preload"
-                    v-else
-                    src="@/assets/img/not_fount_img.jpg"
-                  />
-                </td>
-                <td>{{ cbed.designation }}</td>
-                <td @click="showInformIzdel(cbed.id, 'cbed')">
-                  {{ cbed.name }}
-                </td>
-                <td class="center">{{ cbed.count_to_obj }}</td>
-              </tr>
+                <tr
+                  v-for="(cbed, inx) of state.cbeds"
+                  :key="cbed.id"
+                  class="td-row"
+                >
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">
+                    <img
+                      class="img_preload"
+                      v-if="isImage(cbed?.ava_path)"
+                      :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                    />
+                    <img
+                      class="img_preload"
+                      v-else
+                      src="@/assets/img/not_fount_img.jpg"
+                    />
+                  </td>
+                  <td>{{ cbed.designation }}</td>
+                  <td @click="showInformIzdel(cbed.id, 'cbed')">
+                    {{ cbed.name }}
+                  </td>
+                  <td class="center">{{ cbed.count_to_obj }}</td>
+                </tr>
               </tbody>
             </table>
 
             <h3 class="center">Детали ({{ state.detals.length }})</h3>
             <table>
-              <tr>
-                <th>№</th>
-                <th>Изображение СБ</th>
-                <th>Обозначение СБ</th>
-                <th>Фото</th>
-                <th>Обозначение</th>
-                <th class="min_width-120">Наименование Детали</th>
-                <th class="min_width-120">Материал Заготовки</th>
-                <th>Размер заготовки</th>
-                <th>Кол-во</th>
-              </tr>
-              <tr
-                v-for="(detal, inx) of state.detals"
-                :key="detal.id"
-                class="td-row"
-                @click="showInformIzdel(detal.id, IzdType.detal)"
-              >
-                <td class="center">{{ inx + 1 }}</td>
-                <td class="center">
-                  <img
-                    class="img_preload"
-                    v-if="isImage(detal?.ava_path)"
-                    :src="PATH_TO_FILE_CDN + detal.ava_path"
-                  />
-                  <img
-                    class="img_preload"
-                    v-else
-                    src="@/assets/img/not_fount_img.jpg"
-                  />
-                </td>
-                <td>{{ detal?.parent_designation || 'нет' }}</td>
-                <td class="center">
-                  <img
-                    class="img_preload"
-                    v-if="isImage(detal?.parent_ava)"
-                    :src="PATH_TO_FILE_CDN + detal.parent_ava"
-                  />
-                  <img
-                    class="img_preload"
-                    v-else
-                    src="@/assets/img/not_fount_img.jpg"
-                  />
-                </td>
-                <td class="min_width-120">{{ detal.designation }}</td>
-                <td class="min_width-120">{{ detal.name }}</td>
-                <td>{{ detal?.zag?.name }}</td>
-                <td class="center">
-                  <TableZag
-                    :characteristics="detal?.workpiece_characterization"
-                    :key="detal.id"
-                  />
-                </td>
-                <td class="center">{{ detal.count_to_obj }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Изображение СБ</th>
+                  <th>Обозначение СБ</th>
+                  <th>Фото</th>
+                  <th>Обозначение</th>
+                  <th class="min_width-120">Наименование Детали</th>
+                  <th class="min_width-120">Материал Заготовки</th>
+                  <th>Размер заготовки</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(detal, inx) of state.detals"
+                  :key="detal.id"
+                  class="td-row"
+                  @click="showInformIzdel(detal.id, IzdType.detal)"
+                >
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">
+                    <img
+                      class="img_preload"
+                      v-if="isImage(detal?.ava_path)"
+                      :src="PATH_TO_FILE_CDN + detal.ava_path"
+                    />
+                    <img
+                      class="img_preload"
+                      v-else
+                      src="@/assets/img/not_fount_img.jpg"
+                    />
+                  </td>
+                  <td>{{ detal?.parent_designation || 'нет' }}</td>
+                  <td class="center">
+                    <img
+                      class="img_preload"
+                      v-if="isImage(detal?.parent_ava)"
+                      :src="PATH_TO_FILE_CDN + detal.parent_ava"
+                    />
+                    <img
+                      class="img_preload"
+                      v-else
+                      src="@/assets/img/not_fount_img.jpg"
+                    />
+                  </td>
+                  <td class="min_width-120">{{ detal.designation }}</td>
+                  <td class="min_width-120">{{ detal.name }}</td>
+                  <td>{{ detal?.zag?.name }}</td>
+                  <td class="center">
+                    <TableZag
+                      :characteristics="detal?.workpiece_characterization"
+                      :key="detal.id"
+                    />
+                  </td>
+                  <td class="center">{{ detal.count_to_obj }}</td>
+                </tr>
+              </tbody>
             </table>
 
             <h3 class="center">
               Материалы для деталей ({{ state.materials.one.length }})
             </h3>
             <table>
-              <tr>
-                <th>№</th>
-                <th>Наименование</th>
-                <th>кг</th>
-                <th>м</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>кг</th>
+                  <th>м</th>
+                </tr>
+              </thead>
               <tbody
                 v-for="(material, inx) of state.materials.one"
                 :key="material.id"
@@ -164,13 +170,13 @@
               Покупные материалы ({{ state.materials.two.length }})
             </h3>
             <table>
-            <thead>
-              <tr>
-                <th>№</th>
-                <th>Наименование</th>
-                <th>Кол-во</th>
-              </tr>
-            </thead>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
               <tbody
                 v-for="(material, inx) of state.materials.two"
                 :key="material.id"
@@ -186,11 +192,13 @@
               Расходные материалы ({{ state.materials.three.length }})
             </h3>
             <table>
-              <tr>
-                <th>№</th>
-                <th>Наименование</th>
-                <th>Кол-во</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
               <tbody
                 v-for="(material, inx) of state.materials.three"
                 :key="material.id"

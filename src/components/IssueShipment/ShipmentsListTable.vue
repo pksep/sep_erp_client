@@ -2,23 +2,25 @@
   <div>
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
-        <tr>
-          <th
-            colspan="3"
-            class="hide_td"
-            @click="state.show_is = !state.show_is"
-            style="width: 150px; height: 20px"
-          >
-            {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-          </th>
-          <th
-            @click="cleanSelectedShipments"
-            class="hide_td"
-            style="width: 150px; height: 20px"
-          >
-            Сбросить все фильтры
-          </th>
-        </tr>
+        <thead>
+          <tr>
+            <th
+              colspan="3"
+              class="hide_td"
+              @click="state.show_is = !state.show_is"
+              style="width: 150px; height: 20px"
+            >
+              {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+            </th>
+            <th
+              @click="cleanSelectedShipments"
+              class="hide_td"
+              style="width: 150px; height: 20px"
+            >
+              Сбросить все фильтры
+            </th>
+          </tr>
+        </thead>
         <div
           ref="scrollRef"
           class="scroll_right shipment_container"
@@ -111,14 +113,18 @@
     <td class="tooltiptext" v-if="state.miniData">
       <MiniLoader v-if="!state.shipments_info" />
       <table v-else>
-        <tr>
-          <th>Изделие</th>
-          <th>Поставщик</th>
-        </tr>
-        <tr>
-          <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
-          <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Изделие</th>
+            <th>Поставщик</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
+            <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
+          </tr>
+        </tbody>
       </table>
     </td>
     <ModalShipments

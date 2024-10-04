@@ -23,31 +23,33 @@
           </td>
         </tr>
       </tbody>
-      <tr
-        v-for="mat in props.items"
-        :class="`td-row ${mat?.ban ? 'del_background' : ''}`"
-        :key="mat"
-        @click="
-          e => {
-            active(e.target);
-            emit('clickMat', mat, props.type ? props.type : '');
-          }
-        "
-        @dblclick="
-          e => {
-            active(e.target);
-            emit('dbClickMat', mat, props.type ? props.type : '');
-          }
-        "
-      >
-        <td>
-          {{ mat.name
-          }}<span class="exclamation_item" v-if="mat.attention">!</span>
-        </td>
-      </tr>
-      <tr class="td-row">
-        <td>...</td>
-      </tr>
+      <tbody>
+        <tr
+          v-for="mat in props.items"
+          :class="`td-row ${mat?.ban ? 'del_background' : ''}`"
+          :key="mat"
+          @click="
+            e => {
+              active(e.target);
+              emit('clickMat', mat, props.type ? props.type : '');
+            }
+          "
+          @dblclick="
+            e => {
+              active(e.target);
+              emit('dbClickMat', mat, props.type ? props.type : '');
+            }
+          "
+        >
+          <td>
+            {{ mat.name
+            }}<span class="exclamation_item" v-if="mat.attention">!</span>
+          </td>
+        </tr>
+        <tr class="td-row">
+          <td>...</td>
+        </tr>
+      </tbody>
     </table>
   </div>
 </template>

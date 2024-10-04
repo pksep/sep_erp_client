@@ -34,34 +34,39 @@
         <div>
           <h3>Комплектация</h3>
           <table>
-            <tr>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Кол-во по заказам покупателя</th>
-              <th>Рекомендация к заказу</th>
-              <th>Свое кол-во</th>
-            </tr>
-            <tr v-for="(izd, idx) of state.komplect" :key="idx">
-              <td class="center" v-if="props.parametrs.type == 'cbed'">СБ</td>
-              <td class="center" v-if="props.parametrs.type == 'detal'">Д</td>
-              <td class="center" v-if="props.parametrs.type == 'prod'">И</td>
-              <td>{{ izd.designation }}</td>
-              <td>{{ izd.name }}</td>
-              <td class="center">{{ izd.shipments_kolvo }}</td>
-              <td class="center">
-                {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
-              </td>
-              <td class="center input__td">
-                <input
-                  type="number"
-                  v-model="izd.my_kolvo"
-                  @change="
-                    e => changeKolvo(idx, (e.target as HTMLInputElement).value)
-                  "
-                />
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Тип</th>
+                <th>Обозначение</th>
+                <th>Наименование</th>
+                <th>Кол-во по заказам покупателя</th>
+                <th>Рекомендация к заказу</th>
+                <th>Свое кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(izd, idx) of state.komplect" :key="idx">
+                <td class="center" v-if="props.parametrs.type == 'cbed'">СБ</td>
+                <td class="center" v-if="props.parametrs.type == 'detal'">Д</td>
+                <td class="center" v-if="props.parametrs.type == 'prod'">И</td>
+                <td>{{ izd.designation }}</td>
+                <td>{{ izd.name }}</td>
+                <td class="center">{{ izd.shipments_kolvo }}</td>
+                <td class="center">
+                  {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
+                </td>
+                <td class="center input__td">
+                  <input
+                    type="number"
+                    v-model="izd.my_kolvo"
+                    @change="
+                      e =>
+                        changeKolvo(idx, (e.target as HTMLInputElement).value)
+                    "
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control">

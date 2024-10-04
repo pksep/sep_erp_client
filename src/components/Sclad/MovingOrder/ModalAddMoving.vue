@@ -53,36 +53,43 @@
 
         <div>
           <table>
-            <tr>
-              <th><unicon name="check" fill="royalblue" /></th>
-              <th>Категория</th>
-              <th>Тип</th>
-              <th>Артикул</th>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Кол-во</th>
-              <th>Кол-во на перемещение</th>
-            </tr>
-            <tr v-for="(prod, inx) of state.all_product" :key="prod">
-              <td
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              >
-                <p
-                  class="checkbox_block"
-                  @click="e => toElements(prod, e.target)"
-                ></p>
-              </td>
-              <td>Продукция</td>
-              <td>П</td>
-              <td>{{ prod.articl }}</td>
-              <td>{{ prod.name }}</td>
-              <td class="center">шт</td>
-              <td class="center">{{ prod.quantity }}</td>
-              <td contenteditable="true" @keyup="e => editMove(inx, e.target)">
-                {{ prod.movind_kolvo }}
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th><unicon name="check" fill="royalblue" /></th>
+                <th>Категория</th>
+                <th>Тип</th>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th>Кол-во</th>
+                <th>Кол-во на перемещение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(prod, inx) of state.all_product" :key="prod">
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="e => toElements(prod, e.target)"
+                  ></p>
+                </td>
+                <td>Продукция</td>
+                <td>П</td>
+                <td>{{ prod.articl }}</td>
+                <td>{{ prod.name }}</td>
+                <td class="center">шт</td>
+                <td class="center">{{ prod.quantity }}</td>
+                <td
+                  contenteditable="true"
+                  @keyup="e => editMove(inx, e.target)"
+                >
+                  {{ prod.movind_kolvo }}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
 
