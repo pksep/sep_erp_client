@@ -498,16 +498,16 @@
                 </td>
                 <!-- Операции -->
                 <td
-                  v-if="det.metaloworking.precentCreated >= 100"
+                  v-if="
+                    Number(precentWorksAsOperation(det.metaloworking)) >= 100
+                  "
                   :class="'success_operation tooltip center'"
                 >
-                  <span>{{
-                    precentWorks(getOneWorks(det.metaloworking))
-                  }}</span>
+                  <span>{{ precentWorksAsOperation(det.metaloworking) }}%</span>
                 </td>
                 <td v-else :class="'work_operation tooltip center'">
                   <span
-                    >{{ precentWorks(getOneWorks(det.metaloworking)) }}
+                    >{{ precentWorksAsOperation(det.metaloworking) }}%
                   </span>
                 </td>
                 <!-- Готовность -->
@@ -878,6 +878,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { EntityTypes } from '@/utils/enums/common';
+import { precentWorksAsOperation } from '@/utils/operation';
 
 const workingsStore = useWorkingStore();
 const buyerStore = useBuyerStore();
@@ -1073,8 +1074,9 @@ const trueStatus = () => {
 };
 
 const openOperationPathMetall = detal => {
-  const metal = getOneWorks(detal.metaloworking);
-  if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
+  const metal = detal.metaloworking;
+  if (!detal.metaloworking?.working)
+    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
