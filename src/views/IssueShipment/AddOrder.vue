@@ -442,9 +442,8 @@ const state = reactive({
 
 watch(
   () => state.kol,
-  (newVal, OldVal) => {
-    if (newVal !== OldVal) {
-      console.log('hello', newVal, OldVal);
+  (newVal, OldValue) => {
+    if (newVal !== OldValue) {
       state.changeKol = true;
     }
   }
