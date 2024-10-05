@@ -17,34 +17,38 @@
     />
     <Loader v-if="state.loader" />
     <table class="provider_table">
-      <tr>
-        <th>ИНН</th>
-        <th style="width: 440px">Наименование покупателя</th>
-      </tr>
-      <tr>
-        <td colspan="2">
-          <Search
-            :placeholder="`Поиск по наименованиям и ИНН`"
-            @unmount="keySearch"
-          />
-        </td>
-      </tr>
-      <tr
-        v-for="buyer in state.allBuyer"
-        :key="buyer"
-        class="td-row"
-        @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
-      >
-        <td>{{ buyer.inn }}</td>
-        <td>
-          {{ buyer.name
-          }}<span class="exclamation_item" v-if="buyer.attention">!</span>
-        </td>
-      </tr>
-      <tr>
-        <td>...</td>
-        <td>...</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>ИНН</th>
+          <th style="width: 440px">Наименование покупателя</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="2">
+            <Search
+              :placeholder="`Поиск по наименованиям и ИНН`"
+              @unmount="keySearch"
+            />
+          </td>
+        </tr>
+        <tr
+          v-for="buyer in state.allBuyer"
+          :key="buyer"
+          class="td-row"
+          @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
+        >
+          <td>{{ buyer.inn }}</td>
+          <td>
+            {{ buyer.name
+            }}<span class="exclamation_item" v-if="buyer.attention">!</span>
+          </td>
+        </tr>
+        <tr>
+          <td>...</td>
+          <td>...</td>
+        </tr>
+      </tbody>
     </table>
   </div>
 </template>

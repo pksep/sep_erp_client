@@ -97,10 +97,9 @@ import { IMaterialTableListProps } from '@/components/Materials/interfaces/inter
 
 const materialStore = useMaterialStore();
 
-const { defaultInstans } = withDefaults(
-  defineProps<IMaterialTableListProps>(),
-  { defaultInstans: 0 }
-);
+const props = withDefaults(defineProps<IMaterialTableListProps>(), {
+  defaultInstans: 0
+});
 const emit = defineEmits(['set_material', 'unmount_db_click']);
 
 const allTypeMaterials = computed(() => materialStore.allTypeMaterials);
@@ -113,7 +112,7 @@ const getMaterialTypesCount = computed(
 const getSubtypeMaterialsCount = computed(
   () => materialStore.getSubtypeMaterialsCount
 );
-const instansLet = ref(defaultInstans);
+const instansLet = ref(props.defaultInstans);
 const loader = ref(false);
 const material = ref(null);
 const itemFiles = ref(null);

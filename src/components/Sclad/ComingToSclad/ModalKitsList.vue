@@ -6,15 +6,17 @@
         <h3>Скомплектованные наборы</h3>
         <table v-if="state.kits.length" style="width: 100%">
           <thead class="fixed_table">
-            <th tyle="cursor: pointer;">
-              <unicon name="check" fill="royalblue" width="20" />
-            </th>
-            <th>№</th>
-            <th>Номер заказа</th>
-            <th>Собрано</th>
-            <th>Оприходовано</th>
-            <th>Сотрудник</th>
-            <th>Кол-во на отгрузку</th>
+            <tr>
+              <th tyle="cursor: pointer;">
+                <unicon name="check" fill="royalblue" width="20" />
+              </th>
+              <th>№</th>
+              <th>Номер заказа</th>
+              <th>Собрано</th>
+              <th>Оприходовано</th>
+              <th>Сотрудник</th>
+              <th>Кол-во на отгрузку</th>
+            </tr>
           </thead>
           <tbody>
             <tr v-for="(item, inx) in state.kits" :key="inx">

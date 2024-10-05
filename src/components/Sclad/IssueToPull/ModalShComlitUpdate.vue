@@ -156,17 +156,21 @@
               "
             >
               <table>
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr
-                  v-for="fil of state.getOneShipments.documents"
-                  :key="fil"
-                  class="td-row"
-                  @click="setDocs(fil)"
-                >
-                  <td>{{ fil.name }}</td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="fil of state.getOneShipments.documents"
+                    :key="fil"
+                    class="td-row"
+                    @click="setDocs(fil)"
+                  >
+                    <td>{{ fil.name }}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>

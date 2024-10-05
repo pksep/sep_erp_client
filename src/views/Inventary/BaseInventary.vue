@@ -55,18 +55,17 @@
                 <th>Файл</th>
               </tr>
             </thead>
-            <tr>
-              <tbody>
-                <tr
-                  class="td-row"
-                  v-for="doc in state.getOneInventary.documents"
-                  :key="doc"
-                  @click="setDocs(doc)"
-                >
-                  <td>{{ doc.name }}</td>
-                </tr>
-              </tbody>
-            </tr>
+            <tbody>
+              <tr></tr>
+              <tr
+                class="td-row"
+                v-for="doc in state.getOneInventary.documents"
+                :key="doc"
+                @click="setDocs(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control">
             <button class="btn-small" @click="openDock">Открыть</button>

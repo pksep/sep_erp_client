@@ -63,14 +63,16 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr
-                      class="td-row"
-                      v-for="rek in state.obj.rekvisit"
-                      :key="rek"
-                    >
-                      <th>{{ rek.name }}</th>
-                      <td>{{ rek.description }}</td>
-                    </tr>
+                    <tbody>
+                      <tr
+                        class="td-row"
+                        v-for="rek in state.obj.rekvisit"
+                        :key="rek"
+                      >
+                        <th>{{ rek.name }}</th>
+                        <td>{{ rek.description }}</td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <div>
@@ -165,34 +167,39 @@
                       <td class="center tooltip" @mousemove="getDetals(deliv)">
                         <div class="tooltiptext toltip_position">
                           <table>
-                            <tr>
-                              <th>Обозначение</th>
-                              <th>Наименование</th>
-                              <th>ЕИ</th>
-                              <th>Кол-во</th>
-                              <th>Сумма, руб (за шт.)</th>
-                              <th>Примечание</th>
-                            </tr>
-                            <tr
-                              v-for="material of state.detals_order"
-                              :key="material"
-                              class="td-row"
-                            >
-                              <td>{{ material.designation }}</td>
-                              <td>{{ material.name }}</td>
-                              <td v-html="material.ez"></td>
-                              <td>{{ material.kol }}</td>
-                              <td class="tooltip">
-                                {{ material.sum }}
-                                <span class="tooltiptext toltip_position_two"
-                                  >Общая сумма:
-                                  {{
-                                    Number(material.kol) * Number(material.sum)
-                                  }}</span
-                                >
-                              </td>
-                              <td>{{ material.description }}</td>
-                            </tr>
+                            <thead>
+                              <tr>
+                                <th>Обозначение</th>
+                                <th>Наименование</th>
+                                <th>ЕИ</th>
+                                <th>Кол-во</th>
+                                <th>Сумма, руб (за шт.)</th>
+                                <th>Примечание</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr
+                                v-for="material of state.detals_order"
+                                :key="material"
+                                class="td-row"
+                              >
+                                <td>{{ material.designation }}</td>
+                                <td>{{ material.name }}</td>
+                                <td v-html="material.ez"></td>
+                                <td>{{ material.kol }}</td>
+                                <td class="tooltip">
+                                  {{ material.sum }}
+                                  <span class="tooltiptext toltip_position_two"
+                                    >Общая сумма:
+                                    {{
+                                      Number(material.kol) *
+                                      Number(material.sum)
+                                    }}</span
+                                  >
+                                </td>
+                                <td>{{ material.description }}</td>
+                              </tr>
+                            </tbody>
                           </table>
                         </div>
                         <img

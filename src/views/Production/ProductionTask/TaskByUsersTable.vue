@@ -2,11 +2,13 @@
   <div>
     <table>
       <thead class="fixed_table">
-        <th>Табельный номер</th>
-        <th>ФИО</th>
-        <th>Кол-во позиций</th>
-        <th>Необходимое ВРЕМЯ на ПЗ</th>
-        <th>Смотреть ПЗ</th>
+        <tr>
+          <th>Табельный номер</th>
+          <th>ФИО</th>
+          <th>Кол-во позиций</th>
+          <th>Необходимое ВРЕМЯ на ПЗ</th>
+          <th>Смотреть ПЗ</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-for="(user, inx) of props.userPositions" :key="inx">

@@ -160,10 +160,12 @@
                 @click="openMaterial(material.id)"
                 class="td-row"
               >
-                <td class="center">{{ inx + 1 }}</td>
-                <td>{{ material?.name }}</td>
-                <td class="center">{{ material?.mass || 0 }}</td>
-                <td class="center">{{ material?.len || 0 }}</td>
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material?.mass || 0 }}</td>
+                  <td class="center">{{ material?.len || 0 }}</td>
+                </tr>
               </tbody>
             </table>
             <h3 class="center">
@@ -183,9 +185,11 @@
                 @click="openMaterial(material.id)"
                 class="td-row"
               >
-                <td class="center">{{ inx + 1 }}</td>
-                <td>{{ material?.name }}</td>
-                <td class="center">{{ material.count_to_obj }}</td>
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material.count_to_obj }}</td>
+                </tr>
               </tbody>
             </table>
             <h3 class="center">
@@ -205,9 +209,11 @@
                 @click="openMaterial(material.id)"
                 class="td-row"
               >
-                <td class="center">{{ inx + 1 }}</td>
-                <td>{{ material?.name }}</td>
-                <td class="center">{{ material.count_to_obj }}</td>
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material.count_to_obj }}</td>
+                </tr>
               </tbody>
             </table>
           </div>

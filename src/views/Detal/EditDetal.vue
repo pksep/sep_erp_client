@@ -83,39 +83,45 @@
           <div>
             <h3>Параметры детали</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
-              </tr>
-              <tr>
-                <td>
-                  Норма времени подготовительная (учитывается только один раз
-                  при изготовлении партии)
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.preTime.ez }}
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.preTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени вспомогателная</td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.helperTime.ez }}
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.helperTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени основная</td>
-                <td class="td_center">{{ state.obj.parametrs.mainTime.ez }}</td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.mainTime.znach }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Норма времени подготовительная (учитывается только один раз
+                    при изготовлении партии)
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.preTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.preTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени вспомогателная</td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.helperTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.helperTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени основная</td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.mainTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.mainTime.znach }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div>

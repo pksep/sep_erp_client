@@ -88,41 +88,44 @@
               <td class="center tooltip" @mousemove="getDetals(waybill)">
                 <div class="tooltiptext">
                   <table>
-                    <tr>
-                      <th>Обозначение</th>
-                      <th>Наименование</th>
-                      <th>ЕИ</th>
-                      <th>Кол-во</th>
-                      <th>Сумма, руб (за шт.)</th>
-                      <th>Примечание</th>
-                    </tr>
-
-                    <tr
-                      v-for="prod of state.detals_order"
-                      :key="prod"
-                      class="td-row"
-                    >
-                      <td>{{ prod.designation || prod.art }}</td>
-                      <td>{{ prod.name }}</td>
-                      <td>
-                        <span :value="1" v-if="prod.units_type == 1">шт</span>
-                        <span :value="2" v-if="prod.units_type == 2">л</span>
-                        <span :value="3" v-if="prod.units_type == 3">кг</span>
-                        <span :value="4" v-if="prod.units_type == 4">м</span>
-                        <span :value="5" v-if="prod.units_type == 5"
-                          >м.куб</span
-                        >
-                      </td>
-                      <td>{{ prod.kol }}</td>
-                      <td class="tooltip">
-                        {{ prod.sum }}
-                        <span class="tooltiptext"
-                          >Общая сумма:
-                          {{ Number(prod.kol) * Number(prod.sum) }}</span
-                        >
-                      </td>
-                      <td>{{ prod.description }}</td>
-                    </tr>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>ЕИ</th>
+                        <th>Кол-во</th>
+                        <th>Сумма, руб (за шт.)</th>
+                        <th>Примечание</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="prod of state.detals_order"
+                        :key="prod"
+                        class="td-row"
+                      >
+                        <td>{{ prod.designation || prod.art }}</td>
+                        <td>{{ prod.name }}</td>
+                        <td>
+                          <span :value="1" v-if="prod.units_type == 1">шт</span>
+                          <span :value="2" v-if="prod.units_type == 2">л</span>
+                          <span :value="3" v-if="prod.units_type == 3">кг</span>
+                          <span :value="4" v-if="prod.units_type == 4">м</span>
+                          <span :value="5" v-if="prod.units_type == 5"
+                            >м.куб</span
+                          >
+                        </td>
+                        <td>{{ prod.kol }}</td>
+                        <td class="tooltip">
+                          {{ prod.sum }}
+                          <span class="tooltiptext"
+                            >Общая сумма:
+                            {{ Number(prod.kol) * Number(prod.sum) }}</span
+                          >
+                        </td>
+                        <td>{{ prod.description }}</td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <img

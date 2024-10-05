@@ -219,23 +219,27 @@
           <div v-if="props.instance == 1">
             <h4>Характеристики</h4>
             <table style="width: 100%">
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
-              </tr>
-              <tr>
-                <td>Плотность</td>
-                <td>кг/м.куб</td>
-                <td class="input_znach">
-                  <input
-                    style="border: none; width: 97%; height: 100%"
-                    type="number"
-                    :min="0"
-                    v-model="state.density"
-                  />
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Плотность</td>
+                  <td>кг/м.куб</td>
+                  <td class="input_znach">
+                    <input
+                      style="border: none; width: 97%; height: 100%"
+                      type="number"
+                      :min="0"
+                      v-model="state.density"
+                    />
+                  </td>
+                </tr>
+              </tbody>
             </table>
             <span class="snoska"
               >* Для сброса выбранного кликните на наименование

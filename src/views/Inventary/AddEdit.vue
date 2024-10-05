@@ -122,17 +122,21 @@
         <div v-if="state.docFiles.length">
           <h3>Файлы</h3>
           <table style="width: 100%">
-            <tr>
-              <th>Наименование</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc of state.docFiles"
-              :key="doc"
-              @click="openDock(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="td-row"
+                v-for="doc of state.docFiles"
+                :key="doc"
+                @click="openDock(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div v-if="state.dataMedia">

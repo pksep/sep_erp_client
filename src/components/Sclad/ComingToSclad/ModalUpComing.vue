@@ -61,38 +61,42 @@
             </table>
 
             <table v-else>
-              <tr>
-                <th>Обознчачение</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во</th>
-                <th>План. дата прихода</th>
-              </tr>
-              <tr
-                v-for="(prod, inx) of state.scladArrSelected"
-                :key="prod"
-                class="td-row"
-              >
-                <td>{{ prod.designation || prod.art }}</td>
-                <td>{{ prod.name }}</td>
-                <td class="center">шт</td>
-                <td class="center">
-                  <input
-                    type="number"
-                    @change="
-                      e =>
-                        editKol(
-                          inx,
-                          (e.target as HTMLInputElement).value,
-                          state.scladArrSelected
-                        )
-                    "
-                    min="1"
-                    :value="prod.kol"
-                  />
-                </td>
-                <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обознчачение</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во</th>
+                  <th>План. дата прихода</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(prod, inx) of state.scladArrSelected"
+                  :key="prod"
+                  class="td-row"
+                >
+                  <td>{{ prod.designation || prod.art }}</td>
+                  <td>{{ prod.name }}</td>
+                  <td class="center">шт</td>
+                  <td class="center">
+                    <input
+                      type="number"
+                      @change="
+                        e =>
+                          editKol(
+                            inx,
+                            (e.target as HTMLInputElement).value,
+                            state.scladArrSelected
+                          )
+                      "
+                      min="1"
+                      :value="prod.kol"
+                    />
+                  </td>
+                  <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <h3>Примечание</h3>

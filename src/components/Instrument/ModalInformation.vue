@@ -45,17 +45,21 @@
             <div v-if="state.getOneNameInstrument.documents.length > 0">
               <h3>Документы</h3>
               <table style="width: 100%">
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr
-                  class="td-row"
-                  v-for="doc in state.getOneNameInstrument.documents"
-                  :key="doc"
-                  @click="setDocs(doc)"
-                >
-                  <td>{{ doc.name }}</td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    class="td-row"
+                    v-for="doc in state.getOneNameInstrument.documents"
+                    :key="doc"
+                    @click="setDocs(doc)"
+                  >
+                    <td>{{ doc.name }}</td>
+                  </tr>
+                </tbody>
               </table>
               <div class="btn-control">
                 <button class="btn-small" @click="openDock">Открыть</button>

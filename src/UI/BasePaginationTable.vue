@@ -58,13 +58,13 @@
             />
           </td>
         </tr>
+        <slot name="table-body"> </slot>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
       </tbody>
-      <slot name="table-body"> </slot>
-      <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-      </tr>
     </table>
   </div>
 </template>

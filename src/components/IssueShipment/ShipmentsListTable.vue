@@ -2,112 +2,117 @@
   <div>
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
-        <thead>
-          <tr>
-            <th
-              colspan="3"
-              class="hide_td"
-              @click="state.show_is = !state.show_is"
-              style="width: 150px; height: 20px"
-            >
-              {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-            </th>
-            <th
-              @click="cleanSelectedShipments"
-              class="hide_td"
-              style="width: 150px; height: 20px"
-            >
-              Сбросить все фильтры
-            </th>
-          </tr>
-        </thead>
-        <div
-          ref="scrollRef"
-          class="scroll_right shipment_container"
-          v-if="state.show_is"
-        >
-          <MiniLoader v-if="state.loader" />
-          <table v-else>
-            <tbody>
-              <tr>
-                <th><unicon name="check" fill="royalblue" /></th>
-                <th>Заказ покупателя из задач на отгрузку</th>
-                <th>Дата отгрузки покупателю</th>
-                <th v-if="props.showProductName">Наименование Изделия</th>
-                <th v-if="props.showBuyerName">Наименование Покупателя</th>
-              </tr>
-              <tr>
-                <th colspan="3">
-                  <Search
-                    :placeholder="'Поиск по Номеру заказа'"
-                    @unmount="keySearch"
-                  />
-                </th>
-              </tr>
-              <tr
-                v-for="order of props.byCustomer.includes(
-                  OrderTypeEnum.buyer
-                ) && state.getShipments
-                  ? state.getShipments
-                  : []"
-                :key="order.number_order"
-                class="tooltip"
-                @mouseleave="mouseLeave"
+        <table>
+          <thead>
+            <tr>
+              <th
+                colspan="3"
+                class="hide_td"
+                @click="state.show_is = !state.show_is"
+                style="width: 150px; height: 20px"
               >
-                <td>
-                  <div
-                    class="center_block checkbox_parent"
-                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                  >
-                    <p
-                      class="checkbox_block"
-                      @click="e => toSetOrders(order, e.target)"
-                    ></p>
-                  </div>
-                </td>
-                <td
-                  @mouseover="tooltipInfo(order)"
-                  @click="openShipments(order.id)"
-                  class="td-row"
+                {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+              </th>
+              <th
+                @click="cleanSelectedShipments"
+                class="hide_td"
+                style="width: 150px; height: 20px"
+              >
+                Сбросить все фильтры
+              </th>
+            </tr>
+          </thead>
+          <div
+            ref="scrollRef"
+            class="scroll_right shipment_container"
+            v-if="state.show_is"
+          >
+            <MiniLoader v-if="state.loader" />
+            <table v-else>
+              <tbody>
+                <tr>
+                  <th><unicon name="check" fill="royalblue" /></th>
+                  <th>Заказ покупателя из задач на отгрузку</th>
+                  <th>Дата отгрузки покупателю</th>
+                  <th v-if="props.showProductName">Наименование Изделия</th>
+                  <th v-if="props.showBuyerName">Наименование Покупателя</th>
+                </tr>
+                <tr>
+                  <th colspan="3">
+                    <Search
+                      :placeholder="'Поиск по Номеру заказа'"
+                      @unmount="keySearch"
+                    />
+                  </th>
+                </tr>
+                <tr
+                  v-for="order of props.byCustomer.includes(
+                    OrderTypeEnum.buyer
+                  ) && state.getShipments
+                    ? state.getShipments
+                    : []"
+                  :key="order.number_order"
+                  class="tooltip"
+                  @mouseleave="mouseLeave"
                 >
-                  {{ order.number_order }}
-                </td>
-                <td @click="openShipments(order.id)" class="td-row">
-                  {{ dateToFormat(order.date_shipments) }}
-                </td>
-                <td v-if="props.showProductName">{{ order?.product?.name }}</td>
-                <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
-              </tr>
-              <tr v-if="state.metalloworing && state.metalloworing.length">
-                <td colspan="3" class="center">
-                  <strong> Заказ склада Металообработка </strong>
-                </td>
-              </tr>
-              <tr
-                v-for="work of props.byCustomer.includes(OrderTypeEnum.sclad) &&
-                state.getWorkings
-                  ? state.getWorkings
-                  : []"
-                :key="work.id"
-                @click="openScladShipments(work)"
-              >
-                <td>
-                  <div
-                    class="center_block checkbox_parent"
-                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  <td>
+                    <div
+                      class="center_block checkbox_parent"
+                      style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    >
+                      <p
+                        class="checkbox_block"
+                        @click="e => toSetOrders(order, e.target)"
+                      ></p>
+                    </div>
+                  </td>
+                  <td
+                    @mouseover="tooltipInfo(order)"
+                    @click="openShipments(order.id)"
+                    class="td-row"
                   >
-                    <p
-                      class="checkbox_block"
-                      @click.stop="e => toSetWorks(work, e.target)"
-                    ></p>
-                  </div>
-                </td>
-                <td class="td-row">{{ work.number_order }}</td>
-                <td class="td-row">{{ '-' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                    {{ order.number_order }}
+                  </td>
+                  <td @click="openShipments(order.id)" class="td-row">
+                    {{ dateToFormat(order.date_shipments) }}
+                  </td>
+                  <td v-if="props.showProductName">
+                    {{ order?.product?.name }}
+                  </td>
+                  <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
+                </tr>
+                <tr v-if="state.metalloworing && state.metalloworing.length">
+                  <td colspan="3" class="center">
+                    <strong> Заказ склада Металообработка </strong>
+                  </td>
+                </tr>
+                <tr
+                  v-for="work of props.byCustomer.includes(
+                    OrderTypeEnum.sclad
+                  ) && state.getWorkings
+                    ? state.getWorkings
+                    : []"
+                  :key="work.id"
+                  @click="openScladShipments(work)"
+                >
+                  <td>
+                    <div
+                      class="center_block checkbox_parent"
+                      style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    >
+                      <p
+                        class="checkbox_block"
+                        @click.stop="e => toSetWorks(work, e.target)"
+                      ></p>
+                    </div>
+                  </td>
+                  <td class="td-row">{{ work.number_order }}</td>
+                  <td class="td-row">{{ '-' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </table>
       </div>
     </div>
     <td class="tooltiptext" v-if="state.miniData">
