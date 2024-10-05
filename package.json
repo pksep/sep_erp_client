@@ -8,6 +8,7 @@
     "lint": "eslint --fix --ext .js,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "serve:prod": "vite preview",
+    "cy": "cypress open",
     "preinstall": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js"
   },
   "dependencies": {
@@ -38,10 +39,12 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-private-methods": "^7.24.1",
+    "@types/jest": "^29.5.13",
     "@typescript-eslint/eslint-plugin": "^7.9.0",
     "@typescript-eslint/parser": "^7.9.0",
     "@vitejs/plugin-vue": "^5.1.2",
     "babel-eslint": "^10.1.0",
+    "cypress": "^13.15.0",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.1.3",
