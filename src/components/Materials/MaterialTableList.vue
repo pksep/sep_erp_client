@@ -1,20 +1,21 @@
 <template>
   <Filter @unmount="unmountFilterParams" />
-  <YSwitch
-    class="material-switch"
-    :items="materialCategory"
-    @click="e => instansMaterial(e.target.textContent)"
-  />
+  <div class="material-switch">
+    <YSwitch
+      :items="materialCategory"
+      @click="e => instansMaterial(e.target.textContent)"
+    />
+  </div>
   <div class="material-tables">
     <TableMaterial
       :items="allTypeMaterials"
       :count="getMaterialTypesCount"
-      :subtypeMaterialId="subtypeMaterialId"
-      :typeMaterialId="typeMaterialId"
-      :instans="instansLet"
+      :subtypeMaterialId="state.subtypeMaterialId"
+      :typeMaterialId="state.typeMaterialId"
+      :instans="state.instansLet"
       :pagination_req="'fetchAllTypeMaterialPagination'"
       :title="
-        instansLet != 0 && instansLet != 1
+        state.instansLet != 0 && state.instansLet != 1
           ? 'Тип (Категория)'
           : 'Тип (Тип профиля заготовки)'
       "
@@ -27,11 +28,11 @@
       :items="allSubTypeMaterial"
       :count="getSubtypeMaterialsCount"
       :pagination_req="'fetchAllSubtypeMaterialPagination'"
-      :subtypeMaterialId="subtypeMaterialId"
-      :typeMaterialId="typeMaterialId"
-      :instans="instansLet"
+      :subtypeMaterialId="state.subtypeMaterialId"
+      :typeMaterialId="state.typeMaterialId"
+      :instans="state.instansLet"
       :title="
-        instansLet != 0 && instansLet != 1
+        state.instansLet != 0 && state.instansLet != 1
           ? 'Подтип (Материал)'
           : 'Подтип (Материал заготовки)'
       "
@@ -44,13 +45,13 @@
       :items="getAllMaterials"
       :title="'Наименование (Марка / типоразмер)'"
       :type="'material'"
-      :subtypeMaterialId="subtypeMaterialId"
-      :typeMaterialId="typeMaterialId"
+      :subtypeMaterialId="state.subtypeMaterialId"
+      :typeMaterialId="state.typeMaterialId"
       :attention="true"
       :pagination_req="'fetchGetAllMaterialsPagination'"
       :count="getAllMaterialsCount"
       :hide_filter_responsibil="true"
-      :instans="instansLet"
+      :instans="state.instansLet"
       @unmount_clear_items="clearMaterial"
       @clickMat="clickMat"
       @dbClickMat="
@@ -60,16 +61,16 @@
       "
     />
     <ModalOpenFile
-      :parametrs="itemFiles"
-      v-if="itemFiles != null"
-      :key="keyWhenModalGenerateFileOpen"
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles != null"
+      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
-  <Loader v-if="loader" />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, reactive } from 'vue';
 import Filter from '@/UI/Filter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
@@ -101,24 +102,35 @@ const getMaterialTypesCount = computed(
 const getSubtypeMaterialsCount = computed(
   () => materialStore.getSubtypeMaterialsCount
 );
-const instansLet = ref(defaultInstans);
-const loader = ref(false);
-const material = ref(null);
-const itemFiles = ref(null);
-const subtypeMaterialId = ref(null);
-const typeMaterialId = ref(null);
-const keyWhenModalGenerateFileOpen = ref(random(10, 999));
+
 const selectedMaterialTable = ref(null);
 const selectedSubtypeypeMaterialTable = ref(null);
+
+const state = reactive({
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
+  instansLet: defaultInstans,
+  loader: false,
+  material: null,
+  itemFiles: null,
+  typeMaterialId: null,
+  subtypeMaterialId: null,
+  keyWhenModalGenerateFileOpen: random(10, 999)
+});
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
 
 /**
  * Меняем инстанс и изменяем выбранный материал
  */
 const instansMaterial = instans => {
-  typeMaterialId.value = null;
-  subtypeMaterialId.value = null;
-  material.value = null;
-  instansLet.value = materialCategory.indexOf(instans);
+  state.typeMaterialId = null;
+  state.subtypeMaterialId = null;
+  state.material = null;
+  state.instansLet = materialCategory.indexOf(instans);
 };
 
 const clearSubtypeMaterial = () => {
@@ -139,34 +151,34 @@ const clearTypeMaterial = () => {
  * @param {*} type
  */
 const clickMat = async (mat, type) => {
-  loader.value = true;
+  state.loader = true;
 
   if (type === 'typeMaterial') {
-    if (typeMaterialId.value === mat.id) {
-      typeMaterialId.value = null;
-      subtypeMaterialId.value = null;
+    if (state.typeMaterialId === mat.id) {
+      state.typeMaterialId = null;
+      state.subtypeMaterialId = null;
       selectedMaterialTable.value.clearFilters();
       selectedSubtypeypeMaterialTable.value.clearFilters();
-      loader.value = false;
+      state.loader = false;
       return;
     }
-    subtypeMaterialId.value = null;
-    typeMaterialId.value = mat.id;
+    state.subtypeMaterialId = null;
+    state.typeMaterialId = mat.id;
   }
 
   if (type === 'subtypeMaterial') {
-    if (subtypeMaterialId.value === mat.id) {
-      subtypeMaterialId.value = null;
+    if (state.subtypeMaterialId === mat.id) {
+      state.subtypeMaterialId = null;
       selectedMaterialTable.value.clearFilters();
-      loader.value = false;
+      state.loader = false;
       return;
     }
-    subtypeMaterialId.value = mat.id;
+    state.subtypeMaterialId = mat.id;
   }
 
   if (type === 'material') {
-    if (material.value?.id !== mat.id) {
-      material.value = mat;
+    if (state.material?.id !== mat.id) {
+      state.material = mat;
       const materialData = await materialStore.fetchGetOneMaterial({
         id: mat.id,
         light: true
@@ -175,37 +187,37 @@ const clickMat = async (mat, type) => {
         id: materialData.id,
         includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
       });
-      material.value = materialData;
+      state.material = materialData;
 
       if (includes) {
-        material.value.documents = includes.documents;
-        material.value.detals = includes.detals;
-        material.value.cbeds = includes.cbeds;
-        material.value.products = includes.products;
-        material.value.providers = includes.providers;
+        state.material.documents = includes.documents;
+        state.material.detals = includes.detals;
+        state.material.cbeds = includes.cbeds;
+        state.material.products = includes.products;
+        state.material.providers = includes.providers;
       }
 
-      if (material.value.documents && material.value.documents.length > 0) {
-        itemFiles.value = material.value.documents;
-        keyWhenModalGenerateFileOpen.value = random(10, 999);
+      if (state.material.documents && state.material.documents.length > 0) {
+        state.itemFiles = state.material.documents;
+        state.keyWhenModalGenerateFileOpen = random(10, 999);
       }
-      emit('set_material', material.value);
+      emit('set_material', state.material);
     }
   }
 
-  loader.value = false;
+  state.loader = false;
 };
 
 onMounted(async () => {
-  loader.value = true;
+  state.loader = true;
   materialStore.clearCascheMaterial();
-  loader.value = false;
+  state.loader = false;
 });
 </script>
 
 <style scoped>
 .material-switch {
-  width: 33vw !important;
+  display: flex;
 }
 .material-tables {
   display: grid;
