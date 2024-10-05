@@ -90,7 +90,7 @@ const banMaterial = async () => {
 <style scoped>
 .material-section {
   display: grid;
-  align-content: start;
+  justify-content: start;
   gap: 15px;
 }
 

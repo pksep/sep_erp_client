@@ -1,18 +1,19 @@
 <template>
-  <div ref="tableContainerRef" :class="`material-tables__table ${type}`">
+  <div :class="`material-tables__table ${type}`">
     <YScroll
-      :style="{ height: '70vh', width: '532px' }"
+      :style="{ height: '58vh', width: '27.4vw' }"
       :railStyle="{
         y: {
-          right: '4px'
+          right: '0px'
         }
       }"
+      @scroll="callPagination"
     >
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="520">
+              <th class="table-yui-kit__th colored">
                 {{ title }}
               </th>
             </tr>
@@ -20,30 +21,32 @@
               <td class="table-yui-kit__td table-yui-kit__td-search">
                 <YSearch
                   :placeholder="`Поиск по наименованиям`"
-                  @unmount="keySearch"
+                  @input="keySearch"
                   :showHistory="true"
                 />
               </td>
             </tr>
           </thead>
           <MiniLoader v-if="loader" />
-          <tr
-            v-else
-            v-for="mat in items"
-            class="table-yui-kit__tr"
-            :key="mat.id"
-            @click="
-              e => {
-                emit('clickMat', mat, type);
-                active(mat.id);
-              }
-            "
-          >
-            <td class="table-yui-kit__td">
-              {{ mat.name }}
-              <span class="exclamation_item" v-if="mat.attention">!</span>
-            </td>
-          </tr>
+          <tbody v-else>
+            <tr
+              v-for="mat in items"
+              class="table-yui-kit__tr"
+              :key="mat.id"
+              @click="
+                e => {
+                  emit('clickMat', mat, type);
+                  active(mat.id);
+                }
+              "
+            >
+              <td class="table-yui-kit__td">
+                {{ mat.name }}
+                <span class="exclamation_item" v-if="mat.attention">!</span>
+              </td>
+            </tr>
+            <tr class="table-yui-kit__empty"></tr>
+          </tbody>
         </table>
       </div>
     </YScroll>
@@ -78,7 +81,6 @@ const {
   typeMaterialId
 } = toRefs(props);
 
-const tableContainerRef = ref(null);
 const page = ref(1);
 const loader = ref(false);
 const seatchString = ref('');
@@ -185,7 +187,6 @@ const callPagination = async event => {
 onMounted(async () => {
   emit('unmount_clear_items');
   await updateData();
-  tableContainerRef.value.addEventListener('scroll', callPagination);
 });
 
 defineExpose({
@@ -195,7 +196,7 @@ defineExpose({
 <style scoped>
 div.table-yui-kit__border {
   overflow: clip !important;
-  width: 520px;
+  width: 26.9vw;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -208,7 +209,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
   font-size: 14px;
   margin-top: 0;
   border: none;
-  width: 520px;
   table-layout: fixed;
   & td {
     text-align: left;
@@ -217,11 +217,11 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 .material-tables__table {
   padding: 12px;
-  width: 545px;
+  width: 28.3vw;
   border-radius: 10px;
   background: white;
   overflow-y: auto;
-  height: 70vh;
+  height: 58vh;
 }
 
 .ps__thumb-x,

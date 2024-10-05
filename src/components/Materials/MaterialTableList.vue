@@ -210,6 +210,7 @@ onMounted(async () => {
 .material-tables {
   display: grid;
   grid-template-columns: repeat(3, 0.9fr);
+  justify-content: start;
   gap: 10px;
 }
 
