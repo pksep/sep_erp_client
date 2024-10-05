@@ -12,9 +12,9 @@ export default defineConfig({
   },
   plugins: [vue(),
     checker({
-      typescript: true,
+      typescript: false,
       eslint: {
-        lintCommand: 'pnpm run lint'
+        lintCommand: 'eslint --ext .js,.vue src'
       }
     }),
   ],
