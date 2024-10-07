@@ -118,7 +118,8 @@ const state = reactive({
   itemFiles: null,
   typeMaterialId: null,
   subtypeMaterialId: null,
-  keyWhenModalGenerateFileOpen: random(10, 999)
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  activated: false
 });
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
