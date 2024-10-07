@@ -32,7 +32,7 @@
         />
       </p>
       <p class="p_flex">
-        <span>Дата План. отгрузки:</span>
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments?.date_shipments"
           :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"

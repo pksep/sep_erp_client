@@ -75,7 +75,7 @@
       </p>
 
       <p class="p_flex">
-        <span>Дата План. отгрузки:</span>
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="dateToFormat(state.date_shipments)"
           @unmount="changeDatePicterShipments"
