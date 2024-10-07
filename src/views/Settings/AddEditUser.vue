@@ -413,7 +413,7 @@ onMounted(async () => {
     if (!Number(user_id)) router.push('/employee/');
 
     state.loader = true;
-    const user = await usersStore.getUserById(user_id);
+    const user = await usersStore.getUserById(user_id.toString());
     state.loader = false;
 
     updateVariables(user);
