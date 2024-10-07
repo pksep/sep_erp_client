@@ -340,6 +340,7 @@ onMounted(async () => {
     await operationStore.getAllTypeOperations();
 
     state.izd = await marksStore.fetchGetDataModelMarkObject({
+      operationId: props.operationId,
       id: props.id,
       typeIzd: props.typeIzd,
       tOperationId: props.tOperationId
@@ -378,7 +379,6 @@ onMounted(async () => {
         state.metaloworkingId = state.izd.id;
       }
     }
-
     const countCreate = returnKolvoCreate(state.izd?.current || state.izd);
     const actualCreateByOrder = moreMinusNum(
       state.izd.kolvo_shipments - state.izd.kolvo_create

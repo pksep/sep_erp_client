@@ -4,4 +4,5 @@ export class GetMarkForModalDto {
   id: number;
   typeIzd: ProductionOperationType;
   tOperationId: number;
+  operationId: number;
 }
