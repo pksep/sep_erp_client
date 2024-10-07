@@ -31,14 +31,9 @@
           <tbody v-else>
             <tr
               v-for="mat in items"
-              :class="`table-yui-kit__tr ${state.activeTd === mat.id && 'active'}`"
+              class="table-yui-kit__tr"
               :key="mat.id"
-              @click="
-                e => {
-                  emit('clickMat', mat, type);
-                  active(mat.id);
-                }
-              "
+              @click="e => active(e.target.parentElement,mat,type)"
             >
               <td class="table-yui-kit__td">
                 {{ mat.name }}
@@ -78,8 +73,13 @@ const state = reactive({
   page: 1,
   searchString: '',
   isTableScrolling: false,
-  activeTd: null,
   typeMaterialIdFromProps: null,
+  activeTd: null,
+  active: {
+    type: null,
+    subType: null,
+    material: null
+  },
   subtypeMaterialIdFromProps: null
 });
 
@@ -123,8 +123,31 @@ watch(subtypeMaterialId, async (newValue, oldValue) => {
   }
 });
 
-const active = id => {
-  state.activeTd = id;
+
+const active = (e,mat,type) => {
+  emit('clickMat', mat, type);
+  switch (type) {
+    case "typeMaterial":
+      state.active.type = eSelectSpan(state.active.type,e,'active')
+      state.active.type.id = mat.id;
+      break;
+    case "subtypeMaterial":
+      state.active.subType = eSelectSpan(state.active.subType,e,'active')
+      console.log(state.active.type)
+      state.active.subType.id = mat.id;
+      if (state.active.type && state.active.type?.classList.contains('active')) {
+          state.active.type.classList.replace('active', 'passive');
+      }
+      break;
+    default:
+      state.active.material = eSelectSpan(state.active.material,e,'active')
+      state.active.material.id = mat.id;
+  }
+
+  console.log(mat.id)
+  if (state.active && Object.values(state.active).find(id => id != null) === mat.id) {
+    e.classList.remove('active')
+  }
 };
 
 const clearFilters = async () => {
