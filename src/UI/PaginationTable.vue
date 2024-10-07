@@ -2,7 +2,7 @@
   <div class="pagination-table">
     <div :class="`${props.type}`">
       <YScroll
-        :style="{ height: '63vh', width: '532px' }"
+        :style="{ height: '63vh' }"
         :railStyle="{
           y: {
             right: '4px'
@@ -16,7 +16,6 @@
               <tr class="table-yui-kit__tr">
                 <th
                   class="table-yui-kit__th colored"
-                  :width="`${props.width}px`"
                 >
                   {{ props.title }}
                 </th>
@@ -74,7 +73,6 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   items: () => [],
   type: '',
   title: '',
-  width: 532,
   attention: false,
   isTypeTable: false,
   isMainTable: false,
@@ -229,6 +227,7 @@ defineExpose({
   justify-items: center;
   overflow-y: auto;
   overflow-x: hidden;
+  width: 27.8vw;
   background: white;
 }
 
@@ -237,6 +236,7 @@ div.table-yui-kit__border {
   margin-left: 12px;
   margin-right: 12px;
   margin-bottom: 12px !important;
+  width: 26.6vw;
   overflow: clip !important;
 }
 

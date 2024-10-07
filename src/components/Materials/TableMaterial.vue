@@ -144,7 +144,6 @@ const active = (e,mat,type) => {
       state.active.material.id = mat.id;
   }
 
-  console.log(mat.id)
   if (state.active && Object.values(state.active).find(id => id != null) === mat.id) {
     e.classList.remove('active')
   }
