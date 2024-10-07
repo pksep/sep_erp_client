@@ -1,6 +1,13 @@
 <template>
   <div class="body_container">
-    <div @scroll="callPagination" class="scroll-table">
+    <div
+      @scroll="callPagination"
+      class="scroll-table"
+      :style="{
+        height: 100 + state.getAssembles.length * 100 + 'px',
+        minHeight: 500 + 'px'
+      }"
+    >
       <table id="tablebody">
         <tbody :class="state.css.tbody_header">
           <tr>
@@ -419,6 +426,7 @@
     />
     <ModalMark
       v-if="state.assembleId"
+      :operation-id="state.operationId"
       :key="state.markKey"
       :tOperationId="state.assembleTOId"
       :id="state.assembleId"
@@ -500,6 +508,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: true,
+  operationId: null,
   assembleId: null,
   assembleTOId: null,
   itemFiles: [],
@@ -642,7 +651,7 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = ass => {
-  state.assembleTOId = ass.current.tOperationId;
+  state.operationId = ass.current.id;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };

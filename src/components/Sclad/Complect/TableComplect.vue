@@ -126,7 +126,7 @@
             >
               <img
                 src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(ass?.cbed)"
+                @click="returnShipmentsDateModal(ass)"
                 class="link_img"
                 atl="Показать"
               />
@@ -272,6 +272,7 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectedAss.id"
       :key="state.keyDefKomplectObject"
+      :prev-izd="[]"
       v-if="state.selectedAss && state.keyDefKomplectObject"
     />
     <ModalProduct
@@ -402,6 +403,8 @@ const toUnmountSetOrders = async shipments => {
   assembleStore.breackFIlterAssembl();
   state.cbed_ids = shipments.cbed_ids;
   state.product_id = shipments.product_id;
+  state.assemblesSearchString = '';
+  state.assemblesCurrentPage = 1;
   state.cbed_ids_workers = [];
   state.product_ids = [];
   assembleStore.clearAssemble();
@@ -427,6 +430,8 @@ const toUnmountSetOrdersAss = async work => {
   state.cbed_ids_workers = work.cbed_ids;
   state.product_ids = work.product_ids;
   state.product_id = null;
+  state.assemblesSearchString = '';
+  state.assemblesCurrentPage = 1;
   emit('unmount_clear_selected_object');
   assembleStore.clearAssemble();
   state.parentTypeFromProp = null;
@@ -444,11 +449,13 @@ const showOperationLength = obj => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd.id) return false;
+
+  state.selectedAss = izd;
   state.typeForShipment =
     state.selectedAss?.type_izd === EntityTypes.cbed
       ? EntityTypes.cbed
       : EntityTypes.product;
-  state.idForSchipment = izd.id;
+  state.idForSchipment = izd.cbed.id;
   state.shipmentKey = random(1, 999);
 };
 
@@ -487,7 +494,8 @@ const keySearch = async str => {
   await emit('unmount_clear_selected_object');
   await shipmentListRef.value.clearFilter();
   state.assemblesSearchString = str.trim();
-  (state.assemblesCurrentPage = 1), (state.parentTypeFromProp = null);
+  state.assemblesCurrentPage = 1;
+  state.parentTypeFromProp = null;
   assembleStore.clearAssemble();
   await updateAssemble();
   state.loader = false;

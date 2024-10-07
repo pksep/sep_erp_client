@@ -430,6 +430,8 @@
               </thead>
 
               <tbody>
+                <!-- Примечание -->
+                =======
                 <tr v-for="(det, inx) of state.detal" :key="det" class="td-row">
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center img_preload">
@@ -528,17 +530,19 @@
                   </td>
                   <!-- Операции -->
                   <td
-                    v-if="det.metaloworking.precentCreated >= 100"
+                    v-if="
+                      Number(precentWorksAsOperation(det.metaloworking)) >= 100
+                    "
                     :class="'success_operation tooltip center'"
                   >
-                    <span>{{
-                      precentWorks(getOneWorks(det.metaloworking))
-                    }}</span>
+                    <span
+                      >{{ precentWorksAsOperation(det.metaloworking) }}%</span
+                    >
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span>{{
-                      precentWorks(getOneWorks(det.metaloworking))
-                    }}</span>
+                    <span
+                      >{{ precentWorksAsOperation(det.metaloworking) }}%
+                    </span>
                   </td>
                   <!-- Готовность -->
                   <td class="center">
@@ -924,6 +928,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { EntityTypes } from '@/utils/enums/common';
+import { precentWorksAsOperation } from '@/utils/operation';
 
 const workingsStore = useWorkingStore();
 const buyerStore = useBuyerStore();
@@ -1017,8 +1022,11 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
 watch(
   () => state.me_kolvo,
   num => {
-    if (num > state.allKolvoLeftToDo) {
-      if (state.me_kolvo > 0) state.me_kolvo--;
+    const maxMeKol = moreMinusNum(
+      state.ass.kolvo_shipments - state.kit_collection - state.ass.kolvo_create
+    );
+    if (num > maxMeKol) {
+      if (state.me_kolvo > 0) state.me_kolvo = maxMeKol;
       return showMessage(
         '',
         'Скомплектованных наборов не может быть больше заказанных',
@@ -1119,8 +1127,9 @@ const trueStatus = () => {
 };
 
 const openOperationPathMetall = detal => {
-  const metal = getOneWorks(detal.metaloworking);
-  if (!metal) return showMessage('', 'Деталь не отправлена на сборку', 'i');
+  const metal = detal.metaloworking;
+  if (!detal.metaloworking?.working)
+    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
@@ -1136,10 +1145,7 @@ const morePlusNums = nums => {
   return lessPlusNum(nums);
 };
 
-const precentWorks = work => {
-  if (!work) return 0 + '%';
-  return work.precentCreated + '%';
-};
+const precentWorks = work => (work?.precentCreated || 0) + '%';
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
   state.typeForShipment = type;

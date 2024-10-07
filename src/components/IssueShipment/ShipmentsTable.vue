@@ -22,7 +22,7 @@
           <th v-if="props.isShowKitRemnants">Комплектация по остаткам</th>
           <th>Готовность к отгрузке в %</th>
           <th>Статус</th>
-          <th>Дата План. отгрузки</th>
+          <th>Дата план. отгрузки</th>
           <th>Дата Факт. отгрузки</th>
           <th>Примечание</th>
         </tr>
@@ -51,6 +51,11 @@
               class="center_block checkbox_parent"
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
             >
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+              />
               <p
                 class="checkbox_block"
                 @click="e => toSetShipments(shipments, e.target)"
@@ -251,7 +256,7 @@ const state = reactive({
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
-  keyAddWaybill: random(1, 999),
+  keyAddWaybill: null,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(() => shipmentsStore.getShipments)
@@ -262,6 +267,8 @@ watch(
   async () => {
     state.loader = true;
     shipmentsStore.clearShipments();
+    state.currentPage = 0;
+    state.searchString = '';
     await updateData();
     state.loader = false;
   }
@@ -343,6 +350,7 @@ const openWaybillModal = async shipments => {
     id: productId,
     type_izd: 'prod'
   });
+  state.keyAddWaybill = random(1, 999);
   state.selectedAss = assembly;
   state.loader = false;
 };
@@ -456,10 +464,12 @@ const updateData = async () => {
   state.loader = false;
 };
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getShipments.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const callPagination = event => {

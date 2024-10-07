@@ -64,7 +64,7 @@
                 />
               </th>
               <th id="th4">
-                Нимаенование Деталь
+                Наименование Детали
                 <input
                   type="checkbox"
                   id="checbox_th"

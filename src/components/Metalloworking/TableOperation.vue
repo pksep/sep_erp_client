@@ -1,6 +1,13 @@
 <template>
   <div>
-    <div @scroll="callPagination" class="scroll-table">
+    <div
+      @scroll="callPagination"
+      class="scroll-table"
+      :style="{
+        height: 100 + state.getMetaloworkings.length * 100 + 'px',
+        minHeight: 500 + 'px'
+      }"
+    >
       <table id="tablebody">
         <tbody :class="state.css.tbody_header">
           <tr>
@@ -493,6 +500,7 @@
     <ModalMark
       v-if="state.metalId"
       :id="state.metalId"
+      :operation-id="state.operationId"
       :tOperationId="state.metalTOperationId"
       :key="state.markKey"
       :typeIzd="ProductionOperationType.metalworking"
@@ -586,7 +594,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: false,
-
+  operationId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   descriptionKey: null,
@@ -846,6 +854,7 @@ const responsible = metal => {
 const addMark = metal => {
   state.markKey = random(1, 999);
   state.metalId = metal.id;
+  state.operationId = metal.current.id;
   state.metalTOperationId = metal.current.tOperationId;
 };
 
@@ -933,7 +942,7 @@ defineExpose({
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 95vh !important;
+  max-height: 95vh;
   overflow-y: scroll;
 }
 th {

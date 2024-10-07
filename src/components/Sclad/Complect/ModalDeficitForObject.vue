@@ -88,22 +88,28 @@
                 <th>В наборах</th>
                 <th>Место</th>
               </tr>
-            </thead>
-            <tbody>
               <tr v-if="state.izdel.cbs.length">
                 <td colspan="15" class="center">
                   <h3>Сборки</h3>
                 </td>
               </tr>
+            </thead>
+            <tbody>
               <tr
                 v-for="item of state.izdel.cbs"
                 :key="item?.id"
                 class="td-row"
               >
-                <td class="hover" @dblclick="openDefitObj(item)">
+                <td
+                  class="hover"
+                  @dblclick="openDefitObj(item, ActionObjectTypes.cbed, true)"
+                >
                   {{ item.designation }}
                 </td>
-                <td class="hover" @dblclick="setObject(item, 'cbed')">
+                <td
+                  class="hover"
+                  @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                >
                   {{ item.name }}
                 </td>
                 <td class="center">ШТ</td>
@@ -127,7 +133,9 @@
                 <!-- Свободное Кол-во -->
                 <td class="center">{{ item.quantity }}</td>
                 <!-- Кол-во -->
-                <td class="center">{{ getDeficit(item, 'cbed') }}</td>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.cbed) }}
+                </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
@@ -153,7 +161,9 @@
                   />
                 </td>
                 <!-- Операции -->
-                <td class="center">{{ getPrecentDone(item, 'cbed') }}</td>
+                <td class="center">
+                  {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+                </td>
                 <!-- % Готовности -->
               </tr>
 
@@ -385,12 +395,24 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
+      :prev-izd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
-      :prevIzd="{
-        id: state.izdel.id,
-        type: state.assembly.type_izd
-      }"
     />
+
+    <ModalDeficitForObjectChild
+      :assemblyIdProps="state.selectAssemblyId"
+      :key="state.keyDefKomplectObjectChild"
+      v-if="
+        state.selectAssemblyId && state.keyDefKomplectObjectChild && state.izdel
+      "
+      :prev-izd="
+        state.prevIzdArray.concat({
+          id: state.izdel.id,
+          type: state.assembly.type_izd
+        })
+      "
+    />
+
     <ModalDeepDeficitForObject
       :assembly="copyObject(state.assembly)"
       v-if="state.keyDeepDeficitForObject"
@@ -430,6 +452,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
+import ModalDeficitForObjectChild from '@/components/Sclad/Complect/ModalDeficitForObject';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
@@ -440,6 +463,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -450,7 +474,9 @@ const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 
-const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {});
+const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
+  prevIzd: () => []
+});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -458,6 +484,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   izdel: null,
   loader: true,
+  prevIzdArray: [],
 
   parametrs_detal: null,
   detalModalKey: null,
@@ -466,6 +493,7 @@ const state = reactive({
 
   selectAssemblyId: null,
   keyDefKomplectObject: null,
+  keyDefKomplectObjectChild: null,
   keyDeepDeficitForObject: null,
 
   assembly_props: null,
@@ -518,7 +546,7 @@ const pushingComplect = async () => {
 
       const { collected } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
-        izd_type: 'cbed'
+        izd_type: ActionObjectTypes.cbed
       });
       cbed.collected = collected;
 
@@ -690,10 +718,10 @@ const printInit = () => {
   } as any);
 };
 
-const openDefitObj = async ({ id: objId }, type = 'cbed') => {
+const openDefitObj = async ({ id: objId }, type, isForChild) => {
   state.loader = true;
   const { assemble } =
-    type === 'cbed'
+    type === ActionObjectTypes.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['assemble'],
           id: objId
@@ -711,7 +739,11 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
 
       return setTimeout(() => {
         state.selectAssemblyId = assemblyId;
-        state.keyDefKomplectObject = random(1, 999);
+        if (isForChild) {
+          state.keyDefKomplectObjectChild = random(1, 999);
+        } else {
+          state.keyDefKomplectObject = random(1, 999);
+        }
       }, 1000);
     }
   }
@@ -719,8 +751,9 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
 };
 
 const destroyLocal = async () => {
-  if (props.prevIzd) {
-    await openDefitObj(props.prevIzd, props.prevIzd.type);
+  const lastPrevIzd = state.prevIzdArray.pop();
+  if (lastPrevIzd) {
+    await openDefitObj(lastPrevIzd, lastPrevIzd.type, false);
   } else {
     return destroyModalF('unmount');
   }
@@ -741,7 +774,8 @@ const needs = item => {
 
 const getDeficit = (item, type) => {
   let part_count = freeQuantity(item) + (item?.collected || 0);
-  if (type !== 'cbed') part_count = part_count * item.count_to_obj;
+  if (type !== ActionObjectTypes.cbed)
+    part_count = part_count * item.count_to_obj;
 
   const part_needs = needs(item);
   return morePlusNums(part_count - part_needs);
@@ -774,7 +808,8 @@ const openOperationPathMetall = async detal => {
  * Получаем % готовности
  */
 const getPrecentDone = (item, type) => {
-  const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
+  const sclad_issue =
+    type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
   if (!sclad_issue) return `0%`;
 
   return precentWorksAsOperation(sclad_issue);
@@ -792,6 +827,8 @@ const initFetch = async () => {
 
   state.assembly = assembly;
   state.izdel = state.assembly.cbed;
+
+  state.prevIzdArray = props.prevIzd.slice(0);
 
   try {
     state.loader = true;

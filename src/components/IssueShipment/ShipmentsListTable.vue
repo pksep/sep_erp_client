@@ -274,6 +274,7 @@ const openShipments = id => {
 
 const toSetOrders = async (shipments, e) => {
   state.miniData = false;
+  state.loader = true;
   if (props.musiltiselect) {
     e.classList.toggle('checkbox_block_select');
     const findShipments = state.multiSelectShipments.find(
@@ -295,10 +296,12 @@ const toSetOrders = async (shipments, e) => {
 
   if (props.musiltiselect) {
     state.multiSelectShipments.push(res);
+    state.loader = false;
     return;
   }
   emit('unmount_set', res);
   if (shipments.number_order) await keySearch(shipments.number_order, false);
+  state.loader = false;
 };
 
 const keySearch = async (str, filterByOrder = false) => {

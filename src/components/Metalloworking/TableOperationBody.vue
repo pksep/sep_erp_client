@@ -70,7 +70,7 @@
       <button
         class="btn-small"
         v-if="!state.starting_print"
-        @click="state.starting_print = true"
+        @click="selectTables"
       >
         Выбрать столбцы для печати
       </button>
@@ -228,6 +228,12 @@ const printPage = async () => {
       state.starting_print = false;
     }
   } as any);
+};
+
+const selectTables = () => {
+  operationTableRef.value.changeShowZag(true);
+  operationTableRef.value.changeNormTime(true);
+  state.starting_print = true;
 };
 
 const uploadToExcel = () => {

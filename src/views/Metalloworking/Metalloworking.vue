@@ -74,7 +74,7 @@
                   />
                 </th>
                 <th id="th4">
-                  Нимаенование Деталь
+                  Наименование Детали
                   <input
                     type="checkbox"
                     id="checbox_th"
@@ -173,7 +173,7 @@
                   />
                 </th>
                 <th id="th13">
-                  Время на изг-е, ч
+                  Время на изготовление, ч
                   <input
                     type="checkbox"
                     id="checbox_th"
@@ -193,7 +193,7 @@
                   />
                 </th>
                 <th id="th15">
-                  Прим.
+                  Примечание
                   <input
                     type="checkbox"
                     id="checbox_th"

@@ -85,7 +85,12 @@
                   />
                 </template>
                 <template v-else>
-                  П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
+                  П{{ state.shelfs.length - (yIndex - 1) }}-{{
+                    xIndex - 1
+                  }}
+                  В/Ш-{{ state.shelfs[yIndex - 1].height }}/{{
+                    state.shelfs[0].cells[xIndex - 2].width
+                  }}
                 </template>
               </td>
             </tr>

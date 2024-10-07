@@ -64,7 +64,8 @@
           v-if="
             state.hasAcess &&
             state.changeKol &&
-            state.getOneShipments.kol !== state.kol
+            (route.params?.edit !== 'true' ||
+              state.getOneShipments?.kol !== state.kol)
           "
           class="btn-add"
           @click="changeKolStart"
@@ -74,7 +75,7 @@
       </p>
 
       <p class="p_flex">
-        <span>Дата План. отгрузки:</span>
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="dateToFormat(state.date_shipments)"
           @unmount="changeDatePicterShipments"
@@ -451,8 +452,10 @@ const state = reactive({
 
 watch(
   () => state.kol,
-  () => {
-    state.changeKol = true;
+  (newVal, OldValue) => {
+    if (newVal !== OldValue) {
+      state.changeKol = true;
+    }
   }
 );
 
@@ -543,6 +546,7 @@ const unmount_product = async product => {
 
   state.kol = 1;
   state.selectProduct = product;
+  state.changeKol = false;
   state.loader = false;
 };
 
@@ -552,10 +556,15 @@ const setDocs = dc => {
 };
 
 const changeKolStart = async () => {
-  state.changeKol = false;
-
   if (!state.selectProduct) return 0;
   state.loader = true;
+  const savedKol = state.kol;
+
+  await unmount_product(state.selectProduct);
+
+  state.kol = savedKol;
+  await nextTick();
+
   state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
     return {
       ...listCbedDetal,
@@ -571,6 +580,8 @@ const changeKolStart = async () => {
       };
     }
   );
+
+  state.changeKol = false;
   state.loader = false;
 };
 

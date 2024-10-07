@@ -19,7 +19,7 @@
               {{ props.title }}
             </th>
           </tr>
-          <tr>
+          <tr v-if="props.showSearch">
             <td>
               <Search
                 :placeholder="`Поиск по наименованиям`"
@@ -67,6 +67,7 @@ const emit = defineEmits([
   'paginationfunction'
 ]);
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
+  showSearch: true,
   items: () => [],
   type: '',
   title: '',
@@ -207,7 +208,7 @@ const updateData = async () => {
     isFilteredByOwn: state.filtereByOwn,
     isFilteredByAttention: state.filterByAttention
   };
-  if (!props.instans) {
+  if (props.instans) {
     data.instance_type = props.instans;
   }
   await emit('paginationfunction', data);
