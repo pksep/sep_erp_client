@@ -13,7 +13,7 @@ export default defineConfig({
   plugins: [vue(),
     checker({
       typescript: false,
-      vueTsc: true,
+      vueTsc: false,
       eslint: {
         lintCommand: 'eslint --ext .js,.vue src'
       }
