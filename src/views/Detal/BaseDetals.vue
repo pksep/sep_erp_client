@@ -270,25 +270,35 @@ const setProduct = async ({ product, e }) => {
 };
 
 const createCopy = () => {
-  Object.values(state.selected).map(category => {
+  Object.entries(state.selected).map(([type, category]) => {
     if (category != null) {
-      router.push({ path: `/detal/edit/true/${category.id}` });
+      router.push({ path: `/${type}/edit/true/${category.id}` });
     }
   });
 };
 
 const edit = () => {
-  Object.values(state.selected).map(category => {
+  Object.entries(state.selected).map(([type, category]) => {
     if (category != null) {
-      router.push({ path: `/detal/edit/false/${category.id}` });
+      router.push({ path: `/${type}/edit/false/${category.id}` });
     }
   });
 };
 
 const ban = async () => {
-  Object.values(state.selected).map(async category => {
+  Object.entries(state.selected).map(async ([type, category]) => {
     if (category != null) {
-      await detalStore.deleteDetelyId(category.id);
+      switch (type) {
+        case 'product':
+          await productStore.fetchDeleteProduct(category.id);
+          break;
+        case 'cbed':
+          await cbedStore.deleteCbedById(category.id);
+          break;
+        default:
+          await detalStore.deleteDetelyId(category.id);
+          break;
+      }
     }
   });
 };
