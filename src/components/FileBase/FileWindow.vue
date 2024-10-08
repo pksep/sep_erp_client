@@ -102,6 +102,7 @@ const changeCategoriesType = async (item: string): void => {
       : item;
 
   const categoriesTypes = state.categories.map(i => categoriestTitle(i));
+  state.searchData = '';
   if (categoriestTitle(item) === 'ипу') {
     if (categoriesTypes.filter(i => i !== 'ипу').includes(state.currentParam)) {
       return await getType('all', null, false);
@@ -139,7 +140,7 @@ const getType = async (types, e = state.targetLink, isSwitch = true) => {
 
   if (state.currentParam === types) return;
   state.loader = true;
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   state.searchData = '';
   state.targetLink = e;
 
@@ -171,7 +172,7 @@ const getType = async (types, e = state.targetLink, isSwitch = true) => {
 const keySearch = async str => {
   if (str === state.searchData) return;
   state.loader = true;
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   state.searchData = str;
 
   await fetchFiles();
@@ -207,7 +208,7 @@ onMounted(async () => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
   await getType('all');
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   await fetchFiles();
   state.loader = false;
 });

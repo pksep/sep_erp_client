@@ -110,7 +110,7 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
     },
-    cleaerAllFiles() {
+    clearAllFiles() {
       this._filesByParams = [];
     },
 

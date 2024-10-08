@@ -3,11 +3,11 @@
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="68px">№</th>
-          <th class="table-yui-kit__th colored" width="104px">Тип</th>
-          <th class="table-yui-kit__th colored" width="475px">Наименование</th>
-          <th class="table-yui-kit__th colored" width="104px">Дата</th>
-          <th class="table-yui-kit__th colored" width="178px">Примечание</th>
+          <th class="table-yui-kit__th colored" width="10%">№</th>
+          <th class="table-yui-kit__th colored" width="15%">Тип</th>
+          <th class="table-yui-kit__th colored" width="50%">Наименование</th>
+          <th class="table-yui-kit__th colored" width="15%">Дата</th>
+          <th class="table-yui-kit__th colored" width="20%">Примечание</th>
         </tr>
         <tr class="table-yui-kit__tr">
           <td colspan="5" class="table-yui-kit__td table-yui-kit__td-search">
@@ -90,7 +90,8 @@ div.table-yui-kit__border {
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
-  width: 49.2vw;
+  width: 100%;
+  height: 50vh;
 }
 
 .table-yui-kit__td-left {
