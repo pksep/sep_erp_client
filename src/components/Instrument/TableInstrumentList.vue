@@ -200,7 +200,7 @@ const paginationFunction = {
 
 <style scoped>
 .instruments__switch {
-  width: 26vw;
+  display: flex;
 }
 
 .instruments__tables {
