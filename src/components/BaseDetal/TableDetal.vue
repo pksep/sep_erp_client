@@ -78,7 +78,6 @@ const basePaginationTable = ref(null);
 watch(
   () => props.filterParams,
   () => {
-    basePaginationTable.value.scrollToTop();
     updateDataFetch();
   },
   { deep: true }
