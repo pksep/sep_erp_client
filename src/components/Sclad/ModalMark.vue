@@ -17,9 +17,11 @@
                     : 'Д'
                 }}
               </span>
-              <span style="font-weight: bold; margin-left: 10px">{{
-                state.objName
-              }}</span>
+              <span
+                style="font-weight: bold; margin-left: 10px; cursor: pointer"
+                @click="openChangeEntityPage"
+                >{{ state.objName }}</span
+              >
             </p>
             <p class="flex_p">
               <span>Дата отметки: </span>
@@ -204,7 +206,8 @@ import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import { ProductionOperationType } from '@/utils/enums/common';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum, openInNewTab } from '@/utils/methods';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -251,6 +254,20 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
+
+const openChangeEntityPage = () => {
+  switch (state.izd.entityType) {
+    case ActionObjectTypes.detal:
+      openInNewTab(`/detal/edit/false/${state.izd.entityId}`);
+      break;
+    case ActionObjectTypes.product:
+      openInNewTab(`/product/edit/false/${state.izd.entityId}`);
+      break;
+    case ActionObjectTypes.cbed:
+      openInNewTab(`/cbed/edit/false/${state.izd.entityId}`);
+      break;
+  }
+};
 
 const changeDatePicter = date => {
   state.date = date;
