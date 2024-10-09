@@ -10,11 +10,22 @@
       </thead>
       <tbody>
         <tr v-if="props.type === ActionObjectTypes.mark">
-          <td colspan="5">
+          <td colspan="3">
             <Search
-              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
+              :placeholder="'Поиск по наименованию'"
               @unmount="keySearch"
             />
+          </td>
+          <td colspan="2">
+            <select v-model="state.selectedOperation">
+              <option
+                v-for="operation of state.getTypeOperations"
+                :value="operation"
+                :key="operation"
+              >
+                {{ operation.name }}
+              </option>
+            </select>
           </td>
         </tr>
         <tr
@@ -187,15 +198,18 @@ import { showMessage } from '@/utils';
 import { useMarkStore } from '@/stores/marks';
 import { ProductionOperationType } from '@/utils/enums/common';
 import { returnKolvoCreate } from '@/utils/operation';
+import { useOperationStore } from '@/stores/operation';
 
 const actionsStore = useActionsStore();
 const marksStore = useMarkStore();
+const operationStore = useOperationStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
 
 const state = reactive({
   loader: false,
   objKolvoAll: 0,
   searchString: '',
+  selectedOperation: { name: 'Все', id: null },
   objKolvoCreateInOperation: 0,
   responsible_id: null,
   id_object: null,
@@ -214,9 +228,20 @@ const state = reactive({
   modalShComplitKey: null,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
+  getTypeOperations: [],
   getActionsCount: computed(() => actionsStore.getActionsCount)
 });
 const scrollRef = ref(null);
+
+watch(
+  () => state.selectedOperation,
+  async () => {
+    actionsStore.clearAllActions();
+    state.offset = 0;
+    state.searchString = '';
+    await fetchActions();
+  }
+);
 
 watch(
   () => props.type,
@@ -345,13 +370,19 @@ const formatForTables = actions => {
 const fetchActions = async () => {
   try {
     state.loader = true;
-    await actionsStore.fetchActionsByObject({
+    const data: any = {
       type_object: props.type,
       responsible_id: props.responsibleUserId,
       id_object: state.id_object,
       offset: state.offset,
       searchString: state.searchString
-    });
+    };
+
+    if (state.selectedOperation?.id) {
+      data.operationId = state.selectedOperation.id;
+    }
+
+    await actionsStore.fetchActionsByObject(data);
     state.loader = false;
   } catch (err) {
     console.error(err);
@@ -383,6 +414,8 @@ onMounted(async () => {
   actionsStore.clearAllActions();
   fetchActions();
   scrollRef.value = document.querySelector('.scroll-table');
+  const res = await operationStore.getAllTypeOperations();
+  state.getTypeOperations = [{ name: 'Все' }, ...res];
 
   nextTick(() => {
     if (scrollRef.value) {
