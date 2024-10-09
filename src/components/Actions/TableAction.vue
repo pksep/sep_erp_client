@@ -415,7 +415,7 @@ onMounted(async () => {
   fetchActions();
   scrollRef.value = document.querySelector('.scroll-table');
   const res = await operationStore.getAllTypeOperations();
-  state.getTypeOperations = [{ name: 'Все' }, ...res];
+  state.getTypeOperations = [{ name: 'Все', id: null }, ...res];
 
   nextTick(() => {
     if (scrollRef.value) {
