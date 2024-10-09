@@ -9,6 +9,7 @@ export interface IGetMarkForOperation {
   after: any;
   before: any;
   operation_id: number;
+  entityDesignation: string;
   tOperationId: number;
   entityName: string;
   entityId: number;

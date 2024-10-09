@@ -17,6 +17,7 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
+  isHideComplet?: boolean;
   operationId?: number;
   id?: number;
   typeIzd?: ProductionOperationType;

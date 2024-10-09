@@ -24,7 +24,11 @@
             class="center action-description"
             v-html="formatForTables(item.action)"
           ></td>
-          <td class="center">
+          <td
+            class="center tooltip"
+            @mouseenter="getMarkInfo(item)"
+            @mouseleave="clearMarkIzd"
+          >
             <img
               src="@/assets/img/link.jpg"
               @click="
@@ -35,6 +39,47 @@
               class="link_img"
               atl="Показать"
             />
+            <div class="tooltiptext">
+              <table>
+                <tr>
+                  <th>Тип объекта</th>
+                  <th>Название операции</th>
+                  <th>Наименование</th>
+                  <th>Инициалы</th>
+                  <th>Кол-во сделанных</th>
+                  <th>Дата выполнения</th>
+                </tr>
+
+                <tr class="td-row">
+                  <td>
+                    {{
+                      state.markIzd?.typeIzd ===
+                      ProductionOperationType.assembly
+                        ? 'СБ:'
+                        : 'Д'
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                    }}
+                  </td>
+                  <td>
+                    {{ state.markIzd?.entityName }}
+                  </td>
+                  <td>
+                    {{ state.markIzd?.current?.typeOperation?.users[0]?.login }}
+                  </td>
+                  <td>
+                    <span style="font-weight: bold"
+                      >{{ state.objKolvoCreateInOperation }} из
+                      {{ state.objKolvoAll }}</span
+                    >
+                  </td>
+                  <td>{{ state.markIzd?.dateBuild }}</td>
+                </tr>
+              </table>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -97,6 +142,7 @@
       v-if="state.modalMarkKey"
       :key="state.modalMarkKey"
       :update="true"
+      :is-hide-complet="true"
       :markId="state.entityId"
     />
   </div>
@@ -124,21 +170,28 @@ import { handleScroll } from '@/utils/pagination';
 import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { openInNewTab } from '@/utils/methods';
+import { moreMinusNum, openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
+import { useMarkStore } from '@/stores/marks';
+import { ProductionOperationType } from '@/utils/enums/common';
+import { returnKolvoCreate } from '@/utils/operation';
 
 const actionsStore = useActionsStore();
+const marksStore = useMarkStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
 
 const state = reactive({
   loader: false,
+  objKolvoAll: 0,
+  objKolvoCreateInOperation: 0,
   responsible_id: null,
   id_object: null,
   offset: 0,
+  markIzd: null,
   entityId: null,
   modalDetalKey: null,
   modalCbedKey: null,
@@ -179,6 +232,28 @@ const typeObjectsHandle = ({ type_object }) => {
 
 const additionalNotAvailiable = () => {
   showMessage('', 'Дополнительная информация недоступна', 'w');
+};
+
+const clearMarkIzd = () => {
+  state.markIzd = null;
+};
+
+const getMarkInfo = async action => {
+  if (action.type_object !== ActionObjectTypes.mark || state.markIzd)
+    return false;
+  try {
+    state.loader = true;
+    state.markIzd = await marksStore.fetchOneMark(action.mark_id);
+    const countCreate = returnKolvoCreate(state.markIzd?.current);
+
+    state.objKolvoCreateInOperation = countCreate;
+    state.objKolvoAll = moreMinusNum(
+      state.markIzd.kolvo_shipments - state.markIzd.kolvo_create
+    );
+    state.loader = false;
+  } catch (e) {
+    console.error(e);
+  }
 };
 
 const checkModalType = item => {

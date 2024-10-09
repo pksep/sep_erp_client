@@ -9,19 +9,25 @@
         <h3>Отметка о выполнении</h3>
         <div class="head_block">
           <div class="first_b">
-            <p>
+            <p class="obj_char">
               <span
-                >{{
+                >Тип:
+                {{
                   state.typeIzdFromProps === ProductionOperationType.assembly
                     ? 'СБ:'
                     : 'Д'
                 }}
               </span>
-              <span
-                style="font-weight: bold; margin-left: 10px; cursor: pointer"
-                @click="openChangeEntityPage"
-                >{{ state.objName }}</span
-              >
+              <span class="obj_name" @click="openChangeEntityPage">
+                <span
+                  >Наименование:
+                  {{ state.objName }}
+                </span>
+                <span
+                  >Обозначение:
+                  {{ state.objDesignation }}
+                </span>
+              </span>
             </p>
             <p class="flex_p">
               <span>Дата отметки: </span>
@@ -48,7 +54,7 @@
               >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
           </p>
-          <p>
+          <p v-if="!props.isHideComplet">
             <span>Выполнено: </span>
             <span style="font-weight: bold"
               >{{ state.objKolvoCreateInOperation }} из
@@ -214,7 +220,8 @@ const operationStore = useOperationStore();
 const marksStore = useMarkStore();
 
 const props = withDefaults(defineProps<IModalMarkProps>(), {
-  update: false
+  update: false,
+  isHideComplet: false
 });
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -239,7 +246,7 @@ const state = reactive({
   date: new Date().toLocaleDateString('ru-RU'),
   operation_id: null,
   userOptaions: [],
-
+  objDesignation: '',
   operationExecutionTime: {
     preTime: 0,
     helperTime: 0,
@@ -371,6 +378,7 @@ onMounted(async () => {
 
   if (state.izd?.entityName) {
     state.objName = state.izd.entityName;
+    state.objDesignation = state.izd.entityDesignation;
     if (state.typeIzdFromProps === ProductionOperationType.assembly) {
       state.assembleId = state.izd.id;
     } else {
@@ -414,6 +422,11 @@ textarea {
 .first_b {
   display: flex;
   justify-content: space-around;
+}
+
+.obj_char {
+  display: flex;
+  align-items: flex-start;
 }
 
 .first_b > p {
@@ -475,5 +488,14 @@ input[type='number'] {
 
 .table-time {
   width: 100%;
+}
+
+.obj_name {
+  font-weight: 600;
+  margin-left: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 </style>
