@@ -9,6 +9,14 @@
         <th>Подробно</th>
       </thead>
       <tbody>
+        <tr v-if="props.type === ActionObjectTypes.mark">
+          <td colspan="5">
+            <Search
+              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
+              @unmount="keySearch"
+            />
+          </td>
+        </tr>
         <tr
           class="td-row"
           v-for="item of state.getActions"
@@ -187,6 +195,7 @@ const props = withDefaults(defineProps<ITableActionProps>(), {});
 const state = reactive({
   loader: false,
   objKolvoAll: 0,
+  searchString: '',
   objKolvoCreateInOperation: 0,
   responsible_id: null,
   id_object: null,
@@ -214,6 +223,7 @@ watch(
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
+    state.searchString = '';
     await fetchActions();
   }
 );
@@ -222,6 +232,7 @@ watch(
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
+    state.searchString = '';
     await fetchActions();
   }
 );
@@ -316,6 +327,13 @@ const checkModalType = item => {
   }
 };
 
+const keySearch = async (str: string) => {
+  state.searchString = str;
+  state.offset = 0;
+  actionsStore.clearAllActions();
+  await fetchActions();
+};
+
 const showAction = item => {
   console.log(item);
 };
@@ -331,7 +349,8 @@ const fetchActions = async () => {
       type_object: props.type,
       responsible_id: props.responsibleUserId,
       id_object: state.id_object,
-      offset: state.offset
+      offset: state.offset,
+      searchString: state.searchString
     });
     state.loader = false;
   } catch (err) {
@@ -397,5 +416,11 @@ onUnmounted(() => {
   margin: 0px !important;
   padding: 0px;
   text-align: start;
+}
+
+.fixed_table_10 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>
