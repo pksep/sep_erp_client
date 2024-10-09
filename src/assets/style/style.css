@@ -1287,12 +1287,6 @@ textarea {
   padding: 5px !important;
 }
 
-table.table-yui-kit tr.table-yui-kit__tr:nth-last-child(-n+2) {
-    td.table-yui-kit__td {
-      border-bottom: none !important;
-  }
-}
-
 .scrollbar__thumbPlaceholder--vertical {
   width: 6px;
 }

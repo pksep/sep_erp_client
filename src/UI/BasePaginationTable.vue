@@ -43,11 +43,7 @@
             </thead>
             <tbody>
               <slot name="table-body"> </slot>
-              <tr class="table-yui-kit__empty">
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
+              <tr class="table-yui-kit__empty"></tr>
             </tbody>
           </table>
         </div>
@@ -225,15 +221,9 @@ table.table-yui-kit {
   width: initial;
   border: none;
   table-layout: fixed;
-  height: 60vh;
+  height: 44vh;
   margin-top: 0;
   font-size: 14px;
-}
-
-table.table-yui-kit tr.table-yui-kit__empty {
-  td {
-    border-top: 0.5px solid #e0e0e0;
-  }
 }
 
 table.table-yui-kit td {
