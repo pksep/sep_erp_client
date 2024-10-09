@@ -19,7 +19,6 @@
     <div class="file-window__table">
       <YScroll
         class="file-window__table-scroll"
-        :style="{ height: '59vh', 'padding-right': '15px', width: '100%' }"
         :railStyle="{
           y: {
             right: '4px'
@@ -96,13 +95,13 @@ const fetchFiles = async () => {
 };
 
 const changeCategoriesType = async (item: string): void => {
+  state.dropdownDefaultValue = '';
   const categoriestTitle = item =>
     item !== 'PDF' || item !== 'DXF'
       ? String(item).slice(-3).split(')')[0]
       : item;
 
   const categoriesTypes = state.categories.map(i => categoriestTitle(i));
-  state.searchData = '';
   if (categoriestTitle(item) === 'ипу') {
     if (categoriesTypes.filter(i => i !== 'ипу').includes(state.currentParam)) {
       return await getType('all', null, false);
@@ -226,10 +225,15 @@ onMounted(async () => {
   justify-items: center;
   align-items: center;
   min-width: 49.2vw;
-  height: 59vh;
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 5px;
+}
+
+:global(.file-window__table-scroll) {
+  height: 55vh;
+  padding-right: 15px;
+  width: 100%;
 }
 
 .file-window__switch {
@@ -249,5 +253,9 @@ onMounted(async () => {
 .dropdown-yui-kit {
   margin-left: 19px;
   font-size: 14px;
+}
+
+:global(.ps__thumb-y) {
+  min-height: 30px;
 }
 </style>
