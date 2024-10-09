@@ -1,3 +1,5 @@
+import { ProductionOperationType } from '@/utils/enums/common';
+
 export interface IGetMarkForOperation {
   kolvo_create: number;
   kolvo_shipments: number;
@@ -9,4 +11,5 @@ export interface IGetMarkForOperation {
   tOperationId: number;
   entityName: string;
   tech_process: any;
+  typeIzd: ProductionOperationType;
 }

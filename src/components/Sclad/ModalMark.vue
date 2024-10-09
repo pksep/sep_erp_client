@@ -7,12 +7,12 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Отметка о выполнении</h3>
-        <div class="head_block" v-if="!props.update">
+        <div class="head_block">
           <div class="first_b">
             <p>
               <span
                 >{{
-                  props.typeIzd === ProductionOperationType.assembly
+                  state.typeIzdFromProps === ProductionOperationType.assembly
                     ? 'СБ:'
                     : 'Д'
                 }}
@@ -83,7 +83,7 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.typeIzd === ProductionOperationType.metalworking
+                state.typeIzdFromProps === ProductionOperationType.metalworking
                   ? 'деталей'
                   : 'сборочных единиц'
               }}:</span
@@ -227,7 +227,7 @@ const state = reactive({
   minDet: 1,
   assembleId: null,
   metaloworkingId: null,
-
+  typeIzdFromProps: null,
   description: '',
   userId: 1,
   kol: 1,
@@ -310,92 +310,72 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
-const updateVarilables = mark => {
-  state.date = mark.date_build;
-  state.kol = mark.kol;
-  state.description = mark.description;
-  state.userId = mark.user_id;
-  state.objMaxDet = 999999999;
-  state.brak = mark.brak;
-  state.executionTime = mark.execution_time;
-  state.operationExecutionTime = {
-    preTime: mark.operation_execution_time.preTime,
-    mainTime: mark.operation_execution_time.mainTime,
-    helperTime: mark.operation_execution_time.helperTime
-  };
-  state.operation_id = mark.oper_id;
-  state.userOptaions = state.getUsers;
-};
-
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (props.update) {
     if (!props.markId) return destroyModalF();
-    const mark = await marksStore.fetchOneMark(props.markId);
-    state.loader = false;
-    return updateVarilables(mark);
+    state.izd = await marksStore.fetchOneMark(props.markId);
   } else {
-    await operationStore.getAllTypeOperations();
-
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
-      typeIzd: props.typeIzd,
-      tOperationId: props.tOperationId
+      typeIzd: props.typeIzd
     });
-    state.executionTime = Number(state.izd.generalCountTime);
-    state.operationExecutionTime.preTime = state.izd.current.preTime;
-    state.operationExecutionTime.mainTime = state.izd.current.mainTime;
-    state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-    // Сортируем пользователей по отношению к операции
-    for (const item of state.getTypeOperations) {
-      if (item.id === state.izd.tOperationId) {
-        const responsibleUsers = [];
-        const otherUsers = [];
-        for (const user of item.users) {
-          responsibleUsers.push({ used: true, ...user });
-        }
-
-        for (const user of state.getUsers) {
-          let find = false;
-          for (const userRes of responsibleUsers) {
-            if (userRes.id == user.id) find = true;
-          }
-          if (!find) otherUsers.push(user);
-        }
-
-        state.userOptaions = responsibleUsers.concat(otherUsers);
-        break;
-      }
-    }
-
-    if (state.izd?.entityName) {
-      state.objName = state.izd.entityName;
-      if (props.typeIzd === ProductionOperationType.assembly) {
-        state.assembleId = state.izd.id;
-      } else {
-        state.metaloworkingId = state.izd.id;
-      }
-    }
-    const countCreate = returnKolvoCreate(state.izd?.current || state.izd);
-    const actualCreateByOrder = moreMinusNum(
-      state.izd.kolvo_shipments - state.izd.kolvo_create
-    );
-    // Максимальное число которое может быть выполнено
-    state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
-    // Количество сделанных по операции
-    state.objKolvoCreateInOperation = countCreate;
-    // Количество всех сделанных по заказу
-    state.objKolvoAll = actualCreateByOrder;
-
-    state.operation_id = state.izd.operation_id || state.izd.current.id;
-
-    if (state.objMaxDet <= 0) state.minDet = 0;
-
-    state.loader = false;
   }
+  await operationStore.getAllTypeOperations();
+  state.typeIzdFromProps = state.izd.typeIzd;
+  state.executionTime = Number(state.izd.generalCountTime);
+  state.operationExecutionTime.preTime = state.izd.current.preTime;
+  state.operationExecutionTime.mainTime = state.izd.current.mainTime;
+  state.operationExecutionTime.helperTime = state.izd.current.helperTime;
+  // Сортируем пользователей по отношению к операции
+  for (const item of state.getTypeOperations) {
+    if (item.id === state.izd.tOperationId) {
+      const responsibleUsers = [];
+      const otherUsers = [];
+      for (const user of item.users) {
+        responsibleUsers.push({ used: true, ...user });
+      }
+
+      for (const user of state.getUsers) {
+        let find = false;
+        for (const userRes of responsibleUsers) {
+          if (userRes.id == user.id) find = true;
+        }
+        if (!find) otherUsers.push(user);
+      }
+
+      state.userOptaions = responsibleUsers.concat(otherUsers);
+      break;
+    }
+  }
+
+  if (state.izd?.entityName) {
+    state.objName = state.izd.entityName;
+    if (state.typeIzdFromProps === ProductionOperationType.assembly) {
+      state.assembleId = state.izd.id;
+    } else {
+      state.metaloworkingId = state.izd.id;
+    }
+  }
+  const countCreate = returnKolvoCreate(state.izd?.current || state.izd);
+  const actualCreateByOrder = moreMinusNum(
+    state.izd.kolvo_shipments - state.izd.kolvo_create
+  );
+  // Максимальное число которое может быть выполнено
+  state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+  // Количество сделанных по операции
+  state.objKolvoCreateInOperation = countCreate;
+  // Количество всех сделанных по заказу
+  state.objKolvoAll = actualCreateByOrder;
+
+  state.operation_id = state.izd.operation_id || state.izd.current.id;
+
+  if (state.objMaxDet <= 0) state.minDet = 0;
+
+  state.loader = false;
 });
 </script>
 
