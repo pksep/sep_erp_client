@@ -29,7 +29,6 @@ export interface ITableMaterialProps {
   attention?: boolean;
   hide_filter_responsibil?: boolean;
   count?: number;
-  pagination_req: string;
   instans?: InstansMaterial;
   subtypeMaterialId?: number | null;
   typeMaterialId?: number | null;

@@ -48,14 +48,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, toRefs, watch } from 'vue';
+import { onMounted, reactive, toRefs, watch, nextTick} from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { useMaterialStore } from '@/stores/material';
 import { eSelectSpan } from "@/utils/methods"
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
-const materialStore = useMaterialStore();
-const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
+const emit = defineEmits(['unmount_clear_items','paginationFunction', 'clickMat']);
 const props = withDefaults(defineProps<ITableMaterialProps>(), {
   items: () => [],
   title: '',
@@ -88,7 +86,6 @@ const {
   type,
   title,
   count,
-  pagination_req,
   instans,
   subtypeMaterialId,
   typeMaterialId
@@ -133,7 +130,6 @@ const active = (e,mat,type) => {
       break;
     case "subtypeMaterial":
       state.active.subType = eSelectSpan(state.active.subType,e,'active')
-      console.log(state.active.type)
       state.active.subType.id = mat.id;
       if (state.active.type && state.active.type?.classList.contains('active')) {
           state.active.type.classList.replace('active', 'passive');
@@ -173,7 +169,7 @@ const keySearch = async key => {
 
 const updateData = async () => {
   state.loader = true;
-  await materialStore[pagination_req.value]({
+  await emit('paginationFunction', {
     page: state.page,
     instans: instans.value,
     searchString: state.searchString,

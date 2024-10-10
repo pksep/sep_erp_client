@@ -8,26 +8,26 @@
   </div>
   <div class="material-tables">
     <TableMaterial
+      type="typeMaterial"
       :items="allTypeMaterials"
       :count="getMaterialTypesCount"
       :subtypeMaterialId="state.subtypeMaterialId"
       :typeMaterialId="state.typeMaterialId"
       :instans="state.instansLet"
-      :pagination_req="'fetchAllTypeMaterialPagination'"
+      @pagination-function="paginationFunction.type"
       :title="
         state.instansLet != 0 && state.instansLet != 1
           ? 'Тип (Категория)'
           : 'Тип (Тип профиля заготовки)'
       "
-      :type="'typeMaterial'"
       @unmount_clear_items="clearTypeMaterial"
       @clickMat="clickMat"
     />
     <TableMaterial
       ref="selectedSubtypeypeMaterialTable"
+      type="subtypeMaterial"
       :items="allSubTypeMaterial"
       :count="getSubtypeMaterialsCount"
-      :pagination_req="'fetchAllSubtypeMaterialPagination'"
       :subtypeMaterialId="state.subtypeMaterialId"
       :typeMaterialId="state.typeMaterialId"
       :instans="state.instansLet"
@@ -36,24 +36,24 @@
           ? 'Подтип (Материал)'
           : 'Подтип (Материал заготовки)'
       "
-      :type="'subtypeMaterial'"
       @clickMat="clickMat"
+      @pagination-function="paginationFunction.subType"
       @unmount_clear_items="clearSubtypeMaterial"
     />
     <TableMaterial
       ref="selectedMaterialTable"
+      type="material"
       :items="getAllMaterials"
       :title="'Наименование (Марка / типоразмер)'"
-      :type="'material'"
       :subtypeMaterialId="state.subtypeMaterialId"
       :typeMaterialId="state.typeMaterialId"
       :attention="true"
-      :pagination_req="'fetchGetAllMaterialsPagination'"
       :count="getAllMaterialsCount"
       :hide_filter_responsibil="true"
       :instans="state.instansLet"
       @unmount_clear_items="clearMaterial"
       @clickMat="clickMat"
+      @pagination-function="paginationFunction.material"
       @dbClickMat="
         () => {
           emit('unmount_db_click');
@@ -70,8 +70,9 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, computed, onMounted, reactive } from 'vue';
+import { ref, computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter';
+import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
@@ -119,7 +120,12 @@ const state = reactive({
   typeMaterialId: null,
   subtypeMaterialId: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
-  activated: false
+  activated: false,
+  unmountPagination: {
+    type: null,
+    subType: null,
+    mateiral: null
+  }
 });
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
@@ -144,6 +150,58 @@ const clearMaterial = () => {
 
 const clearTypeMaterial = () => {
   materialStore.clearTypeMaterial();
+};
+
+const updateDataFetch = async (data, fn) =>
+  useFilterFetch(data, fn, state.filterParams, ['filterByAttention','filterByTime']);
+
+watch(
+  () => state.filterParams,
+  () => {
+    updateDataFetch(state.unmountPagination.type, {
+      clear: () => clearTypeMaterial(),
+      fetch: async parametrs =>
+        await materialStore.fetchAllTypeMaterialPagination(parametrs)
+    });
+    updateDataFetch(state.unmountPagination.subType, {
+      clear: () => clearSubtypeMaterial(),
+      fetch: async parametrs =>
+        await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
+    });
+    updateDataFetch(state.unmountPagination.material, {
+      clear: () => clearMaterial(),
+      fetch: async parametrs =>
+        await materialStore.fetchGetAllMaterialsPagination(parametrs)
+    });
+  },
+  { deep: true }
+);
+
+const paginationFunction = {
+  type: data => {
+    state.unmountPagination.type = data;
+    updateDataFetch(state.unmountPagination.type, {
+      clear: () => clearTypeMaterial(),
+      fetch: async parametrs =>
+        await materialStore.fetchAllTypeMaterialPagination(parametrs)
+    });
+  },
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateDataFetch(state.unmountPagination.subType, {
+      clear: () => clearSubtypeMaterial(),
+      fetch: async parametrs =>
+        await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
+    });
+  },
+  material: data => {
+    state.unmountPagination.material = data;
+    updateDataFetch(state.unmountPagination.material, {
+      clear: () => clearMaterial(),
+      fetch: async parametrs =>
+        await materialStore.fetchGetAllMaterialsPagination(parametrs)
+    });
+  }
 };
 
 /**
