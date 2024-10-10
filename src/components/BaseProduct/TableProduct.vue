@@ -108,4 +108,6 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+</style>

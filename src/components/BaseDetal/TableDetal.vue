@@ -108,3 +108,7 @@ onMounted(async () => {
   state.loader = false;
 });
 </script>
+
+<style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+</style>

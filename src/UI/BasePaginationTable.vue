@@ -170,6 +170,8 @@ defineExpose({
 });
 </script>
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 .data-items {
   background: white;
   display: flex;
@@ -206,55 +208,12 @@ defineExpose({
     margin: 15px;
   }
 }
-</style>
 
-<style>
 div.table-yui-kit__border {
   margin-top: 0;
   margin-left: 12px;
   margin-right: 12px;
   margin-bottom: 12px !important;
   overflow: clip !important;
-}
-
-table.table-yui-kit {
-  width: initial;
-  border: none;
-  table-layout: fixed;
-  height: 44vh;
-  margin-top: 0;
-  font-size: 14px;
-}
-
-table.table-yui-kit td {
-  border: initial;
-  text-align: left;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid #e0e0e0;
-  }
-}
-
-table.table-yui-kit > tbody > tr.table-yui-kit__tr {
-  cursor: pointer;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  height: 66px;
-  color: #1d2433;
-  font-size: 14px;
-}
-
-.warning-block {
-  color: #ffb833;
-  margin: 0 8px;
-  vertical-align: middle;
-}
-
-.ps__thumb-x,
-.ps__rail-x {
-  display: none !important;
 }
 </style>
