@@ -91,9 +91,8 @@
                   </td>
                   <td>
                     <span style="font-weight: bold"
-                      >{{ state.objKolvoCreateInOperation }} из
-                      {{ state.objKolvoAll }}</span
-                    >
+                      >{{ state.objKolvoCreateInOperation }}
+                    </span>
                   </td>
                   <td>{{ state.markIzd?.dateBuild }}</td>
                 </tr>
@@ -189,7 +188,7 @@ import { handleScroll } from '@/utils/pagination';
 import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { moreMinusNum, openInNewTab } from '@/utils/methods';
+import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
@@ -207,9 +206,8 @@ const props = withDefaults(defineProps<ITableActionProps>(), {});
 
 const state = reactive({
   loader: false,
-  objKolvoAll: 0,
   searchString: '',
-  selectedOperation: { name: 'Все', id: null },
+  selectedOperation: { name: 'Все операции', id: null },
   objKolvoCreateInOperation: 0,
   responsible_id: null,
   id_object: null,
@@ -283,9 +281,7 @@ const getMarkInfo = async action => {
     const countCreate = returnKolvoCreate(state.markIzd?.current);
 
     state.objKolvoCreateInOperation = countCreate;
-    state.objKolvoAll = moreMinusNum(
-      state.markIzd.kolvo_shipments - state.markIzd.kolvo_create
-    );
+
     state.loader = false;
   } catch (e) {
     console.error(e);
@@ -415,7 +411,7 @@ onMounted(async () => {
   fetchActions();
   scrollRef.value = document.querySelector('.scroll-table');
   const res = await operationStore.getAllTypeOperations();
-  state.getTypeOperations = [{ name: 'Все', id: null }, ...res];
+  state.getTypeOperations = [{ name: 'Все операции', id: null }, ...res];
 
   nextTick(() => {
     if (scrollRef.value) {
