@@ -32,17 +32,8 @@ function eSelectSpan(
  */
 function compareShipmentWorkingDate(obj) {
   if (!obj) return '-';
-  const shipmentDateShipment = obj.shipment?.date_shipments;
-  const workingDateShipment = obj.working?.date_shipments;
-  if (!shipmentDateShipment && !workingDateShipment) return '-';
-  if (shipmentDateShipment) return dateToFormat(shipmentDateShipment);
-  if (!shipmentDateShipment) return dateToFormat(workingDateShipment);
-  if (!workingDateShipment) return dateToFormat(shipmentDateShipment);
-
-  return new Date(shipmentDateShipment).getTime() <
-    new Date(workingDateShipment).getTime()
-    ? dateToFormat(shipmentDateShipment)
-    : dateToFormat(workingDateShipment);
+  const shipmentDateShipment = obj?.shipment?.date_shipments;
+  return shipmentDateShipment ? dateToFormat(shipmentDateShipment) : '-';
 }
 
 /**
