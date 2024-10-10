@@ -179,7 +179,7 @@ const state = reactive({
   isShow: false,
   contact: null,
   formData: null,
-  idWithThisName: -1,
+  idWithThisName: Number(route.params.id),
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   buyer: null,
@@ -369,7 +369,7 @@ onMounted(async () => {
   width: 95%;
 }
 .block {
-  width: 1050px;
+  width: 100vh;
 }
 .block * {
   margin: 5px;
