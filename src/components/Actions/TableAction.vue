@@ -58,7 +58,10 @@
               class="link_img"
               atl="Показать"
             />
-            <div class="tooltiptext">
+            <div
+              v-if="item.type_object === ActionObjectTypes.mark"
+              class="tooltiptext"
+            >
               <table>
                 <tr>
                   <th>Тип объекта</th>
@@ -80,21 +83,26 @@
                   </td>
                   <td>
                     {{
-                      `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                      state.markIzd?.current?.name
+                        ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                        : '-'
                     }}
                   </td>
                   <td>
-                    {{ state.markIzd?.entityName }}
+                    {{ state.markIzd?.entityName || '-' }}
                   </td>
                   <td>
-                    {{ state.markIzd?.current?.typeOperation?.users[0]?.login }}
+                    {{
+                      state.markIzd?.current?.typeOperation?.users[0]?.login ||
+                      '-'
+                    }}
                   </td>
                   <td>
                     <span style="font-weight: bold"
                       >{{ state.objKolvoCreateInOperation }}
                     </span>
                   </td>
-                  <td>{{ state.markIzd?.dateBuild }}</td>
+                  <td>{{ state.markIzd?.dateBuild || '-' }}</td>
                 </tr>
               </table>
             </div>
@@ -273,8 +281,7 @@ const clearMarkIzd = () => {
 };
 
 const getMarkInfo = async action => {
-  if (action.type_object !== ActionObjectTypes.mark || state.markIzd)
-    return false;
+  if (action.type_object !== ActionObjectTypes.mark) return false;
   try {
     state.loader = true;
     state.markIzd = await marksStore.fetchOneMark(action.mark_id);
@@ -451,5 +458,34 @@ onUnmounted(() => {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  margin: 10px 10px 10px -340px;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+  position: absolute;
+  z-index: 999;
+}
+
+.tooltiptext {
+  position: absolute;
+  z-index: 999;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  margin: 10px;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
 }
 </style>
