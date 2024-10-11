@@ -54,7 +54,6 @@
               <tr>
                 <th>№ Заказа</th>
                 <th>Дата Заказа</th>
-                <th>Планируемая дата отгрузки</th>
                 <th>Кол-во Изделий на Заказ</th>
                 <th>Отгружено по заказу</th>
               </tr>
@@ -66,9 +65,7 @@
               >
                 <td>{{ work?.working?.number_order + '_' + work.id }}</td>
                 <td class="center">{{ work?.working?.date_order }}</td>
-                <td class="center">
-                  {{ dateToFormat(work?.working?.date_shipments) || '-' }}
-                </td>
+
                 <td class="center">{{ work.count_shipments }}</td>
                 <td class="center">{{ work.count_create }}</td>
               </tr>

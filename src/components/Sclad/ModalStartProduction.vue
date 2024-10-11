@@ -18,14 +18,6 @@
               <span style="font-weight: bold">{{ state.number_order }}</span>
             </span>
           </p>
-          <p>
-            <span>Дата план. отгрузки: </span>
-            <DatePicterCustom
-              :key="state.date_shipments"
-              @unmount="change_date_shipments"
-              :dateStart="dateToFormat(state.date_shipments)"
-            />
-          </p>
         </div>
         <div>
           <h3>Примечание</h3>
@@ -102,14 +94,12 @@
  * Кликнул на "чекбокс выбрать сборку" => "Запустить в производство" => Запустить в производство
  */
 
-import { dateToTimestampFormat, showMessage } from '@/utils/';
-import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
-import { dateToFormat } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
+import { showMessage } from '@/utils';
 
 const workingsStore = useWorkingStore();
 const deficitStore = useDeficitStore();
@@ -122,16 +112,11 @@ const state = reactive({
   date_order: new Date().toLocaleDateString('ru-RU'),
   number_order: '',
   description: '',
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
 
   komplect: [],
   loader: false,
   description_loader: ''
 });
-
-const change_date_shipments = date => {
-  state.date_shipments = date;
-};
 
 const changeKolvo = (idx, value) => {
   if (Number(value) > 0)
@@ -152,7 +137,6 @@ const start = async () => {
     date_order: state.date_order,
     number_order: state.number_order,
     description: state.description,
-    date_shipments: dateToTimestampFormat(state.date_shipments),
     type: props.parametrs.type
   };
   const data = {};
