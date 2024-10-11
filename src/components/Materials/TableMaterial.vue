@@ -33,7 +33,7 @@
               v-for="mat in items"
               class="table-yui-kit__tr"
               :key="mat.id"
-              @click="e => active(e.target.parentElement, mat, type)"
+              @click="e => activeToggle(e.target.parentElement, mat, type)"
             >
               <td class="table-yui-kit__td">
                 {{ mat.name }}
@@ -50,16 +50,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, toRefs, watch } from 'vue';
+import { onMounted, reactive, ref, toRefs, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { eSelectSpan } from '@/utils/methods';
+import { MaterialEntitiesTypes } from './enums/enums.ts';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmount_clear_items',
   'paginationFunction',
-  'clickMat'
+  'change'
 ]);
+
 const props = withDefaults(defineProps<ITableMaterialProps>(), {
   items: () => [],
   title: '',
@@ -79,13 +80,10 @@ const state = reactive({
   isTableScrolling: false,
   typeMaterialIdFromProps: null,
   activeTd: null,
-  active: {
-    type: null,
-    subType: null,
-    material: null
-  },
   subtypeMaterialIdFromProps: null
 });
+
+const selectedTdElement = ref<HTMLElement | null>(null);
 
 const {
   items,
@@ -108,7 +106,7 @@ watch(instans, async (newValue, oldValue) => {
 watch(typeMaterialId, async (newValue, oldValue) => {
   if (
     newValue !== oldValue &&
-    type.value !== 'typeMaterial' &&
+    type.value !== MaterialEntitiesTypes.materialType &&
     newValue !== null
   ) {
     state.typeMaterialIdFromProps = newValue;
@@ -117,8 +115,13 @@ watch(typeMaterialId, async (newValue, oldValue) => {
     await updateData();
   }
 });
+
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
+  if (
+    newValue !== oldValue &&
+    type.value === MaterialEntitiesTypes.material &&
+    newValue !== null
+  ) {
     state.subtypeMaterialIdFromProps = newValue;
     state.activeTd = null;
     clearPaginationData();
@@ -126,36 +129,32 @@ watch(subtypeMaterialId, async (newValue, oldValue) => {
   }
 });
 
-const active = (e, mat, type) => {
-  emit('clickMat', mat, type);
-  switch (type) {
-    case 'typeMaterial':
-      state.active.type = eSelectSpan(state.active.type, e, 'active');
-      state.active.type.id = mat.id;
-      break;
-    case 'subtypeMaterial':
-      state.active.subType = eSelectSpan(state.active.subType, e, 'active');
-      state.active.subType.id = mat.id;
-      if (
-        state.active.type &&
-        state.active.type?.classList.contains('active')
-      ) {
-        state.active.type.classList.replace('active', 'passive');
-      }
-      break;
-    default:
-      state.active.material = eSelectSpan(state.active.material, e, 'active');
-      state.active.material.id = mat.id;
+const changeTdActive = (type: MaterialEntitiesTypes) => {
+  if (selectedTdElement.value == null) return;
+  if (props.type != type) {
+    selectedTdElement.value.classList.replace('active', 'passive');
+  } else {
+    selectedTdElement.value.classList.add('active');
   }
-
   if (
-    state.active &&
-    Object.values(state.active).find(id => id != null) === mat.id
+    Object.keys(MaterialEntitiesTypes).indexOf(props.type) >
+    Object.keys(MaterialEntitiesTypes).indexOf(type)
   ) {
-    e.classList.remove('active');
+    selectedTdElement.value?.classList.remove('passive');
   }
 };
 
+const activeToggle = (e, entity, type) => {
+  selectedTdElement.value?.classList.remove('active');
+  selectedTdElement.value?.classList.remove('passive');
+  selectedTdElement.value = e;
+  emit('change', {
+    id: entity.id,
+    type
+  });
+};
+
+/*
 const clearFilters = async () => {
   state.loader = true;
   state.subtypeMaterialIdFromProps = null;
@@ -164,6 +163,7 @@ const clearFilters = async () => {
   await updateData();
   state.loader = false;
 };
+*/
 
 const clearPaginationData = () => {
   state.searchString = '';
@@ -189,6 +189,7 @@ const updateData = async () => {
   });
   state.loader = false;
 };
+
 const changeTableScroll = parametr => {
   state.isTableScrolling = parametr;
 };
@@ -198,6 +199,7 @@ const paginationFetch = async () => {
   await updateData();
   state.loader = false;
 };
+
 const callPagination = async event => {
   state.loader = true;
   await handleScroll({
@@ -213,13 +215,14 @@ const callPagination = async event => {
 
   state.loader = false;
 };
+
 onMounted(async () => {
   emit('unmount_clear_items');
   await updateData();
 });
 
 defineExpose({
-  clearFilters
+  changeTdActive
 });
 </script>
 <style scoped>

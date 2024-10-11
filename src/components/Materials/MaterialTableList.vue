@@ -8,11 +8,12 @@
   </div>
   <div class="material-tables">
     <TableMaterial
-      type="typeMaterial"
+      ref="refTableMaterialType"
+      :type="MaterialEntitiesTypes.materialType"
       :items="allTypeMaterials"
       :count="getMaterialTypesCount"
-      :subtypeMaterialId="state.subtypeMaterialId"
-      :typeMaterialId="state.typeMaterialId"
+      :subtype-material-id="state.selectEntities.subTypeId"
+      :type-material-id="state.selectEntities.typeId"
       :instans="state.instansLet"
       @pagination-function="paginationFunction.type"
       :title="
@@ -21,40 +22,40 @@
           : 'Тип (Тип профиля заготовки)'
       "
       @unmount_clear_items="clearTypeMaterial"
-      @clickMat="clickMat"
+      @change="change"
     />
     <TableMaterial
-      ref="selectedSubtypeypeMaterialTable"
-      type="subtypeMaterial"
+      ref="refTableMaterialSubType"
+      :type="MaterialEntitiesTypes.materialSubType"
       :items="allSubTypeMaterial"
       :count="getSubtypeMaterialsCount"
-      :subtypeMaterialId="state.subtypeMaterialId"
-      :typeMaterialId="state.typeMaterialId"
+      :subtype-material-id="state.selectEntities.subTypeId"
+      :type-material-id="state.selectEntities.typeId"
       :instans="state.instansLet"
       :title="
         state.instansLet != 0 && state.instansLet != 1
           ? 'Подтип (Материал)'
           : 'Подтип (Материал заготовки)'
       "
-      @clickMat="clickMat"
+      @change="change"
       @pagination-function="paginationFunction.subType"
       @unmount_clear_items="clearSubtypeMaterial"
     />
     <TableMaterial
-      ref="selectedMaterialTable"
-      type="material"
+      ref="refTableMaterial"
+      :type="MaterialEntitiesTypes.material"
       :items="getAllMaterials"
       :title="'Наименование (Марка / типоразмер)'"
-      :subtypeMaterialId="state.subtypeMaterialId"
-      :typeMaterialId="state.typeMaterialId"
+      :subtype-material-id="state.selectEntities.subTypeId"
+      :type-material-id="state.selectEntities.typeId"
       :attention="true"
       :count="getAllMaterialsCount"
       :hide_filter_responsibil="true"
       :instans="state.instansLet"
       @unmount_clear_items="clearMaterial"
-      @clickMat="clickMat"
+      @change="change"
       @pagination-function="paginationFunction.material"
-      @dbClickMat="
+      @dClickMat="
         () => {
           emit('unmount_db_click');
         }
@@ -71,6 +72,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { ref, computed, onMounted, reactive, watch } from 'vue';
+import { MaterialEntitiesTypes } from './enums/enums.ts';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -91,7 +93,7 @@ const { defaultInstans } = withDefaults(
   defineProps<IMaterialTableListProps>(),
   { defaultInstans: 0 }
 );
-const emit = defineEmits(['set_material', 'unmount_db_click']);
+const emit = defineEmits(['set_material', 'unmount_db_click', 'click']);
 
 const allTypeMaterials = computed(() => materialStore.allTypeMaterials);
 const allSubTypeMaterial = computed(() => materialStore.allSubTypeMaterial);
@@ -104,8 +106,9 @@ const getSubtypeMaterialsCount = computed(
   () => materialStore.getSubtypeMaterialsCount
 );
 
-const selectedMaterialTable = ref(null);
-const selectedSubtypeypeMaterialTable = ref(null);
+const refTableMaterialType = ref(null);
+const refTableMaterialSubType = ref(null);
+const refTableMaterial = ref(null);
 
 const state = reactive({
   filterParams: {
@@ -113,19 +116,24 @@ const state = reactive({
     isSortedByDate: false,
     isSortedByOwn: false
   },
+  isDisabled: true,
   instansLet: defaultInstans,
   loader: false,
   material: null,
   itemFiles: null,
-  typeMaterialId: null,
-  subtypeMaterialId: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   activated: false,
   unmountPagination: {
     type: null,
     subType: null,
     mateiral: null
-  }
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    materialId: null
+  },
+  selectTypeEntity: null
 });
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
@@ -134,8 +142,8 @@ const unmountFilterParams = async filter => (state.filterParams = filter);
  * Меняем инстанс и изменяем выбранный материал
  */
 const instansMaterial = instans => {
-  state.typeMaterialId = null;
-  state.subtypeMaterialId = null;
+  state.selectEntities.typeId = null;
+  state.subTypeId = null;
   state.material = null;
   state.instansLet = materialCategory.indexOf(instans);
 };
@@ -159,94 +167,91 @@ const updateDataFetch = async (data, fn) =>
   ]);
 
 const updateFunction = {
-    type: type => {
+  type: type => {
     updateDataFetch(type, {
       clear: () => clearTypeMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchAllTypeMaterialPagination(parametrs)
     });
-    },
-    subType: subType => updateDataFetch(subType, {
+  },
+  subType: subType =>
+    updateDataFetch(subType, {
       clear: () => clearSubtypeMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
     }),
-    material: material => updateDataFetch(material, {
+  material: material =>
+    updateDataFetch(material, {
       clear: () => clearMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchGetAllMaterialsPagination(parametrs)
     })
-}
+};
 
 watch(
   () => state.filterParams,
   () => {
     for (const key of Object.keys(state.unmountPagination)) {
-        if (updateFunction[key] !== undefined) {
-            updateFunction[key](state.unmountPagination[key])
-        }
+      if (updateFunction[key] !== undefined) {
+        updateFunction[key](state.unmountPagination[key]);
+      }
     }
   },
   { deep: true }
+);
+
+watch(
+  () => state.isDisabled,
+  () => {
+    emit('click', state.isDisabled);
+  }
 );
 
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
     updateFunction.type(state.unmountPagination.type);
-   },
+  },
   subType: data => {
     state.unmountPagination.subType = data;
-    updateFunction.subType(state.unmountPagination.subType)
+    updateFunction.subType(state.unmountPagination.subType);
   },
   material: data => {
     state.unmountPagination.material = data;
-    updateFunction.material(state.unmountPagination.material)
+    updateFunction.material(state.unmountPagination.material);
   }
 };
 
 /**
  * взаимодействуем с выбранным материалом при клике
- * @param {*} mat
- * @param {*} type
  */
-const clickMat = async (mat, type) => {
+
+const change = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
-  if (type === 'typeMaterial') {
-    if (state.typeMaterialId === mat.id) {
-      state.typeMaterialId = null;
-      state.subtypeMaterialId = null;
-      selectedMaterialTable.value.clearFilters();
-      selectedSubtypeypeMaterialTable.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subtypeMaterialId = null;
-    state.typeMaterialId = mat.id;
-  }
+  state.isDisabled = !state.isDisabled;
 
-  if (type === 'subtypeMaterial') {
-    if (state.subtypeMaterialId === mat.id) {
-      state.subtypeMaterialId = null;
-      selectedMaterialTable.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subtypeMaterialId = mat.id;
+  if (parametrs.type === MaterialEntitiesTypes.materialType) {
+    state.selectEntities.typeId = parametrs.id;
+    state.isDisabled = false;
   }
-
-  if (type === 'material') {
-    if (state.material?.id !== mat.id) {
-      state.material = mat;
+  if (parametrs.type === MaterialEntitiesTypes.materialSubType) {
+    state.selectEntities.subTypeId = parametrs.id;
+    state.isDisabled = false;
+  }
+  if (parametrs.type === MaterialEntitiesTypes.material) {
+    state.selectEntities.materialId = parametrs.id;
+    state.isDisabled = false;
+    if (state.material?.id !== parametrs.id) {
       const materialData = await materialStore.fetchGetOneMaterial({
-        id: mat.id,
+        id: parametrs.id,
         light: true
       });
       const includes = await materialStore.getIncludeForMaterial({
         id: materialData.id,
         includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
       });
+
       state.material = materialData;
 
       if (includes) {
@@ -265,6 +270,34 @@ const clickMat = async (mat, type) => {
     }
   }
 
+  refTableMaterialType.value.changeTdActive(parametrs.type);
+  refTableMaterialSubType.value.changeTdActive(parametrs.type);
+  refTableMaterial.value.changeTdActive(parametrs.type);
+
+  /*
+  if (type === 'typeMaterial') {
+    if (state.typeMaterialId === entity.id) {
+      state.typeMaterialId = null;
+      state.subtypeMaterialId = null;
+      selectedMaterialTable.value.clearFilters();
+      selectedSubtypeypeMaterialTable.value.clearFilters();
+      state.loader = false;
+
+      return;
+    }
+    state.subtypeMaterialId = null;
+  }
+
+  if (type === 'subtypeMaterial') {
+    if (state.subtypeMaterialId === mat.id) {
+      state.subtypeMaterialId = null;
+      selectedMaterialTable.value.clearFilters();
+      state.loader = false;
+      return;
+    }
+    state.subtypeMaterialId = mat.id;
+  }
+  */
   state.loader = false;
 };
 

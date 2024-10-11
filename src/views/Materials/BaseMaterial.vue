@@ -2,7 +2,10 @@
   <main>
     <h3 class="material-head">База материалов</h3>
     <section class="material-section">
-      <MaterialTableList @set_material="unmount_set_material" />
+      <MaterialTableList
+        @set_material="unmount_set_material"
+        @click="val => (state.isDisabled = val)"
+      />
       <div class="btn-control" style="margin-top: 10px" v-if="state.hasAcess">
         <YButton
           size="small"
@@ -14,19 +17,34 @@
           </template>
           Создать
         </YButton>
-        <YButton size="small" type="primary" disabled @click="createCopy">
+        <YButton
+          size="small"
+          type="primary"
+          :disabled="state.isDisabled"
+          @click="createCopy"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
           Создать копированием
         </YButton>
-        <YButton size="small" type="primary" disabled @click="editMaterial">
+        <YButton
+          size="small"
+          type="primary"
+          :disabled="state.isDisabled"
+          @click="editMaterial"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="editing" />
           </template>
           Редактировать
         </YButton>
-        <YButton size="small" type="primary" disabled @click="banMaterial">
+        <YButton
+          size="small"
+          type="primary"
+          :disabled="state.isDisabled"
+          @click="banMaterial"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="archive" />
           </template>
@@ -39,7 +57,7 @@
   </main>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/utils/';
+import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
 import TableNode from '@/components/Materials/TableNode';
 import { computed, reactive } from 'vue';
@@ -54,6 +72,7 @@ const router = useRouter();
 const state = reactive({
   material: null,
   loader: false,
+  isDisabled: true,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
@@ -64,7 +83,6 @@ const unmount_set_material = material => {
 };
 
 const editMaterial = () => {
-  if (!state.material) return 0;
   router.push({
     path: `/material/add/edit/${state.material.id}`
   });
