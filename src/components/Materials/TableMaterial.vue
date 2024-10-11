@@ -33,11 +33,13 @@
               v-for="mat in items"
               class="table-yui-kit__tr"
               :key="mat.id"
-              @click="e => active(e.target.parentElement,mat,type)"
+              @click="e => active(e.target.parentElement, mat, type)"
             >
               <td class="table-yui-kit__td">
                 {{ mat.name }}
-                <span class="exclamation_item" v-if="mat.attention">!</span>
+                <span class="warning-block" v-if="mat.attention">
+                  <YIcon name="alert-triangle" />
+                </span>
               </td>
             </tr>
             <tr class="table-yui-kit__empty"></tr>
@@ -48,12 +50,16 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, toRefs, watch, nextTick} from 'vue';
+import { onMounted, reactive, toRefs, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { eSelectSpan } from "@/utils/methods"
+import { eSelectSpan } from '@/utils/methods';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
-const emit = defineEmits(['unmount_clear_items','paginationFunction', 'clickMat']);
+const emit = defineEmits([
+  'unmount_clear_items',
+  'paginationFunction',
+  'clickMat'
+]);
 const props = withDefaults(defineProps<ITableMaterialProps>(), {
   items: () => [],
   title: '',
@@ -120,28 +126,33 @@ watch(subtypeMaterialId, async (newValue, oldValue) => {
   }
 });
 
-
-const active = (e,mat,type) => {
+const active = (e, mat, type) => {
   emit('clickMat', mat, type);
   switch (type) {
-    case "typeMaterial":
-      state.active.type = eSelectSpan(state.active.type,e,'active')
+    case 'typeMaterial':
+      state.active.type = eSelectSpan(state.active.type, e, 'active');
       state.active.type.id = mat.id;
       break;
-    case "subtypeMaterial":
-      state.active.subType = eSelectSpan(state.active.subType,e,'active')
+    case 'subtypeMaterial':
+      state.active.subType = eSelectSpan(state.active.subType, e, 'active');
       state.active.subType.id = mat.id;
-      if (state.active.type && state.active.type?.classList.contains('active')) {
-          state.active.type.classList.replace('active', 'passive');
+      if (
+        state.active.type &&
+        state.active.type?.classList.contains('active')
+      ) {
+        state.active.type.classList.replace('active', 'passive');
       }
       break;
     default:
-      state.active.material = eSelectSpan(state.active.material,e,'active')
+      state.active.material = eSelectSpan(state.active.material, e, 'active');
       state.active.material.id = mat.id;
   }
 
-  if (state.active && Object.values(state.active).find(id => id != null) === mat.id) {
-    e.classList.remove('active')
+  if (
+    state.active &&
+    Object.values(state.active).find(id => id != null) === mat.id
+  ) {
+    e.classList.remove('active');
   }
 };
 
@@ -215,6 +226,12 @@ defineExpose({
 div.table-yui-kit__border {
   overflow: clip !important;
   width: 26.9vw;
+}
+
+span.warning-block {
+  color: #ffb833;
+  margin: 0 8px;
+  vertical-align: middle;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

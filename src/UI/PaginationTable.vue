@@ -14,9 +14,7 @@
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <tr class="table-yui-kit__tr">
-                <th
-                  class="table-yui-kit__th colored"
-                >
+                <th class="table-yui-kit__th colored">
                   {{ props.title }}
                 </th>
               </tr>

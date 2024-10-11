@@ -153,26 +153,39 @@ const clearTypeMaterial = () => {
 };
 
 const updateDataFetch = async (data, fn) =>
-  useFilterFetch(data, fn, state.filterParams, ['filterByAttention','filterByTime']);
+  useFilterFetch(data, fn, state.filterParams, [
+    'filterByAttention',
+    'filterByTime'
+  ]);
 
-watch(
-  () => state.filterParams,
-  () => {
-    updateDataFetch(state.unmountPagination.type, {
+const updateFunction = {
+    type: type => {
+    updateDataFetch(type, {
       clear: () => clearTypeMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchAllTypeMaterialPagination(parametrs)
     });
-    updateDataFetch(state.unmountPagination.subType, {
+    },
+    subType: subType => updateDataFetch(subType, {
       clear: () => clearSubtypeMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
-    });
-    updateDataFetch(state.unmountPagination.material, {
+    }),
+    material: material => updateDataFetch(material, {
       clear: () => clearMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchGetAllMaterialsPagination(parametrs)
-    });
+    })
+}
+
+watch(
+  () => state.filterParams,
+  () => {
+    for (const key of Object.keys(state.unmountPagination)) {
+        if (updateFunction[key] !== undefined) {
+            updateFunction[key](state.unmountPagination[key])
+        }
+    }
   },
   { deep: true }
 );
@@ -180,27 +193,15 @@ watch(
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
-    updateDataFetch(state.unmountPagination.type, {
-      clear: () => clearTypeMaterial(),
-      fetch: async parametrs =>
-        await materialStore.fetchAllTypeMaterialPagination(parametrs)
-    });
-  },
+    updateFunction.type(state.unmountPagination.type);
+   },
   subType: data => {
     state.unmountPagination.subType = data;
-    updateDataFetch(state.unmountPagination.subType, {
-      clear: () => clearSubtypeMaterial(),
-      fetch: async parametrs =>
-        await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
-    });
+    updateFunction.subType(state.unmountPagination.subType)
   },
   material: data => {
     state.unmountPagination.material = data;
-    updateDataFetch(state.unmountPagination.material, {
-      clear: () => clearMaterial(),
-      fetch: async parametrs =>
-        await materialStore.fetchGetAllMaterialsPagination(parametrs)
-    });
+    updateFunction.material(state.unmountPagination.material)
   }
 };
 
