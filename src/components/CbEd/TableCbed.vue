@@ -96,7 +96,7 @@ const updateDataFetch = async (): Promise<void> => {
   state.loader = true;
 
   basePaginationTable.value.clearFilters();
-
+  basePaginationTable.value.scrollToTop();
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,

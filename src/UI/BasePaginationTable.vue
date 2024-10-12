@@ -25,7 +25,7 @@
           }
         }"
         @scroll="nextTick(() => callPagination())"
-        ref="scroll"
+        ref="refScroll"
       >
         <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
           <table class="table-yui-kit">
@@ -77,7 +77,7 @@ const state = reactive({
   loader: false
 });
 
-const scroll = ref(null);
+const refScroll = ref(null);
 
 watch(
   () => props.listDetal,
@@ -85,7 +85,7 @@ watch(
     state.loader = true;
     clearFilters();
     await updateData();
-    scroll.value.scrollToTop();
+    refScroll.value.scrollToTop();
     state.loader = false;
   }
 );
@@ -95,7 +95,7 @@ watch(
     state.loader = true;
     clearFilters();
     await updateData();
-    scroll.value.scrollToTop();
+    refScroll.value.scrollToTop();
     state.loader = false;
   }
 );
@@ -160,13 +160,16 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   clearFilters();
+  scrollToTop();
   await updateData();
   state.loader = false;
 });
 
+const scrollToTop = () => refScroll.value?.scrollToTop();
+
 defineExpose({
   clearFilters,
-  scrollToTop: scroll.value?.scrollToTop()
+  scrollToTop
 });
 </script>
 <style scoped>

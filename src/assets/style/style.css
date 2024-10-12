@@ -1279,21 +1279,12 @@ textarea {
   height: 40px;
   font-size: 14px;
   &.small {
-      gap: 10px !important;
+    gap: 10px !important;
   }
 }
 
 .table-yui-kit__td-search {
   padding: 5px !important;
-}
-
-.scrollbar__thumbPlaceholder--vertical {
-  width: 6px;
-}
-
-.scrollbar__thumb {
-  border-radius: 5px;
-  background-color: #77a6ff !important;
 }
 
 .base-pagination-table,
