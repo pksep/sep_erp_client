@@ -14,7 +14,7 @@
         <div class="block header_block">
           <div>
             <span>Поставщик: </span>
-            <p v-if="state.typeComing == 'Поставщики'">
+            <p v-if="state.typeComing === 'Поставщики'">
               <input
                 type="text"
                 :value="state.provider ? state.provider.name : ''"
@@ -554,7 +554,7 @@ const unmount_start_production = () => {
 
   const type = getRypeObject();
   state.select_sclad_object.forEach(el => {
-    if (type == ActionObjectTypes.detal)
+    if (type === ActionObjectTypes.detal)
       el.production_ordered += Number(el?.my_kolvo) || 0;
     else el.production_ordered += Number(el?.my_kolvo) || 0;
   });
@@ -667,9 +667,9 @@ const checkMaterialList = () => {
 
 const getRypeObject = () => {
   let type;
-  if (state.typeComing == 'Изделии') type = ActionObjectTypes.product;
-  if (state.typeComing == 'Сборки') type = ActionObjectTypes.cbed;
-  if (state.typeComing == 'Детали') type = ActionObjectTypes.detal;
+  if (state.typeComing === 'Изделии') type = ActionObjectTypes.product;
+  if (state.typeComing === 'Сборки') type = ActionObjectTypes.cbed;
+  if (state.typeComing === 'Детали') type = ActionObjectTypes.detal;
   return type;
 };
 

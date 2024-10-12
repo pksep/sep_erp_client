@@ -37,19 +37,19 @@
             <tr v-for="(izd, idx) of state.komplect" :key="idx">
               <td
                 class="center"
-                v-if="props.parametrs.type == ActionObjectTypes.cbed"
+                v-if="props.parametrs.type === ActionObjectTypes.cbed"
               >
                 СБ
               </td>
               <td
                 class="center"
-                v-if="props.parametrs.type == ActionObjectTypes.detal"
+                v-if="props.parametrs.type === ActionObjectTypes.detal"
               >
                 Д
               </td>
               <td
                 class="center"
-                v-if="props.parametrs.type == ActionObjectTypes.product"
+                v-if="props.parametrs.type === ActionObjectTypes.product"
               >
                 И
               </td>
@@ -159,19 +159,19 @@ const start = async () => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.my_kolvo == 0) continue;
+    if (komplect.my_kolvo === 0) continue;
     data['my_kolvo'] = komplect.my_kolvo;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
     if (
-      props.parametrs.type == ActionObjectTypes.cbed ||
-      props.parametrs.type == ActionObjectTypes.product
+      props.parametrs.type === ActionObjectTypes.cbed ||
+      props.parametrs.type === ActionObjectTypes.product
     ) {
       working.push({
         ...data,
         object_id: komplect.id
       });
-    } else if (props.parametrs.type == ActionObjectTypes.detal) {
+    } else if (props.parametrs.type === ActionObjectTypes.detal) {
       working.push({
         ...data,
         object_id: komplect.id
