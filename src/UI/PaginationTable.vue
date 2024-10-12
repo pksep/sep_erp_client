@@ -32,19 +32,19 @@
             <tbody v-else>
               <tr
                 v-for="item in props.items"
-                :class="`table-yui-kit__tr ${getClassForItem(item, state.activeId)}`"
+                :class="`table-yui-kit__tr ${item?.ban ? 'ban' : ''}`"
                 :key="item"
                 @click="
                   e => {
-                    clickItem(item);
+                    clickItem(e.target.ParentElement, item);
                   }
                 "
               >
                 <td class="table-yui-kit__td">
-                  {{ item.name
-                  }}<span class="exclamation_item" v-if="item.attention"
-                    >!</span
-                  >
+                  {{ item.name }}
+                  <span class="warning-block" v-if="item.attention">
+                    <YIcon name="alert-triangle" />
+                  </span>
                 </td>
               </tr>
               <tr class="table-yui-kit__empty"></tr>
@@ -56,14 +56,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { computedClass } from '@/utils/methods';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmount_clear_items',
-  'clickItem',
+  'change',
   'sortToMyObject',
   'paginationFunction'
 ]);
@@ -90,6 +89,8 @@ const state = reactive({
   typeIdFromProps: null,
   subtypeIdFromProps: null
 });
+
+const selectedTdElement = ref<HTMLElement | null>(null);
 
 watch(
   () => props.instans,
@@ -125,24 +126,30 @@ watch(
   }
 );
 
-const clickItem = item => {
-  emit('clickItem', item, props.type);
-  if (state.activeId === item.id) {
-    state.activeId = null;
+const changeTdActive = (type, entities) => {
+  if (selectedTdElement.value == null) return;
+  if (props.type != type) {
+    selectedTdElement.value.classList.replace('active', 'passive');
   } else {
-    active(item.id);
+    selectedTdElement.value.classList.add('active');
+  }
+  if (
+    Object.keys(entities).indexOf(props.type) >
+    Object.keys(entities).indexOf(type)
+  ) {
+    selectedTdElement.value?.classList.remove('passive');
   }
 };
 
-const active = id => {
-  state.activeId = id;
-};
-
-const getClassForItem = (item, activeId) =>
-  computedClass({
-    ban: item?.ban,
-    active: activeId === item.id
+const clickItem = (e, item) => {
+  selectedTdElement.value?.classList.remove('active');
+  selectedTdElement.value?.classList.remove('passive');
+  selectedTdElement.value = e;
+  emit('change', {
+    id: item.id,
+    type: props.type
   });
+};
 
 const clearFilters = async () => {
   state.loader = true;
@@ -214,7 +221,8 @@ onMounted(async () => {
 });
 
 defineExpose({
-  clearFilters
+  clearFilters,
+  changeTdActive
 });
 </script>
 

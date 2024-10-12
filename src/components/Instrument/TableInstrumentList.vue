@@ -8,29 +8,29 @@
       ref="typeInstrumentRef"
       :items="state.allTypeInstrument"
       :count="state.allTypeInstrumentCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
+      :subTypeId="state.selectEntities.subTypeId"
+      :typeId="state.selectEntities.typeId"
       :instans="state.instanceType"
-      :title="'Тип (инструмента или оснастки)'"
+      title="Тип (инструмента или оснастки)"
+      :type="InstrumentEntitiesTypes.instrumentType"
       :isTypeTable="true"
-      :type="'typeInstrument'"
       :store="instrumentStore"
-      @pagination-function="data => paginationFunction.type(data)"
+      @pagination-function="paginationFunction.type"
       @unmount_clear_items="clearTypeInstrument"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
     <PaginationTable
       ref="subtypeInstrumentRef"
       :items="state.allSubtypeInstrument"
       :count="state.allSubtypeInstrumentCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
+      :subTypeId="state.selectEntities.subTypeId"
+      :typeId="state.selectEntities.typeId"
       :instans="state.instanceType"
-      :title="'Подтип'"
-      :type="'subtypeInstrument'"
-      @pagination-function="data => paginationFunction.subType(data)"
+      title="Подтип"
+      :type="InstrumentEntitiesTypes.instrumentSubType"
+      @pagination-function="paginationFunction.subType"
       @unmount_clear_items="clearSubtypeInstrument"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
 
     <PaginationTable
@@ -38,15 +38,15 @@
       ref="instrumentRef"
       :items="state.allInstruments"
       :count="state.allInstrumentCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
+      :subTypeId="state.selectEntities.subTypeId"
+      :typeId="state.selectEntities.typeId"
       :instans="state.instanceType"
       :isMainTable="true"
-      :title="'Наименование (Марка / типоразмер)'"
-      :type="'instrument'"
-      @pagination-function="data => paginationFunction.instrument(data)"
+      title="Наименование (Марка / типоразмер)"
+      :type="InstrumentEntitiesTypes.instrument"
+      @pagination-function="paginationFunction.instrument"
       @unmount_clear_items="clearInstrument"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
     <!-- @pagination-function="instrumentStore.fetchAllInstrumentPagination" -->
 
@@ -56,6 +56,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
+import { InstrumentEntitiesTypes } from './enum/enum.ts';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';
@@ -74,10 +75,16 @@ const state = reactive({
     isSortedByDate: false,
     isSortedByOwn: false
   },
+  isDisabled: false,
   unmountPagination: {
     type: null,
     subType: null,
     instrument: null
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    entityId: null
   },
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
@@ -91,13 +98,41 @@ const state = reactive({
   allInstrumentCount: computed(() => instrumentStore.allInstrumentCount),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
+
 const instrumentRef = ref(null);
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
 
-const clickItem = async (instrument, type) => {
+const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
+  state.isDisabled = !state.isDisabled;
+  if (parametrs.type === InstrumentEntitiesTypes.inventaryType) {
+    state.selectEntities.typeId = parametrs.id;
+    state.isDisabled = false;
+  }
+
+  if (parametrs.type === InstrumentEntitiesTypes.inventarySubType) {
+    state.selectEntities.subTypeId = parametrs.id;
+    state.isDisabled = false;
+  }
+
+  if (parametrs.type === InstrumentEntitiesTypes.inventary) {
+    state.selectEntities.entityId = parametrs.id;
+    state.isDisabled = false;
+    if (state.getOneNameInstrument?.id !== parametrs.id)
+      await instrumentStore.fetchOneNameInstrument(parametrs.id);
+    state.loader = false;
+  }
+
+  instrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
+  subtypeInstrumentRef.value.changeTdActive(
+    parametrs.type,
+    InstrumentEntitiesTypes
+  );
+  instrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
+
+  /*
   if (type === 'typeInstrument') {
     if (state.typeId === instrument.id) {
       state.typeId = null;
@@ -123,10 +158,9 @@ const clickItem = async (instrument, type) => {
   }
 
   if (type === 'instrument') {
-    if (state.getOneNameInstrument?.id !== instrument.id)
-      await instrumentStore.fetchOneNameInstrument(instrument.id);
     state.loader = false;
   }
+  */
   state.loader = false;
 };
 
@@ -151,49 +185,43 @@ const updateDataFetch = async (data, fn) =>
 watch(
   () => state.filterParams,
   () => {
-    updateDataFetch(state.unmountPagination.type, {
-      clear: () => clearTypeInstrument(),
-      fetch: async parametrs =>
-        await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
-    });
-    updateDataFetch(state.unmountPagination.subType, {
-      clear: () => clearSubtypeInstrument(),
-      fetch: async parametrs =>
-        await instrumentStore.fetchAllSubtypeInstrumentPagination(parametrs)
-    });
-    updateDataFetch(state.unmountPagination.instrument, {
-      clear: () => clearInstrument(),
-      fetch: async parametrs =>
-        await instrumentStore.fetchAllInstrumentPagination(parametrs)
-    });
+    updateFunction.type(state.unmountPagination.type);
+    updateFunction.subType(state.unmountPagination.subType);
+    updateFunction.instrument(state.unmountPagination.instrument);
   },
   { deep: true }
 );
 
-const paginationFunction = {
-  type: data => {
-    state.unmountPagination.type = data;
-    updateDataFetch(state.unmountPagination.type, {
+const updateFunction = {
+    type: type => updateDataFetch(type, {
       clear: () => clearTypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
-    });
-  },
-  subType: data => {
-    state.unmountPagination.subType = data;
-    updateDataFetch(state.unmountPagination.subType, {
+    }),
+    subType: subType => updateDataFetch(subType, {
       clear: () => clearSubtypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllSubtypeInstrumentPagination(parametrs)
-    });
-  },
-  instrument: data => {
-    state.unmountPagination.instrument = data;
-    updateDataFetch(state.unmountPagination.instrument, {
+    }),
+    instrument: instrument => updateDataFetch(instrument, {
       clear: () => clearInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllInstrumentPagination(parametrs)
-    });
+    })
+};
+
+const paginationFunction = {
+  type: data => {
+    state.unmountPagination.type = data;
+    updateFunction.type(state.unmountPagination.type);
+  },
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateFunction.type(state.unmountPagination.subType);
+  },
+  instrument: data => {
+    state.unmountPagination.instrument = data;
+    updateFunction.type(state.unmountPagination.instrument);
   }
 };
 </script>

@@ -1,29 +1,29 @@
 <template>
   <section class="inventary__section">
     <PaginationTable
-      ref="typeInventarRef"
+      ref="typeInventaryRef"
       :items="state.getTypeInventary"
       :count="state.getTypeInventaryCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Тип'"
+      :subTypeId="state.selectEntities.subType"
+      :typeId="state.selectEntities.typeId"
+      title="Тип"
       :isTypeTable="true"
-      :type="'typeInventary'"
+      :type="InventaryEntitiesTypes.inventaryType"
       @pagination-function="paginationFunction.type"
       @unmount_clear_items="clearInventaryType"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
     <PaginationTable
       ref="subtypeInventaryRef"
       :items="state.getSubtypeInventary"
       :count="state.getSubtypeInventaryCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Подтип'"
-      :type="'subtypeInventary'"
+      :subTypeId="state.selectEntities.subType"
+      :typeId="state.selectEntities.typeId"
+      title="Подтип"
+      :type="InventaryEntitiesTypes.inventarySubType"
       @pagination-function="paginationFunction.subType"
       @unmount_clear_items="clearInventarySubtype"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
 
     <PaginationTable
@@ -31,14 +31,14 @@
       ref="inventaryRef"
       :items="state.getInventary"
       :count="state.getInventaryCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
+      :subTypeId="state.selectEntities.subType"
+      :typeId="state.selectEntities.typeId"
       :isMainTable="true"
-      :title="'Наименование (Марка / типоразмер)'"
-      :type="'inventary'"
+      title="Наименование (Марка / типоразмер)"
+      :type="InventaryEntitiesTypes.inventary"
       @pagination-function="paginationFunction.inventary"
       @unmount_clear_items="clearInventary"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
 
     <Loader v-if="state.loader" />
@@ -47,6 +47,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
+import { InventaryEntitiesTypes } from './enums/enums.ts';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import type { IInventaryProps } from './interfaces/interfaces.ts';
@@ -56,8 +57,6 @@ const inventaryStore = useInventaryStore();
 
 const state = reactive({
   loader: false,
-  typeId: null,
-  subTypeId: null,
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary),
@@ -67,19 +66,51 @@ const state = reactive({
   ),
   getInventaryCount: computed(() => inventaryStore.getInventaryCount),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
+  isDisabled: true,
   unmountPagination: {
     type: null,
     subType: null,
     inventary: null
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    entityId: null
   }
 });
+
 const inventaryRef = ref(null);
 const subtypeInventaryRef = ref(null);
-const typeInventarRef = ref(null);
+const typeInventaryRef = ref(null);
 
-const clickItem = async (inventary, type) => {
+const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
+  state.isDisabled = !state.isDisabled;
+  if (parametrs.type === InventaryEntitiesTypes.inventaryType) {
+    state.selectEntities.typeId = parametrs.id;
+    state.isDisabled = false;
+  }
+  if (parametrs.type === InventaryEntitiesTypes.inventarySubType) {
+    state.selectEntities.subTypeId = parametrs.id;
+    state.isDisabled = false;
+  }
+
+  if (parametrs.type === InventaryEntitiesTypes.inventary) {
+    state.selectEntities.entityId = parametrs.id;
+    if (state.getOneInventary?.id !== parametrs.id)
+      await inventaryStore.fetchOneInventary(parametrs.id);
+    state.loader = false;
+  }
+
+  typeInventaryRef.value.changeTdActive(parametrs.type, InventaryEntitiesTypes);
+  subtypeInventaryRef.value.changeTdActive(
+    parametrs.type,
+    InventaryEntitiesTypes
+  );
+  inventaryRef.value.changeTdActive(parametrs.type, InventaryEntitiesTypes);
+
+  /*
   if (type === 'typeInventary') {
     if (state.typeId === inventary.id) {
       state.typeId = null;
@@ -90,7 +121,6 @@ const clickItem = async (inventary, type) => {
       return;
     }
     state.subTypeId = null;
-    state.typeId = inventary.id;
   }
 
   if (type === 'subtypeInventary') {
@@ -102,12 +132,7 @@ const clickItem = async (inventary, type) => {
     }
     state.subTypeId = inventary.id;
   }
-
-  if (type === 'inventary') {
-    if (state.getOneInventary?.id !== inventary.id)
-      await inventaryStore.fetchOneInventary(inventary.id);
-    state.loader = false;
-  }
+  */
   state.loader = false;
 };
 
@@ -124,24 +149,35 @@ const clearInventary = () => {
 const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, props.filterParams);
 
-watch(
-  () => props.filterParams,
-  () => {
-    updateDataFetch(state.unmountPagination.type, {
+const updateFunction = {
+  type: type =>
+    updateDataFetch(type, {
       clear: () => clearInventaryType(),
       fetch: async parametrs =>
         await inventaryStore.fetchInventaryTypePagination(parametrs)
-    });
-    updateDataFetch(state.unmountPagination.subType, {
+    }),
+  subType: subType =>
+    updateDataFetch(subType, {
       clear: () => clearInventarySubtype(),
       fetch: async parametrs =>
         await inventaryStore.fetchInventarySubypePagination(parametrs)
-    });
-    updateDataFetch(state.unmountPagination.instrument, {
+    }),
+  inventary: inventary =>
+    updateDataFetch(inventary, {
       clear: () => clearInventary(),
       fetch: async parametrs =>
-        await inventaryStore.fetchInventarySubypePagination(parametrs)
-    });
+        await inventaryStore.fetchInventaryPagination(parametrs)
+    })
+};
+
+watch(
+  () => props.filterParams,
+  () => {
+    for (const key of Object.keys(state.unmountPagination)) {
+      if (updateFunction[key] !== undefined) {
+        updateFunction[key](state.unmountPagination[key]);
+      }
+    }
   },
   { deep: true }
 );
@@ -149,27 +185,15 @@ watch(
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
-    updateDataFetch(state.unmountPagination.type, {
-      clear: () => clearInventaryType(),
-      fetch: async parametrs =>
-        await inventaryStore.fetchInventaryTypePagination(parametrs)
-    });
+    updateFunction.type(state.unmountPagination.type);
   },
   subType: data => {
     state.unmountPagination.subType = data;
-    updateDataFetch(state.unmountPagination.subType, {
-      clear: () => clearInventarySubtype(),
-      fetch: async parametrs =>
-        await inventaryStore.fetchInventarySubypePagination(parametrs)
-    });
+    updateFunction.subType(state.unmountPagination.subType);
   },
   inventary: data => {
-    state.unmountPagination.instrument = data;
-    updateDataFetch(state.unmountPagination.instrument, {
-      clear: () => clearInventary(),
-      fetch: async parametrs =>
-        await inventaryStore.fetchInventaryPagination(parametrs)
-    });
+    state.unmountPagination.inventary = data;
+    updateFunction.inventary(state.unmountPagination.inventary);
   }
 };
 </script>

@@ -5,42 +5,41 @@
       ref="typeEquipmentRef"
       :items="state.allEquipmentType"
       :count="state.allEquipmentTypeCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Тип'"
+      :subTypeId="state.selectEntities.subTypeId"
+      :typeId="state.selectEntities.typeId"
+      title="Тип"
       :isTypeTable="true"
-      :type="'typeEquipment'"
-      @pagination-function="data => paginationFunction.type(data)"
+      :type="EquipmentEntitiesTypes.equipmentType"
+      @pagination-function="paginationFunction.type"
       @unmount_clear_items="clearEquipmentType"
-      :filter-params="state.filterParams"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
     <PaginationTable
       ref="subtypeEquipmentRef"
       :items="state.allEquipmentSubtype"
       :count="state.allEquipmentSubtypeCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Подтип'"
-      :type="'subtypeEquipment'"
-      @pagination-function="data => paginationFunction.subType(data)"
+      :subTypeId="state.selectEntities.subTypeId"
+      :typeId="state.selectEntities.typeId"
+      title="Подтип"
+      :type="EquipmentEntitiesTypes.equipmentSubType"
+      @pagination-function="paginationFunction.subType"
       @unmount_clear_items="clearEquipmentSubtype"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
 
     <PaginationTable
-      :attention="true"
       ref="equipmentRef"
+      :attention="true"
       :items="state.allEquipment"
       :count="state.allEquipmentCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
+      :subTypeId="state.selectEntities.subTypeId"
+      :typeId="state.selectEntities.typeId"
       :isMainTable="true"
-      :title="'Наименование (Марка / типоразмер)'"
-      :type="'equipment'"
-      @pagination-function="data => paginationFunction.equipment(data)"
+      title="Наименование (Марка / типоразмер)"
+      :type="EquipmentEntitiesTypes.equipment"
+      @pagination-function="paginationFunction.equipment"
       @unmount_clear_items="clearEquipment"
-      @clickItem="clickItem"
+      @change="clickItem"
     />
     <Loader v-if="state.loader" />
   </section>
@@ -51,6 +50,7 @@ import PaginationTable from '@/UI/PaginationTable';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { EquipmentEntitiesTypes } from './enums/enums.ts';
 
 const equipmentStore = useEquipmentStore();
 
@@ -76,6 +76,11 @@ const state = reactive({
     type: null,
     subType: null,
     equipment: null
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    entityId: null
   }
 });
 
@@ -83,9 +88,37 @@ const equipmentRef = ref(null);
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
 
-const clickItem = async (equipment, type) => {
+const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
+  state.isDisabled = !state.isDisabled;
+  if (parametrs.type === EquipmentEntitiesTypes.inventaryType) {
+    state.selectEntities.typeId = parametrs.id;
+    state.isDisabled = false;
+  }
+
+  if (parametrs.type === EquipmentEntitiesTypes.inventarySubType) {
+    state.selectEntities.subTypeId = parametrs.id;
+    state.isDisabled = false;
+  }
+
+  if (parametrs.type === EquipmentEntitiesTypes.inventary) {
+    state.selectEntities.entityId = parametrs.id;
+    state.isDisabled = false;
+    if (state.equipment?.id !== parametrs.id) {
+      await equipmentStore.fetchOneEquipment(parametrs.id);
+    }
+    state.loader = false;
+  }
+
+  typeEquipmentRef.value.changeTdActive(parametrs.type, EquipmentEntitiesTypes);
+  subtypeEquipmentRef.value.changeTdActive(
+    parametrs.type,
+    EquipmentEntitiesTypes
+  );
+  equipmentRef.value.changeTdActive(parametrs.type, EquipmentEntitiesTypes);
+
+  /*
   if (type === 'typeEquipment') {
     if (state.typeId === equipment.id) {
       state.typeId = null;
@@ -114,6 +147,7 @@ const clickItem = async (equipment, type) => {
       await equipmentStore.fetchOneEquipment(equipment.id);
     state.loader = false;
   }
+  */
   state.loader = false;
 };
 
@@ -132,22 +166,9 @@ const unmountFilterParams = async filter => (state.filterParams = filter);
 watch(
   () => state.filterParams,
   () => {
-    updateDataFetch(state.unmountPagination.type, {
-      clear: () => clearEquipmentType(),
-      fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentTypePagination(parametrs)
-    });
-    updateDataFetch(state.unmountPagination.subType, {
-      clear: () => clearEquipmentSubtype(),
-      fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentSubypePagination(parametrs)
-    });
-
-    updateDataFetch(state.unmountPagination.equipment, {
-      clear: () => clearEquipment(),
-      fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentPagination(parametrs)
-    });
+    updateFunction.type(state.unmountPagination.type);
+    updateFunction.subType(state.unmountPagination.subType);
+    updateFunction.equipment(state.unmountPagination.equipment);
   },
   { deep: true }
 );
@@ -155,30 +176,38 @@ watch(
 const updateDataFetch = async (data, fn) =>
   await useFilterFetch(data, fn, state.filterParams);
 
-const paginationFunction = {
-  type: data => {
-    state.unmountPagination.type = data;
-    updateDataFetch(state.unmountPagination.type, {
+const updateFunction = {
+  type: type =>
+    updateDataFetch(type, {
       clear: () => clearEquipmentType(),
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentTypePagination(parametrs)
-    });
-  },
-  subType: data => {
-    state.unmountPagination.subType = data;
-    updateDataFetch(state.unmountPagination.subType, {
+    }),
+  subType: subType =>
+    updateDataFetch(subType, {
       clear: () => clearEquipmentSubtype(),
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentSubypePagination(parametrs)
-    });
-  },
-  equipment: data => {
-    state.unmountPagination.equipment = data;
-    updateDataFetch(state.unmountPagination.equipment, {
+    }),
+  equipment: equipment => updateDataFetch(equipment, {
       clear: () => clearEquipment(),
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentPagination(parametrs)
-    });
+   })
+}
+
+const paginationFunction = {
+  type: data => {
+    state.unmountPagination.type = data;
+    updateFunction.type(state.unmountPagination.type);
+  },
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateFunction.subType(state.unmountPagination.subType);
+  },
+  equipment: data => {
+    state.unmountPagination.equipment = data;
+    updateFunction.equipment(state.unmountPagination.equipment);
   }
 };
 </script>
