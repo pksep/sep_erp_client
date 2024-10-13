@@ -36,7 +36,7 @@
                 :key="item"
                 @click="
                   e => {
-                    clickItem(e.target.ParentElement, item);
+                    clickItem(e.target.parentElement, item);
                   }
                 "
               >

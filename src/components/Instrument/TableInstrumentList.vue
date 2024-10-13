@@ -48,8 +48,6 @@
       @unmount_clear_items="clearInstrument"
       @change="clickItem"
     />
-    <!-- @pagination-function="instrumentStore.fetchAllInstrumentPagination" -->
-
     <Loader v-if="state.loader" />
   </section>
 </template>
@@ -75,7 +73,7 @@ const state = reactive({
     isSortedByDate: false,
     isSortedByOwn: false
   },
-  isDisabled: false,
+  isDisabled: true,
   unmountPagination: {
     type: null,
     subType: null,
@@ -107,17 +105,17 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
   state.isDisabled = !state.isDisabled;
-  if (parametrs.type === InstrumentEntitiesTypes.inventaryType) {
+  if (parametrs.type === InstrumentEntitiesTypes.instrumentType) {
     state.selectEntities.typeId = parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === InstrumentEntitiesTypes.inventarySubType) {
+  if (parametrs.type === InstrumentEntitiesTypes.instrumentSubType) {
     state.selectEntities.subTypeId = parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === InstrumentEntitiesTypes.inventary) {
+  if (parametrs.type === InstrumentEntitiesTypes.instrument) {
     state.selectEntities.entityId = parametrs.id;
     state.isDisabled = false;
     if (state.getOneNameInstrument?.id !== parametrs.id)
@@ -125,7 +123,7 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.loader = false;
   }
 
-  instrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
+  typeInstrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
   subtypeInstrumentRef.value.changeTdActive(
     parametrs.type,
     InstrumentEntitiesTypes
@@ -182,16 +180,6 @@ const unmountFilterParams = async filter => (state.filterParams = filter);
 const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, state.filterParams);
 
-watch(
-  () => state.filterParams,
-  () => {
-    updateFunction.type(state.unmountPagination.type);
-    updateFunction.subType(state.unmountPagination.subType);
-    updateFunction.instrument(state.unmountPagination.instrument);
-  },
-  { deep: true }
-);
-
 const updateFunction = {
     type: type => updateDataFetch(type, {
       clear: () => clearTypeInstrument(),
@@ -210,6 +198,16 @@ const updateFunction = {
     })
 };
 
+watch(
+  () => state.filterParams,
+  () => {
+    updateFunction.type(state.unmountPagination.type);
+    updateFunction.subType(state.unmountPagination.subType);
+    updateFunction.instrument(state.unmountPagination.instrument);
+  },
+  { deep: true }
+);
+
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
@@ -217,11 +215,11 @@ const paginationFunction = {
   },
   subType: data => {
     state.unmountPagination.subType = data;
-    updateFunction.type(state.unmountPagination.subType);
+    updateFunction.subType(state.unmountPagination.subType);
   },
   instrument: data => {
     state.unmountPagination.instrument = data;
-    updateFunction.type(state.unmountPagination.instrument);
+    updateFunction.instrument(state.unmountPagination.instrument);
   }
 };
 </script>
