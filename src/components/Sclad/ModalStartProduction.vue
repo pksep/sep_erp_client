@@ -35,9 +35,24 @@
               <th>Свое кол-во</th>
             </tr>
             <tr v-for="(izd, idx) of state.komplect" :key="idx">
-              <td class="center" v-if="props.parametrs.type == 'cbed'">СБ</td>
-              <td class="center" v-if="props.parametrs.type == 'detal'">Д</td>
-              <td class="center" v-if="props.parametrs.type == 'prod'">И</td>
+              <td
+                class="center"
+                v-if="props.parametrs.type === ActionObjectTypes.cbed"
+              >
+                СБ
+              </td>
+              <td
+                class="center"
+                v-if="props.parametrs.type === ActionObjectTypes.detal"
+              >
+                Д
+              </td>
+              <td
+                class="center"
+                v-if="props.parametrs.type === ActionObjectTypes.product"
+              >
+                И
+              </td>
               <td>{{ izd.designation }}</td>
               <td>{{ izd.name }}</td>
               <td class="center">{{ izd.shipments_kolvo }}</td>
@@ -100,6 +115,7 @@ import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const deficitStore = useDeficitStore();
@@ -143,16 +159,19 @@ const start = async () => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.my_kolvo == 0) continue;
+    if (komplect.my_kolvo === 0) continue;
     data['my_kolvo'] = komplect.my_kolvo;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
-    if (props.parametrs.type == 'cbed' || props.parametrs.type == 'prod') {
+    if (
+      props.parametrs.type === ActionObjectTypes.cbed ||
+      props.parametrs.type === ActionObjectTypes.product
+    ) {
       working.push({
         ...data,
         object_id: komplect.id
       });
-    } else if (props.parametrs.type == 'detal') {
+    } else if (props.parametrs.type === ActionObjectTypes.detal) {
       working.push({
         ...data,
         object_id: komplect.id
