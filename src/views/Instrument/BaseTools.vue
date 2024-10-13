@@ -3,7 +3,7 @@
 
   <main>
     <section class="basetools__section">
-      <TableInstrumentList />
+     <TableInstrumentList @click="val => (state.isDisabled = val)" />
 
       <div class="basetools__btns" v-if="state.hasAcess">
         <YButton

@@ -93,7 +93,7 @@ const { defaultInstans } = withDefaults(
   defineProps<IMaterialTableListProps>(),
   { defaultInstans: 0 }
 );
-const emit = defineEmits(['set_material', 'unmount_db_click', 'click']);
+const emits = defineEmits(['set_material', 'unmount_db_click', 'click']);
 
 const allTypeMaterials = computed(() => materialStore.allTypeMaterials);
 const allSubTypeMaterial = computed(() => materialStore.allSubTypeMaterial);
@@ -203,7 +203,7 @@ watch(
 watch(
   () => state.isDisabled,
   () => {
-    emit('click', state.isDisabled);
+    emits('click', state.isDisabled);
   }
 );
 

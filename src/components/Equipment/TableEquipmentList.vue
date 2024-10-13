@@ -53,11 +53,13 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { EquipmentEntitiesTypes } from './enums/enums.ts';
 
 const equipmentStore = useEquipmentStore();
+const emits = defineEmits(['click']);
 
 const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
@@ -88,21 +90,29 @@ const equipmentRef = ref(null);
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
 
+watch(
+  () => state.isDisabled,
+  () => {
+    emits('click', state.isDisabled);
+  }
+);
+
 const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
   state.isDisabled = !state.isDisabled;
-  if (parametrs.type === EquipmentEntitiesTypes.inventaryType) {
+
+  if (parametrs.type === EquipmentEntitiesTypes.equipmentType) {
     state.selectEntities.typeId = parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === EquipmentEntitiesTypes.inventarySubType) {
+  if (parametrs.type === EquipmentEntitiesTypes.equipmentSubType) {
     state.selectEntities.subTypeId = parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === EquipmentEntitiesTypes.inventary) {
+  if (parametrs.type === EquipmentEntitiesTypes.equipment) {
     state.selectEntities.entityId = parametrs.id;
     state.isDisabled = false;
     if (state.equipment?.id !== parametrs.id) {

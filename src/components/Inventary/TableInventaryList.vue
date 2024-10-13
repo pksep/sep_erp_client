@@ -55,6 +55,8 @@ import type { IInventaryProps } from './interfaces/interfaces.ts';
 const props = defineProps<IInventaryProps>();
 const inventaryStore = useInventaryStore();
 
+const emits = defineEmits(['click'])
+
 const state = reactive({
   loader: false,
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
@@ -98,6 +100,7 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
 
   if (parametrs.type === InventaryEntitiesTypes.inventary) {
     state.selectEntities.entityId = parametrs.id;
+    state.isDisabled = false;
     if (state.getOneInventary?.id !== parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
     state.loader = false;
@@ -180,6 +183,13 @@ watch(
     }
   },
   { deep: true }
+);
+
+watch(
+  () => state.isDisabled,
+  () => {
+    emits('click', state.isDisabled);
+  }
 );
 
 const paginationFunction = {

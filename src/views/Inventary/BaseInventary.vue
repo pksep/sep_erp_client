@@ -2,7 +2,10 @@
   <h3 class="inventary__heading">База техники и инвентаря</h3>
   <main class="inventary">
     <Filter @unmount="unmountFilterParams" />
-    <TableInventaryList :filterParams="state.filterParams" />
+    <TableInventaryList
+      :filterParams="state.filterParams"
+      @click="val => (state.isDisabled = val)"
+    />
     <div class="inventary__btns" v-if="state.hasAcess">
       <YButton
         size="small"
@@ -14,19 +17,19 @@
         </template>
         Создать
       </YButton>
-      <YButton size="small" type="primary" disabled @click="copy">
+      <YButton size="small" type="primary" :disabled="state.isDisabled" @click="copy">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
         Создать копированием
       </YButton>
-      <YButton size="small" type="primary" disabled @click="edit">
+      <YButton size="small" type="primary" :disabled="state.isDisabled" @click="edit">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" type="primary" disabled @click="banned">
+      <YButton size="small" type="primary" :disabled="state.isDisabled" @click="banned">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -57,6 +60,7 @@ const state = reactive({
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
+  isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,

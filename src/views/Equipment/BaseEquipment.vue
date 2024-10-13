@@ -1,7 +1,7 @@
 <template>
   <main class="equipment">
     <h3 class="equipment__heading">База Оборудования</h3>
-    <TableEquipmentList />
+    <TableEquipmentList @click="val => (state.isDisabled = val)" />
     <div class="equipment__btns" v-if="state.hasAcess">
       <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
         <template v-slot:left-icon>

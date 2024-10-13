@@ -11,7 +11,6 @@ export interface IModalBaseInventaryProps {
   get_one?: boolean;
 }
 
-
 export interface IFilter {
   isSortedByAttention: boolean;
   isSortedByDate: boolean;
@@ -19,5 +18,5 @@ export interface IFilter {
 }
 
 export interface IInventaryProps {
-    filterParams: IFilter;
+  filterParams: IFilter;
 }

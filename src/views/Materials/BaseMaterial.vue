@@ -83,6 +83,7 @@ const unmount_set_material = material => {
 };
 
 const editMaterial = () => {
+  if (!state.material) return 0;
   router.push({
     path: `/material/add/edit/${state.material.id}`
   });

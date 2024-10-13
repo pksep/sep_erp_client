@@ -59,6 +59,8 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';
 
+const emits = defineEmits(['click']);
+
 const instrumentStore = useInstrumentStore();
 
 const instruments = ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'];
@@ -100,6 +102,13 @@ const state = reactive({
 const instrumentRef = ref(null);
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
+
+watch(
+  () => state.isDisabled,
+  () => {
+    emits('click', state.isDisabled);
+  }
+);
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
