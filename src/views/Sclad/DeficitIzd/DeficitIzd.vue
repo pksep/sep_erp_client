@@ -122,7 +122,7 @@
               </td>
               <td class="center">
                 {{
-                  returnFirstDate(product?.shipments) == '-'
+                  returnFirstDate(product?.shipments) === '-'
                     ? returnFirstDate(product?.workings)
                     : returnFirstDate(product?.shipments)
                 }}
@@ -230,7 +230,8 @@
       :type="'prod'"
     />
     <ModalShipmentsToIzed
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
@@ -262,6 +263,8 @@ import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
+import { EntityTypes } from '@/utils/enums/common';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -283,7 +286,8 @@ const state = reactive({
 
   loader: false,
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   toProductionArr: [],
 
   selectEnumStatus: 'Все',
@@ -362,8 +366,8 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd?.id) return false;
-
-  state.izdForSchipment = { izd, type: 'prod' };
+  state.typeForShipment = EntityTypes.product;
+  state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 
@@ -385,7 +389,7 @@ const toProduction = (izd, e) => {
   e.classList.toggle('checkbox_block_select');
   let check = true;
   for (const izdd of state.toProductionArr) {
-    if (izdd.id == izd.id) {
+    if (izdd.id === izd.id) {
       state.toProductionArr = state.toProductionArr.filter(
         iz => iz.id != izd.id
       );
@@ -400,7 +404,7 @@ const start = () => {
     return showMessage('', 'Для начала выберите Изделие', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
-    type: 'prod'
+    type: ActionObjectTypes.product
   };
   state.startProductionModalKey = random(1, 999);
 };

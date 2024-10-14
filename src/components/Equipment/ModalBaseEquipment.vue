@@ -43,14 +43,18 @@
         </div>
         <div v-if="state.equipmentList?.length">
           <table>
-            <tr>
-              <th>Выбранное</th>
-              <th>Действие</th>
-            </tr>
-            <tr v-for="eq of state.equipmentList" :key="eq">
-              <td>{{ eq.name }}</td>
-              <td class="delete_span" @click="delEQ(eq.id)">удалить</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Выбранное</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="eq of state.equipmentList" :key="eq">
+                <td>{{ eq.name }}</td>
+                <td class="delete_span" @click="delEQ(eq.id)">удалить</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">

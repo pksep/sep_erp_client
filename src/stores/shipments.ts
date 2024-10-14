@@ -1,14 +1,21 @@
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments, comparison, shipmentsNull } from '@/utils/';
+import {
+  differencesShipments,
+  comparison,
+  shipmentsNull,
+  dateToFormat
+} from '@/utils/';
 import { defineStore } from 'pinia';
-import { ShipmentsListPagination } from '@/stores/dto/shipments.dto';
+import { ShipmentsListPagination } from '@/stores/dto/shipments/shipments.dto';
+import { OrganiseChildrenListDto } from './dto/shipments/organise-children-list.dto';
+import { ShipmentCheckPaginationDto } from './dto/shipments/sh-check-pagination.dto';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
     _shipments: [],
     _shipmentsCount: 0,
     _shipmentsParents: [],
-
+    _shComplitsCount: 0,
     _shComplits: [],
     _dateSortShcomplit: [],
     _strSortComplit: [],
@@ -25,7 +32,8 @@ export const useShipmentStore = defineStore('shipments', {
     getShipmentsCount: state => state._shipmentsCount,
     getOneShipments: state => state._oneShipments,
     getParentsShipments: state => state._shipmentsParents,
-    getShComplits: state => state._shComplits
+    getShComplits: state => state._shComplits,
+    getShComplitsCount: state => state._shComplitsCount
   },
   actions: {
     async fetchCreateShipments(data) {
@@ -43,6 +51,21 @@ export const useShipmentStore = defineStore('shipments', {
       });
 
       if (!res.ok) return false;
+      return true;
+    },
+    async fetchShComplitPagination(data: ShipmentCheckPaginationDto) {
+      const res = await Req(`api/shipments/shcheck/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.allShipmentsComplitPagination(result);
       return true;
     },
     async fetchCreateShUpdate(data) {
@@ -150,6 +173,24 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+
+    /**
+     * Получает массив данных сборок и возвращает рекурсивных детей этих сборок
+     */
+    async fetchOrganiseChildrenList(data: OrganiseChildrenListDto) {
+      const res = await Req(`api/shipments/childrens`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
       return result;
     },
 
@@ -365,6 +406,10 @@ export const useShipmentStore = defineStore('shipments', {
       this._shipments = this._shipments.concat(result.rows);
       this._shipmentsCount = result.rows.length ? result.count : 0;
     },
+    allShipmentsComplitPagination(result) {
+      this._shComplits = this._shComplits.concat(result.rows);
+      this._shComplitsCount = result.rows.length ? result.count : 0;
+    },
     pushAddShipments(result) {
       this._shipments = result;
     },
@@ -376,6 +421,10 @@ export const useShipmentStore = defineStore('shipments', {
     },
     filterToParentShipments(id) {
       this._shipmentsParents = this._shipments.filter(ship => ship.id == id);
+    },
+    clearShipmentsComplit() {
+      this._shComplits = [];
+      this._shComplitsCount = 0;
     },
     setStatusShipments(sh_id) {
       for (const item of this._shipments) {
@@ -412,8 +461,8 @@ export const useShipmentStore = defineStore('shipments', {
       this._shComplits = this._dateSortShcomplit.filter(el => {
         if (
           el.date_order &&
-          comparison(start, el.date_shipments_fakt, '<=') &&
-          comparison(end, el.date_shipments_fakt, '>=')
+          comparison(start, dateToFormat(el.date_shipments_fakt), '<=') &&
+          comparison(end, dateToFormat(el.date_shipments_fakt), '>=')
         )
           return el;
       });

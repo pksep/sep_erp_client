@@ -47,7 +47,7 @@
                 @unmount_db_set_detal="infoDetal"
                 :listDetal="state.oneProductListDetal"
               />
-              <p class="btn_align_p">
+              <p v-if="props.isShowDetal" class="btn_align_p">
                 <button
                   class="btn-small btn-add"
                   @click="selectElement('detal')"
@@ -60,56 +60,63 @@
           <!-- selected elements lists -->
           <div v-if="isShowElementsTable()">
             <table style="width: 700px; margin-bottom: 100px">
-              <tr>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Действие</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
 
-              <tr>
-                <td class="center" colspan="3">Изделия</td>
-              </tr>
-              <tr
-                v-for="item of state.selectedElements.products"
-                :key="item.id"
-              >
-                <td class="td_kolvo">{{ item.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td
-                  class="delete_span"
-                  @click="delSelectedPos('products', item.id)"
+              <tbody>
+                <tr>
+                  <td class="center" colspan="3">Изделия</td>
+                </tr>
+                <tr
+                  v-for="item of state.selectedElements.products"
+                  :key="item.id"
                 >
-                  удалить
-                </td>
-              </tr>
+                  <td class="td_kolvo">{{ item.designation }}</td>
+                  <td>{{ item.name }}</td>
+                  <td
+                    class="delete_span"
+                    @click="delSelectedPos('products', item.id)"
+                  >
+                    удалить
+                  </td>
+                </tr>
 
-              <tr>
-                <td class="center" colspan="3">Сборки</td>
-              </tr>
-              <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
-                <td class="td_kolvo">{{ item.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td
-                  class="delete_span"
-                  @click="delSelectedPos('cbeds', item.id)"
-                >
-                  удалить
-                </td>
-              </tr>
+                <tr>
+                  <td class="center" colspan="3">Сборки</td>
+                </tr>
+                <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
+                  <td class="td_kolvo">{{ item.designation }}</td>
+                  <td>{{ item.name }}</td>
+                  <td
+                    class="delete_span"
+                    @click="delSelectedPos('cbeds', item.id)"
+                  >
+                    удалить
+                  </td>
+                </tr>
 
-              <tr>
-                <td class="center" colspan="3">Детали</td>
-              </tr>
-              <tr v-for="item of state.selectedElements.detals" :key="item.id">
-                <td class="td_kolvo">{{ item.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td
-                  class="delete_span"
-                  @click="delSelectedPos('detals', item.id)"
+                <tr>
+                  <td class="center" colspan="3">Детали</td>
+                </tr>
+                <tr
+                  v-for="item of state.selectedElements.detals"
+                  :key="item.id"
                 >
-                  удалить
-                </td>
-              </tr>
+                  <td class="td_kolvo">{{ item.designation }}</td>
+                  <td>{{ item.name }}</td>
+                  <td
+                    class="delete_span"
+                    @click="delSelectedPos('detals', item.id)"
+                  >
+                    удалить
+                  </td>
+                </tr>
+              </tbody>
             </table>
 
             <div class="container__out-btn-control">
@@ -176,7 +183,8 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
-  selectIsMany: false
+  selectIsMany: false,
+  isShowDetal: true
 });
 
 const state = reactive({

@@ -29,7 +29,7 @@
           <div class="wh_50p">
             <h3>Файлы</h3>
             <TableDocument
-              v-if="state.documentsData.length"
+              v-if="state.documentsData?.length"
               :title="''"
               :key="state.table_document_key"
               :documents="state.documentsData"
@@ -45,61 +45,67 @@
           <h3>Информация об отгруженном товаре</h3>
           <div class="table-scroll">
             <table>
-              <tr>
-                <th>№ Заказа/подзаказа</th>
-                <th>Артикул заказа/подзаказа</th>
-                <th>Наименование заказа/подзаказа</th>
-                <th>Наименование изделия</th>
-                <th>Кол-во</th>
-                <th>Комплектация</th>
-                <th>Обозначение</th>
-                <th>Дата факт. отгрузки</th>
-                <th>ФИО сборщика</th>
-                <th>ФИО контроль</th>
-              </tr>
-              <tr v-for="sh of state.child" :key="sh">
-                <td class="center">{{ sh.number_order }}</td>
-                <!-- № Заказа/подзаказа -->
-                <td class="center">{{ sh?.product?.articl }}</td>
-                <!-- Артикул заказа/подзаказа -->
-                <td class="center">{{ sh.base }}</td>
-                <!-- Наименование заказа/подзаказа -->
-                <td class="center">{{ sh?.product?.name }}</td>
-                <!-- Наименование изделия -->
-                <td class="center">{{ sh.kol }}</td>
-                <!-- Кол-во -->
-                <td
-                  class="center"
-                  @click="openComplectation(sh.list_cbed_detal)"
-                >
-                  <img
-                    src="@/assets/img/link.jpg"
-                    class="link_img"
-                    atl="Показать"
-                    v-if="sh.list_cbed_detal"
-                  />
-                  <p v-else>Нет комплектации</p>
-                </td>
-                <!-- Комплектация -->
-                <td class="center">{{ sh?.product?.designation }}</td>
-                <!-- Заводской номер -->
-                <td class="center">{{ state.date_shipments_fakt }}</td>
-                <!-- Дата факт. отгрузки -->
-                <td class="center cursor" @click="selectUser('executor')">
-                  {{
-                    state.creater_user ? state.creater_user?.initial : 'Выбрать'
-                  }}
-                </td>
-                <!-- ФИО сборщика -->
-                <td class="center cursor" @click="selectUser('controller')">
-                  {{
-                    state.responsible_user
-                      ? state.responsible_user?.initial
-                      : 'Выбрать'
-                  }}
-                </td>
-                <!-- ФИО контроль -->
-              </tr>
+              <thead>
+                <tr>
+                  <th>№ Заказа/подзаказа</th>
+                  <th>Артикул заказа/подзаказа</th>
+                  <th>Наименование заказа/подзаказа</th>
+                  <th>Наименование изделия</th>
+                  <th>Кол-во</th>
+                  <th>Комплектация</th>
+                  <th>Обозначение</th>
+                  <th>Дата факт. отгрузки</th>
+                  <th>ФИО сборщика</th>
+                  <th>ФИО контроль</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="sh of state.child" :key="sh">
+                  <td class="center">{{ sh.number_order }}</td>
+                  <!-- № Заказа/подзаказа -->
+                  <td class="center">{{ sh?.product?.articl }}</td>
+                  <!-- Артикул заказа/подзаказа -->
+                  <td class="center">{{ sh.base }}</td>
+                  <!-- Наименование заказа/подзаказа -->
+                  <td class="center">{{ sh?.product?.name }}</td>
+                  <!-- Наименование изделия -->
+                  <td class="center">{{ sh.kol }}</td>
+                  <!-- Кол-во -->
+                  <td
+                    class="center"
+                    @click="openComplectation(sh.list_cbed_detal)"
+                  >
+                    <img
+                      src="@/assets/img/link.jpg"
+                      class="link_img"
+                      atl="Показать"
+                      v-if="sh.list_cbed_detal"
+                    />
+                    <p v-else>Нет комплектации</p>
+                  </td>
+                  <!-- Комплектация -->
+                  <td class="center">{{ sh?.product?.designation }}</td>
+                  <!-- Заводской номер -->
+                  <td class="center">{{ state.date_shipments_fakt }}</td>
+                  <!-- Дата факт. отгрузки -->
+                  <td class="center cursor" @click="selectUser('executor')">
+                    {{
+                      state.creater_user
+                        ? state.creater_user?.initial
+                        : 'Выбрать'
+                    }}
+                  </td>
+                  <!-- ФИО сборщика -->
+                  <td class="center cursor" @click="selectUser('controller')">
+                    {{
+                      state.responsible_user
+                        ? state.responsible_user?.initial
+                        : 'Выбрать'
+                    }}
+                  </td>
+                  <!-- ФИО контроль -->
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -112,13 +118,13 @@
           <div
             v-if="
               state.childrens &&
-              state.childrens.length &&
+              state.childrens?.length &&
               state.getOneShipments?.id
             "
           >
             <h4>Позиции по Счету:</h4>
             <TableShipments
-              v-if="state.childrens.length"
+              v-if="state.childrens?.length"
               :fixed_table="'fixed_table_10'"
               :shipmentsArr="state.childrens"
               :cheked_show="true"
@@ -150,17 +156,21 @@
               "
             >
               <table>
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr
-                  v-for="fil of state.getOneShipments.documents"
-                  :key="fil"
-                  class="td-row"
-                  @click="setDocs(fil)"
-                >
-                  <td>{{ fil.name }}</td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="fil of state.getOneShipments.documents"
+                    :key="fil"
+                    class="td-row"
+                    @click="setDocs(fil)"
+                  >
+                    <td>{{ fil.name }}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>
@@ -218,7 +228,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -372,22 +382,26 @@ const childrenSord = async id => {
 };
 
 const update = async () => {
-  state.date_shipments = props.complit.date_shipments;
-  state.date_shipments_fakt = props.complit.date_shipments_fakt;
-  state.transport = props.complit.transport;
-  state.number_complit = props.complit.number_complit;
+  state.loader = true;
+  const res = await shipmentsStore.fetchShComplitById(props.complit.id);
 
-  state.child = props.complit.shipments;
+  state.date_shipments = res.date_shipments;
+  state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
+  state.transport = res.transport;
+  state.number_complit = res.number_complit;
+
+  state.child = res.shipments;
 
   let find = null;
   for (const item of state.child) {
     if (!item.parent_id) find = item;
   }
   if (find) await childrenSord(find.id);
-  else if (state.child.length) await childrenSord(state.child[0].id);
+  else if (state.child?.length) await childrenSord(state.child[0].id);
 
-  state.description = props.complit.description;
-  state.documentsData = props.complit.documents;
+  state.description = res.description;
+  state.documentsData = res?.documents || [];
+  state.loader = false;
 };
 
 const combackComplit = async () => {
@@ -432,7 +446,6 @@ onMounted(async () => {
   if (!props.complit) return destroyModalF();
   await buyerStore.fetchAllBuyers(true);
   await update();
-
   state.loader = false;
 });
 </script>

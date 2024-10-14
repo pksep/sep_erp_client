@@ -125,7 +125,7 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, defineProps, computed } from 'vue';
+import { reactive, computed } from 'vue';
 import { dateToFormat, showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';

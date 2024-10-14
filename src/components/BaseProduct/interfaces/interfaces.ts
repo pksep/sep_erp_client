@@ -1,6 +1,7 @@
 export interface IModalBaseProductAllProps {
   enum: string;
   selectIsMany?: boolean;
+  isShowDetal?: boolean;
 }
 
 export interface IModalComplectProps {

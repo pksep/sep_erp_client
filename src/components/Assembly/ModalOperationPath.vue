@@ -9,20 +9,24 @@
         <h3>Путь сборочной единицы</h3>
         <div class="block">
           <table>
-            <tr>
-              <th>№ Заказа</th>
-              <th>Срок отгрузки</th>
-              <th>Кол-во, шт</th>
-              <th>Готовность %</th>
-              <th>Готовность к сборке</th>
-            </tr>
-            <tr v-for="ship of state.shipments || []" :key="ship.id">
-              <td>{{ ship?.number_order }}</td>
-              <td>{{ dateToFormat(ship?.date_shipments) }}</td>
-              <td class="center">{{ ship?.kol }}</td>
-              <td class="center">{{ 0 }}</td>
-              <td class="center">{{ 0 }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№ Заказа</th>
+                <th>Срок отгрузки</th>
+                <th>Кол-во, шт</th>
+                <th>Готовность %</th>
+                <th>Готовность к сборке</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="ship of state.shipments || []" :key="ship.id">
+                <td>{{ ship?.number_order }}</td>
+                <td>{{ dateToFormat(ship?.date_shipments) }}</td>
+                <td class="center">{{ ship?.kol }}</td>
+                <td class="center">{{ 0 }}</td>
+                <td class="center">{{ 0 }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <ComplectationCbed

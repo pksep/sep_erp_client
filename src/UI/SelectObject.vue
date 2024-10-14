@@ -26,34 +26,38 @@
         </button>
 
         <table style="width: 700px" v-if="state.showParentsTable">
-          <tr>
-            <th>Артикул</th>
-            <th>Наименование</th>
-          </tr>
+          <thead>
+            <tr>
+              <th>Артикул</th>
+              <th>Наименование</th>
+            </tr>
+          </thead>
 
-          <tr>
-            <td class="center" colspan="3">Изделия</td>
-          </tr>
-          <tr v-for="item of state.manyObjects.products" :key="item.id">
-            <td class="td_kolvo">{{ item.designation }}</td>
-            <td>{{ item.name }}</td>
-          </tr>
+          <tbody>
+            <tr>
+              <td class="center" colspan="3">Изделия</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.products" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
 
-          <tr>
-            <td class="center" colspan="3">Сборки</td>
-          </tr>
-          <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
-            <td class="td_kolvo">{{ item.designation }}</td>
-            <td>{{ item.name }}</td>
-          </tr>
+            <tr>
+              <td class="center" colspan="3">Сборки</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
 
-          <tr>
-            <td class="center" colspan="3">Детали</td>
-          </tr>
-          <tr v-for="item of state.manyObjects.detals" :key="item.id">
-            <td class="td_kolvo">{{ item.designation }}</td>
-            <td>{{ item.name }}</td>
-          </tr>
+            <tr>
+              <td class="center" colspan="3">Детали</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.detals" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -66,6 +70,7 @@
     v-if="state.showBaseProductKey"
     :key="state.showBaseProductKey"
     :enum="'three'"
+    :is-show-detal="props.isShowDetal"
     @unmount="unmountObjectModal"
     :selectIsMany="props.selectIsMany"
   />
@@ -77,7 +82,9 @@ import { computed, reactive } from 'vue';
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { ISelectObjectProps } from '@/UI/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ISelectObjectProps>(), {});
+const props = withDefaults(defineProps<ISelectObjectProps>(), {
+  isShowDetal: true
+});
 
 const emits = defineEmits(['unmount']);
 

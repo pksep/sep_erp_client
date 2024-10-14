@@ -17,27 +17,29 @@
 
             <p>
               <strong>Необходимо: </strong>
-              <span>{{ item?.KOLVO_COLLECTED }}</span>
+              <span>{{ item?.collected }}</span>
             </p>
             <p>
               <strong>Передано: </strong>
-              <span>{{ item?.KOLVO_SUBMITTED }}</span>
+              <span>{{ item?.collected }}</span>
             </p>
             <p>
               <strong>Осталось: </strong>
-              <span>{{ item?.KOLVO_COLLECTED - item?.KOLVO_SUBMITTED }}</span>
+              <span>{{ item?.collected - item?.collected }}</span>
             </p>
 
             <h3>Поля для заполнения</h3>
 
             <table>
               <thead>
-                <td>№</td>
-                <td>№ Набора</td>
-                <td>Кол-во в наборе</td>
-                <td>Передано на сборку</td>
-                <td>Получатель</td>
-                <td>Выделить</td>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Получатель</td>
+                  <td>Выделить</td>
+                </tr>
               </thead>
               <tbody>
                 <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">

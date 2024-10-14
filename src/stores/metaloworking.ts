@@ -1,14 +1,12 @@
 import Req, { Reqi } from '@/utils/req';
 import { comparison, toFormatString } from '@/utils/';
-import {
-  precentWorksAsOperation,
-  sortDateShipmentsWorkings
-} from '@/utils/methods';
-import { returnKolvoCreate } from '@/utils/operation';
+import { sortDateShipmentsWorkings } from '@/utils/methods';
+import { precentWorksAsOperation, returnKolvoCreate } from '@/utils/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
+import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -32,40 +30,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this.allMetaloworking(result);
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchCreateMetaloworking(data) {
-      const res = await Req(`api/metaloworking`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({ ...data })
-      });
 
-      if (!res.ok) return false;
-      return true;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchUpdateMetaloworking(data) {
-      const res = await Req(`api/metaloworking`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'put',
-        body: JSON.stringify({ ...data })
-      });
-
-      if (!res.ok) return false;
-      return true;
-    },
     async fetchMetalloworkShapeBid(data) {
       const res = await Req(`api/metaloworking/shapebid`, {
         headers: {
@@ -147,6 +112,21 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
+    async fetchMetaloworkingComing(data: GetMetaloworkingComingDto) {
+      const res = await Req(`api/metaloworking/coming/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addMetallworkingPagination(result);
+    },
+
     /**
      * Получаем excel таблицу Металлообработку в blob
      * @returns
@@ -160,6 +140,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     },
     clearMetallworking() {
       this._metaloworkings = [];
+      this._metaloworkingsCount = 0;
     },
     clearAllMetallworkingData() {
       this._metaloworkings = [];
@@ -201,6 +182,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
         metal => metal.id != id
       );
     },
+
     allMetaloworkingOperation(result) {
       this._metaloworkings = [];
       const arr = [];
@@ -288,26 +270,24 @@ export const useMetalworkingStore = defineStore('metalworking', {
           m => m.kolvo_shipments - returnKolvoCreate(m) < 1
         );
     },
-    updateProcessMetallworking(newMetall) {
-      const index = this._metaloworkings.findIndex(
+    updateProcessMetallworking(newMetall: any): void {
+      const metalloworking = this._metaloworkings.find(
         obj => obj.id === newMetall.id
       );
-      if (index !== -1) {
-        newMetall.precentCreated = precentWorksAsOperation(newMetall);
+      if (!metalloworking) return;
 
-        if (this._metaloworkings[index]?.current) {
-          this._metaloworkings[index].current =
-            newMetall.tech_process.operations.find(
-              operation =>
-                this._metaloworkings[index].current.id === operation.id
-            );
-        }
+      Object.assign(metalloworking, newMetall);
+      metalloworking.precentCreated = precentWorksAsOperation(newMetall);
 
-        this._metaloworkings[index].tech_process = newMetall.tech_process;
-        this._metaloworkings[index].precentCreated = newMetall.precentCreated;
-        this._metaloworkings[index].kolComplitOperation =
-          newMetall.kolComplitOperation;
-        this._metaloworkings[index].detal = newMetall.detal;
+      if (metalloworking?.current) {
+        const updatedOperation = newMetall.tech_process.operations.find(
+          operation => metalloworking.current.id === operation.id
+        );
+
+        metalloworking.current = {
+          ...updatedOperation,
+          createCount: returnKolvoCreate(updatedOperation)
+        };
       }
     },
     sortMetallZag(str) {

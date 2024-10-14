@@ -222,16 +222,21 @@ const state = reactive({
 const addFiles = async (getFormData = 'pushfile') => {
   const formData = new FormData();
   const dataArr = [];
-  for (const doc of state.arrItemsFile) {
-    formData.append('document', doc);
+
+  for (const inx in state.arrItemsFile) {
+    state.arrItemsFile[inx].NameDocument = state.arrItemsFile[
+      inx
+    ].NameDocument.slice(0, 244);
+
+    formData.append('document', state.arrItemsFile[inx]);
 
     dataArr.push({
-      type: doc.TypeDocument,
-      version: doc.VersionDocument,
-      description: doc.DescriptionDocument,
-      name: doc.NameDocument,
-      newVersion: doc.newVersion,
-      ava: doc.ava
+      type: state.arrItemsFile[inx].TypeDocument,
+      version: state.arrItemsFile[inx].VersionDocument,
+      description: state.arrItemsFile[inx].DescriptionDocument,
+      name: state.arrItemsFile[inx].NameDocument,
+      newVersion: state.arrItemsFile[inx].newVersion,
+      ava: state.arrItemsFile[inx].ava
     });
   }
   formData.append('docs', JSON.stringify(dataArr));

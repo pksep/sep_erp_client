@@ -153,65 +153,69 @@
       <div>
         <h3>Параметры</h3>
         <table class="tables_bf">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr
-            class="tr_haracteristic td-row"
-            v-for="(par, inx) in state.obj.parametrs"
-            :key="par.name + inx"
-            @click="state.selectParametrs = { par, inx }"
-          >
-            <td>
-              <input
-                type="text"
-                :value="par.name"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'name',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="par.ez"
-                style="width: 50px; text-align: center"
-                class="inputs-small small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'ez',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="par.znach"
-                style="width: 50px; text-align: center"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'znach',
-                      inx
-                    )
-                "
-              />
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th>Значение</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="tr_haracteristic td-row"
+              v-for="(par, inx) in state.obj.parametrs"
+              :key="par.name + inx"
+              @click="state.selectParametrs = { par, inx }"
+            >
+              <td>
+                <input
+                  type="text"
+                  :value="par.name"
+                  class="inputs-small"
+                  @change="
+                    e =>
+                      changeParametrs(
+                        (e.target as HTMLInputElement).value,
+                        'name',
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  :value="par.ez"
+                  style="width: 50px; text-align: center"
+                  class="inputs-small small"
+                  @change="
+                    e =>
+                      changeParametrs(
+                        (e.target as HTMLInputElement).value,
+                        'ez',
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  :value="par.znach"
+                  style="width: 50px; text-align: center"
+                  class="inputs-small"
+                  @change="
+                    e =>
+                      changeParametrs(
+                        (e.target as HTMLInputElement).value,
+                        'znach',
+                        inx
+                      )
+                  "
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
         <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-add btn-small" @click="addParametrs">
@@ -223,65 +227,69 @@
       <div>
         <h3>Характеристики</h3>
         <table class="tables_bf">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr
-            class="tr_haracteristic td-row"
-            v-for="(har, inx) in state.obj.characteristic"
-            :key="har.name + inx"
-            @click="state.selectHaracteristic = { har, inx }"
-          >
-            <td>
-              <input
-                type="text"
-                :value="har.name"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeHaracteristic(
-                      (e.target as HTMLInputElement).value,
-                      'name',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="har.ez"
-                style="width: 50px; text-align: center"
-                class="inputs-small small"
-                @change="
-                  e =>
-                    changeHaracteristic(
-                      (e.target as HTMLInputElement).value,
-                      'ez',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="har.znach"
-                style="width: 50px; text-align: center"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeHaracteristic(
-                      (e.target as HTMLInputElement).value,
-                      'znach',
-                      inx
-                    )
-                "
-              />
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th>Значение</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="tr_haracteristic td-row"
+              v-for="(har, inx) in state.obj.characteristic"
+              :key="har.name + inx"
+              @click="state.selectHaracteristic = { har, inx }"
+            >
+              <td>
+                <input
+                  type="text"
+                  :value="har.name"
+                  class="inputs-small"
+                  @change="
+                    e =>
+                      changeHaracteristic(
+                        (e.target as HTMLInputElement).value,
+                        'name',
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  :value="har.ez"
+                  style="width: 50px; text-align: center"
+                  class="inputs-small small"
+                  @change="
+                    e =>
+                      changeHaracteristic(
+                        (e.target as HTMLInputElement).value,
+                        'ez',
+                        inx
+                      )
+                  "
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  :value="har.znach"
+                  style="width: 50px; text-align: center"
+                  class="inputs-small"
+                  @change="
+                    e =>
+                      changeHaracteristic(
+                        (e.target as HTMLInputElement).value,
+                        'znach',
+                        inx
+                      )
+                  "
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
         <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-add btn-small" @click="addHaracteristic">
@@ -351,6 +359,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { sha256 } from 'js-sha256';
 
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -368,6 +377,7 @@ const state = reactive({
     parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
     characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }]
   },
+
   selectedCbedNode: null,
   attention: false,
   docFiles: [],
@@ -413,7 +423,8 @@ const state = reactive({
   getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  )
+  ),
+  isEditAndCopt: computed(() => route.params.copy === 'true')
 });
 
 watch(
@@ -472,7 +483,7 @@ const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
     return;
   }
@@ -480,18 +491,22 @@ const checkDesignationUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
+    state.loader = true;
     const result = await cbedStore.checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
+    state.loader = false;
   }
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveCbed = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
       '',
@@ -499,7 +514,8 @@ const saveCbed = async () => {
       'w'
     );
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
@@ -686,8 +702,8 @@ onMounted(async () => {
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  let izd_products = await cbedStore.getOneCbEdField({
-    fields: 'products',
+  let izd_products = await cbedStore.fetchIncludesCbed({
+    includes: ['products'],
     id: state.getOneSelectCbEd.id
   });
   !izd_products ? (izd_products = []) : (izd_products = izd_products.products);

@@ -4,7 +4,7 @@
       <h3>{{ route.name }}</h3>
       <div class="block title_block">
         <p>
-          <span>Артикул: </span
+          <span>Обозначение: </span
           ><input
             type="text"
             v-model.trim="state.obj.designation"
@@ -28,27 +28,31 @@
           <div>
             <h3>Комплектация</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Ед.</th>
-                <th>Кол-вл</th>
-              </tr>
-              <tr>
-                <th colspan="4">Расходные материалы (Тип РМ)</th>
-              </tr>
-              <tr v-for="material in state.materialList" :key="material">
-                <td>{{ material.designation }}</td>
-                <td>{{ material.name }}</td>
-                <td>
-                  <span v-if="material.units == 1"> шт</span>
-                  <span v-if="material.units == 2"> л </span>
-                  <span v-if="material.units == 3"> кг</span>
-                  <span v-if="material.units == 4"> м </span>
-                  <span v-if="material.units == 5"> м.куб</span>
-                </td>
-                <td>{{ material.quantity }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>Ед.</th>
+                  <th>Кол-вл</th>
+                </tr>
+                <tr>
+                  <th colspan="4">Расходные материалы (Тип РМ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="material in state.materialList" :key="material">
+                  <td>{{ material.designation }}</td>
+                  <td>{{ material.name }}</td>
+                  <td>
+                    <span v-if="material.units == 1"> шт</span>
+                    <span v-if="material.units == 2"> л </span>
+                    <span v-if="material.units == 3"> кг</span>
+                    <span v-if="material.units == 4"> м </span>
+                    <span v-if="material.units == 5"> м.куб</span>
+                  </td>
+                  <td>{{ material.quantity }}</td>
+                </tr>
+              </tbody>
             </table>
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
@@ -79,39 +83,45 @@
           <div>
             <h3>Параметры детали</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
-              </tr>
-              <tr>
-                <td>
-                  Норма времени подготовительная (учитывается только один раз
-                  при изготовлении партии)
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.preTime.ez }}
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.preTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени вспомогателная</td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.helperTime.ez }}
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.helperTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени основная</td>
-                <td class="td_center">{{ state.obj.parametrs.mainTime.ez }}</td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.mainTime.znach }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Норма времени подготовительная (учитывается только один раз
+                    при изготовлении партии)
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.preTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.preTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени вспомогателная</td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.helperTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.helperTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени основная</td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.mainTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.mainTime.znach }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div>
@@ -242,6 +252,7 @@ import { ModuleInclude } from '@/utils/enums/common';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -301,6 +312,7 @@ const state = reactive({
   action_modal_key: null,
   table_document_key: random(10, 999),
   idWithThisDesignation: Number(route.params.id),
+  isEditAndCopt: computed(() => route.params.editAndCopt === 'true'),
   loader: false,
   show_harater_zag: false,
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
@@ -384,7 +396,7 @@ const unmount_tech_process = tp => {
   }
 };
 const checkDesignationUniq = async () => {
-  if (state.obj.designation === '-') {
+  if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
     return;
   }
@@ -392,18 +404,22 @@ const checkDesignationUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
+    state.loader = true;
     const result = await detalStore.checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
+    state.loader = false;
   }
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
 const saveDetal = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
       '',
@@ -411,7 +427,8 @@ const saveDetal = async () => {
       'w'
     );
   if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');

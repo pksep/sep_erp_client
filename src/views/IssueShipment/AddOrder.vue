@@ -8,7 +8,7 @@
     />
     <h3>
       {{ route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
-      {{ state.number_order }}
+      {{ state.numberOrder }}
     </h3>
     <div class="block">
       <p class="p_flex">
@@ -20,32 +20,37 @@
         />
         <span>Выбрать изделие: </span>
         <span
-          v-if="state.select_product && !state.is_custom_product"
+          v-if="state.selectProduct"
           class="select_span_href"
-          @click="openIzd(state.select_product)"
-          >{{ sliceNameHandle(state.select_product.name) }}</span
+          @click="openIzd(state.selectProduct)"
+          >{{ sliceNameHandle(state.selectProduct.name) }}</span
         >
-        <button
-          class="btn-small btn-add"
-          @click="selectProduct"
-          :disabled="state.is_custom_product"
-          v-if="!state.is_custom_product"
-        >
+        <button class="btn-small btn-add" @click="selectProduct">
           Выбрать
         </button>
 
         <input
           type="text"
-          v-model="state.name_custom_product"
-          v-else
+          v-model="state.nameCustomProduct"
+          v-if="
+            (state.isCustomProduct && route.params.edit !== 'true') ||
+            (state.isCustomProduct && state.isSwitchedProduct)
+          "
+          @blur="checkDesignationUniq"
           placeholder="Введите название изделия"
           style="width: 200px"
         />
         <label for="is_custom_product">Кастомное изделие ?:</label>
         <input
+          :disabled="route.params.edit === 'true' && state.isCustomProduct"
           id="is_custom_product"
           type="checkbox"
-          v-model="state.is_custom_product"
+          @change="
+            () => {
+              state.isSwitchedProduct = true;
+            }
+          "
+          v-model="state.isCustomProduct"
         />
 
         <span>Количество:</span>
@@ -53,10 +58,15 @@
           type="number"
           min="1"
           v-model="state.kol"
-          :disabled="state.is_custom_product"
+          :disabled="state.isCustomProduct"
         />
         <button
-          v-if="state.hasAcess && state.changeKol"
+          v-if="
+            state.hasAcess &&
+            state.changeKol &&
+            (route.params?.edit !== 'true' ||
+              state.getOneShipments?.kol !== state.kol)
+          "
           class="btn-add"
           @click="changeKolStart"
         >
@@ -65,7 +75,7 @@
       </p>
 
       <p class="p_flex">
-        <span>Дата План. отгрузки:</span>
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="dateToFormat(state.date_shipments)"
           @unmount="changeDatePicterShipments"
@@ -100,13 +110,16 @@
       <div>
         <h3>Комплектация изделия</h3>
         <table>
-          <tr>
-            <th>№</th>
-            <th>Тип</th>
-            <th>Обозначением</th>
-            <th style="width: 400px">Наименование СБ или детали</th>
-            <th>Кол-во</th>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Тип</th>
+              <th>Обозначением</th>
+              <th style="width: 400px">Наименование СБ или детали</th>
+              <th>Кол-во</th>
+            </tr>
+          </thead>
+
           <tbody v-for="(obj, inx) of state.list_cbed_detal" :key="obj">
             <tr
               style="position: relative"
@@ -123,9 +136,11 @@
               <td @dblclick="showInformIzdel(obj.obj.id, obj.type)">
                 {{ obj.obj.name }}
               </td>
+
               <td class="center">
                 <input
                   type="number"
+                  :disabled="!state.isCustomProduct"
                   :value="obj.kol"
                   class="input_kol center"
                   min="1"
@@ -142,7 +157,7 @@
             </tr>
           </tbody>
         </table>
-        <div class="btn-control" v-if="state.hasAcess">
+        <div class="btn-control" v-if="state.hasAcess && state.isCustomProduct">
           <button
             class="btn-small btn-add"
             v-if="state.tr"
@@ -166,26 +181,30 @@
             Задачи на отгрузку
           </div>
           <table v-if="state.showAllComplect">
-            <tr>
-              <th>№</th>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th style="width: 400px">Наименование СБ или детали</th>
-              <th>Кол-во</th>
-            </tr>
-            <tr
-              v-for="(obj, inx) of state.list_hidden_cbed_detal"
-              :key="obj"
-              class="td-row"
-            >
-              <td>{{ inx + 1 }}</td>
-              <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-              <td>{{ obj.obj.designation }}</td>
-              <td @click="showInformIzdel(obj.obj.id, obj.type)">
-                {{ obj.obj.name }}
-              </td>
-              <td class="center">{{ obj.kol }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Тип</th>
+                <th>Обозначение</th>
+                <th style="width: 400px">Наименование СБ или детали</th>
+                <th>Кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(obj, inx) of state.list_hidden_cbed_detal"
+                :key="obj"
+                class="td-row"
+              >
+                <td>{{ inx + 1 }}</td>
+                <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
+                <td>{{ obj.obj.designation }}</td>
+                <td @click="showInformIzdel(obj.obj.id, obj.type)">
+                  {{ obj.obj.name }}
+                </td>
+                <td class="center">{{ obj.kol }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -198,22 +217,26 @@
         <h3>Документы</h3>
         <div v-if="state.documents.length">
           <table>
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              v-for="fil of state.documents"
-              :key="fil"
-              class="td-row"
-              @click="setDocs(fil)"
-            >
-              <td
-                :class="fil.ban ? 'del_background' : ''"
-                :style="fil.ava ? 'background: orange; ' : ''"
+            <thead>
+              <tr>
+                <th>Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="fil of state.documents"
+                :key="fil"
+                class="td-row"
+                @click="setDocs(fil)"
               >
-                {{ fil.name }}
-              </td>
-            </tr>
+                <td
+                  :class="fil.ban ? 'del_background' : ''"
+                  :style="fil.ava ? 'background: orange; ' : ''"
+                >
+                  {{ fil.name }}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div style="height: 50px">
@@ -285,9 +308,9 @@
       @unmount="responseDetalCb"
     />
     <ModalProduct
-      :id="state.parametrs_product"
+      :id="state.parametrsProduct"
       :key="state.productModalKey"
-      v-if="state.parametrs_product"
+      v-if="state.parametrsProduct"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -296,13 +319,13 @@
     />
     <ModalDetal
       :key="state.detalModalKey"
-      v-if="state.parametrs_detal"
-      :id="state.parametrs_detal"
+      v-if="state.parametrsDetal"
+      :id="state.parametrsDetal"
     />
     <ModalCbed
-      :id="state.parametrs_cbed"
+      :id="state.parametrsCbed"
       :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
+      v-if="state.parametrsCbed"
     />
     <ModalListBuyer
       :key="state.keyGenerateBuyer"
@@ -316,11 +339,11 @@
       @unmount="unmount_filemodal"
     />
     <ModalHistoryAction
-      v-if="state.action_modal_key && state.number_order"
-      :key="state.action_modal_key"
+      v-if="state.actionModalKey && state.numberOrder"
+      :key="state.actionModalKey"
       :type="'shipment'"
       :object_id="state.getOneShipments.id"
-      :name="`Номер заказа: ${state.number_order}`"
+      :name="`Номер заказа: ${state.numberOrder}`"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -334,11 +357,6 @@
  */
 
 import { random } from 'lodash';
-import {
-  pushElement,
-  parserListIzd,
-  checkedJsonList
-} from '@/components/IssueShipment/js/';
 import PrintComplect from '@/components/IssueShipment/PrintComplect';
 import { sliceName, eSelectSpan } from '@/utils/methods';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -359,6 +377,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -370,7 +390,9 @@ const router = useRouter();
 const state = reactive({
   showProduct: false,
   keyProductModal: random(1, 999),
-
+  isSwitchedProduct: false,
+  idWithThisDesignation: Number(route.params.id),
+  hashObjet: {},
   showModalDetalCb: false,
   keyModalDetalCb: random(1, 999),
   isChangeFolderFile: false,
@@ -386,8 +408,8 @@ const state = reactive({
   itemFiles: null,
 
   detalModalKey: random(1, 999),
-  parametrs_detal: false,
-  parametrs_cbed: null,
+  parametrsDetal: false,
+  parametrsCbed: null,
   cbedModalKey: random(1, 999),
   showBuyer: false,
   keyGenerateBuyer: random(1, 999),
@@ -399,16 +421,16 @@ const state = reactive({
   bron: false,
   base: '',
   buyer: 0,
-  select_product: null,
+  selectProduct: null,
   description: '',
-  name_custom_product: '',
+  nameCustomProduct: '',
   list_cbed_detal: [],
   list_hidden_cbed_detal: [],
-  is_custom_product: false,
-  parametrs_product: false,
+  isCustomProduct: false,
+  parametrsProduct: false,
   productModalKey: random(1, 999),
 
-  number_order: null,
+  numberOrder: null,
 
   showModalFile: false,
   fileModalKey: random(1, 999),
@@ -419,7 +441,7 @@ const state = reactive({
   showAllComplect: false,
 
   changeKol: false,
-  action_modal_key: null,
+  actionModalKey: null,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
@@ -430,15 +452,24 @@ const state = reactive({
 
 watch(
   () => state.kol,
-  () => {
-    state.changeKol = true;
+  (newVal, OldValue) => {
+    if (newVal !== OldValue) {
+      state.changeKol = true;
+    }
   }
 );
 
 watch(
-  () => state.is_custom_product,
+  () => state.isCustomProduct,
   val => {
-    if (val) state.select_product = null;
+    if (val) {
+      state.selectProduct = null;
+    } else {
+      if (state.isSwitchedProduct) {
+        state.list_cbed_detal = [];
+        state.list_hidden_cbed_detal = [];
+      }
+    }
   }
 );
 
@@ -469,17 +500,53 @@ const unmount_filemodal = res => {
 const unmount_print = () => {
   state.tablebody = false;
 };
-
+const organiseListCbedDetal = (obj: any, type: IzdType) => {
+  return {
+    type: type,
+    obj: {
+      id: obj.id,
+      name: obj.name,
+      designation: obj.designation
+    },
+    kol: obj.quantity
+  };
+};
 const unmount_product = async product => {
   if (!product) return 0;
+  state.isCustomProduct = false;
   state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
-  state.kol = 1;
-
   state.loader = true;
-  state.select_product = product;
+  if (route.params.edit === 'true' && state.isCustomProduct) {
+    state.isSwitchedProduct = true;
+  }
+  for (const listCbedItem of product.listCbed) {
+    state.list_cbed_detal.push(
+      organiseListCbedDetal(listCbedItem, IzdType.cbed)
+    );
+  }
+  const cbedDetalCopy = state.list_cbed_detal.slice(0);
+  state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
+    {
+      entity: JSON.stringify(
+        cbedDetalCopy.map(cbedDetalEntity => {
+          return {
+            id: cbedDetalEntity.obj.id,
+            quantity: cbedDetalEntity.kol,
+            type: IzdType.cbed
+          };
+        })
+      )
+    }
+  );
+  for (const listDetalItem of product.listDetal) {
+    state.list_cbed_detal.push(
+      organiseListCbedDetal(listDetalItem, IzdType.detal)
+    );
+  }
 
-  await checkedJsonList(state.select_product, state, true);
+  state.kol = 1;
+  state.selectProduct = product;
+  state.changeKol = false;
   state.loader = false;
 };
 
@@ -489,24 +556,37 @@ const setDocs = dc => {
 };
 
 const changeKolStart = async () => {
-  state.changeKol = false;
-
-  if (!state.select_product) return 0;
+  if (!state.selectProduct) return 0;
   state.loader = true;
-  state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
-  await checkedJsonList(state.select_product, state, true);
-  state.loader = false;
+  const savedKol = state.kol;
 
-  const arr = state.list_cbed_detal.concat(state.list_hidden_cbed_detal);
-  for (const item of arr) {
-    const kol = Number(item.kol) * Number(state.kol);
-    item.kol = kol;
-  }
+  await unmount_product(state.selectProduct);
+
+  state.kol = savedKol;
+  await nextTick();
+
+  state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
+    return {
+      ...listCbedDetal,
+      kol: listCbedDetal.kol * state.kol
+    };
+  });
+
+  state.list_hidden_cbed_detal = state.list_hidden_cbed_detal.map(
+    listCbedDetal => {
+      return {
+        ...listCbedDetal,
+        kol: listCbedDetal.kol * state.kol
+      };
+    }
+  );
+
+  state.changeKol = false;
+  state.loader = false;
 };
 
 const historyAction = () => {
-  state.action_modal_key = random(1, 888);
+  state.actionModalKey = random(1, 888);
 };
 
 const returnObj = () => {
@@ -515,7 +595,28 @@ const returnObj = () => {
   if (!buyer || !buyer.length) return 'нет';
   return buyer[0]?.name || 'нет';
 };
-
+const checkDesignationUniq = async () => {
+  if (state.nameCustomProduct === '-') {
+    state.idWithThisDesignation = 0;
+    return;
+  }
+  const hash = sha256(state.nameCustomProduct);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisDesignation = state.hashObjet[hash];
+  } else {
+    const result = await productStore.checkDesignationUniq(
+      state.nameCustomProduct
+    );
+    state.idWithThisDesignation = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+};
 const printPage = () => {
   state.tablebody = true;
 };
@@ -537,19 +638,19 @@ const editVariable = async () => {
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
   state.buyer = state.getOneShipments?.buyer?.id;
-  state.number_order = state.getOneShipments?.number_order;
-  state.is_custom_product = state.getOneShipments?.is_custom_product;
+  state.numberOrder = state.getOneShipments?.number_order;
+  state.isCustomProduct = state.getOneShipments?.is_custom_product;
 
   if (state.getOneShipments?.productId) {
     const res = await productStore.getAllProductByIdLight(
       state.getOneShipments.productId
     );
-    if (res) state.select_product = res;
+    if (res) state.selectProduct = res;
 
-    if (state.is_custom_product && state.select_product) {
-      const { name } = state.select_product;
+    if (state.isCustomProduct && state.selectProduct) {
+      const { name } = state.selectProduct;
       const chank = name?.split('№')[0];
-      state.name_custom_product = chank?.split('КИ')[1]?.trim();
+      state.nameCustomProduct = chank?.split('КИ')[1]?.trim();
     }
   }
   if (state.getOneShipments?.documents)
@@ -631,57 +732,48 @@ const selectProduct = () => {
 };
 
 /**
- * Осуществляем проверку на дублирование
- */
-const checkDublecate = (arr, res) => {
-  for (const inx in arr) {
-    if (arr[inx].obj.id == res.obj.id && arr[inx].type == res.type) return inx;
-  }
-  return null;
-};
-
-/**
  * Добавляем СБ или Д
  */
 const responseDetalCb = async (res, kolvo = 1) => {
   if (!res) return false;
-  if (res && res.type == 'cbed') {
-    state.loader = true;
-    await parserListIzd(res.obj, kolvo, state);
-    pushElement(
-      [res.obj],
-      [
-        {
-          id: res.obj?.id,
-          name: res.obj?.name,
-          cb: res.obj,
-          kol: kolvo,
-          ez: 1
-        }
-      ],
-      'cbed',
-      state,
-      true
+  state.loader = true;
+  let isChange = false;
+
+  state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
+    if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
+      isChange = true;
+      return {
+        ...listItem,
+        kol: listItem.kol + kolvo
+      };
+    } else {
+      return listItem;
+    }
+  });
+
+  if (!isChange) {
+    state.list_cbed_detal.push(
+      organiseListCbedDetal(
+        { ...res.obj, quantity: kolvo },
+        IzdType.cbed === res.type ? IzdType.cbed : IzdType.detal
+      )
     );
-    return (state.loader = false);
+  }
+  if (res.type === IzdType.cbed) {
+    state.list_hidden_cbed_detal =
+      await shipmentsStore.fetchOrganiseChildrenList({
+        entity: JSON.stringify([
+          {
+            id: res.obj.id,
+            quantity: kolvo,
+            type: IzdType.cbed
+          }
+        ]),
+        listHidden: JSON.stringify(state.list_hidden_cbed_detal)
+      });
   }
 
-  const check_dublecate = checkDublecate(state.list_cbed_detal, res);
-  if (check_dublecate != null) {
-    state.list_cbed_detal[check_dublecate].kol = Number(
-      state.list_cbed_detal[check_dublecate].kol
-    );
-    state.list_cbed_detal[check_dublecate].kol += kolvo;
-  }
-  state.list_cbed_detal.push({
-    ...res,
-    obj: {
-      id: res.obj.id,
-      name: res.obj.name,
-      designation: res.obj.designation
-    },
-    kol: kolvo
-  });
+  state.loader = false;
 };
 
 // ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
@@ -699,9 +791,7 @@ const updateKolvo = async () => {
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
   for (const item of difference_array) {
-    if (item.type != 'cbed') {
-      state.list_cbed_detal.push(item);
-    } else await responseDetalCb(item, item.kol);
+    await responseDetalCb(item, item.kol);
   }
 
   state.tr = null;
@@ -728,7 +818,14 @@ const selectTr = (inx, e) => {
 };
 
 const saveOrder = async () => {
-  if (!state.is_custom_product && !state.select_product)
+  if (
+    state.idWithThisDesignation !== Number(route.params.id) &&
+    state.idWithThisDesignation &&
+    state.isCustomProduct
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+  if (!state.isCustomProduct && !state.selectProduct)
     return showMessage('', 'Выберите Изделие', 'w');
 
   if (state.tr)
@@ -748,11 +845,11 @@ const saveOrder = async () => {
     bron: state.bron,
     base: state.base,
     buyer: state.buyer,
-    is_custom_product: state.is_custom_product,
+    is_custom_product: state.isCustomProduct,
     description: state.description,
     list_cbed_detal: JSON.stringify(state.list_cbed_detal),
     list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
-    name_custom_product: state.name_custom_product
+    name_custom_product: state.nameCustomProduct
   };
 
   if (state.documentsData.length) {
@@ -763,10 +860,10 @@ const saveOrder = async () => {
     data['documentsData'] = JSON.stringify(new_arr);
   }
 
-  if (state.select_product) {
+  if (state.selectProduct) {
     data['product'] = {
-      id: state.select_product.id,
-      name: state.select_product.name
+      id: state.selectProduct.id,
+      name: state.selectProduct.name
     };
   }
 
@@ -818,13 +915,13 @@ const saveOrder = async () => {
 const showInformIzdel = (id, type) => {
   if (type == 'cbed') {
     if (id) {
-      state.parametrs_cbed = id;
+      state.parametrsCbed = id;
       state.cbedModalKey = random(1, 999);
     }
   }
   if (type == 'detal') {
     if (id) {
-      state.parametrs_detal = id;
+      state.parametrsDetal = id;
       state.detalModalKey = random(1, 999);
     }
   }
@@ -832,7 +929,7 @@ const showInformIzdel = (id, type) => {
 
 const openIzd = izd => {
   if (!izd || !izd.id) return false;
-  state.parametrs_product = izd.id;
+  state.parametrsProduct = izd.id;
   state.productModalKey = random(1, 999);
 };
 

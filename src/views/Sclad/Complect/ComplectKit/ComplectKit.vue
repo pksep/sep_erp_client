@@ -37,7 +37,7 @@
     <div class="table_block">
       <ShipmentList
         ref="shipmentListRef"
-        :modelsInclude="['product', 'cbed']"
+        :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
@@ -46,47 +46,49 @@
 
       <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
         <table>
-          <tr class="fixed_table_85">
-            <th rowspan="3">
-              <unicon name="check" fill="royalblue" />
-            </th>
-            <th rowspan="3">№</th>
-            <th rowspan="3">Изображение</th>
-            <th rowspan="3">Тип</th>
-            <th rowspan="3">Обозначение</th>
-            <th rowspan="3">Наименование</th>
-            <th rowspan="3">Заказано</th>
-            <th rowspan="3">Планируемая отгрузка</th>
-            <th colspan="17">Наборы</th>
-          </tr>
-          <tr class="fixed_table_85-1">
-            <th rowspan="2">Надо собрать</th>
-            <th rowspan="2">Собрано</th>
-            <th colspan="6">Инфо о сборке набора</th>
+          <thead>
+            <tr class="fixed_table_85">
+              <th rowspan="3">
+                <unicon name="check" fill="royalblue" />
+              </th>
+              <th rowspan="3">№</th>
+              <th rowspan="3">Изображение</th>
+              <th rowspan="3">Тип</th>
+              <th rowspan="3">Обозначение</th>
+              <th rowspan="3">Наименование</th>
+              <th rowspan="3">Заказано</th>
+              <th rowspan="3">Планируемая отгрузка</th>
+              <th colspan="17">Наборы</th>
+            </tr>
+            <tr class="fixed_table_85-1">
+              <th rowspan="2">Надо собрать</th>
+              <th rowspan="2">Собрано</th>
+              <th colspan="6">Инфо о сборке набора</th>
 
-            <th rowspan="2">Осталось собрать</th>
-            <th rowspan="2">На складе</th>
-            <th rowspan="2">Передано на сборку</th>
-            <th rowspan="2">Осталось передать</th>
-            <th rowspan="2" colspan="4">Инфо об отгрузке</th>
-          </tr>
-          <tr class="fixed_table_85-2">
-            <th>Кол-во</th>
-            <th>№ Заказа</th>
-            <th>№ Комплектации</th>
-            <th>Сотрудник</th>
-            <th>Информация</th>
-            <th>Отгружено по набору</th>
-          </tr>
-          <tr>
-            <th colspan="7">
-              <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount="keySearch"
-              />
-            </th>
-            <th colspan="17"></th>
-          </tr>
+              <th rowspan="2">Осталось собрать</th>
+              <th rowspan="2">На складе</th>
+              <th rowspan="2">Передано на сборку</th>
+              <th rowspan="2">Осталось передать</th>
+              <th rowspan="2" colspan="4">Инфо об отгрузке</th>
+            </tr>
+            <tr class="fixed_table_85-2">
+              <th>Кол-во</th>
+              <th>№ Заказа</th>
+              <th>№ Комплектации</th>
+              <th>Сотрудник</th>
+              <th>Информация</th>
+              <th>Отгружено по набору</th>
+            </tr>
+            <tr>
+              <th colspan="7">
+                <Search
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount="keySearch"
+                />
+              </th>
+              <th colspan="17"></th>
+            </tr>
+          </thead>
           <tbody v-for="(ass, inx) of state.getAssembles" :key="ass.id">
             <tr @click="selectObject(ass)" class="td-row">
               <td :rowspan="kitsLength(ass) + 1">
@@ -120,7 +122,7 @@
                 />
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass.type_izd === 'cbed' ? 'Сб.' : 'Изд.' }}
+                {{ ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.' }}
               </td>
               <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ ass.cbed?.designation }}
@@ -129,7 +131,7 @@
               <td
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
-                @click="showInformIzdel(ass.cbed)"
+                @click="showInformIzdel(ass)"
               >
                 {{ ass.cbed?.name }}
               </td>
@@ -147,7 +149,7 @@
               </td>
               <!-- Надо собрать  -->
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass?.KOLVO_COLLECTED }}
+                {{ ass?.collected }}
               </td>
               <!-- Собрано -->
             </tr>
@@ -199,7 +201,7 @@
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
-                {{ ass.KOLVO_SUBMITTED }}
+                {{ ass.submitted }}
               </td>
               <!-- Передано на сборку -->
               <td
@@ -252,7 +254,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
       :acess="state.hasAcess"
     />
     <ModalDescription
@@ -264,6 +267,11 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+    />
+    <ModalProduct
+      :id="state.parametrs_product"
+      :key="state.productModalKey"
+      v-if="state.parametrs_product"
     />
     <ModalComplectKit
       v-if="state.keyComplectKitModal"
@@ -293,7 +301,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
+import { ModuleInclude } from '@/utils/enums/common';
 import { random } from 'lodash';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -301,6 +311,7 @@ import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalCompl
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -334,7 +345,8 @@ const state = reactive({
   cbedsIds: [],
   productIds: [],
 
-  izdForSchipment: null,
+  idForSchipment: null,
+  typeForShipment: null,
   shipmentKey: null,
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -348,6 +360,8 @@ const state = reactive({
 
   parametrs_cbed: null,
   cbedModalKey: null,
+  parametrs_product: null,
+  productModalKey: null,
 
   toProductionArr: [],
   keyComplectKitModal: 0,
@@ -563,11 +577,19 @@ const openDescription = description => {
   state.descriptionKey = random(1, 999);
 };
 
-const showInformIzdel = cbed => {
+const showInformIzdel = ass => {
+  const { cbed, type_izd } = ass;
+
   if (!cbed || !cbed.id)
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
-  state.parametrs_cbed = cbed.id;
-  state.cbedModalKey = random(1, 999);
+
+  if (type_izd === 'cbed') {
+    state.parametrs_cbed = cbed.id;
+    state.cbedModalKey = random(1, 999);
+  } else if (type_izd === 'prod') {
+    state.parametrs_product = cbed.id;
+    state.productModalKey = random(1, 999);
+  }
 };
 
 const keySearch = async str => {
@@ -617,18 +639,18 @@ const selectObject = ass => {
   console.log(ass);
 };
 
-const needCollect = ({ KOLVO_COLLECTED, kolvo_shipments, kolvo_create }) => {
+const needCollect = ({ collected, kolvo_shipments, kolvo_create }) => {
   const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(KOLVO_COLLECTED - kolvo_create);
+  const actualCollected = moreMinusNum(collected - kolvo_create);
   return moreMinusNum(actualShipments - actualCollected);
 };
 
-const collectedInSclad = ({ KOLVO_COLLECTED, KOLVO_SUBMITTED }) => {
-  return moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+const collectedInSclad = ({ collected, submitted }) => {
+  return moreMinusNum(collected - submitted);
 };
 
-const leftSubmitted = ({ KOLVO_SUBMITTED, KOLVO_COLLECTED }) => {
-  const left_submited = moreMinusNum(KOLVO_COLLECTED - KOLVO_SUBMITTED);
+const leftSubmitted = ({ submitted, collected }) => {
+  const left_submited = moreMinusNum(collected - submitted);
   return left_submited;
 };
 
@@ -652,18 +674,13 @@ const paginationAssembleFetch = async () => {
   return res;
 };
 
-const changeScrollAssemble = parametr => {
-  state.isAssembleScroll = parametr;
-};
-
 const callPaginationAssmeble = event => {
   handleScroll({
     event,
     fetchFunction: paginationAssembleFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScrollAssemble,
-    isScrolling: state.isAssembleScroll,
+    state: state,
     scrollElement: '.table-scroll__listener',
     el: document
   });

@@ -18,14 +18,6 @@
               <span style="font-weight: bold">{{ state.number_order }}</span>
             </span>
           </p>
-          <p>
-            <span>Дата план. отгрузки: </span>
-            <DatePicterCustom
-              :key="state.date_shipments"
-              @unmount="change_date_shipments"
-              :dateStart="dateToFormat(state.date_shipments)"
-            />
-          </p>
         </div>
         <div>
           <h3>Примечание</h3>
@@ -34,34 +26,54 @@
         <div>
           <h3>Комплектация</h3>
           <table>
-            <tr>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Кол-во по заказам покупателя</th>
-              <th>Рекомендация к заказу</th>
-              <th>Свое кол-во</th>
-            </tr>
-            <tr v-for="(izd, idx) of state.komplect" :key="idx">
-              <td class="center" v-if="props.parametrs.type == 'cbed'">СБ</td>
-              <td class="center" v-if="props.parametrs.type == 'detal'">Д</td>
-              <td class="center" v-if="props.parametrs.type == 'prod'">И</td>
-              <td>{{ izd.designation }}</td>
-              <td>{{ izd.name }}</td>
-              <td class="center">{{ izd.shipments_kolvo }}</td>
-              <td class="center">
-                {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
-              </td>
-              <td class="center input__td">
-                <input
-                  type="number"
-                  v-model="izd.my_kolvo"
-                  @change="
-                    e => changeKolvo(idx, (e.target as HTMLInputElement).value)
-                  "
-                />
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Тип</th>
+                <th>Обозначение</th>
+                <th>Наименование</th>
+                <th>Кол-во по заказам покупателя</th>
+                <th>Рекомендация к заказу</th>
+                <th>Свое кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(izd, idx) of state.komplect" :key="idx">
+                <td
+                  class="center"
+                  v-if="props.parametrs.type === ActionObjectTypes.cbed"
+                >
+                  СБ
+                </td>
+                <td
+                  class="center"
+                  v-if="props.parametrs.type === ActionObjectTypes.detal"
+                >
+                  Д
+                </td>
+                <td
+                  class="center"
+                  v-if="props.parametrs.type === ActionObjectTypes.product"
+                >
+                  И
+                </td>
+                <td>{{ izd.designation }}</td>
+                <td>{{ izd.name }}</td>
+                <td class="center">{{ izd.shipments_kolvo }}</td>
+                <td class="center">
+                  {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
+                </td>
+                <td class="center input__td">
+                  <input
+                    type="number"
+                    v-model="izd.my_kolvo"
+                    @change="
+                      e =>
+                        changeKolvo(idx, (e.target as HTMLInputElement).value)
+                    "
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control">
@@ -102,14 +114,13 @@
  * Кликнул на "чекбокс выбрать сборку" => "Запустить в производство" => Запустить в производство
  */
 
-import { showMessage } from '@/utils/';
-import DatePicterCustom from '@/UI/DatePicter';
 import { reactive, onMounted } from 'vue';
-import { dateToFormat } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
+import { showMessage } from '@/utils';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const deficitStore = useDeficitStore();
@@ -122,16 +133,11 @@ const state = reactive({
   date_order: new Date().toLocaleDateString('ru-RU'),
   number_order: '',
   description: '',
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
 
   komplect: [],
   loader: false,
   description_loader: ''
 });
-
-const change_date_shipments = date => {
-  state.date_shipments = date;
-};
 
 const changeKolvo = (idx, value) => {
   if (Number(value) > 0)
@@ -152,23 +158,25 @@ const start = async () => {
     date_order: state.date_order,
     number_order: state.number_order,
     description: state.description,
-    date_shipments: state.date_shipments,
     type: props.parametrs.type
   };
   const data = {};
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.my_kolvo == 0) continue;
+    if (komplect.my_kolvo === 0) continue;
     data['my_kolvo'] = komplect.my_kolvo;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
-    if (props.parametrs.type == 'cbed' || props.parametrs.type == 'prod') {
+    if (
+      props.parametrs.type === ActionObjectTypes.cbed ||
+      props.parametrs.type === ActionObjectTypes.product
+    ) {
       working.push({
         ...data,
         object_id: komplect.id
       });
-    } else if (props.parametrs.type == 'detal') {
+    } else if (props.parametrs.type === ActionObjectTypes.detal) {
       working.push({
         ...data,
         object_id: komplect.id

@@ -7,38 +7,46 @@
 
         <h3>Сборки</h3>
         <table>
-          <tr>
-            <th>№</th>
-            <th>Обозначение</th>
-            <th>Наименование</th>
-            <th>Кол-во</th>
-            <th>Стоимость</th>
-          </tr>
-          <tr v-for="(cb, inx) of state.cbed" :key="cb">
-            <td class="center">{{ inx + 1 }}</td>
-            <td class="center">{{ cb.obj.designation }}</td>
-            <td class="center">{{ cb.obj.name }}</td>
-            <td class="center">{{ cb.kol }}</td>
-            <td class="center">{{ 0 }}</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Обозначение</th>
+              <th>Наименование</th>
+              <th>Кол-во</th>
+              <th>Стоимость</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(cb, inx) of state.cbed" :key="cb">
+              <td class="center">{{ inx + 1 }}</td>
+              <td class="center">{{ cb.obj.designation }}</td>
+              <td class="center">{{ cb.obj.name }}</td>
+              <td class="center">{{ cb.kol }}</td>
+              <td class="center">{{ 0 }}</td>
+            </tr>
+          </tbody>
         </table>
 
         <h3>Детали</h3>
         <table>
-          <tr>
-            <th>№</th>
-            <th>Обозначение</th>
-            <th>Наименование</th>
-            <th>Кол-во</th>
-            <th>Стоимость</th>
-          </tr>
-          <tr v-for="(det, inx) of state.detal" :key="det">
-            <td class="center">{{ inx + 1 }}</td>
-            <td class="center">{{ det.obj.designation }}</td>
-            <td class="center">{{ det.obj.name }}</td>
-            <td class="center">{{ det.kol }}</td>
-            <td class="center">{{ 0 }}</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Обозначение</th>
+              <th>Наименование</th>
+              <th>Кол-во</th>
+              <th>Стоимость</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(det, inx) of state.detal" :key="det">
+              <td class="center">{{ inx + 1 }}</td>
+              <td class="center">{{ det.obj.designation }}</td>
+              <td class="center">{{ det.obj.name }}</td>
+              <td class="center">{{ det.kol }}</td>
+              <td class="center">{{ 0 }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>

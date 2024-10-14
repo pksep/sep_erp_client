@@ -1,6 +1,13 @@
 <template>
   <div class="body_container">
-    <div @scroll="callPagination" class="scroll-table">
+    <div
+      @scroll="callPagination"
+      class="scroll-table"
+      :style="{
+        height: 100 + state.getAssembles.length * 100 + 'px',
+        minHeight: 500 + 'px'
+      }"
+    >
       <table id="tablebody">
         <tbody :class="state.css.tbody_header">
           <tr>
@@ -122,7 +129,7 @@
               id="th12"
               class="th_showZagParam"
               v-if="!state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               <p class="showZagParam tooltip">
                 <span class="tooltiptext">Показать Норма времени</span>
@@ -140,7 +147,7 @@
             <th
               id="th13"
               v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               Норма времени (подготовительное), шт
               <input
@@ -154,7 +161,7 @@
             <th
               id="th14"
               v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               Норма времени (вспомогательное), шт
               <input
@@ -168,7 +175,7 @@
             <th
               id="th15"
               v-if="state.showNormTime"
-              @click="state.showNormTime = !state.showNormTime"
+              @click="changeShowNormTyime"
             >
               Норма времени (основное), шт
 
@@ -279,7 +286,7 @@
               {{ ass.entity.name }}
             </td>
             <td :rowspan="tdRowspan(ass)" id="th5" class="center">
-              {{ ass.kolvo_shipments }}
+              {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
             </td>
             <!-- Кол-во, шт -->
             <td :rowspan="tdRowspan(ass)" id="th6" class="center">
@@ -309,7 +316,12 @@
             <td
               :rowspan="tdRowspan(ass)"
               id="th9"
-              v-if="ass.kolvo_shipments - ass.current.createCount <= 0"
+              v-if="
+                ass.kolvo_shipments -
+                  ass.kolvo_create -
+                  ass.current.createCount <=
+                0
+              "
               class="success_operation center"
             >
               {{ returnStatus(ass) }}
@@ -336,7 +348,7 @@
             </td>
             <!-- Сделано шт. -->
             <td :rowspan="tdRowspan(ass)" id="th11" class="center">
-              {{ moreMinusNum(ass.kolvo_shipments - ass.current.createCount) }}
+              {{ leftToDoByMarks(ass.current, ass) }}
             </td>
             <!-- Осталось шт. -->
             <td
@@ -350,7 +362,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.preTime || 0 }}
+              {{ ass.current?.preTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -358,7 +370,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.helperTime || 0 }}
+              {{ ass.current?.helperTime || 0 }}
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -366,7 +378,7 @@
               class="center"
               v-if="state.showNormTime"
             >
-              {{ getTime(ass.current)?.mainTime || 0 }}
+              {{ ass.current?.mainTime || 0 }}
             </td>
             <td
               v-if="!ass?.current?.marks?.length"
@@ -408,12 +420,13 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalDescription
-      v-if="state.description"
+      v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
     <ModalMark
       v-if="state.assembleId"
+      :operation-id="state.operationId"
       :key="state.markKey"
       :tOperationId="state.assembleTOId"
       :id="state.assembleId"
@@ -423,7 +436,8 @@
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
-      :izd="state.izdForSchipment"
+      :id="state.idForSchipment"
+      :type="state.typeForShipment"
     />
     <ModalProduct
       :id="state.parametrsObj"
@@ -449,10 +463,8 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@/utils/methods';
-import { OperationTime } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@/utils/enums/common';
+import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -464,12 +476,14 @@ import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onBeforeMount, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { dateToFormat } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
+import { leftToDoByMarks } from '@/utils/operation';
+import { compareShipmentWorkingDate } from '@/utils/methods';
+import { moreMinusNum } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -485,7 +499,7 @@ const props = withDefaults(defineProps<ITableOperationProps>(), {
   selectStatusOperation: () => AssembleStatus.all
 });
 
-const { showOrHiddenTh, thToggleShow } = usePrintTable([
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
@@ -494,11 +508,12 @@ const { showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: true,
+  operationId: null,
   assembleId: null,
   assembleTOId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: random(1, 999),
+  descriptionKey: null,
   description: '',
 
   markKey: random(1, 999),
@@ -506,8 +521,8 @@ const state = reactive({
 
   showNormTime: false,
 
-  izdForSchipment: null,
-
+  idForSchipment: null,
+  typeForShipment: null,
   selectStatusOperationFromProps: AssembleStatus.all,
   isScrolling: false,
   currentPage: 0,
@@ -516,6 +531,7 @@ const state = reactive({
     parentId: null
   },
   cbedIds: [],
+  productIds: [],
   searchString: '',
 
   assemblyWorkings: [],
@@ -545,6 +561,7 @@ watch(
   async newVal => {
     state.loader = true;
     state.cbedIds = [];
+    state.productIds = [];
     assembleStore.clearAssemble();
     clearPaginationData();
     state.parentDataFromProps = newVal;
@@ -576,9 +593,6 @@ const unmount_operation_path = async assemble => {
 const unmount_marks = res => {
   if (res === 'closed') return false;
   if (res) {
-    if (state.assemblySet && state.assemblySet?.marks)
-      state.assemblySet?.marks.push(res);
-
     assembleStore.addMarksForAssembly(res);
     showMessage('', 'Отметка о выполнении успешно создана', 's');
   } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
@@ -591,17 +605,19 @@ const setObject = ass => {
 const keySearch = async str => {
   state.loader = true;
   emit('unmount_clear_filters');
+  assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
   await initialAssembleTypeOperation();
   state.loader = false;
 };
 
-const returnDateShipments = ass => {
-  const shipments = ass?.entity?.shipments;
+const changeShowNormTyime = () => {
+  if (!props.starting_print) state.showNormTime = !state.showNormTime;
+};
 
-  if (!shipments?.length) return '-';
-  return dateToFormat(shipments[0]?.date_shipments);
+const returnDateShipments = ass => {
+  return compareShipmentWorkingDate(ass);
 };
 
 const openObject = (cbed, type) => {
@@ -617,17 +633,8 @@ const openDescription = description => {
   state.description = description;
 };
 
-const getTime = operation => {
-  if (!operation) {
-    showMessage('', 'Нет оп =>ераций', 'w');
-    return null;
-  }
-  const ot = new OperationTime(operation);
-  return ot;
-};
-
 const returnStatus = ass => {
-  const countShipments = ass.kolvo_shipments;
+  const countShipments = ass.kolvo_shipments - ass.kolvo_create;
   const countCreate = ass.current.createCount;
 
   if (countShipments - countCreate <= 0) return 'Готово';
@@ -639,11 +646,14 @@ const returnShipmentsDateModal = ass => {
   if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
-  state.izdForSchipment = { izd: ass.entity, type: ass.type_izd };
+
+  state.typeForShipment =
+    ass.type_izd === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = ass.entity.id;
 };
 
 const addMark = ass => {
-  state.assembleTOId = ass.current.tOperationId;
+  state.operationId = ass.current.id;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };
@@ -667,13 +677,17 @@ const getUserById = user_Id => {
   return '-';
 };
 
-const clearAllAssembly = async (data?: { cbedIds?: number[] }) => {
+const clearAllAssembly = async (data?: {
+  cbedIds?: number[];
+  productIds?: number[];
+}) => {
   assembleStore.clearAssemble();
   state.loader = true;
   state.parentDataFromProps = {
     parentType: null,
     parentId: null
   };
+  state.productIds = data?.productIds?.length ? data.productIds : [];
   state.cbedIds = data?.cbedIds?.length ? data.cbedIds : [];
   clearPaginationData();
   await initialAssembleTypeOperation();
@@ -694,16 +708,13 @@ const initialAssembleTypeOperation = async () => {
     page: state.currentPage,
     parentData: state.parentDataFromProps,
     cbedIds: state.cbedIds,
+    productIds: state.productIds,
     searchString: state.searchString,
     operationId: Number(props.type_operation_id),
     status: state.selectStatusOperationFromProps
   });
 
   state.loader = false;
-};
-
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
 };
 
 const clearPaginationData = () => {
@@ -719,14 +730,15 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
+const hideThisTh = () => [...hide_ths_print.value];
+
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });
@@ -744,7 +756,8 @@ onBeforeMount(async () => {
 defineExpose({
   clearAllAssembly,
   changeNormTime,
-  changeCss
+  changeCss,
+  hideThisTh
 });
 </script>
 

@@ -45,7 +45,7 @@
               <th>Машинное время, н.ч.</th>
               <th>Всего, н.ч.</th>
               <th>Примечание</th>
-              <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже" 
+              <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
           Давид 22.08.2024
           <th>Задания, н.ч.</th>
           <th>План за день, н.ч.</th>
@@ -56,69 +56,73 @@
             </tr>
           </tbody>
 
-          <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
-            <td class="center">
-              <span>{{ idx + 1 }}</span>
-            </td>
-            <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
-            <td>{{ userObject(mark.user_id)?.login }}</td>
-            <td>{{ mark.date_build }}</td>
-            <td>{{ mark.operation?.full_name }}</td>
-            <td class="center">Д</td>
-            <td>{{ mark?.metalloworking?.detal?.designation }}</td>
-            <td>{{ mark?.metalloworking?.detal?.name }}</td>
-            <td class="center">
-              {{ mark?.metalloworking?.number_order?.split('_')[0] }}
-            </td>
+          <tbody>
+            <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
+              <td class="center">
+                <span>{{ idx + 1 }}</span>
+              </td>
+              <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
+              <td>{{ userObject(mark.user_id)?.login }}</td>
+              <td>{{ mark.date_build }}</td>
+              <td>{{ mark.operation?.full_name }}</td>
+              <td class="center">Д</td>
+              <td>{{ mark?.metalloworking?.detal?.designation }}</td>
+              <td>{{ mark?.metalloworking?.detal?.name }}</td>
+              <td class="center">
+                {{ mark?.metalloworking?.number_order?.split('_')[0] }}
+              </td>
 
-            <td class="center">{{ mark.kol }}</td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).preTime }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).helperTime }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).mainTime }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).helperTime * mark.kol }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
-            </td>
-            <td class="center">
-              {{
-                getTime(mark.operation_execution_time).preTime +
-                (Number(getTime(mark.operation_execution_time).helperTime) +
-                  Number(getTime(mark.operation_execution_time).mainTime)) *
-                  mark.kol
-              }}
-            </td>
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="
-                  () => {
-                    openDescription(mark.description);
-                  }
-                "
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
+              <td class="center">{{ mark.kol }}</td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).preTime }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).helperTime }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).mainTime }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
+              </td>
+              <td class="center">
+                {{
+                  getTime(mark.operation_execution_time).helperTime * mark.kol
+                }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
+              </td>
+              <td class="center">
+                {{
+                  getTime(mark.operation_execution_time).preTime +
+                  (Number(getTime(mark.operation_execution_time).helperTime) +
+                    Number(getTime(mark.operation_execution_time).mainTime)) *
+                    mark.kol
+                }}
+              </td>
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="
+                    () => {
+                      openDescription(mark.description);
+                    }
+                  "
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
 
-          <tr>
-            <th scope="col" colspan="18"></th>
-            <th>Итого, н.ч.</th>
-            <th></th>
-            <th></th>
-            <th></th>
-          </tr>
+            <tr>
+              <th scope="col" colspan="18"></th>
+              <th>Итого, н.ч.</th>
+              <th></th>
+              <th></th>
+              <th></th>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="btn-control">
@@ -224,18 +228,13 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getMarksCount,
     allFilesLength: state.getMarks.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });

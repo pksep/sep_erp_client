@@ -4,6 +4,7 @@ import {
   dateToFormat
 } from '@/utils/index';
 import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
+import { moreMinusNum } from './methods';
 
 /**
  * 
@@ -43,8 +44,8 @@ export function afterAndBeforeOperation(tp, operation_id, type = 'all') {
     }
   }
 
-  if (type == 'before') return beforeOperation;
-  else if (type == 'after') return afterOperation;
+  if (type === 'before') return beforeOperation;
+  else if (type === 'after') return afterOperation;
   else
     return {
       before: beforeOperation,
@@ -129,14 +130,8 @@ export function workingForMarks(operation, marks: any[]): number {
   return count;
 }
 
-export function returnKolvoBefore(oper): number {
-  const create = this.returnKolvoCreate(oper);
-  return this.$props.izdeles.kolvo_shipments - create < 0
-    ? 0
-    : this.$props.izdeles.kolvo_shipments - create;
-}
 /**
- *
+ * Возвращает актуальное количество сделанных отметок по операции
  * @param {*} oper
  * @returns number
  */
@@ -144,7 +139,12 @@ export function returnKolvoCreate(oper: any, brakConsider = true): number {
   if (!oper?.marks?.length) return 0;
 
   return oper.marks.reduce((kol: number, mark: any) => {
-    return kol + (brakConsider && mark.brak ? 0 : mark.kol);
+    return (
+      kol +
+      (brakConsider && mark.brak
+        ? 0
+        : moreMinusNum(mark.kol - mark.quantity_shipped))
+    );
   }, 0);
 }
 
@@ -199,37 +199,6 @@ export function returnShipmentsDate(
  * @param {*} work - metall || ass
  * @returns
  */
-export function precentWorksAsOperation(work, brak = true): string {
-  const tp =
-    work.tech_process ||
-    work['product']?.techProcesses ||
-    work['cbed']?.techProcesses ||
-    work['detal']?.techProcesses;
-
-  if (!tp?.operations?.length) return '0%';
-
-  let kolComplit = 0;
-  for (const item of tp.operations) {
-    if (!item?.marks.length) continue;
-    kolComplit += returnKolvoCreate(item, brak);
-  }
-
-  const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-  const precent =
-    kolDetalForOpetaion == 0
-      ? Number((kolComplit * 100).toFixed(0))
-      : Number(((kolComplit * 100) / kolDetalForOpetaion).toFixed(0));
-
-  const workPrecent = getPrecentNumber(work);
-  const result = workPrecent > precent ? workPrecent : precent;
-  return `${result}%`;
-}
-
-/**
- *
- * @param {*} work - metall || ass
- * @returns
- */
 export function getPrecentNumber(
   work,
   folder = 'kolvo_create',
@@ -268,17 +237,61 @@ export const statusWorkings = [
   'Проведено'
 ];
 
-export function returnStatus(
-  status: statusWorkingsEnum,
-  precent = '0'
-): string {
+export function returnStatus(status: statusWorkingsEnum, precent = 0): string {
   if (!status) return 'work_operation';
-  if (
-    status == statusWorkingsEnum.ready ||
-    status == statusWorkingsEnum.done ||
-    precent == '100%'
-  )
-    return 'success_operation';
-  if (status == statusWorkingsEnum.process) return 'work_operation';
+
+  const successStatus =
+    status == statusWorkingsEnum.ready || status == statusWorkingsEnum.done;
+  if (successStatus && precent >= 100) return 'success_operation';
+  if (status == statusWorkingsEnum.process || precent < 100)
+    return 'work_operation';
   return 'delete_operation';
 }
+
+/**
+ *
+ * @param operation
+ * @param productionOperation
+ * @returns
+ */
+export const leftToDoByMarks = (
+  operation: any,
+  productionOperation: any
+): number => {
+  const { kolvo_shipments, kolvo_create } = productionOperation;
+  const create = returnKolvoCreate(operation, false);
+  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
+  return moreMinusNum(actualShipments - create);
+};
+
+/**
+ * Процент готовности, рассчитывается соотношения заказанного кол-ва
+ * и кол-ва отметок об выполнении во всех операциях
+ * @param {*} work - metall || ass
+ * @returns
+ */
+export const precentWorksAsOperation = (
+  work: any,
+  brak = false
+): string | number => {
+  const tp =
+    work?.detal?.techProcesses ||
+    work?.cbed?.techProcesses ||
+    work?.entity?.techProcesses ||
+    work?.product?.techProcesses;
+  if (!tp?.operations?.length) return 0;
+
+  let kolComplit = 0;
+  for (const item of tp.operations) {
+    if (!item.marks?.length) continue;
+    kolComplit += returnKolvoCreate(item, brak);
+  }
+
+  const quantityNeedByOpetaion =
+    tp.operations.length *
+    moreMinusNum(work.kolvo_shipments - work.kolvo_create);
+  const precent = ((kolComplit * 100) / quantityNeedByOpetaion).toFixed(0);
+
+  work.kolComplitOperation = kolComplit;
+  return precent;
+};

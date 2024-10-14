@@ -3,19 +3,23 @@
     <h3>13. Должности сотрудников</h3>
     <div class="cont">
       <table>
-        <tr>
-          <th>№</th>
-          <th class="width-350">Название должности</th>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="role in state.allRoles"
-          :key="role.id"
-          @click="e => clickRole(role, e.currentTarget)"
-        >
-          <td>{{ role.id }}</td>
-          <td>{{ role.name }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th class="width-350">Название должности</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="td-row"
+            v-for="role in state.allRoles"
+            :key="role.id"
+            @click="e => clickRole(role, e.currentTarget)"
+          >
+            <td>{{ role.id }}</td>
+            <td>{{ role.name }}</td>
+          </tr>
+        </tbody>
       </table>
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="addRole">Создать</button>

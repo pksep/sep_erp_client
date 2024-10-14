@@ -6,14 +6,18 @@
         <h3>Норма времени по операциям</h3>
         <div class="block">
           <table v-if="state.operations.length">
-            <tr>
-              <th>Операция</th>
-              <th>Норма времени, ч</th>
-            </tr>
-            <tr v-for="operation of state.operations" :key="operation">
-              <td>{{ operation.full_name }}</td>
-              <td class="center">{{ oneIzdTime(operation) }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Операция</th>
+                <th>Норма времени, ч</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="operation of state.operations" :key="operation">
+                <td>{{ operation.full_name }}</td>
+                <td class="center">{{ oneIzdTime(operation) }}</td>
+              </tr>
+            </tbody>
           </table>
           <span v-else>В технологическом процессе нет операций</span>
         </div>

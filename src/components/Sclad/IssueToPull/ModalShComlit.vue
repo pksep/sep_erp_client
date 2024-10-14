@@ -30,7 +30,7 @@
               <span>Дата фактический отгрузки: </span>
               <DatePicterCustom
                 :key="state.date_shipments_fakt"
-                :dateStart="state.date_shipments_fakt"
+                :dateStart="dateToFormat(state.date_shipments_fakt)"
               />
             </span>
             <span>Транспортная компания: </span>
@@ -42,69 +42,74 @@
           <h3>Комплектация</h3>
           <div class="table-scroll">
             <table v-if="state.shipments">
-              <tr>
-                <th>Наименование изделия</th>
-                <th>Комплектация, особенности заказа</th>
-                <th>Кол-во</th>
-                <th>Свободное кол-во</th>
-                <th>Основание</th>
-                <th>Покупатель</th>
-                <th>Потребность к отгрузке</th>
-                <th>Заводской №</th>
-                <th>Дата отгрузки</th>
-                <th>ФИО сборщика</th>
-                <th>ФИО контроль</th>
-                <!-- Выбор сотрудника - контроль отгрузки  -->
-                <!-- Создается промежуточная модель отгрузки  -->
-              </tr>
-
-              <tr>
-                <td class="center">{{ state.shipments?.product?.name }}</td>
-                <td
-                  class="center"
-                  @click="openComplectation(state.shipments.list_cbed_detal)"
-                >
-                  <img
-                    src="@/assets/img/link.jpg"
-                    class="link_img"
-                    atl="Показать"
-                    v-if="state.shipments.list_cbed_detal"
-                  />
-                  <p v-else>Нет комплектации</p>
-                </td>
-                <td class="center">{{ state.shipments?.kol }}</td>
-                <!-- Кол-во -->
-                <td class="center">{{ readyShipments(state.shipments) }}</td>
-                <!-- Готово к отгрузки -->
-                <td
-                  style="width: 50px; word-break: break-all"
-                  class="click center active"
-                  @click="openDocuments(state.shipments)"
-                >
-                  {{ state.shipments.base }}
-                </td>
-                <td class="center">{{ state.shipments?.buyer?.name }}</td>
-                <td class="center">0</td>
-                <!-- Потребность к отгрузке -->
-                <td class="center">
-                  {{ state.shipments?.product?.designation }}
-                </td>
-                <td class="center">
-                  {{ dateToFormat(state.shipments.date_shipments) }}
-                </td>
-                <td class="center cursor" @click="selectUser('executor')">
-                  {{
-                    state.creater_user ? state.creater_user?.initial : 'Выбрать'
-                  }}
-                </td>
-                <td class="center cursor" @click="selectUser('controller')">
-                  {{
-                    state.responsible_user
-                      ? state.responsible_user?.initial
-                      : 'Выбрать'
-                  }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование изделия</th>
+                  <th>Комплектация, особенности заказа</th>
+                  <th>Кол-во</th>
+                  <th>Свободное кол-во</th>
+                  <th>Основание</th>
+                  <th>Покупатель</th>
+                  <th>Потребность к отгрузке</th>
+                  <th>Заводской №</th>
+                  <th>Дата отгрузки</th>
+                  <th>ФИО сборщика</th>
+                  <th>ФИО контроль</th>
+                  <!-- Выбор сотрудника - контроль отгрузки  -->
+                  <!-- Создается промежуточная модель отгрузки  -->
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="center">{{ state.shipments?.product?.name }}</td>
+                  <td
+                    class="center"
+                    @click="openComplectation(state.shipments.list_cbed_detal)"
+                  >
+                    <img
+                      src="@/assets/img/link.jpg"
+                      class="link_img"
+                      atl="Показать"
+                      v-if="state.shipments.list_cbed_detal"
+                    />
+                    <p v-else>Нет комплектации</p>
+                  </td>
+                  <td class="center">{{ state.shipments?.kol }}</td>
+                  <!-- Кол-во -->
+                  <td class="center">{{ readyShipments(state.shipments) }}</td>
+                  <!-- Готово к отгрузки -->
+                  <td
+                    style="width: 50px; word-break: break-all"
+                    class="click center active"
+                    @click="openDocuments(state.shipments)"
+                  >
+                    {{ state.shipments.base }}
+                  </td>
+                  <td class="center">{{ state.shipments?.buyer?.name }}</td>
+                  <td class="center">0</td>
+                  <!-- Потребность к отгрузке -->
+                  <td class="center">
+                    {{ state.shipments?.product?.designation }}
+                  </td>
+                  <td class="center">
+                    {{ dateToFormat(state.shipments.date_shipments) }}
+                  </td>
+                  <td class="center cursor" @click="selectUser('executor')">
+                    {{
+                      state.creater_user
+                        ? state.creater_user?.initial
+                        : 'Выбрать'
+                    }}
+                  </td>
+                  <td class="center cursor" @click="selectUser('controller')">
+                    {{
+                      state.responsible_user
+                        ? state.responsible_user?.initial
+                        : 'Выбрать'
+                    }}
+                  </td>
+                </tr>
+              </tbody>
 
               <tbody v-if="state.childrens && state.childrens.length">
                 <tr v-for="sh of state.childrens" :key="sh">
@@ -387,7 +392,10 @@ const fetchSave = async (child = [], sh_id = state.shipments.id) => {
     'date_shipments',
     dateToTimestampFormat(state.date_shipments)
   );
-  state.formData.append('date_shipments_fakt', state.date_shipments_fakt);
+  state.formData.append(
+    'date_shipments_fakt',
+    dateToTimestampFormat(state.date_shipments_fakt)
+  );
   state.formData.append('fabric_number', state.fabric_number);
   state.formData.append('description', state.description);
   state.formData.append('name_check', state.name_check);

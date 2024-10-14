@@ -64,34 +64,39 @@
             <div>
               <h3>Комплектация изделия</h3>
               <table>
-                <tr>
-                  <th>№</th>
-                  <th>Обозначение</th>
-                  <th>Наименование СБ или детали</th>
-                  <th>Кол-во</th>
-                </tr>
-                <tr
-                  v-for="(obj, inx) of state.list_cbed_detal"
-                  :key="obj"
-                  class="td-row"
-                  @click="
-                    e => selectTr(inx, (e.target as HTMLElement).parentElement)
-                  "
-                >
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ obj.obj?.designation }}</td>
-                  <td @click="showInformIzdel(obj.obj?.id, obj?.type)">
-                    {{ obj.obj?.name }}
-                  </td>
-                  <td class="center">
-                    <input
-                      type="text"
-                      :value="obj.kol"
-                      class="input_kol center"
-                      disabled
-                    />
-                  </td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>№</th>
+                    <th>Обозначение</th>
+                    <th>Наименование СБ или детали</th>
+                    <th>Кол-во</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(obj, inx) of state.list_cbed_detal"
+                    :key="obj"
+                    class="td-row"
+                    @click="
+                      e =>
+                        selectTr(inx, (e.target as HTMLElement).parentElement)
+                    "
+                  >
+                    <td class="center">{{ inx + 1 }}</td>
+                    <td>{{ obj.obj?.designation }}</td>
+                    <td @click="showInformIzdel(obj.obj?.id, obj?.type)">
+                      {{ obj.obj?.name }}
+                    </td>
+                    <td class="center">
+                      <input
+                        type="text"
+                        :value="obj.kol"
+                        class="input_kol center"
+                        disabled
+                      />
+                    </td>
+                  </tr>
+                </tbody>
               </table>
             </div>
             <div style="margin: auto">
@@ -121,17 +126,21 @@
                 "
               >
                 <table>
-                  <tr>
-                    <th>Файл</th>
-                  </tr>
-                  <tr
-                    v-for="fil of state.getOneShipments?.documents || []"
-                    :key="fil"
-                    class="td-row"
-                    @click="setDocs(fil)"
-                  >
-                    <td>{{ fil.name }}</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>Файл</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="fil of state.getOneShipments?.documents || []"
+                      :key="fil"
+                      class="td-row"
+                      @click="setDocs(fil)"
+                    >
+                      <td>{{ fil.name }}</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
             </div>
@@ -226,7 +235,7 @@ import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/use-modal';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { differencesShipments } from '@/utils/';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
@@ -398,7 +407,7 @@ const openShipment = () => {
   state.shipmentKey = random(1, 999);
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   state.loader = true;
   await buyerStore.fetchAllBuyers(true);
   try {

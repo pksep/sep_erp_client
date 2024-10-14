@@ -19,11 +19,13 @@
 
             <table>
               <thead>
-                <td>№</td>
-                <td>№ Набора</td>
-                <td>Кол-во в наборе</td>
-                <td>Передано на сборку</td>
-                <td>Разкомплектовать</td>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Разкомплектовать</td>
+                </tr>
               </thead>
               <tbody>
                 <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">

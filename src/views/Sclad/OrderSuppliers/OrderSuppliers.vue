@@ -28,24 +28,26 @@
         style="width: 99%; height: 550px"
       >
         <table>
-          <tr class="fixed_table_10">
-            <th>№ Заказа</th>
-            <th>Дата создания</th>
-            <th>Наименование поставщика</th>
-            <th>№ счета и Дата</th>
-            <th>Сумма, руб.</th>
-            <th>Дата прихода</th>
-            <th>Статус</th>
-            <th>Подробнее</th>
-          </tr>
-          <tr>
-            <td colspan="4">
-              <Search
-                :placeholder="'Поиск по Наименованию или Артиклу'"
-                @unmount="keySearch"
-              />
-            </td>
-          </tr>
+          <thead>
+            <tr class="fixed_table_10">
+              <th>№ Заказа</th>
+              <th>Дата создания</th>
+              <th>Наименование поставщика</th>
+              <th>№ счета и Дата</th>
+              <th>Сумма, руб.</th>
+              <th>Дата прихода</th>
+              <th>Статус</th>
+              <th>Подробнее</th>
+            </tr>
+            <tr>
+              <td colspan="4">
+                <Search
+                  :placeholder="'Поиск по Наименованию или Артиклу'"
+                  @unmount="keySearch"
+                />
+              </td>
+            </tr>
+          </thead>
           <tbody v-for="order of state.getAllDeliveries" :key="order">
             <tr
               class="td-row"
@@ -70,38 +72,42 @@
               <td class="center tooltip" @mousemove="getDetals(order)">
                 <div class="tooltiptext">
                   <table>
-                    <tr>
-                      <th>Обозначение</th>
-                      <th>Наименование</th>
-                      <th>ЕИ</th>
-                      <th>Кол-во</th>
-                      <th>Сумма, руб (за шт.)</th>
-                      <th>Примечание</th>
-                    </tr>
-                    <tr
-                      v-for="pos of state.detals_order"
-                      :key="pos?.id"
-                      class="td-row"
-                    >
-                      <td class="center">{{ pos.designation }}</td>
-                      <td class="center">{{ pos.name }}</td>
-                      <td class="center">
-                        <span v-if="pos.units_type == 1">шт</span>
-                        <span v-if="pos.units_type == 2">л</span>
-                        <span v-if="pos.units_type == 3">кг</span>
-                        <span v-if="pos.units_type == 4">м</span>
-                        <span v-if="pos.units_type == 5">м.куб</span>
-                      </td>
-                      <td class="center">{{ pos.kol }}</td>
-                      <td class="tooltip center">
-                        {{ pos.sum }}
-                        <span class="tooltiptext"
-                          >Общая сумма:
-                          {{ Number(pos.kol) * Number(pos.sum) }}</span
-                        >
-                      </td>
-                      <td>{{ pos.description }}</td>
-                    </tr>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>ЕИ</th>
+                        <th>Кол-во</th>
+                        <th>Сумма, руб (за шт.)</th>
+                        <th>Примечание</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="pos of state.detals_order"
+                        :key="pos?.id"
+                        class="td-row"
+                      >
+                        <td class="center">{{ pos.designation }}</td>
+                        <td class="center">{{ pos.name }}</td>
+                        <td class="center">
+                          <span v-if="pos.units_type == 1">шт</span>
+                          <span v-if="pos.units_type == 2">л</span>
+                          <span v-if="pos.units_type == 3">кг</span>
+                          <span v-if="pos.units_type == 4">м</span>
+                          <span v-if="pos.units_type == 5">м.куб</span>
+                        </td>
+                        <td class="center">{{ pos.kol }}</td>
+                        <td class="tooltip center">
+                          {{ pos.sum }}
+                          <span class="tooltiptext"
+                            >Общая сумма:
+                            {{ Number(pos.kol) * Number(pos.sum) }}</span
+                          >
+                        </td>
+                        <td>{{ pos.description }}</td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <img
@@ -117,7 +123,7 @@
           <tbody v-for="work of state.getWorkings" :key="work">
             <tr class="td-row" @click="openWorkers(work)">
               <td class="center">
-                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+                1111 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
               <!-- Номер заказа -->
               <td class="center">{{ work.date_order }}</td>
@@ -138,12 +144,14 @@
                 <!-- Подробнее -->
                 <div class="tooltiptext">
                   <table>
-                    <tr>
-                      <th>Обозначение</th>
-                      <th>Наименование</th>
-                      <th>Кол-во</th>
-                      <th>Примечание</th>
-                    </tr>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>Кол-во</th>
+                        <th>Примечание</th>
+                      </tr>
+                    </thead>
                     <tbody v-for="item of work.items" :key="item">
                       <tr>
                         <td>
@@ -358,8 +366,7 @@ const updateData = async () => {
       page: state.currentPage,
       searchString: state.searchString,
       typeFilter: state.select_nav,
-      isArchive: state.arhives,
-      dateRange: state.dateRange
+      isArchive: state.arhives
     });
   }
 
@@ -390,10 +397,6 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   state.loader = true;
   handleScroll({
@@ -401,8 +404,7 @@ const callPagination = event => {
     fetchFunction: paginationFetch,
     filesCount: state.getAllDeliveriesCount + state.getWorkingsCount,
     allFilesLength: state.getAllDeliveries.length + state.getWorkings.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });
@@ -426,7 +428,8 @@ onMounted(async () => {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 70vh !important;
+  height: 90vh;
+  max-height: 650px;
   overflow-y: scroll;
 }
 </style>

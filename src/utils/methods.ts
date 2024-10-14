@@ -1,4 +1,4 @@
-import { toFormatString } from '@/utils';
+import { dateToFormat, toFormatString } from '@/utils';
 import { getFirstUnits } from '@/utils/edizm';
 import {
   IPosToDeliveries,
@@ -24,6 +24,30 @@ function eSelectSpan(
   if (e_last && e_last?.classList) e_last.classList.add(classs);
 
   return e_last;
+}
+
+/**
+ * Получает объект с заказом со склада и заказом покупателя
+ * и возвращает ближайшую планируемую дату отгрузки
+ */
+function compareShipmentWorkingDate(obj) {
+  if (!obj) return '-';
+  const shipmentDateShipment = obj?.shipment?.date_shipments;
+  return shipmentDateShipment ? dateToFormat(shipmentDateShipment) : '-';
+}
+
+/**
+ * Функция проверяет, является ли введенное обозначение исключением
+ */
+function isThisExclusionDesignation(designation, isProduct = false) {
+  const exclusions = ['-', '', '?'];
+  const productExclusions = ['покупной', 'опция', 'ремонт'];
+
+  const actualExclusions = isProduct
+    ? [...exclusions, ...productExclusions]
+    : exclusions;
+
+  return actualExclusions.includes(designation.toLowerCase());
 }
 
 /**
@@ -205,51 +229,27 @@ export function copyObject(object): any {
   return newObject;
 }
 
-/**
- * Процент готовности, рассчитывается соотношения заказанного кол-ва
- * и кол-ва отметок об выполнении во всех операциях
- * @param {*} work - metall || ass
- * @returns
- */
-function precentWorksAsOperation(work, brak = false): string {
-  const tp =
-    work?.detal?.techProcesses ||
-    work?.cbed?.techProcesses ||
-    work?.product?.techProcesses;
-  if (!tp || !tp.operations || !tp.operations.length) return '0';
-
-  let kolComplit = 0;
-  for (const item of tp.operations) {
-    if (!item?.marks.length) continue;
-    kolComplit += returnKolvoCreate(item, brak);
-  }
-  const kolDetalForOpetaion = tp.operations.length * work.kolvo_shipments;
-  const precent = ((kolComplit * 100) / kolDetalForOpetaion).toFixed(0);
-
-  work.kolComplitOperation = kolComplit;
-  return precent;
-}
-
 function openInNewTab(url: string): void {
   window.open(url, '_blank');
 }
 
 /**
- * Возвращаем кол-во выполнненых отметок
- * @param {*} oper
- * @returns number
+ *
+ * @param event
+ * @param number
+ * получает евент и отправляет булеву переменную в зависимости от того,
+ * является ли его значение положительным целым числом
  */
-function returnKolvoCreate(oper, brak = true): number {
-  if (!oper.marks || !oper.marks.length) return 0;
-  // Брак не берем в учет
-  const sortMarks = oper.marks.filter(el => el.brak == brak || el.ban);
-
-  let kol = 0;
-  for (const mark of sortMarks) {
-    kol += mark.kol;
+const isValidNumber = (event, number: number): boolean => {
+  const value = event.target.value;
+  const isValid = /^\d+$/.test(value);
+  if (!isValid || Number(value) < 1) {
+    event.target.value = number;
+    return false;
+  } else {
+    return true;
   }
-  return kol;
-}
+};
 
 const computedClass = (obj): string => {
   return (
@@ -262,7 +262,6 @@ const computedClass = (obj): string => {
 };
 
 export {
-  precentWorksAsOperation,
   eSelectSpan,
   posToDeliveries,
   returnTypePosition,
@@ -274,5 +273,8 @@ export {
   returnDificit,
   sortDateShipments,
   computedClass,
-  openInNewTab
+  isThisExclusionDesignation,
+  openInNewTab,
+  compareShipmentWorkingDate,
+  isValidNumber
 };

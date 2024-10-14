@@ -1,13 +1,28 @@
+BRANCH ?= main
+
+git:
+	@BRANCH=$(BRANCH); \
+	if git ls-remote --exit-code --heads origin $$BRANCH; then \
+		echo "Branch $$BRANCH exists, proceeding..."; \
+	else \
+		echo "Branch $$BRANCH does not exist, defaulting to 'main'"; \
+		BRANCH=main; \
+	fi; \
+	git reset --hard origin/$$BRANCH; \
+	git fetch; \
+	git checkout $$BRANCH; \
+	git pull origin $$BRANCH; \
+	git status
 
 deploy-start:
 	rsync -a production-space/views/deploy/ dist/
-	git reset --hard HEAD 
-	git pull
-	git status
-	npm i --legacy-peer-deps
+	make git
+	pnpm install --strict-peer-dependencies
+
 deploy-end:
 	rsync -a build/ dist
+
 deploy:
 	make deploy-start
-	npm run build
+	pnpm run build
 	make deploy-end

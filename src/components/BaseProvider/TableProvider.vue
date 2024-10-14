@@ -17,36 +17,40 @@
     />
 
     <table class="provider_table">
-      <tr>
-        <th>ИНН</th>
-        <th style="width: 440px">Наименование поставщика</th>
-      </tr>
-      <tr>
-        <td colspan="2">
-          <Search
-            :placeholder="`Поиск по наименованиям и ИНН`"
-            @unmount="keySearch"
-          />
-        </td>
-      </tr>
-      <tr
-        v-for="provider in state.allProvider"
-        :key="provider"
-        class="td-row"
-        @click="
-          e => setProvider(provider, (e.target as HTMLElement).parentElement)
-        "
-      >
-        <td>{{ provider.inn }}</td>
-        <td>
-          {{ provider.name
-          }}<span class="exclamation_item" v-if="provider.attention">!</span>
-        </td>
-      </tr>
-      <tr>
-        <td>...</td>
-        <td>...</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>ИНН</th>
+          <th style="width: 440px">Наименование поставщика</th>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <Search
+              :placeholder="`Поиск по наименованиям и ИНН`"
+              @unmount="keySearch"
+            />
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="provider in state.allProvider"
+          :key="provider"
+          class="td-row"
+          @click="
+            e => setProvider(provider, (e.target as HTMLElement).parentElement)
+          "
+        >
+          <td>{{ provider.inn }}</td>
+          <td>
+            {{ provider.name
+            }}<span class="exclamation_item" v-if="provider.attention">!</span>
+          </td>
+        </tr>
+        <tr>
+          <td>...</td>
+          <td>...</td>
+        </tr>
+      </tbody>
     </table>
     <Loader v-if="state.loader" />
   </div>
@@ -119,9 +123,6 @@ const keySearch = async key => {
   await updateData();
   state.loader = false;
 };
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
 
 const updateData = async () => {
   const materialProvidersIds = state.materialProvidersFromProps.map(
@@ -149,8 +150,7 @@ const callPagination = event => {
     fetchFunction: paginationFetch,
     filesCount: state.allProviderCount,
     allFilesLength: state.allProvider.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.scroll-table',
     el: document
   });
@@ -164,8 +164,8 @@ onMounted(async () => {
 </script>
 <style scoped>
 .scroll-table {
-  height: 100%;
-  overflow: auto;
+  height: 600px;
+  overflow-y: scroll;
   direction: ltr;
   width: max-content;
 }

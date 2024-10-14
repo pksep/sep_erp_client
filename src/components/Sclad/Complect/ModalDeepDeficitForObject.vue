@@ -11,48 +11,54 @@
 
           <div class="header-izd-block">
             <table class="fix_height">
-              <tr>
-                <th class="th_black">Изображение</th>
-                <th class="th_black">Обозначение сборки</th>
-                <th class="th_black">Наименование сборки</th>
-                <th class="th_black">Дата отгрузки</th>
-                <th class="th_black">Необходимое кол-во <br /></th>
-              </tr>
-              <tr>
-                <td class="td_img">
-                  <img v-if="state.ava" :src="state.ava" alt="Изображение" />
-                  <img
-                    v-else
-                    src="@/assets/img/not_fount_img.jpg"
-                    alt="Изображение отсутствует"
-                  />
-                </td>
-                <td class="center" npo-copy npo-copy-content>
-                  {{ state.izdel?.designation }}
-                </td>
-                <td class="center" npo-copy npo-copy-content>
-                  {{ state.izdel?.name }}
-                </td>
-                <td class="center">
-                  {{
-                    returnFirstDate(state.izdel?.shipments) == '-'
-                      ? returnFirstDate(state.izdel?.workings)
-                      : returnFirstDate(state.izdel?.shipments)
-                  }}
-                </td>
-                <td class="center">
-                  {{ leftToDoIzd() }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th class="th_black">Изображение</th>
+                  <th class="th_black">Обозначение сборки</th>
+                  <th class="th_black">Наименование сборки</th>
+                  <th class="th_black">Дата отгрузки</th>
+                  <th class="th_black">Необходимое кол-во <br /></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td_img">
+                    <img v-if="state.ava" :src="state.ava" alt="Изображение" />
+                    <img
+                      v-else
+                      src="@/assets/img/not_fount_img.jpg"
+                      alt="Изображение отсутствует"
+                    />
+                  </td>
+                  <td class="center" npo-copy npo-copy-content>
+                    {{ state.izdel?.designation }}
+                  </td>
+                  <td class="center" npo-copy npo-copy-content>
+                    {{ state.izdel?.name }}
+                  </td>
+                  <td class="center">
+                    {{
+                      returnFirstDate(state.izdel?.shipments) == '-'
+                        ? returnFirstDate(state.izdel?.workings)
+                        : returnFirstDate(state.izdel?.shipments)
+                    }}
+                  </td>
+                  <td class="center">
+                    {{ leftToDoIzd() }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
 
             <table>
-              <tr>
-                <th class="th_black">№ Заказа</th>
-                <th class="th_black">Дата</th>
-                <th class="th_black" style="width: 200px">Заказчик</th>
-                <th class="th_black">Кол-во</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th class="th_black">№ Заказа</th>
+                  <th class="th_black">Дата</th>
+                  <th class="th_black" style="width: 200px">Заказчик</th>
+                  <th class="th_black">Кол-во</th>
+                </tr>
+              </thead>
 
               <tr
                 v-for="item of state.shipments_arr"
@@ -71,13 +77,15 @@
                 <td class="center">{{ item.kolvoIzd }}</td>
               </tr>
 
-              <tr>
-                <th colspan="5">Всего: {{ state.allKolvo }}</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th colspan="5">Всего: {{ state.allKolvo }}</th>
+                </tr>
 
-              <tr>
-                <th colspan="5">Заказы склада</th>
-              </tr>
+                <tr>
+                  <th colspan="5">Заказы склада</th>
+                </tr>
+              </thead>
 
               <tr
                 v-for="item of state.sclad_arr"
@@ -86,13 +94,15 @@
                 @click="openScladShipments(item)"
               >
                 <td class="center">№{{ item?.working?.number_order }}</td>
-                <td class="center">{{ item?.working?.date_shipments }}</td>
+
                 <td class="center">{{ 'Склад' }}</td>
                 <td class="center">{{ item?.count_shipments }}</td>
               </tr>
-              <tr>
-                <th colspan="5">Всего: {{ state.allKolvoSclad }}</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th colspan="5">Всего: {{ state.allKolvoSclad }}</th>
+                </tr>
+              </thead>
             </table>
           </div>
 
@@ -109,34 +119,36 @@
           <h3>Комплектация</h3>
 
           <table v-if="!state.loader" style="width: 100%">
-            <tr class="fixed_table">
-              <th class="th_black" rowspan="2" v-if="state.isPrintProcess">
-                Выбрать для печати
-              </th>
-              <th class="th_black" colspan="2">Принадлежность</th>
-              <th class="th_black" rowspan="2">Артикул</th>
-              <th class="th_black" rowspan="2">Наименование</th>
-              <th class="th_black" rowspan="2">Ед.</th>
-              <th class="th_black" rowspan="2">Кол-во на ед.</th>
-              <th class="th_black" rowspan="2">Потребность</th>
-              <th class="th_black" rowspan="2">Собрано наборов родителя</th>
-              <th class="th_black" rowspan="2">Общая потребность на склад</th>
-              <th class="th_black" colspan="5">На складе</th>
-              <th class="th_black" rowspan="2">Статус</th>
-              <th class="th_black" rowspan="2">Заказано</th>
-              <th class="th_black" rowspan="2">Операции</th>
-              <th class="th_black" rowspan="2">% Готовности</th>
-            </tr>
-            <tr class="fixed_table_30">
-              <th>Наименование</th>
-              <th>Артикул</th>
+            <thead>
+              <tr class="fixed_table">
+                <th class="th_black" rowspan="2" v-if="state.isPrintProcess">
+                  Выбрать для печати
+                </th>
+                <th class="th_black" colspan="2">Принадлежность</th>
+                <th class="th_black" rowspan="2">Артикул</th>
+                <th class="th_black" rowspan="2">Наименование</th>
+                <th class="th_black" rowspan="2">Ед.</th>
+                <th class="th_black" rowspan="2">Кол-во на ед.</th>
+                <th class="th_black" rowspan="2">Потребность</th>
+                <th class="th_black" rowspan="2">Собрано наборов родителя</th>
+                <th class="th_black" rowspan="2">Общая потребность на склад</th>
+                <th class="th_black" colspan="5">На складе</th>
+                <th class="th_black" rowspan="2">Статус</th>
+                <th class="th_black" rowspan="2">Заказано</th>
+                <th class="th_black" rowspan="2">Операции</th>
+                <th class="th_black" rowspan="2">% Готовности</th>
+              </tr>
+              <tr class="fixed_table_30">
+                <th>Наименование</th>
+                <th>Артикул</th>
 
-              <th>Свободное кол-во</th>
-              <th>Кол-во</th>
-              <th>Дефицит</th>
-              <th>В наборах</th>
-              <th>Место</th>
-            </tr>
+                <th>Свободное кол-во</th>
+                <th>Кол-во</th>
+                <th>Дефицит</th>
+                <th>В наборах</th>
+                <th>Место</th>
+              </tr>
+            </thead>
             <tr v-if="state.izdel.cbs.length">
               <td colspan="15" class="center">
                 <h3>Сборки</h3>
@@ -654,7 +666,7 @@ const unmount_operation_path_metal = async metall => {
 const appendCollectedCountParent = async (item, type) => {
   if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
     if (item.parent_id === state.izdel.id) {
-      item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
+      item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
       if (type === 'cbed' || type === 'detal') {
         const { needs_by_parent_scald_orders } =
           await scladStore.fetchNeedsByParent({
@@ -671,7 +683,7 @@ const appendCollectedCountParent = async (item, type) => {
   }
 
   if (item.parent_type === 'product') {
-    item.KOLVO_COLLECTED_PARENT = props.assembly.KOLVO_COLLECTED;
+    item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
     const { needs_by_parent_scald_orders } =
       await scladStore.fetchNeedsByParent({
         type,
@@ -683,7 +695,7 @@ const appendCollectedCountParent = async (item, type) => {
   } else if (item.parent_type === 'cbed') {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
-      item.KOLVO_COLLECTED_PARENT = find.KOLVO_COLLECTED;
+      item.KOLVO_COLLECTED_PARENT = find.collected;
 
       const { needs_by_parent_scald_orders } =
         await scladStore.fetchNeedsByParent({
@@ -774,8 +786,8 @@ const pushingComplect = async () => {
   for (let cbed of cbeds) {
     cbed = await appendCollectedCountParent(cbed, 'cbed');
 
-    const { assemble } = await cbedStore.getOneCbEdField({
-      fields: 'assemble',
+    const { assemble } = await cbedStore.fetchIncludesCbed({
+      includes: ['assemble'],
       id: cbed.id
     });
 
@@ -790,11 +802,11 @@ const pushingComplect = async () => {
       quantity: cbed.quantity
     };
 
-    const { KOLVO_COLLECTED } = await assembleStore.countValueKitByObj({
+    const { collected } = await assembleStore.countValueKitByObj({
       izd_id: cbed.id,
       izd_type: 'cbed'
     });
-    item.KOLVO_COLLECTED = KOLVO_COLLECTED;
+    item.collected = collected;
 
     state.izdel.cbs.push(item);
   }
@@ -848,8 +860,7 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 const leftToDoIzd = () => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
-  const newCollected =
-    props.assembly?.KOLVO_COLLECTED - props.assembly?.kolvo_create;
+  const newCollected = props.assembly?.collected - props.assembly?.kolvo_create;
   return moreMinusNum(leftToDesignation - newCollected);
 };
 
@@ -968,9 +979,9 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
   state.loader = true;
   const { assemble } =
     parent_type === 'cbed'
-      ? await cbedStore.getOneCbEdField({
+      ? await cbedStore.fetchIncludesCbed({
           id: parent_id,
-          fields: 'assemble'
+          includes: ['assemble']
         })
       : await productStore.fetchIncludesProduct({
           id: parent_id,
@@ -1028,8 +1039,8 @@ const initFetch = async () => {
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
-        ? await cbedStore.getOneCbEdField({
-            fields: 'shipments',
+        ? await cbedStore.fetchIncludesCbed({
+            includes: ['shipments'],
             id: state.izdel.id
           })
         : await productStore.fetchIncludesProduct({

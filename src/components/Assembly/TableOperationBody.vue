@@ -26,13 +26,17 @@
     </div>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
+    <SelectObject
+      @unmount="unmountSelectObject"
+      ref="selectObjectRef"
+      :is-show-detal="false"
+    />
 
     <div class="body_container">
       <div class="shipments_block">
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['detal']"
+          :modelsInclude="['cbed', 'product']"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersWork"
           @update_data="clearAllAssembly"
@@ -63,7 +67,7 @@
           <button
             class="btn-small"
             v-if="!state.starting_print"
-            @click="state.starting_print = true"
+            @click="selectTablecolum"
           >
             Выбрать столбцы для печати
           </button>
@@ -89,7 +93,6 @@ import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { AssembleStatus } from '@/utils/assembly/assembly.enum';
-import { usePrintTable } from '@/extensions/use-print-table';
 import {
   onBeforeMount,
   reactive,
@@ -114,12 +117,10 @@ const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmountResponsibleUsers']);
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
-const { hide_ths_print } = usePrintTable(['th8', 'th9', 'th12', 'th14']);
 
 const state = reactive({
   loader: true,
 
-  showNormTime: false,
   statusOperation: [
     AssembleStatus.all,
     AssembleStatus.calculating,
@@ -179,7 +180,8 @@ const toSetOrders = async shipments => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
   await tableOperationRef.value.clearAllAssembly({
-    cbedIds: shipments.cbed_ids
+    cbedIds: shipments.cbed_ids,
+    productIds: [shipments.productId]
   });
   state.loader = false;
 };
@@ -187,7 +189,10 @@ const toSetOrders = async shipments => {
 const toSetOrdersWork = async work => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
-  await tableOperationRef.value.clearAllAssembly({ cbedIds: work.cbed_ids });
+  await tableOperationRef.value.clearAllAssembly({
+    cbedIds: work.cbed_ids,
+    productIds: work.product_ids
+  });
   state.loader = false;
 };
 
@@ -211,7 +216,6 @@ const shapeBid = async () => {
 };
 
 const printPage = async () => {
-  state.showNormTime = true;
   state.css.tbody_header = '';
 
   await nextTick();
@@ -221,7 +225,11 @@ const printPage = async () => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [...hide_ths_print.value, 'checbox_th', 'search_th'],
+    ignoreElements: [
+      ...tableOperationRef.value.hideThisTh(),
+      'checbox_th',
+      'search_th'
+    ],
     font_size: '10pt',
     maxWidth: '10%',
     onLoadingEnd: () => {
@@ -271,6 +279,11 @@ const uploadToExcel = () => {
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;
   window.location.href = mediaType;
+};
+
+const selectTablecolum = () => {
+  tableOperationRef.value.changeNormTime(true);
+  state.starting_print = true;
 };
 
 const clearAllAssembly = async () => {

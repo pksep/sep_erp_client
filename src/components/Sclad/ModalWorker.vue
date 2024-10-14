@@ -20,12 +20,6 @@
               <span style="font-weight: bold">{{ state.number_order }}</span>
             </span>
           </p>
-          <p>
-            <span> Дата план отгрузки: </span>
-            <span style="font-weight: bold">
-              {{ state.date_shipments || '-' }}
-            </span>
-          </p>
         </div>
         <div>
           <h3>Примечание</h3>
@@ -48,37 +42,40 @@
                 <th>В архив</th>
               </tr>
             </tbody>
-            <tr>
-              <th colspan="6">
-                <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount="keySearch"
-                />
-              </th>
-            </tr>
-
-            <tr
-              v-for="item of state.komplect"
-              :key="item.id"
-              class="td-row"
-              @dblclick="editWorksType(item)"
-            >
-              <td class="center">{{ state.number_order + '_' + item.id }}</td>
-              <td v-if="item.detal">{{ item.detal?.designation }}</td>
-              <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
-              <td v-if="item.product">{{ item.product?.designation }}</td>
-              <td v-if="item.detal">{{ item.detal?.name }}</td>
-              <td v-if="item.cbed">{{ item.cbed?.name }}</td>
-              <td v-if="item.product">{{ item.product?.name }}</td>
-              <td class="center">{{ item.count_shipments }}</td>
-              <td class="center">{{ item.count_create }}</td>
-              <td
-                class="checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            <thead>
+              <tr>
+                <th colspan="6">
+                  <Search
+                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    @unmount="keySearch"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="item of state.komplect"
+                :key="item.id"
+                class="td-row"
+                @dblclick="editWorksType(item)"
               >
-                <p class="checkbox_block_del" @click="delPos(item)"></p>
-              </td>
-            </tr>
+                <td class="center">{{ state.number_order + '_' + item.id }}</td>
+                <td v-if="item.detal">{{ item.detal?.designation }}</td>
+                <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
+                <td v-if="item.product">{{ item.product?.designation }}</td>
+                <td v-if="item.detal">{{ item.detal?.name }}</td>
+                <td v-if="item.cbed">{{ item.cbed?.name }}</td>
+                <td v-if="item.product">{{ item.product?.name }}</td>
+                <td class="center">{{ item.count_shipments }}</td>
+                <td class="center">{{ item.count_create }}</td>
+                <td
+                  class="checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p class="checkbox_block_del" @click="delPos(item)"></p>
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control">
@@ -145,7 +142,6 @@ const state = reactive({
   date_order: '',
   number_order: '',
   description: '',
-  date_shipments: '',
 
   komplect: [],
   middeware_komplect: [],
@@ -188,7 +184,6 @@ const init = () => {
   state.date_order = state.worker.date_order;
   state.number_order = state.worker.number_order;
   state.description = state.worker.description;
-  state.date_shipments = state.worker.date_shipments;
 
   state.komplect = state.worker.items;
 };

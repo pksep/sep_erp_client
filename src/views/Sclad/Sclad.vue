@@ -107,6 +107,9 @@
         </div>
       </div>
       <div class="footer_left_container">
+        <div class="type-operation" @click="router.push({ path: '/racks' })">
+          {{ $tt('sclad.racks') }}
+        </div>
         <div
           v-if="hasRoleAcess('sclad', 'read', 'averageConsumption', true)"
           class="type-operation"

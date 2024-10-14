@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="3" style="font-size: 12px">
-        Кол-во: {{ state.allProduct.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="3" style="font-size: 12px">
+          Кол-во: {{ state.allProduct.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="3" scope="col">Изделие</th>
@@ -23,16 +25,18 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="prod in state.allProduct"
-      :key="prod"
-      class="td-row"
-      @click="e => setObject(prod, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ prod.designation }}</td>
-      <td>{{ prod.articl }}</td>
-      <td>{{ prod.name }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="prod in state.allProduct"
+        :key="prod"
+        class="td-row"
+        @click="e => setObject(prod, (e.target as HTMLElement).parentElement)"
+      >
+        <td>{{ prod.designation }}</td>
+        <td>{{ prod.articl }}</td>
+        <td>{{ prod.name }}</td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalProduct

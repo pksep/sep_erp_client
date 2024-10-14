@@ -1,6 +1,10 @@
 import Req, { Reqi } from '@/utils/req';
-
 import { defineStore } from 'pinia';
+import {
+  DeleteFileFromUserDto,
+  GetUsersDto,
+  UpCreateUserDto
+} from '@sep-erp-server/zod-shared';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -19,7 +23,7 @@ export const useUsersStore = defineStore('users', {
     getUserBan: state => state._userBan
   },
   actions: {
-    async saveUser(data) {
+    async saveUser(data: UpCreateUserDto) {
       const res = await Req(`api/users`, {
         method: 'post',
         body: data
@@ -41,7 +45,7 @@ export const useUsersStore = defineStore('users', {
         result
       };
     },
-    async updateUser(data) {
+    async updateUser(data: UpCreateUserDto) {
       const res = await Req(`api/users/update`, {
         method: 'post',
         body: data
@@ -97,15 +101,7 @@ export const useUsersStore = defineStore('users', {
      * }
      * @returns { count:number, rows:users[] }
      */
-    async getAllUsersPagination(
-      data = {
-        light: false,
-        searchSring: '',
-        ban: false,
-        page: 1,
-        ids: []
-      }
-    ) {
+    async getAllUsersPagination(data: GetUsersDto) {
       const res = await Req(`api/users/pagination/all`, {
         method: 'post',
         headers: {
@@ -152,7 +148,7 @@ export const useUsersStore = defineStore('users', {
      * @todo удалить. нигде не используется.
      * @date 20.05.2024
      */
-    async deleteFIleForUser(data) {
+    async deleteFIleForUser(data: DeleteFileFromUserDto) {
       return await Req(`api/users/fileban`, {
         method: 'post',
         headers: {

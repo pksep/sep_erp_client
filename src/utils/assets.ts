@@ -43,6 +43,8 @@ export default function accessesFunction(path: string, accesses: any) {
     case '/detal/edit/false' || '/detal/edit/true' || '/detal/add':
       return accesses.baseDetal.changeEverything;
     // SCLAD
+    case '/racks/edit' || '/racks/create':
+      return true;
     case '/sclad':
       return accesses.sclad.read;
     case '/deficitizd':
@@ -73,6 +75,8 @@ export default function accessesFunction(path: string, accesses: any) {
       return accesses.sclad.childrens.stockOrderAssembly.read;
     case '/consumptionall':
       return accesses.sclad.childrens.averageConsumption.read;
+    case '/racks':
+      return true;
     case '/comingsclad':
       return accesses.sclad.childrens.receiptsWarehouseForSuppliersAndProduction
         .read;

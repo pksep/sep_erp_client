@@ -63,18 +63,22 @@
                 >
               </div>
               <table>
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr>
-                  <td>
-                    {{
-                      state.file[state.file_increment]
-                        ? state.file[state.file_increment].name
-                        : ''
-                    }}
-                  </td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      {{
+                        state.file[state.file_increment]
+                          ? state.file[state.file_increment].name
+                          : ''
+                      }}
+                    </td>
+                  </tr>
+                </tbody>
               </table>
               <div class="btn-control">
                 <button
@@ -367,6 +371,7 @@ const printAllDoc = () => {
 
 onMounted(async () => {
   usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  let file;
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {
@@ -376,6 +381,9 @@ onMounted(async () => {
     state.name = props.parametrs.name;
     state.version = props.parametrs.version;
     state.id = props.parametrs.id;
+    file = props.parametrs;
+  } else {
+    file = await filesStore.fetchFileById(props.parametrs.id);
   }
   if (props.parametrs && props.parametrs.responsible_user_id) {
     for (const user of state.getUsers) {
@@ -385,7 +393,6 @@ onMounted(async () => {
     }
   }
 
-  const file = props.parametrs;
   if (isArray(file)) state.file = file;
   else state.file.push(file);
 
