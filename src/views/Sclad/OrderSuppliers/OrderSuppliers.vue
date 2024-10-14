@@ -123,7 +123,7 @@
           <tbody v-for="work of state.getWorkings" :key="work">
             <tr class="td-row" @click="openWorkers(work)">
               <td class="center">
-                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+                1111 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
               <!-- Номер заказа -->
               <td class="center">{{ work.date_order }}</td>
@@ -366,8 +366,7 @@ const updateData = async () => {
       page: state.currentPage,
       searchString: state.searchString,
       typeFilter: state.select_nav,
-      isArchive: state.arhives,
-      dateRange: state.dateRange
+      isArchive: state.arhives
     });
   }
 

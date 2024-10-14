@@ -4,7 +4,7 @@
       <div class="left-block-bprovider">
         <div>
           <h3>База поставщиков</h3>
-          <div class="table-scroll">
+          <div>
             <TableProvider
               :materialProviders="state.materialProviders"
               @unmount="setProvider"

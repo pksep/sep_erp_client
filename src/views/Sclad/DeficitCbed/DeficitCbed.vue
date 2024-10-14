@@ -123,7 +123,7 @@
               </td>
               <td class="center">
                 {{
-                  returnFirstDate(cbed?.shipments) == '-'
+                  returnFirstDate(cbed?.shipments) === '-'
                     ? returnFirstDate(cbed?.workings)
                     : returnFirstDate(cbed?.shipments)
                 }}
@@ -190,7 +190,6 @@
               </td>
               <!-- Реальный остаток с учетом -->
               <td class="center min_width-100">{{}}</td>
-              <!-- Уровень компленктации -->
               <td
                 v-if="
                   cbed.production_ordered > 0 &&
@@ -394,7 +393,7 @@ const toProduction = (izd, e) => {
   e.classList.toggle('checkbox_block_select');
   let check = true;
   for (const izdd of state.toProductionArr) {
-    if (izdd.id == izd.id) {
+    if (izdd.id === izd.id) {
       state.toProductionArr = state.toProductionArr.filter(
         iz => iz.id != izd.id
       );

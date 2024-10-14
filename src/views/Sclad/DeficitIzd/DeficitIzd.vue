@@ -122,7 +122,7 @@
               </td>
               <td class="center">
                 {{
-                  returnFirstDate(product?.shipments) == '-'
+                  returnFirstDate(product?.shipments) === '-'
                     ? returnFirstDate(product?.workings)
                     : returnFirstDate(product?.shipments)
                 }}
@@ -390,7 +390,7 @@ const toProduction = (izd, e) => {
   e.classList.toggle('checkbox_block_select');
   let check = true;
   for (const izdd of state.toProductionArr) {
-    if (izdd.id == izd.id) {
+    if (izdd.id === izd.id) {
       state.toProductionArr = state.toProductionArr.filter(
         iz => iz.id != izd.id
       );

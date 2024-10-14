@@ -7,19 +7,27 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Отметка о выполнении</h3>
-        <div class="head_block" v-if="!props.update">
+        <div class="head_block">
           <div class="first_b">
-            <p>
+            <p class="obj_char">
               <span
-                >{{
-                  props.typeIzd === ProductionOperationType.assembly
+                >Тип:
+                {{
+                  state.typeIzdFromProps === ProductionOperationType.assembly
                     ? 'СБ:'
                     : 'Д'
                 }}
               </span>
-              <span style="font-weight: bold; margin-left: 10px">{{
-                state.objName
-              }}</span>
+              <span class="obj_name" @click="openChangeEntityPage">
+                <span
+                  >Наименование:
+                  {{ state.objName }}
+                </span>
+                <span
+                  >Обозначение:
+                  {{ state.objDesignation }}
+                </span>
+              </span>
             </p>
             <p class="flex_p">
               <span>Дата отметки: </span>
@@ -46,7 +54,7 @@
               >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
           </p>
-          <p>
+          <p v-if="!props.isHideComplet">
             <span>Выполнено: </span>
             <span style="font-weight: bold"
               >{{ state.objKolvoCreateInOperation }} из
@@ -83,7 +91,7 @@
             <span style="font-weight: bold"
               >Количество выполненных
               {{
-                props.typeIzd === ProductionOperationType.metalworking
+                state.typeIzdFromProps === ProductionOperationType.metalworking
                   ? 'деталей'
                   : 'сборочных единиц'
               }}:</span
@@ -206,14 +214,16 @@ import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import { ProductionOperationType } from '@/utils/enums/common';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum, openInNewTab } from '@/utils/methods';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const marksStore = useMarkStore();
 
 const props = withDefaults(defineProps<IModalMarkProps>(), {
-  update: false
+  update: false,
+  isHideComplet: false
 });
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -229,7 +239,7 @@ const state = reactive({
   minDet: 1,
   assembleId: null,
   metaloworkingId: null,
-
+  typeIzdFromProps: null,
   description: '',
   userId: 1,
   kol: 1,
@@ -238,7 +248,7 @@ const state = reactive({
   date: new Date().toLocaleDateString('ru-RU'),
   operation_id: null,
   userOptaions: [],
-
+  objDesignation: '',
   operationExecutionTime: {
     preTime: 0,
     helperTime: 0,
@@ -253,6 +263,20 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
+
+const openChangeEntityPage = () => {
+  switch (state.izd.entityType) {
+    case ActionObjectTypes.detal:
+      openInNewTab(`/detal/edit/false/${state.izd.entityId}`);
+      break;
+    case ActionObjectTypes.product:
+      openInNewTab(`/product/edit/false/${state.izd.entityId}`);
+      break;
+    case ActionObjectTypes.cbed:
+      openInNewTab(`/cbed/edit/false/${state.izd.entityId}`);
+      break;
+  }
+};
 
 const changeDatePicter = date => {
   state.date = date;
@@ -312,92 +336,73 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
-const updateVarilables = mark => {
-  state.date = mark.date_build;
-  state.kol = mark.kol;
-  state.description = mark.description;
-  state.userId = mark.user_id;
-  state.objMaxDet = 999999999;
-  state.brak = mark.brak;
-  state.executionTime = mark.execution_time;
-  state.operationExecutionTime = {
-    preTime: mark.operation_execution_time.preTime,
-    mainTime: mark.operation_execution_time.mainTime,
-    helperTime: mark.operation_execution_time.helperTime
-  };
-  state.operation_id = mark.oper_id;
-  state.userOptaions = state.getUsers;
-};
-
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
   if (props.update) {
     if (!props.markId) return destroyModalF();
-    const mark = await marksStore.fetchOneMark(props.markId);
-    state.loader = false;
-    return updateVarilables(mark);
+    state.izd = await marksStore.fetchOneMark(props.markId);
   } else {
-    await operationStore.getAllTypeOperations();
-
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
-      typeIzd: props.typeIzd,
-      tOperationId: props.tOperationId
+      typeIzd: props.typeIzd
     });
-    state.executionTime = Number(state.izd.generalCountTime);
-    state.operationExecutionTime.preTime = state.izd.current.preTime;
-    state.operationExecutionTime.mainTime = state.izd.current.mainTime;
-    state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-    // Сортируем пользователей по отношению к операции
-    for (const item of state.getTypeOperations) {
-      if (item.id === state.izd.tOperationId) {
-        const responsibleUsers = [];
-        const otherUsers = [];
-        for (const user of item.users) {
-          responsibleUsers.push({ used: true, ...user });
-        }
-
-        for (const user of state.getUsers) {
-          let find = false;
-          for (const userRes of responsibleUsers) {
-            if (userRes.id == user.id) find = true;
-          }
-          if (!find) otherUsers.push(user);
-        }
-
-        state.userOptaions = responsibleUsers.concat(otherUsers);
-        break;
-      }
-    }
-
-    if (state.izd?.entityName) {
-      state.objName = state.izd.entityName;
-      if (props.typeIzd === ProductionOperationType.assembly) {
-        state.assembleId = state.izd.id;
-      } else {
-        state.metaloworkingId = state.izd.id;
-      }
-    }
-    const countCreate = returnKolvoCreate(state.izd?.current || state.izd);
-    const actualCreateByOrder = moreMinusNum(
-      state.izd.kolvo_shipments - state.izd.kolvo_create
-    );
-    // Максимальное число которое может быть выполнено
-    state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
-    // Количество сделанных по операции
-    state.objKolvoCreateInOperation = countCreate;
-    // Количество всех сделанных по заказу
-    state.objKolvoAll = actualCreateByOrder;
-
-    state.operation_id = state.izd.operation_id || state.izd.current.id;
-
-    if (state.objMaxDet <= 0) state.minDet = 0;
-
-    state.loader = false;
   }
+  await operationStore.getAllTypeOperations();
+  state.typeIzdFromProps = state.izd.typeIzd;
+  state.executionTime = Number(state.izd.generalCountTime);
+  state.operationExecutionTime.preTime = state.izd.current.preTime;
+  state.operationExecutionTime.mainTime = state.izd.current.mainTime;
+  state.operationExecutionTime.helperTime = state.izd.current.helperTime;
+  // Сортируем пользователей по отношению к операции
+  for (const item of state.getTypeOperations) {
+    if (item.id === state.izd.tOperationId) {
+      const responsibleUsers = [];
+      const otherUsers = [];
+      for (const user of item.users) {
+        responsibleUsers.push({ used: true, ...user });
+      }
+
+      for (const user of state.getUsers) {
+        let find = false;
+        for (const userRes of responsibleUsers) {
+          if (userRes.id == user.id) find = true;
+        }
+        if (!find) otherUsers.push(user);
+      }
+
+      state.userOptaions = responsibleUsers.concat(otherUsers);
+      break;
+    }
+  }
+
+  if (state.izd?.entityName) {
+    state.objName = state.izd.entityName;
+    state.objDesignation = state.izd.entityDesignation;
+    if (state.typeIzdFromProps === ProductionOperationType.assembly) {
+      state.assembleId = state.izd.id;
+    } else {
+      state.metaloworkingId = state.izd.id;
+    }
+  }
+  const countCreate = returnKolvoCreate(state.izd?.current || state.izd);
+  const actualCreateByOrder = moreMinusNum(
+    state.izd.kolvo_shipments - state.izd.kolvo_create
+  );
+  // Максимальное число которое может быть выполнено
+  state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+  // Количество сделанных по операции
+  state.objKolvoCreateInOperation = countCreate;
+  // Количество всех сделанных по заказу
+  state.objKolvoAll = actualCreateByOrder;
+
+  state.operation_id = state.izd.operation_id || state.izd.current.id;
+
+  if (state.objMaxDet <= 0) state.minDet = 0;
+
+  state.loader = false;
 });
 </script>
 
@@ -419,6 +424,11 @@ textarea {
 .first_b {
   display: flex;
   justify-content: space-around;
+}
+
+.obj_char {
+  display: flex;
+  align-items: flex-start;
 }
 
 .first_b > p {
@@ -480,5 +490,14 @@ input[type='number'] {
 
 .table-time {
   width: 100%;
+}
+
+.obj_name {
+  font-weight: 600;
+  margin-left: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 </style>

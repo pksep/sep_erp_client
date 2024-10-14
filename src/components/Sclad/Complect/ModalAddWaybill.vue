@@ -168,10 +168,10 @@
                     class="td-row"
                     @click="openScladShipments(item)"
                   >
-                    <td class="center">№{{ item?.working?.number_order }}</td>
-                    <td class="center">
-                      {{ dateToFormat(item?.working?.date_shipments) }}
+                    <td colspan="2" class="center">
+                      №{{ item?.working?.number_order }}
                     </td>
+
                     <td class="center">{{ 'Склад' }}</td>
                     <td class="center">
                       {{ item.count_shipments - item.count_create }}
@@ -431,7 +431,6 @@
 
               <tbody>
                 <!-- Примечание -->
-                =======
                 <tr v-for="(det, inx) of state.detal" :key="det" class="td-row">
                   <td class="center">{{ inx + 1 }}</td>
                   <td class="center img_preload">

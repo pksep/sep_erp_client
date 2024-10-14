@@ -102,13 +102,6 @@
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
-              <td class="center">
-                {{
-                  returnShipmentsKolvo(works?.shipments) != '-'
-                    ? returnShipmentsKolvo(works?.shipments)
-                    : works.date_shipments
-                }}
-              </td>
               <!-- Дата прихода -->
               <td>В работе</td>
               <!-- Статус -->
@@ -172,13 +165,11 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan } from '@/utils/methods';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useWorkingStore } from '@/stores/working';
-
 const workingsStore = useWorkingStore();
 const materialStore = useMaterialStore();
 
@@ -231,10 +222,6 @@ const setMaterial = (material, span) => {
 
   state.span_material = eSelectSpan(state.span_material, span);
   state.material = material;
-};
-
-const returnShipmentsKolvo = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
 };
 
 const getComing = (mat, type) => {

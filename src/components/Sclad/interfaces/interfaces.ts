@@ -1,4 +1,5 @@
 import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -17,6 +18,7 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
+  isHideComplet?: boolean;
   operationId?: number;
   id?: number;
   typeIzd?: ProductionOperationType;
@@ -46,7 +48,7 @@ export interface IModalShipmentsToIzedProps {
 export interface IModalStartProductionProps {
   parametrs: {
     izd: any;
-    type: 'cbed' | 'detal' | 'prod';
+    type: ActionObjectTypes;
   };
 }
 

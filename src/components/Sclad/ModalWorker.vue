@@ -20,12 +20,6 @@
               <span style="font-weight: bold">{{ state.number_order }}</span>
             </span>
           </p>
-          <p>
-            <span> Дата план отгрузки: </span>
-            <span style="font-weight: bold">
-              {{ state.date_shipments || '-' }}
-            </span>
-          </p>
         </div>
         <div>
           <h3>Примечание</h3>
@@ -125,7 +119,7 @@
  */
 
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
@@ -148,7 +142,6 @@ const state = reactive({
   date_order: '',
   number_order: '',
   description: '',
-  date_shipments: '',
 
   komplect: [],
   middeware_komplect: [],
@@ -191,7 +184,6 @@ const init = () => {
   state.date_order = state.worker.date_order;
   state.number_order = state.worker.number_order;
   state.description = state.worker.description;
-  state.date_shipments = dateToFormat(state.worker.date_shipments);
 
   state.komplect = state.worker.items;
 };
