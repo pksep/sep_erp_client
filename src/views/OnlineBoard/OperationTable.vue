@@ -107,7 +107,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { dateToFormat } from '@/utils';
 import { WorkingType } from '@/stores/enums/production-task';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-leftToDoByMarks;
+
 const props = defineProps({
   items: {
     type: Array,
