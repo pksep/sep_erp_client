@@ -144,15 +144,8 @@ export const useDeficitStore = defineStore('deficit', {
             (copyDet[prefix_kolvo] + copyDet[prefix_working])
         );
       }
-      const sort = arr.sort((a, b) => {
-        const aDate = a.metaloworking?.shipment?.date_shipments;
-        const bDate = b.metaloworking?.shipment?.date_shipments;
-        if (!aDate) return 1;
-        if (!bDate) return -1;
-        return new Date(aDate).getTime() - new Date(bDate).getTime();
-      });
 
-      detalStore.setDetalMutation(sort);
+      detalStore.setDetalMutation(arr);
     },
     sortDeficit({ result, type }) {
       const cbedStore = useCbedStore();

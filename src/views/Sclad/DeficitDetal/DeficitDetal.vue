@@ -133,10 +133,8 @@
               </td>
               <td class="center">
                 {{
-                  detal.metaloworking?.shipment?.date_shipments
-                    ? dateToFormat(
-                        detal.metaloworking?.shipment?.date_shipments
-                      )
+                  detal.shipments[0]?.date_shipments
+                    ? dateToFormat(detal.shipments[0]?.date_shipments)
                     : '-'
                 }}
               </td>
