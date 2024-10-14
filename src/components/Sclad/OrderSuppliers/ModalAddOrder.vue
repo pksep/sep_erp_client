@@ -563,6 +563,14 @@ const unmount_start_production = () => {
 };
 
 const changeCountForObject = (val, el) => {
+  state.select_sclad_object = state.select_sclad_object.map(element => {
+    return element.id === el.id
+      ? {
+          ...el,
+          my_kolvo: Number(val)
+        }
+      : el;
+  });
   el.my_kolvo = Number(val);
 };
 
