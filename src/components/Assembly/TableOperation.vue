@@ -531,6 +531,7 @@ const state = reactive({
     parentId: null
   },
   cbedIds: [],
+  productIds: [],
   searchString: '',
 
   assemblyWorkings: [],
@@ -560,6 +561,7 @@ watch(
   async newVal => {
     state.loader = true;
     state.cbedIds = [];
+    state.productIds = [];
     assembleStore.clearAssemble();
     clearPaginationData();
     state.parentDataFromProps = newVal;
@@ -675,13 +677,17 @@ const getUserById = user_Id => {
   return '-';
 };
 
-const clearAllAssembly = async (data?: { cbedIds?: number[] }) => {
+const clearAllAssembly = async (data?: {
+  cbedIds?: number[];
+  productIds?: number[];
+}) => {
   assembleStore.clearAssemble();
   state.loader = true;
   state.parentDataFromProps = {
     parentType: null,
     parentId: null
   };
+  state.productIds = data?.productIds?.length ? data.productIds : [];
   state.cbedIds = data?.cbedIds?.length ? data.cbedIds : [];
   clearPaginationData();
   await initialAssembleTypeOperation();
@@ -702,6 +708,7 @@ const initialAssembleTypeOperation = async () => {
     page: state.currentPage,
     parentData: state.parentDataFromProps,
     cbedIds: state.cbedIds,
+    productIds: state.productIds,
     searchString: state.searchString,
     operationId: Number(props.type_operation_id),
     status: state.selectStatusOperationFromProps
