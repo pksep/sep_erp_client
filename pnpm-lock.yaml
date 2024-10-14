@@ -48,8 +48,8 @@ dependencies:
     specifier: ^1.6.0
     version: 1.6.0
   sep-yui:
-    specifier: ^0.0.56
-    version: 0.0.56(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7)
+    specifier: github:NPO-Automotive/sep_yui#rls
+    version: git@github.com+NPO-Automotive/sep_yui/46707afb11f3e1bc0bcf6faa9d21a7a545bc01b6(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7)
   simplebar:
     specifier: ^6.2.7
     version: 6.2.7
@@ -4609,23 +4609,6 @@ packages:
       - supports-color
     dev: false
 
-  /sep-yui@0.0.56(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7):
-    resolution: {integrity: sha512-NKFs7Jp7qsxqXMYFBo0a4Agp0we7ohic5RDZlg7honCWEqIyjwmOfI9ITtQFPT1w+NnClKDu+UdwZ/i82UB2JA==}
-    peerDependencies:
-      vue: '>=3'
-    dependencies:
-      '@fontsource-variable/inter': 5.0.21
-      '@storybook/addon-a11y': 8.3.1(storybook@8.3.1)
-      '@vueuse/core': 11.1.0(vue@3.3.7)
-      pinia: 2.1.7(typescript@4.5.5)(vue@3.3.7)
-      vue: 3.3.7(typescript@4.5.5)
-      vue3-perfect-scrollbar: 2.0.0(vue@3.3.7)
-    transitivePeerDependencies:
-      - '@vue/composition-api'
-      - storybook
-      - typescript
-    dev: false
-
   /serialize-svg-path@0.1.0:
     resolution: {integrity: sha512-LMZ0YVyo1xZrBGOf2PTMDYqIl5j5YhROr9jLUXROowaKdGZGmSw1mvVojiTes6Uula26MQEq18RyioiaGNRswA==}
     dev: false
@@ -5583,3 +5566,23 @@ packages:
   /yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
+
+  git@github.com+NPO-Automotive/sep_yui/46707afb11f3e1bc0bcf6faa9d21a7a545bc01b6(storybook@8.3.1)(typescript@4.5.5)(vue@3.3.7):
+    resolution: {commit: 46707afb11f3e1bc0bcf6faa9d21a7a545bc01b6, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
+    id: git@github.com+NPO-Automotive/sep_yui/46707afb11f3e1bc0bcf6faa9d21a7a545bc01b6
+    name: sep-yui
+    version: 0.0.55
+    peerDependencies:
+      vue: '>=3'
+    dependencies:
+      '@fontsource-variable/inter': 5.0.21
+      '@storybook/addon-a11y': 8.3.1(storybook@8.3.1)
+      '@vueuse/core': 11.1.0(vue@3.3.7)
+      pinia: 2.1.7(typescript@4.5.5)(vue@3.3.7)
+      vue: 3.3.7(typescript@4.5.5)
+      vue3-perfect-scrollbar: 2.0.0(vue@3.3.7)
+    transitivePeerDependencies:
+      - '@vue/composition-api'
+      - storybook
+      - typescript
+    dev: false
