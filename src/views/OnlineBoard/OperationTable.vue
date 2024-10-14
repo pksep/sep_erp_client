@@ -66,7 +66,10 @@
                   {{ operation.full_name }}
                 </strong>
               </p>
-              <span>{{ operation.markCreated }} из {{ item.actualCount }}</span>
+              <span
+                >{{ operation.markCreated }} из
+                {{ operation.actualCount }}</span
+              >
             </div>
           </td>
           <td class="center">-</td>
@@ -97,13 +100,14 @@ import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { leftToDoByMarks } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { dateToFormat } from '@/utils';
 import { WorkingType } from '@/stores/enums/production-task';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-
+leftToDoByMarks;
 const props = defineProps({
   items: {
     type: Array,
