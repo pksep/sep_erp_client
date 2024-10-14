@@ -180,6 +180,8 @@ function sortDateShipments(arr: any[]): any[] {
     el => returnShipmentsDate(el?.shipments) != '-'
   );
 
+  console.log(shipmentsData);
+
   let sort = shipmentsData.sort((a, b) => {
     const aa = returnShipmentsDate(a?.shipments);
     const bb = returnShipmentsDate(b?.shipments);

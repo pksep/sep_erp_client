@@ -52,10 +52,10 @@ export const useDeficitStore = defineStore('deficit', {
       return true;
     },
     async fetchDeficitDetal() {
-      const result = await Reqi(`api/deficits/detals`);
-      if (!result) return false;
-
-      this.sortDeficit({ result, type: 'detal' });
+      const res = await Req(`api/deficits/detals`);
+      if (!res) return false;
+      const result = await res.json();
+      this.sortDeficitByRelative(result);
       return true;
     },
 
@@ -124,6 +124,35 @@ export const useDeficitStore = defineStore('deficit', {
     },
     setDeficit(result) {
       this._deficit = result;
+    },
+    sortDeficitByRelative(arr) {
+      const detalStore = useDetalStore();
+
+      const prefix_kolvo = 'quantity';
+      const prefix_working = 'production_ordered';
+
+      for (const item of arr) {
+        const shipments_kolvo = 0;
+        const copyDet = Object.assign({}, item);
+
+        const deficit_by_sclad = Number(item?.deficit_by_sclad || 0);
+
+        copyDet.my_kolvo = moreMinusNum(
+          copyDet.min_remaining * 3 +
+            shipments_kolvo +
+            deficit_by_sclad -
+            (copyDet[prefix_kolvo] + copyDet[prefix_working])
+        );
+      }
+      const sort = arr.sort((a, b) => {
+        const aDate = a.metaloworking?.shipment?.date_shipments;
+        const bDate = b.metaloworking?.shipment?.date_shipments;
+        if (!aDate) return 1;
+        if (!bDate) return -1;
+        return new Date(aDate).getTime() - new Date(bDate).getTime();
+      });
+
+      detalStore.setDetalMutation(sort);
     },
     sortDeficit({ result, type }) {
       const cbedStore = useCbedStore();
