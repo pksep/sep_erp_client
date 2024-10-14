@@ -36,7 +36,7 @@
       <div class="shipments_block">
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['detal']"
+          :modelsInclude="['cbed', 'product']"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersWork"
           @update_data="clearAllAssembly"
@@ -180,7 +180,8 @@ const toSetOrders = async shipments => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
   await tableOperationRef.value.clearAllAssembly({
-    cbedIds: shipments.cbed_ids
+    cbedIds: shipments.cbed_ids,
+    productIds: [shipments.productId]
   });
   state.loader = false;
 };
@@ -188,7 +189,10 @@ const toSetOrders = async shipments => {
 const toSetOrdersWork = async work => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
-  await tableOperationRef.value.clearAllAssembly({ cbedIds: work.cbed_ids });
+  await tableOperationRef.value.clearAllAssembly({
+    cbedIds: work.cbed_ids,
+    productIds: work.product_ids
+  });
   state.loader = false;
 };
 
