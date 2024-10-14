@@ -29,36 +29,41 @@
         <div>
           <h3>Реквизиты</h3>
           <table class="recvizits">
-            <tr
-              v-for="(rek, index) in state.obj.rekvisit"
-              :key="rek.name + index"
-            >
-              <th>{{ rek.name }}</th>
-              <td class="td-row">
-                <input
-                  type="text"
-                  class="rek"
-                  :value="rek.description"
-                  @change="
-                    e => changeRek((e.target as HTMLInputElement).value, index)
-                  "
-                />
-              </td>
-            </tr>
+            <tbody>
+              <tr
+                v-for="(rek, index) in state.obj.rekvisit"
+                :key="rek.name + index"
+              >
+                <th>{{ rek.name }}</th>
+                <td class="td-row">
+                  <input
+                    type="text"
+                    class="rek"
+                    :value="rek.description"
+                    @change="
+                      e =>
+                        changeRek((e.target as HTMLInputElement).value, index)
+                    "
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div>
           <h3>Контакты</h3>
           <table class="recvizits">
-            <tr
-              class="td-row"
-              v-for="(cont, index) in state.obj.contact"
-              :key="cont"
-              @click="getContact(cont, index)"
-            >
-              <th v-text="cont.initial"></th>
-              <td v-text="cont.description"></td>
-            </tr>
+            <tbody>
+              <tr
+                class="td-row"
+                v-for="(cont, index) in state.obj.contact"
+                :key="cont"
+                @click="getContact(cont, index)"
+              >
+                <th v-text="cont.initial"></th>
+                <td v-text="cont.description"></td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small" @click="delContact" v-if="state.contact">
@@ -98,17 +103,21 @@
           </div>
           <h3>Документы</h3>
           <table style="width: 100%">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.obj.documents"
-              :key="doc"
-              @click="clickDoc(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="td-row"
+                v-for="doc in state.obj.documents"
+                :key="doc"
+                @click="clickDoc(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div style="height: 50px">
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
@@ -128,16 +137,20 @@
           <h3>Добавленные материалы</h3>
           <div>
             <table style="width: 100%">
-              <tr>
-                <th>Наименование</th>
-              </tr>
-              <tr
-                v-for="material of state.materialList"
-                :key="material"
-                class="td-row"
-              >
-                <td>{{ material.name }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="material of state.materialList"
+                  :key="material"
+                  class="td-row"
+                >
+                  <td>{{ material.name }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -148,12 +161,16 @@
           </h3>
           <div>
             <table style="width: 100%">
-              <tr>
-                <th>Наименование</th>
-              </tr>
-              <tr v-for="tool of state.toolList" :key="tool" class="td-row">
-                <td>{{ tool.name }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="tool of state.toolList" :key="tool" class="td-row">
+                  <td>{{ tool.name }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -164,16 +181,20 @@
           </h3>
           <div>
             <table style="width: 100%">
-              <tr>
-                <th>Наименование</th>
-              </tr>
-              <tr
-                v-for="equipment of state.equipmentList"
-                :key="equipment"
-                class="td-row"
-              >
-                <td>{{ equipment.name }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="equipment of state.equipmentList"
+                  :key="equipment"
+                  class="td-row"
+                >
+                  <td>{{ equipment.name }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>

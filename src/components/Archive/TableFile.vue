@@ -23,22 +23,24 @@
           </td>
         </tr>
       </tbody>
-      <tr
-        v-for="(file, inx) in filesStore.filesByParams"
-        :key="file"
-        class="td-row"
-        @click="e => setObject(file, (e.target as HTMLElement).parentElement)"
-        :class="file.ban ? 'del_background' : ''"
-        :style="file.ava ? 'background: orange;' : ''"
-      >
-        <td class="center" style="width: 10px">{{ inx + 1 }}</td>
-        <td style="width: 10px">{{ file.type }}</td>
-        <td width="400px">{{ file.name }}</td>
-        <td width="100px">
-          {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
-        </td>
-        <td class="width-350">{{ file.description }}</td>
-      </tr>
+      <tbody>
+        <tr
+          v-for="(file, inx) in filesStore.filesByParams"
+          :key="file"
+          class="td-row"
+          @click="e => setObject(file, (e.target as HTMLElement).parentElement)"
+          :class="file.ban ? 'del_background' : ''"
+          :style="file.ava ? 'background: orange;' : ''"
+        >
+          <td class="center" style="width: 10px">{{ inx + 1 }}</td>
+          <td style="width: 10px">{{ file.type }}</td>
+          <td width="400px">{{ file.name }}</td>
+          <td width="100px">
+            {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
+          </td>
+          <td class="width-350">{{ file.description }}</td>
+        </tr>
+      </tbody>
     </table>
   </div>
   <Loader v-if="state.loader" />

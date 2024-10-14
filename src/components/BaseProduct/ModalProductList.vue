@@ -7,38 +7,46 @@
         <div class="block">
           <h3>Изделие</h3>
           <table>
-            <tr>
-              <th>Артикул</th>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th style="width: 50px">Кол-во на изделие</th>
-            </tr>
-            <tr v-for="product of props.products" :key="product.id">
-              <td>{{ product.articl }}</td>
-              <td>{{ product.name }}</td>
-              <td>шт</td>
-              <td class="center">
-                {{ parseIzd(product) }}
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th style="width: 50px">Кол-во на изделие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="product of props.products" :key="product.id">
+                <td>{{ product.articl }}</td>
+                <td>{{ product.name }}</td>
+                <td>шт</td>
+                <td class="center">
+                  {{ parseIzd(product) }}
+                </td>
+              </tr>
+            </tbody>
           </table>
           <div>
             <h3>Сборочная единица</h3>
             <table>
-              <tr>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во на изделие</th>
-              </tr>
-              <tr v-for="cbed of props.cbeds" :key="cbed.id">
-                <td>{{ cbed.designation }}</td>
-                <td>{{ cbed.name }}</td>
-                <td>шт</td>
-                <td class="center">
-                  {{ parseIzd(cbed) }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во на изделие</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="cbed of props.cbeds" :key="cbed.id">
+                  <td>{{ cbed.designation }}</td>
+                  <td>{{ cbed.name }}</td>
+                  <td>шт</td>
+                  <td class="center">
+                    {{ parseIzd(cbed) }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>

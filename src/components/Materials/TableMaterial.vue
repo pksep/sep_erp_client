@@ -29,26 +29,27 @@
           </tr>
         </tbody>
         <MiniLoader v-if="state.loader" />
-        <tr
-          v-else
-          v-for="mat in items"
-          :class="`td-row ${mat?.ban ? 'del_background' : ''} ${state.activeTd === mat.id ? 'td-row-all' : ''}`"
-          :key="mat.id"
-          @click="
-            e => {
-              emit('clickMat', mat, type);
-              active(mat.id);
-            }
-          "
-        >
-          <td>
-            {{ mat.name
-            }}<span class="exclamation_item" v-if="mat.attention">!</span>
-          </td>
-        </tr>
-        <tr>
-          <td>...</td>
-        </tr>
+        <tbody v-else>
+          <tr
+            v-for="mat in items"
+            :class="`td-row ${mat?.ban ? 'del_background' : ''} ${state.activeTd === mat.id ? 'td-row-all' : ''}`"
+            :key="mat.id"
+            @click="
+              e => {
+                emit('clickMat', mat, type);
+                active(mat.id);
+              }
+            "
+          >
+            <td>
+              {{ mat.name
+              }}<span class="exclamation_item" v-if="mat.attention">!</span>
+            </td>
+          </tr>
+          <tr>
+            <td>...</td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>

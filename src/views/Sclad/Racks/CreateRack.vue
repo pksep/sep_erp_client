@@ -40,57 +40,61 @@
       </div>
       <div class="table">
         <table class="center">
-          <tr>
-            <th
-              class="width"
-              v-for="index in state.shelfs[0].cells.length + 1"
-              :key="index"
-            >
-              <template v-if="index === 1"> Ширина/Высота </template>
-              <template v-else>
-                №{{ index - 1 }}
-                <input
-                  class="input"
-                  id="y-size"
-                  type="number"
-                  @input="
-                    event => {
-                      validateWidth(event, index - 2);
-                    }
-                  "
-                  :value="state.shelfs[0].cells[index - 2].width"
-                />
-              </template>
-            </th>
-          </tr>
-          <tr v-for="yIndex in state.shelfs.length" :key="`${yIndex}-y`">
-            <td
-              v-for="xIndex in state.shelfs[0].cells.length + 1"
-              :key="`${xIndex}-x`"
-            >
-              <template v-if="xIndex === 1">
-                <input
-                  class="input"
-                  id="y-size"
-                  type="number"
-                  @input="
-                    event => {
-                      validateHeigth(event, yIndex - 1);
-                    }
-                  "
-                  :value="state.shelfs[yIndex - 1].height"
-                />
-              </template>
-              <template v-else>
-                П{{ state.shelfs.length - (yIndex - 1) }}-{{
-                  xIndex - 1
-                }}
-                В/Ш-{{ state.shelfs[yIndex - 1].height }}/{{
-                  state.shelfs[0].cells[xIndex - 2].width
-                }}
-              </template>
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th
+                class="width"
+                v-for="index in state.shelfs[0].cells.length + 1"
+                :key="index"
+              >
+                <template v-if="index === 1"> Ширина/Высота </template>
+                <template v-else>
+                  №{{ index - 1 }}
+                  <input
+                    class="input"
+                    id="y-size"
+                    type="number"
+                    @input="
+                      event => {
+                        validateWidth(event, index - 2);
+                      }
+                    "
+                    :value="state.shelfs[0].cells[index - 2].width"
+                  />
+                </template>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="yIndex in state.shelfs.length" :key="`${yIndex}-y`">
+              <td
+                v-for="xIndex in state.shelfs[0].cells.length + 1"
+                :key="`${xIndex}-x`"
+              >
+                <template v-if="xIndex === 1">
+                  <input
+                    class="input"
+                    id="y-size"
+                    type="number"
+                    @input="
+                      event => {
+                        validateHeigth(event, yIndex - 1);
+                      }
+                    "
+                    :value="state.shelfs[yIndex - 1].height"
+                  />
+                </template>
+                <template v-else>
+                  П{{ state.shelfs.length - (yIndex - 1) }}-{{
+                    xIndex - 1
+                  }}
+                  В/Ш-{{ state.shelfs[yIndex - 1].height }}/{{
+                    state.shelfs[0].cells[xIndex - 2].width
+                  }}
+                </template>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="btn-control">

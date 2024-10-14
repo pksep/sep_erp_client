@@ -27,90 +27,92 @@
               </th>
             </tr>
           </tbody>
-          <tr
-            v-for="(prod, inx) of props.items"
-            :key="prod"
-            :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
-          >
-            <td
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+          <tbody>
+            <tr
+              v-for="(prod, inx) of props.items"
+              :key="prod"
+              :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
             >
-              <p
-                class="checkbox_block"
-                @click="
-                  () => {
-                    emit('unmountReturnObject', prod);
-                  }
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p
+                  class="checkbox_block"
+                  @click="
+                    () => {
+                      emit('unmountReturnObject', prod);
+                    }
+                  "
+                ></p>
+              </td>
+              <td>
+                {{ prod.designation || '-' }}
+              </td>
+              <!-- Обозначение -->
+              <td class="td-row" @click="showInformIzdel(prod, prod.type)">
+                {{ prod.name || '-' }}
+              </td>
+              <td class="center">
+                {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
+                {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
+              </td>
+              <!-- Заказано/Сделано/Осталось -->
+              <td class="center">шт</td>
+              <!-- ЕИ -->
+              <td class="center">
+                {{
+                  prod.type == PositionItemType.cbed
+                    ? 'СБ'
+                    : prod.type == PositionItemType.prod
+                      ? 'Изд.'
+                      : prod.type == PositionItemType.detal
+                        ? 'Д'
+                        : '-'
+                }}
+              </td>
+              <td>
+                <input
+                  type="number"
+                  @change="
+                    e =>
+                      editKol(
+                        inx,
+                        (e.target as HTMLInputElement).value,
+                        props.items
+                      )
+                  "
+                  min="0"
+                  :value="prod.kol"
+                  :max="getMaxValue(prod)"
+                />
+              </td>
+              <!-- Кол-во/План приход -->
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="returnShipmentsDateModal(prod)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Заказы -->
+              <td
+                :class="
+                  returnAStatus(
+                    Number(precentWorksAsOperation(prod)) < 100
+                      ? statusWorkingsEnum.process
+                      : prod?.status,
+                    precentWorksAsOperation(prod)
+                  ) + ' tooltip center'
                 "
-              ></p>
-            </td>
-            <td>
-              {{ prod.designation || '-' }}
-            </td>
-            <!-- Обозначение -->
-            <td class="td-row" @click="showInformIzdel(prod, prod.type)">
-              {{ prod.name || '-' }}
-            </td>
-            <td class="center">
-              {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
-              {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
-            </td>
-            <!-- Заказано/Сделано/Осталось -->
-            <td class="center">шт</td>
-            <!-- ЕИ -->
-            <td class="center">
-              {{
-                prod.type == PositionItemType.cbed
-                  ? 'СБ'
-                  : prod.type == PositionItemType.prod
-                    ? 'Изд.'
-                    : prod.type == PositionItemType.detal
-                      ? 'Д'
-                      : '-'
-              }}
-            </td>
-            <td>
-              <input
-                type="number"
-                @change="
-                  e =>
-                    editKol(
-                      inx,
-                      (e.target as HTMLInputElement).value,
-                      props.items
-                    )
-                "
-                min="0"
-                :value="prod.kol"
-                :max="getMaxValue(prod)"
-              />
-            </td>
-            <!-- Кол-во/План приход -->
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(prod)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Заказы -->
-            <td
-              :class="
-                returnAStatus(
-                  Number(precentWorksAsOperation(prod)) < 100
-                    ? statusWorkingsEnum.process
-                    : prod?.status,
-                  precentWorksAsOperation(prod)
-                ) + ' tooltip center'
-              "
-            >
-              {{ precentWorksAsOperation(prod) }}%
-            </td>
-            <!-- процент готовности -->
-            <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
-          </tr>
+              >
+                {{ precentWorksAsOperation(prod) }}%
+              </td>
+              <!-- процент готовности -->
+              <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>

@@ -46,47 +46,49 @@
 
       <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
         <table>
-          <tr class="fixed_table_85">
-            <th rowspan="3">
-              <unicon name="check" fill="royalblue" />
-            </th>
-            <th rowspan="3">№</th>
-            <th rowspan="3">Изображение</th>
-            <th rowspan="3">Тип</th>
-            <th rowspan="3">Обозначение</th>
-            <th rowspan="3">Наименование</th>
-            <th rowspan="3">Заказано</th>
-            <th rowspan="3">Планируемая отгрузка</th>
-            <th colspan="17">Наборы</th>
-          </tr>
-          <tr class="fixed_table_85-1">
-            <th rowspan="2">Надо собрать</th>
-            <th rowspan="2">Собрано</th>
-            <th colspan="6">Инфо о сборке набора</th>
+          <thead>
+            <tr class="fixed_table_85">
+              <th rowspan="3">
+                <unicon name="check" fill="royalblue" />
+              </th>
+              <th rowspan="3">№</th>
+              <th rowspan="3">Изображение</th>
+              <th rowspan="3">Тип</th>
+              <th rowspan="3">Обозначение</th>
+              <th rowspan="3">Наименование</th>
+              <th rowspan="3">Заказано</th>
+              <th rowspan="3">Планируемая отгрузка</th>
+              <th colspan="17">Наборы</th>
+            </tr>
+            <tr class="fixed_table_85-1">
+              <th rowspan="2">Надо собрать</th>
+              <th rowspan="2">Собрано</th>
+              <th colspan="6">Инфо о сборке набора</th>
 
-            <th rowspan="2">Осталось собрать</th>
-            <th rowspan="2">На складе</th>
-            <th rowspan="2">Передано на сборку</th>
-            <th rowspan="2">Осталось передать</th>
-            <th rowspan="2" colspan="4">Инфо об отгрузке</th>
-          </tr>
-          <tr class="fixed_table_85-2">
-            <th>Кол-во</th>
-            <th>№ Заказа</th>
-            <th>№ Комплектации</th>
-            <th>Сотрудник</th>
-            <th>Информация</th>
-            <th>Отгружено по набору</th>
-          </tr>
-          <tr>
-            <th colspan="7">
-              <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount="keySearch"
-              />
-            </th>
-            <th colspan="17"></th>
-          </tr>
+              <th rowspan="2">Осталось собрать</th>
+              <th rowspan="2">На складе</th>
+              <th rowspan="2">Передано на сборку</th>
+              <th rowspan="2">Осталось передать</th>
+              <th rowspan="2" colspan="4">Инфо об отгрузке</th>
+            </tr>
+            <tr class="fixed_table_85-2">
+              <th>Кол-во</th>
+              <th>№ Заказа</th>
+              <th>№ Комплектации</th>
+              <th>Сотрудник</th>
+              <th>Информация</th>
+              <th>Отгружено по набору</th>
+            </tr>
+            <tr>
+              <th colspan="7">
+                <Search
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount="keySearch"
+                />
+              </th>
+              <th colspan="17"></th>
+            </tr>
+          </thead>
           <tbody v-for="(ass, inx) of state.getAssembles" :key="ass.id">
             <tr @click="selectObject(ass)" class="td-row">
               <td :rowspan="kitsLength(ass) + 1">

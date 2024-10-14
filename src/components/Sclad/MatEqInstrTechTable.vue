@@ -2,159 +2,175 @@
   <div>
     <div class="scroll-table table_material">
       <table style="width: 200px">
-        <tr>
-          <th>Категория</th>
-        </tr>
-        <tr
-          :class="`td-row ${state.select_type == 'all' ? 'td-row-all' : ''}`"
-          @click="e => getCategory('all')"
-        >
-          <td>Все</td>
-        </tr>
-        <tr
-          :class="`td-row ${state.select_type == 'material' ? 'td-row-all' : ''}`"
-          @click="e => getCategory('material')"
-        >
-          <td>Материалы</td>
-        </tr>
-        <tr
-          :class="`td-row ${state.select_type == 'instrument' ? 'td-row-all' : ''}`"
-          @click="e => getCategory('instrument')"
-        >
-          <td>Инструмент</td>
-        </tr>
-        <tr
-          :class="`td-row ${state.select_type == 'equipment' ? 'td-row-all' : ''}`"
-          @click="e => getCategory('equipment')"
-        >
-          <td>Обдование</td>
-        </tr>
-        <tr
-          :class="`td-row ${state.select_type == 'tech' ? 'td-row-all' : ''}`"
-          @click="e => getCategory('tech')"
-        >
-          <td>Техника и Инвенарь</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Категория</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            :class="`td-row ${state.select_type == 'all' ? 'td-row-all' : ''}`"
+            @click="e => getCategory('all')"
+          >
+            <td>Все</td>
+          </tr>
+          <tr
+            :class="`td-row ${state.select_type == 'material' ? 'td-row-all' : ''}`"
+            @click="e => getCategory('material')"
+          >
+            <td>Материалы</td>
+          </tr>
+          <tr
+            :class="`td-row ${state.select_type == 'instrument' ? 'td-row-all' : ''}`"
+            @click="e => getCategory('instrument')"
+          >
+            <td>Инструмент</td>
+          </tr>
+          <tr
+            :class="`td-row ${state.select_type == 'equipment' ? 'td-row-all' : ''}`"
+            @click="e => getCategory('equipment')"
+          >
+            <td>Обдование</td>
+          </tr>
+          <tr
+            :class="`td-row ${state.select_type == 'tech' ? 'td-row-all' : ''}`"
+            @click="e => getCategory('tech')"
+          >
+            <td>Техника и Инвенарь</td>
+          </tr>
+        </tbody>
       </table>
 
       <table style="width: 150px">
-        <tr>
-          <th>Тип</th>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="typ of state.allTypeMaterials"
-          :key="typ"
-          @click="e => clickToSort(e.target, typ, 'type', 'material')"
-        >
-          <td>{{ typ.name }}</td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="typ of state.allEquipmentType"
-          :key="typ"
-          @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
-        >
-          <td>{{ typ.name }}</td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="typ of state.allTypeInstrument"
-          :key="typ"
-          @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
-        >
-          <td>{{ typ.name }}</td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="typ of state.getTypeInventary"
-          :key="typ"
-          @click="e => clickToSort(e.target, typ, 'type', 'tech')"
-        >
-          <td>{{ typ.name }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Тип</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="td-row"
+            v-for="typ of state.allTypeMaterials"
+            :key="typ"
+            @click="e => clickToSort(e.target, typ, 'type', 'material')"
+          >
+            <td>{{ typ.name }}</td>
+          </tr>
+          <tr
+            class="td-row"
+            v-for="typ of state.allEquipmentType"
+            :key="typ"
+            @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
+          >
+            <td>{{ typ.name }}</td>
+          </tr>
+          <tr
+            class="td-row"
+            v-for="typ of state.allTypeInstrument"
+            :key="typ"
+            @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
+          >
+            <td>{{ typ.name }}</td>
+          </tr>
+          <tr
+            class="td-row"
+            v-for="typ of state.getTypeInventary"
+            :key="typ"
+            @click="e => clickToSort(e.target, typ, 'type', 'tech')"
+          >
+            <td>{{ typ.name }}</td>
+          </tr>
+        </tbody>
       </table>
 
       <table style="width: 150px">
-        <tr>
-          <th>Подтип</th>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="p_type of state.allSubTypeMaterial"
-          :key="p_type"
-          @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
-        >
-          <td>{{ p_type.name }}</td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="p_type of state.allEquipmentSubtype"
-          :key="p_type"
-          @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
-        >
-          <td>{{ p_type.name }}</td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="p_type of state.allSubtypeInstrument"
-          :key="p_type"
-          @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
-        >
-          <td>{{ p_type.name }}</td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="p_type of state.getSubtypeInventary"
-          :key="p_type"
-          @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
-        >
-          <td>{{ p_type.name }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Подтип</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="td-row"
+            v-for="p_type of state.allSubTypeMaterial"
+            :key="p_type"
+            @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
+          >
+            <td>{{ p_type.name }}</td>
+          </tr>
+          <tr
+            class="td-row"
+            v-for="p_type of state.allEquipmentSubtype"
+            :key="p_type"
+            @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
+          >
+            <td>{{ p_type.name }}</td>
+          </tr>
+          <tr
+            class="td-row"
+            v-for="p_type of state.allSubtypeInstrument"
+            :key="p_type"
+            @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
+          >
+            <td>{{ p_type.name }}</td>
+          </tr>
+          <tr
+            class="td-row"
+            v-for="p_type of state.getSubtypeInventary"
+            :key="p_type"
+            @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
+          >
+            <td>{{ p_type.name }}</td>
+          </tr>
+        </tbody>
       </table>
 
       <table>
-        <tr>
-          <th>Наименование</th>
-        </tr>
-        <tr>
-          <Search
-            :placeholder="`Поиск по наименованиям`"
-            @unmount="keySearch"
-          />
-        </tr>
-        <tr
-          v-for="subtypeMaterial of state.getAllMaterials"
-          :key="subtypeMaterial"
-        >
-          <td
-            @click="e => setProd(subtypeMaterial, e.target, 'mat')"
-            class="td-row"
+        <thead>
+          <tr>
+            <th>Наименование</th>
+          </tr>
+          <tr>
+            <Search
+              :placeholder="`Поиск по наименованиям`"
+              @unmount="keySearch"
+            />
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="subtypeMaterial of state.getAllMaterials"
+            :key="subtypeMaterial"
           >
-            {{ subtypeMaterial.name }}
-          </td>
-        </tr>
-        <tr v-for="instrument of state.allInstruments" :key="instrument">
-          <td
-            @click="e => setProd(instrument, e.target, 'tools')"
-            class="td-row"
-          >
-            {{ instrument.name }}
-          </td>
-        </tr>
-        <tr v-for="equipment of state.allEquipment" :key="equipment">
-          <td @click="e => setProd(equipment, e.target, 'eq')" class="td-row">
-            {{ equipment.name }}
-          </td>
-        </tr>
-        <tr v-for="inventary of state.getInventary" :key="inventary">
-          <td
-            @click="e => setProd(inventary, e.target, 'inventary')"
-            class="td-row"
-          >
-            {{ inventary.name }}
-          </td>
-        </tr>
+            <td
+              @click="e => setProd(subtypeMaterial, e.target, 'mat')"
+              class="td-row"
+            >
+              {{ subtypeMaterial.name }}
+            </td>
+          </tr>
+          <tr v-for="instrument of state.allInstruments" :key="instrument">
+            <td
+              @click="e => setProd(instrument, e.target, 'tools')"
+              class="td-row"
+            >
+              {{ instrument.name }}
+            </td>
+          </tr>
+          <tr v-for="equipment of state.allEquipment" :key="equipment">
+            <td @click="e => setProd(equipment, e.target, 'eq')" class="td-row">
+              {{ equipment.name }}
+            </td>
+          </tr>
+          <tr v-for="inventary of state.getInventary" :key="inventary">
+            <td
+              @click="e => setProd(inventary, e.target, 'inventary')"
+              class="td-row"
+            >
+              {{ inventary.name }}
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
 

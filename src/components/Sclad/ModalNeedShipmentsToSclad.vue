@@ -20,21 +20,23 @@
 
         <div>
           <table>
-            <tr>
-              <th rowspan="2">№</th>
-              <th rowspan="2">Тип</th>
-              <th rowspan="2">Обозначение</th>
-              <th rowspan="2">Наименование</th>
-              <th rowspan="2">Заказы</th>
-              <th colspan="2">Кол-во</th>
-              <th>Потребность</th>
-              <th rowspan="2">Итого по заказам склада</th>
-            </tr>
-            <tr>
-              <th>ЗП</th>
-              <th>ЗС</th>
-              <th>На 1 шт</th>
-            </tr>
+            <thead>
+              <tr>
+                <th rowspan="2">№</th>
+                <th rowspan="2">Тип</th>
+                <th rowspan="2">Обозначение</th>
+                <th rowspan="2">Наименование</th>
+                <th rowspan="2">Заказы</th>
+                <th colspan="2">Кол-во</th>
+                <th>Потребность</th>
+                <th rowspan="2">Итого по заказам склада</th>
+              </tr>
+              <tr>
+                <th>ЗП</th>
+                <th>ЗС</th>
+                <th>На 1 шт</th>
+              </tr>
+            </thead>
             <tbody v-for="(item, inx) of state.parents" :key="item.id">
               <tr
                 class="td-row"

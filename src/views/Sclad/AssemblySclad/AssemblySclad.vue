@@ -14,278 +14,284 @@
       />
       <div class="table-scroll" style="margin-left: 5px">
         <table id="tablebody">
-          <tr class="fixed_table_85">
-            <th id="th1">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th1')"
-                @change="thToggleShow('th1')"
-              />№
-            </th>
-            <th id="th2">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th2')"
-                @change="thToggleShow('th2')"
-              />Изображение
-            </th>
-            <th id="th3">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th3')"
-                @change="thToggleShow('th3')"
-              />Тип
-            </th>
-            <th id="th4">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th4')"
-                @change="thToggleShow('th4')"
-              />Обозначение
-            </th>
-            <th id="th5">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th5')"
-                @change="thToggleShow('th5')"
-              />Наименование
-            </th>
-            <th id="th6">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th6')"
-                @change="thToggleShow('th6')"
-              />Заказано
-            </th>
-            <th id="th7">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th7')"
-                @change="thToggleShow('th7')"
-              />Дата план. отгрузки
-            </th>
-            <th id="th8">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th8')"
-                @change="thToggleShow('th8')"
-              />Заказы
-            </th>
-            <th id="th9">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th9')"
-                @change="thToggleShow('th9')"
-              />Потребность по заказам покупателя
-            </th>
-            <th id="th10">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th10')"
-                @change="thToggleShow('th10')"
-              />Дефицит с уч. мин. остатка
-            </th>
-            <th id="th11">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th11')"
-                @change="thToggleShow('th11')"
-              />Кол-во на складе
-            </th>
-            <th id="th12">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th12')"
-                @change="thToggleShow('th12')"
-              />Операции
-            </th>
-            <th id="th13">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th13')"
-                @change="thToggleShow('th13')"
-              />Готовность в %
-            </th>
-            <th id="th14">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th14')"
-                @change="thToggleShow('th14')"
-              />Редактировать
-            </th>
-            <th style="cursor: pointer" id="th15">
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="state.starting_print"
-                :checked="showOrHiddenTh('th15')"
-                @change="thToggleShow('th15')"
-              />
-              <unicon
-                name="check"
-                fill="royalblue"
-                v-if="!state.seleciton_tr.length"
-                @click="selectAllObject('add')"
-              />
-              <unicon
-                name="times"
-                fill="red"
-                v-else
-                @click="selectAllObject('clear')"
-              />
-            </th>
-          </tr>
-          <tr id="search_th">
-            <th colspan="5">
-              <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
-                @unmount="keySearch"
-              />
-            </th>
-            <th colspan="13"></th>
-          </tr>
-
-          <tr
-            v-for="(assemble, inx) of state.getAssembles"
-            :key="assemble"
-            @click="
-              e => setObject(assemble, (e.target as HTMLElement).parentElement)
-            "
-            @dblclick="openIzd(assemble)"
-            class="td-row"
-          >
-            <td class="center" id="th1">
-              {{ inx + 1 }}
-            </td>
-            <td class="center" id="th2">
-              <img
-                v-if="assemble?.cbed?.ava_path"
-                width="100"
-                height="100"
-                :src="state.pathCDN + assemble?.cbed?.ava_path"
-                alt=""
-              />
-              <img
-                v-else
-                width="100"
-                height="100"
-                src="@/assets/img/not_fount_img.jpg"
-                alt=""
-              />
-            </td>
-            <td class="center" id="th3">
-              <strong>{{ assemble.type_izd == 'prod' ? 'Изд.' : 'СБ' }}</strong>
-            </td>
-            <td npo-copy npo-copy-content id="th4">
-              {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
-            </td>
-            <td npo-copy npo-copy-content id="th5">
-              {{ assemble?.cbed?.name || 'Нет наименования' }}
-            </td>
-            <td class="center tooltip" id="th6">
-              {{
-                moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
-              }}
-            </td>
-            <!-- Заказано -->
-            <td class="center" id="th7">
-              {{ compareShipmentWorkingDate(assemble) }}
-            </td>
-            <!-- Дата план. отгрузки -->
-            <td class="center" id="th8">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="
-                  returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
-                "
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Заказы -->
-            <td class="center" id="th9">
-              {{ assemble?.cbed?.shipments_kolvo }}
-            </td>
-            <!-- Потребность по заказам покупателя -->
-            <td class="center" id="th10">
-              {{ returnDificits(assemble?.cbed) }}
-            </td>
-            <!-- Дефицит с уч. мин. остатка -->
-            <td class="center" id="th11">
-              {{ assemble.cbed?.quantity }}
-            </td>
-            <!-- Кол-во на складе -->
-            <td class="center" id="th12">
-              <p>{{ showOperationLength(assemble) }}</p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(assemble)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Операции -->
-            <td
-              v-if="assemble.precentCreated >= 100"
-              id="th13"
-              :class="'success_operation tooltip center'"
+          <thead>
+            <tr class="fixed_table_85">
+              <th id="th1">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th1')"
+                  @change="thToggleShow('th1')"
+                />№
+              </th>
+              <th id="th2">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th2')"
+                  @change="thToggleShow('th2')"
+                />Изображение
+              </th>
+              <th id="th3">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th3')"
+                  @change="thToggleShow('th3')"
+                />Тип
+              </th>
+              <th id="th4">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th4')"
+                  @change="thToggleShow('th4')"
+                />Обозначение
+              </th>
+              <th id="th5">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th5')"
+                  @change="thToggleShow('th5')"
+                />Наименование
+              </th>
+              <th id="th6">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th6')"
+                  @change="thToggleShow('th6')"
+                />Заказано
+              </th>
+              <th id="th7">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th7')"
+                  @change="thToggleShow('th7')"
+                />Дата план. отгрузки
+              </th>
+              <th id="th8">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th8')"
+                  @change="thToggleShow('th8')"
+                />Заказы
+              </th>
+              <th id="th9">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th9')"
+                  @change="thToggleShow('th9')"
+                />Потребность по заказам покупателя
+              </th>
+              <th id="th10">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th10')"
+                  @change="thToggleShow('th10')"
+                />Дефицит с уч. мин. остатка
+              </th>
+              <th id="th11">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th11')"
+                  @change="thToggleShow('th11')"
+                />Кол-во на складе
+              </th>
+              <th id="th12">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th12')"
+                  @change="thToggleShow('th12')"
+                />Операции
+              </th>
+              <th id="th13">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th13')"
+                  @change="thToggleShow('th13')"
+                />Готовность в %
+              </th>
+              <th id="th14">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th14')"
+                  @change="thToggleShow('th14')"
+                />Редактировать
+              </th>
+              <th style="cursor: pointer" id="th15">
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th15')"
+                  @change="thToggleShow('th15')"
+                />
+                <unicon
+                  name="check"
+                  fill="royalblue"
+                  v-if="!state.seleciton_tr.length"
+                  @click="selectAllObject('add')"
+                />
+                <unicon
+                  name="times"
+                  fill="red"
+                  v-else
+                  @click="selectAllObject('clear')"
+                />
+              </th>
+            </tr>
+            <tr id="search_th">
+              <th colspan="5">
+                <Search
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  @unmount="keySearch"
+                />
+              </th>
+              <th colspan="13"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(assemble, inx) of state.getAssembles"
+              :key="assemble"
+              @click="
+                e =>
+                  setObject(assemble, (e.target as HTMLElement).parentElement)
+              "
+              @dblclick="openIzd(assemble)"
+              class="td-row"
             >
-              <span>{{ assemble.precentCreated }}%</span>
-            </td>
-            <td v-else id="th13" :class="'work_operation tooltip center'">
-              <span>{{ assemble.precentCreated }}%</span>
-            </td>
-            <!-- Готовность -->
-            <td class="center" id="th14">
-              <!-- Здесь открывается модальное окно со всеми Запусками в производство -->
-              <img
-                src="@/assets/img/link.jpg"
-                @click="OpenWorkersForIzd(assemble)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Редактировать -->
-            <td class="center" id="th15">
-              <div
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              <td class="center" id="th1">
+                {{ inx + 1 }}
+              </td>
+              <td class="center" id="th2">
+                <img
+                  v-if="assemble?.cbed?.ava_path"
+                  width="100"
+                  height="100"
+                  :src="state.pathCDN + assemble?.cbed?.ava_path"
+                  alt=""
+                />
+                <img
+                  v-else
+                  width="100"
+                  height="100"
+                  src="@/assets/img/not_fount_img.jpg"
+                  alt=""
+                />
+              </td>
+              <td class="center" id="th3">
+                <strong>{{
+                  assemble.type_izd == 'prod' ? 'Изд.' : 'СБ'
+                }}</strong>
+              </td>
+              <td npo-copy npo-copy-content id="th4">
+                {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
+              </td>
+              <td npo-copy npo-copy-content id="th5">
+                {{ assemble?.cbed?.name || 'Нет наименования' }}
+              </td>
+              <td class="center tooltip" id="th6">
+                {{
+                  moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
+                }}
+              </td>
+              <!-- Заказано -->
+              <td class="center" id="th7">
+                {{ compareShipmentWorkingDate(assemble) }}
+              </td>
+              <!-- Дата план. отгрузки -->
+              <td class="center" id="th8">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="
+                    returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
+                  "
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Заказы -->
+              <td class="center" id="th9">
+                {{ assemble?.cbed?.shipments_kolvo }}
+              </td>
+              <!-- Потребность по заказам покупателя -->
+              <td class="center" id="th10">
+                {{ returnDificits(assemble?.cbed) }}
+              </td>
+              <!-- Дефицит с уч. мин. остатка -->
+              <td class="center" id="th11">
+                {{ assemble.cbed?.quantity }}
+              </td>
+              <!-- Кол-во на складе -->
+              <td class="center" id="th12">
+                <p>{{ showOperationLength(assemble) }}</p>
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openOperationPath(assemble)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Операции -->
+              <td
+                v-if="assemble.precentCreated >= 100"
+                id="th13"
+                :class="'success_operation tooltip center'"
               >
-                <p
-                  class="checkbox_block"
-                  @click="e => selectItem(e.currentTarget, assemble)"
-                ></p>
-              </div>
-            </td>
-          </tr>
+                <span>{{ assemble.precentCreated }}%</span>
+              </td>
+              <td v-else id="th13" :class="'work_operation tooltip center'">
+                <span>{{ assemble.precentCreated }}%</span>
+              </td>
+              <!-- Готовность -->
+              <td class="center" id="th14">
+                <!-- Здесь открывается модальное окно со всеми Запусками в производство -->
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="OpenWorkersForIzd(assemble)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Редактировать -->
+              <td class="center" id="th15">
+                <div
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="e => selectItem(e.currentTarget, assemble)"
+                  ></p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>

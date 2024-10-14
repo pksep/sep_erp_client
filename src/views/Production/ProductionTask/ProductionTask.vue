@@ -2,14 +2,14 @@
   <div>
     <h3>Производственные задания</h3>
     <div>
-      <button class="btn-control">
+      <div class="btn-control">
         <button
           @click="$router.push('create-production-task')"
           class="btn btn-add"
         >
           Создание производственного задания
         </button>
-      </button>
+      </div>
     </div>
 
     <div class="table-container">

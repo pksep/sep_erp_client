@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="5" style="font-size: 12px">
-        Кол-во: {{ state.allProduct.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="5" style="font-size: 12px">
+          Кол-во: {{ state.allProduct.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="3" scope="col">Изделие</th>
@@ -26,39 +28,41 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="prod in state.allProduct" :key="prod" class="td-row">
-      <td
-        @dblclick="
-          e => setObject(prod, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ prod.designation }}
-      </td>
-      <td
-        @dblclick="
-          e => setObject(prod, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ prod.articl }}
-      </td>
-      <td
-        @dblclick="
-          e => setObject(prod, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ prod.name }}
-      </td>
-      <td class="center">{{ prod?.update_kolvo || prod.quantity }}</td>
-      <td class="center">
-        <div
-          class="edit_pen"
-          :contenteditable="true"
-          @keyup.enter="e => updateKolvo(prod, e)"
+    <tbody>
+      <tr v-for="prod in state.allProduct" :key="prod" class="td-row">
+        <td
+          @dblclick="
+            e => setObject(prod, (e.target as HTMLElement).parentElement)
+          "
         >
-          {{ prod?.quantity || 0 }}
-        </div>
-      </td>
-    </tr>
+          {{ prod.designation }}
+        </td>
+        <td
+          @dblclick="
+            e => setObject(prod, (e.target as HTMLElement).parentElement)
+          "
+        >
+          {{ prod.articl }}
+        </td>
+        <td
+          @dblclick="
+            e => setObject(prod, (e.target as HTMLElement).parentElement)
+          "
+        >
+          {{ prod.name }}
+        </td>
+        <td class="center">{{ prod?.update_kolvo || prod.quantity }}</td>
+        <td class="center">
+          <div
+            class="edit_pen"
+            :contenteditable="true"
+            @keyup.enter="e => updateKolvo(prod, e)"
+          >
+            {{ prod?.quantity || 0 }}
+          </div>
+        </td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalProduct

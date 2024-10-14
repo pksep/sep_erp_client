@@ -99,91 +99,96 @@
             <h3 class="link_h3" @click="newPosition">Выбранные позиции</h3>
             <div class="table-scroll">
               <table>
-                <tr>
-                  <th>Обозначение</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Кол-во</th>
-                  <th>Сумма, руб (за шт.)</th>
-                  <th>Примечание</th>
-                  <th>Тип</th>
-                </tr>
-                <tr
-                  v-for="(pos, inx) of state.position_lists"
-                  :key="pos"
-                  class="td-row"
-                  @click="setSelected(pos)"
-                >
-                  <td
-                    @keyup="
-                      e =>
-                        editDesignation(
-                          inx,
-                          (e.target as HTMLElement).innerText
-                        )
-                    "
-                    contenteditable="true"
+                <thead>
+                  <tr>
+                    <th>Обозначение</th>
+                    <th>Наименование</th>
+                    <th>ЕИ</th>
+                    <th>Кол-во</th>
+                    <th>Сумма, руб (за шт.)</th>
+                    <th>Примечание</th>
+                    <th>Тип</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(pos, inx) of state.position_lists"
+                    :key="pos"
+                    class="td-row"
+                    @click="setSelected(pos)"
                   >
-                    {{ pos.designation }}
-                  </td>
-                  <td>{{ pos.name }}</td>
-                  <td class="center">
-                    <select
-                      class="select-small"
-                      v-model="pos.units_type"
-                      v-if="pos?.units_measurement"
-                    >
-                      <option
-                        v-for="item of pos.units_measurement"
-                        :key="item"
-                        :value="item.units_type"
-                      >
-                        {{ returnEzNames(item.units_type) }}
-                      </option>
-                    </select>
-                    <span
-                      v-else
-                      :value="pos.units_type"
-                      v-text="returnEzNames(pos.units_type)"
-                    ></span>
-                  </td>
-                  <td
-                    @keyup="
-                      e => editKol(inx, (e.target as HTMLElement).innerText)
-                    "
-                    @click="editKol(inx, null)"
-                    contenteditable="true"
-                  >
-                    {{ pos.kol }}
-                  </td>
-                  <td class="tooltip">
-                    <input
-                      type="number"
-                      @change="
-                        e => editSum(inx, (e.target as HTMLInputElement).value)
+                    <td
+                      @keyup="
+                        e =>
+                          editDesignation(
+                            inx,
+                            (e.target as HTMLElement).innerText
+                          )
                       "
-                      @click="editSum(inx, null)"
-                      min="0"
-                      :value="pos.sum"
-                    />
-                    <span class="tooltiptext" contenteditable="false">{{
-                      Number(pos.kol) * Number(pos.sum)
-                    }}</span>
-                  </td>
-                  <td
-                    @keyup="
-                      e =>
-                        editDescription(
-                          inx,
-                          (e.target as HTMLElement).innerText
-                        )
-                    "
-                    contenteditable="true"
-                  >
-                    {{ pos.description }}
-                  </td>
-                  <td>{{ returnTypePositions(pos.type) }}</td>
-                </tr>
+                      contenteditable="true"
+                    >
+                      {{ pos.designation }}
+                    </td>
+                    <td>{{ pos.name }}</td>
+                    <td class="center">
+                      <select
+                        class="select-small"
+                        v-model="pos.units_type"
+                        v-if="pos?.units_measurement"
+                      >
+                        <option
+                          v-for="item of pos.units_measurement"
+                          :key="item"
+                          :value="item.units_type"
+                        >
+                          {{ returnEzNames(item.units_type) }}
+                        </option>
+                      </select>
+                      <span
+                        v-else
+                        :value="pos.units_type"
+                        v-text="returnEzNames(pos.units_type)"
+                      ></span>
+                    </td>
+                    <td
+                      @keyup="
+                        e => editKol(inx, (e.target as HTMLElement).innerText)
+                      "
+                      @click="editKol(inx, null)"
+                      contenteditable="true"
+                    >
+                      {{ pos.kol }}
+                    </td>
+                    <td class="tooltip">
+                      <input
+                        type="number"
+                        @change="
+                          e =>
+                            editSum(inx, (e.target as HTMLInputElement).value)
+                        "
+                        @click="editSum(inx, null)"
+                        min="0"
+                        :value="pos.sum"
+                      />
+                      <span class="tooltiptext" contenteditable="false">{{
+                        Number(pos.kol) * Number(pos.sum)
+                      }}</span>
+                    </td>
+                    <td
+                      @keyup="
+                        e =>
+                          editDescription(
+                            inx,
+                            (e.target as HTMLElement).innerText
+                          )
+                      "
+                      contenteditable="true"
+                    >
+                      {{ pos.description }}
+                    </td>
+                    <td>{{ returnTypePositions(pos.type) }}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
             <div class="btn-control" v-if="state.hasAcess && !props.only_view">

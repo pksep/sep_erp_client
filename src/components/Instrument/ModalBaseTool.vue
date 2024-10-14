@@ -64,14 +64,18 @@
         </div>
         <div v-if="state.instrumentList.length > 0">
           <table>
-            <tr>
-              <th>Выбранное</th>
-              <th>Действие</th>
-            </tr>
-            <tr v-for="instr of state.instrumentList" :key="instr">
-              <td>{{ instr.name }}</td>
-              <td class="delete_span" @click="delInstr(instr.id)">удалить</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Выбранное</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="instr of state.instrumentList" :key="instr">
+                <td>{{ instr.name }}</td>
+                <td class="delete_span" @click="delInstr(instr.id)">удалить</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">

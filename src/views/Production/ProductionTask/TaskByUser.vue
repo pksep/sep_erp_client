@@ -11,10 +11,12 @@
       <p>Операции:</p>
       <table class="operation-table">
         <thead>
-          <th>№</th>
-          <th>Наименование</th>
-          <th>Кол-во</th>
-          <th>Дата выполнения</th>
+          <tr>
+            <th>№</th>
+            <th>Наименование</th>
+            <th>Кол-во</th>
+            <th>Дата выполнения</th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="(operation, inx) of state.operations" :key="inx">
@@ -28,17 +30,19 @@
 
       <table>
         <thead class="fixed_table">
-          <th>№</th>
-          <th>Деталь/Сб/Изд</th>
-          <th>Обозначение</th>
-          <th>Наименование</th>
-          <th>Дата план. отгрузки</th>
-          <th>Кол-во</th>
-          <th>Время на изготовление мин./ч.</th>
-          <th>Предыдущая операция</th>
-          <th>Текущая операция</th>
-          <th>Следующая операция</th>
-          <th>Добавить отметку</th>
+          <tr>
+            <th>№</th>
+            <th>Деталь/Сб/Изд</th>
+            <th>Обозначение</th>
+            <th>Наименование</th>
+            <th>Дата план. отгрузки</th>
+            <th>Кол-во</th>
+            <th>Время на изготовление мин./ч.</th>
+            <th>Предыдущая операция</th>
+            <th>Текущая операция</th>
+            <th>Следующая операция</th>
+            <th>Добавить отметку</th>
+          </tr>
         </thead>
         <tbody v-for="(item, inx) of state.getPlanSelected" :key="inx">
           <tr>

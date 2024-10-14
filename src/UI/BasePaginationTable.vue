@@ -24,28 +24,30 @@
     />
     <MiniLoader v-if="state.loader" />
     <table class="table-base-detal">
-      <tr>
-        <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
-        <th style="font-size: 12px">
-          Без операций:
-          {{ props.withOperationsItemsCount }}
-        </th>
-        <th style="font-size: 12px">
-          <span
-            class="hover tooltip"
-            @click="
-              () => {
-                state.isSortedByOperations = !state.isSortedByOperations;
-              }
-            "
-            >Сортировать
-            <span class="tooltiptext"
-              >Показать
-              {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
-            ></span
-          >
-        </th>
-      </tr>
+      <thead>
+        <tr>
+          <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
+          <th style="font-size: 12px">
+            Без операций:
+            {{ props.withOperationsItemsCount }}
+          </th>
+          <th style="font-size: 12px">
+            <span
+              class="hover tooltip"
+              @click="
+                () => {
+                  state.isSortedByOperations = !state.isSortedByOperations;
+                }
+              "
+              >Сортировать
+              <span class="tooltiptext"
+                >Показать
+                {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
+              ></span
+            >
+          </th>
+        </tr>
+      </thead>
       <tbody class="fixed_table_10">
         <slot name="header"></slot>
         <tr>
@@ -56,13 +58,13 @@
             />
           </td>
         </tr>
+        <slot name="table-body"> </slot>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
       </tbody>
-      <slot name="table-body"> </slot>
-      <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-      </tr>
     </table>
   </div>
 </template>

@@ -63,18 +63,22 @@
                 >
               </div>
               <table>
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr>
-                  <td>
-                    {{
-                      state.file[state.file_increment]
-                        ? state.file[state.file_increment].name
-                        : ''
-                    }}
-                  </td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      {{
+                        state.file[state.file_increment]
+                          ? state.file[state.file_increment].name
+                          : ''
+                      }}
+                    </td>
+                  </tr>
+                </tbody>
               </table>
               <div class="btn-control">
                 <button

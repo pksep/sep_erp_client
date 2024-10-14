@@ -14,21 +14,25 @@
             @scroll="callPagination"
           >
             <table>
-              <tr>
-                <th>Дата</th>
-                <th>Пользователь</th>
-                <th>Дейстие</th>
-              </tr>
-              <tr v-for="action in state.getActions" :key="action.id">
-                <td style="width: 25%">
-                  {{ parseDateHandle(action.createdAt) }}
-                </td>
-                <td>{{ action?.user?.login }}</td>
-                <td
-                  style="width: 50%"
-                  v-html="formatForTableHandle(action.action)"
-                ></td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Пользователь</th>
+                  <th>Дейстие</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="action in state.getActions" :key="action.id">
+                  <td style="width: 25%">
+                    {{ parseDateHandle(action.createdAt) }}
+                  </td>
+                  <td>{{ action?.user?.login }}</td>
+                  <td
+                    style="width: 50%"
+                    v-html="formatForTableHandle(action.action)"
+                  ></td>
+                </tr>
+              </tbody>
             </table>
           </div>
 

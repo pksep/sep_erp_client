@@ -28,56 +28,60 @@
           <!-- Cbed List -->
           <div v-if="state.cbedList.length > 0">
             <table>
-              <tr>
-                <th>Обозначение</th>
-                <th>Выбранное</th>
-                <th>ЕИ</th>
-                <th>Количество</th>
-                <th>Действие</th>
-              </tr>
-              <tr v-for="cb of state.cbedList" :key="cb">
-                <td class="td_kolvo">
-                  <input
-                    class="inputs-small"
-                    type="text"
-                    :value="cb.designation"
-                    @change="e => changeDesignation(e.target, cb)"
-                  />
-                </td>
-                <td>{{ cb.name }}</td>
-                <td>
-                  <select
-                    class="select-small"
-                    @change="e => selecter(e.target, cb)"
-                    v-model="cb.units"
-                  >
-                    <option value="1" v-if="cb.units == 1 || cb.units">
-                      шт
-                    </option>
-                    <option value="2" v-if="cb.units == 2 || cb.units">
-                      л
-                    </option>
-                    <option value="3" v-if="cb.units == 3 || cb.units">
-                      кг
-                    </option>
-                    <option value="4" v-if="cb.units == 4 || cb.units">
-                      м
-                    </option>
-                    <option value="5" v-if="cb.units == 5 || cb.units">
-                      м.куб
-                    </option>
-                  </select>
-                </td>
-                <td class="td_kolvo">
-                  <input
-                    class="inputs-small"
-                    type="number"
-                    :value="cb.quantity"
-                    @change="e => changeKolvo(e.target, cb)"
-                  />
-                </td>
-                <td class="delete_span" @click="delCbed(cb.id)">удалить</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Выбранное</th>
+                  <th>ЕИ</th>
+                  <th>Количество</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="cb of state.cbedList" :key="cb">
+                  <td class="td_kolvo">
+                    <input
+                      class="inputs-small"
+                      type="text"
+                      :value="cb.designation"
+                      @change="e => changeDesignation(e.target, cb)"
+                    />
+                  </td>
+                  <td>{{ cb.name }}</td>
+                  <td>
+                    <select
+                      class="select-small"
+                      @change="e => selecter(e.target, cb)"
+                      v-model="cb.units"
+                    >
+                      <option value="1" v-if="cb.units == 1 || cb.units">
+                        шт
+                      </option>
+                      <option value="2" v-if="cb.units == 2 || cb.units">
+                        л
+                      </option>
+                      <option value="3" v-if="cb.units == 3 || cb.units">
+                        кг
+                      </option>
+                      <option value="4" v-if="cb.units == 4 || cb.units">
+                        м
+                      </option>
+                      <option value="5" v-if="cb.units == 5 || cb.units">
+                        м.куб
+                      </option>
+                    </select>
+                  </td>
+                  <td class="td_kolvo">
+                    <input
+                      class="inputs-small"
+                      type="number"
+                      :value="cb.quantity"
+                      @change="e => changeKolvo(e.target, cb)"
+                    />
+                  </td>
+                  <td class="delete_span" @click="delCbed(cb.id)">удалить</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>

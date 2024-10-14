@@ -1,19 +1,23 @@
 <template>
   <div>
     <table style="width: 100%">
-      <tr>
-        <th>Файл</th>
-      </tr>
-      <tr
-        v-for="doc in props.arrFileGet"
-        :key="`${doc}`"
-        class="td-row"
-        @click="element => select(doc, element.target)"
-        @dblclick="openFiles(doc)"
-        :style="doc.ava ? 'background: orange;' : ''"
-      >
-        <td>{{ doc.name }}</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Файл</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="doc in props.arrFileGet"
+          :key="`${doc}`"
+          class="td-row"
+          @click="element => select(doc, element.target)"
+          @dblclick="openFiles(doc)"
+          :style="doc.ava ? 'background: orange;' : ''"
+        >
+          <td>{{ doc.name }}</td>
+        </tr>
+      </tbody>
     </table>
     <ModalOpenFile
       :parametrs="state.itemFiles"

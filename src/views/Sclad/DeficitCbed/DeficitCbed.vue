@@ -90,123 +90,131 @@
               </td>
             </tr>
           </tbody>
-          <tr
-            v-for="(cbed, inx) of state.allCbed"
-            :key="cbed"
-            class="td-row"
-            @click="setIzdels(cbed)"
-          >
-            <td class="center">{{ inx + 1 }}</td>
-            <td>
-              <div
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+          <tbody>
+            <tr
+              v-for="(cbed, inx) of state.allCbed"
+              :key="cbed"
+              class="td-row"
+              @click="setIzdels(cbed)"
+            >
+              <td class="center">{{ inx + 1 }}</td>
+              <td>
+                <div
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="e => toProduction(cbed, e.target)"
+                  ></p>
+                </div>
+              </td>
+              <td class="center">СБ</td>
+              <td class="center" npo-copy npo-copy-content>
+                {{ cbed.designation }}
+              </td>
+              <td
+                class="center"
+                @dblclick="showInformIzdel(cbed.id)"
+                npo-copy
+                npo-copy-content
               >
-                <p
-                  class="checkbox_block"
-                  @click="e => toProduction(cbed, e.target)"
-                ></p>
-              </div>
-            </td>
-            <td class="center">СБ</td>
-            <td class="center" npo-copy npo-copy-content>
-              {{ cbed.designation }}
-            </td>
-            <td
-              class="center"
-              @dblclick="showInformIzdel(cbed.id)"
-              npo-copy
-              npo-copy-content
-            >
-              {{ cbed.name }}
-            </td>
-            <td class="center">
-              {{
-                returnFirstDate(cbed?.shipments) === '-'
-                  ? returnFirstDate(cbed?.workings)
-                  : returnFirstDate(cbed?.shipments)
-              }}
-            </td>
-            <!-- Дата план. отгрузки -->
-            <td class="center" @click="returnShipmentsDateModal(cbed)">
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <td class="center min_width-100">{{ cbed.deficit }}</td>
-            <!-- Дефицит -->
-            <td
-              class="center min_width-100"
-              @click="openNeedsShipmentsToSclad(cbed)"
-            >
-              <a class="href">{{ cbed.deficit_by_sclad }}</a>
-            </td>
-            <!-- Потребность по заказам склада -->
-            <td class="center min_width-100">{{ cbed.quantity }}</td>
-            <!-- Остаток -->
-            <td class="center min_width-100">
-              {{ cbed.remainder_after_coming - cbed.min_remaining }}
-            </td>
-            <!-- С учетом прихода Сб. и Изд. -->
-            <td class="center min_width-100">{{ cbed.min_remaining }}</td>
-            <!-- Минимальный остаток -->
-            <td class="center min_width-100">{{ cbed?.min_remaining * 3 }}</td>
-            <!-- Рекомендуемый остаток -->
-            <td class="center min_width-100">
-              {{ cbed.parametrs[0].znach || 0 }}
-            </td>
-            <!-- Норма времени на одну единицу (сборка+изготовл.) -->
-            <td
-              class="center min_width-100"
-              contenteditable="true"
-              @keyup="e => alt(e.target)"
-            >
-              {{ cbed?.my_kolvo || cbed.min_remaining * 3 }}
-            </td>
-            <td class="center min_width-100">
-              {{
-                cbed.parametrs
-                  ? Number(cbed.parametrs[0]?.znach) * cbed.shipments_kolvo || 0
-                  : ''
-              }}
-            </td>
-            <!-- Общее время выполения на сборку  -->
-            <td class="center min_width-100">{{ cbed.production_ordered }}</td>
-            <!-- Заказано на производстве -->
-            <td class="center min_width-100">
-              {{
-                cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad
-              }}
-            </td>
-            <!-- Реальный остаток с учетом -->
-            <td class="center min_width-100">{{}}</td>
-            <!-- Уровень компленктации -->
-            <td
-              v-if="
-                cbed.production_ordered > 0 &&
-                cbed.production_ordered +
+                {{ cbed.name }}
+              </td>
+              <td class="center">
+                {{
+                  returnFirstDate(cbed?.shipments) === '-'
+                    ? returnFirstDate(cbed?.workings)
+                    : returnFirstDate(cbed?.shipments)
+                }}
+              </td>
+              <!-- Дата план. отгрузки -->
+              <td class="center" @click="returnShipmentsDateModal(cbed)">
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <td class="center min_width-100">{{ cbed.deficit }}</td>
+              <!-- Дефицит -->
+              <td
+                class="center min_width-100"
+                @click="openNeedsShipmentsToSclad(cbed)"
+              >
+                <a class="href">{{ cbed.deficit_by_sclad }}</a>
+              </td>
+              <!-- Потребность по заказам склада -->
+              <td class="center min_width-100">{{ cbed.quantity }}</td>
+              <!-- Остаток -->
+              <td class="center min_width-100">
+                {{ cbed.remainder_after_coming - cbed.min_remaining }}
+              </td>
+              <!-- С учетом прихода Сб. и Изд. -->
+              <td class="center min_width-100">{{ cbed.min_remaining }}</td>
+              <!-- Минимальный остаток -->
+              <td class="center min_width-100">
+                {{ cbed?.min_remaining * 3 }}
+              </td>
+              <!-- Рекомендуемый остаток -->
+              <td class="center min_width-100">
+                {{ cbed.parametrs[0].znach || 0 }}
+              </td>
+              <!-- Норма времени на одну единицу (сборка+изготовл.) -->
+              <td
+                class="center min_width-100"
+                contenteditable="true"
+                @keyup="e => alt(e.target)"
+              >
+                {{ cbed?.my_kolvo || cbed.min_remaining * 3 }}
+              </td>
+              <td class="center min_width-100">
+                {{
+                  cbed.parametrs
+                    ? Number(cbed.parametrs[0]?.znach) * cbed.shipments_kolvo ||
+                      0
+                    : ''
+                }}
+              </td>
+              <!-- Общее время выполения на сборку  -->
+              <td class="center min_width-100">
+                {{ cbed.production_ordered }}
+              </td>
+              <!-- Заказано на производстве -->
+              <td class="center min_width-100">
+                {{
+                  cbed.production_ordered +
                   cbed.quantity -
-                  cbed.deficit_by_sclad >=
-                  cbed.min_remaining
-              "
-              class="center min_width-100 success_operation"
-            >
-              Заказано
-            </td>
-            <td v-else class="center min_width-100 work_operation">
-              Не заказано
-            </td>
-            <td class="center min_width-100">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDescription(cbed.description)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
+                  cbed.deficit_by_sclad
+                }}
+              </td>
+              <!-- Реальный остаток с учетом -->
+              <td class="center min_width-100">{{}}</td>
+              <td
+                v-if="
+                  cbed.production_ordered > 0 &&
+                  cbed.production_ordered +
+                    cbed.quantity -
+                    cbed.deficit_by_sclad >=
+                    cbed.min_remaining
+                "
+                class="center min_width-100 success_operation"
+              >
+                Заказано
+              </td>
+              <td v-else class="center min_width-100 work_operation">
+                Не заказано
+              </td>
+              <td class="center min_width-100">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openDescription(cbed.description)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">

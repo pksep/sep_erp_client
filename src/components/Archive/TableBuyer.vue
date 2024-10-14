@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ state.allBuyer.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="2" style="font-size: 12px">
+          Кол-во: {{ state.allBuyer.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Покупатели</th>
@@ -19,15 +21,17 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="buyer in state.allBuyer"
-      :key="buyer"
-      class="td-row"
-      @click="e => setObject(buyer, (e.target as HTMLElement).parentElement)"
-    >
-      <td style="width: 10%">{{ buyer.inn }}</td>
-      <td>{{ buyer.name }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="buyer in state.allBuyer"
+        :key="buyer"
+        class="td-row"
+        @click="e => setObject(buyer, (e.target as HTMLElement).parentElement)"
+      >
+        <td style="width: 10%">{{ buyer.inn }}</td>
+        <td>{{ buyer.name }}</td>
+      </tr>
+    </tbody>
   </table>
 </template>
 <script setup lang="ts">

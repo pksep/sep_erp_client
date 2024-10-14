@@ -9,39 +9,43 @@
     </div>
     <div class="scroll-table" style="height: 450px" ref="scrollTable">
       <table>
-        <tr>
-          <th>Табельный номер</th>
-          <th>Должность</th>
-          <th style="width: 300px">Инициалы</th>
-        </tr>
-        <tr>
-          <td colspan="3">
-            <Search
-              :placeholder="'Поиск по Инициалам и Табелю'"
-              @unmount="keySearch"
-            />
-          </td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="user in state.getUsersPaginate"
-          :key="user"
-          @click="
-            e =>
-              getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
-          "
-        >
-          <td class="tabel-td">{{ user.tabel }}</td>
-          <td>{{ user.role ? user.role.name : '' }}</td>
-          <td class="center_align">
-            {{ user.initial }}
-          </td>
-        </tr>
-        <tr class="td-row">
-          <td style="height: 10px"></td>
-          <td></td>
-          <td></td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Табельный номер</th>
+            <th>Должность</th>
+            <th style="width: 300px">Инициалы</th>
+          </tr>
+          <tr>
+            <td colspan="3">
+              <Search
+                :placeholder="'Поиск по Инициалам и Табелю'"
+                @unmount="keySearch"
+              />
+            </td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="td-row"
+            v-for="user in state.getUsersPaginate"
+            :key="user"
+            @click="
+              e =>
+                getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
+            "
+          >
+            <td class="tabel-td">{{ user.tabel }}</td>
+            <td>{{ user.role ? user.role.name : '' }}</td>
+            <td class="center_align">
+              {{ user.initial }}
+            </td>
+          </tr>
+          <tr class="td-row">
+            <td style="height: 10px"></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
       </table>
     </div>
 

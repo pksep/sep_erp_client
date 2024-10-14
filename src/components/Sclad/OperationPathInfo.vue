@@ -4,21 +4,23 @@
 
     <MiniLoader v-if="state.loader" />
     <table class="table-end" v-else>
-      <tr class="fixed_table">
-        <th>№</th>
-        <th>Операции</th>
-        <th>Норма времени на 1 шт.,час</th>
-        <th>Норма времени, итого</th>
-        <th>Выполнено в н/ч</th>
-        <th>Статус</th>
-        <th>Сделано, шт.</th>
-        <th>Осталось сделать, шт.</th>
-        <th>Дата исполнения</th>
-        <th>Кол-во сделано, шт.</th>
-        <th>Исполнитель</th>
-        <th>Примечание</th>
-        <th>Обновить отметку</th>
-      </tr>
+      <thead>
+        <tr class="fixed_table">
+          <th>№</th>
+          <th>Операции</th>
+          <th>Норма времени на 1 шт.,час</th>
+          <th>Норма времени, итого</th>
+          <th>Выполнено в н/ч</th>
+          <th>Статус</th>
+          <th>Сделано, шт.</th>
+          <th>Осталось сделать, шт.</th>
+          <th>Дата исполнения</th>
+          <th>Кол-во сделано, шт.</th>
+          <th>Исполнитель</th>
+          <th>Примечание</th>
+          <th>Обновить отметку</th>
+        </tr>
+      </thead>
       <tbody
         v-for="(operation, inx) of state.operation_list"
         :key="operation.id"

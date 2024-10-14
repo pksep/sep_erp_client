@@ -110,13 +110,15 @@
       <div>
         <h3>Комплектация изделия</h3>
         <table>
-          <tr>
-            <th>№</th>
-            <th>Тип</th>
-            <th>Обозначением</th>
-            <th style="width: 400px">Наименование СБ или детали</th>
-            <th>Кол-во</th>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Тип</th>
+              <th>Обозначением</th>
+              <th style="width: 400px">Наименование СБ или детали</th>
+              <th>Кол-во</th>
+            </tr>
+          </thead>
 
           <tbody v-for="(obj, inx) of state.list_cbed_detal" :key="obj">
             <tr
@@ -179,26 +181,30 @@
             Задачи на отгрузку
           </div>
           <table v-if="state.showAllComplect">
-            <tr>
-              <th>№</th>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th style="width: 400px">Наименование СБ или детали</th>
-              <th>Кол-во</th>
-            </tr>
-            <tr
-              v-for="(obj, inx) of state.list_hidden_cbed_detal"
-              :key="obj"
-              class="td-row"
-            >
-              <td>{{ inx + 1 }}</td>
-              <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-              <td>{{ obj.obj.designation }}</td>
-              <td @click="showInformIzdel(obj.obj.id, obj.type)">
-                {{ obj.obj.name }}
-              </td>
-              <td class="center">{{ obj.kol }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Тип</th>
+                <th>Обозначение</th>
+                <th style="width: 400px">Наименование СБ или детали</th>
+                <th>Кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(obj, inx) of state.list_hidden_cbed_detal"
+                :key="obj"
+                class="td-row"
+              >
+                <td>{{ inx + 1 }}</td>
+                <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
+                <td>{{ obj.obj.designation }}</td>
+                <td @click="showInformIzdel(obj.obj.id, obj.type)">
+                  {{ obj.obj.name }}
+                </td>
+                <td class="center">{{ obj.kol }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -211,22 +217,26 @@
         <h3>Документы</h3>
         <div v-if="state.documents.length">
           <table>
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              v-for="fil of state.documents"
-              :key="fil"
-              class="td-row"
-              @click="setDocs(fil)"
-            >
-              <td
-                :class="fil.ban ? 'del_background' : ''"
-                :style="fil.ava ? 'background: orange; ' : ''"
+            <thead>
+              <tr>
+                <th>Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="fil of state.documents"
+                :key="fil"
+                class="td-row"
+                @click="setDocs(fil)"
               >
-                {{ fil.name }}
-              </td>
-            </tr>
+                <td
+                  :class="fil.ban ? 'del_background' : ''"
+                  :style="fil.ava ? 'background: orange; ' : ''"
+                >
+                  {{ fil.name }}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div style="height: 50px">

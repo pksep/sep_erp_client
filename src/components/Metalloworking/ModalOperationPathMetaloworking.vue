@@ -9,89 +9,101 @@
         <h3>Производственный путь Детали</h3>
         <div class="block">
           <table v-if="state.shipments && state.fetchedMetaloworking">
-            <tr>
-              <th>№ Заказа</th>
-              <th>Срок отгрузки</th>
-              <th>Изделие</th>
-              <th>Деталь</th>
-              <th>Обозначение</th>
-              <th>Кол-во, шт</th>
-              <th>Готовность %</th>
-            </tr>
-            <tr>
-              <td>
-                {{ state.fetchedMetaloworking?.shipments?.number_order || '' }}
-              </td>
-              <td>
-                {{
-                  dateToFormat(
-                    state.fetchedMetaloworking?.shipments?.date_shipments
-                  ) || ''
-                }}
-              </td>
-              <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
-              <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
-              <td>
-                {{ state.fetchedMetaloworking?.detal?.designation || '' }}
-              </td>
-              <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
-              <td class="center">{{ 0 }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№ Заказа</th>
+                <th>Срок отгрузки</th>
+                <th>Изделие</th>
+                <th>Деталь</th>
+                <th>Обозначение</th>
+                <th>Кол-во, шт</th>
+                <th>Готовность %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  {{
+                    state.fetchedMetaloworking?.shipments?.number_order || ''
+                  }}
+                </td>
+                <td>
+                  {{
+                    dateToFormat(
+                      state.fetchedMetaloworking?.shipments?.date_shipments
+                    ) || ''
+                  }}
+                </td>
+                <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
+                <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
+                <td>
+                  {{ state.fetchedMetaloworking?.detal?.designation || '' }}
+                </td>
+                <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
+                <td class="center">{{ 0 }}</td>
+              </tr>
+            </tbody>
           </table>
 
           <table v-if="state.fetchedMetaloworking">
-            <tr>
-              <th>Материал</th>
-              <th>Тип заготовки</th>
-              <th>Габариты заготовки, мм</th>
-              <!-- Масса заготовки = масса детали + отходы -->
-              <th>Масса заготовки, кг</th>
-              <th>Масса детали, кг</th>
-              <th>Норма расхода итого</th>
-              <th>Кол-во отходов, кг</th>
-            </tr>
-            <tr>
-              <td>
-                {{ state.fetchedMetaloworking?.detal?.mat_za_obj?.name || '' }}
-              </td>
-              <td>
-                {{
-                  state.fetchedMetaloworking?.detal?.mat_za_obj?.material
-                    ?.name || ''
-                }}
-              </td>
-              <td class="center">
-                {{
-                  state.characteristic.dxl
-                    ? state.characteristic.dxl.d +
-                      'x' +
-                      state.characteristic.dxl?.l
-                    : ''
-                }}
-              </td>
-              <td class="center">{{ state.characteristic.mass || '' }}</td>
-              <td class="center">{{ state.mass_detal }}</td>
-              <td class="center">
-                {{
-                  state.fetchedMetaloworking?.detal
-                    ? (
-                        Number(state.characteristic.trash) *
-                        state.fetchedMetaloworking?.kolvo_shipments
-                      )?.toFixed(3)
-                    : ''
-                }}
-              </td>
-              <td class="center">
-                {{
-                  state.fetchedMetaloworking?.detal
-                    ? (
-                        Number(state.characteristic.trash) *
-                        state.fetchedMetaloworking?.kolvo_shipments
-                      )?.toFixed(3)
-                    : ''
-                }}
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Материал</th>
+                <th>Тип заготовки</th>
+                <th>Габариты заготовки, мм</th>
+                <!-- Масса заготовки = масса детали + отходы -->
+                <th>Масса заготовки, кг</th>
+                <th>Масса детали, кг</th>
+                <th>Норма расхода итого</th>
+                <th>Кол-во отходов, кг</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  {{
+                    state.fetchedMetaloworking?.detal?.mat_za_obj?.name || ''
+                  }}
+                </td>
+                <td>
+                  {{
+                    state.fetchedMetaloworking?.detal?.mat_za_obj?.material
+                      ?.name || ''
+                  }}
+                </td>
+                <td class="center">
+                  {{
+                    state.characteristic.dxl
+                      ? state.characteristic.dxl.d +
+                        'x' +
+                        state.characteristic.dxl?.l
+                      : ''
+                  }}
+                </td>
+                <td class="center">{{ state.characteristic.mass || '' }}</td>
+                <td class="center">{{ state.mass_detal }}</td>
+                <td class="center">
+                  {{
+                    state.fetchedMetaloworking?.detal
+                      ? (
+                          Number(state.characteristic.trash) *
+                          state.fetchedMetaloworking?.kolvo_shipments
+                        )?.toFixed(3)
+                      : ''
+                  }}
+                </td>
+                <td class="center">
+                  {{
+                    state.fetchedMetaloworking?.detal
+                      ? (
+                          Number(state.characteristic.trash) *
+                          state.fetchedMetaloworking?.kolvo_shipments
+                        )?.toFixed(3)
+                      : ''
+                  }}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="operation_table">

@@ -2,11 +2,13 @@
   <div class="scroll-table" ref="scrollRef">
     <table>
       <thead class="fixed_table_10">
-        <th>Дата и Время</th>
-        <th>Инициатор</th>
-        <th>Тип объекта</th>
-        <th>Действие</th>
-        <th>Подробно</th>
+        <tr>
+          <th>Дата и Время</th>
+          <th>Инициатор</th>
+          <th>Тип объекта</th>
+          <th>Действие</th>
+          <th>Подробно</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-if="props.type === ActionObjectTypes.mark">
