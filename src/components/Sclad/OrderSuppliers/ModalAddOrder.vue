@@ -537,11 +537,12 @@ const addObjectToScad = (obj, el) => {
     state.select_sclad_object = state.select_sclad_object.filter(
       el => el.id !== obj.id
     );
-  } else
+  } else {
     state.select_sclad_object.push({
       ...obj,
       my_kolvo: obj?.my_kolvo || 0
     });
+  }
 
   el.classList.toggle('checkbox_block_select');
 };
@@ -563,15 +564,15 @@ const unmount_start_production = () => {
 };
 
 const changeCountForObject = (val, el) => {
+  el.my_kolvo = Number(val);
   state.select_sclad_object = state.select_sclad_object.map(element => {
     return element.id === el.id
       ? {
-          ...el,
+          ...element,
           my_kolvo: Number(val)
         }
-      : el;
+      : { ...element };
   });
-  el.my_kolvo = Number(val);
 };
 
 // Просматриваем файл-счет

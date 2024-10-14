@@ -265,6 +265,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
 import { EntityTypes } from '@/utils/enums/common';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const deficitStore = useDeficitStore();
@@ -405,7 +406,7 @@ const start = () => {
     return showMessage('', 'Для начала выберите Изделие', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
-    type: 'prod'
+    type: ActionObjectTypes.product
   };
   state.startProductionModalKey = random(1, 999);
 };
