@@ -25,7 +25,7 @@
     "lodash": "^4.17.21",
     "pinia": "^2.1.7",
     "print-js": "^1.6.0",
-    "sep-yui": "github:NPO-Automotive/sep_yui#rls",
+    "sep-yui": "^0.0.57",
     "simplebar": "^6.2.7",
     "simplebar-vue": "^2.3.5",
     "socket.io-client": "^4.7.2",
@@ -51,7 +51,7 @@
     "eslint-plugin-vue": "^9.24.0",
     "prettier": "3.2.4",
     "typescript": "~4.5.5",
-    "vite": "^5.4.2"
+    "vite": "^5.4.9"
   },
   "babel": {
     "plugins": [
