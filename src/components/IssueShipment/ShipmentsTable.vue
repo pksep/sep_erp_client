@@ -51,11 +51,6 @@
               class="center_block checkbox_parent"
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
             >
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
               <p
                 class="checkbox_block"
                 @click="e => toSetShipments(shipments, e.target)"
