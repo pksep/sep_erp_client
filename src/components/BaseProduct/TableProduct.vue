@@ -41,8 +41,8 @@
           <td class="table-yui-kit__td">{{ product.articl }}</td>
           <td class="table-yui-kit__td">
             {{ product.name }}
-            <span class="warning-block">
-              <YIcon name="alert-triangle" v-if="product.attention" />
+            <span class="warning-block" v-if="product.attention">
+              <YIcon name="alert-triangle" width="17" height="17" />
             </span>
           </td>
         </tr>

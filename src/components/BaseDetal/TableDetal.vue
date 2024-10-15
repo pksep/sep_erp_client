@@ -41,8 +41,8 @@
           <td class="table-yui-kit__td">{{ detal.designation }}</td>
           <td class="table-yui-kit__td">
             {{ detal.name }}
-            <span class="warning-block">
-              <YIcon name="alert-triangle" v-if="detal.attention" />
+            <span class="warning-block" v-if="detal.attention">
+              <YIcon name="alert-triangle" width="17" height="17" />
             </span>
           </td>
           <td class="table-yui-kit__td center">
