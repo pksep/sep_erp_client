@@ -19,44 +19,40 @@
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
   >
     <template v-slot:header>
-      <thead>
-        <tr>
-          <th colspan="3" scope="col">Изделие</th>
-        </tr>
-        <tr>
-          <th>Обозначение</th>
-          <th>Артикул</th>
-          <th>Наименование</th>
-        </tr>
-      </thead>
+      <tr>
+        <th colspan="3" scope="col">Изделие</th>
+      </tr>
+      <tr>
+        <th>Обозначение</th>
+        <th>Артикул</th>
+        <th>Наименование</th>
+      </tr>
     </template>
     <template v-slot:table-body>
-      <tbody>
-        <tr
-          v-for="product in state.allProduct"
-          :key="product"
-          class="td-row"
-          @click="
-            e =>
-              emit('unmount_set_product', {
-                product,
-                e: (e.target as HTMLElement).parentElement
-              })
-          "
-          @dblclick="
-            () => {
-              emit('unmount_db_set_product', product);
-            }
-          "
-        >
-          <td>{{ product.designation }}</td>
-          <td>{{ product.articl }}</td>
-          <td>
-            {{ product.name }}
-            <span class="exclamation_item" v-if="product.attention">!</span>
-          </td>
-        </tr>
-      </tbody>
+      <tr
+        v-for="product in state.allProduct"
+        :key="product"
+        class="td-row"
+        @click="
+          e =>
+            emit('unmount_set_product', {
+              product,
+              e: (e.target as HTMLElement).parentElement
+            })
+        "
+        @dblclick="
+          () => {
+            emit('unmount_db_set_product', product);
+          }
+        "
+      >
+        <td>{{ product.designation }}</td>
+        <td>{{ product.articl }}</td>
+        <td>
+          {{ product.name }}
+          <span class="exclamation_item" v-if="product.attention">!</span>
+        </td>
+      </tr>
     </template>
   </BasePaginationTable>
 </template>

@@ -65,47 +65,51 @@
               class="tooltiptext"
             >
               <table>
-                <tr>
-                  <th>Тип объекта</th>
-                  <th>Название операции</th>
-                  <th>Наименование</th>
-                  <th>Инициалы</th>
-                  <th>Кол-во сделанных</th>
-                  <th>Дата выполнения</th>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Тип объекта</th>
+                    <th>Название операции</th>
+                    <th>Наименование</th>
+                    <th>Инициалы</th>
+                    <th>Кол-во сделанных</th>
+                    <th>Дата выполнения</th>
+                  </tr>
+                </thead>
 
-                <tr class="td-row">
-                  <td>
-                    {{
-                      state.markIzd?.typeIzd ===
-                      ProductionOperationType.assembly
-                        ? 'СБ:'
-                        : 'Д'
-                    }}
-                  </td>
-                  <td>
-                    {{
-                      state.markIzd?.current?.name
-                        ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
-                        : '-'
-                    }}
-                  </td>
-                  <td>
-                    {{ state.markIzd?.entityName || '-' }}
-                  </td>
-                  <td>
-                    {{
-                      state.markIzd?.current?.typeOperation?.users[0]?.login ||
-                      '-'
-                    }}
-                  </td>
-                  <td>
-                    <span style="font-weight: bold"
-                      >{{ state.objKolvoCreateInOperation }}
-                    </span>
-                  </td>
-                  <td>{{ state.markIzd?.dateBuild || '-' }}</td>
-                </tr>
+                <tbody>
+                  <tr class="td-row">
+                    <td>
+                      {{
+                        state.markIzd?.typeIzd ===
+                        ProductionOperationType.assembly
+                          ? 'СБ:'
+                          : 'Д'
+                      }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.name
+                          ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                          : '-'
+                      }}
+                    </td>
+                    <td>
+                      {{ state.markIzd?.entityName || '-' }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.typeOperation?.users[0]
+                          ?.login || '-'
+                      }}
+                    </td>
+                    <td>
+                      <span style="font-weight: bold"
+                        >{{ state.objKolvoCreateInOperation }}
+                      </span>
+                    </td>
+                    <td>{{ state.markIzd?.dateBuild || '-' }}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </td>
