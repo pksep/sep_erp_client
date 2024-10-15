@@ -410,10 +410,10 @@ const daysToGo = (isoDateString: string) => {
 
 const openComplectation = async sh => {
   state.loader = true;
-  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment(
-    sh.id,
-    ['list_cbed_detal']
-  );
+  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
+    id: sh.id,
+    attributes: ['list_cbed_detal']
+  });
   state.loader = false;
   if (!list_cbed_detal)
     return showMessage(

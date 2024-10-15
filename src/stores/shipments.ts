@@ -6,9 +6,16 @@ import {
   dateToFormat
 } from '@/utils/';
 import { defineStore } from 'pinia';
-import { ShipmentsListPagination } from '@/stores/dto/shipments/shipments.dto';
-import { OrganiseChildrenListDto } from './dto/shipments/organise-children-list.dto';
-import { ShipmentCheckPaginationDto } from './dto/shipments/sh-check-pagination.dto';
+import {
+  GetAttributesDto,
+  OrganiseChildrenListDto,
+  ShCheckDto,
+  ShipmentCheckPaginationDto,
+  ShipmentsCountDto,
+  ShipmentsListPaginationDto,
+  ShipmentsPaginateDto,
+  UpCreateShipmentsDto
+} from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -36,7 +43,7 @@ export const useShipmentStore = defineStore('shipments', {
     getShComplitsCount: state => state._shComplitsCount
   },
   actions: {
-    async fetchCreateShipments(data) {
+    async fetchCreateShipments(data: UpCreateShipmentsDto) {
       const res = await Reqi(`api/shipments`, {
         method: 'post',
         body: data
@@ -44,7 +51,7 @@ export const useShipmentStore = defineStore('shipments', {
 
       return res;
     },
-    async fetchCreateShComplit(data) {
+    async fetchCreateShComplit(data: ShCheckDto) {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
         body: data
@@ -149,18 +156,7 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchAllShipmentsPagination(
-      data = {
-        offset: 0,
-        status: 'all',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        buyer_id: 0,
-        search_str: null
-      }
-    ) {
+    async fetchAllShipmentsPagination(data: ShipmentsPaginateDto) {
       const res = await Req(`api/shipments/all/to/shipments_pagination`, {
         method: 'post',
         headers: {
@@ -207,7 +203,7 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsPagination(data) {
+    async fetchShipmentsPagination(data: ShipmentsPaginateDto) {
       const formattedData = {
         ...data
       };
@@ -242,6 +238,10 @@ export const useShipmentStore = defineStore('shipments', {
       return result;
     },
     /**
+     * @todo удалить. нигде не используется
+     * @date 15.10.2024
+     */
+    /**
      *
      * @param {*} data = {
      * 	status: string,
@@ -253,17 +253,7 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsStatusCount(
-      data = {
-        status: 'Заказано,Просрочено',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        buyer_id: 0,
-        search_str: null
-      }
-    ) {
+    async fetchShipmentsStatusCount(data: ShipmentsCountDto) {
       const res = await Reqi(`api/shipments/count`, {
         method: 'post',
         headers: {
@@ -274,6 +264,7 @@ export const useShipmentStore = defineStore('shipments', {
       });
       return res;
     },
+
     async fetchDeleteShipments(id) {
       const res = await Req(`api/shipments/${id}`, {
         method: 'delete'
@@ -337,22 +328,22 @@ export const useShipmentStore = defineStore('shipments', {
      * @param attributes
      * @returns
      */
-    async fetchAttributesForShipment(
-      shipmentsId: number,
-      attributes: string[]
-    ) {
+    async fetchAttributesForShipment(dto: GetAttributesDto) {
       const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
         query: {
-          id: shipmentsId,
-          attributes: JSON.stringify(attributes)
+          ...dto,
+          attributes: JSON.stringify(dto.attributes)
         }
       });
       return result;
     },
 
-    async fetchAllShipmentsListPagination(data: ShipmentsListPagination) {
+    async fetchAllShipmentsListPagination(
+      data: ShipmentsListPaginationDto,
+      isLight: boolean
+    ) {
       const res = await Req(
-        `api/shipments/shipments-list/pagination/${data.light}`,
+        `api/shipments/shipments-list/pagination/${isLight}`,
         {
           method: 'post',
           headers: {

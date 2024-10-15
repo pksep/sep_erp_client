@@ -48,6 +48,7 @@ import SortStatus from '@/components/IssueShipment/SortStatus';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
 import { reactive, onMounted, watch, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { statusShipment } from '@sep-erp-server/zod-shared';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
@@ -114,7 +115,7 @@ const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
   shipmentsTableRef.value.updateClearPagination();
-  state.status = 'Отгружено';
+  state.status = statusShipment.done;
   state.status_sort_key = random(1, 999);
   state.loader = false;
 };

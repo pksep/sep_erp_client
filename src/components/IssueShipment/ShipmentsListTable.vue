@@ -235,16 +235,19 @@ const sendEmitMultiselect = () =>
 
 const fetchData = async () => {
   await Promise.all([
-    shipmentsStore.fetchAllShipmentsListPagination({
-      searchString: state.serchDataShipment,
-      light: true,
-      modelsInclude: JSON.stringify(props.modelsInclude),
-      attributes: [
-        props.showProductName && 'productName',
-        props.showBuyerName && 'buyerName'
-      ],
-      page: state.currentPageShipments
-    }),
+    shipmentsStore.fetchAllShipmentsListPagination(
+      {
+        searchString: state.serchDataShipment,
+
+        modelsInclude: JSON.stringify(props.modelsInclude),
+        attributes: [
+          props.showProductName && 'productName',
+          props.showBuyerName && 'buyerName'
+        ],
+        page: state.currentPageShipments
+      },
+      true
+    ),
     await workingsStore.fetchAllWorkingsPagination({
       searchString: state.serchDataShipment,
       modelsInclude: JSON.stringify(props.modelsInclude),
