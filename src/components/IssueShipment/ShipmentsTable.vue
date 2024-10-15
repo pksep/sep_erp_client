@@ -218,13 +218,14 @@ import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/utils/';
 import { handleScroll } from '@/utils/pagination';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { statusShipment } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
-  shipmentStatus: 'Просрочено,Заказано',
+  shipmentStatus: statusShipment.lateDone,
   buyer_id: 0
 });
 

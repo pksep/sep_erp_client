@@ -144,6 +144,10 @@ export const useShipmentStore = defineStore('shipments', {
       return result;
     },
     /**
+     * @todo удалить. нигде не используется
+     * @date 15.10.2024
+     */
+    /**
      *
      * @param {*} data {
      * 	paginate: number,

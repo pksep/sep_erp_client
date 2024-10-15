@@ -11,13 +11,19 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { ISortStatusProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { statusShipment } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ISortStatusProps>(), {});
 const emit = defineEmits(['unmount']);
 
 const state = reactive({
-  enumShipments: ['Все', 'Просрочено,Заказано', 'Отгружено', 'Удалено'],
-  selectEnumShipments: 'Просрочено,Заказано'
+  enumShipments: [
+    statusShipment.all,
+    statusShipment.lateDone,
+    statusShipment.done,
+    statusShipment.ban
+  ],
+  selectEnumShipments: statusShipment.lateDone
 });
 
 watch(

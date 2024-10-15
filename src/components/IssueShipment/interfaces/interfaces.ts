@@ -75,7 +75,7 @@ export interface IShipmentsTableBlockProps {
 }
 
 export interface ISortStatusProps {
-  status_on?: string;
+  status_on?: statusShipment;
 }
 
 export interface ITableComplectScladProps {
