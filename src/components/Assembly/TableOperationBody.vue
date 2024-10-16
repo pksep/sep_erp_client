@@ -92,7 +92,6 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import {
   onBeforeMount,
   reactive,
@@ -108,6 +107,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import TableOperation from '@/components/Assembly/TableOperation';
 import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
+import { AssembleStatus } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const router = useRouter();
