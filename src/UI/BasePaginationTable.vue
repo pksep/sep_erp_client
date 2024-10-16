@@ -58,6 +58,8 @@
             />
           </td>
         </tr>
+      </tbody>
+      <tbody>
         <slot name="table-body"> </slot>
         <tr>
           <td></td>
