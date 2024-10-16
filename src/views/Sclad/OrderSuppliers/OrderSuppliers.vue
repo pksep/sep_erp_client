@@ -123,7 +123,7 @@
           <tbody v-for="work of state.getWorkings" :key="work">
             <tr class="td-row" @click="openWorkers(work)">
               <td class="center">
-                1111 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
               <!-- Номер заказа -->
               <td class="center">{{ work.date_order }}</td>
