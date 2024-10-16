@@ -251,7 +251,7 @@ table.table-yui-kit th.table-yui-kit__th {
 .node-table__accessory {
   display: flex;
   flex-direction: column;
-  width: 33vw;
+  width: 34.2vw;
   padding: 0 20px 20px;
   border-radius: 5px;
   overflow: auto;

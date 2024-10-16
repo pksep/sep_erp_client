@@ -219,7 +219,7 @@ div.base-file-page {
 }
 
 div.base-file-page__dnd {
-  height: 65px;
+  height: 64px;
   margin-top: 10px;
 }
 

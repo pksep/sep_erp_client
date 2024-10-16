@@ -10,6 +10,7 @@
 
       <YDropdown
         width="354px"
+        class="file-window__dropdown"
         :defaultOption="state.dropdownDefaultValue"
         :options="state.categories"
         @click="item => changeCategoriesType(item)"
@@ -94,7 +95,7 @@ const fetchFiles = async () => {
   });
 };
 
-const changeCategoriesType = async (item: string): void => {
+const changeCategoriesType = async (item: string): Promise<void> => {
   state.dropdownDefaultValue = '';
   const categoriestTitle = item =>
     item !== 'PDF' || item !== 'DXF'
@@ -220,6 +221,7 @@ onMounted(async () => {
   background-color: white;
   border-radius: 15px;
 }
+
 .file-window__table > div:first-child {
   display: grid;
   justify-items: center;
@@ -238,6 +240,7 @@ onMounted(async () => {
 
 .file-window__switch {
   gap: 6px;
+  height: 36px;
   font-size: 14px;
 }
 
@@ -247,11 +250,12 @@ onMounted(async () => {
 
 .file-window__filters {
   display: flex;
+  justify-content: space-between;
   margin-bottom: 15px;
 }
 
 .dropdown-yui-kit {
-  margin-left: 19px;
+  margin-left: 15px;
   font-size: 14px;
 }
 
