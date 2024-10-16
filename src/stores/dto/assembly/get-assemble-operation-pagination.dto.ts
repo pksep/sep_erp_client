@@ -1,5 +1,4 @@
-import { ParentType } from '@/utils/assembly/assembly.type';
-import { AssembleStatus } from '@sep-erp-server/zod-shared';
+import { AssembleStatus, ParentType } from '@sep-erp-server/zod-shared';
 
 export class GetAssembleByOperationPaginationDto {
   readonly page: number;
