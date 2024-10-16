@@ -212,6 +212,6 @@ const paginationFunction = {
 .inventary__section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  gap: 10px;
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <Filter @unmount="unmountFilterParams" />
   <div class="instruments__switch">
-    <YSwitch :items="instruments" @click="e => instansTools(e.target)" />
+    <YSwitch class="instruments__switch-block" :items="instruments" @click="e => instansTools(e.target)" />
   </div>
   <section class="instruments__tables">
     <PaginationTable
@@ -236,6 +236,10 @@ const paginationFunction = {
 <style scoped>
 .instruments__switch {
   display: flex;
+  &.instruments__switch-block {
+    gap: 6px;
+    font-size: 14px;
+  }
 }
 
 .instruments__tables {

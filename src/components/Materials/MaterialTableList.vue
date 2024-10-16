@@ -2,6 +2,7 @@
   <Filter @unmount="unmountFilterParams" />
   <div class="material-switch">
     <YSwitch
+      class="material-switch__block"
       :items="materialCategory"
       @click="e => instansMaterial(e.target.textContent)"
     />
@@ -311,6 +312,10 @@ onMounted(async () => {
 <style scoped>
 .material-switch {
   display: flex;
+  & .material-switch-block {
+      font-size: 14px;
+      gap: 6px;
+  }
 }
 .material-tables {
   display: grid;
