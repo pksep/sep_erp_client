@@ -1,10 +1,10 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { IGetMarkForOperation } from '@/stores/interfaces/mark/interfaces';
 import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import {
   CreateMarkDto,
   GetMarkForModalDto,
+  GetMarkForOperationType,
   GetResultWorkingPaginationDto,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
@@ -25,7 +25,7 @@ export const useMarkStore = defineStore('mark', {
      */
     async fetchGetDataModelMarkObject(
       data: GetMarkForModalDto
-    ): Promise<IGetMarkForOperation | boolean> {
+    ): Promise<GetMarkForOperationType | boolean> {
       const res = await Req('api/marks/marks/operations', {
         method: 'post',
         headers: {
