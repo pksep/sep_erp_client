@@ -199,7 +199,7 @@ defineExpose({
   justify-items: center;
   background: white;
   border-radius: 10px;
-  height: 62vh;
+  height: 60vh;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
   align-content: start;

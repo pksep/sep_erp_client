@@ -83,7 +83,7 @@ watch(
   { deep: true }
 );
 
-const unmountPagination = (data: IUnmountPagination): void => {
+const unmountPagination = (data: IUnmountPagination): Promise<void> => {
   state.unmounPaginationData = data;
   updateDataFetch();
 };
