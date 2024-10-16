@@ -18,7 +18,7 @@
       <h3>{{ props.title }}</h3>
       <MiniLoader v-if="state.loader" />
       <YScroll
-        :style="{ width: props.width, height: '62vh' }"
+        :style="{ width: props.width, height: '55vh' }"
         :railStyle="{
           y: {
             right: '4px'

@@ -3,7 +3,7 @@ table.table-yui-kit {
   margin-top: 0;
   font-size: 14px;
   table-layout: fixed;
-  height: 53.1vh;
+  height: 53.2vh;
 }
 
 table.table-yui-kit td {
@@ -38,4 +38,3 @@ table.table-yui-kit th.table-yui-kit__th {
 .ps__rail-x {
   display: none !important;
 }
-
