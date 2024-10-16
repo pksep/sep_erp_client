@@ -234,16 +234,15 @@ const sendEmitMultiselect = () =>
   emit('unmountMultiselect', state.multiSelectShipments);
 
 const fetchData = async () => {
+  const attributes = [];
+  if (props.showProductName) attributes.push('productName');
+  if (props.showBuyerName) attributes.push('buyerName');
   await Promise.all([
     shipmentsStore.fetchAllShipmentsListPagination(
       {
         searchString: state.serchDataShipment,
-
         modelsInclude: JSON.stringify(props.modelsInclude),
-        attributes: [
-          props.showProductName && 'productName',
-          props.showBuyerName && 'buyerName'
-        ],
+        attributes: attributes,
         page: state.currentPageShipments
       },
       true
