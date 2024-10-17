@@ -1,4 +1,4 @@
-import { DateRangeType } from '@/utils/interfaces/interfaces';
+import { DateRangeType } from '@sep-erp-server/zod-shared';
 
 export class GetResultWorkDto {
   page: number;

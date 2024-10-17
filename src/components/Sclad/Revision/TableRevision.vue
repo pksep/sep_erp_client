@@ -49,7 +49,7 @@ import { getReversDate } from '@/utils/';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
 

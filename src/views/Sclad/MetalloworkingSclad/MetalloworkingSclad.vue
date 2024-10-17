@@ -419,7 +419,7 @@ import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

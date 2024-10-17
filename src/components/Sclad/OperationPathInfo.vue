@@ -159,7 +159,7 @@
 import { random } from 'lodash';
 import { leftToDoByMarks, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@/utils/enums/common';
+import { ProductionOperationType } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';

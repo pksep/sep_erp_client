@@ -147,7 +147,7 @@ import { useAuthStore } from '@/stores/auth';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useProductStore } from '@/stores/product';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();

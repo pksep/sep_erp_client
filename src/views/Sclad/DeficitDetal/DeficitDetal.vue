@@ -318,7 +318,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useDetalStore } from '@/stores/detal';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

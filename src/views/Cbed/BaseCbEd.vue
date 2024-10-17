@@ -159,7 +159,7 @@ import TableCbed from '@/components/CbEd/TableCbed';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();

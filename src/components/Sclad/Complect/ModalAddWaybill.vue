@@ -926,7 +926,7 @@ import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { precentWorksAsOperation } from '@/utils/operation';
 
 const workingsStore = useWorkingStore();

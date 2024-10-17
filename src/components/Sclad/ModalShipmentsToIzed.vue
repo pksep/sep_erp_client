@@ -125,7 +125,7 @@ import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { dateToFormat } from '@/utils';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

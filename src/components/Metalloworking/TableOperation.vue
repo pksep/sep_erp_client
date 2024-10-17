@@ -548,7 +548,11 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import {
+  EntityTypes,
+  MetalloworkingStatus,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -564,9 +568,8 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { leftToDoByMarks } from '@/utils/operation';
 import { compareShipmentWorkingDate } from '@/utils/methods';

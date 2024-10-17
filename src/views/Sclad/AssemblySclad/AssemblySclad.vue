@@ -391,7 +391,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 
 const authStore = useAuthStore();

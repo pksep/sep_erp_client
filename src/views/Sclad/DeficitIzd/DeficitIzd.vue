@@ -264,7 +264,7 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();

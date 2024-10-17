@@ -1,4 +1,4 @@
-import { IgetFirstUnits, listItem } from '@/utils/interfaces/interfaces';
+import { IgetFirstUnits, listItem } from '@sep-erp-server/zod-shared';
 
 /**
  * Получаем выбраную Единицу измерения из материала

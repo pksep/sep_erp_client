@@ -109,7 +109,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const scladStore = useScladStore();
 

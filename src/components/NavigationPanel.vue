@@ -38,11 +38,11 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import assetsFunction from '@/utils/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
+import accessesFunction from '@sep-erp-server/zod-shared/dist/utils/assets';
 
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
@@ -86,7 +86,7 @@ const delPuth = nav => {
 onMounted(async () => {
   router.beforeEach(async (to, from, next) => {
     if (state.getRoleAccesses) {
-      const assets = await assetsFunction(
+      const assets = await accessesFunction(
         to.path,
         state.getRoleAccesses.accesses
       );

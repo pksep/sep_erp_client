@@ -92,8 +92,8 @@ import { ref, computed, onMounted } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@/utils/enums/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
+import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 

@@ -117,7 +117,7 @@ import { reactive, computed, onBeforeMount, ref } from 'vue';
 import { useScladStore } from '@/stores/sclad';
 import { random } from 'lodash';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
 import { useProductStore } from '@/stores/product';

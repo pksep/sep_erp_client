@@ -209,7 +209,7 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
 import { useMarkStore } from '@/stores/marks';
-import { ProductionOperationType } from '@/utils/enums/common';
+import { ProductionOperationType } from '@sep-erp-server/zod-shared';
 import { returnKolvoCreate } from '@/utils/operation';
 import { useOperationStore } from '@/stores/operation';
 

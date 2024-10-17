@@ -68,10 +68,10 @@
 </template>
 
 <script setup lang="ts">
-import { InstansMaterial } from '@/utils/enums/material';
 import { eSelectSpan } from '@/utils/methods';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
+import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 

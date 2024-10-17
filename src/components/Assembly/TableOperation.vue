@@ -464,7 +464,10 @@
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import {
+  EntityTypes,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';

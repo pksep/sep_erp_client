@@ -314,7 +314,7 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

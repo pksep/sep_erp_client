@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
-import { IDateIncrementHors } from '@/utils/interfaces/interfaces';
+import { IDateIncrementHors } from '@sep-erp-server/zod-shared';
 
 const FORMAT_IMG = [
   'bmp',
