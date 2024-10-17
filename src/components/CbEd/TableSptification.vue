@@ -1,98 +1,120 @@
 <template>
   <div>
-    <table class="tables_bf">
-      <tr>
-        <th>№</th>
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th>Ед.</th>
-        <th>Кол-вл</th>
-      </tr>
-      <tr>
-        <th colspan="4">Сборочные Единицы (Тип СБ)</th>
-      </tr>
-      <tr
-        v-for="(cb, inx) in props.listCbed"
-        class="td-row"
-        :key="cb.id"
-        @click="openCbed(cb.id)"
-      >
-        <td>{{ inx + 1 }}</td>
-        <td>{{ cb.designation }}</td>
-        <td>{{ cb.name }}</td>
-        <td>
-          <span v-if="cb.units == 1"> шт</span>
-          <span v-if="cb.units == 2"> л </span>
-          <span v-if="cb.units == 3"> кг</span>
-          <span v-if="cb.units == 4"> м </span>
-          <span v-if="cb.units == 5"> м.куб</span>
-        </td>
-        <td class="center">{{ cb.quantity }}</td>
-      </tr>
-      <tr>
-        <th colspan="4">Детали (Тип Д)</th>
-      </tr>
-      <tr
-        v-for="(detal, inx) in props.listDetal"
-        :key="detal.id"
-        @click="openDetal(detal.id)"
-        class="td-row"
-      >
-        <td>{{ inx + 1 }}</td>
-        <td>{{ detal.designation }}</td>
-        <td>{{ detal.name }}</td>
-        <td>
-          <span v-if="detal.units == 1"> шт</span>
-          <span v-if="detal.units == 2"> л </span>
-          <span v-if="detal.units == 3"> кг</span>
-          <span v-if="detal.units == 4"> м </span>
-          <span v-if="detal.units == 5"> м.куб</span>
-        </td>
-        <td class="center">{{ detal.quantity }}</td>
-      </tr>
-      <tr>
-        <th colspan="4">Стандартные или покупные детали (Тип ПД)</th>
-      </tr>
-      <tr
-        v-for="(material, inx) in props.listPokDet"
-        class="td-row"
-        @click="openMaterial(material.id)"
-        :key="material.id"
-      >
-        <td>{{ inx + 1 }}</td>
-        <td>{{ material.designation }}</td>
-        <td>{{ material.name }}</td>
-        <td>
-          <span v-if="material.units == 1"> шт</span>
-          <span v-if="material.units == 2"> л </span>
-          <span v-if="material.units == 3"> кг</span>
-          <span v-if="material.units == 4"> м </span>
-          <span v-if="material.units == 5"> м.куб</span>
-        </td>
-        <td class="center">{{ material.quantity }}</td>
-      </tr>
-      <tr>
-        <th colspan="4">Расходные материалы (Тип РМ)</th>
-      </tr>
-      <tr
-        v-for="(material, inx) in props.materialList"
-        class="td-row"
-        @click="openMaterial(material.id)"
-        :key="material.id"
-      >
-        <td>{{ inx + 1 }}</td>
-        <td>{{ material.designation }}</td>
-        <td>{{ material.name }}</td>
-        <td>
-          <span v-if="material.units == 1"> шт</span>
-          <span v-if="material.units == 2"> л </span>
-          <span v-if="material.units == 3"> кг</span>
-          <span v-if="material.units == 4"> м </span>
-          <span v-if="material.units == 5"> м.куб</span>
-        </td>
-        <td class="center">{{ material.quantity }}</td>
-      </tr>
-    </table>
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
+        <thead class="table-yui-kit__thead">
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored">№</th>
+            <th class="table-yui-kit__th colored">Обозначение</th>
+            <th class="table-yui-kit__th colored">Наименование</th>
+            <th class="table-yui-kit__th colored">Ед.</th>
+            <th class="table-yui-kit__th colored">Кол-вл</th>
+          </tr>
+        </thead>
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th" colspan="5">Сборочные Единицы (Тип СБ)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(cb, inx) in props.listCbed"
+            class="td-row"
+            :key="cb.id"
+            @click="openCbed(cb.id)"
+          >
+            <td>{{ inx + 1 }}</td>
+            <td>{{ cb.designation }}</td>
+            <td>{{ cb.name }}</td>
+            <td>
+              <span v-if="cb.units == 1"> шт</span>
+              <span v-if="cb.units == 2"> л </span>
+              <span v-if="cb.units == 3"> кг</span>
+              <span v-if="cb.units == 4"> м </span>
+              <span v-if="cb.units == 5"> м.куб</span>
+            </td>
+            <td class="center">{{ cb.quantity }}</td>
+          </tr>
+        </tbody>
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th text-color" colspan="5">Детали (Тип Д)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(detal, inx) in props.listDetal"
+            :key="detal.id"
+            @click="openDetal(detal.id)"
+            class="td-row"
+          >
+            <td>{{ inx + 1 }}</td>
+            <td>{{ detal.designation }}</td>
+            <td>{{ detal.name }}</td>
+            <td>
+              <span v-if="detal.units == 1"> шт</span>
+              <span v-if="detal.units == 2"> л </span>
+              <span v-if="detal.units == 3"> кг</span>
+              <span v-if="detal.units == 4"> м </span>
+              <span v-if="detal.units == 5"> м.куб</span>
+            </td>
+            <td class="center">{{ detal.quantity }}</td>
+          </tr>
+        </tbody>
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th" colspan="5">
+              Стандартные или покупные детали (Тип ПД)
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(material, inx) in props.listPokDet"
+            class="td-row"
+            @click="openMaterial(material.id)"
+            :key="material.id"
+          >
+            <td>{{ inx + 1 }}</td>
+            <td>{{ material.designation }}</td>
+            <td>{{ material.name }}</td>
+            <td>
+              <span v-if="material.units == 1"> шт</span>
+              <span v-if="material.units == 2"> л </span>
+              <span v-if="material.units == 3"> кг</span>
+              <span v-if="material.units == 4"> м </span>
+              <span v-if="material.units == 5"> м.куб</span>
+            </td>
+            <td class="center">{{ material.quantity }}</td>
+          </tr>
+        </tbody>
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th" colspan="5">Расходные материалы (Тип РМ)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(material, inx) in props.materialList"
+            class="td-row"
+            @click="openMaterial(material.id)"
+            :key="material.id"
+          >
+            <td>{{ inx + 1 }}</td>
+            <td>{{ material.designation }}</td>
+            <td>{{ material.name }}</td>
+            <td>
+              <span v-if="material.units == 1"> шт</span>
+              <span v-if="material.units == 2"> л </span>
+              <span v-if="material.units == 3"> кг</span>
+              <span v-if="material.units == 4"> м </span>
+              <span v-if="material.units == 5"> м.куб</span>
+            </td>
+            <td class="center">{{ material.quantity }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <button
       style="width: 98%"
       v-if="props.izd"

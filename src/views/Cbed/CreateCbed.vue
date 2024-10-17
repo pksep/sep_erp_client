@@ -27,6 +27,19 @@
         <div class="content_left_block_left">
           <div>
             <h3>Комплектация</h3>
+            <div class="complectaion">
+              <div class="complectaion__block">
+                <span class="complectaion__block-text">
+                  Полная спецификация
+                </span>
+              </div>
+              <YButton>
+                <template v-slot:left-icon>
+                  <YIcon width="16" height="16" name="plus" />
+                </template>
+                Добавить
+              </YButton>
+            </div>
             <TableSpetification
               :listCbed="state.listCbed"
               :listDetal="state.listDetal"
@@ -50,6 +63,7 @@
               :getListDetal="true"
               :listDetal="state.listDetal"
             />
+            <!--
             <div class="btn-control">
               <select
                 class="btn-add select-small"
@@ -65,6 +79,7 @@
                 <option value="5">Расходный материал (тип РМ)</option>
               </select>
             </div>
+            -->
           </div>
         </div>
         <div class="content_left_block_right">
@@ -551,6 +566,23 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.complectaion {
+  display: grid;
+  grid-template-columns: 1fr 0.5fr;
+  column-gap: 10px;
+}
+.complectaion__block {
+  display: grid;
+  justify-content: center;
+  border: 1px solid #9cbeff;
+  padding: 11.5px;
+  border-radius: 5px;
+  & .complectaion__block-text {
+    font-size: 14px;
+  }
+}
+
+/* OLD STYLES */
 .sle {
   background-color: white;
 }
