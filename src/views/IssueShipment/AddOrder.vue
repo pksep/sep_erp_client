@@ -358,7 +358,6 @@
 
 import { random } from 'lodash';
 import PrintComplect from '@/components/IssueShipment/PrintComplect';
-import { sliceName, eSelectSpan } from '@/utils/methods';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -379,6 +378,7 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
+import { eSelectSpan, sliceName } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

@@ -72,7 +72,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';

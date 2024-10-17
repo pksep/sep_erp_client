@@ -157,7 +157,7 @@
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { handleScroll } from '@sep-erp-server/zod-shared';
 import ModalWorker from '@/components/Sclad/ModalWorker';

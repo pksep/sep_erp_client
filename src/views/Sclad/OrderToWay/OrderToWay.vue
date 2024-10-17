@@ -164,7 +164,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';

@@ -373,7 +373,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
@@ -391,7 +390,11 @@ import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan
+} from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 
 const authStore = useAuthStore();

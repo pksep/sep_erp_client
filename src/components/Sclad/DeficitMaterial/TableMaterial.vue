@@ -247,7 +247,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial';
 import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent';
 import ModalDescription from '@/UI/ModalDescription';

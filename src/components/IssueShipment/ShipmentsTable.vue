@@ -201,7 +201,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { shipmentsNullOne } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

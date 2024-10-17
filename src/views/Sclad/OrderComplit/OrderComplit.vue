@@ -117,7 +117,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { dateToFormat, dateToTimestampFormat, showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';

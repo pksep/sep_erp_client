@@ -226,7 +226,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { dateDifference } from '@/utils/';
 import { shipmentsNullOne } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';

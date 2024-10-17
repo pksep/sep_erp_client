@@ -435,7 +435,6 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import SelectObject from '@/UI/SelectObject';
@@ -461,7 +460,12 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
-import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan,
+  handleScroll
+} from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

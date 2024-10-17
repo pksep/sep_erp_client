@@ -121,7 +121,7 @@
  */
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onBeforeMount, reactive } from 'vue';

@@ -60,7 +60,7 @@
  * Кликнул на "Активные пользователи" => "список пользователей"
  */
 
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';

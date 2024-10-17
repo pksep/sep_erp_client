@@ -77,7 +77,7 @@
  * Кликнул на "иконку плюсик рядом с Сотрудник" => "Выбрать сотрудника"
  */
 
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import UserTableList from '@/components/Users/UserTableList';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';

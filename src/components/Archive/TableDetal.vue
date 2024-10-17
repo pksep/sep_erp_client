@@ -48,10 +48,10 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { computed, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 

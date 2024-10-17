@@ -83,7 +83,7 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import PATH_TO_SERVER from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';

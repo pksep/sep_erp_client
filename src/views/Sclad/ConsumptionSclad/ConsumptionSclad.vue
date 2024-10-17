@@ -117,7 +117,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalKomplectCon from '@/components/Sclad/ConsumptionSclad/ModalKomplectCon';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { computed, onMounted, reactive } from 'vue';

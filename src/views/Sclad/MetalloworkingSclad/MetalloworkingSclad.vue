@@ -398,7 +398,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { returnDificit } from '@/utils/methods';
@@ -418,7 +417,12 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan,
+  handleScroll
+} from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

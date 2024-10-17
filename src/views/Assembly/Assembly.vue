@@ -405,7 +405,6 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum } from '@/utils/methods';
 import { statusWorkings } from '@/utils/operation';
@@ -434,7 +433,12 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan,
+  handleScroll
+} from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

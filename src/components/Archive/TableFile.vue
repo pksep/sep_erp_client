@@ -47,7 +47,7 @@
 </template>
 <script setup lang="ts">
 import { getReversDate } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { handleScroll } from '@sep-erp-server/zod-shared';

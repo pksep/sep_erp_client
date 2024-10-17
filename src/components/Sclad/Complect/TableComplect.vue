@@ -287,7 +287,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { returnStatus } from '@/utils/operation';
@@ -314,7 +313,12 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan,
+  handleScroll
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

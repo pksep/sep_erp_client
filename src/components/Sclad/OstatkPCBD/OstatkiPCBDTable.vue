@@ -45,7 +45,7 @@
 </template>
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@sep-erp-server/zod-shared';
 import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 
