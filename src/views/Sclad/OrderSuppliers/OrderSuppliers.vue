@@ -363,6 +363,7 @@ const updateData = async () => {
 
   if (state.select_nav === 1 || state.select_nav > 2) {
     await workingsStore.fetchAllWorkingsWithPagination({
+      dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
       typeFilter: state.select_nav,

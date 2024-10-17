@@ -78,7 +78,7 @@
         "
       />
       <ModalOpenFile
-        :parametrs="itemFiles[0]"
+        :parametrs="itemFiles ? itemFiles[0] : null"
         v-if="itemFiles != null"
         :key="keyWhenModalGenerateFileOpen"
       />
