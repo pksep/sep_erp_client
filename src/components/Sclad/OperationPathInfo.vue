@@ -157,15 +157,17 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { leftToDoByMarks, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import {
   ProductionOperationType,
   eSelectSpan,
-  moreMinusNum
+  moreMinusNum,
+  worksHors,
+  workingForMarks,
+  returnKolvoCreateWorking,
+  leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
-import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
@@ -251,7 +253,7 @@ const deleteMarkChild = async markId => {
 };
 
 const returnKolvoCreateMark = (oper, brak = true) => {
-  return returnKolvoCreate(oper, brak);
+  return returnKolvoCreateWorking(oper, brak);
 };
 
 const returnStatus = oper => {

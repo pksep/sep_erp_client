@@ -90,9 +90,10 @@ import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { useModal } from '@/extensions/use-modal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

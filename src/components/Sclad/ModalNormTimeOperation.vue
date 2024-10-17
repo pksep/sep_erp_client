@@ -33,7 +33,6 @@
  * Кликнул на "Норма времени по операциям"
  */
 
-import { OperationTime } from '@/utils/operation';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useDetalStore } from '@/stores/detal';
@@ -41,6 +40,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
+import { OperationTime } from '@sep-erp-server/zod-shared';
 
 const techProcessesStore = useTechProcess();
 const productStore = useProductStore();

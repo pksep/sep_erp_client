@@ -286,9 +286,8 @@
  */
 
 import { showMessage } from '@/utils/';
-import { photoPreloadUrl } from '@/utils/';
 import { random, isEmpty } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

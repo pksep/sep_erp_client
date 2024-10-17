@@ -406,7 +406,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
-import { statusWorkings } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -420,7 +419,8 @@ import {
   compareShipmentWorkingDate,
   EntityTypes,
   eSelectSpan,
-  handleScroll
+  handleScroll,
+  statusWorkings
 } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();

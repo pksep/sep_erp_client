@@ -228,7 +228,7 @@
  */
 
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -236,13 +236,13 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { differencesShipments } from '@/utils/';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
+import { differencesShipments, dateToFormat } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

@@ -439,11 +439,9 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum } from '@sep-erp-server/zod-shared';
+import { moreMinusNum, returnShipmentsDate } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/utils/operation';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalDeepDeficitForObject';
@@ -465,7 +463,8 @@ import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import {
   ActionObjectTypes,
   lessPlusNum,
-  copyObject
+  copyObject,
+  precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();

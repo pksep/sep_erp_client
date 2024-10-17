@@ -154,11 +154,12 @@
  */
 
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);

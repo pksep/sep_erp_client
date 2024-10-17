@@ -271,7 +271,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -282,7 +281,7 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useCbedStore } from '@/stores/cbed';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, returnShipmentsDate } from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();

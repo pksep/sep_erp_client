@@ -483,11 +483,12 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
-import { leftToDoByMarks } from '@/utils/operation';
+
 import {
   AssembleStatus,
   moreMinusNum,
-  compareShipmentWorkingDate
+  compareShipmentWorkingDate,
+  leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();

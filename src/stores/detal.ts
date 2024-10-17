@@ -1,9 +1,9 @@
 import Req from '@/utils/req';
-import { sortState } from '@/utils/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import { sortState } from '@sep-erp-server/zod-shared';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({

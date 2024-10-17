@@ -156,8 +156,6 @@
 
 import { showMessage } from '@/utils/';
 import { random, toNumber, debounce } from 'lodash';
-import { precentWorksAsOperation } from '@/utils/operation';
-import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -169,7 +167,9 @@ import {
   handleScroll,
   statusWorkingsEnum,
   compareShipmentWorkingDate,
-  moreMinusNum
+  moreMinusNum,
+  returnStatus,
+  precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 
 import {

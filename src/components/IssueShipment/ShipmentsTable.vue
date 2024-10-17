@@ -200,8 +200,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { shipmentsNullOne } from '@/utils/';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -210,9 +209,12 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@/utils/';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { statusShipment, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  statusShipment,
+  handleScroll,
+  shipmentsNullOne
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

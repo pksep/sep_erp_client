@@ -202,7 +202,11 @@ import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ActionObjectTypes, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  handleScroll,
+  returnKolvoCreateWorking
+} from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
@@ -211,7 +215,6 @@ import {
   ProductionOperationType,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
-import { returnKolvoCreate } from '@/utils/operation';
 import { useOperationStore } from '@/stores/operation';
 
 const actionsStore = useActionsStore();
@@ -292,7 +295,7 @@ const getMarkInfo = async action => {
   try {
     state.loader = true;
     state.markIzd = await marksStore.fetchOneMark(action.mark_id);
-    const countCreate = returnKolvoCreate(state.markIzd?.current);
+    const countCreate = returnKolvoCreateWorking(state.markIzd?.current);
 
     state.objKolvoCreateInOperation = countCreate;
 

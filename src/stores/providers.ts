@@ -1,5 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
-import { sortState } from '@/utils/';
+import { sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useProvidersStore = defineStore('providers', {

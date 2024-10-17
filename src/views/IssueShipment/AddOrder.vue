@@ -371,14 +371,19 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { dateToTimestampFormat, dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
-import { eSelectSpan, sliceName } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  dateToTimestampFormat,
+  dateToFormat,
+  sliceName
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

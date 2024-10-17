@@ -126,7 +126,7 @@
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
 import { reactive, computed } from 'vue';
-import { dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
@@ -136,7 +136,10 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { movingPositionsInArray } from '@sep-erp-server/zod-shared';
+import {
+  movingPositionsInArray,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 

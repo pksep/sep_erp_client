@@ -402,12 +402,11 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { dateToFormat, eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
-import { dateToFormat } from '@/utils';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const props = withDefaults(defineProps<INodeTableProps>(), {});

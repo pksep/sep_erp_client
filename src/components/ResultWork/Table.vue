@@ -139,13 +139,12 @@
 </template>
 
 <script setup lang="ts">
-import { OperationTime } from '@/utils/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
-import { handleScroll } from '@sep-erp-server/zod-shared';
+import { handleScroll, OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { random } from 'lodash';
 
@@ -161,8 +160,8 @@ const state = reactive({
   page: 0,
   isScrolling: false,
   dateRange: {
-    start: new Date(new Date().setHours(12, 0, 0, 0)),
-    end: new Date(new Date().setHours(23, 59, 59, 999))
+    start: `${new Date(new Date().setHours(12, 0, 0, 0))}`,
+    end: `${new Date(new Date().setHours(23, 59, 59, 999))}`
   },
   description: '',
   descriptionKey: 0,

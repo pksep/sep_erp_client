@@ -46,11 +46,13 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/utils/';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  getReversDate,
+  handleScroll
+} from '@sep-erp-server/zod-shared';
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
 import { useFilesStore } from '@/stores/files';
-import { handleScroll } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const state = reactive({

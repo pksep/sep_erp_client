@@ -1,5 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments } from '@/utils/';
+import { differencesShipments } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 /**

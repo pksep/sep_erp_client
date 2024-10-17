@@ -546,12 +546,15 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum, lessPlusNum } from '@sep-erp-server/zod-shared';
+import {
+  moreMinusNum,
+  lessPlusNum,
+  returnShipmentsDate,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalWorker from '@/components/Sclad/ModalWorker';
-import { precentWorksAsOperation } from '@/utils/operation';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';

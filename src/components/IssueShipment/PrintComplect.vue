@@ -117,9 +117,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { differencesShipments } from '@/utils/';
 import print from 'print-js';
-import { shipmentsNullOne } from '@/utils/';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -127,9 +125,13 @@ import { useModal } from '@/extensions/use-modal';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@/utils';
 import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { sliceName } from '@sep-erp-server/zod-shared';
+import {
+  sliceName,
+  differencesShipments,
+  shipmentsNullOne,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

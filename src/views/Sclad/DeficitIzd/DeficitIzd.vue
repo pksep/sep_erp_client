@@ -254,7 +254,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalDescription from '@/UI/ModalDescription';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -264,8 +263,11 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  returnShipmentsDate,
+  EntityTypes
+} from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const deficitStore = useDeficitStore();

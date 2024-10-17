@@ -373,7 +373,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { statusWorkings } from '@/utils/operation';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
@@ -394,7 +393,8 @@ import {
   EntityTypes,
   eSelectSpan,
   moreMinusNum,
-  returnDificit
+  returnDificit,
+  statusWorkings
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 

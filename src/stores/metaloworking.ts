@@ -1,12 +1,16 @@
 import Req, { Reqi } from '@/utils/req';
-import { comparison, toFormatString } from '@/utils/';
-import { precentWorksAsOperation, returnKolvoCreate } from '@/utils/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
-import { sortDateShipmentsWorkings } from '@sep-erp-server/zod-shared';
+import {
+  sortDateShipmentsWorkings,
+  comparison,
+  toFormatString,
+  returnKolvoCreateWorking,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -261,13 +265,13 @@ export const useMetalworkingStore = defineStore('metalworking', {
       if (val == 'В работе')
         this._metaloworkings = this._middlewareStatus.filter(
           m =>
-            m.kolvo_shipments - returnKolvoCreate(m) != 0 &&
-            !returnKolvoCreate(m)
+            m.kolvo_shipments - returnKolvoCreateWorking(m) != 0 &&
+            !returnKolvoCreateWorking(m)
         );
 
       if (val == 'Готово')
         this._metaloworkings = this._middlewareStatus.filter(
-          m => m.kolvo_shipments - returnKolvoCreate(m) < 1
+          m => m.kolvo_shipments - returnKolvoCreateWorking(m) < 1
         );
     },
     updateProcessMetallworking(newMetall: any): void {
@@ -286,7 +290,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
         metalloworking.current = {
           ...updatedOperation,
-          createCount: returnKolvoCreate(updatedOperation)
+          createCount: returnKolvoCreateWorking(updatedOperation)
         };
       }
     },

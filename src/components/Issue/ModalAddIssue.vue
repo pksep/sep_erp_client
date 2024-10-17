@@ -228,7 +228,6 @@
 import { random, isEmpty } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { dataFormat, photoPreloadUrl } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
@@ -237,6 +236,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, onMounted, reactive } from 'vue';
 import { useIssueStore } from '@/stores/issue';
 import { IModalAddIssueProps } from '@/components/Issue/interfaces/interfaces';
+import { dataFormat, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();

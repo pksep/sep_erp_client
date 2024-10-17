@@ -545,8 +545,11 @@
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@sep-erp-server/zod-shared';
-import { OperationTime, workingForMarks } from '@/utils/operation';
+import {
+  moreMinusNum,
+  OperationTime,
+  workingForMarks
+} from '@sep-erp-server/zod-shared';
 import ModalMark from '@/components/Sclad/ModalMark';
 import {
   EntityTypes,
@@ -571,10 +574,10 @@ import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import {
   ModuleInclude,
-  compareShipmentWorkingDate
+  compareShipmentWorkingDate,
+  leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
-import { leftToDoByMarks } from '@/utils/operation';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

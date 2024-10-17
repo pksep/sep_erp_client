@@ -382,7 +382,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage, dateToTimestampFormat } from '@/utils/';
+import { showMessage } from '@/utils/';
 import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject';
@@ -412,7 +412,8 @@ import {
   ActionObjectTypes,
   returnEzName,
   posToDeliveries,
-  returnTypePosition
+  returnTypePosition,
+  dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();

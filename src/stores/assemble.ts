@@ -7,10 +7,11 @@ import {
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
-import { precentWorksAsOperation, returnKolvoCreate } from '@/utils/operation';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   moreMinusNum,
+  precentWorksAsOperation,
+  returnKolvoCreateWorking,
   sortDateShipmentsWorkings
 } from '@sep-erp-server/zod-shared';
 
@@ -330,7 +331,7 @@ export const useAssembleStore = defineStore('assemble', {
         );
         assembly.current = {
           ...updatedOperations,
-          createCount: returnKolvoCreate(updatedOperations)
+          createCount: returnKolvoCreateWorking(updatedOperations)
         };
       }
     },

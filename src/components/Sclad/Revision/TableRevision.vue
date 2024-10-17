@@ -45,11 +45,14 @@
 </template>
 
 <script setup lang="ts">
-import { getReversDate } from '@/utils/';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  handleScroll,
+  getReversDate
+} from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 
 const scladStore = useScladStore();

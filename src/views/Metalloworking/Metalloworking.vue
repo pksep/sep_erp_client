@@ -436,7 +436,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@sep-erp-server/zod-shared';
+import { moreMinusNum, statusWorkings } from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -451,7 +451,6 @@ import {
   ref
 } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import { statusWorkings } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import { usePrintTable } from '@/extensions/use-print-table';

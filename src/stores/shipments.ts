@@ -1,10 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
-import {
-  differencesShipments,
-  comparison,
-  shipmentsNull,
-  dateToFormat
-} from '@/utils/';
+
 import { defineStore } from 'pinia';
 import {
   GetAttributesDto,
@@ -14,7 +9,11 @@ import {
   ShipmentsCountDto,
   ShipmentsListPaginationDto,
   ShipmentsPaginateDto,
-  UpCreateShipmentsDto
+  UpCreateShipmentsDto,
+  differencesShipments,
+  comparison,
+  shipmentsNull,
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
