@@ -69,7 +69,7 @@
                   {{ item.number_order }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
-                  {{ item.date_order }}
+                  {{ item.date_order ? dateToFormat(item.date_order) : '-' }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
                   {{ getBuyer(item?.buyerId) }}
@@ -545,7 +545,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import { lessPlusNum } from '@/utils/methods';
 import { moreMinusNum } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';

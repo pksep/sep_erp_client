@@ -90,7 +90,7 @@
               </td>
               <td class="center">{{ works.number_order }}</td>
               <!-- Номер заказа -->
-              <td class="center">{{ works.date_order }}</td>
+              <td class="center">{{ dateToFormat(works.date_order) }}</td>
               <!-- Дата заказа -->
               <td class="center bold">
                 {{ works.type == 'metall' ? 'M' : 'С' }}
@@ -98,7 +98,7 @@
               <!-- Тип Заказа -->
               <td class="center">склад</td>
               <!-- Поставщик -->
-              <td class="center">{{ works.date_order }}</td>
+              <td class="center">{{ dateToFormat(works.date_order) }}</td>
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
@@ -170,6 +170,7 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useWorkingStore } from '@/stores/working';
+import { dateToFormat } from '@/utils';
 const workingsStore = useWorkingStore();
 const materialStore = useMaterialStore();
 
