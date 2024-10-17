@@ -352,7 +352,7 @@ import { useUsersStore } from '@/stores/users';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
-import { isThisExclusionDesignation } from '@/utils/methods';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();

@@ -252,7 +252,7 @@ import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
-import { isThisExclusionDesignation } from '@/utils/methods';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();

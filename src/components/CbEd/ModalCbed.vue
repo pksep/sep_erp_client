@@ -148,8 +148,8 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { openInNewTab } from '@/utils/methods';
+import { ModuleInclude, openInNewTab } from '@sep-erp-server/zod-shared';
+
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IzdType } from '../BaseDetal/interfaces/interfaces';
 

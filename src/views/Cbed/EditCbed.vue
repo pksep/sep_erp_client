@@ -359,7 +359,7 @@ import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { isThisExclusionDesignation } from '@/utils/methods';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();

@@ -109,9 +109,9 @@ import { useRackStore } from '@/stores/rack';
 import { reactive } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
-import { isValidNumber } from '@/utils/methods';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
+import { isValidNumber } from '@sep-erp-server/zod-shared';
 
 const rackStore = useRackStore();
 const router = useRouter();

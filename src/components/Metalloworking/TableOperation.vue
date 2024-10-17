@@ -569,10 +569,12 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import {
+  ModuleInclude,
+  compareShipmentWorkingDate
+} from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { leftToDoByMarks } from '@/utils/operation';
-import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
