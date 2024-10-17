@@ -1,7 +1,11 @@
 <template>
   <Filter @unmount="unmountFilterParams" />
   <div class="instruments__switch">
-    <YSwitch class="instruments__switch-block" :items="instruments" @click="e => instansTools(e.target)" />
+    <YSwitch
+      class="instruments__switch-block"
+      :items="instruments"
+      @click="e => instansTools(e.target)"
+    />
   </div>
   <section class="instruments__tables">
     <PaginationTable
@@ -132,42 +136,15 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.loader = false;
   }
 
-  typeInstrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
+  typeInstrumentRef.value.changeTdActive(
+    parametrs.type,
+    InstrumentEntitiesTypes
+  );
   subtypeInstrumentRef.value.changeTdActive(
     parametrs.type,
     InstrumentEntitiesTypes
   );
   instrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
-
-  /*
-  if (type === 'typeInstrument') {
-    if (state.typeId === instrument.id) {
-      state.typeId = null;
-      state.subTypeId = null;
-      instrumentRef.value.clearFilters();
-      subtypeInstrumentRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = null;
-    state.typeId = instrument.id;
-  }
-
-  if (type === 'subtypeInstrument') {
-    if (state.subTypeId === instrument.id) {
-      state.subTypeId = null;
-      instrumentRef.value.clearFilters();
-
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = instrument.id;
-  }
-
-  if (type === 'instrument') {
-    state.loader = false;
-  }
-  */
   state.loader = false;
 };
 
@@ -190,17 +167,20 @@ const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, state.filterParams);
 
 const updateFunction = {
-    type: type => updateDataFetch(type, {
+  type: type =>
+    updateDataFetch(type, {
       clear: () => clearTypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
     }),
-    subType: subType => updateDataFetch(subType, {
+  subType: subType =>
+    updateDataFetch(subType, {
       clear: () => clearSubtypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllSubtypeInstrumentPagination(parametrs)
     }),
-    instrument: instrument => updateDataFetch(instrument, {
+  instrument: instrument =>
+    updateDataFetch(instrument, {
       clear: () => clearInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllInstrumentPagination(parametrs)

@@ -267,38 +267,13 @@ const change = async (parametrs: { id: number; type: string }) => {
         state.itemFiles = state.material.documents;
         state.keyWhenModalGenerateFileOpen = random(10, 999);
       }
-      emit('set_material', state.material);
+      emits('set_material', state.material);
     }
   }
 
   refTableMaterialType.value.changeTdActive(parametrs.type);
   refTableMaterialSubType.value.changeTdActive(parametrs.type);
   refTableMaterial.value.changeTdActive(parametrs.type);
-
-  /*
-  if (type === 'typeMaterial') {
-    if (state.typeMaterialId === entity.id) {
-      state.typeMaterialId = null;
-      state.subtypeMaterialId = null;
-      selectedMaterialTable.value.clearFilters();
-      selectedSubtypeypeMaterialTable.value.clearFilters();
-      state.loader = false;
-
-      return;
-    }
-    state.subtypeMaterialId = null;
-  }
-
-  if (type === 'subtypeMaterial') {
-    if (state.subtypeMaterialId === mat.id) {
-      state.subtypeMaterialId = null;
-      selectedMaterialTable.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subtypeMaterialId = mat.id;
-  }
-  */
   state.loader = false;
 };
 
@@ -313,8 +288,8 @@ onMounted(async () => {
 .material-switch {
   display: flex;
   & .material-switch-block {
-      font-size: 14px;
-      gap: 6px;
+    font-size: 14px;
+    gap: 6px;
   }
 }
 .material-tables {

@@ -154,7 +154,6 @@ const activeToggle = (e, entity, type) => {
   });
 };
 
-/*
 const clearFilters = async () => {
   state.loader = true;
   state.subtypeMaterialIdFromProps = null;
@@ -163,7 +162,6 @@ const clearFilters = async () => {
   await updateData();
   state.loader = false;
 };
-*/
 
 const clearPaginationData = () => {
   state.searchString = '';
@@ -222,7 +220,8 @@ onMounted(async () => {
 });
 
 defineExpose({
-  changeTdActive
+  changeTdActive,
+  clearFilters
 });
 </script>
 <style scoped>

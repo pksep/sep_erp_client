@@ -55,7 +55,7 @@ import type { IInventaryProps } from './interfaces/interfaces.ts';
 const props = defineProps<IInventaryProps>();
 const inventaryStore = useInventaryStore();
 
-const emits = defineEmits(['click'])
+const emits = defineEmits(['click']);
 
 const state = reactive({
   loader: false,
@@ -113,29 +113,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   );
   inventaryRef.value.changeTdActive(parametrs.type, InventaryEntitiesTypes);
 
-  /*
-  if (type === 'typeInventary') {
-    if (state.typeId === inventary.id) {
-      state.typeId = null;
-      state.subTypeId = null;
-      inventaryRef.value.clearFilters();
-      subtypeInventaryRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = null;
-  }
-
-  if (type === 'subtypeInventary') {
-    if (state.subTypeId === inventary.id) {
-      state.subTypeId = null;
-      inventaryRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = inventary.id;
-  }
-  */
   state.loader = false;
 };
 

@@ -127,37 +127,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     EquipmentEntitiesTypes
   );
   equipmentRef.value.changeTdActive(parametrs.type, EquipmentEntitiesTypes);
-
-  /*
-  if (type === 'typeEquipment') {
-    if (state.typeId === equipment.id) {
-      state.typeId = null;
-      state.subTypeId = null;
-      equipmentRef.value.clearFilters();
-      subtypeEquipmentRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = null;
-    state.typeId = equipment.id;
-  }
-
-  if (type === 'subtypeEquipment') {
-    if (state.subTypeId === equipment.id) {
-      state.subTypeId = null;
-      equipmentRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = equipment.id;
-  }
-
-  if (type === 'equipment') {
-    if (state.equipment?.id !== equipment.id)
-      await equipmentStore.fetchOneEquipment(equipment.id);
-    state.loader = false;
-  }
-  */
   state.loader = false;
 };
 
@@ -199,12 +168,13 @@ const updateFunction = {
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentSubypePagination(parametrs)
     }),
-  equipment: equipment => updateDataFetch(equipment, {
+  equipment: equipment =>
+    updateDataFetch(equipment, {
       clear: () => clearEquipment(),
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentPagination(parametrs)
-   })
-}
+    })
+};
 
 const paginationFunction = {
   type: data => {

@@ -17,19 +17,34 @@
         </template>
         Создать
       </YButton>
-      <YButton size="small" type="primary" :disabled="state.isDisabled" @click="copy">
+      <YButton
+        size="small"
+        type="primary"
+        :disabled="state.isDisabled"
+        @click="copy"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
         Создать копированием
       </YButton>
-      <YButton size="small" type="primary" :disabled="state.isDisabled" @click="edit">
+      <YButton
+        size="small"
+        type="primary"
+        :disabled="state.isDisabled"
+        @click="edit"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" type="primary" :disabled="state.isDisabled" @click="banned">
+      <YButton
+        size="small"
+        type="primary"
+        :disabled="state.isDisabled"
+        @click="banned"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
