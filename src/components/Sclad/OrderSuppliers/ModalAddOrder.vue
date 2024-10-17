@@ -389,7 +389,6 @@ import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
-import { returnEzName } from '@/utils/edizm';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -410,7 +409,7 @@ import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, returnEzName } from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();

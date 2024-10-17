@@ -389,7 +389,6 @@ import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
 import { showMessage } from '@/utils/';
 import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
 import { random, toNumber } from 'lodash';
-import { returnEzName } from '@/utils/edizm';
 import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
@@ -412,6 +411,7 @@ import {
   PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
+import { returnEzName } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const materialStore = useMaterialStore();

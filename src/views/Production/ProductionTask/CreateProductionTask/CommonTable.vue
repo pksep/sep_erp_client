@@ -135,8 +135,8 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { movingPositionsInArray } from '@/utils/moving';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { movingPositionsInArray } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 

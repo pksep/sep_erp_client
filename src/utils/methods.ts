@@ -1,9 +1,11 @@
 import { dateToFormat, toFormatString } from '@/utils';
-import { getFirstUnits } from '@/utils/edizm';
-
 import { returnShipmentsDate } from '@/utils/operation';
 import { useBuyerStore } from '@/stores/buyer';
-import { IPosToDeliveries, typeCategoryEnum } from '@sep-erp-server/zod-shared';
+import {
+  getFirstUnits,
+  IPosToDeliveries,
+  typeCategoryEnum
+} from '@sep-erp-server/zod-shared';
 
 /**
  * Удаляет выделенный класс у переданного объекта и возвращает для нового

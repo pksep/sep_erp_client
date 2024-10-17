@@ -1,4 +1,4 @@
-import { IHandleScroll } from './interfaces/interfaces';
+import { IHandleScroll } from '@sep-erp-server/zod-shared';
 
 /**
  * Поднимает текущее положение экрана пользователя на тот,
