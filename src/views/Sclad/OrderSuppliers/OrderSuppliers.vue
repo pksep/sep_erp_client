@@ -126,13 +126,13 @@
                 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
               <!-- Номер заказа -->
-              <td class="center">{{ work.date_order }}</td>
+              <td class="center">{{ dateToFormat(work.date_order) }}</td>
               <!-- Дата заказа -->
               <td class="center">
                 {{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
               </td>
               <!-- Поставщик -->
-              <td class="center">{{ work.date_order }}</td>
+              <td class="center">{{ dateToFormat(work.date_order) }}</td>
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
@@ -219,6 +219,7 @@ import { useWorkingStore } from '@/stores/working';
 
 import {
   handleScroll,
+  dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
 
@@ -230,7 +231,7 @@ const state = reactive({
   searchString: '',
   dateRange: {
     start: dateToTimestampFormat(
-      `${new Date(new Date().setHours(12, 0, 0, 0))}`
+      `${new Date(new Date().setHours(6, 0, 0, 0))}`
     ),
     end: dateToTimestampFormat(
       `${new Date(new Date().setHours(23, 59, 59, 999))}`
@@ -322,7 +323,7 @@ const selectOrder = (order, span) => {
 
 const changeDatePicterRange = async val => {
   state.dateRange = {
-    start: dateToTimestampFormat(val.start),
+    start: dateToTimestampFormat(val.start, false),
     end: dateToTimestampFormat(val.end)
   };
 };
@@ -370,6 +371,7 @@ const updateData = async () => {
 
   if (state.select_nav === 1 || state.select_nav > 2) {
     await workingsStore.fetchAllWorkingsWithPagination({
+      dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
       typeFilter: state.select_nav,

@@ -119,7 +119,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
@@ -181,7 +181,7 @@ const editWorksType = work => {
 };
 
 const init = () => {
-  state.date_order = state.worker.date_order;
+  state.date_order = dateToFormat(state.worker.date_order);
   state.number_order = state.worker.number_order;
   state.description = state.worker.description;
 

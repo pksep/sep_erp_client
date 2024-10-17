@@ -47,7 +47,13 @@
             <tr v-for="(work, inx) of state.komplect" :key="inx" class="td-row">
               <th class="center">{{ inx + 1 }}</th>
               <td class="center">{{ work?.working?.number_order }}</td>
-              <td class="center">{{ work?.working?.date_order }}</td>
+              <td class="center">
+                {{
+                  work?.working?.date_order
+                    ? dateToFormat(work?.working?.date_order)
+                    : '-'
+                }}
+              </td>
               <td class="center">{{ work.count_create }}</td>
               <td class="center">
                 <input
@@ -84,7 +90,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
-import { showMessage } from '@/utils/';
+import { dateToFormat, showMessage } from '@/utils/';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';

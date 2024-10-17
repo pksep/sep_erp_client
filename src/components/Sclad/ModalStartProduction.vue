@@ -119,7 +119,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
-import { showMessage } from '@/utils';
+import { dateToTimestampFormat, showMessage } from '@/utils';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
@@ -155,7 +155,7 @@ const start = async () => {
     return showMessage('', 'Сначала выберите изделие', 'w');
 
   const workers_data = {
-    date_order: state.date_order,
+    date_order: dateToTimestampFormat(state.date_order),
     number_order: state.number_order,
     description: state.description,
     type: props.parametrs.type

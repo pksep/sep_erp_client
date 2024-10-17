@@ -69,7 +69,7 @@
                   {{ item.number_order }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
-                  {{ item.date_order }}
+                  {{ item.date_order ? dateToFormat(item.date_order) : '-' }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
                   {{ getBuyer(item?.buyerId) }}
@@ -550,6 +550,7 @@ import {
   moreMinusNum,
   lessPlusNum,
   returnShipmentsDate,
+  dateToFormat,
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
