@@ -301,7 +301,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
-import { handleScroll } from '@/utils/pagination';
+
 import {
   reactive,
   onMounted,
@@ -314,7 +314,7 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

@@ -165,8 +165,12 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { EntityTypes, statusWorkingsEnum } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
+import {
+  EntityTypes,
+  handleScroll,
+  statusWorkingsEnum
+} from '@sep-erp-server/zod-shared';
+
 import {
   PositionItemType,
   WaybilTypeComingEnums

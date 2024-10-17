@@ -145,7 +145,7 @@ import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { random } from 'lodash';
 

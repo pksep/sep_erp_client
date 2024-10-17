@@ -430,12 +430,11 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

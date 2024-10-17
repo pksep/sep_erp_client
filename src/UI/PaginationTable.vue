@@ -56,7 +56,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 import { computedClass } from '@/utils/methods';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 

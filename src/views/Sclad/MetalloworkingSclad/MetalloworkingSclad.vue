@@ -415,11 +415,10 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

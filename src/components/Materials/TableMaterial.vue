@@ -56,7 +56,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, ref, toRefs, watch } from 'vue';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 

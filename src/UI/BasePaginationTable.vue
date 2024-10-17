@@ -72,7 +72,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);

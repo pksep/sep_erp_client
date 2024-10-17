@@ -217,7 +217,7 @@ import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
 import { dateToTimestampFormat } from '@/utils';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();

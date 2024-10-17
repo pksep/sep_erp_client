@@ -466,6 +466,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMark from '@/components/Sclad/ModalMark';
 import {
   EntityTypes,
+  handleScroll,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -481,7 +482,6 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 import { leftToDoByMarks } from '@/utils/operation';
 import { compareShipmentWorkingDate } from '@/utils/methods';

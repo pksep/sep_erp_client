@@ -57,7 +57,7 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@/utils/methods';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 import { useProvidersStore } from '@/stores/providers';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';

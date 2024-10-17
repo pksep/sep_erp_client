@@ -461,8 +461,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
-import { handleScroll } from '@/utils/pagination';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, handleScroll } from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

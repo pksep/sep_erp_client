@@ -124,7 +124,7 @@ import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { reactive, computed } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { handleScroll } from '@/utils/pagination';
+import { handleScroll } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 

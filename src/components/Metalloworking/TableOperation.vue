@@ -550,6 +550,7 @@ import { OperationTime, workingForMarks } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
 import {
   EntityTypes,
+  handleScroll,
   MetalloworkingStatus,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
@@ -569,7 +570,6 @@ import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { leftToDoByMarks } from '@/utils/operation';
 import { compareShipmentWorkingDate } from '@/utils/methods';
