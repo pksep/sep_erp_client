@@ -1,7 +1,7 @@
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
-import accessesFunction from '@sep-erp-server/zod-shared/dist/utils/assets';
+import { accessesFunction } from '@sep-erp-server/zod-shared';
 
 let rolesLoaded = false;
 let authStore = null;

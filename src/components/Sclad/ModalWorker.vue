@@ -119,7 +119,8 @@
  */
 
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
