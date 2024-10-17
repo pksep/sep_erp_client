@@ -71,7 +71,13 @@
                   class="td-row"
                 >
                   <td>{{ work?.working?.number_order + '_' + work.id }}</td>
-                  <td class="center">{{ work?.working?.date_order }}</td>
+                  <td class="center">
+                    {{
+                      work?.working?.date_order
+                        ? dateToFormat(work?.working?.date_order)
+                        : '-'
+                    }}
+                  </td>
 
                   <td class="center">{{ work.count_shipments }}</td>
                   <td class="center">{{ work.count_create }}</td>

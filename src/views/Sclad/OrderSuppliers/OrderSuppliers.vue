@@ -126,13 +126,13 @@
                 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
               <!-- Номер заказа -->
-              <td class="center">{{ work.date_order }}</td>
+              <td class="center">{{ dateToFormat(work.date_order) }}</td>
               <!-- Дата заказа -->
               <td class="center">
                 {{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
               </td>
               <!-- Поставщик -->
-              <td class="center">{{ work.date_order }}</td>
+              <td class="center">{{ dateToFormat(work.date_order) }}</td>
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
@@ -216,7 +216,7 @@ import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
-import { dateToTimestampFormat } from '@/utils';
+import { dateToFormat, dateToTimestampFormat } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 
 const workingsStore = useWorkingStore();
@@ -226,7 +226,7 @@ const state = reactive({
   currentPage: 1,
   searchString: '',
   dateRange: {
-    start: dateToTimestampFormat(new Date(new Date().setHours(12, 0, 0, 0))),
+    start: dateToTimestampFormat(new Date(new Date().setHours(6, 0, 0, 0))),
     end: dateToTimestampFormat(new Date(new Date().setHours(23, 59, 59, 999)))
   },
   select_nav: 1,
@@ -315,7 +315,7 @@ const selectOrder = (order, span) => {
 
 const changeDatePicterRange = async val => {
   state.dateRange = {
-    start: dateToTimestampFormat(val.start),
+    start: dateToTimestampFormat(val.start, false),
     end: dateToTimestampFormat(val.end)
   };
 };
@@ -363,6 +363,7 @@ const updateData = async () => {
 
   if (state.select_nav === 1 || state.select_nav > 2) {
     await workingsStore.fetchAllWorkingsWithPagination({
+      dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
       typeFilter: state.select_nav,
