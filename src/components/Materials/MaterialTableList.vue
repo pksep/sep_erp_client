@@ -8,17 +8,17 @@
         >Все</span
       >
       <span
-        :class="state.instansLet === InstansMaterial.parts ? 'active' : ''"
+        :class="{ active: state.instansLet === InstansMaterial.parts }"
         @click="e => instansMaterial(InstansMaterial.parts, e.target)"
         >Материалы для деталей</span
       >
       <span
-        :class="state.instansLet === InstansMaterial.purchased ? 'active' : ''"
+        :class="{ active: state.instansLet === InstansMaterial.purchased }"
         @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
         >Покупные детали</span
       >
       <span
-        :class="state.instansLet === InstansMaterial.consumable ? 'active' : ''"
+        :class="{ active: state.instansLet === InstansMaterial.consumable }"
         @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
         >Расходные материалы</span
       >
