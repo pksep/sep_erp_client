@@ -3,7 +3,7 @@
     <div class="type-issue">
       <span
         ref="all"
-        :class="!state.instansLet ? 'active' : ''"
+        :class="{ active: !state.instansLet }"
         @click="e => instansMaterial(0, e.target)"
         >Все</span
       >
@@ -78,7 +78,7 @@
         "
       />
       <ModalOpenFile
-        :parametrs="state.itemFiles ? state.itemFiles[0] : null"
+        :parametrs="state.itemFiles && state.itemFiles[0]"
         v-if="state.itemFiles != null"
         :key="state.keyWhenModalGenerateFileOpen"
       />
