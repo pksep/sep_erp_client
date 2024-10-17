@@ -398,7 +398,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { returnDificit } from '@/utils/methods';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';

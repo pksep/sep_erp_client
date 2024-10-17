@@ -393,7 +393,6 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-import { posToDeliveries, returnTypePosition } from '@/utils/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -409,7 +408,12 @@ import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { ActionObjectTypes, returnEzName } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  returnEzName,
+  posToDeliveries,
+  returnTypePosition
+} from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();

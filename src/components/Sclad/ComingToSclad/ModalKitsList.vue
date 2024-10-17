@@ -75,7 +75,7 @@
  */
 
 import { showMessage } from '@/utils';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAssembleStore } from '@/stores/assemble';

@@ -1,5 +1,8 @@
-import { lessPlusNum, moreMinusNum } from '@/utils/methods';
-import { returnEzName } from '@sep-erp-server/zod-shared';
+import {
+  returnEzName,
+  lessPlusNum,
+  moreMinusNum
+} from '@sep-erp-server/zod-shared';
 
 export function getMaterialDeficit() {
   // Получаем количество строк = кол-во единиц измерения у объекта

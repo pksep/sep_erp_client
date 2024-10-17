@@ -1,5 +1,4 @@
 import Req, { Reqi } from '@/utils/req';
-import { moreMinusNum, sortDateShipmentsWorkings } from '@/utils/methods';
 import { defineStore } from 'pinia';
 import {
   GetAllAssembleKitDto,
@@ -10,6 +9,10 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { precentWorksAsOperation, returnKolvoCreate } from '@/utils/operation';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
+import {
+  moreMinusNum,
+  sortDateShipmentsWorkings
+} from '@sep-erp-server/zod-shared';
 
 export interface IFetchAssemblePagination {
   page: number;

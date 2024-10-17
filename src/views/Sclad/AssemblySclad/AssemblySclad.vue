@@ -380,7 +380,6 @@ import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
-import { moreMinusNum, returnDificit } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -393,7 +392,9 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
   compareShipmentWorkingDate,
   EntityTypes,
-  eSelectSpan
+  eSelectSpan,
+  moreMinusNum,
+  returnDificit
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 

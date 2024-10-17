@@ -1,10 +1,10 @@
 import Req, { Reqi } from '@/utils/req';
-import { moreMinusNum, sortDateShipments } from '@/utils/methods';
 import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
+import { moreMinusNum, sortDateShipments } from '@sep-erp-server/zod-shared';
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({

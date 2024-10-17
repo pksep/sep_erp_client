@@ -150,10 +150,6 @@
 
 import { showMessage } from '@/utils/';
 import { random, toNumber } from 'lodash';
-import {
-  compareShipmentWorkingDate,
-  returnTypePosition
-} from '@/utils/methods';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
@@ -161,7 +157,11 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalUpComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { returnEzName } from '@sep-erp-server/zod-shared';
+import {
+  returnEzName,
+  compareShipmentWorkingDate,
+  returnTypePosition
+} from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
 const emits = defineEmits(['unmount']);

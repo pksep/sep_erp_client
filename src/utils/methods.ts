@@ -8,25 +8,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 /**
- * Удаляет выделенный класс у переданного объекта и возвращает для нового
- * @param {*} e_last
- * @param {*} e_now
- * @param {*} classs
- * @returns
- */
-function eSelectSpan(
-  e_last: HTMLElement | null,
-  e_now: HTMLElement | null,
-  classs = 'td-row-all'
-) {
-  if (e_last && e_last?.classList) e_last.classList.remove(classs);
-  e_last = e_now;
-  if (e_last && e_last?.classList) e_last.classList.add(classs);
-
-  return e_last;
-}
-
-/**
  * Получает объект с заказом со склада и заказом покупателя
  * и возвращает ближайшую планируемую дату отгрузки
  */
@@ -262,11 +243,6 @@ const computedClass = (obj): string => {
 };
 
 export {
-  eSelectSpan,
-  posToDeliveries,
-  returnTypePosition,
-  sliceName,
-  getBuyerFilter,
   moreMinusNum,
   lessPlusNum,
   sortDateShipmentsWorkings,

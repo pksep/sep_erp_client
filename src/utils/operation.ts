@@ -3,8 +3,7 @@ import {
   dateToTimestampFormat,
   dateToFormat
 } from '@/utils/index';
-import { moreMinusNum } from './methods';
-import { statusWorkingsEnum } from '@sep-erp-server/zod-shared';
+import { statusWorkingsEnum, moreMinusNum } from '@sep-erp-server/zod-shared';
 
 /**
  * 

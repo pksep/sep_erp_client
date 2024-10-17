@@ -159,11 +159,14 @@
 import { random } from 'lodash';
 import { leftToDoByMarks, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@sep-erp-server/zod-shared';
+import {
+  ProductionOperationType,
+  eSelectSpan,
+  moreMinusNum
+} from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
-import { eSelectSpan, moreMinusNum } from '@/utils/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';

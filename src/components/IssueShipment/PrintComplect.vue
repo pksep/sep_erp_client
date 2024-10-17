@@ -117,7 +117,6 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { sliceName } from '@/utils/methods';
 import { differencesShipments } from '@/utils/';
 import print from 'print-js';
 import { shipmentsNullOne } from '@/utils/';
@@ -130,6 +129,7 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@/utils';
 import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { sliceName } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

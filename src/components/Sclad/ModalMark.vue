@@ -213,9 +213,12 @@ import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { ProductionOperationType } from '@sep-erp-server/zod-shared';
-import { moreMinusNum, openInNewTab } from '@/utils/methods';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  moreMinusNum,
+  openInNewTab,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

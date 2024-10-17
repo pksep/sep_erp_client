@@ -250,12 +250,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import { moreMinusNum } from '@/utils/methods';
 import { calculateHaracteristics } from '@/components/BaseDetal/js/';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { onMounted, reactive, watch } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { IHaracteristicZagProps } from '@/components/BaseDetal/interfaces/interfaces';
+import { moreMinusNum } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 

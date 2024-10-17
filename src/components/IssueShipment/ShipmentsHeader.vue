@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { sliceName } from '@/utils/methods';
+import { sliceName } from '@sep-erp-server/zod-shared';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive, watch } from 'vue';
