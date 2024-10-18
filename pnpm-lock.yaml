@@ -8,33 +8,21 @@ importers:
 
   .:
     dependencies:
-      '@babel/eslint-parser':
-        specifier: ^7.24.1
-        version: 7.24.1(@babel/core@7.25.2)(eslint@8.57.0)
       '@fontsource-variable/inter':
         specifier: ^5.0.21
         version: 5.0.21
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
-      '@rushstack/eslint-patch':
-        specifier: ^1.10.1
-        version: 1.10.1
-      '@vue/eslint-config-airbnb':
-        specifier: ^8.0.0
-        version: 8.0.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint-plugin-vue@9.24.0(eslint@8.57.0))(eslint@8.57.0)
       '@vueform/multiselect':
         specifier: ^2.6.6
         version: 2.6.6
       core-js:
         specifier: ^3.33.2
         version: 3.33.2
-      cross-env:
-        specifier: ^7.0.3
-        version: 7.0.3
       custom-vue-scrollbar:
         specifier: ^0.0.8
-        version: 0.0.8(lodash-es@4.17.21)(vue@3.3.7(typescript@4.5.5))
+        version: 0.0.8(lodash-es@4.17.21)(vue@3.3.7(typescript@4.7.4))
       darkreader:
         specifier: ^4.9.69
         version: 4.9.69
@@ -46,19 +34,13 @@ importers:
         version: 4.17.21
       pinia:
         specifier: ^2.1.7
-        version: 2.1.7(typescript@4.5.5)(vue@3.3.7(typescript@4.5.5))
+        version: 2.1.7(typescript@4.7.4)(vue@3.3.7(typescript@4.7.4))
       print-js:
         specifier: ^1.6.0
         version: 1.6.0
       sep-yui:
         specifier: ^0.0.58
-        version: 0.0.58(storybook@8.2.9(@babel/preset-env@7.25.8(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.3.7(typescript@4.5.5))
-      simplebar:
-        specifier: ^6.2.7
-        version: 6.2.7
-      simplebar-vue:
-        specifier: ^2.3.5
-        version: 2.3.5(vue@3.3.7(typescript@4.5.5))
+        version: 0.0.58(storybook@8.2.9(@babel/preset-env@7.25.8(@babel/core@7.25.2)))(typescript@4.7.4)(vue@3.3.7(typescript@4.7.4))
       socket.io-client:
         specifier: ^4.7.2
         version: 4.7.2
@@ -67,22 +49,22 @@ importers:
         version: 9.0.1
       v-calendar:
         specifier: 3.0.0-alpha.5
-        version: 3.0.0-alpha.5(@popperjs/core@2.11.8)(vue@3.3.7(typescript@4.5.5))
+        version: 3.0.0-alpha.5(@popperjs/core@2.11.8)(vue@3.3.7(typescript@4.7.4))
       vue:
         specifier: ^3.3.7
-        version: 3.3.7(typescript@4.5.5)
+        version: 3.3.7(typescript@4.7.4)
       vue-i18n:
         specifier: ^9.9.0
-        version: 9.9.0(vue@3.3.7(typescript@4.5.5))
+        version: 9.9.0(vue@3.3.7(typescript@4.7.4))
       vue-native-websocket:
         specifier: ^2.0.15
         version: 2.0.15
       vue-native-websocket-vue3:
         specifier: ^3.1.7
-        version: 3.1.7(core-js@3.33.2)(vue@3.3.7(typescript@4.5.5))
+        version: 3.1.7(core-js@3.33.2)(vue@3.3.7(typescript@4.7.4))
       vue-router:
         specifier: ^4.2.5
-        version: 4.2.5(vue@3.3.7(typescript@4.5.5))
+        version: 4.2.5(vue@3.3.7(typescript@4.7.4))
       vue-unicons:
         specifier: ^3.3.1
         version: 3.3.1
@@ -90,21 +72,30 @@ importers:
         specifier: ^0.18.5
         version: 0.18.5
     devDependencies:
+      '@babel/eslint-parser':
+        specifier: ^7.24.1
+        version: 7.24.1(@babel/core@7.25.2)(eslint@8.57.0)
       '@babel/plugin-transform-private-methods':
         specifier: ^7.24.1
         version: 7.24.1(@babel/core@7.25.2)
+      '@rushstack/eslint-patch':
+        specifier: ^1.10.1
+        version: 1.10.1
       '@typescript-eslint/eslint-plugin':
         specifier: ^7.9.0
-        version: 7.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)(typescript@4.5.5)
+        version: 7.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0)(typescript@4.7.4)
       '@typescript-eslint/parser':
         specifier: ^7.9.0
-        version: 7.9.0(eslint@8.57.0)(typescript@4.5.5)
+        version: 7.9.0(eslint@8.57.0)(typescript@4.7.4)
       '@vitejs/plugin-vue':
         specifier: ^5.1.2
-        version: 5.1.2(vite@5.4.2(@types/node@22.7.6))(vue@3.3.7(typescript@4.5.5))
-      babel-eslint:
-        specifier: ^10.1.0
-        version: 10.1.0(eslint@8.57.0)
+        version: 5.1.2(vite@5.4.2(@types/node@22.7.6))(vue@3.3.7(typescript@4.7.4))
+      '@vue/eslint-config-airbnb':
+        specifier: ^8.0.0
+        version: 8.0.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint-plugin-vue@9.24.0(eslint@8.57.0))(eslint@8.57.0)
+      cross-env:
+        specifier: ^7.0.3
+        version: 7.0.3
       eslint:
         specifier: ^8.57.0
         version: 8.57.0
@@ -121,8 +112,8 @@ importers:
         specifier: 3.2.4
         version: 3.2.4
       typescript:
-        specifier: ~4.5.5
-        version: 4.5.5
+        specifier: ~4.7.4
+        version: 4.7.4
       vite:
         specifier: ^5.4.2
         version: 5.4.2(@types/node@22.7.6)
@@ -1143,9 +1134,6 @@ packages:
   '@types/json5@0.0.29':
     resolution: {integrity: sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==}
 
-  '@types/lodash-es@4.17.12':
-    resolution: {integrity: sha512-0NgftHUcV4v34VhXm8QBSftKVXtbkBG3ViCjs6+eJ5a6y6Mi/jiFGPc1sC7QK+9BFhWrURE3EOggmWaSxL9OzQ==}
-
   '@types/lodash@4.17.7':
     resolution: {integrity: sha512-8wTvZawATi/lsmNu10/j2hk1KEP0IvjubqPE3cu1Xz7xfXXt5oCq3SNUz4fMIP4XGF9Ky+Ue2tBA3hcS7LSBlA==}
 
@@ -1460,13 +1448,6 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  babel-eslint@10.1.0:
-    resolution: {integrity: sha512-ifWaTHQ0ce+448CYop8AdrQiBsGrnC+bMgfyKFdi6EsPLTAWG+QfyDeM6OH+FmWnKvEq5NnBMLvlBUPKQZoDSg==}
-    engines: {node: '>=6'}
-    deprecated: babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.
-    peerDependencies:
-      eslint: '>= 4.12.1'
-
   babel-plugin-polyfill-corejs2@0.4.11:
     resolution: {integrity: sha512-sMEJ27L0gRHShOh5G54uAAPaiCOygY/5ratXuiyb2G46FmlSpc9eFCzYVyDiPxfNbwzA7mYahmjQc5q+CZQ09Q==}
     peerDependencies:
@@ -1562,9 +1543,6 @@ packages:
   callsites@3.1.0:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
     engines: {node: '>=6'}
-
-  can-use-dom@0.1.0:
-    resolution: {integrity: sha512-ceOhN1DL7Y4O6M0j9ICgmTYziV89WMd96SvSl0REd8PMgrY0B/WBOPoed5S1KUmJqXgUXh8gzSe6E3ae27upsQ==}
 
   caniuse-lite@1.0.30001669:
     resolution: {integrity: sha512-DlWzFDJqstqtIVx1zeSpIMLjunf5SmwOw0N2Ck/QSQdS8PLS4+9HrLaYei4w8BIAL7IB/UEDu889d8vhCTPA0w==}
@@ -1929,8 +1907,8 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  electron-to-chromium@1.5.40:
-    resolution: {integrity: sha512-LYm78o6if4zTasnYclgQzxEcgMoIcybWOhkATWepN95uwVVWV0/IW10v+2sIeHE+bIYWipLneTftVyQm45UY7g==}
+  electron-to-chromium@1.5.41:
+    resolution: {integrity: sha512-dfdv/2xNjX0P8Vzme4cfzHqnPm5xsZXwsolTYr0eyW18IUmNyG08vL+fttvinTfhKfIKdRoqkDIC9e9iWQCNYQ==}
 
   emoji-regex@10.4.0:
     resolution: {integrity: sha512-EC+0oUMY1Rqm4O6LLrgjtYDvcVYTy7chDnM4Q7030tP4Kwj3u/pR6gP9ygnp2CJMK5Gq+9Q2oqmrFJAz01DXjw==}
@@ -2141,10 +2119,6 @@ packages:
     resolution: {integrity: sha512-dOt21O7lTMhDM+X9mB4GX+DZrZtCUJPL/wlcTqxyrx5IvO0IYtILdtrQGQp+8n5S0gwSVmOf9NQrjMOgfQZlIg==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  eslint-visitor-keys@1.3.0:
-    resolution: {integrity: sha512-6J72N8UNa462wa/KFODt/PJ3IU60SDpC3QXC1Hjc1BXXpfL2C9R5+AU7jhe0F6GREqVMh4Juu+NY7xn+6dipUQ==}
-    engines: {node: '>=4'}
-
   eslint-visitor-keys@2.1.0:
     resolution: {integrity: sha512-0rSmRBzXgDzIsD6mGdJgevzgezI534Cer5L/vyMX0kHzT/jiB43jRhd9YUlMGYLQy2zprNmoT8qasCGtY+QaKw==}
     engines: {node: '>=10'}
@@ -2265,8 +2239,8 @@ packages:
   flatted@3.3.1:
     resolution: {integrity: sha512-X8cqMLLie7KsNUDSdzeN8FYK9rEt4Dt67OsG/DNGnYTSDBG4uFAJFBnUeiV+zCVAvwFy56IjM9sH51jVaEhNxw==}
 
-  flow-parser@0.249.0:
-    resolution: {integrity: sha512-ggx9WtnEWgDt+VNOy6r34nqzQ1D/ns+brWHHlcPvU61QHK/HRQ6mFpPiuwtYNe4Z09Yv6ByTfnd7IR9GjT0Jog==}
+  flow-parser@0.250.0:
+    resolution: {integrity: sha512-8mkLh/CotlvqA9vCyQMbhJoPx2upEg9oKxARAayz8zQ58wCdABnTZy6U4xhMHvHvbTUFgZQk4uH2cglOCOel5A==}
     engines: {node: '>=0.4.0'}
 
   follow-redirects@1.15.8:
@@ -3476,17 +3450,6 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  simplebar-core@1.2.6:
-    resolution: {integrity: sha512-H5NYU+O+uvqOH5VXw3+lgoc1vTI6jL8LOZJsw4xgRpV7uIPjRpmLPdz0TrouxwKHBhpVLzVIlyKhaRLelIThMw==}
-
-  simplebar-vue@2.3.5:
-    resolution: {integrity: sha512-LCRpDfJ4nNNHoZK2h5HEhu3BXoLQkQOMzzcHngCb2GN7uVu22dwXW+Kel2f3MDhZgPR2abcTMMtRrRjK3ge0Yg==}
-    peerDependencies:
-      vue: '>=2.5.17'
-
-  simplebar@6.2.7:
-    resolution: {integrity: sha512-IdD6HwZLz4f83lG0yN5r/3Mts4qR+pKAc9IjVdtJ96Ow6IqSA+jG2PlniQ710XUygal/mOA774IgAvcoirUP4g==}
-
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
 
@@ -3740,8 +3703,8 @@ packages:
     resolution: {integrity: sha512-/OxDN6OtAk5KBpGb28T+HZc2M+ADtvRxXrKKbUwtsLgdoxgX13hyy7ek6bFRl5+aBs2yZzB0c4CnQfAtVypW/g==}
     engines: {node: '>= 0.4'}
 
-  typescript@4.5.5:
-    resolution: {integrity: sha512-TCTIul70LyWe6IJWT8QSYeA54WQe8EjQFU4wY52Fasj5UKx88LNYKCgBEHcOMOrFF1rKGbD8v/xcNWVUq9SymA==}
+  typescript@4.7.4:
+    resolution: {integrity: sha512-C0WQT0gezHuw6AdY1M2jxUO83Rjf0HP7Sk1DtXj6j1EwkQNZrHAg2XPWlq62oqEhYvONq5pkC2Y9oPljWToLmQ==}
     engines: {node: '>=4.2.0'}
     hasBin: true
 
@@ -3888,17 +3851,6 @@ packages:
   vue-analytics@5.22.1:
     resolution: {integrity: sha512-HPKQMN7gfcUqS5SxoO0VxqLRRSPkG1H1FqglsHccz6BatBatNtm/Vyy8brApktZxNCfnAkrSVDpxg3/FNDeOgQ==}
     deprecated: Sorry but vue-analytics is no longer maintained. I would suggest you switch to vue-gtag, with love, the guy who made the package.
-
-  vue-demi@0.13.11:
-    resolution: {integrity: sha512-IR8HoEEGM65YY3ZJYAjMlKygDQn25D5ajNFNoKh9RSDMQtlzCxtfQjdQgv9jjK+m3377SsJXY8ysq8kLCZL25A==}
-    engines: {node: '>=12'}
-    hasBin: true
-    peerDependencies:
-      '@vue/composition-api': ^1.0.0-rc.1
-      vue: ^3.0.0-0 || ^2.6.0
-    peerDependenciesMeta:
-      '@vue/composition-api':
-        optional: true
 
   vue-demi@0.14.10:
     resolution: {integrity: sha512-nMZBOwuzabUO0nLgIcc6rycZEebF6eeUfaiQx9+WSk8e29IbLvPU9feI6tqW4kTo3hvoYAJkMh8n8D0fuISphg==}
@@ -5205,11 +5157,11 @@ snapshots:
   '@types/body-parser@1.19.5':
     dependencies:
       '@types/connect': 3.4.38
-      '@types/node': 18.19.56
+      '@types/node': 22.7.6
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 18.19.56
+      '@types/node': 22.7.6
 
   '@types/cross-spawn@6.0.6':
     dependencies:
@@ -5221,7 +5173,7 @@ snapshots:
 
   '@types/express-serve-static-core@4.19.6':
     dependencies:
-      '@types/node': 18.19.56
+      '@types/node': 22.7.6
       '@types/qs': 6.9.16
       '@types/range-parser': 1.2.7
       '@types/send': 0.17.4
@@ -5236,10 +5188,6 @@ snapshots:
   '@types/http-errors@2.0.4': {}
 
   '@types/json5@0.0.29': {}
-
-  '@types/lodash-es@4.17.12':
-    dependencies:
-      '@types/lodash': 4.17.7
 
   '@types/lodash@4.17.7': {}
 
@@ -5264,44 +5212,44 @@ snapshots:
   '@types/send@0.17.4':
     dependencies:
       '@types/mime': 1.3.5
-      '@types/node': 18.19.56
+      '@types/node': 22.7.6
 
   '@types/serve-static@1.15.7':
     dependencies:
       '@types/http-errors': 2.0.4
-      '@types/node': 18.19.56
+      '@types/node': 22.7.6
       '@types/send': 0.17.4
 
   '@types/web-bluetooth@0.0.20': {}
 
-  '@typescript-eslint/eslint-plugin@7.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)(typescript@4.5.5)':
+  '@typescript-eslint/eslint-plugin@7.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0)(typescript@4.7.4)':
     dependencies:
       '@eslint-community/regexpp': 4.11.0
-      '@typescript-eslint/parser': 7.9.0(eslint@8.57.0)(typescript@4.5.5)
+      '@typescript-eslint/parser': 7.9.0(eslint@8.57.0)(typescript@4.7.4)
       '@typescript-eslint/scope-manager': 7.9.0
-      '@typescript-eslint/type-utils': 7.9.0(eslint@8.57.0)(typescript@4.5.5)
-      '@typescript-eslint/utils': 7.9.0(eslint@8.57.0)(typescript@4.5.5)
+      '@typescript-eslint/type-utils': 7.9.0(eslint@8.57.0)(typescript@4.7.4)
+      '@typescript-eslint/utils': 7.9.0(eslint@8.57.0)(typescript@4.7.4)
       '@typescript-eslint/visitor-keys': 7.9.0
       eslint: 8.57.0
       graphemer: 1.4.0
       ignore: 5.3.2
       natural-compare: 1.4.0
-      ts-api-utils: 1.3.0(typescript@4.5.5)
+      ts-api-utils: 1.3.0(typescript@4.7.4)
     optionalDependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5)':
+  '@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4)':
     dependencies:
       '@typescript-eslint/scope-manager': 7.9.0
       '@typescript-eslint/types': 7.9.0
-      '@typescript-eslint/typescript-estree': 7.9.0(typescript@4.5.5)
+      '@typescript-eslint/typescript-estree': 7.9.0(typescript@4.7.4)
       '@typescript-eslint/visitor-keys': 7.9.0
       debug: 4.3.6
       eslint: 8.57.0
     optionalDependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
     transitivePeerDependencies:
       - supports-color
 
@@ -5310,21 +5258,21 @@ snapshots:
       '@typescript-eslint/types': 7.9.0
       '@typescript-eslint/visitor-keys': 7.9.0
 
-  '@typescript-eslint/type-utils@7.9.0(eslint@8.57.0)(typescript@4.5.5)':
+  '@typescript-eslint/type-utils@7.9.0(eslint@8.57.0)(typescript@4.7.4)':
     dependencies:
-      '@typescript-eslint/typescript-estree': 7.9.0(typescript@4.5.5)
-      '@typescript-eslint/utils': 7.9.0(eslint@8.57.0)(typescript@4.5.5)
+      '@typescript-eslint/typescript-estree': 7.9.0(typescript@4.7.4)
+      '@typescript-eslint/utils': 7.9.0(eslint@8.57.0)(typescript@4.7.4)
       debug: 4.3.6
       eslint: 8.57.0
-      ts-api-utils: 1.3.0(typescript@4.5.5)
+      ts-api-utils: 1.3.0(typescript@4.7.4)
     optionalDependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
     transitivePeerDependencies:
       - supports-color
 
   '@typescript-eslint/types@7.9.0': {}
 
-  '@typescript-eslint/typescript-estree@7.9.0(typescript@4.5.5)':
+  '@typescript-eslint/typescript-estree@7.9.0(typescript@4.7.4)':
     dependencies:
       '@typescript-eslint/types': 7.9.0
       '@typescript-eslint/visitor-keys': 7.9.0
@@ -5333,18 +5281,18 @@ snapshots:
       is-glob: 4.0.3
       minimatch: 9.0.5
       semver: 7.6.3
-      ts-api-utils: 1.3.0(typescript@4.5.5)
+      ts-api-utils: 1.3.0(typescript@4.7.4)
     optionalDependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@7.9.0(eslint@8.57.0)(typescript@4.5.5)':
+  '@typescript-eslint/utils@7.9.0(eslint@8.57.0)(typescript@4.7.4)':
     dependencies:
       '@eslint-community/eslint-utils': 4.4.0(eslint@8.57.0)
       '@typescript-eslint/scope-manager': 7.9.0
       '@typescript-eslint/types': 7.9.0
-      '@typescript-eslint/typescript-estree': 7.9.0(typescript@4.5.5)
+      '@typescript-eslint/typescript-estree': 7.9.0(typescript@4.7.4)
       eslint: 8.57.0
     transitivePeerDependencies:
       - supports-color
@@ -5357,10 +5305,10 @@ snapshots:
 
   '@ungap/structured-clone@1.2.0': {}
 
-  '@vitejs/plugin-vue@5.1.2(vite@5.4.2(@types/node@22.7.6))(vue@3.3.7(typescript@4.5.5))':
+  '@vitejs/plugin-vue@5.1.2(vite@5.4.2(@types/node@22.7.6))(vue@3.3.7(typescript@4.7.4))':
     dependencies:
       vite: 5.4.2(@types/node@22.7.6)
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   '@vue/compiler-core@3.3.7':
     dependencies:
@@ -5402,13 +5350,13 @@ snapshots:
 
   '@vue/devtools-api@6.6.3': {}
 
-  '@vue/eslint-config-airbnb@8.0.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint-plugin-vue@9.24.0(eslint@8.57.0))(eslint@8.57.0)':
+  '@vue/eslint-config-airbnb@8.0.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint-plugin-vue@9.24.0(eslint@8.57.0))(eslint@8.57.0)':
     dependencies:
       eslint: 8.57.0
-      eslint-config-airbnb-base: 15.0.0(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0))(eslint@8.57.0)
-      eslint-import-resolver-custom-alias: 1.3.2(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0))
+      eslint-config-airbnb-base: 15.0.0(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0))(eslint@8.57.0)
+      eslint-import-resolver-custom-alias: 1.3.2(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0))
       eslint-import-resolver-node: 0.3.9
-      eslint-plugin-import: 2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)
+      eslint-plugin-import: 2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0)
       eslint-plugin-jsx-a11y: 6.10.0(eslint@8.57.0)
       eslint-plugin-react: 7.35.2(eslint@8.57.0)
       eslint-plugin-vue: 9.24.0(eslint@8.57.0)
@@ -5443,31 +5391,31 @@ snapshots:
       '@vue/shared': 3.3.7
       csstype: 3.1.3
 
-  '@vue/server-renderer@3.3.7(vue@3.3.7(typescript@4.5.5))':
+  '@vue/server-renderer@3.3.7(vue@3.3.7(typescript@4.7.4))':
     dependencies:
       '@vue/compiler-ssr': 3.3.7
       '@vue/shared': 3.3.7
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   '@vue/shared@3.3.7': {}
 
   '@vueform/multiselect@2.6.6': {}
 
-  '@vueuse/core@11.1.0(vue@3.3.7(typescript@4.5.5))':
+  '@vueuse/core@11.1.0(vue@3.3.7(typescript@4.7.4))':
     dependencies:
       '@types/web-bluetooth': 0.0.20
       '@vueuse/metadata': 11.1.0
-      '@vueuse/shared': 11.1.0(vue@3.3.7(typescript@4.5.5))
-      vue-demi: 0.14.10(vue@3.3.7(typescript@4.5.5))
+      '@vueuse/shared': 11.1.0(vue@3.3.7(typescript@4.7.4))
+      vue-demi: 0.14.10(vue@3.3.7(typescript@4.7.4))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
 
   '@vueuse/metadata@11.1.0': {}
 
-  '@vueuse/shared@11.1.0(vue@3.3.7(typescript@4.5.5))':
+  '@vueuse/shared@11.1.0(vue@3.3.7(typescript@4.7.4))':
     dependencies:
-      vue-demi: 0.14.10(vue@3.3.7(typescript@4.5.5))
+      vue-demi: 0.14.10(vue@3.3.7(typescript@4.7.4))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
@@ -5661,18 +5609,6 @@ snapshots:
     dependencies:
       '@babel/core': 7.25.2
 
-  babel-eslint@10.1.0(eslint@8.57.0):
-    dependencies:
-      '@babel/code-frame': 7.24.7
-      '@babel/parser': 7.25.6
-      '@babel/traverse': 7.25.6
-      '@babel/types': 7.25.6
-      eslint: 8.57.0
-      eslint-visitor-keys: 1.3.0
-      resolve: 1.22.8
-    transitivePeerDependencies:
-      - supports-color
-
   babel-plugin-polyfill-corejs2@0.4.11(@babel/core@7.25.2):
     dependencies:
       '@babel/compat-data': 7.25.8
@@ -5757,7 +5693,7 @@ snapshots:
   browserslist@4.24.0:
     dependencies:
       caniuse-lite: 1.0.30001669
-      electron-to-chromium: 1.5.40
+      electron-to-chromium: 1.5.41
       node-releases: 2.0.18
       update-browserslist-db: 1.1.1(browserslist@4.24.0)
 
@@ -5810,8 +5746,6 @@ snapshots:
       set-function-length: 1.2.2
 
   callsites@3.1.0: {}
-
-  can-use-dom@0.1.0: {}
 
   caniuse-lite@1.0.30001669: {}
 
@@ -6025,10 +5959,10 @@ snapshots:
 
   csstype@3.1.3: {}
 
-  custom-vue-scrollbar@0.0.8(lodash-es@4.17.21)(vue@3.3.7(typescript@4.5.5)):
+  custom-vue-scrollbar@0.0.8(lodash-es@4.17.21)(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       lodash-es: 4.17.21
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   damerau-levenshtein@1.0.8: {}
 
@@ -6191,7 +6125,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electron-to-chromium@1.5.40: {}
+  electron-to-chromium@1.5.41: {}
 
   emoji-regex@10.4.0: {}
 
@@ -6384,11 +6318,11 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-config-airbnb-base@15.0.0(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0))(eslint@8.57.0):
+  eslint-config-airbnb-base@15.0.0(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0))(eslint@8.57.0):
     dependencies:
       confusing-browser-globals: 1.0.11
       eslint: 8.57.0
-      eslint-plugin-import: 2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)
+      eslint-plugin-import: 2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0)
       object.assign: 4.1.5
       object.entries: 1.1.8
       semver: 6.3.1
@@ -6397,9 +6331,9 @@ snapshots:
     dependencies:
       eslint: 8.57.0
 
-  eslint-import-resolver-custom-alias@1.3.2(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)):
+  eslint-import-resolver-custom-alias@1.3.2(eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0)):
     dependencies:
-      eslint-plugin-import: 2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0)
+      eslint-plugin-import: 2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0)
       glob-parent: 6.0.2
       resolve: 1.22.8
 
@@ -6411,17 +6345,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint-import-resolver-node@0.3.9)(eslint@8.57.0):
+  eslint-module-utils@2.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint-import-resolver-node@0.3.9)(eslint@8.57.0):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
-      '@typescript-eslint/parser': 7.9.0(eslint@8.57.0)(typescript@4.5.5)
+      '@typescript-eslint/parser': 7.9.0(eslint@8.57.0)(typescript@4.7.4)
       eslint: 8.57.0
       eslint-import-resolver-node: 0.3.9
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint@8.57.0):
+  eslint-plugin-import@2.30.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint@8.57.0):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.1.8
@@ -6432,7 +6366,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.5.5))(eslint-import-resolver-node@0.3.9)(eslint@8.57.0)
+      eslint-module-utils: 2.9.0(@typescript-eslint/parser@7.9.0(eslint@8.57.0)(typescript@4.7.4))(eslint-import-resolver-node@0.3.9)(eslint@8.57.0)
       hasown: 2.0.2
       is-core-module: 2.15.1
       is-glob: 4.0.3
@@ -6443,7 +6377,7 @@ snapshots:
       semver: 6.3.1
       tsconfig-paths: 3.15.0
     optionalDependencies:
-      '@typescript-eslint/parser': 7.9.0(eslint@8.57.0)(typescript@4.5.5)
+      '@typescript-eslint/parser': 7.9.0(eslint@8.57.0)(typescript@4.7.4)
     transitivePeerDependencies:
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
@@ -6532,8 +6466,6 @@ snapshots:
     dependencies:
       esrecurse: 4.3.0
       estraverse: 5.3.0
-
-  eslint-visitor-keys@1.3.0: {}
 
   eslint-visitor-keys@2.1.0: {}
 
@@ -6739,7 +6671,7 @@ snapshots:
 
   flatted@3.3.1: {}
 
-  flow-parser@0.249.0: {}
+  flow-parser@0.250.0: {}
 
   follow-redirects@1.15.8: {}
 
@@ -7188,7 +7120,7 @@ snapshots:
       '@babel/register': 7.25.7(@babel/core@7.25.2)
       babel-core: 7.0.0-bridge.0(@babel/core@7.25.2)
       chalk: 4.1.2
-      flow-parser: 0.249.0
+      flow-parser: 0.250.0
       graceful-fs: 4.2.11
       micromatch: 4.0.8
       neo-async: 2.6.2
@@ -7668,13 +7600,13 @@ snapshots:
 
   pify@4.0.1: {}
 
-  pinia@2.1.7(typescript@4.5.5)(vue@3.3.7(typescript@4.5.5)):
+  pinia@2.1.7(typescript@4.7.4)(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       '@vue/devtools-api': 6.6.3
-      vue: 3.3.7(typescript@4.5.5)
-      vue-demi: 0.14.10(vue@3.3.7(typescript@4.5.5))
+      vue: 3.3.7(typescript@4.7.4)
+      vue-demi: 0.14.10(vue@3.3.7(typescript@4.7.4))
     optionalDependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
 
   pirates@4.0.6: {}
 
@@ -7942,14 +7874,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  sep-yui@0.0.58(storybook@8.2.9(@babel/preset-env@7.25.8(@babel/core@7.25.2)))(typescript@4.5.5)(vue@3.3.7(typescript@4.5.5)):
+  sep-yui@0.0.58(storybook@8.2.9(@babel/preset-env@7.25.8(@babel/core@7.25.2)))(typescript@4.7.4)(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       '@fontsource-variable/inter': 5.0.21
       '@storybook/addon-a11y': 8.3.5(storybook@8.2.9(@babel/preset-env@7.25.8(@babel/core@7.25.2)))
-      '@vueuse/core': 11.1.0(vue@3.3.7(typescript@4.5.5))
-      pinia: 2.1.7(typescript@4.5.5)(vue@3.3.7(typescript@4.5.5))
-      vue: 3.3.7(typescript@4.5.5)
-      vue3-perfect-scrollbar: 2.0.0(vue@3.3.7(typescript@4.5.5))
+      '@vueuse/core': 11.1.0(vue@3.3.7(typescript@4.7.4))
+      pinia: 2.1.7(typescript@4.7.4)(vue@3.3.7(typescript@4.7.4))
+      vue: 3.3.7(typescript@4.7.4)
+      vue3-perfect-scrollbar: 2.0.0(vue@3.3.7(typescript@4.7.4))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - storybook
@@ -8008,25 +7940,6 @@ snapshots:
   signal-exit@3.0.7: {}
 
   signal-exit@4.1.0: {}
-
-  simplebar-core@1.2.6:
-    dependencies:
-      '@types/lodash-es': 4.17.12
-      lodash: 4.17.21
-      lodash-es: 4.17.21
-
-  simplebar-vue@2.3.5(vue@3.3.7(typescript@4.5.5)):
-    dependencies:
-      simplebar-core: 1.2.6
-      vue: 3.3.7(typescript@4.5.5)
-      vue-demi: 0.13.11(vue@3.3.7(typescript@4.5.5))
-    transitivePeerDependencies:
-      - '@vue/composition-api'
-
-  simplebar@6.2.7:
-    dependencies:
-      can-use-dom: 0.1.0
-      simplebar-core: 1.2.6
 
   sisteransi@1.0.5: {}
 
@@ -8276,9 +8189,9 @@ snapshots:
 
   traverse@0.3.9: {}
 
-  ts-api-utils@1.3.0(typescript@4.5.5):
+  ts-api-utils@1.3.0(typescript@4.7.4):
     dependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
 
   ts-dedent@2.2.0: {}
 
@@ -8352,7 +8265,7 @@ snapshots:
       is-typed-array: 1.1.13
       possible-typed-array-names: 1.0.0
 
-  typescript@4.5.5: {}
+  typescript@4.7.4: {}
 
   ufo@1.5.4: {}
 
@@ -8452,7 +8365,7 @@ snapshots:
 
   uuid@9.0.1: {}
 
-  v-calendar@3.0.0-alpha.5(@popperjs/core@2.11.8)(vue@3.3.7(typescript@4.5.5)):
+  v-calendar@3.0.0-alpha.5(@popperjs/core@2.11.8)(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       '@popperjs/core': 2.11.8
       '@types/lodash': 4.17.7
@@ -8460,7 +8373,7 @@ snapshots:
       date-fns: 2.30.0
       date-fns-tz: 1.3.8(date-fns@2.30.0)
       lodash: 4.17.21
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   vary@1.1.2: {}
 
@@ -8475,13 +8388,9 @@ snapshots:
 
   vue-analytics@5.22.1: {}
 
-  vue-demi@0.13.11(vue@3.3.7(typescript@4.5.5)):
+  vue-demi@0.14.10(vue@3.3.7(typescript@4.7.4)):
     dependencies:
-      vue: 3.3.7(typescript@4.5.5)
-
-  vue-demi@0.14.10(vue@3.3.7(typescript@4.5.5)):
-    dependencies:
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   vue-eslint-parser@9.4.3(eslint@8.57.0):
     dependencies:
@@ -8496,25 +8405,25 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-i18n@9.9.0(vue@3.3.7(typescript@4.5.5)):
+  vue-i18n@9.9.0(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       '@intlify/core-base': 9.9.0
       '@intlify/shared': 9.9.0
       '@vue/devtools-api': 6.6.3
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
-  vue-native-websocket-vue3@3.1.7(core-js@3.33.2)(vue@3.3.7(typescript@4.5.5)):
+  vue-native-websocket-vue3@3.1.7(core-js@3.33.2)(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       core-js: 3.33.2
       file-entry-cache: 6.0.1
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   vue-native-websocket@2.0.15: {}
 
-  vue-router@4.2.5(vue@3.3.7(typescript@4.5.5)):
+  vue-router@4.2.5(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       '@vue/devtools-api': 6.6.3
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   vue-unicons@3.3.1:
     dependencies:
@@ -8527,25 +8436,25 @@ snapshots:
       - debug
       - supports-color
 
-  vue3-perfect-scrollbar@2.0.0(vue@3.3.7(typescript@4.5.5)):
+  vue3-perfect-scrollbar@2.0.0(vue@3.3.7(typescript@4.7.4)):
     dependencies:
       perfect-scrollbar: 1.5.5
-      vue: 3.3.7(typescript@4.5.5)
+      vue: 3.3.7(typescript@4.7.4)
 
   vue@2.7.16:
     dependencies:
       '@vue/compiler-sfc': 2.7.16
       csstype: 3.1.3
 
-  vue@3.3.7(typescript@4.5.5):
+  vue@3.3.7(typescript@4.7.4):
     dependencies:
       '@vue/compiler-dom': 3.3.7
       '@vue/compiler-sfc': 3.3.7
       '@vue/runtime-dom': 3.3.7
-      '@vue/server-renderer': 3.3.7(vue@3.3.7(typescript@4.5.5))
+      '@vue/server-renderer': 3.3.7(vue@3.3.7(typescript@4.7.4))
       '@vue/shared': 3.3.7
     optionalDependencies:
-      typescript: 4.5.5
+      typescript: 4.7.4
 
   walk-up-path@3.0.1: {}
 

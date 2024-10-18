@@ -11,110 +11,38 @@
             <th class="table-yui-kit__th colored">Кол-вл</th>
           </tr>
         </thead>
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th table-specification__colored-th" colspan="5">Сборочные Единицы (Тип СБ)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(cb, inx) in props.listCbed"
-            class="table-yui-kit__tr"
-            :key="cb.id"
-            @click="openCbed(cb.id)"
-          >
-            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td">{{ cb.designation }}</td>
-            <td class="table-yui-kit__td">{{ cb.name }}</td>
-            <td class="table-yui-kit__td">
-              <span v-if="cb.units == 1"> шт</span>
-              <span v-if="cb.units == 2"> л </span>
-              <span v-if="cb.units == 3"> кг</span>
-              <span v-if="cb.units == 4"> м </span>
-              <span v-if="cb.units == 5"> м.куб</span>
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td-center">{{ cb.quantity }}</td>
-          </tr>
-        </tbody>
-        <!--
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th text-color" colspan="5">Детали (Тип Д)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(detal, inx) in props.listDetal"
-            :key="detal.id"
-            @click="openDetal(detal.id)"
-            class="td-row"
-          >
-            <td>{{ inx + 1 }}</td>
-            <td>{{ detal.designation }}</td>
-            <td>{{ detal.name }}</td>
-            <td>
-              <span v-if="detal.units == 1"> шт</span>
-              <span v-if="detal.units == 2"> л </span>
-              <span v-if="detal.units == 3"> кг</span>
-              <span v-if="detal.units == 4"> м </span>
-              <span v-if="detal.units == 5"> м.куб</span>
-            </td>
-            <td class="center">{{ detal.quantity }}</td>
-          </tr>
-        </tbody>
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th" colspan="5">
-              Стандартные или покупные детали (Тип ПД)
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(material, inx) in props.listPokDet"
-            class="table-yui-kit__tr"
-            @click="openMaterial(material.id)"
-            :key="material.id"
-          >
-            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td">{{ material.designation }}</td>
-            <td class="table-yui-kit__td">{{ material.name }}</td>
-            <td class="table-yui-kit__td">
-              <span v-if="material.units == 1"> шт</span>
-              <span v-if="material.units == 2"> л </span>
-              <span v-if="material.units == 3"> кг</span>
-              <span v-if="material.units == 4"> м </span>
-              <span v-if="material.units == 5"> м.куб</span>
-            </td>
-            <td class="table-yui-kit__td__center">{{ material.quantity }}</td>
-          </tr>
-        </tbody>
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th" colspan="5">Расходные материалы (Тип РМ)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(material, inx) in props.materialList"
-            class="td-row"
-            @click="openMaterial(material.id)"
-            :key="material.id"
-          >
-            <td>{{ inx + 1 }}</td>
-            <td>{{ material.designation }}</td>
-            <td>{{ material.name }}</td>
-            <td>
-              <span v-if="material.units == 1"> шт</span>
-              <span v-if="material.units == 2"> л </span>
-              <span v-if="material.units == 3"> кг</span>
-              <span v-if="material.units == 4"> м </span>
-              <span v-if="material.units == 5"> м.куб</span>
-            </td>
-            <td class="center">{{ material.quantity }}</td>
-          </tr>
-        </tbody>
-        -->
+        <template v-for="columns of specificationTable" :key="columns.title">
+          <thead>
+            <tr class="table-yui-kit__tr">
+              <th
+                class="table-yui-kit__th table-specification__colored-th"
+                colspan="5"
+              >
+                {{ columns.title }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(prop, inx) in columns.props"
+              class="table-yui-kit__tr"
+              :key="prop.id"
+              @click="column.clickFn(prop.id)"
+            >
+              <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+              <td class="table-yui-kit__td">{{ prop.designation }}</td>
+              <td class="table-yui-kit__td">{{ prop.name }}</td>
+              <td class="table-yui-kit__td" >
+                <template v-for="(unit,index) in units" :key="unit" >
+                  <span v-if="prop.units === index"> {{ unit[prop.units] }}</span>
+                </template>
+              </td>
+              <td class="table-yui-kit__td table-yui-kit__td-center">
+                {{ prop.quantity }}
+              </td>
+            </tr>
+          </tbody>
+        </template>
       </table>
     </div>
     <button
@@ -153,12 +81,24 @@ import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { reactive, defineAsyncComponent } from 'vue';
 import { ITableSptificationProps } from '@/components/CbEd/interfaces/interfaces';
+import { useSpecificationTable } from '@/components/CbEd/table-specification-items';
 
 const props = withDefaults(defineProps<ITableSptificationProps>(), {
   listDetal: () => [],
   listCbed: () => [],
   materialList: () => [],
   listPokDet: () => []
+});
+
+const units = ['шт','л','кг','м','м.куб']
+
+const specificationTable = useSpecificationTable({
+  props: props,
+  functions: {
+    cbed: id => openCbed(id),
+    detal: id => openDetal(id),
+    material: id => openMaterial(id)
+  }
 });
 
 const state = reactive({
