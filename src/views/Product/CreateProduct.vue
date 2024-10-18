@@ -37,7 +37,7 @@
           <div class="content_left_block_left">
             <div>
               <h3>Комплектация</h3>
-              <TableSpetification
+              <TableSpecification
                 :listCbed="state.listCbed"
                 :listDetal="state.listDetal"
                 :listPokDet="state.listPokDet"
@@ -309,7 +309,7 @@ import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import TableSpecification from '@/components/CbEd/TableSpecification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';

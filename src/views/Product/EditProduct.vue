@@ -333,7 +333,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import TableSpetification from '@/components/CbEd/TableSpecification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';

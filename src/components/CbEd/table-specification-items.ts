@@ -1,4 +1,4 @@
-export const useSpecificationTable = ({ props, functions }) => [
+export const useSpecificationTableItems = ({ props, functions }) => [
   {
     props: props.listCbed,
     clickFn: (id: number) => functions.cbed(id),
@@ -7,16 +7,16 @@ export const useSpecificationTable = ({ props, functions }) => [
   {
     props: props.listDetal,
     title: 'Детали (Тип Д)',
-    clickFn: (id: number) => functions.detal(id),
+    clickFn: (id: number) => functions.detal(id)
   },
   {
     props: props.listpokDet,
     title: 'Стандартные или покупные детали (Тип ПД)',
-    clickFn: (id: number) => functions.material(id),
+    clickFn: (id: number) => functions.material(id)
   },
   {
     title: 'Расходные материалы (Тип РМ)',
     props: props.materialList,
-    clickFn: (id: number) => functions.material(id),
+    clickFn: (id: number) => functions.material(id)
   }
 ];

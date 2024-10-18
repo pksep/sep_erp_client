@@ -140,7 +140,7 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import TableSpetification from '@/components/CbEd/TableSpecification';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';

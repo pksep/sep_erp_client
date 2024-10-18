@@ -330,7 +330,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import TableSpetification from '@/components/CbEd/TableSpecification';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';

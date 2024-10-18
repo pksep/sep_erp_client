@@ -25,28 +25,14 @@
 
       <div class="content_left_block">
         <div class="content_left_block_left">
+          <Specification
+            :list-cbed="state.listCbed"
+            :list-detal="state.listDetal"
+            :list-pok-det="state.listPokDet"
+            :material-list="state.materialList"
+            type-izd="cbed"
+          />
           <div>
-            <h3>Комплектация</h3>
-            <div class="complectaion">
-              <div class="complectaion__block">
-                <span class="complectaion__block-text">
-                  Полная спецификация
-                </span>
-              </div>
-              <YButton>
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить
-              </YButton>
-            </div>
-            <TableSpetification
-              :listCbed="state.listCbed"
-              :listDetal="state.listDetal"
-              :listPokDet="state.listPokDet"
-              :materialList="state.materialList"
-              :type_izd="'cbed'"
-            />
             <!-- Покупные Детали -->
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
@@ -305,7 +291,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import Specification from '@/components/CbEd/Specification';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
