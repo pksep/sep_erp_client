@@ -13,29 +13,30 @@
         </thead>
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th" colspan="5">Сборочные Единицы (Тип СБ)</th>
+            <th class="table-yui-kit__th table-specification__colored-th" colspan="5">Сборочные Единицы (Тип СБ)</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="(cb, inx) in props.listCbed"
-            class="td-row"
+            class="table-yui-kit__tr"
             :key="cb.id"
             @click="openCbed(cb.id)"
           >
-            <td>{{ inx + 1 }}</td>
-            <td>{{ cb.designation }}</td>
-            <td>{{ cb.name }}</td>
-            <td>
+            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+            <td class="table-yui-kit__td">{{ cb.designation }}</td>
+            <td class="table-yui-kit__td">{{ cb.name }}</td>
+            <td class="table-yui-kit__td">
               <span v-if="cb.units == 1"> шт</span>
               <span v-if="cb.units == 2"> л </span>
               <span v-if="cb.units == 3"> кг</span>
               <span v-if="cb.units == 4"> м </span>
               <span v-if="cb.units == 5"> м.куб</span>
             </td>
-            <td class="center">{{ cb.quantity }}</td>
+            <td class="table-yui-kit__td table-yui-kit__td-center">{{ cb.quantity }}</td>
           </tr>
         </tbody>
+        <!--
         <thead>
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th text-color" colspan="5">Детали (Тип Д)</th>
@@ -71,21 +72,21 @@
         <tbody>
           <tr
             v-for="(material, inx) in props.listPokDet"
-            class="td-row"
+            class="table-yui-kit__tr"
             @click="openMaterial(material.id)"
             :key="material.id"
           >
-            <td>{{ inx + 1 }}</td>
-            <td>{{ material.designation }}</td>
-            <td>{{ material.name }}</td>
-            <td>
+            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+            <td class="table-yui-kit__td">{{ material.designation }}</td>
+            <td class="table-yui-kit__td">{{ material.name }}</td>
+            <td class="table-yui-kit__td">
               <span v-if="material.units == 1"> шт</span>
               <span v-if="material.units == 2"> л </span>
               <span v-if="material.units == 3"> кг</span>
               <span v-if="material.units == 4"> м </span>
               <span v-if="material.units == 5"> м.куб</span>
             </td>
-            <td class="center">{{ material.quantity }}</td>
+            <td class="table-yui-kit__td__center">{{ material.quantity }}</td>
           </tr>
         </tbody>
         <thead>
@@ -113,6 +114,7 @@
             <td class="center">{{ material.quantity }}</td>
           </tr>
         </tbody>
+        -->
       </table>
     </div>
     <button
@@ -203,7 +205,9 @@ const openMaterial = id => {
 </script>
 
 <style scoped>
-.tables_bf {
-  width: 100%;
+.table-specification__colored-th {
+  /* color: #77a6ff; */
+  color: var(--blue-1);
+  font-weight: bold;
 }
 </style>
