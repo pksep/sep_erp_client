@@ -166,7 +166,7 @@
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
+      v-if="state.itemFiles !== null"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalKomplect
@@ -238,7 +238,7 @@ const state = reactive({
   descriptionKey: random(1, 999),
   description: '',
 
-  itemFiles: [],
+  itemFiles: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   loader: false,
@@ -430,7 +430,7 @@ const openDocuments = async shipments => {
     for (const doc of ships.documents) {
       if (doc.name == shipments.base) {
         state.keyWhenModalGenerateFileOpen = random(1, 999);
-        state.itemFiles = [doc];
+        state.itemFiles = doc;
       }
     }
   } else showMessage('', 'Документов нет', 'w');
