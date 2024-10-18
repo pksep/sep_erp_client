@@ -280,13 +280,12 @@ import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDeficitStore } from '@/stores/deficit';
 import { useCbedStore } from '@/stores/cbed';
 import { EntityTypes } from '@/utils/enums/common';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const deficitStore = useDeficitStore();
+
 const state = reactive({
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -451,14 +450,14 @@ const openNeedsShipmentsToSclad = izd => {
 const clearAllCbed = async () => {
   state.loader = true;
   cbedStore.clearCbed();
-  await deficitStore.fetchDeficitCbed();
+  await cbedStore.fetchDeficit();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
   cbedStore.clearCbed();
-  await deficitStore.fetchDeficitCbed();
+  await cbedStore.fetchDeficit();
   state.loader = false;
 });
 </script>

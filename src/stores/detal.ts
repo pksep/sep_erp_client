@@ -4,6 +4,8 @@ import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import { myQuantityForDeficit } from '@/utils/deficits';
+import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
@@ -223,6 +225,17 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return [];
       return await res.json();
     },
+    /**
+     * Получаем все дефицитные позиции для Сборок
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/detal/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
+    },
     clearDetal() {
       this._detal = [];
     },
@@ -398,6 +411,13 @@ export const useDetalStore = defineStore('detal', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
+      );
+
+      this.setDetalMutation(result);
     }
   }
 });
