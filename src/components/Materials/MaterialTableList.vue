@@ -94,6 +94,7 @@ import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@/utils/enums/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
+import { showMessage } from '@/utils';
 
 const materialStore = useMaterialStore();
 
@@ -212,6 +213,8 @@ const clickMat = async (mat, type) => {
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
         state.keyWhenModalGenerateFileOpen = random(10, 999);
+      } else {
+        showMessage('', 'Нет документов', 'w');
       }
       emit('set_material', state.material);
     }
