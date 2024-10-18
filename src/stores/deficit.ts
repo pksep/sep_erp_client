@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/utils/req';
+import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
 
@@ -93,9 +93,6 @@ export const useDeficitStore = defineStore('deficit', {
 
       const result = await res.json();
       return result;
-    },
-    async fetchUpdateAllDeficit() {
-      return await Reqi(`api/deficits/update_all_deficit`);
     },
     setDeficit(result) {
       this._deficit = result;
