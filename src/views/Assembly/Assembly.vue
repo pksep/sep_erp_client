@@ -435,9 +435,9 @@ import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import {
   compareShipmentWorkingDate,
   EntityTypes,
-  eSelectSpan,
-  handleScroll
+  eSelectSpan
 } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

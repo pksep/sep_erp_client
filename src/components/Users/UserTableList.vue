@@ -61,7 +61,7 @@
  */
 
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';

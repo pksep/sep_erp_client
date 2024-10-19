@@ -204,13 +204,13 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import {
   ActionObjectTypes,
-  handleScroll,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
 import { useMarkStore } from '@/stores/marks';
+import { handleScroll } from '@/utils/pagination';
 import {
   ProductionOperationType,
   openInNewTab

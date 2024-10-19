@@ -464,9 +464,9 @@
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { handleScroll } from '@/utils/pagination';
 import {
   EntityTypes,
-  handleScroll,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

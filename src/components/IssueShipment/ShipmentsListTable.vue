@@ -159,7 +159,7 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
 import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import { handleScroll } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';

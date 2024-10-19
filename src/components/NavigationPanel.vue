@@ -38,11 +38,11 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
+import { accessesFunction } from '@/utils/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
-import { accessesFunction } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const navigationStore = useNavigationStore();

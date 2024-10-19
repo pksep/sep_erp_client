@@ -57,7 +57,7 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
-import { handleScroll } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const buyerStore = useBuyerStore();
 

@@ -415,11 +415,11 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { handleScroll } from '@/utils/pagination';
 import {
   compareShipmentWorkingDate,
   EntityTypes,
   eSelectSpan,
-  handleScroll,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 

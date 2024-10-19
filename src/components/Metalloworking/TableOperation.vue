@@ -551,9 +551,9 @@ import {
   workingForMarks
 } from '@sep-erp-server/zod-shared';
 import ModalMark from '@/components/Sclad/ModalMark';
+import { handleScroll } from '@/utils/pagination';
 import {
   EntityTypes,
-  handleScroll,
   MetalloworkingStatus,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';

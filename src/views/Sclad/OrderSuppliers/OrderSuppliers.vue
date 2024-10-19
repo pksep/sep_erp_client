@@ -216,9 +216,8 @@ import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
-
+import { handleScroll } from '@/utils/pagination';
 import {
-  handleScroll,
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';

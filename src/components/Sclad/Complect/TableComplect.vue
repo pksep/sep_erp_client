@@ -318,9 +318,9 @@ import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/inte
 import {
   compareShipmentWorkingDate,
   EntityTypes,
-  eSelectSpan,
-  handleScroll
+  eSelectSpan
 } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

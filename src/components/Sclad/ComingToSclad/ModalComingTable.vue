@@ -164,14 +164,13 @@ import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
   EntityTypes,
-  handleScroll,
   statusWorkingsEnum,
   compareShipmentWorkingDate,
   moreMinusNum,
   returnStatus,
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
-
+import { handleScroll } from '@/utils/pagination';
 import {
   PositionItemType,
   WaybilTypeComingEnums

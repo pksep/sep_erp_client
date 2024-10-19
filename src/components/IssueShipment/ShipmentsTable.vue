@@ -210,11 +210,8 @@ import { reactive, computed, watch, onMounted } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
-import {
-  statusShipment,
-  handleScroll,
-  shipmentsNullOne
-} from '@sep-erp-server/zod-shared';
+import { statusShipment, shipmentsNullOne } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

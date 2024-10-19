@@ -56,7 +56,8 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { handleScroll, computedClass } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
+import { computedClass } from '@sep-erp-server/zod-shared';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([

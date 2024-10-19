@@ -320,7 +320,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
-import { handleScroll } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   computed,

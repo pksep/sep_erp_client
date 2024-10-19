@@ -46,7 +46,7 @@
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 
 const emit = defineEmits([

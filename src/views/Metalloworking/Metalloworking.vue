@@ -459,11 +459,11 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
+import { handleScroll } from '@/utils/pagination';
 import {
   compareShipmentWorkingDate,
   EntityTypes,
-  eSelectSpan,
-  handleScroll
+  eSelectSpan
 } from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
