@@ -259,8 +259,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { isImage } from '@sep-erp-server/zod-shared';
+import { isImage, IzdType } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

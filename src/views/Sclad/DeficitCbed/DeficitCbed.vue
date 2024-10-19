@@ -28,7 +28,7 @@
     <div class="table_block">
       <div style="width: 400px">
         <ShipmentList
-          :modelsInclude="['cbed']"
+          :modelsInclude="[IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllCbed"
           @unmount_set_work="toSetOrdersAss"

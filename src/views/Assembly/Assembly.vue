@@ -9,7 +9,7 @@
       <select class="btn-small select-small" v-model="state.sort_type">
         <option :value="AssembleFilterTypeIzd.all">Все</option>
         <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
-        <option :value="AssembleFilterTypeIzd.prod">Изделия</option>
+        <option :value="AssembleFilterTypeIzd.product">Изделия</option>
       </select>
 
       <strong style="margin-left: 20px">Готовность к сборке:</strong>
@@ -231,7 +231,7 @@
               </td>
               <td class="center" id="th3">
                 <strong>{{
-                  assemble.type_izd == 'prod' ? 'Изд.' : 'СБ'
+                  assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
                 }}</strong>
               </td>
               <td npo-copy npo-copy-content id="th4">
@@ -431,7 +431,7 @@ import { useProductStore } from '@/stores/product';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import {
   compareShipmentWorkingDate,
   EntityTypes,

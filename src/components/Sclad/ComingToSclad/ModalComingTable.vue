@@ -64,7 +64,7 @@
                 {{
                   prod.type == PositionItemType.cbed
                     ? 'СБ'
-                    : prod.type == PositionItemType.prod
+                    : prod.type == PositionItemType.product
                       ? 'Изд.'
                       : prod.type == PositionItemType.detal
                         ? 'Д'
@@ -268,7 +268,7 @@ const showInformIzdel = (item, type) => {
       state.cbedModalKey = random(1, 999);
     }
   }
-  if (type == PositionItemType.prod) {
+  if (type == PositionItemType.product) {
     if (item) {
       state.parametrs_product = item.product_id;
       state.productModalKey = random(1, 999);
@@ -292,7 +292,7 @@ const returnShipmentsDateModal = async prod => {
     state.typeForShipment = EntityTypes.cbed;
     state.idForSchipment = prod.entityId;
   }
-  if (type === PositionItemType.prod) {
+  if (type === PositionItemType.product) {
     state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.product;
   }
@@ -301,6 +301,7 @@ const returnShipmentsDateModal = async prod => {
     state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.detal;
   }
+
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
@@ -313,7 +314,7 @@ const getMaxValue = ({
   kolvo_shipments,
   kol
 }) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.prod) {
+  if (type == PositionItemType.cbed || type == PositionItemType.product) {
     return moreMinusNum(collected - kolvo_create);
   }
 

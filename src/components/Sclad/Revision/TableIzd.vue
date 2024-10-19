@@ -29,36 +29,36 @@
       </tr>
     </tbody>
     <tbody>
-      <tr v-for="prod in state.allProduct" :key="prod" class="td-row">
+      <tr v-for="product in state.allProduct" :key="product" class="td-row">
         <td
           @dblclick="
-            e => setObject(prod, (e.target as HTMLElement).parentElement)
+            e => setObject(product, (e.target as HTMLElement).parentElement)
           "
         >
-          {{ prod.designation }}
+          {{ product.designation }}
         </td>
         <td
           @dblclick="
-            e => setObject(prod, (e.target as HTMLElement).parentElement)
+            e => setObject(product, (e.target as HTMLElement).parentElement)
           "
         >
-          {{ prod.articl }}
+          {{ product.articl }}
         </td>
         <td
           @dblclick="
-            e => setObject(prod, (e.target as HTMLElement).parentElement)
+            e => setObject(product, (e.target as HTMLElement).parentElement)
           "
         >
-          {{ prod.name }}
+          {{ product.name }}
         </td>
-        <td class="center">{{ prod?.update_kolvo || prod.quantity }}</td>
+        <td class="center">{{ product?.update_kolvo || product.quantity }}</td>
         <td class="center">
           <div
             class="edit_pen"
             :contenteditable="true"
-            @keyup.enter="e => updateKolvo(prod, e)"
+            @keyup.enter="e => updateKolvo(product, e)"
           >
-            {{ prod?.quantity || 0 }}
+            {{ product?.quantity || 0 }}
           </div>
         </td>
       </tr>
@@ -79,7 +79,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import useRevisionTable from '@/extensions/use-revision-table';
@@ -101,13 +101,13 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct)
 });
 const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
-const setObject = async (prod, e) => {
-  state.selected = prod;
+const setObject = async (product, e) => {
+  state.selected = product;
   state.tr = eSelectSpan(state.tr, e);
 
-  if (!prod.id) return false;
+  if (!product.id) return false;
 
-  state.parametrs_product = prod.id;
+  state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
 
@@ -116,7 +116,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  state.type_object = 'product';
+  state.type_object = IzdType.product;
 });
 </script>
 <style>

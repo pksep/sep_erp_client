@@ -305,14 +305,14 @@ export const useDetalStore = defineStore('detal', {
       const newDetals = [];
       try {
         for (const det of this._detal) {
-          for (const prod of product.detals) {
+          for (const detal of product.detals) {
             let pars = null;
             try {
               if (product.listDetal) pars = product.listDetal;
             } catch (e) {
               console.error(e);
             }
-            if (prod.id == det.id) {
+            if (detal.id == det.id) {
               const detal_new = det;
               if (pars && !product.designation) {
                 for (const uu of pars) {

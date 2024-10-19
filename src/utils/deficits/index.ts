@@ -1,5 +1,4 @@
-import { moreMinusNum } from '@sep-erp-server/zod-shared';
-import { IzdType } from '../../components/BaseDetal/interfaces/interfaces';
+import { IzdType, moreMinusNum } from '@sep-erp-server/zod-shared';
 
 /**
  * Добавляет Сущности поле "Мое количество"

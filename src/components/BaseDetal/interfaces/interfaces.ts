@@ -1,10 +1,4 @@
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
-
-export enum IzdType {
-  product = ActionObjectTypes.product,
-  cbed = ActionObjectTypes.cbed,
-  detal = ActionObjectTypes.detal
-}
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 type listDetalType = {
   id: number;

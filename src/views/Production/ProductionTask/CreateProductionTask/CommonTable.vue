@@ -135,7 +135,7 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import {
   movingPositionsInArray,
   dateToFormat
@@ -261,7 +261,8 @@ const openInformationModal = item => {
 
   if (item?.type_izd) {
     if (item.type_izd === IzdType.cbed) state.randomKeyCbedModal = uuidv4();
-    if (item.type_izd === 'prod') state.randomKeyProductModal = uuidv4();
+    if (item.type_izd === IzdType.product)
+      state.randomKeyProductModal = uuidv4();
     return;
   }
 

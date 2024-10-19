@@ -122,7 +122,7 @@ export const useWorkingStore = defineStore('working', {
      *
      * @param {
      *  id_object: number,
-     *  type_object: 'cbed' | 'prod' | 'detal'
+     *  type_object: 'cbed' | 'product' | 'detal'
      * }
      * @returns
      */

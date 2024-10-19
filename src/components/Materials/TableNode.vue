@@ -184,10 +184,10 @@ const setCbed = (cbed, e) => {
   state.parametrs_cbed = cbed.id;
 };
 
-const setProduct = (prod, e) => {
+const setProduct = (product, e) => {
   setTr(e);
   state.product_modal_key = random(1, 999);
-  state.parametrs_product = prod.id;
+  state.parametrs_product = product.id;
 };
 
 const kolvoForOne = izd => {

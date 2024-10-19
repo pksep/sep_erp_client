@@ -301,7 +301,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
     /**
      * @params izd_id : number
-     * @params izd_type : 'cbed' | 'prod'
+     * @params izd_type : 'cbed' | 'product'
      * @return {
      *  collected : number,
      *  submitted: number

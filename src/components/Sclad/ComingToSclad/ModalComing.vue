@@ -677,7 +677,7 @@ const pushToServer = async () => {
 
 const toggleSelect = (prod, arr, select_arr) => {
   const isAssembly =
-    [PositionItemType.cbed, PositionItemType.prod].includes(prod?.type) &&
+    [PositionItemType.cbed, PositionItemType.product].includes(prod?.type) &&
     prod.id;
   if (isAssembly) {
     state.selectAssembly = prod;
@@ -803,7 +803,7 @@ const getMaxValue = ({
   kolvo_shipments,
   kol
 }) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.prod) {
+  if (type == PositionItemType.cbed || type == PositionItemType.product) {
     return moreMinusNum(collected - kolvo_create);
   }
 

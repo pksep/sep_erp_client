@@ -7,7 +7,7 @@
 
     <div class="table_block">
       <ShipmentList
-        :modelsInclude="['cbed', 'product']"
+        :modelsInclude="[IzdType.cbed, IzdType.product]"
         @unmount_set="toSetOrders"
         @update_data="clearAllAssemble"
         @unmount_set_work="toSetOrdersAss"
@@ -206,7 +206,7 @@
               </td>
               <td class="center" id="th3">
                 <strong>{{
-                  assemble.type_izd == 'prod' ? 'Изд.' : 'СБ'
+                  assemble.type_izd == 'product' ? 'Изд.' : 'СБ'
                 }}</strong>
               </td>
               <td npo-copy npo-copy-content id="th4">
@@ -392,6 +392,7 @@ import {
   compareShipmentWorkingDate,
   EntityTypes,
   eSelectSpan,
+  IzdType,
   moreMinusNum,
   returnDificit,
   statusWorkings

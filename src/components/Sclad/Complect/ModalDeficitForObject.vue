@@ -459,7 +459,7 @@ import { useScladStore } from '@/stores/sclad';
 import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import {
   ActionObjectTypes,
   lessPlusNum,

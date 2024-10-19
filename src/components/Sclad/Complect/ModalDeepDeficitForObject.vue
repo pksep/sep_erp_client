@@ -551,7 +551,8 @@ import {
   lessPlusNum,
   returnShipmentsDate,
   dateToFormat,
-  precentWorksAsOperation
+  precentWorksAsOperation,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -685,7 +686,7 @@ const appendCollectedCountParent = async (item, type) => {
     }
   }
 
-  if (item.parent_type === 'product') {
+  if (item.parent_type === IzdType.product) {
     item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
     const { needs_by_parent_scald_orders } =
       await scladStore.fetchNeedsByParent({
@@ -762,7 +763,7 @@ const pushingComplect = async () => {
   const includes_detals = ['materials'];
 
   const { detals, cbeds, materials } =
-    props.assembly.type_izd === 'prod'
+    props.assembly.type_izd === IzdType.product
       ? await productStore.getAllChildrensListProduct({
           product_id: state.izdel.id,
           is_appended_materials: true,
@@ -976,12 +977,12 @@ const openOperationPathMetall = async detal => {
 };
 
 const openComplectInTab = async ({ parent_id, parent_type }) => {
-  if (parent_type != 'cbed' && parent_type != 'product')
+  if (parent_type != IzdType.cbed && parent_type != IzdType.product)
     return showMessage('', 'Можно открыть только сборку или изделие', 'i');
 
   state.loader = true;
   const { assemble } =
-    parent_type === 'cbed'
+    parent_type === IzdType.cbed
       ? await cbedStore.fetchIncludesCbed({
           id: parent_id,
           includes: ['assemble']

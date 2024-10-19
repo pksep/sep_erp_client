@@ -307,7 +307,8 @@ import { random } from 'lodash';
 import {
   moreMinusNum,
   dateToFormat,
-  ModuleInclude
+  ModuleInclude,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
@@ -585,10 +586,10 @@ const showInformIzdel = ass => {
   if (!cbed || !cbed.id)
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
 
-  if (type_izd === 'cbed') {
+  if (type_izd === IzdType.cbed) {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
-  } else if (type_izd === 'prod') {
+  } else if (type_izd === IzdType.product) {
     state.parametrs_product = cbed.id;
     state.productModalKey = random(1, 999);
   }

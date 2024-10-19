@@ -104,7 +104,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { WorkingType } from '@/stores/enums/production-task';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const props = defineProps({
   items: {
@@ -172,8 +172,7 @@ const openModal = item => {
     state.cbedModalKey = random(1, 999);
   }
 
-  // TODO: change prod to product in enum type (IzdType or other)
-  if (item?.type_izd === 'prod') {
+  if (item?.type_izd === IzdType.product) {
     state.selectProduct = item?.entity;
     state.productModalKey = random(1, 999);
   }

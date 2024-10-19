@@ -40,7 +40,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
-import { OperationTime } from '@sep-erp-server/zod-shared';
+import { IzdType, OperationTime } from '@sep-erp-server/zod-shared';
 
 const techProcessesStore = useTechProcess();
 const productStore = useProductStore();
@@ -65,7 +65,7 @@ const oneIzdTime = operation => {
 onMounted(async () => {
   const { type } = props;
 
-  if (type == 'cbed') {
+  if (type == IzdType.cbed) {
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       props.izdelie.id
     );
@@ -75,7 +75,7 @@ onMounted(async () => {
       props.izdelie.id
     );
     state.tp = techProcesses;
-  } else if (type == 'prod') {
+  } else if (type == IzdType.product) {
     const { techProcesses } = await productStore.getOneProductTechProcess(
       props.izdelie.id
     );

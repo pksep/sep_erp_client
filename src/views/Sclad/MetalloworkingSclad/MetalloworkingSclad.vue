@@ -18,7 +18,7 @@
         </div>
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['detal']"
+          :modelsInclude="[IzdType.detal]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersMetal"
           @update_data="clearAllMetallworking"
@@ -414,7 +414,7 @@ import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import {
   compareShipmentWorkingDate,

@@ -5,7 +5,7 @@
     <div class="table_block">
       <div>
         <ShipmentList
-          :modelsInclude="['cbed', 'product']"
+          :modelsInclude="[IzdType.cbed, IzdType.product]"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
         />
@@ -30,6 +30,7 @@ import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
