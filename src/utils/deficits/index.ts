@@ -1,4 +1,4 @@
-import { moreMinusNum } from '../methods';
+import { moreMinusNum } from '@sep-erp-server/zod-shared';
 import { IzdType } from '../../components/BaseDetal/interfaces/interfaces';
 
 /**
