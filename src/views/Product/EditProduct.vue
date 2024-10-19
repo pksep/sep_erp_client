@@ -34,14 +34,10 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3>Комплектация</h3>
-              <TableSpetification
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
+              <Specification
+                :tableSpecification="tableSpecification"
                 :izd="state.getOneSelectProduct"
-                :type_izd="'izd'"
+                type-izd="izd"
               />
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
@@ -58,6 +54,7 @@
                 :getListDetal="true"
                 :listDetal="state.listDetal"
               />
+              <!--
               <div class="btn-control">
                 <select
                   class="btn-add select-small"
@@ -73,6 +70,7 @@
                   <option value="5">Расходный материал (тип РМ)</option>
                 </select>
               </div>
+              -->
               <div>
                 <h3>Параметры</h3>
                 <table class="tables_bf">
@@ -333,7 +331,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import TableSpetification from '@/components/CbEd/TableSpecification';
+import Specification from '@/components/CbEd/Specification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
@@ -345,6 +343,7 @@ import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude } from '@/utils/enums/common';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@/utils/methods';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -415,6 +414,15 @@ const state = reactive({
   ),
 
   instanMaterial: 2
+});
+
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
 });
 
 watch(

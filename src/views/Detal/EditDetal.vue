@@ -26,30 +26,7 @@
       <div class="content_left_block">
         <div class="content_left_block_left">
           <div>
-            <h3>Комплектация</h3>
-            <table class="tables_bf">
-              <tr>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Ед.</th>
-                <th>Кол-вл</th>
-              </tr>
-              <tr>
-                <th colspan="4">Расходные материалы (Тип РМ)</th>
-              </tr>
-              <tr v-for="material in state.materialList" :key="material">
-                <td>{{ material.designation }}</td>
-                <td>{{ material.name }}</td>
-                <td>
-                  <span v-if="material.units == 1"> шт</span>
-                  <span v-if="material.units == 2"> л </span>
-                  <span v-if="material.units == 3"> кг</span>
-                  <span v-if="material.units == 4"> м </span>
-                  <span v-if="material.units == 5"> м.куб</span>
-                </td>
-                <td>{{ material.quantity }}</td>
-              </tr>
-            </table>
+            <Specification :tableSpecification="tableDetalSpecification" />
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
@@ -58,21 +35,16 @@
               :getOneMaterial="false"
               :allMaterial="state.materialList"
             />
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small btn-add" @click="addPokMat">
-                Добавить
-              </button>
+            <div>
+              <h3>Описание / Примечание</h3>
+              <textarea
+                maxlength="250"
+                class="textarea"
+                v-model.trim="state.obj.description"
+                cols="30"
+                rows="10"
+              ></textarea>
             </div>
-          </div>
-          <div>
-            <h3>Описание / Примечание</h3>
-            <textarea
-              maxlength="250"
-              class="textarea"
-              v-model.trim="state.obj.description"
-              cols="30"
-              rows="10"
-            ></textarea>
           </div>
         </div>
         <div class="content_left_block_right">
@@ -125,7 +97,7 @@
           </div>
 
           <h3 class="link_h3" @click="showTechProcess">
-            Технологический процес
+            Технологический процесс
             <span style="font-size: 12px">
               ({{
                 state.techProcesses?.operations?.length
@@ -243,6 +215,8 @@ import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@/utils/methods';
+import Specification from '@/components/CbEd/Specification';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items.ts';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -311,6 +285,12 @@ const state = reactive({
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
+
+const tableDetalSpecification = [
+  useSpecificationItems({
+    entity: state.materialList
+  }).at(-1)
+];
 
 watch(
   () => state.documentsData.length,

@@ -25,14 +25,10 @@
       <div class="content_left_block">
         <div class="content_left_block_left">
           <div>
-            <h3>Комплектация</h3>
-            <TableSpetification
-              :listCbed="state.listCbed"
-              :listDetal="state.listDetal"
-              :listPokDet="state.listPokDet"
-              :materialList="state.materialList"
+            <Specification
+              :tableSpecification="tableSpecification"
               :izd="state.getOneSelectCbEd"
-              :type_izd="IzdType.cbed"
+              :type-izd="IzdType.cbed"
             />
             <!-- Покупные Детали -->
             <ModalBaseMaterial
@@ -50,6 +46,7 @@
               :getListDetal="true"
               :listDetal="state.listDetal"
             />
+            <!--
             <div class="btn-control">
               <select
                 class="btn-add select-small"
@@ -64,7 +61,7 @@
                 </option>
                 <option value="5">Расходный материал (тип РМ)</option>
               </select>
-            </div>
+            </div> -->
           </div>
         </div>
         <div class="content_left_block_right">
@@ -330,7 +327,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import TableSpetification from '@/components/CbEd/TableSpecification';
+import Specification from '@/components/CbEd/Specification';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
@@ -349,6 +346,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@/utils/enums/common';
 import { sha256 } from 'js-sha256';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { isThisExclusionDesignation } from '@/utils/methods';
@@ -417,6 +415,15 @@ const state = reactive({
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   ),
   isEditAndCopt: computed(() => route.params.copy === 'true')
+});
+
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
 });
 
 watch(

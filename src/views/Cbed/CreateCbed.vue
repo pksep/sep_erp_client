@@ -26,10 +26,7 @@
       <div class="content_left_block">
         <div class="content_left_block_left">
           <Specification
-            :list-cbed="state.listCbed"
-            :list-detal="state.listDetal"
-            :list-pok-det="state.listPokDet"
-            :material-list="state.materialList"
+            :tableSpecification="tableSpecification"
             type-izd="cbed"
           />
           <div>
@@ -306,6 +303,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
@@ -362,6 +360,15 @@ const state = reactive({
   ),
 
   instanMaterial: 1
+});
+
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
 });
 
 const unmount_filemodal = res => {

@@ -4,13 +4,16 @@
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored">№</th>
-          <th class="table-yui-kit__th colored">Обозначение</th>
+          <th class="table-yui-kit__th colored">Артикул</th>
           <th class="table-yui-kit__th colored">Наименование</th>
           <th class="table-yui-kit__th colored">Ед.</th>
           <th class="table-yui-kit__th colored">Кол-вл</th>
         </tr>
       </thead>
-      <template v-for="columns of specificationTable" :key="columns.title">
+      <template
+        v-for="columns of props.tableSpecification"
+        :key="columns.title"
+      >
         <thead>
           <tr class="table-yui-kit__tr">
             <th
@@ -49,25 +52,21 @@
 import { random } from 'lodash';
 import { reactive } from 'vue';
 import { ITableSpecificationProps } from '@/components/CbEd/interfaces/interfaces';
-import { useSpecificationTableItems } from '@/components/CbEd/table-specification-items';
 
 const props = withDefaults(defineProps<ITableSpecificationProps>(), {
-  listDetal: () => [],
-  listCbed: () => [],
-  materialList: () => [],
-  listPokDet: () => []
+  tableSpecification: () => []
 });
+
+console.log(props.tableSpecification);
+/*
+functions: {
+        cbed: emits("cbedClick"),
+        detal: emits("detalClick"),
+        material: emits("materialClick")
+   }
+*/
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
-
-const specificationTable = useSpecificationTableItems({
-  props: props,
-  functions: {
-    cbed: id => openCbed(id),
-    detal: id => openDetal(id),
-    material: id => openMaterial(id)
-  }
-});
 
 const state = reactive({
   parametrs_detal: null,

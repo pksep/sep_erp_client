@@ -25,45 +25,15 @@
 
       <div class="content_left_block">
         <div class="content_left_block_left">
-          <div>
-            <h3>Комплектация</h3>
-            <table class="tables_bf">
-              <tr>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th>Ед.</th>
-                <th>Кол-вл</th>
-              </tr>
-              <tr>
-                <th colspan="4">Расходные материалы (Тип РМ)</th>
-              </tr>
-              <tr v-for="material in state.materialList" :key="material.mat">
-                <td>{{ material.designation }}</td>
-                <td>{{ material.name }}</td>
-                <td>
-                  <span v-if="material.units == 1"> шт</span>
-                  <span v-if="material.units == 2"> л </span>
-                  <span v-if="material.units == 3"> кг</span>
-                  <span v-if="material.units == 4"> м </span>
-                  <span v-if="material.units == 5"> м.куб</span>
-                </td>
-                <td>{{ material.quantity }}</td>
-              </tr>
-            </table>
-            <ModalBaseMaterial
-              :key="state.modalMaterialKey"
-              v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="3"
-              :getOneMaterial="false"
-              :allMaterial="state.materialList"
-            />
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small btn-add" @click="addPokMat">
-                Добавить
-              </button>
-            </div>
-          </div>
+          <Specification :tableSpecification="tableDetalSpecification" />
+          <ModalBaseMaterial
+            :key="state.modalMaterialKey"
+            v-if="state.modalMaterialIsShow"
+            @unmount_material="unmount_material"
+            :instanMaterial="3"
+            :getOneMaterial="false"
+            :allMaterial="state.materialList"
+          />
           <div>
             <h3>Описание / Примечание</h3>
             <textarea
@@ -192,6 +162,8 @@ import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import Specification from '@/components/CbEd/Specification';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@/utils/methods';
 
 const usersStore = useUsersStore();
@@ -249,9 +221,15 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
-const setDocs = doc => {
-  console.log(doc);
-};
+const tableDetalSpecification = [
+  useSpecificationItems({
+    entity: {
+      material: state.materialList
+    }
+  }).at(-1)
+];
+
+const setDocs = doc => doc;
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;

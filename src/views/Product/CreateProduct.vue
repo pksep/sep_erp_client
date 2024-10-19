@@ -36,13 +36,9 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3>Комплектация</h3>
-              <TableSpecification
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
-                :type_izd="'izd'"
+              <Specification
+                :tableSpecification="tableSpecification"
+                type-izd="izd"
               />
               <!-- Покупные Детали -->
               <ModalBaseMaterial
@@ -60,7 +56,7 @@
                 :getListDetal="true"
                 :listDetal="state.listDetal"
               />
-              <div class="btn-control">
+              <!--        <div class="btn-control">
                 <select
                   class="btn-add select-small"
                   v-model="state.select_model"
@@ -74,7 +70,7 @@
                   </option>
                   <option value="5">Расходный материал (тип РМ)</option>
                 </select>
-              </div>
+              </div> -->
               <div>
                 <h3>Параметры</h3>
                 <table class="tables_bf">
@@ -309,7 +305,7 @@ import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import TableSpecification from '@/components/CbEd/TableSpecification';
+import Specification from '@/components/CbEd/Specification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -322,6 +318,7 @@ import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@/utils/methods';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -329,6 +326,7 @@ const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
+
 const state = reactive({
   obj: {
     articl: '',
@@ -376,6 +374,15 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
+});
+
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
 });
 
 const setDocs = doc => {

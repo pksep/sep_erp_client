@@ -23,11 +23,19 @@ export interface ITableCbedProps {
   width?: string;
 }
 
+interface ITableSpecification {
+  entity: listCbedType[];
+  functions: ((id: number) => any)[];
+}
+
 export interface ITableSpecificationProps {
+  /*
   listCbed?: listCbedType[];
   listDetal?: listCbedType[];
   listPokDet?: listCbedType[];
   materialList?: listCbedType[];
+*/
+  tableSpecification?: ITableSpecification[] | ITableSpecification;
   izd?: any;
   typeIzd?: 'cbed' | 'izd';
 }

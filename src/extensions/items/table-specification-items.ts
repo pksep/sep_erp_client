@@ -1,22 +1,22 @@
-export const useSpecificationTableItems = ({ props, functions }) => [
+export const useSpecificationItems = ({ entity, functions }) => [
   {
-    props: props.listCbed,
+    props: entity.cbed,
     clickFn: (id: number) => functions.cbed(id),
     title: 'Сборочные Единицы (Тип СБ)'
   },
   {
-    props: props.listDetal,
+    props: entity.detal,
     title: 'Детали (Тип Д)',
     clickFn: (id: number) => functions.detal(id)
   },
   {
-    props: props.listpokDet,
+    props: entity.pokDet,
     title: 'Стандартные или покупные детали (Тип ПД)',
     clickFn: (id: number) => functions.material(id)
   },
   {
     title: 'Расходные материалы (Тип РМ)',
-    props: props.materialList,
+    props: entity.material,
     clickFn: (id: number) => functions.material(id)
   }
 ];
