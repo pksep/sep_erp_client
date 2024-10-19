@@ -6,7 +6,7 @@ import {
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -287,8 +287,8 @@ export const useProductStore = defineStore('product', {
         product =>
           product.articl?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase() ||
-            product.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-            product.designation?.slice(0, str.length).toLowerCase() ==
+          product.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
+          product.designation?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase()
       ));
     },

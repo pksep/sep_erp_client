@@ -28,7 +28,7 @@
     <div class="table_block">
       <div style="width: 400px">
         <ShipmentList
-          :modelsInclude="['cbed']"
+          :modelsInclude="[IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllCbed"
           @unmount_set_work="toSetOrdersAss"
@@ -280,7 +280,11 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
-import { EntityTypes, returnShipmentsDate } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  returnShipmentsDate
+} from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();

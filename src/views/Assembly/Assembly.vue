@@ -431,7 +431,7 @@ import { useProductStore } from '@/stores/product';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import {
   compareShipmentWorkingDate,
   EntityTypes,

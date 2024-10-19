@@ -151,12 +151,13 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { ModuleInclude, openInNewTab } from '@sep-erp-server/zod-shared';
-import { useDetalStore } from '@/stores/detal';
 import {
-  IModalDetalProps,
-  IzdType
-} from '@/components/BaseDetal/interfaces/interfaces';
+  IzdType,
+  ModuleInclude,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+import { useDetalStore } from '@/stores/detal';
+import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 

@@ -146,7 +146,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useProductStore } from '@/stores/product';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();

@@ -28,7 +28,7 @@
     <div class="table_block">
       <div style="width: 400px">
         <ShipmentList
-          :modelsInclude="['product']"
+          :modelsInclude="[IzdType.product]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersAss"
           @update_data="clearAllProducts"
@@ -265,7 +265,8 @@ import { useProductStore } from '@/stores/product';
 import {
   ActionObjectTypes,
   returnShipmentsDate,
-  EntityTypes
+  EntityTypes,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();

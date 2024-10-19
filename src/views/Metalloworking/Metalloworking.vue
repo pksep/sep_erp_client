@@ -28,7 +28,7 @@
           </div>
           <ShipmentList
             ref="shipmentListRef"
-            :modelsInclude="['detal']"
+            :modelsInclude="[IzdType.detal]"
             @unmount_set="toSetOrders"
             @unmount_set_work="toSetOrdersMetal"
             @update_data="clearAllMetallworking"
@@ -436,7 +436,11 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum, statusWorkings } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  moreMinusNum,
+  statusWorkings
+} from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

@@ -250,7 +250,7 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 

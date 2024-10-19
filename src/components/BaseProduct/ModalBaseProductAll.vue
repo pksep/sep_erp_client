@@ -15,7 +15,7 @@
               <p class="btn_align_p" v-if="props.enum == 'three'">
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('product')"
+                  @click="selectElement(IzdType.product)"
                 >
                   Выбрать
                 </button>
@@ -34,7 +34,7 @@
               >
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('cbed')"
+                  @click="selectElement(IzdType.cbed)"
                 >
                   Выбрать
                 </button>
@@ -50,7 +50,7 @@
               <p v-if="props.isShowDetal" class="btn_align_p">
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('detal')"
+                  @click="selectElement(IzdType.detal)"
                 >
                   Выбрать
                 </button>
@@ -159,7 +159,7 @@
  */
 
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import { useModal } from '@/extensions/use-modal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -293,19 +293,19 @@ const infoModalProduct = product => {
 const selectElement = async type => {
   let selectObj;
 
-  if (type === 'detal') {
+  if (type === IzdType.detal) {
     selectObj = await detalStore.getOneDetal({
       id: state.selectedDetal.id,
       modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
     });
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
-  } else if (type === 'cbed') {
+  } else if (type === IzdType.cbed) {
     selectObj = await cbedStore.getOneCbEdById({
       id: state.selectedCbEd.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
     });
     if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
-  } else if (type === 'product') {
+  } else if (type === IzdType.product) {
     selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]

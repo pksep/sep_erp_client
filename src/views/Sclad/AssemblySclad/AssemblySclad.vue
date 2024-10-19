@@ -7,7 +7,7 @@
 
     <div class="table_block">
       <ShipmentList
-        :modelsInclude="['cbed', 'product']"
+        :modelsInclude="[IzdType.cbed, IzdType.product]"
         @unmount_set="toSetOrders"
         @update_data="clearAllAssemble"
         @unmount_set_work="toSetOrdersAss"
@@ -392,6 +392,7 @@ import {
   compareShipmentWorkingDate,
   EntityTypes,
   eSelectSpan,
+  IzdType,
   moreMinusNum,
   returnDificit,
   statusWorkings

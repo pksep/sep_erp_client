@@ -36,7 +36,7 @@
       <div class="shipments_block">
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['cbed', 'product']"
+          :modelsInclude="[IzdType.cbed, IzdType.product]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersWork"
           @update_data="clearAllAssembly"
@@ -107,7 +107,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import TableOperation from '@/components/Assembly/TableOperation';
 import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
-import { AssembleStatus } from '@sep-erp-server/zod-shared';
+import { AssembleStatus, IzdType } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const router = useRouter();

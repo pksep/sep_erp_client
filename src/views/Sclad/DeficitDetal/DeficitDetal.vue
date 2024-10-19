@@ -27,7 +27,7 @@
       <div class="table_block">
         <div style="width: 400px">
           <ShipmentList
-            :modelsInclude="['detal']"
+            :modelsInclude="[IzdType.detal]"
             @unmount_set="toSetOrders"
             @update_data="clearAllDetal"
             @unmount_set_work="toSetOrdersMetal"
@@ -315,7 +315,7 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import {
   dateToFormat,
   EntityTypes,
