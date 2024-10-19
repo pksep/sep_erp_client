@@ -280,7 +280,11 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
-import { EntityTypes, returnShipmentsDate } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  returnShipmentsDate
+} from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
@@ -360,7 +364,7 @@ const start = () => {
     return showMessage('', 'Для начала выберите СБ и заказ', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
-    type: 'cbed'
+    type: IzdType.cbed
   };
   state.startProductionModalKey = random(1, 999);
 };
