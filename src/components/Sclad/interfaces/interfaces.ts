@@ -1,5 +1,6 @@
 import {
   EntityTypes,
+  IzdType,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
@@ -11,8 +12,8 @@ export enum TypeComing {
 }
 
 export enum AssemblyTypeIzdEnum {
-  cbed = 'cbed',
-  prod = 'product'
+  cbed = IzdType.cbed,
+  prod = IzdType.product
 }
 
 export interface IModalEditTreatmentProps {
@@ -37,7 +38,7 @@ export interface IModalNeedShipmentsToScladProps {
 }
 
 export interface IModalNormTimeOperationProps {
-  type: 'cbed' | 'det' | 'product';
+  type: IzdType.cbed | 'det' | IzdType.product;
   izdelie: any;
 }
 

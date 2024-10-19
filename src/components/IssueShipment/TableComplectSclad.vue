@@ -197,7 +197,8 @@ import { showMessage } from '@/utils/';
 import {
   eSelectSpan,
   shipmentsNullOne,
-  dateToFormat
+  dateToFormat,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
@@ -285,7 +286,7 @@ const openWaybillModal = async shipments => {
   const { productId } = shipments;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
-    type_izd: 'product'
+    type_izd: IzdType.product
   });
   state.selectedAss = assembly;
   state.loader = false;

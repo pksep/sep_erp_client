@@ -413,7 +413,8 @@ import {
   returnEzName,
   posToDeliveries,
   returnTypePosition,
-  dateToTimestampFormat
+  dateToTimestampFormat,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
@@ -491,9 +492,9 @@ watch(
   () => state.typeComing,
   async function (news) {
     state.loader = true;
-    if (news === 'Изделии') await scladStore.fetchRemains('product');
-    if (news === 'Сборки') await scladStore.fetchRemains('cbed');
-    if (news === 'Детали') await scladStore.fetchRemains('detal');
+    if (news === 'Изделии') await scladStore.fetchRemains(IzdType.product);
+    if (news === 'Сборки') await scladStore.fetchRemains(IzdType.cbed);
+    if (news === 'Детали') await scladStore.fetchRemains(IzdType.detal);
 
     state.loader = false;
   }

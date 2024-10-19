@@ -227,7 +227,7 @@
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.select_izd"
-      :type="'product'"
+      :type="IzdType.product"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"

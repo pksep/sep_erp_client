@@ -88,7 +88,7 @@
               @dblclick="addWaybill()"
             >
               {{
-                props.type === 'product'
+                props.type === IzdType.product
                   ? ass.cbed?.articl
                   : ass.cbed?.designation
               }}
@@ -292,7 +292,8 @@ import { showMessage } from '@/utils/';
 import {
   moreMinusNum,
   statusWorkings,
-  returnStatus
+  returnStatus,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';

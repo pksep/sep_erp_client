@@ -109,7 +109,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 
 const scladStore = useScladStore();
 
@@ -146,7 +146,7 @@ const getCountForIzd = izd => {
 
 const showShipments = (izd, type) => {
   state.typeForShipment =
-    type === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+    type === IzdType.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = izd.id;
   state.shipments_key = random(1, 999);
 };
@@ -154,8 +154,8 @@ const showShipments = (izd, type) => {
 const openModalInformation = (type, _id) => {
   state.modal_info_props_id = _id;
 
-  if (type == 'product') state.product_info_key = random(1, 999);
-  else if (type == 'cbed') state.cbed_info_key = random(1, 999);
+  if (type == IzdType.product) state.product_info_key = random(1, 999);
+  else if (type == IzdType.cbed) state.cbed_info_key = random(1, 999);
 };
 
 onMounted(async () => {
@@ -175,7 +175,7 @@ onMounted(async () => {
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
-    item.type = 'product';
+    item.type = IzdType.product;
     state.parents.push(item);
 
     state.all_needs_count += item.needs_for_izd_sclad;

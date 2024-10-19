@@ -323,7 +323,7 @@
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
-      :type="'product'"
+      :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
     />
     <Loader v-if="state.loader" />

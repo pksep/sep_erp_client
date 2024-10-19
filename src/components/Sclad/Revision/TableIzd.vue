@@ -79,7 +79,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import useRevisionTable from '@/extensions/use-revision-table';
@@ -116,7 +116,7 @@ const keySearch = str => {
 };
 
 onMounted(() => {
-  state.type_object = 'product';
+  state.type_object = IzdType.product;
 });
 </script>
 <style>

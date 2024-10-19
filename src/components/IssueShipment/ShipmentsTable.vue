@@ -200,7 +200,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, dateToFormat, IzdType } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -342,7 +342,7 @@ const openWaybillModal = async shipments => {
   const { productId } = shipments;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
-    type_izd: 'product'
+    type_izd: IzdType.product
   });
   state.keyAddWaybill = random(1, 999);
   state.selectedAss = assembly;

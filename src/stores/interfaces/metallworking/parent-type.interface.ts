@@ -1,7 +1,9 @@
+import { IzdType } from '@sep-erp-server/zod-shared';
+
 export interface IParentTypeInterface {
-  cbed: 'cbed';
-  detal: 'detal';
-  product: 'product';
+  cbed: IzdType.cbed;
+  detal: IzdType.detal;
+  product: IzdType.cbed;
   empty: null;
 }
 export type ParentType = IParentTypeInterface[keyof IParentTypeInterface];
