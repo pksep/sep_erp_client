@@ -38,21 +38,18 @@
             </thead>
             <tbody>
               <tr v-for="(izd, idx) of state.komplect" :key="idx">
-                <td
-                  class="center"
-                  v-if="props.parametrs.type === ActionObjectTypes.cbed"
-                >
+                <td class="center" v-if="props.parametrs.type === IzdType.cbed">
                   СБ
                 </td>
                 <td
                   class="center"
-                  v-if="props.parametrs.type === ActionObjectTypes.detal"
+                  v-if="props.parametrs.type === IzdType.detal"
                 >
                   Д
                 </td>
                 <td
                   class="center"
-                  v-if="props.parametrs.type === ActionObjectTypes.product"
+                  v-if="props.parametrs.type === IzdType.product"
                 >
                   И
                 </td>
@@ -119,10 +116,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
-import {
-  ActionObjectTypes,
-  dateToTimestampFormat
-} from '@sep-erp-server/zod-shared';
+import { dateToTimestampFormat, IzdType } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const emit = defineEmits([]);
@@ -170,14 +164,14 @@ const start = async () => {
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
     if (
-      props.parametrs.type === ActionObjectTypes.cbed ||
-      props.parametrs.type === ActionObjectTypes.product
+      props.parametrs.type === IzdType.cbed ||
+      props.parametrs.type === IzdType.product
     ) {
       working.push({
         ...data,
         object_id: komplect.id
       });
-    } else if (props.parametrs.type === ActionObjectTypes.detal) {
+    } else if (props.parametrs.type === IzdType.detal) {
       working.push({
         ...data,
         object_id: komplect.id
