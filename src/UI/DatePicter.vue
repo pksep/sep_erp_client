@@ -14,8 +14,8 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { toFormatString } from '@/utils';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
+import { toFormatString } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IDatePicterProps>(), {});
 

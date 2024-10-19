@@ -61,10 +61,10 @@ import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { useModal } from '@/extensions/use-modal';
-import { dateToFormat } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalShipmentsToMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();

@@ -47,7 +47,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';

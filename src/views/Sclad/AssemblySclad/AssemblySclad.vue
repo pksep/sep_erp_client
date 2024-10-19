@@ -373,15 +373,12 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
-import { statusWorkings } from '@/utils/operation';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
-import { moreMinusNum, returnDificit } from '@/utils/methods';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -391,7 +388,14 @@ import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan,
+  moreMinusNum,
+  returnDificit,
+  statusWorkings
+} from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 
 const authStore = useAuthStore();

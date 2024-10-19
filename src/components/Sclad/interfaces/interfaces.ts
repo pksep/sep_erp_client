@@ -1,4 +1,7 @@
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import {
+  EntityTypes,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 export enum TypeComing {

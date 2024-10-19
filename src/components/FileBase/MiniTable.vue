@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive } from 'vue';
 import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';

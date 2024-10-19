@@ -304,8 +304,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils';
-import { lessPlusNum } from '@/utils/methods';
+import { showMessage } from '@/utils';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -315,14 +314,17 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDeficitStore } from '@/stores/deficit';
 import { useDetalStore } from '@/stores/detal';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  dateToFormat,
+  EntityTypes,
+  lessPlusNum
+} from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const deficitStore = useDeficitStore();
+
 const state = reactive({
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
@@ -515,14 +517,14 @@ const openNeedsShipmentsToSclad = izd => {
 const clearAllDetal = async () => {
   state.loader = true;
   detalStore.clearDetal();
-  await deficitStore.fetchDeficitDetal();
+  await detalStore.fetchDeficit();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
   detalStore.reverseMidlevareDetal();
-  await deficitStore.fetchDeficitDetal();
+  await detalStore.fetchDeficit();
   state.loader = false;
 });
 </script>

@@ -210,14 +210,17 @@
 import { random } from 'lodash';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useWorkingStore } from '@/stores/working';
-import { dateToFormat, dateToTimestampFormat } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
+import {
+  dateToFormat,
+  dateToTimestampFormat
+} from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const authStore = useAuthStore();
@@ -226,8 +229,12 @@ const state = reactive({
   currentPage: 1,
   searchString: '',
   dateRange: {
-    start: dateToTimestampFormat(new Date(new Date().setHours(6, 0, 0, 0))),
-    end: dateToTimestampFormat(new Date(new Date().setHours(23, 59, 59, 999)))
+    start: dateToTimestampFormat(
+      `${new Date(new Date().setHours(6, 0, 0, 0))}`
+    ),
+    end: dateToTimestampFormat(
+      `${new Date(new Date().setHours(23, 59, 59, 999))}`
+    )
   },
   select_nav: 1,
   isScrolling: false,

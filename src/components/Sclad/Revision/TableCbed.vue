@@ -71,7 +71,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { reactive, onMounted, computed } from 'vue';

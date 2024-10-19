@@ -249,7 +249,7 @@
  */
 
 import print from 'print-js';
-import { showMessage, isImage } from '@/utils';
+import { showMessage } from '@/utils';
 import _, { isEmpty, random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
@@ -260,6 +260,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { isImage } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

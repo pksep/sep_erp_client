@@ -54,7 +54,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 import { IDynamicComponentTableProps } from '@/UI/interfaces/interfaces';
 

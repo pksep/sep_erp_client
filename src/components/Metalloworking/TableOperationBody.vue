@@ -102,9 +102,9 @@ import { computed, nextTick, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationBodyProps } from './interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();

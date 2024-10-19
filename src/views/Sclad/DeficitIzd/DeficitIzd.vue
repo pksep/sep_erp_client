@@ -254,7 +254,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalDescription from '@/UI/ModalDescription';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -262,13 +261,14 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
-import { EntityTypes } from '@/utils/enums/common';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  returnShipmentsDate,
+  EntityTypes
+} from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
-const deficitStore = useDeficitStore();
 const authStore = useAuthStore();
 
 const state = reactive({
@@ -433,13 +433,13 @@ const selectAllItem = () => {
 const clearAllProducts = async () => {
   state.loader = true;
   productStore.clearProduct();
-  await deficitStore.fetchDeficitProducts();
+  await productStore.fetchDeficit();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await deficitStore.fetchDeficitProducts();
+  await productStore.fetchDeficit();
 
   state.loader = false;
 });

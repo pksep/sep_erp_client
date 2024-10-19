@@ -53,11 +53,11 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
-import { handleScroll } from '@/utils/pagination';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
+import { handleScroll } from '@/utils/pagination';
 
 const buyerStore = useBuyerStore();
 

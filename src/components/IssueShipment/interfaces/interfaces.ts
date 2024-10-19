@@ -1,4 +1,5 @@
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import { statusShipment } from '@sep-erp-server/zod-shared';
 
 type SHIPMENTS_LIST_SPETIFICATION_CBED = {
   type: 'cbed' | 'detal';
@@ -62,7 +63,7 @@ export interface IShipmentsTableProps {
   shipment_sclad?: any;
   is_print?: boolean;
   isShowKitRemnants?: boolean;
-  shipmentStatus?: string;
+  shipmentStatus?: statusShipment[];
   buyer_id?: number | null;
   isShowPlus?: boolean;
 }
@@ -74,7 +75,7 @@ export interface IShipmentsTableBlockProps {
 }
 
 export interface ISortStatusProps {
-  status_on?: string;
+  status_on?: statusShipment[];
 }
 
 export interface ITableComplectScladProps {

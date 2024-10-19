@@ -200,8 +200,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { shipmentsNullOne } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -210,16 +209,16 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@/utils/';
-import { handleScroll } from '@/utils/pagination';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { statusShipment, shipmentsNullOne } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
-  shipmentStatus: 'Просрочено,Заказано',
+  shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   buyer_id: 0
 });
 
@@ -247,7 +246,7 @@ const state = reactive({
   show_modal_shipments: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-  sortStatusFromProps: 'Просрочено,Заказано',
+  sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
@@ -291,7 +290,7 @@ watch(
 watch(
   () => props.shipmentStatus,
   async (newValue, oldValue) => {
-    if (newValue !== oldValue || newValue !== 'Просрочено,Заказано') {
+    if (newValue !== oldValue || newValue.length === 2) {
       state.loader = true;
       shipmentsStore.clearShipments();
       state.currentPage = 0;
@@ -405,10 +404,10 @@ const daysToGo = (isoDateString: string) => {
 
 const openComplectation = async sh => {
   state.loader = true;
-  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment(
-    sh.id,
-    ['list_cbed_detal']
-  );
+  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
+    id: sh.id,
+    attributes: ['list_cbed_detal']
+  });
   state.loader = false;
   if (!list_cbed_detal)
     return showMessage(
@@ -441,7 +440,7 @@ const clearAllFilters = async () => {
   shipmentsStore.clearShipments();
   state.loader = true;
   state.currentPage = 0;
-  state.sortStatusFromProps = 'Просрочено,Заказано';
+  state.sortStatusFromProps = [statusShipment.order, statusShipment.overbue];
   state.buyerIdFromProps = 0;
   state.searchString = '';
   await updateData();

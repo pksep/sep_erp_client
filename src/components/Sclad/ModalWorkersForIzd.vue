@@ -90,7 +90,8 @@
  * [DiscoveryConditions]:
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useWorkingStore } from '@/stores/working';

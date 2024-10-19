@@ -164,13 +164,12 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useWorkingStore } from '@/stores/working';
-import { dateToFormat } from '@/utils';
 const workingsStore = useWorkingStore();
 const materialStore = useMaterialStore();
 

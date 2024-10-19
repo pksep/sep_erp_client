@@ -156,22 +156,25 @@
 
 import { showMessage } from '@/utils/';
 import { random, toNumber, debounce } from 'lodash';
-import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { precentWorksAsOperation } from '@/utils/operation';
-import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  EntityTypes,
+  statusWorkingsEnum,
+  compareShipmentWorkingDate,
+  moreMinusNum,
+  returnStatus,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import {
   PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
-import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmountReturnObject',

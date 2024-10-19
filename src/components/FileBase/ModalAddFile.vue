@@ -191,12 +191,12 @@
  * Кликнул на 'Перенесите сюда файлы или кликните для добавления с вашего компьютера'
  */
 
-import { photoPreloadUrl } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

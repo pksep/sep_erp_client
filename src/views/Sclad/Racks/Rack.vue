@@ -40,7 +40,7 @@
 import { useRackStore } from '@/stores/rack';
 import PaginationTable from '@/UI/PaginationTable';
 import { showMessage } from '@/utils';
-import { openInNewTab } from '@/utils/methods';
+import { openInNewTab } from '@sep-erp-server/zod-shared';
 import { reactive, computed, ref } from 'vue';
 
 const rackStore = useRackStore();

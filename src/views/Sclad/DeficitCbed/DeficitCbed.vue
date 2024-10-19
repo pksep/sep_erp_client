@@ -271,7 +271,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { returnShipmentsDate } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -280,13 +279,12 @@ import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDeficitStore } from '@/stores/deficit';
 import { useCbedStore } from '@/stores/cbed';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes, returnShipmentsDate } from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const deficitStore = useDeficitStore();
+
 const state = reactive({
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -451,14 +449,14 @@ const openNeedsShipmentsToSclad = izd => {
 const clearAllCbed = async () => {
   state.loader = true;
   cbedStore.clearCbed();
-  await deficitStore.fetchDeficitCbed();
+  await cbedStore.fetchDeficit();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
   cbedStore.clearCbed();
-  await deficitStore.fetchDeficitCbed();
+  await cbedStore.fetchDeficit();
   state.loader = false;
 });
 </script>
