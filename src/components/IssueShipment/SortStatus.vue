@@ -19,21 +19,21 @@ const emit = defineEmits(['unmount']);
 const state = reactive({
   enumShipments: [
     statusShipment.all,
-    statusShipment.lateDone,
+    [statusShipment.order, statusShipment.overbue].join(','),
     statusShipment.done,
     statusShipment.ban
   ],
-  selectEnumShipments: statusShipment.lateDone
+  selectEnumShipments: [statusShipment.order, statusShipment.overbue].join(',')
 });
 
 watch(
   () => state.selectEnumShipments,
   val => {
-    emit('unmount', val);
+    emit('unmount', val.split(','));
   }
 );
 
 onMounted(() => {
-  if (props.status_on) state.selectEnumShipments = props.status_on;
+  if (props.status_on) state.selectEnumShipments = props.status_on.join(',');
 });
 </script>

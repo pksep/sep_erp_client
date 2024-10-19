@@ -63,7 +63,7 @@ export interface IShipmentsTableProps {
   shipment_sclad?: any;
   is_print?: boolean;
   isShowKitRemnants?: boolean;
-  shipmentStatus?: statusShipment;
+  shipmentStatus?: statusShipment[];
   buyer_id?: number | null;
   isShowPlus?: boolean;
 }
@@ -75,7 +75,7 @@ export interface IShipmentsTableBlockProps {
 }
 
 export interface ISortStatusProps {
-  status_on?: statusShipment;
+  status_on?: statusShipment[];
 }
 
 export interface ITableComplectScladProps {

@@ -10,7 +10,7 @@
         <strong style="margin-left: 10px">Фильтр по статусу: </strong>
         <SortStatus
           :key="state.status_sort_key"
-          :status_on="statusShipment.lateDone"
+          :status_on="[statusShipment.order, statusShipment.overbue]"
           @unmount="unmount_sort_status"
         />
         <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
@@ -64,7 +64,7 @@ const state = reactive({
   tr: null,
   sort_buyer_key: random(1, 999),
   status_sort_key: random(1, 999),
-  status: statusShipment.lateDone,
+  status: [statusShipment.order, statusShipment.overbue],
 
   key_data_pickter: 0,
   range: null,
@@ -115,7 +115,7 @@ const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
   shipmentsTableRef.value.updateClearPagination();
-  state.status = statusShipment.done;
+  state.status = [statusShipment.done];
   state.status_sort_key = random(1, 999);
   state.loader = false;
 };

@@ -218,7 +218,7 @@ const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
-  shipmentStatus: statusShipment.lateDone,
+  shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   buyer_id: 0
 });
 
@@ -246,7 +246,7 @@ const state = reactive({
   show_modal_shipments: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-  sortStatusFromProps: 'Просрочено,Заказано',
+  sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
@@ -290,7 +290,7 @@ watch(
 watch(
   () => props.shipmentStatus,
   async (newValue, oldValue) => {
-    if (newValue !== oldValue || newValue !== 'Просрочено,Заказано') {
+    if (newValue !== oldValue || newValue.length === 2) {
       state.loader = true;
       shipmentsStore.clearShipments();
       state.currentPage = 0;
@@ -440,7 +440,7 @@ const clearAllFilters = async () => {
   shipmentsStore.clearShipments();
   state.loader = true;
   state.currentPage = 0;
-  state.sortStatusFromProps = 'Просрочено,Заказано';
+  state.sortStatusFromProps = [statusShipment.order, statusShipment.overbue];
   state.buyerIdFromProps = 0;
   state.searchString = '';
   await updateData();
