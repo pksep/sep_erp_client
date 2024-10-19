@@ -364,7 +364,7 @@ const start = () => {
     return showMessage('', 'Для начала выберите СБ и заказ', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
-    type: 'cbed'
+    type: IzdType.cbed
   };
   state.startProductionModalKey = random(1, 999);
 };

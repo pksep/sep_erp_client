@@ -409,7 +409,6 @@ import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import {
-  ActionObjectTypes,
   returnEzName,
   posToDeliveries,
   returnTypePosition,
@@ -565,7 +564,7 @@ const unmount_start_production = () => {
 
   const type = getRypeObject();
   state.select_sclad_object.forEach(el => {
-    if (type === ActionObjectTypes.detal)
+    if (type === IzdType.detal)
       el.production_ordered += Number(el?.my_kolvo) || 0;
     else el.production_ordered += Number(el?.my_kolvo) || 0;
   });
@@ -686,9 +685,9 @@ const checkMaterialList = () => {
 
 const getRypeObject = () => {
   let type;
-  if (state.typeComing === 'Изделии') type = ActionObjectTypes.product;
-  if (state.typeComing === 'Сборки') type = ActionObjectTypes.cbed;
-  if (state.typeComing === 'Детали') type = ActionObjectTypes.detal;
+  if (state.typeComing === 'Изделии') type = IzdType.product;
+  if (state.typeComing === 'Сборки') type = IzdType.cbed;
+  if (state.typeComing === 'Детали') type = IzdType.detal;
   return type;
 };
 

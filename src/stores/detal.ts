@@ -413,7 +413,7 @@ export const useDetalStore = defineStore('detal', {
     },
     addDeficit(result) {
       result.map(
-        detal => (detal.my_kolvo = myQuantityForDefici(detal, IzdType.detal))
+        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
       );
 
       this.setDetalMutation(result);

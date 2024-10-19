@@ -3,7 +3,6 @@ import {
   IzdType,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -52,7 +51,7 @@ export interface IModalShipmentsToIzedProps {
 export interface IModalStartProductionProps {
   parametrs: {
     izd: any;
-    type: ActionObjectTypes;
+    type: IzdType;
   };
 }
 

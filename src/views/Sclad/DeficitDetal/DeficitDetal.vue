@@ -428,7 +428,7 @@ const start = () => {
     return showMessage('', 'Для начала выберите Д и заказ', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
-    type: 'detal'
+    type: IzdType.detal
   };
   state.startProductionModalKey = random(1, 999);
 };
