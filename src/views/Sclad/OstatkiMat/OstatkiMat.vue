@@ -10,116 +10,128 @@
     <div>
       <div class="scroll-table table_material" style="height: 100%">
         <table style="width: 200px">
-          <tr>
-            <th>Категория</th>
-          </tr>
-          <tr
-            :class="`td-row + ${state.typeCategory == 'all' ? ' td-row-all' : ''}`"
-            @click="setCategories('all')"
-          >
-            <td>Все</td>
-          </tr>
-          <tr
-            :class="`td-row + ${state.typeCategory == 'mat' ? ' td-row-all' : ''}`"
-            @click="setCategories('mat')"
-          >
-            <td>Материалы</td>
-          </tr>
-          <tr
-            :class="`td-row + ${state.typeCategory == 'tools' ? ' td-row-all' : ''}`"
-            @click="setCategories('tools')"
-          >
-            <td>Инструмент</td>
-          </tr>
-          <tr
-            :class="`td-row + ${state.typeCategory == 'eq' ? ' td-row-all' : ''}`"
-            @click="setCategories('eq')"
-          >
-            <td>Обдование</td>
-          </tr>
-          <tr
-            :class="`td-row + ${state.typeCategory == 'inventary' ? ' td-row-all' : ''}`"
-            @click="setCategories('inventary')"
-          >
-            <td>Техника и Инвенарь</td>
-          </tr>
-          <tr class="td-row">
-            <td>Склад Отходов</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Категория</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              :class="`td-row + ${state.typeCategory == 'all' ? ' td-row-all' : ''}`"
+              @click="setCategories('all')"
+            >
+              <td>Все</td>
+            </tr>
+            <tr
+              :class="`td-row + ${state.typeCategory == 'mat' ? ' td-row-all' : ''}`"
+              @click="setCategories('mat')"
+            >
+              <td>Материалы</td>
+            </tr>
+            <tr
+              :class="`td-row + ${state.typeCategory == 'tools' ? ' td-row-all' : ''}`"
+              @click="setCategories('tools')"
+            >
+              <td>Инструмент</td>
+            </tr>
+            <tr
+              :class="`td-row + ${state.typeCategory == 'eq' ? ' td-row-all' : ''}`"
+              @click="setCategories('eq')"
+            >
+              <td>Обдование</td>
+            </tr>
+            <tr
+              :class="`td-row + ${state.typeCategory == 'inventary' ? ' td-row-all' : ''}`"
+              @click="setCategories('inventary')"
+            >
+              <td>Техника и Инвенарь</td>
+            </tr>
+            <tr class="td-row">
+              <td>Склад Отходов</td>
+            </tr>
+          </tbody>
         </table>
         <table style="width: 150px">
-          <tr>
-            <th>Тип</th>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="typ of state.allTypeMaterials"
-            :key="typ"
-            @click="clickMat(typ, 'type')"
-          >
-            <td>{{ typ.name }}</td>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="typ of state.allEquipmentType"
-            :key="typ"
-            @click="clickEq(typ, 'type')"
-          >
-            <td>{{ typ.name }}</td>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="typ of state.allTypeInstrument"
-            :key="typ"
-            @click="clickTools(typ, 'type')"
-          >
-            <td>{{ typ.name }}</td>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="typ of state.getTypeInventary"
-            :key="typ"
-            @click="clickInventary(typ, 'type')"
-          >
-            <td>{{ typ.name }}</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Тип</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="td-row"
+              v-for="typ of state.allTypeMaterials"
+              :key="typ"
+              @click="clickMat(typ, 'type')"
+            >
+              <td>{{ typ.name }}</td>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="typ of state.allEquipmentType"
+              :key="typ"
+              @click="clickEq(typ, 'type')"
+            >
+              <td>{{ typ.name }}</td>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="typ of state.allTypeInstrument"
+              :key="typ"
+              @click="clickTools(typ, 'type')"
+            >
+              <td>{{ typ.name }}</td>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="typ of state.getTypeInventary"
+              :key="typ"
+              @click="clickInventary(typ, 'type')"
+            >
+              <td>{{ typ.name }}</td>
+            </tr>
+          </tbody>
         </table>
         <table style="width: 150px">
-          <tr>
-            <th>Подтип</th>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="p_type of state.allSubTypeMaterial"
-            :key="p_type"
-            @click="clickMat(p_type, 'subtypeMaterial')"
-          >
-            <td>{{ p_type.name }}</td>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="p_type of state.allEquipmentSubtype"
-            :key="p_type"
-            @click="clickEq(p_type, 'podT')"
-          >
-            <td>{{ p_type.name }}</td>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="p_type of state.allSubtypeInstrument"
-            :key="p_type"
-            @click="clickTools(p_type, 'podT')"
-          >
-            <td>{{ p_type.name }}</td>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="p_type of state.getSubtypeInventary"
-            :key="p_type"
-            @click="clickInventary(p_type, 'podT')"
-          >
-            <td>{{ p_type.name }}</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Подтип</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="td-row"
+              v-for="p_type of state.allSubTypeMaterial"
+              :key="p_type"
+              @click="clickMat(p_type, 'subtypeMaterial')"
+            >
+              <td>{{ p_type.name }}</td>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="p_type of state.allEquipmentSubtype"
+              :key="p_type"
+              @click="clickEq(p_type, 'podT')"
+            >
+              <td>{{ p_type.name }}</td>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="p_type of state.allSubtypeInstrument"
+              :key="p_type"
+              @click="clickTools(p_type, 'podT')"
+            >
+              <td>{{ p_type.name }}</td>
+            </tr>
+            <tr
+              class="td-row"
+              v-for="p_type of state.getSubtypeInventary"
+              :key="p_type"
+              @click="clickInventary(p_type, 'podT')"
+            >
+              <td>{{ p_type.name }}</td>
+            </tr>
+          </tbody>
         </table>
 
         <TableItems

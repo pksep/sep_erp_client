@@ -2,12 +2,34 @@
   <div class="scroll-table" ref="scrollRef">
     <table>
       <thead class="fixed_table_10">
-        <th>Дата и Время</th>
-        <th>Инициатор</th>
-        <th>Тип объекта</th>
-        <th>Действие</th>
+        <tr>
+          <th>Дата и Время</th>
+          <th>Инициатор</th>
+          <th>Тип объекта</th>
+          <th>Действие</th>
+          <th>Подробно</th>
+        </tr>
       </thead>
       <tbody>
+        <tr v-if="props.type === ActionObjectTypes.mark">
+          <td colspan="3">
+            <Search
+              :placeholder="'Поиск по наименованию'"
+              @unmount="keySearch"
+            />
+          </td>
+          <td colspan="2">
+            <select v-model="state.selectedOperation">
+              <option
+                v-for="operation of state.getTypeOperations"
+                :value="operation"
+                :key="operation"
+              >
+                {{ operation.name }}
+              </option>
+            </select>
+          </td>
+        </tr>
         <tr
           class="td-row"
           v-for="item of state.getActions"
@@ -23,9 +45,138 @@
             class="center action-description"
             v-html="formatForTables(item.action)"
           ></td>
+          <td
+            class="center tooltip"
+            @mouseenter="getMarkInfo(item)"
+            @mouseleave="clearMarkIzd"
+          >
+            <img
+              src="@/assets/img/link.jpg"
+              @click="
+                () => {
+                  checkModalType(item);
+                }
+              "
+              class="link_img"
+              atl="Показать"
+            />
+            <div
+              v-if="item.type_object === ActionObjectTypes.mark"
+              class="tooltiptext"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Тип объекта</th>
+                    <th>Название операции</th>
+                    <th>Наименование</th>
+                    <th>Инициалы</th>
+                    <th>Кол-во сделанных</th>
+                    <th>Дата выполнения</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr class="td-row">
+                    <td>
+                      {{
+                        state.markIzd?.typeIzd ===
+                        ProductionOperationType.assembly
+                          ? 'СБ:'
+                          : 'Д'
+                      }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.name
+                          ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                          : '-'
+                      }}
+                    </td>
+                    <td>
+                      {{ state.markIzd?.entityName || '-' }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.typeOperation?.users[0]
+                          ?.login || '-'
+                      }}
+                    </td>
+                    <td>
+                      <span style="font-weight: bold"
+                        >{{ state.objKolvoCreateInOperation }}
+                      </span>
+                    </td>
+                    <td>{{ state.markIzd?.dateBuild || '-' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
         </tr>
       </tbody>
     </table>
+
+    <ModalCbed
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
+      :id="state.entityId"
+    />
+    <ModalDetal
+      :key="state.modalDetalKey"
+      v-if="state.modalDetalKey"
+      :id="state.entityId"
+    />
+
+    <ModalProduct
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
+      :id="state.entityId"
+    />
+
+    <ModalOpenFile
+      :parametrs="{ id: state.entityId }"
+      v-if="state.modalDocumentKey"
+      :key="state.modalDocumentKey"
+    />
+
+    <ModalTechProcess
+      v-if="state.modalTechProcessKey"
+      :key="state.modalTechProcessKey"
+      :techProcessID="state.entityId"
+    />
+
+    <ModalShipments
+      :key="state.modalShipmentKey"
+      v-if="state.modalShipmentKey"
+      :id_shipments="state.entityId"
+    />
+
+    <ModalUpComing
+      :key="state.modalWaybillKey"
+      v-if="state.modalWaybillKey"
+      :waybill_id="state.entityId"
+    />
+
+    <ModalShComlitUpdate
+      v-if="state.modalShComplitKey"
+      :key="state.modalShComplitKey"
+      :complit="{ id: state.entityId }"
+    />
+
+    <ModalAddOperation
+      v-if="state.modalOperationKey"
+      :key="state.modalOperationKey"
+      :operation="{ id: state.entityId }"
+    />
+
+    <ModalMark
+      v-if="state.modalMarkKey"
+      :key="state.modalMarkKey"
+      :update="true"
+      :is-hide-complet="true"
+      :markId="state.entityId"
+    />
   </div>
 </template>
 
@@ -39,30 +190,81 @@ import {
   ref,
   watch
 } from 'vue';
+import ModalMark from '@/components/Sclad/ModalMark';
+import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
-import { handleScroll } from '@/utils/pagination';
 import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
+import { random } from 'lodash';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import {
+  ActionObjectTypes,
+  returnKolvoCreateWorking
+} from '@sep-erp-server/zod-shared';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import { showMessage } from '@/utils';
+import { useMarkStore } from '@/stores/marks';
+import { handleScroll } from '@/utils/pagination';
+import {
+  ProductionOperationType,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+import { useOperationStore } from '@/stores/operation';
 
 const actionsStore = useActionsStore();
+const marksStore = useMarkStore();
+const operationStore = useOperationStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
 
 const state = reactive({
   loader: false,
+  searchString: '',
+  selectedOperation: { name: 'Все операции', id: null },
+  objKolvoCreateInOperation: 0,
   responsible_id: null,
   id_object: null,
   offset: 0,
+  markIzd: null,
+  entityId: null,
+  modalDetalKey: null,
+  modalCbedKey: null,
+  modalProductKey: null,
+  modalDocumentKey: null,
+  modalMarkKey: null,
+  modalTechProcessKey: null,
+  modalOperationKey: null,
+  modalShipmentKey: null,
+  modalWaybillKey: null,
+  modalShComplitKey: null,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
+  getTypeOperations: [],
   getActionsCount: computed(() => actionsStore.getActionsCount)
 });
 const scrollRef = ref(null);
+
+watch(
+  () => state.selectedOperation,
+  async () => {
+    actionsStore.clearAllActions();
+    state.offset = 0;
+    state.searchString = '';
+    await fetchActions();
+  }
+);
 
 watch(
   () => props.type,
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
+    state.searchString = '';
     await fetchActions();
   }
 );
@@ -71,12 +273,103 @@ watch(
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
+    state.searchString = '';
     await fetchActions();
   }
 );
 
 const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
+};
+
+const additionalNotAvailiable = () => {
+  showMessage('', 'Дополнительная информация недоступна', 'w');
+};
+
+const clearMarkIzd = () => {
+  state.markIzd = null;
+};
+
+const getMarkInfo = async action => {
+  if (action.type_object !== ActionObjectTypes.mark) return false;
+  try {
+    state.loader = true;
+    state.markIzd = await marksStore.fetchOneMark(action.mark_id);
+    const countCreate = returnKolvoCreateWorking(state.markIzd?.current);
+
+    state.objKolvoCreateInOperation = countCreate;
+
+    state.loader = false;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+const checkModalType = item => {
+  switch (item.type_object) {
+    case ActionObjectTypes.detal:
+      state.modalDetalKey = random(1, 999);
+      state.entityId = item.detal_id;
+      break;
+    case ActionObjectTypes.cbed:
+      state.modalCbedKey = random(1, 999);
+      state.entityId = item.cbed_id;
+      break;
+    case ActionObjectTypes.product:
+      state.modalProductKey = random(1, 999);
+      state.entityId = item.product_id;
+      break;
+    case ActionObjectTypes.material:
+      openInNewTab(`/material/add/edit/${item.material_id}`);
+      break;
+    case ActionObjectTypes.instrument:
+      openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
+      break;
+    case ActionObjectTypes.inventary:
+      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      break;
+    case ActionObjectTypes.equipment:
+      openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
+      break;
+    case ActionObjectTypes.document:
+      state.modalDocumentKey = random(1, 999);
+      state.entityId = item.document_id;
+      break;
+    case ActionObjectTypes.tech_process:
+      state.modalTechProcessKey = random(1, 999);
+      state.entityId = item.tech_process_id;
+      break;
+    case ActionObjectTypes.operation:
+      state.modalOperationKey = random(1, 999);
+      state.entityId = item.operation_id;
+      break;
+    case ActionObjectTypes.shipment:
+      state.modalShipmentKey = random(1, 999);
+      state.entityId = item.shipment_id;
+      break;
+    case ActionObjectTypes.waybill:
+      state.modalWaybillKey = random(1, 999);
+      state.entityId = item.waybill_id;
+      break;
+    case ActionObjectTypes.shcomplit:
+      state.modalShComplitKey = random(1, 999);
+      state.entityId = item.shcomplit_id;
+      break;
+    case ActionObjectTypes.mark:
+      state.modalMarkKey = random(1, 999);
+      state.entityId = item.mark_id;
+      break;
+    default:
+      additionalNotAvailiable();
+      break;
+  }
+};
+
+const keySearch = async (str: string) => {
+  state.searchString = str;
+  state.offset = 0;
+  actionsStore.clearAllActions();
+  await fetchActions();
 };
 
 const showAction = item => {
@@ -90,12 +383,19 @@ const formatForTables = actions => {
 const fetchActions = async () => {
   try {
     state.loader = true;
-    await actionsStore.fetchActionsByObject({
+    const data: any = {
       type_object: props.type,
       responsible_id: props.responsibleUserId,
       id_object: state.id_object,
-      offset: state.offset
-    });
+      offset: state.offset,
+      searchString: state.searchString
+    };
+
+    if (state.selectedOperation?.id) {
+      data.operationId = state.selectedOperation.id;
+    }
+
+    await actionsStore.fetchActionsByObject(data);
     state.loader = false;
   } catch (err) {
     console.error(err);
@@ -109,10 +409,6 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   if (scrollRef.value) {
     handleScroll({
@@ -120,8 +416,7 @@ const callPagination = event => {
       fetchFunction: paginationFetch,
       filesCount: state.getActionsCount,
       allFilesLength: state.getActions.length,
-      changeIsScrol: changeScroll,
-      isScrolling: state.isScrolling,
+      state: state,
       scrollElement: '.scroll-table',
       el: document
     });
@@ -132,6 +427,8 @@ onMounted(async () => {
   actionsStore.clearAllActions();
   fetchActions();
   scrollRef.value = document.querySelector('.scroll-table');
+  const res = await operationStore.getAllTypeOperations();
+  state.getTypeOperations = [{ name: 'Все операции', id: null }, ...res];
 
   nextTick(() => {
     if (scrollRef.value) {
@@ -165,5 +462,40 @@ onUnmounted(() => {
   margin: 0px !important;
   padding: 0px;
   text-align: start;
+}
+
+.fixed_table_10 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  margin: 10px 10px 10px -50%;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+  position: absolute;
+  z-index: 999;
+}
+
+.tooltiptext {
+  position: absolute;
+  z-index: 999;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  margin: 10px;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
 }
 </style>

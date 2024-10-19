@@ -67,6 +67,9 @@ import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall';
 import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit';
 import Revision from '@/views/Sclad/Revision/Revision';
 import MovementObject from '@/views/Sclad/MovementObject/MovementObject';
+import Rack from '@/views/Sclad/Racks/Rack.vue';
+import EditRack from '@/views/Sclad/Racks/EditRack';
+import CreateRack from '@/views/Sclad/Racks/CreateRack';
 
 import BaseInventary from '@/views/Inventary/BaseInventary';
 import BaseInventaryEdit from '@/views/Inventary/AddEdit';
@@ -90,6 +93,10 @@ import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 
+/**
+ * Объект со всеми роутами
+ * значения name/path должны быть уникальны, иначе будет кидать на страницу "NotFound"
+ */
 export const routes = [
   {
     path: '/inventary/:edit/:id',
@@ -143,6 +150,21 @@ export const routes = [
     path: '/consumptionall',
     name: 'Расход всего',
     component: ConsumptionAll
+  },
+  {
+    path: '/racks/create',
+    name: 'Создать стеллаж',
+    component: CreateRack
+  },
+  {
+    path: '/racks/edit/:id',
+    name: 'Редактировать стеллаж',
+    component: EditRack
+  },
+  {
+    path: '/racks',
+    name: 'Стеллаж',
+    component: Rack
   },
   {
     path: '/cuttinglist',

@@ -147,7 +147,7 @@
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -159,7 +159,7 @@ import TableCbed from '@/components/CbEd/TableCbed';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();

@@ -20,309 +20,343 @@
 
           <div>
             <table class="fix_height">
-              <tr>
-                <th class="th_black">Изображение</th>
-                <th class="th_black">Обозначение сборки</th>
-                <th class="th_black">Наименование сборки</th>
-                <th class="th_black">Дата отгрузки</th>
-                <th class="th_black">
-                  Необходимое кол-во <br />
-                  (с учетом)
-                </th>
-              </tr>
-              <tr>
-                <td class="td_img">
-                  <img v-if="state.ava" :src="state.ava" alt="Изображение" />
-                  <img
-                    v-else
-                    src="@/assets/img/not_fount_img.jpg"
-                    alt="Изображение отсутствует"
-                  />
-                </td>
-                <td class="center" npo-copy npo-copy-content>
-                  {{ state.izdel?.designation }}
-                </td>
-                <td class="center" npo-copy npo-copy-content>
-                  {{ state.izdel?.name }}
-                </td>
-                <td class="center">
-                  {{
-                    returnFirstDate(state.izdel?.shipments) == '-'
-                      ? returnFirstDate(state.izdel?.workings)
-                      : returnFirstDate(state.izdel?.shipments)
-                  }}
-                </td>
-                <td class="center">
-                  {{ leftToDoIzd() }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th class="th_black">Изображение</th>
+                  <th class="th_black">Обозначение сборки</th>
+                  <th class="th_black">Наименование сборки</th>
+                  <th class="th_black">Дата отгрузки</th>
+                  <th class="th_black">
+                    Необходимое кол-во <br />
+                    (с учетом)
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td_img">
+                    <img v-if="state.ava" :src="state.ava" alt="Изображение" />
+                    <img
+                      v-else
+                      src="@/assets/img/not_fount_img.jpg"
+                      alt="Изображение отсутствует"
+                    />
+                  </td>
+                  <td class="center" npo-copy npo-copy-content>
+                    {{ state.izdel?.designation }}
+                  </td>
+                  <td class="center" npo-copy npo-copy-content>
+                    {{ state.izdel?.name }}
+                  </td>
+                  <td class="center">
+                    {{
+                      returnFirstDate(state.izdel?.shipments) == '-'
+                        ? returnFirstDate(state.izdel?.workings)
+                        : returnFirstDate(state.izdel?.shipments)
+                    }}
+                  </td>
+                  <td class="center">
+                    {{ leftToDoIzd() }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
           </div>
 
           <h3>Комплектация</h3>
 
           <table v-if="!state.loader" style="width: 100%">
-            <tr class="fixed_table">
-              <th class="th_black" rowspan="2">Обозначение</th>
-              <th class="th_black" rowspan="2">Наименование</th>
-              <th class="th_black" rowspan="2">Ед.</th>
-              <th class="th_black" rowspan="2">Кол-во на ед.</th>
-              <th class="th_black" rowspan="2">Потребность</th>
-              <th class="th_black" rowspan="2">Собрано наборов родителя</th>
-              <th class="th_black" rowspan="2">Общая потребность на склад</th>
-              <th class="th_black" colspan="5">На складе</th>
-              <th class="th_black" rowspan="2">Статус</th>
-              <th class="th_black" rowspan="2">Заказано на производстве</th>
-              <th class="th_black" rowspan="2">Операции</th>
-              <th class="th_black" rowspan="2">% Готовности</th>
-            </tr>
-            <tr>
-              <th>Свободное кол-во</th>
-              <th>Кол-во</th>
-              <th>Дефицит</th>
-              <th>В наборах</th>
-              <th>Место</th>
-            </tr>
-            <tr v-if="state.izdel.cbs.length">
-              <td colspan="15" class="center">
-                <h3>Сборки</h3>
-              </td>
-            </tr>
-            <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
-              <td class="hover" @dblclick="openDefitObj(item)">
-                {{ item.designation }}
-              </td>
-              <td class="hover" @dblclick="setObject(item, 'cbed')">
-                {{ item.name }}
-              </td>
-              <td class="center">ШТ</td>
-              <td class="center">{{ item.count_to_obj }}</td>
-              <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
-              <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
-                <router-link
-                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                  target="_blank"
-                >
-                  <strong class="href">{{ item?.collected }}</strong>
-                </router-link>
-              </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
-              <!-- Собрано наборов родителя -->
-              <td class="center">{{ commonNeeds(item) }}</td>
-              <!-- Общая потребность на склад -->
-              <td class="center">{{ freeQuantity(item) }}</td>
-              <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
-              <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'cbed') }}</td>
-              <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
-              <!-- В наборах -->
-              <td class="center">-</td>
-              <td
-                :class="
-                  item?.production_ordered
-                    ? 'success_operation center'
-                    : 'work_operation center'
-                "
+            <thead>
+              <tr class="fixed_table">
+                <th class="th_black" rowspan="2">Обозначение</th>
+                <th class="th_black" rowspan="2">Наименование</th>
+                <th class="th_black" rowspan="2">Ед.</th>
+                <th class="th_black" rowspan="2">Кол-во на ед.</th>
+                <th class="th_black" rowspan="2">Потребность</th>
+                <th class="th_black" rowspan="2">Собрано наборов родителя</th>
+                <th class="th_black" rowspan="2">Общая потребность на склад</th>
+                <th class="th_black" colspan="5">На складе</th>
+                <th class="th_black" rowspan="2">Статус</th>
+                <th class="th_black" rowspan="2">Заказано на производстве</th>
+                <th class="th_black" rowspan="2">Операции</th>
+                <th class="th_black" rowspan="2">% Готовности</th>
+              </tr>
+              <tr>
+                <th>Свободное кол-во</th>
+                <th>Кол-во</th>
+                <th>Дефицит</th>
+                <th>В наборах</th>
+                <th>Место</th>
+              </tr>
+              <tr v-if="state.izdel.cbs.length">
+                <td colspan="15" class="center">
+                  <h3>Сборки</h3>
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="item of state.izdel.cbs"
+                :key="item?.id"
+                class="td-row"
               >
-                {{ item?.production_ordered ? trueStatus() : falseStatus() }}
-              </td>
-              <!-- Статус -->
-              <td class="center">{{ item?.production_ordered }}</td>
-              <!-- Заказано -->
-              <td class="center" id="operation">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openOperationPathAssembly(item)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Операции -->
-              <td class="center">{{ getPrecentDone(item, 'cbed') }}</td>
-              <!-- % Готовности -->
-            </tr>
+                <td
+                  class="hover"
+                  @dblclick="openDefitObj(item, ActionObjectTypes.cbed, true)"
+                >
+                  {{ item.designation }}
+                </td>
+                <td
+                  class="hover"
+                  @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                >
+                  {{ item.name }}
+                </td>
+                <td class="center">ШТ</td>
+                <td class="center">{{ item.count_to_obj }}</td>
+                <!-- Кол-во на ед. -->
+                <td class="center">{{ needs(item) }}</td>
+                <!-- Потребность -->
+                <td class="center" v-if="item?.collected">
+                  <router-link
+                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                    target="_blank"
+                  >
+                    <strong class="href">{{ item?.collected }}</strong>
+                  </router-link>
+                </td>
+                <th class="center" v-else>{{ item?.collected }}</th>
+                <!-- Собрано наборов родителя -->
+                <td class="center">{{ commonNeeds(item) }}</td>
+                <!-- Общая потребность на склад -->
+                <td class="center">{{ freeQuantity(item) }}</td>
+                <!-- Свободное Кол-во -->
+                <td class="center">{{ item.quantity }}</td>
+                <!-- Кол-во -->
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.cbed) }}
+                </td>
+                <!-- Дефицит -->
+                <td class="center">{{ item?.in_kit }}</td>
+                <!-- В наборах -->
+                <td class="center">-</td>
+                <td
+                  :class="
+                    item?.production_ordered
+                      ? 'success_operation center'
+                      : 'work_operation center'
+                  "
+                >
+                  {{ item?.production_ordered ? trueStatus() : falseStatus() }}
+                </td>
+                <!-- Статус -->
+                <td class="center">{{ item?.production_ordered }}</td>
+                <!-- Заказано -->
+                <td class="center" id="operation">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="openOperationPathAssembly(item)"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
+                <!-- Операции -->
+                <td class="center">
+                  {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+                </td>
+                <!-- % Готовности -->
+              </tr>
 
-            <tr v-if="state.izdel.dets.length">
-              <td colspan="15" class="center">
-                <h3>Детали</h3>
-              </td>
-            </tr>
-            <tr v-for="item of state.izdel.dets" :key="item?.id" class="td-row">
-              <td>{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'detal')">
-                {{ item.name }}
-              </td>
-              <td class="center">ШТ</td>
-              <td class="center">{{ item.count_to_obj }}</td>
-              <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
-              <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
-                <router-link
-                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                  target="_blank"
-                >
-                  <strong class="href">{{ item?.collected }}</strong>
-                </router-link>
-              </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
-              <!-- Собрано наборов родителя -->
-              <td class="center">{{ commonNeeds(item) }}</td>
-              <!-- Общая потребность на склад -->
-              <td class="center">{{ freeQuantity(item) }}</td>
-              <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
-              <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'detal') }}</td>
-              <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
-              <!-- В наборах -->
-              <td class="center">-</td>
-              <td
-                :class="
-                  item?.production_ordered
-                    ? 'success_operation center'
-                    : 'work_operation center'
-                "
+              <tr v-if="state.izdel.dets.length">
+                <td colspan="15" class="center">
+                  <h3>Детали</h3>
+                </td>
+              </tr>
+              <tr
+                v-for="item of state.izdel.dets"
+                :key="item?.id"
+                class="td-row"
               >
-                {{ item?.production_ordered ? trueStatus() : falseStatus() }}
-              </td>
-              <!-- Статус -->
-              <td class="center">{{ item?.production_ordered }}</td>
-              <!-- Заказано -->
-              <td class="center" id="operation">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openOperationPathMetall(item)"
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-              <!-- Операции -->
-              <td class="center">{{ getPrecentDone(item, 'detal') }}</td>
-              <!-- % Готовности -->
-            </tr>
-            <tr v-if="state.izdel.pds.length">
-              <td colspan="15" class="center">
-                <h3>Покупные Детали</h3>
-              </td>
-            </tr>
-            <tr v-for="item of state.izdel.pds" :key="item?.id" class="td-row">
-              <td>{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'pd')">
-                {{ item.name }}
-              </td>
-              <td class="center">
-                <span v-if="item.ez == 1"> шт</span>
-                <span v-if="item.ez == 2"> л </span>
-                <span v-if="item.ez == 3"> кг</span>
-                <span v-if="item.ez == 4"> м </span>
-                <span v-if="item.ez == 5"> м.куб</span>
-              </td>
-              <td class="center">{{ item.count_to_obj }}</td>
-              <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
-              <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
-                <router-link
-                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                  target="_blank"
+                <td>{{ item.designation }}</td>
+                <td class="hover" @dblclick="setObject(item, 'detal')">
+                  {{ item.name }}
+                </td>
+                <td class="center">ШТ</td>
+                <td class="center">{{ item.count_to_obj }}</td>
+                <!-- Кол-во на ед. -->
+                <td class="center">{{ needs(item) }}</td>
+                <!-- Потребность -->
+                <td class="center" v-if="item?.collected">
+                  <router-link
+                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                    target="_blank"
+                  >
+                    <strong class="href">{{ item?.collected }}</strong>
+                  </router-link>
+                </td>
+                <th class="center" v-else>{{ item?.collected }}</th>
+                <!-- Собрано наборов родителя -->
+                <td class="center">{{ commonNeeds(item) }}</td>
+                <!-- Общая потребность на склад -->
+                <td class="center">{{ freeQuantity(item) }}</td>
+                <!-- Свободное Кол-во -->
+                <td class="center">{{ item.quantity }}</td>
+                <!-- Кол-во -->
+                <td class="center">{{ getDeficit(item, 'detal') }}</td>
+                <!-- Дефицит -->
+                <td class="center">{{ item?.in_kit }}</td>
+                <!-- В наборах -->
+                <td class="center">-</td>
+                <td
+                  :class="
+                    item?.production_ordered
+                      ? 'success_operation center'
+                      : 'work_operation center'
+                  "
                 >
-                  <strong class="href">{{ item?.collected }}</strong>
-                </router-link>
-              </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
-              <!-- Собрано наборов родителя -->
-              <td class="center">{{ commonNeeds(item) }}</td>
-              <!-- Общая потребность на склад -->
-              <td class="center">{{ freeQuantity(item) }}</td>
-              <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
-              <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'mat') }}</td>
-              <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
-              <!-- В наборах -->
-              <td class="center">-</td>
-              <td
-                :class="
-                  item?.deliveries_kolvo
-                    ? 'success_operation center'
-                    : 'work_operation center'
-                "
+                  {{ item?.production_ordered ? trueStatus() : falseStatus() }}
+                </td>
+                <!-- Статус -->
+                <td class="center">{{ item?.production_ordered }}</td>
+                <!-- Заказано -->
+                <td class="center" id="operation">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="openOperationPathMetall(item)"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
+                <!-- Операции -->
+                <td class="center">{{ getPrecentDone(item, 'detal') }}</td>
+                <!-- % Готовности -->
+              </tr>
+              <tr v-if="state.izdel.pds.length">
+                <td colspan="15" class="center">
+                  <h3>Покупные Детали</h3>
+                </td>
+              </tr>
+              <tr
+                v-for="item of state.izdel.pds"
+                :key="item?.id"
+                class="td-row"
               >
-                {{ item?.deliveries_kolvo ? trueStatus() : falseStatus() }}
-              </td>
-              <td class="center">{{ item?.deliveries_kolvo }}</td>
-              <!-- Заказано -->
-              <td class="center" id="operation"></td>
-              <!-- Операции -->
-              <td class="center">{{}}</td>
-              <!-- % Готовности -->
-            </tr>
+                <td>{{ item.designation }}</td>
+                <td class="hover" @dblclick="setObject(item, 'pd')">
+                  {{ item.name }}
+                </td>
+                <td class="center">
+                  <span v-if="item.ez == 1"> шт</span>
+                  <span v-if="item.ez == 2"> л </span>
+                  <span v-if="item.ez == 3"> кг</span>
+                  <span v-if="item.ez == 4"> м </span>
+                  <span v-if="item.ez == 5"> м.куб</span>
+                </td>
+                <td class="center">{{ item.count_to_obj }}</td>
+                <!-- Кол-во на ед. -->
+                <td class="center">{{ needs(item) }}</td>
+                <!-- Потребность -->
+                <td class="center" v-if="item?.collected">
+                  <router-link
+                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                    target="_blank"
+                  >
+                    <strong class="href">{{ item?.collected }}</strong>
+                  </router-link>
+                </td>
+                <th class="center" v-else>{{ item?.collected }}</th>
+                <!-- Собрано наборов родителя -->
+                <td class="center">{{ commonNeeds(item) }}</td>
+                <!-- Общая потребность на склад -->
+                <td class="center">{{ freeQuantity(item) }}</td>
+                <!-- Свободное Кол-во -->
+                <td class="center">{{ item.quantity }}</td>
+                <!-- Кол-во -->
+                <td class="center">{{ getDeficit(item, 'mat') }}</td>
+                <!-- Дефицит -->
+                <td class="center">{{ item?.in_kit }}</td>
+                <!-- В наборах -->
+                <td class="center">-</td>
+                <td
+                  :class="
+                    item?.deliveries_kolvo
+                      ? 'success_operation center'
+                      : 'work_operation center'
+                  "
+                >
+                  {{ item?.deliveries_kolvo ? trueStatus() : falseStatus() }}
+                </td>
+                <td class="center">{{ item?.deliveries_kolvo }}</td>
+                <!-- Заказано -->
+                <td class="center" id="operation"></td>
+                <!-- Операции -->
+                <td class="center">{{}}</td>
+                <!-- % Готовности -->
+              </tr>
 
-            <tr v-if="state.izdel.mats.length">
-              <td colspan="15" class="center">
-                <h3>Материалы</h3>
-              </td>
-            </tr>
-            <tr v-for="item of state.izdel.mats" :key="item?.id" class="td-row">
-              <td>{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'mat')">
-                {{ item.name }}
-              </td>
-              <td class="center">
-                <span v-if="item.ez == 1"> шт</span>
-                <span v-if="item.ez == 2"> л </span>
-                <span v-if="item.ez == 3"> кг</span>
-                <span v-if="item.ez == 4"> м </span>
-                <span v-if="item.ez == 5"> м.куб</span>
-              </td>
-              <td class="center">{{ item.count_to_obj }}</td>
-              <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
-              <!-- Потребность -->
-              <td class="center" v-if="item?.collected">
-                <router-link
-                  :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                  target="_blank"
-                >
-                  <strong class="href">{{ item?.collected }}</strong>
-                </router-link>
-              </td>
-              <th class="center" v-else>{{ item?.collected }}</th>
-              <!-- Собрано наборов родителя -->
-              <td class="center">{{ commonNeeds(item) }}</td>
-              <!-- Общая потребность на склад -->
-              <td class="center">{{ freeQuantity(item) }}</td>
-              <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
-              <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'mat') }}</td>
-              <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
-              <!-- В наборах -->
-              <td class="center">-</td>
-              <td
-                :class="
-                  item?.deliveries_kolvo
-                    ? 'success_operation center'
-                    : 'work_operation center'
-                "
+              <tr v-if="state.izdel.mats.length">
+                <td colspan="15" class="center">
+                  <h3>Материалы</h3>
+                </td>
+              </tr>
+              <tr
+                v-for="item of state.izdel.mats"
+                :key="item?.id"
+                class="td-row"
               >
-                {{ item?.deliveries_kolvo ? trueStatus() : falseStatus() }}
-              </td>
-              <td class="center">{{ item?.deliveries_kolvo }}</td>
-              <!-- Заказано -->
-              <td class="center" id="operation"></td>
-              <!-- Операции -->
-              <td class="center"></td>
-              <!-- % Готовности -->
-            </tr>
+                <td>{{ item.designation }}</td>
+                <td class="hover" @dblclick="setObject(item, 'mat')">
+                  {{ item.name }}
+                </td>
+                <td class="center">
+                  <span v-if="item.ez == 1"> шт</span>
+                  <span v-if="item.ez == 2"> л </span>
+                  <span v-if="item.ez == 3"> кг</span>
+                  <span v-if="item.ez == 4"> м </span>
+                  <span v-if="item.ez == 5"> м.куб</span>
+                </td>
+                <td class="center">{{ item.count_to_obj }}</td>
+                <!-- Кол-во на ед. -->
+                <td class="center">{{ needs(item) }}</td>
+                <!-- Потребность -->
+                <td class="center" v-if="item?.collected">
+                  <router-link
+                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                    target="_blank"
+                  >
+                    <strong class="href">{{ item?.collected }}</strong>
+                  </router-link>
+                </td>
+                <th class="center" v-else>{{ item?.collected }}</th>
+                <!-- Собрано наборов родителя -->
+                <td class="center">{{ commonNeeds(item) }}</td>
+                <!-- Общая потребность на склад -->
+                <td class="center">{{ freeQuantity(item) }}</td>
+                <!-- Свободное Кол-во -->
+                <td class="center">{{ item.quantity }}</td>
+                <!-- Кол-во -->
+                <td class="center">{{ getDeficit(item, 'mat') }}</td>
+                <!-- Дефицит -->
+                <td class="center">{{ item?.in_kit }}</td>
+                <!-- В наборах -->
+                <td class="center">-</td>
+                <td
+                  :class="
+                    item?.deliveries_kolvo
+                      ? 'success_operation center'
+                      : 'work_operation center'
+                  "
+                >
+                  {{ item?.deliveries_kolvo ? trueStatus() : falseStatus() }}
+                </td>
+                <td class="center">{{ item?.deliveries_kolvo }}</td>
+                <!-- Заказано -->
+                <td class="center" id="operation"></td>
+                <!-- Операции -->
+                <td class="center"></td>
+                <!-- % Готовности -->
+              </tr>
+            </tbody>
           </table>
         </div>
 
@@ -361,12 +395,24 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
+      :prev-izd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
-      :prevIzd="{
-        id: state.izdel.id,
-        type: state.assembly.type_izd
-      }"
     />
+
+    <ModalDeficitForObjectChild
+      :assemblyIdProps="state.selectAssemblyId"
+      :key="state.keyDefKomplectObjectChild"
+      v-if="
+        state.selectAssemblyId && state.keyDefKomplectObjectChild && state.izdel
+      "
+      :prev-izd="
+        state.prevIzdArray.concat({
+          id: state.izdel.id,
+          type: state.assembly.type_izd
+        })
+      "
+    />
+
     <ModalDeepDeficitForObject
       :assembly="copyObject(state.assembly)"
       v-if="state.keyDeepDeficitForObject"
@@ -393,12 +439,9 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum, returnShipmentsDate } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { returnShipmentsDate } from '@/utils/operation';
-import { lessPlusNum, copyObject } from '@/utils/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { precentWorksAsOperation } from '@/utils/operation';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalDeepDeficitForObject';
@@ -406,6 +449,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
+import ModalDeficitForObjectChild from '@/components/Sclad/Complect/ModalDeficitForObject';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
@@ -416,6 +460,12 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import {
+  ActionObjectTypes,
+  lessPlusNum,
+  copyObject,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -426,7 +476,9 @@ const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 
-const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {});
+const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
+  prevIzd: () => []
+});
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -434,6 +486,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   izdel: null,
   loader: true,
+  prevIzdArray: [],
 
   parametrs_detal: null,
   detalModalKey: null,
@@ -442,6 +495,7 @@ const state = reactive({
 
   selectAssemblyId: null,
   keyDefKomplectObject: null,
+  keyDefKomplectObjectChild: null,
   keyDeepDeficitForObject: null,
 
   assembly_props: null,
@@ -494,7 +548,7 @@ const pushingComplect = async () => {
 
       const { collected } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
-        izd_type: 'cbed'
+        izd_type: ActionObjectTypes.cbed
       });
       cbed.collected = collected;
 
@@ -666,10 +720,10 @@ const printInit = () => {
   } as any);
 };
 
-const openDefitObj = async ({ id: objId }, type = 'cbed') => {
+const openDefitObj = async ({ id: objId }, type, isForChild) => {
   state.loader = true;
   const { assemble } =
-    type === 'cbed'
+    type === ActionObjectTypes.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['assemble'],
           id: objId
@@ -687,7 +741,11 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
 
       return setTimeout(() => {
         state.selectAssemblyId = assemblyId;
-        state.keyDefKomplectObject = random(1, 999);
+        if (isForChild) {
+          state.keyDefKomplectObjectChild = random(1, 999);
+        } else {
+          state.keyDefKomplectObject = random(1, 999);
+        }
       }, 1000);
     }
   }
@@ -695,8 +753,9 @@ const openDefitObj = async ({ id: objId }, type = 'cbed') => {
 };
 
 const destroyLocal = async () => {
-  if (props.prevIzd) {
-    await openDefitObj(props.prevIzd, props.prevIzd.type);
+  const lastPrevIzd = state.prevIzdArray.pop();
+  if (lastPrevIzd) {
+    await openDefitObj(lastPrevIzd, lastPrevIzd.type, false);
   } else {
     return destroyModalF('unmount');
   }
@@ -717,7 +776,8 @@ const needs = item => {
 
 const getDeficit = (item, type) => {
   let part_count = freeQuantity(item) + (item?.collected || 0);
-  if (type !== 'cbed') part_count = part_count * item.count_to_obj;
+  if (type !== ActionObjectTypes.cbed)
+    part_count = part_count * item.count_to_obj;
 
   const part_needs = needs(item);
   return morePlusNums(part_count - part_needs);
@@ -750,7 +810,8 @@ const openOperationPathMetall = async detal => {
  * Получаем % готовности
  */
 const getPrecentDone = (item, type) => {
-  const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
+  const sclad_issue =
+    type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
   if (!sclad_issue) return `0%`;
 
   return precentWorksAsOperation(sclad_issue);
@@ -768,6 +829,8 @@ const initFetch = async () => {
 
   state.assembly = assembly;
   state.izdel = state.assembly.cbed;
+
+  state.prevIzdArray = props.prevIzd.slice(0);
 
   try {
     state.loader = true;

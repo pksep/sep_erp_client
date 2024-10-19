@@ -1,5 +1,11 @@
-import { movingPositionsInArray } from '@/utils/moving';
 import Req, { Reqi } from '@/utils/req';
+import {
+  CreateTypeOperationDto,
+  movingPositionsInArray,
+  UpCreateOperationDto,
+  UpdateTypeOperationDto,
+  UpOperationTechDto
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {
@@ -14,7 +20,7 @@ export const useOperationStore = defineStore('operation', {
     allOperationNewList: state => state._operationNewList
   },
   actions: {
-    async createTypeOperation(data) {
+    async createTypeOperation(data: CreateTypeOperationDto) {
       const res = await Req(`api/operation/typeoperation`, {
         headers: {
           Accept: 'application/json',
@@ -26,7 +32,7 @@ export const useOperationStore = defineStore('operation', {
       const result = await res.json();
       this.addNewTypeOperation(result);
     },
-    async updateTypeOperation(data) {
+    async updateTypeOperation(data: UpdateTypeOperationDto) {
       await Req(`api/operation/typeoperation/update`, {
         headers: {
           Accept: 'application/json',
@@ -54,13 +60,8 @@ export const useOperationStore = defineStore('operation', {
      *
      * @returns
      */
-    async getAllTypeOperationsStatic({
-      forWorking = 'metall',
-      continueNoWorking = true
-    }) {
-      const res = await Req(
-        `api/operation/typeoperation/static/${forWorking}/${continueNoWorking}`
-      );
+    async getAllTypeOperationsStatic({ forWorking = 'metall' }) {
+      const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -82,7 +83,7 @@ export const useOperationStore = defineStore('operation', {
       const result = await res.json();
       return result;
     },
-    async updateOperationTech(data) {
+    async updateOperationTech(data: UpOperationTechDto) {
       const res = await Req(`api/operation/operation/up/tech`, {
         headers: {
           Accept: 'application/json',
@@ -106,7 +107,7 @@ export const useOperationStore = defineStore('operation', {
       if (!res.ok) return false;
       this.banOperationMuttation(id);
     },
-    async createOperation(data) {
+    async createOperation(data: UpCreateOperationDto) {
       const result = await Reqi(`api/operation/operation`, {
         method: 'post',
         body: data
@@ -115,7 +116,7 @@ export const useOperationStore = defineStore('operation', {
       if (!result) return false;
       this.addNewOperationToList(result);
     },
-    async updateOperation(data) {
+    async updateOperation(data: UpCreateOperationDto) {
       const result = await Reqi(`api/operation/operation/update`, {
         method: 'post',
         body: data

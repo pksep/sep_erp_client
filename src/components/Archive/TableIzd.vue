@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="3" style="font-size: 12px">
-        Кол-во: {{ state.allProduct.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="3" style="font-size: 12px">
+          Кол-во: {{ state.allProduct.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="3" scope="col">Изделие</th>
@@ -23,16 +25,20 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="product in state.allProduct"
-      :key="product"
-      class="td-row"
-      @click="e => setObject(product, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ product.designation }}</td>
-      <td>{{ product.articl }}</td>
-      <td>{{ product.name }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="product in state.allProduct"
+        :key="product"
+        class="td-row"
+        @click="
+          e => setObject(product, (e.target as HTMLElement).parentElement)
+        "
+      >
+        <td>{{ product.designation }}</td>
+        <td>{{ product.articl }}</td>
+        <td>{{ product.name }}</td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalProduct
@@ -43,7 +49,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';

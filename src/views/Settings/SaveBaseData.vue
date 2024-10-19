@@ -8,23 +8,27 @@
         >
         <div class="scroll-table">
           <table class="">
-            <tr class="fixed_table_10">
-              <th>№</th>
-              <th>Дата и Время</th>
-              <th>Полное название</th>
-              <th>Размер</th>
-            </tr>
-            <tr
-              v-for="(db, inx) of state.getDB"
-              :key="db"
-              class="td-row"
-              @click="e => setDB(db, (e.target as HTMLElement).parentElement)"
-            >
-              <td class="center">{{ inx + 1 }}</td>
-              <td>{{ dateToFormat(db.date) }}</td>
-              <td>{{ db.name }}</td>
-              <td class="center">{{ (db.size / 1000000).toFixed(2) }}МБ</td>
-            </tr>
+            <thead>
+              <tr class="fixed_table_10">
+                <th>№</th>
+                <th>Дата и Время</th>
+                <th>Полное название</th>
+                <th>Размер</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(db, inx) of state.getDB"
+                :key="db"
+                class="td-row"
+                @click="e => setDB(db, (e.target as HTMLElement).parentElement)"
+              >
+                <td class="center">{{ inx + 1 }}</td>
+                <td>{{ dateToFormat(db.date) }}</td>
+                <td>{{ db.name }}</td>
+                <td class="center">{{ (db.size / 1000000).toFixed(2) }}МБ</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -79,12 +83,11 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import PATH_TO_SERVER from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
-import { dateToFormat } from '@/utils';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();

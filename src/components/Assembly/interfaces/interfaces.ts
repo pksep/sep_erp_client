@@ -1,4 +1,4 @@
-import { AssembleStatus } from '@/utils/assembly/assembly.enum';
+import { AssembleStatus } from '@sep-erp-server/zod-shared';
 
 export interface IComplectationTableProps {
   izdel: any;

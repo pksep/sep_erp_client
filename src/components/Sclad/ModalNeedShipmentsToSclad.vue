@@ -20,21 +20,23 @@
 
         <div>
           <table>
-            <tr>
-              <th rowspan="2">№</th>
-              <th rowspan="2">Тип</th>
-              <th rowspan="2">Обозначение</th>
-              <th rowspan="2">Наименование</th>
-              <th rowspan="2">Заказы</th>
-              <th colspan="2">Кол-во</th>
-              <th>Потребность</th>
-              <th rowspan="2">Итого по заказам склада</th>
-            </tr>
-            <tr>
-              <th>ЗП</th>
-              <th>ЗС</th>
-              <th>На 1 шт</th>
-            </tr>
+            <thead>
+              <tr>
+                <th rowspan="2">№</th>
+                <th rowspan="2">Тип</th>
+                <th rowspan="2">Обозначение</th>
+                <th rowspan="2">Наименование</th>
+                <th rowspan="2">Заказы</th>
+                <th colspan="2">Кол-во</th>
+                <th>Потребность</th>
+                <th rowspan="2">Итого по заказам склада</th>
+              </tr>
+              <tr>
+                <th>ЗП</th>
+                <th>ЗС</th>
+                <th>На 1 шт</th>
+              </tr>
+            </thead>
             <tbody v-for="(item, inx) of state.parents" :key="item.id">
               <tr
                 class="td-row"
@@ -107,7 +109,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const scladStore = useScladStore();
 

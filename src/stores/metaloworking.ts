@@ -1,15 +1,16 @@
 import Req, { Reqi } from '@/utils/req';
-import { comparison, toFormatString } from '@/utils/';
-import {
-  precentWorksAsOperation,
-  sortDateShipmentsWorkings
-} from '@/utils/methods';
-import { returnKolvoCreate } from '@/utils/operation';
 import { defineStore } from 'pinia';
 import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
+import {
+  sortDateShipmentsWorkings,
+  comparison,
+  toFormatString,
+  returnKolvoCreateWorking,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({
@@ -264,44 +265,33 @@ export const useMetalworkingStore = defineStore('metalworking', {
       if (val == 'В работе')
         this._metaloworkings = this._middlewareStatus.filter(
           m =>
-            m.kolvo_shipments - returnKolvoCreate(m) != 0 &&
-            !returnKolvoCreate(m)
+            m.kolvo_shipments - returnKolvoCreateWorking(m) != 0 &&
+            !returnKolvoCreateWorking(m)
         );
 
       if (val == 'Готово')
         this._metaloworkings = this._middlewareStatus.filter(
-          m => m.kolvo_shipments - returnKolvoCreate(m) < 1
+          m => m.kolvo_shipments - returnKolvoCreateWorking(m) < 1
         );
     },
-    updateProcessMetallworking(newMetall) {
-      const index = this._metaloworkings.findIndex(
+    updateProcessMetallworking(newMetall: any): void {
+      const metalloworking = this._metaloworkings.find(
         obj => obj.id === newMetall.id
       );
-      if (index !== -1) {
-        newMetall.precentCreated = precentWorksAsOperation(newMetall);
+      if (!metalloworking) return;
 
-        if (this._metaloworkings[index]?.current) {
-          const updatedMetalloworking = newMetall.tech_process.operations.find(
-            operation => this._metaloworkings[index].current.id === operation.id
-          );
+      Object.assign(metalloworking, newMetall);
+      metalloworking.precentCreated = precentWorksAsOperation(newMetall);
 
-          this._metaloworkings[index].current = {
-            ...updatedMetalloworking,
-            createCount: updatedMetalloworking.marks.reduce(
-              (summ, currentMark) => {
-                if (!currentMark.brak) return (summ += currentMark.kol);
-                else return summ;
-              },
-              0
-            )
-          };
-        }
+      if (metalloworking?.current) {
+        const updatedOperation = newMetall.tech_process.operations.find(
+          operation => metalloworking.current.id === operation.id
+        );
 
-        this._metaloworkings[index].tech_process = newMetall.tech_process;
-        this._metaloworkings[index].precentCreated = newMetall.precentCreated;
-        this._metaloworkings[index].kolComplitOperation =
-          newMetall.kolComplitOperation;
-        this._metaloworkings[index].detal = newMetall.detal;
+        metalloworking.current = {
+          ...updatedOperation,
+          createCount: returnKolvoCreateWorking(updatedOperation)
+        };
       }
     },
     sortMetallZag(str) {

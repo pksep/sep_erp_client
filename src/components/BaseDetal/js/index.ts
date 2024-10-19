@@ -1,4 +1,4 @@
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum } from '@sep-erp-server/zod-shared';
 
 /**
  * Получаем материал и парсим параметры

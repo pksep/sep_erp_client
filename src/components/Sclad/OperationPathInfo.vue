@@ -4,21 +4,23 @@
 
     <MiniLoader v-if="state.loader" />
     <table class="table-end" v-else>
-      <tr class="fixed_table">
-        <th>№</th>
-        <th>Операции</th>
-        <th>Норма времени на 1 шт.,час</th>
-        <th>Норма времени, итого</th>
-        <th>Выполнено в н/ч</th>
-        <th>Статус</th>
-        <th>Сделано, шт.</th>
-        <th>Осталось сделать, шт.</th>
-        <th>Дата исполнения</th>
-        <th>Кол-во сделано, шт.</th>
-        <th>Исполнитель</th>
-        <th>Примечание</th>
-        <th>Обновить отметку</th>
-      </tr>
+      <thead>
+        <tr class="fixed_table">
+          <th>№</th>
+          <th>Операции</th>
+          <th>Норма времени на 1 шт.,час</th>
+          <th>Норма времени, итого</th>
+          <th>Выполнено в н/ч</th>
+          <th>Статус</th>
+          <th>Сделано, шт.</th>
+          <th>Осталось сделать, шт.</th>
+          <th>Дата исполнения</th>
+          <th>Кол-во сделано, шт.</th>
+          <th>Исполнитель</th>
+          <th>Примечание</th>
+          <th>Обновить отметку</th>
+        </tr>
+      </thead>
       <tbody
         v-for="(operation, inx) of state.operation_list"
         :key="operation.id"
@@ -83,7 +85,7 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
           >
-            {{ countBeforeOperation(operation, props.izdeles) }}
+            {{ leftToDoByMarks(operation, props.izdeles) }}
           </td>
           <!-- Осталось сделать, шт. -->
         </tr>
@@ -145,6 +147,7 @@
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
+      :operation-id="state.operationId"
       :id="state.objId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
@@ -154,13 +157,18 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { countBeforeOperation, returnKolvoCreate } from '@/utils/operation';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { ProductionOperationType } from '@/utils/enums/common';
+import {
+  ProductionOperationType,
+  eSelectSpan,
+  moreMinusNum,
+  worksHors,
+  workingForMarks,
+  returnKolvoCreateWorking,
+  leftToDoByMarks
+} from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
-import { worksHors, workingForMarks } from '@/utils/operation';
 import { showMessage } from '@/utils';
-import { eSelectSpan, moreMinusNum } from '@/utils/methods';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
@@ -181,6 +189,7 @@ const state = reactive({
   mark_key: null,
   markId: null,
   isUpdate: null,
+  operationId: null,
   mark_data: null,
   objId: null,
   objOperationId: null,
@@ -217,16 +226,17 @@ const unmount_marks_create = result => {
 const addMark = operation => {
   state.isUpdate = false;
   state.set_operation = operation;
-
   const obj = {
     ...operation,
     ...props.izdeles,
+    operationId: operation.id,
     description: operation.description,
     operation_id: operation.id,
     mark: operation.marks
   };
   state.mark_key = random(1, 999);
   state.objId = props.izdeles.id;
+  state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = obj;
 };
@@ -243,13 +253,15 @@ const deleteMarkChild = async markId => {
 };
 
 const returnKolvoCreateMark = (oper, brak = true) => {
-  return returnKolvoCreate(oper, brak);
+  return returnKolvoCreateWorking(oper, brak);
 };
 
 const returnStatus = oper => {
-  const creater = returnKolvoCreateMark(oper, false);
-  if (creater >= props.izdeles.kolvo_shipments) return 1;
-  else return 0;
+  const { kolvo_shipments, kolvo_create } = props.izdeles;
+
+  const created = returnKolvoCreateMark(oper, false);
+  if (created >= kolvo_shipments - kolvo_create) return true;
+  else return false;
 };
 
 const returnStatusMarks = mark => {

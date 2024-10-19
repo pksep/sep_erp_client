@@ -9,20 +9,24 @@
         <h3>Путь сборочной единицы</h3>
         <div class="block">
           <table>
-            <tr>
-              <th>№ Заказа</th>
-              <th>Срок отгрузки</th>
-              <th>Кол-во, шт</th>
-              <th>Готовность %</th>
-              <th>Готовность к сборке</th>
-            </tr>
-            <tr v-for="ship of state.shipments || []" :key="ship.id">
-              <td>{{ ship?.number_order }}</td>
-              <td>{{ dateToFormat(ship?.date_shipments) }}</td>
-              <td class="center">{{ ship?.kol }}</td>
-              <td class="center">{{ 0 }}</td>
-              <td class="center">{{ 0 }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№ Заказа</th>
+                <th>Срок отгрузки</th>
+                <th>Кол-во, шт</th>
+                <th>Готовность %</th>
+                <th>Готовность к сборке</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="ship of state.shipments || []" :key="ship.id">
+                <td>{{ ship?.number_order }}</td>
+                <td>{{ dateToFormat(ship?.date_shipments) }}</td>
+                <td class="center">{{ ship?.kol }}</td>
+                <td class="center">{{ 0 }}</td>
+                <td class="center">{{ 0 }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <ComplectationCbed
@@ -86,9 +90,10 @@ import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { useModal } from '@/extensions/use-modal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

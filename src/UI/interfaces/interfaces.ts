@@ -74,6 +74,7 @@ export interface IPaginationProps {
 }
 
 export interface IPaginationTableProps {
+  showSearch?: boolean;
   items?: any[];
   type?: string;
   title?: string;

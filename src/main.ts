@@ -16,6 +16,7 @@ import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
+import 'v-calendar/style.css';
 // import 'sep-yui/styles';
 
 const app = createApp(App);

@@ -19,25 +19,30 @@
       </h3>
       <div class="scroll-table table-fbp" v-if="state.showIzd">
         <table>
-          <tr>
-            <th>Артикул</th>
-            <th>Наименование</th>
-            <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
-          </tr>
-          <tr
-            v-for="product in props.izd.products"
-            :key="product"
-            :class="product.ban ? 'del_background td-row' : 'td-row'"
-            @click="
-              e => setProduct(product, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ product.articl }}</td>
-            <td>{{ product.name }}</td>
-            <td class="center" v-if="props.type_izd">
-              {{ kolvoForOne(product) }}
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Артикул</th>
+              <th>Наименование</th>
+              <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="product in props.izd.products"
+              :key="product"
+              :class="product.ban ? 'del_background td-row' : 'td-row'"
+              @click="
+                e =>
+                  setProduct(product, (e.target as HTMLElement).parentElement)
+              "
+            >
+              <td>{{ product.articl }}</td>
+              <td>{{ product.name }}</td>
+              <td class="center" v-if="props.type_izd">
+                {{ kolvoForOne(product) }}
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <h3
@@ -50,23 +55,29 @@
       </h3>
       <div class="scroll-table table-fbp" v-if="state.showSB">
         <table>
-          <tr class="td-row">
-            <th>Обозначение</th>
-            <th>Наименование</th>
-            <th class="center" v-if="props.type_izd">
-              Кол-во на 1 x Мин. Потребность
-            </th>
-          </tr>
-          <tr
-            v-for="cbed in props.izd.cbeds || props.izd.cbed"
-            :key="cbed"
-            @click="e => setCbed(cbed, (e.target as HTMLElement).parentElement)"
-            :class="cbed.ban ? 'del_background td-row' : 'td-row'"
-          >
-            <td>{{ cbed.articl || cbed.designation }}</td>
-            <td>{{ cbed.name }}</td>
-            <td v-if="props.type_izd">{{ kolvoForOne(cbed) }}</td>
-          </tr>
+          <thead>
+            <tr class="td-row">
+              <th>Обозначение</th>
+              <th>Наименование</th>
+              <th class="center" v-if="props.type_izd">
+                Кол-во на 1 x Мин. Потребность
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="cbed in props.izd.cbeds || props.izd.cbed"
+              :key="cbed"
+              @click="
+                e => setCbed(cbed, (e.target as HTMLElement).parentElement)
+              "
+              :class="cbed.ban ? 'del_background td-row' : 'td-row'"
+            >
+              <td>{{ cbed.articl || cbed.designation }}</td>
+              <td>{{ cbed.name }}</td>
+              <td v-if="props.type_izd">{{ kolvoForOne(cbed) }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <h3
@@ -78,21 +89,25 @@
       </h3>
       <div class="scroll-table table-fbp" v-if="state.showDetal">
         <table>
-          <tr class="td-row">
-            <th>Обозначение</th>
-            <th>Наименование</th>
-          </tr>
-          <tr
-            v-for="detal in props.izd.detals"
-            :key="detal"
-            :class="detal.ban ? 'del_background td-row' : 'td-row'"
-            @click="
-              e => setDetals(detal, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ detal.designation }}</td>
-            <td>{{ detal.name }}</td>
-          </tr>
+          <thead>
+            <tr class="td-row">
+              <th>Обозначение</th>
+              <th>Наименование</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="detal in props.izd.detals"
+              :key="detal"
+              :class="detal.ban ? 'del_background td-row' : 'td-row'"
+              @click="
+                e => setDetals(detal, (e.target as HTMLElement).parentElement)
+              "
+            >
+              <td>{{ detal.designation }}</td>
+              <td>{{ detal.name }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -118,7 +133,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 import { ITableNodeProps } from '@/components/Materials/interfaces/interfaces';

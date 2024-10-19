@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="5" style="font-size: 12px">
-        Кол-во: {{ state.allProduct.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="5" style="font-size: 12px">
+          Кол-во: {{ state.allProduct.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="3" scope="col">Изделие</th>
@@ -26,39 +28,41 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="product in state.allProduct" :key="product" class="td-row">
-      <td
-        @dblclick="
-          e => setObject(product, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ product.designation }}
-      </td>
-      <td
-        @dblclick="
-          e => setObject(product, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ product.articl }}
-      </td>
-      <td
-        @dblclick="
-          e => setObject(product, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ product.name }}
-      </td>
-      <td class="center">{{ product?.update_kolvo || product.quantity }}</td>
-      <td class="center">
-        <div
-          class="edit_pen"
-          :contenteditable="true"
-          @keyup.enter="e => updateKolvo(product, e)"
+    <tbody>
+      <tr v-for="product in state.allProduct" :key="product" class="td-row">
+        <td
+          @dblclick="
+            e => setObject(product, (e.target as HTMLElement).parentElement)
+          "
         >
-          {{ product?.quantity || 0 }}
-        </div>
-      </td>
-    </tr>
+          {{ product.designation }}
+        </td>
+        <td
+          @dblclick="
+            e => setObject(product, (e.target as HTMLElement).parentElement)
+          "
+        >
+          {{ product.articl }}
+        </td>
+        <td
+          @dblclick="
+            e => setObject(product, (e.target as HTMLElement).parentElement)
+          "
+        >
+          {{ product.name }}
+        </td>
+        <td class="center">{{ product?.update_kolvo || product.quantity }}</td>
+        <td class="center">
+          <div
+            class="edit_pen"
+            :contenteditable="true"
+            @keyup.enter="e => updateKolvo(product, e)"
+          >
+            {{ product?.quantity || 0 }}
+          </div>
+        </td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalProduct
@@ -75,7 +79,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import useRevisionTable from '@/extensions/use-revision-table';
