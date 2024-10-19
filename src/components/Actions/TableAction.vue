@@ -477,7 +477,7 @@ onUnmounted(() => {
   text-align: center;
   border-radius: 3px;
   padding: 5px 5px;
-  margin: 10px 10px 10px -340px;
+  margin: 10px 10px 10px -50%;
   border-left: 3px solid rgba(61, 150, 34, 0.788);
   position: absolute;
   z-index: 999;

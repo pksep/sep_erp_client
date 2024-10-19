@@ -212,6 +212,8 @@ const clickMat = async (mat, type) => {
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
         state.keyWhenModalGenerateFileOpen = random(10, 999);
+      } else {
+        showMessage('', 'Нет документов', 'w');
       }
       emit('set_material', state.material);
     }

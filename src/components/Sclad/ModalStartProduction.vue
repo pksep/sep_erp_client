@@ -116,7 +116,6 @@
 
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
@@ -126,7 +125,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
-const deficitStore = useDeficitStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -202,18 +200,6 @@ const start = async () => {
 const endResult = async res => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
-
-  showMessage('', 'Запускаем процесс перерасчета дефицитов', 'i');
-
-  state.loader = true;
-  state.description_loader = 'Обновление дефицитов';
-  const resultUpdateDeficits = await deficitStore.fetchUpdateAllDeficit();
-  state.description_loader = '';
-  state.loader = false;
-
-  resultUpdateDeficits
-    ? showMessage('', 'Дефициты обновлены', 's')
-    : showMessage('', 'Произошла ошибка', 'e');
 
   destroyModalF('unmount', true);
 };

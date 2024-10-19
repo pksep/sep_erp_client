@@ -261,7 +261,6 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDeficitStore } from '@/stores/deficit';
 import { useProductStore } from '@/stores/product';
 import {
   ActionObjectTypes,
@@ -270,7 +269,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
-const deficitStore = useDeficitStore();
 const authStore = useAuthStore();
 
 const state = reactive({
@@ -435,13 +433,13 @@ const selectAllItem = () => {
 const clearAllProducts = async () => {
   state.loader = true;
   productStore.clearProduct();
-  await deficitStore.fetchDeficitProducts();
+  await productStore.fetchDeficit();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await deficitStore.fetchDeficitProducts();
+  await productStore.fetchDeficit();
 
   state.loader = false;
 });
