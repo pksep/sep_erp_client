@@ -2,7 +2,7 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { IzdType, statusShipment } from '@sep-erp-server/zod-shared';
 
 type SHIPMENTS_LIST_SPETIFICATION_CBED = {
-  type: 'cbed' | 'detal';
+  type: IzdType.cbed | IzdType.detal;
   obj: {
     id: number;
     name: string;
