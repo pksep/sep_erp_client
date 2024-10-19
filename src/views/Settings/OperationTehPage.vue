@@ -129,7 +129,7 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';

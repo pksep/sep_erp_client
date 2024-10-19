@@ -44,7 +44,7 @@
   </table>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 

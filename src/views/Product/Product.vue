@@ -137,7 +137,7 @@
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableSpetification from '@/components/CbEd/TableSptification';
@@ -147,7 +147,7 @@ import { useAuthStore } from '@/stores/auth';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useProductStore } from '@/stores/product';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();

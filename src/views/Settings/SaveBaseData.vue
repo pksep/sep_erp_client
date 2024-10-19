@@ -83,12 +83,11 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import PATH_TO_SERVER from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
-import { dateToFormat } from '@/utils';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();

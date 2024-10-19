@@ -464,7 +464,11 @@
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import { handleScroll } from '@/utils/pagination';
+import {
+  EntityTypes,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -472,18 +476,20 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { onBeforeMount, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { handleScroll } from '@/utils/pagination';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
-import { leftToDoByMarks } from '@/utils/operation';
-import { compareShipmentWorkingDate } from '@/utils/methods';
-import { moreMinusNum } from '@/utils/methods';
+
+import {
+  AssembleStatus,
+  moreMinusNum,
+  compareShipmentWorkingDate,
+  leftToDoByMarks
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const router = useRouter();

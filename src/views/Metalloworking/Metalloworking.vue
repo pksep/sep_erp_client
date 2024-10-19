@@ -435,9 +435,8 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum, statusWorkings } from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -452,7 +451,6 @@ import {
   ref
 } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import { statusWorkings } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import { usePrintTable } from '@/extensions/use-print-table';
@@ -462,7 +460,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { handleScroll } from '@/utils/pagination';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan
+} from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

@@ -896,11 +896,13 @@
  */
 
 import print from 'print-js';
-import { dataFormat } from '@/utils/';
 import { showMessage } from '@/utils/';
 import { random, isArray } from 'lodash';
-import { compareShipmentWorkingDate, lessPlusNum } from '@/utils/methods';
-import { moreMinusNum } from '@/utils/methods';
+import {
+  moreMinusNum,
+  compareShipmentWorkingDate,
+  lessPlusNum
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -922,12 +924,15 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useAssembleStore } from '@/stores/assemble';
 import { useWorkingStore } from '@/stores/working';
-import { dateToFormat } from '@/utils';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-import { EntityTypes } from '@/utils/enums/common';
-import { precentWorksAsOperation } from '@/utils/operation';
+import {
+  EntityTypes,
+  dataFormat,
+  dateToFormat,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
 const buyerStore = useBuyerStore();

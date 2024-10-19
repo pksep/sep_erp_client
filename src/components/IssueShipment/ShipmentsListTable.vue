@@ -157,12 +157,11 @@
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -233,17 +232,19 @@ const sendEmitMultiselect = () =>
   emit('unmountMultiselect', state.multiSelectShipments);
 
 const fetchData = async () => {
+  const attributes = [];
+  if (props.showProductName) attributes.push('productName');
+  if (props.showBuyerName) attributes.push('buyerName');
   await Promise.all([
-    shipmentsStore.fetchAllShipmentsListPagination({
-      searchString: state.serchDataShipment,
-      light: true,
-      modelsInclude: JSON.stringify(props.modelsInclude),
-      attributes: [
-        props.showProductName && 'productName',
-        props.showBuyerName && 'buyerName'
-      ],
-      page: state.currentPageShipments
-    }),
+    shipmentsStore.fetchAllShipmentsListPagination(
+      {
+        searchString: state.serchDataShipment,
+        modelsInclude: JSON.stringify(props.modelsInclude),
+        attributes: attributes,
+        page: state.currentPageShipments
+      },
+      true
+    ),
     await workingsStore.fetchAllWorkingsPagination({
       searchString: state.serchDataShipment,
       modelsInclude: JSON.stringify(props.modelsInclude),

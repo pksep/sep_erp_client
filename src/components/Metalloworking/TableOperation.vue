@@ -545,10 +545,18 @@
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@/utils/methods';
-import { OperationTime, workingForMarks } from '@/utils/operation';
+import {
+  moreMinusNum,
+  OperationTime,
+  workingForMarks
+} from '@sep-erp-server/zod-shared';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import { handleScroll } from '@/utils/pagination';
+import {
+  EntityTypes,
+  MetalloworkingStatus,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -564,12 +572,12 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/utils/enums/common';
-import { handleScroll } from '@/utils/pagination';
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
+import {
+  ModuleInclude,
+  compareShipmentWorkingDate,
+  leftToDoByMarks
+} from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
-import { leftToDoByMarks } from '@/utils/operation';
-import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

@@ -382,19 +382,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage, dateToTimestampFormat } from '@/utils/';
+import { showMessage } from '@/utils/';
 import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
-import { returnEzName } from '@/utils/edizm';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-import { posToDeliveries, returnTypePosition } from '@/utils/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -410,7 +408,13 @@ import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  returnEzName,
+  posToDeliveries,
+  returnTypePosition,
+  dateToTimestampFormat
+} from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();

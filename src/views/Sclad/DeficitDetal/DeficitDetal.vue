@@ -304,8 +304,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils';
-import { lessPlusNum } from '@/utils/methods';
+import { showMessage } from '@/utils';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -317,7 +316,11 @@ import { onMounted, reactive, watch, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  dateToFormat,
+  EntityTypes,
+  lessPlusNum
+} from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

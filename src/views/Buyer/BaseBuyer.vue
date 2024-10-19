@@ -178,8 +178,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import { useBuyerStore } from '@/stores/buyer';
-import { dateToFormat } from '@/utils';
-
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 const productStore = useProductStore();
 const router = useRouter();
 const authStore = useAuthStore();

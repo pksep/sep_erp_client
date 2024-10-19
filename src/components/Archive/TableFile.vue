@@ -46,8 +46,7 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
 import { useFilesStore } from '@/stores/files';

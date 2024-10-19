@@ -49,9 +49,9 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { photoPreloadUrl, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';

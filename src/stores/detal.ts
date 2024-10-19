@@ -1,11 +1,10 @@
 import Req from '@/utils/req';
-import { sortState } from '@/utils/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import { IzdType, sortState } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
@@ -414,7 +413,7 @@ export const useDetalStore = defineStore('detal', {
     },
     addDeficit(result) {
       result.map(
-        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
+        detal => (detal.my_kolvo = myQuantityForDefici(detal, IzdType.detal))
       );
 
       this.setDetalMutation(result);

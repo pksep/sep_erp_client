@@ -179,7 +179,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';

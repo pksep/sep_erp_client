@@ -81,9 +81,9 @@ import {
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/utils/';
-import { copyObject } from '@/utils/methods';
 import { WorkingType } from '@/stores/enums/production-task';
 import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
+import { copyObject } from '@sep-erp-server/zod-shared';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();

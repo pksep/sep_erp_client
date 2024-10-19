@@ -133,7 +133,7 @@
 
 import { random } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';

@@ -1,4 +1,4 @@
-import { ParentType } from '@/utils/assembly/assembly.type';
+import { ParentType } from '@sep-erp-server/zod-shared';
 
 export class GetMetaloworkingComingDto {
   readonly page: number;

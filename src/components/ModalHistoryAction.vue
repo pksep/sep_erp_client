@@ -56,10 +56,10 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
-import { handleScroll } from '@/utils/pagination';
-import { parseDate } from '@/utils/';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useModal } from '@/extensions/use-modal';
+import { parseDate } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const actionsStore = useActionsStore();
 

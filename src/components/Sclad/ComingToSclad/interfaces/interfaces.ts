@@ -1,5 +1,5 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
-import { ParentType } from '@/utils/assembly/assembly.type';
+import { ParentType } from '@sep-erp-server/zod-shared';
 
 export interface IModalComingProps {
   parametrs?: number;

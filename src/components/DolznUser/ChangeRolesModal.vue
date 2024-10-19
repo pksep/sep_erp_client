@@ -64,7 +64,7 @@ import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();

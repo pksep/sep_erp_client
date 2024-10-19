@@ -303,9 +303,12 @@
 <script setup lang="ts">
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
-import { ModuleInclude } from '@/utils/enums/common';
 import { random } from 'lodash';
-import { moreMinusNum } from '@/utils/methods';
+import {
+  moreMinusNum,
+  dateToFormat,
+  ModuleInclude
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
@@ -331,7 +334,6 @@ import {
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/utils';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

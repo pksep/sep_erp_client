@@ -287,11 +287,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
-import { moreMinusNum } from '@/utils/methods';
+import {
+  moreMinusNum,
+  statusWorkings,
+  returnStatus
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { returnStatus } from '@/utils/operation';
-import { statusWorkings } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -301,7 +302,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
-import { handleScroll } from '@/utils/pagination';
+
 import {
   reactive,
   onMounted,
@@ -314,7 +315,12 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan
+} from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

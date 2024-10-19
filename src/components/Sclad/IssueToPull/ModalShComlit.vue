@@ -250,15 +250,18 @@ import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
-import { dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
+import {
+  dateToFormat,
+  dateToTimestampFormat
+} from '@sep-erp-server/zod-shared';
+import { IModalShComlitProps } from './interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-import { dateToTimestampFormat } from '@/utils';
-import { IModalShComlitProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

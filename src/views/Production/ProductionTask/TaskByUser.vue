@@ -127,10 +127,11 @@
 import { useRoute, useRouter } from 'vue-router';
 import { reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { dateToFormat, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import print from 'print-js';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { uniqueId } from 'lodash';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 const router = useRouter();

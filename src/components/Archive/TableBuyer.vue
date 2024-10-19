@@ -35,9 +35,9 @@
   </table>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
 import { computed, reactive } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
 const buyerStore = useBuyerStore();
 

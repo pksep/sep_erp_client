@@ -6,9 +6,8 @@ import {
   GetOneCbedDto,
   GetRemainsCbedDto
 } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
+import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({

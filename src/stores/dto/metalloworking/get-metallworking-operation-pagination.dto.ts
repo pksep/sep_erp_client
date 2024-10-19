@@ -1,4 +1,4 @@
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
+import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
 import { ParentType } from '@/stores/interfaces/metallworking/parent-type.interface';
 
 export class GetMetaloworkingByOperationPaginationDto {

@@ -151,9 +151,8 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude, openInNewTab } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
-import { openInNewTab } from '@/utils/methods';
 import {
   IModalDetalProps,
   IzdType

@@ -366,8 +366,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
-import { InstansMaterial } from '@/utils/enums/material';
 import { sha256 } from 'js-sha256';
+import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const route = useRoute();
