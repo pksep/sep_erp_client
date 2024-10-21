@@ -108,21 +108,8 @@
           <h3 class="link_h3">История изменений</h3>
         </div>
       </div>
-      <div
-        class="btn-control out-btn-control control-save"
-        v-if="state.hasAcess"
-      >
-        <button class="btn-status" @click="exit">В базу</button>
-        <button
-          class="btn-status btn-black"
-          style="height: 0px"
-          @click="saveCbed"
-        >
-          Сохранить
-        </button>
-      </div>
     </div>
-
+    <ButtonSaveAndCancel @click="saveCbed" />
     <div class="right_content">
       <div>
         <h3>Параметры</h3>
@@ -299,19 +286,17 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { useNavigationStore } from '@/stores/navigation';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@/utils/methods';
+import ButtonSaveAndCancel from '@/components/CbEd/ButtonSaveAndCancel';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const router = useRouter();
-const route = useRoute();
 
 const state = reactive({
   obj: {
@@ -541,11 +526,6 @@ const changeParametrs = (val, inst, inx) => {
   }
 };
 
-const exit = () => {
-  router.push('/basedetals');
-  navigationStore.delitPathNavigate(route.path);
-};
-
 const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
@@ -564,12 +544,14 @@ onMounted(async () => {
   grid-template-columns: 1fr 0.5fr;
   column-gap: 10px;
 }
+
 .complectaion__block {
   display: grid;
   justify-content: center;
   border: 1px solid #9cbeff;
   padding: 11.5px;
   border-radius: 5px;
+
   & .complectaion__block-text {
     font-size: 14px;
   }
@@ -579,75 +561,95 @@ onMounted(async () => {
 .sle {
   background-color: white;
 }
+
 .absolute_znach {
   position: absolute;
   margin-left: 90px;
   margin-top: -21px;
   user-select: none;
 }
+
 .control-save {
   width: 60%;
   position: fixed;
   bottom: 10px;
   background-color: white;
 }
+
 .small {
   width: 120px;
 }
+
 .tr_haracteristic td {
   height: 10px;
 }
+
 .td_center {
   text-align: center;
 }
+
 .title_block {
   width: 98%;
   display: flex;
   justify-content: space-between;
 }
+
 .title_block p * {
   margin-left: 5px;
 }
+
 .title_block input[type='text'] {
   width: 190px;
 }
+
 .title_block {
   height: 47px;
   display: flex;
   align-items: center;
 }
+
 .content_left_block {
   width: 100%;
   display: flex;
 }
+
 .content_left_block > div {
   margin: 10px;
 }
+
 .tables_bf th {
   width: 100%;
 }
+
 .content_left_block_left {
   width: 50%;
 }
+
 .content_left_block_right {
   width: 50%;
 }
+
 .left_content {
   width: 1050px;
 }
+
 .main_block_content {
   display: flex;
 }
+
 textarea {
   width: 100%;
 }
+
 .right_content {
   padding: 10px;
   margin-top: 20px;
 }
+
 .right_content h3 {
   margin-left: 40px;
 }
+
 .td_link {
   cursor: pointer;
   user-select: none;
@@ -657,9 +659,11 @@ textarea {
   text-align: center;
   font-weight: bold;
 }
+
 .td_link:hover {
   color: rgb(36, 140, 189);
 }
+
 .select-small {
   width: 110px;
 }

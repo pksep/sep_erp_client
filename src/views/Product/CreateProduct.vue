@@ -487,32 +487,6 @@ const saveProduct = async () => {
   }, 3000);
 };
 
-const changeSelected = () => {
-  switch (Number(state.select_model)) {
-    case 2:
-      state.showCbed = true;
-      state.generateKeyCbed = random(1, 999);
-      break;
-    case 3:
-      state.showBFM = true;
-      state.generateKeyBFM = random(1, 11999);
-      break;
-    case 4:
-      state.instanMaterial = 2;
-      state.listMaterials = state.listPokDet;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-    case 5:
-      state.instanMaterial = 3;
-      state.listMaterials = state.materialList;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-  }
-  state.select_model = 1;
-};
-
 const responsDetal = detal => {
   state.listDetal = detal;
 };
@@ -576,65 +550,83 @@ onMounted(async () => {
 .sle {
   background-color: white;
 }
+
 .content_block {
   display: flex;
 }
+
 .absolute_znach {
   position: absolute;
   margin-left: 90px;
   margin-top: -21px;
   user-select: none;
 }
+
 .control-save {
   width: 60%;
   position: fixed;
   bottom: 10px;
   background-color: white;
 }
+
 .small {
   width: 120px;
 }
+
 .tr_haracteristic td {
   height: 10px;
 }
+
 .td_center {
   text-align: center;
 }
+
 .title_block {
   display: flex;
   align-items: center;
 }
+
 .title_block * {
   margin-left: 5px;
 }
+
 .title_block input[type='text'] {
   width: 190px;
 }
+
 .content_left_block {
   width: 100%;
   display: flex;
 }
+
 .content_left_block > div {
   margin: 10px;
 }
+
 .tables_bf th {
   width: 100%;
 }
+
 .content_left_block_left {
   width: 50%;
 }
+
 .content_left_block_right {
   width: 50%;
 }
+
 .left_content {
   width: 1050px;
 }
+
 textarea {
   width: 100%;
 }
+
 .right_content {
   padding: 10px;
 }
+
 .td_link {
   cursor: pointer;
   user-select: none;
@@ -644,9 +636,11 @@ textarea {
   text-align: center;
   font-weight: bold;
 }
+
 .td_link:hover {
   color: rgb(36, 140, 189);
 }
+
 .select-small {
   width: 110px;
 }

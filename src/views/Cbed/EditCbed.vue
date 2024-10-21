@@ -26,6 +26,7 @@
         <div class="content_left_block_left">
           <div>
             <Specification
+              ref="refSpecification"
               :tableSpecification="tableSpecification"
               :izd="state.getOneSelectCbEd"
               :type-izd="IzdType.cbed"
@@ -338,7 +339,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { ref, onMounted, reactive, watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
@@ -357,6 +358,8 @@ const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
+
+const refSpecification = ref(null);
 
 const state = reactive({
   obj: {
@@ -423,7 +426,8 @@ const tableSpecification = useSpecificationItems({
     detal: state.listDetal,
     pokDet: state.listPokDet,
     material: state.materialList
-  }
+  },
+  functions: refSpecification.value?.openFn()
 });
 
 watch(
@@ -716,72 +720,91 @@ onMounted(async () => {
 .sle {
   background-color: white;
 }
+
 .absolute_znach {
   position: absolute;
   margin-left: 90px;
   margin-top: -21px;
   user-select: none;
 }
+
 .control-save {
   width: 60%;
   position: fixed;
   bottom: 10px;
   background-color: white;
 }
+
 .small {
   width: 120px;
 }
+
 .tr_haracteristic td {
   height: 10px;
 }
+
 .td_center {
   text-align: center;
 }
+
 .title_block {
   width: 98%;
   display: flex;
   justify-content: space-between;
 }
+
 .title_block p * {
   margin-left: 5px;
 }
+
 .title_block input[type='text'] {
   width: 190px;
 }
+
 .title_block {
   height: 47px;
   display: flex;
   align-items: center;
 }
+
 .content_left_block {
   width: 100%;
   display: flex;
 }
+
 .content_left_block > div {
   margin: 10px;
 }
+
 .tables_bf th {
   width: 100%;
 }
+
 .content_left_block_left {
   width: 50%;
 }
+
 .content_left_block_right {
   width: 50%;
 }
+
 .left_content {
   width: 1050px;
 }
+
 .main_block_content {
   display: flex;
 }
+
 textarea {
   width: 100%;
 }
+
 .right_content {
   padding: 10px;
   margin-top: 20px;
 }
+
 .td_link {
   cursor: pointer;
   user-select: none;
@@ -791,12 +814,15 @@ textarea {
   text-align: center;
   font-weight: bold;
 }
+
 .td_link:hover {
   color: rgb(36, 140, 189);
 }
+
 .select-small {
   width: 110px;
 }
+
 .btn-control {
   margin-top: 50px;
 }

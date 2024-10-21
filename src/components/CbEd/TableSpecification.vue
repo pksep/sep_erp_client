@@ -57,17 +57,6 @@ const props = withDefaults(defineProps<ITableSpecificationProps>(), {
   tableSpecification: () => []
 });
 
-console.log(props.tableSpecification);
-/*
-functions: {
-        cbed: emits("cbedClick"),
-        detal: emits("detalClick"),
-        material: emits("materialClick")
-   }
-*/
-
-const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
-
 const state = reactive({
   parametrs_detal: null,
   detalModalKey: random(1, 999),
@@ -76,6 +65,8 @@ const state = reactive({
   material_key: random(1, 999),
   material_id: null
 });
+
+const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
 const openCbed = id => {
   if (!id) return false;
@@ -93,6 +84,12 @@ const openMaterial = id => {
   state.material_key = random(1, 999);
   state.material_id = id;
 };
+
+defineExpose({
+  detal: openDetal,
+  cbed: openCbed,
+  material: openMaterial
+});
 </script>
 
 <style scoped>
