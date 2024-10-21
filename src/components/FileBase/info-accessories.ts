@@ -1,4 +1,4 @@
-const parentElement = (e: Event): void => (e.target as HTMLElement).parentElement;
+const parentElement = (e: Event): HTMLElement => (e.target as HTMLElement).parentElement;
 
 export const useAccessories = ({ entries, functions }) => [
   {
@@ -24,38 +24,38 @@ export const useAccessories = ({ entries, functions }) => [
       { title: 'Артикул', data: 'designation' },
       { title: 'Наименование', data: 'name' }
     ],
-    clickFn: (e: Event, detal: any): void => functions.detals(parentElement(e), detal)
+    clickFn: (e: Event, detal: any): HTMLElement => functions.detals(parentElement(e), detal)
   },
   {
     name: 'Материал',
     entries: entries.file.materials,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Оборудование',
     entries: entries.file.equipments,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e: Event, equipments: any): void =>
+    clickFn: (e: Event, equipments: any): HTMLElement =>
       functions.equipments(parentElement(e), equipments)
   },
   {
     name: 'Поставщикик',
     entries: entries.file.providers,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e: Event): void => functions.providers(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.providers(parentElement(e))
   },
   {
     name: 'Пользователи',
     entries: entries.file.users,
     tableColumns: [{ title: 'Инициалы', data: 'initial' }],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Инструменты и оснастка',
     entries: entries.file.instrument,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Техника и Инвентарь',
@@ -70,7 +70,7 @@ export const useAccessories = ({ entries, functions }) => [
       { title: 'Номер отгрузки', data: 'number_order' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Поставки',
@@ -79,24 +79,24 @@ export const useAccessories = ({ entries, functions }) => [
       { title: 'Номер чека', data: 'number_check' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Задачи',
     entries: entries.file.issues,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Накладная',
     entries: entries.file.waybills,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Покупатели',
     entries: entries.file.buyers,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e: Event): void => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   }
 ];
