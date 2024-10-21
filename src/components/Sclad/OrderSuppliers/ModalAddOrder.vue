@@ -99,91 +99,96 @@
             <h3 class="link_h3" @click="newPosition">Выбранные позиции</h3>
             <div class="table-scroll">
               <table>
-                <tr>
-                  <th>Обозначение</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Кол-во</th>
-                  <th>Сумма, руб (за шт.)</th>
-                  <th>Примечание</th>
-                  <th>Тип</th>
-                </tr>
-                <tr
-                  v-for="(pos, inx) of state.position_lists"
-                  :key="pos"
-                  class="td-row"
-                  @click="setSelected(pos)"
-                >
-                  <td
-                    @keyup="
-                      e =>
-                        editDesignation(
-                          inx,
-                          (e.target as HTMLElement).innerText
-                        )
-                    "
-                    contenteditable="true"
+                <thead>
+                  <tr>
+                    <th>Обозначение</th>
+                    <th>Наименование</th>
+                    <th>ЕИ</th>
+                    <th>Кол-во</th>
+                    <th>Сумма, руб (за шт.)</th>
+                    <th>Примечание</th>
+                    <th>Тип</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(pos, inx) of state.position_lists"
+                    :key="pos"
+                    class="td-row"
+                    @click="setSelected(pos)"
                   >
-                    {{ pos.designation }}
-                  </td>
-                  <td>{{ pos.name }}</td>
-                  <td class="center">
-                    <select
-                      class="select-small"
-                      v-model="pos.units_type"
-                      v-if="pos?.units_measurement"
-                    >
-                      <option
-                        v-for="item of pos.units_measurement"
-                        :key="item"
-                        :value="item.units_type"
-                      >
-                        {{ returnEzNames(item.units_type) }}
-                      </option>
-                    </select>
-                    <span
-                      v-else
-                      :value="pos.units_type"
-                      v-text="returnEzNames(pos.units_type)"
-                    ></span>
-                  </td>
-                  <td
-                    @keyup="
-                      e => editKol(inx, (e.target as HTMLElement).innerText)
-                    "
-                    @click="editKol(inx, null)"
-                    contenteditable="true"
-                  >
-                    {{ pos.kol }}
-                  </td>
-                  <td class="tooltip">
-                    <input
-                      type="number"
-                      @change="
-                        e => editSum(inx, (e.target as HTMLInputElement).value)
+                    <td
+                      @keyup="
+                        e =>
+                          editDesignation(
+                            inx,
+                            (e.target as HTMLElement).innerText
+                          )
                       "
-                      @click="editSum(inx, null)"
-                      min="0"
-                      :value="pos.sum"
-                    />
-                    <span class="tooltiptext" contenteditable="false">{{
-                      Number(pos.kol) * Number(pos.sum)
-                    }}</span>
-                  </td>
-                  <td
-                    @keyup="
-                      e =>
-                        editDescription(
-                          inx,
-                          (e.target as HTMLElement).innerText
-                        )
-                    "
-                    contenteditable="true"
-                  >
-                    {{ pos.description }}
-                  </td>
-                  <td>{{ returnTypePositions(pos.type) }}</td>
-                </tr>
+                      contenteditable="true"
+                    >
+                      {{ pos.designation }}
+                    </td>
+                    <td>{{ pos.name }}</td>
+                    <td class="center">
+                      <select
+                        class="select-small"
+                        v-model="pos.units_type"
+                        v-if="pos?.units_measurement"
+                      >
+                        <option
+                          v-for="item of pos.units_measurement"
+                          :key="item"
+                          :value="item.units_type"
+                        >
+                          {{ returnEzNames(item.units_type) }}
+                        </option>
+                      </select>
+                      <span
+                        v-else
+                        :value="pos.units_type"
+                        v-text="returnEzNames(pos.units_type)"
+                      ></span>
+                    </td>
+                    <td
+                      @keyup="
+                        e => editKol(inx, (e.target as HTMLElement).innerText)
+                      "
+                      @click="editKol(inx, null)"
+                      contenteditable="true"
+                    >
+                      {{ pos.kol }}
+                    </td>
+                    <td class="tooltip">
+                      <input
+                        type="number"
+                        @change="
+                          e =>
+                            editSum(inx, (e.target as HTMLInputElement).value)
+                        "
+                        @click="editSum(inx, null)"
+                        min="0"
+                        :value="pos.sum"
+                      />
+                      <span class="tooltiptext" contenteditable="false">{{
+                        Number(pos.kol) * Number(pos.sum)
+                      }}</span>
+                    </td>
+                    <td
+                      @keyup="
+                        e =>
+                          editDescription(
+                            inx,
+                            (e.target as HTMLElement).innerText
+                          )
+                      "
+                      contenteditable="true"
+                    >
+                      {{ pos.description }}
+                    </td>
+                    <td>{{ returnTypePositions(pos.type) }}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
             <div class="btn-control" v-if="state.hasAcess && !props.only_view">
@@ -377,19 +382,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage, dateToTimestampFormat } from '@/utils/';
+import { showMessage } from '@/utils/';
 import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
 import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
-import { returnEzName } from '@/utils/edizm';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-import { posToDeliveries, returnTypePosition } from '@/utils/methods';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -405,7 +408,13 @@ import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
 import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import {
+  returnEzName,
+  posToDeliveries,
+  returnTypePosition,
+  dateToTimestampFormat,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
 const deficitStore = useDeficitStore();
@@ -482,9 +491,9 @@ watch(
   () => state.typeComing,
   async function (news) {
     state.loader = true;
-    if (news === 'Изделии') await scladStore.fetchRemains('product');
-    if (news === 'Сборки') await scladStore.fetchRemains('cbed');
-    if (news === 'Детали') await scladStore.fetchRemains('detal');
+    if (news === 'Изделии') await scladStore.fetchRemains(IzdType.product);
+    if (news === 'Сборки') await scladStore.fetchRemains(IzdType.cbed);
+    if (news === 'Детали') await scladStore.fetchRemains(IzdType.detal);
 
     state.loader = false;
   }
@@ -537,11 +546,12 @@ const addObjectToScad = (obj, el) => {
     state.select_sclad_object = state.select_sclad_object.filter(
       el => el.id !== obj.id
     );
-  } else
+  } else {
     state.select_sclad_object.push({
       ...obj,
       my_kolvo: obj?.my_kolvo || 0
     });
+  }
 
   el.classList.toggle('checkbox_block_select');
 };
@@ -554,7 +564,7 @@ const unmount_start_production = () => {
 
   const type = getRypeObject();
   state.select_sclad_object.forEach(el => {
-    if (type === ActionObjectTypes.detal)
+    if (type === IzdType.detal)
       el.production_ordered += Number(el?.my_kolvo) || 0;
     else el.production_ordered += Number(el?.my_kolvo) || 0;
   });
@@ -563,15 +573,15 @@ const unmount_start_production = () => {
 };
 
 const changeCountForObject = (val, el) => {
+  el.my_kolvo = Number(val);
   state.select_sclad_object = state.select_sclad_object.map(element => {
     return element.id === el.id
       ? {
-          ...el,
+          ...element,
           my_kolvo: Number(val)
         }
-      : el;
+      : { ...element };
   });
-  el.my_kolvo = Number(val);
 };
 
 // Просматриваем файл-счет
@@ -675,9 +685,9 @@ const checkMaterialList = () => {
 
 const getRypeObject = () => {
   let type;
-  if (state.typeComing === 'Изделии') type = ActionObjectTypes.product;
-  if (state.typeComing === 'Сборки') type = ActionObjectTypes.cbed;
-  if (state.typeComing === 'Детали') type = ActionObjectTypes.detal;
+  if (state.typeComing === 'Изделии') type = IzdType.product;
+  if (state.typeComing === 'Сборки') type = IzdType.cbed;
+  if (state.typeComing === 'Детали') type = IzdType.detal;
   return type;
 };
 

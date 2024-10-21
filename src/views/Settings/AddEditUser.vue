@@ -77,48 +77,54 @@
         <div class="addedit-docks">
           <h3>Контактные данные</h3>
           <table>
-            <tr>
-              <th rowspan="1" scope="row" style="width: 250px">
-                Постоянный адрес проживания
-              </th>
-              <td style="width: 260px">
-                <input type="text" v-model="obj.adress" />
-              </td>
-            </tr>
-            <tr>
-              <th rowspan="1" scope="row">Адрес по прописке</th>
-              <td>
-                <input type="text" v-model="obj.adressProps" />
-              </td>
-            </tr>
-            <tr>
-              <th rowspan="1" scope="row">Моб. телефон</th>
-              <td>
-                <input type="text" v-model="obj.phone" />
-              </td>
-            </tr>
-            <tr>
-              <th rowspan="1" scope="row">Эл. почта</th>
-              <td>
-                <input type="text" v-model="obj.email" />
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th rowspan="1" scope="row" style="width: 250px">
+                  Постоянный адрес проживания
+                </th>
+                <td style="width: 260px">
+                  <input type="text" v-model="obj.adress" />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="1" scope="row">Адрес по прописке</th>
+                <td>
+                  <input type="text" v-model="obj.adressProps" />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="1" scope="row">Моб. телефон</th>
+                <td>
+                  <input type="text" v-model="obj.phone" />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="1" scope="row">Эл. почта</th>
+                <td>
+                  <input type="text" v-model="obj.email" />
+                </td>
+              </tr>
+            </thead>
           </table>
         </div>
         <div class="addedit-docks">
           <h3>Документы</h3>
           <table>
-            <tr>
-              <th class="width-350" style="width: 520px">Файл</th>
-            </tr>
-            <tr
-              v-for="file in state.file_base"
-              class="td-row"
-              @click="setDocs(file)"
-              :key="file"
-            >
-              <td>{{ file.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th class="width-350" style="width: 520px">Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="file in state.file_base"
+                class="td-row"
+                @click="setDocs(file)"
+                :key="file"
+              >
+                <td>{{ file.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div style="height: 50px">
             <FileLoader
@@ -214,7 +220,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DatePicterCustom from '@/UI/DatePicter';
-import { photoPreloadUrl, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { isEmpty, random } from 'lodash';
@@ -222,6 +228,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import { useUsersStore } from '@/stores/users';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const route = useRoute();
@@ -407,7 +414,7 @@ onMounted(async () => {
     if (!Number(user_id)) router.push('/employee/');
 
     state.loader = true;
-    const user = await usersStore.getUserById(user_id);
+    const user = await usersStore.getUserById(user_id.toString());
     state.loader = false;
 
     updateVariables(user);

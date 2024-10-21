@@ -63,14 +63,16 @@
                 <div>
                   <h3>Реквизиты</h3>
                   <table class="table_rek">
-                    <tr
-                      class="td-row"
-                      v-for="rek in state.obj.rekvisit"
-                      :key="rek"
-                    >
-                      <th>{{ rek.name }}</th>
-                      <td>{{ rek.description }}</td>
-                    </tr>
+                    <tbody>
+                      <tr
+                        class="td-row"
+                        v-for="rek in state.obj.rekvisit"
+                        :key="rek"
+                      >
+                        <th>{{ rek.name }}</th>
+                        <td>{{ rek.description }}</td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <div>
@@ -100,17 +102,21 @@
                   <div>
                     <h3>Документы</h3>
                     <table style="width: 100%">
-                      <tr>
-                        <th>Файл</th>
-                      </tr>
-                      <tr
-                        class="td-row"
-                        v-for="doc in state.obj.documents"
-                        :key="doc"
-                        @click="clickDoc(doc)"
-                      >
-                        <td>{{ doc.name }}</td>
-                      </tr>
+                      <thead>
+                        <tr>
+                          <th>Файл</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          class="td-row"
+                          v-for="doc in state.obj.documents"
+                          :key="doc"
+                          @click="clickDoc(doc)"
+                        >
+                          <td>{{ doc.name }}</td>
+                        </tr>
+                      </tbody>
                     </table>
                   </div>
                 </div>
@@ -134,67 +140,76 @@
                 "
               >
                 <table>
-                  <tr>
-                    <th>№ Заказа</th>
-                    <th>Дата создания</th>
-                    <th>№ счета и Дата</th>
-                    <th>Сумма, руб.</th>
-                    <th>Дата прихода</th>
-                    <th>Статус</th>
-                    <th>Подробнее</th>
-                  </tr>
-                  <tr
-                    v-for="deliv in state.provider.deliveries"
-                    :key="deliv"
-                    @click="openDeliveries(deliv)"
-                    class="td-row"
-                  >
-                    <td>{{ deliv.id }}</td>
-                    <td>{{ deliv.date_create }}</td>
-                    <td>{{ deliv.number_check }}</td>
-                    <td>{{ deliv.count }}</td>
-                    <td>{{ deliv.date_shipments }}</td>
-                    <td>{{ deliv.status }}</td>
-                    <td class="center tooltip" @mousemove="getDetals(deliv)">
-                      <div class="tooltiptext toltip_position">
-                        <table>
-                          <tr>
-                            <th>Обозначение</th>
-                            <th>Наименование</th>
-                            <th>ЕИ</th>
-                            <th>Кол-во</th>
-                            <th>Сумма, руб (за шт.)</th>
-                            <th>Примечание</th>
-                          </tr>
-                          <tr
-                            v-for="material of state.detals_order"
-                            :key="material"
-                            class="td-row"
-                          >
-                            <td>{{ material.designation }}</td>
-                            <td>{{ material.name }}</td>
-                            <td v-html="material.ez"></td>
-                            <td>{{ material.kol }}</td>
-                            <td class="tooltip">
-                              {{ material.sum }}
-                              <span class="tooltiptext toltip_position_two"
-                                >Общая сумма:
-                                {{
-                                  Number(material.kol) * Number(material.sum)
-                                }}</span
+                  <thead>
+                    <tr>
+                      <th>№ Заказа</th>
+                      <th>Дата создания</th>
+                      <th>№ счета и Дата</th>
+                      <th>Сумма, руб.</th>
+                      <th>Дата прихода</th>
+                      <th>Статус</th>
+                      <th>Подробнее</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="deliv in state.provider.deliveries"
+                      :key="deliv"
+                      @click="openDeliveries(deliv)"
+                      class="td-row"
+                    >
+                      <td>{{ deliv.id }}</td>
+                      <td>{{ deliv.date_create }}</td>
+                      <td>{{ deliv.number_check }}</td>
+                      <td>{{ deliv.count }}</td>
+                      <td>{{ deliv.date_shipments }}</td>
+                      <td>{{ deliv.status }}</td>
+                      <td class="center tooltip" @mousemove="getDetals(deliv)">
+                        <div class="tooltiptext toltip_position">
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>Обозначение</th>
+                                <th>Наименование</th>
+                                <th>ЕИ</th>
+                                <th>Кол-во</th>
+                                <th>Сумма, руб (за шт.)</th>
+                                <th>Примечание</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr
+                                v-for="material of state.detals_order"
+                                :key="material"
+                                class="td-row"
                               >
-                            </td>
-                            <td>{{ material.description }}</td>
-                          </tr>
-                        </table>
-                      </div>
-                      <img
-                        src="@/assets/img/link.jpg"
-                        class="link_img"
-                        atl="Показать"
-                      />
-                    </td>
-                  </tr>
+                                <td>{{ material.designation }}</td>
+                                <td>{{ material.name }}</td>
+                                <td v-html="material.ez"></td>
+                                <td>{{ material.kol }}</td>
+                                <td class="tooltip">
+                                  {{ material.sum }}
+                                  <span class="tooltiptext toltip_position_two"
+                                    >Общая сумма:
+                                    {{
+                                      Number(material.kol) *
+                                      Number(material.sum)
+                                    }}</span
+                                  >
+                                </td>
+                                <td>{{ material.description }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <img
+                          src="@/assets/img/link.jpg"
+                          class="link_img"
+                          atl="Показать"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div v-else>Поставок нет</div>
@@ -333,8 +348,8 @@ const clearFilterByNode = () => {
 const getDetals = order => {
   if (order.product) {
     try {
-      const prod = JSON.parse(order.product);
-      state.detals_order = prod;
+      const product = JSON.parse(order.product);
+      state.detals_order = product;
     } catch (e) {
       console.error(e);
     }

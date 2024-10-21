@@ -3,24 +3,28 @@
     <div class="scroll-table">
       <h3>{{ props.title }}</h3>
       <table>
-        <tr>
-          <th>№</th>
-          <th>Файл</th>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="(doc, inx) in state.sort_documents"
-          :key="doc"
-          @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
-          @dblclick="openDocs()"
-        >
-          <td class="center" :style="doc.ava ? 'background: orange;' : ''">
-            {{ inx + 1 }}
-          </td>
-          <td :style="doc.ava ? 'background: orange;' : ''">
-            {{ doc.name }}
-          </td>
-        </tr>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Файл</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="td-row"
+            v-for="(doc, inx) in state.sort_documents"
+            :key="doc"
+            @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
+            @dblclick="openDocs()"
+          >
+            <td class="center" :style="doc.ava ? 'background: orange;' : ''">
+              {{ inx + 1 }}
+            </td>
+            <td :style="doc.ava ? 'background: orange;' : ''">
+              {{ doc.name }}
+            </td>
+          </tr>
+        </tbody>
       </table>
       <ModalOpenFile
         :parametrs="state.itemFiles"
@@ -45,9 +49,9 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { photoPreloadUrl, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';

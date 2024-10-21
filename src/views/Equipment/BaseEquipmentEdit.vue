@@ -78,14 +78,18 @@
         <div>
           <h3>Поставщики</h3>
           <table class="table_provider">
-            <tr>
-              <th>ИНН</th>
-              <th>Наименование</th>
-            </tr>
-            <tr v-for="prov in state.providers" :key="prov">
-              <td>{{ prov.inn }}</td>
-              <td>{{ prov.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>ИНН</th>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="prov in state.providers" :key="prov">
+                <td>{{ prov.inn }}</td>
+                <td>{{ prov.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <ModalListProvider
             @unmount="pushProvider"
@@ -126,17 +130,21 @@
         <div v-if="state.documents.length > 0">
           <h3>Документы</h3>
           <table class="file_table">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="td-row"
+                v-for="doc in state.documents"
+                :key="doc"
+                @click="setDocs(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small" @click="openDock">Открыть</button>

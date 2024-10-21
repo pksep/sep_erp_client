@@ -35,96 +35,107 @@
               </td>
             </tr>
           </tbody>
-          <tr
-            class="td-row"
-            v-for="(waybill, inx) of state.getAllWaybills"
-            @dblclick="
-              e => selectOrder(waybill, (e.target as HTMLElement).parentElement)
-            "
-            :key="waybill"
-          >
-            <td class="center">{{ inx + 1 }}</td>
-            <td>{{ waybill.name }}</td>
-            <td>
-              {{
-                new Date(waybill.createdAt)
-                  .toLocaleString('ru-RU')
-                  .split(',')[0]
-              }}
-            </td>
-            <td>{{ waybill.name }}</td>
-            <td
-              v-if="
-                waybill.type_сoming != 'Металлообработка' &&
-                waybill.type_сoming != 'Сборка'
+          <tbody>
+            <tr
+              class="td-row"
+              v-for="(waybill, inx) of state.getAllWaybills"
+              @dblclick="
+                e =>
+                  selectOrder(waybill, (e.target as HTMLElement).parentElement)
               "
+              :key="waybill"
             >
-              {{ waybill.provider?.name || 'Склад' }}
-            </td>
-            <td v-else>
-              {{
-                waybill.type_сoming == 'Металлообработка'
-                  ? 'Металлообработка'
-                  : 'Сборка'
-              }}
-            </td>
-            <td @click="openCheck(waybill.documents)" class="select_span_href">
-              {{ waybill.documents.length ? waybill.documents[0].name : '' }}
-            </td>
-            <!-- Основание -->
-            <td class="center">{{ getAllSum(waybill.product) }}</td>
-            <td @click="OpenDescription(waybill.description)" class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <td class="center tooltip" @mousemove="getDetals(waybill)">
-              <div class="tooltiptext">
-                <table>
-                  <tr>
-                    <th>Обозначение</th>
-                    <th>Наименование</th>
-                    <th>ЕИ</th>
-                    <th>Кол-во</th>
-                    <th>Сумма, руб (за шт.)</th>
-                    <th>Примечание</th>
-                  </tr>
-
-                  <tr
-                    v-for="prod of state.detals_order"
-                    :key="prod"
-                    class="td-row"
-                  >
-                    <td>{{ prod.designation || prod.art }}</td>
-                    <td>{{ prod.name }}</td>
-                    <td>
-                      <span :value="1" v-if="prod.units_type == 1">шт</span>
-                      <span :value="2" v-if="prod.units_type == 2">л</span>
-                      <span :value="3" v-if="prod.units_type == 3">кг</span>
-                      <span :value="4" v-if="prod.units_type == 4">м</span>
-                      <span :value="5" v-if="prod.units_type == 5">м.куб</span>
-                    </td>
-                    <td>{{ prod.kol }}</td>
-                    <td class="tooltip">
-                      {{ prod.sum }}
-                      <span class="tooltiptext"
-                        >Общая сумма:
-                        {{ Number(prod.kol) * Number(prod.sum) }}</span
+              <td class="center">{{ inx + 1 }}</td>
+              <td>{{ waybill.name }}</td>
+              <td>
+                {{
+                  new Date(waybill.createdAt)
+                    .toLocaleString('ru-RU')
+                    .split(',')[0]
+                }}
+              </td>
+              <td>{{ waybill.name }}</td>
+              <td
+                v-if="
+                  waybill.type_сoming != 'Металлообработка' &&
+                  waybill.type_сoming != 'Сборка'
+                "
+              >
+                {{ waybill.provider?.name || 'Склад' }}
+              </td>
+              <td v-else>
+                {{
+                  waybill.type_сoming == 'Металлообработка'
+                    ? 'Металлообработка'
+                    : 'Сборка'
+                }}
+              </td>
+              <td
+                @click="openCheck(waybill.documents)"
+                class="select_span_href"
+              >
+                {{ waybill.documents.length ? waybill.documents[0].name : '' }}
+              </td>
+              <!-- Основание -->
+              <td class="center">{{ getAllSum(waybill.product) }}</td>
+              <td @click="OpenDescription(waybill.description)" class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <td class="center tooltip" @mousemove="getDetals(waybill)">
+                <div class="tooltiptext">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>ЕИ</th>
+                        <th>Кол-во</th>
+                        <th>Сумма, руб (за шт.)</th>
+                        <th>Примечание</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="prod of state.detals_order"
+                        :key="prod"
+                        class="td-row"
                       >
-                    </td>
-                    <td>{{ prod.description }}</td>
-                  </tr>
-                </table>
-              </div>
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
+                        <td>{{ prod.designation || prod.art }}</td>
+                        <td>{{ prod.name }}</td>
+                        <td>
+                          <span :value="1" v-if="prod.units_type == 1">шт</span>
+                          <span :value="2" v-if="prod.units_type == 2">л</span>
+                          <span :value="3" v-if="prod.units_type == 3">кг</span>
+                          <span :value="4" v-if="prod.units_type == 4">м</span>
+                          <span :value="5" v-if="prod.units_type == 5"
+                            >м.куб</span
+                          >
+                        </td>
+                        <td>{{ prod.kol }}</td>
+                        <td class="tooltip">
+                          {{ prod.sum }}
+                          <span class="tooltiptext"
+                            >Общая сумма:
+                            {{ Number(prod.kol) * Number(prod.sum) }}</span
+                          >
+                        </td>
+                        <td>{{ prod.description }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="btn-control">
@@ -168,7 +179,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';

@@ -1,5 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments } from '@/utils/';
+import { differencesShipments } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 /**
@@ -122,7 +122,7 @@ export const useWorkingStore = defineStore('working', {
      *
      * @param {
      *  id_object: number,
-     *  type_object: 'cbed' | 'prod' | 'detal'
+     *  type_object: 'cbed' | 'product' | 'detal'
      * }
      * @returns
      */

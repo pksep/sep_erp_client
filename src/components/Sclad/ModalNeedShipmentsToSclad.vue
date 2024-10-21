@@ -20,21 +20,23 @@
 
         <div>
           <table>
-            <tr>
-              <th rowspan="2">№</th>
-              <th rowspan="2">Тип</th>
-              <th rowspan="2">Обозначение</th>
-              <th rowspan="2">Наименование</th>
-              <th rowspan="2">Заказы</th>
-              <th colspan="2">Кол-во</th>
-              <th>Потребность</th>
-              <th rowspan="2">Итого по заказам склада</th>
-            </tr>
-            <tr>
-              <th>ЗП</th>
-              <th>ЗС</th>
-              <th>На 1 шт</th>
-            </tr>
+            <thead>
+              <tr>
+                <th rowspan="2">№</th>
+                <th rowspan="2">Тип</th>
+                <th rowspan="2">Обозначение</th>
+                <th rowspan="2">Наименование</th>
+                <th rowspan="2">Заказы</th>
+                <th colspan="2">Кол-во</th>
+                <th>Потребность</th>
+                <th rowspan="2">Итого по заказам склада</th>
+              </tr>
+              <tr>
+                <th>ЗП</th>
+                <th>ЗС</th>
+                <th>На 1 шт</th>
+              </tr>
+            </thead>
             <tbody v-for="(item, inx) of state.parents" :key="item.id">
               <tr
                 class="td-row"
@@ -107,7 +109,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 
 const scladStore = useScladStore();
 
@@ -144,7 +146,7 @@ const getCountForIzd = izd => {
 
 const showShipments = (izd, type) => {
   state.typeForShipment =
-    type === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+    type === IzdType.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = izd.id;
   state.shipments_key = random(1, 999);
 };
@@ -152,8 +154,8 @@ const showShipments = (izd, type) => {
 const openModalInformation = (type, _id) => {
   state.modal_info_props_id = _id;
 
-  if (type == 'prod') state.product_info_key = random(1, 999);
-  else if (type == 'cbed') state.cbed_info_key = random(1, 999);
+  if (type == IzdType.product) state.product_info_key = random(1, 999);
+  else if (type == IzdType.cbed) state.cbed_info_key = random(1, 999);
 };
 
 onMounted(async () => {
@@ -173,7 +175,7 @@ onMounted(async () => {
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
-    item.type = 'prod';
+    item.type = IzdType.product;
     state.parents.push(item);
 
     state.all_needs_count += item.needs_for_izd_sclad;

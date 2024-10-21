@@ -2,11 +2,13 @@
   <div class="scroll-table" ref="scrollRef">
     <table>
       <thead class="fixed_table_10">
-        <th>Дата и Время</th>
-        <th>Инициатор</th>
-        <th>Тип объекта</th>
-        <th>Действие</th>
-        <th>Подробно</th>
+        <tr>
+          <th>Дата и Время</th>
+          <th>Инициатор</th>
+          <th>Тип объекта</th>
+          <th>Действие</th>
+          <th>Подробно</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-if="props.type === ActionObjectTypes.mark">
@@ -63,47 +65,51 @@
               class="tooltiptext"
             >
               <table>
-                <tr>
-                  <th>Тип объекта</th>
-                  <th>Название операции</th>
-                  <th>Наименование</th>
-                  <th>Инициалы</th>
-                  <th>Кол-во сделанных</th>
-                  <th>Дата выполнения</th>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Тип объекта</th>
+                    <th>Название операции</th>
+                    <th>Наименование</th>
+                    <th>Инициалы</th>
+                    <th>Кол-во сделанных</th>
+                    <th>Дата выполнения</th>
+                  </tr>
+                </thead>
 
-                <tr class="td-row">
-                  <td>
-                    {{
-                      state.markIzd?.typeIzd ===
-                      ProductionOperationType.assembly
-                        ? 'СБ:'
-                        : 'Д'
-                    }}
-                  </td>
-                  <td>
-                    {{
-                      state.markIzd?.current?.name
-                        ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
-                        : '-'
-                    }}
-                  </td>
-                  <td>
-                    {{ state.markIzd?.entityName || '-' }}
-                  </td>
-                  <td>
-                    {{
-                      state.markIzd?.current?.typeOperation?.users[0]?.login ||
-                      '-'
-                    }}
-                  </td>
-                  <td>
-                    <span style="font-weight: bold"
-                      >{{ state.objKolvoCreateInOperation }}
-                    </span>
-                  </td>
-                  <td>{{ state.markIzd?.dateBuild || '-' }}</td>
-                </tr>
+                <tbody>
+                  <tr class="td-row">
+                    <td>
+                      {{
+                        state.markIzd?.typeIzd ===
+                        ProductionOperationType.assembly
+                          ? 'СБ:'
+                          : 'Д'
+                      }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.name
+                          ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                          : '-'
+                      }}
+                    </td>
+                    <td>
+                      {{ state.markIzd?.entityName || '-' }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.typeOperation?.users[0]
+                          ?.login || '-'
+                      }}
+                    </td>
+                    <td>
+                      <span style="font-weight: bold"
+                        >{{ state.objKolvoCreateInOperation }}
+                      </span>
+                    </td>
+                    <td>{{ state.markIzd?.dateBuild || '-' }}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </td>
@@ -192,19 +198,23 @@ import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpd
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
-import { handleScroll } from '@/utils/pagination';
 import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  returnKolvoCreateWorking
+} from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
 import { useMarkStore } from '@/stores/marks';
-import { ProductionOperationType } from '@/utils/enums/common';
-import { returnKolvoCreate } from '@/utils/operation';
+import { handleScroll } from '@/utils/pagination';
+import {
+  ProductionOperationType,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 
 const actionsStore = useActionsStore();
@@ -285,7 +295,7 @@ const getMarkInfo = async action => {
   try {
     state.loader = true;
     state.markIzd = await marksStore.fetchOneMark(action.mark_id);
-    const countCreate = returnKolvoCreate(state.markIzd?.current);
+    const countCreate = returnKolvoCreateWorking(state.markIzd?.current);
 
     state.objKolvoCreateInOperation = countCreate;
 
@@ -467,7 +477,7 @@ onUnmounted(() => {
   text-align: center;
   border-radius: 3px;
   padding: 5px 5px;
-  margin: 10px 10px 10px -340px;
+  margin: 10px 10px 10px -50%;
   border-left: 3px solid rgba(61, 150, 34, 0.788);
   position: absolute;
   z-index: 999;

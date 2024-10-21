@@ -186,9 +186,9 @@ const unmount_theme = event => {
   state.blackTheme = event.changes;
 
   event.changes
-    ? localStorage.setItem('dark-mode', true)
+    ? localStorage.setItem('dark-mode', 'true')
     : localStorage.removeItem('dark-mode');
-  nextTick(() => router.go());
+  nextTick(() => router.go(''));
 };
 
 onMounted(() => {

@@ -26,49 +26,51 @@
         <div>
           <h3>Комплектация</h3>
           <table>
-            <tr>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Кол-во по заказам покупателя</th>
-              <th>Рекомендация к заказу</th>
-              <th>Свое кол-во</th>
-            </tr>
-            <tr v-for="(izd, idx) of state.komplect" :key="idx">
-              <td
-                class="center"
-                v-if="props.parametrs.type === ActionObjectTypes.cbed"
-              >
-                СБ
-              </td>
-              <td
-                class="center"
-                v-if="props.parametrs.type === ActionObjectTypes.detal"
-              >
-                Д
-              </td>
-              <td
-                class="center"
-                v-if="props.parametrs.type === ActionObjectTypes.product"
-              >
-                И
-              </td>
-              <td>{{ izd.designation }}</td>
-              <td>{{ izd.name }}</td>
-              <td class="center">{{ izd.shipments_kolvo }}</td>
-              <td class="center">
-                {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
-              </td>
-              <td class="center input__td">
-                <input
-                  type="number"
-                  v-model="izd.my_kolvo"
-                  @change="
-                    e => changeKolvo(idx, (e.target as HTMLInputElement).value)
-                  "
-                />
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Тип</th>
+                <th>Обозначение</th>
+                <th>Наименование</th>
+                <th>Кол-во по заказам покупателя</th>
+                <th>Рекомендация к заказу</th>
+                <th>Свое кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(izd, idx) of state.komplect" :key="idx">
+                <td class="center" v-if="props.parametrs.type === IzdType.cbed">
+                  СБ
+                </td>
+                <td
+                  class="center"
+                  v-if="props.parametrs.type === IzdType.detal"
+                >
+                  Д
+                </td>
+                <td
+                  class="center"
+                  v-if="props.parametrs.type === IzdType.product"
+                >
+                  И
+                </td>
+                <td>{{ izd.designation }}</td>
+                <td>{{ izd.name }}</td>
+                <td class="center">{{ izd.shipments_kolvo }}</td>
+                <td class="center">
+                  {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
+                </td>
+                <td class="center input__td">
+                  <input
+                    type="number"
+                    v-model="izd.my_kolvo"
+                    @change="
+                      e =>
+                        changeKolvo(idx, (e.target as HTMLInputElement).value)
+                    "
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control">
@@ -111,14 +113,12 @@
 
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useDeficitStore } from '@/stores/deficit';
 import { useWorkingStore } from '@/stores/working';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { dateToTimestampFormat, IzdType } from '@sep-erp-server/zod-shared';
 
 const workingsStore = useWorkingStore();
-const deficitStore = useDeficitStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -150,7 +150,7 @@ const start = async () => {
     return showMessage('', 'Сначала выберите изделие', 'w');
 
   const workers_data = {
-    date_order: state.date_order,
+    date_order: dateToTimestampFormat(state.date_order),
     number_order: state.number_order,
     description: state.description,
     type: props.parametrs.type
@@ -164,14 +164,14 @@ const start = async () => {
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
     if (
-      props.parametrs.type === ActionObjectTypes.cbed ||
-      props.parametrs.type === ActionObjectTypes.product
+      props.parametrs.type === IzdType.cbed ||
+      props.parametrs.type === IzdType.product
     ) {
       working.push({
         ...data,
         object_id: komplect.id
       });
-    } else if (props.parametrs.type === ActionObjectTypes.detal) {
+    } else if (props.parametrs.type === IzdType.detal) {
       working.push({
         ...data,
         object_id: komplect.id
@@ -194,18 +194,6 @@ const start = async () => {
 const endResult = async res => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
-
-  showMessage('', 'Запускаем процесс перерасчета дефицитов', 'i');
-
-  state.loader = true;
-  state.description_loader = 'Обновление дефицитов';
-  const resultUpdateDeficits = await deficitStore.fetchUpdateAllDeficit();
-  state.description_loader = '';
-  state.loader = false;
-
-  resultUpdateDeficits
-    ? showMessage('', 'Дефициты обновлены', 's')
-    : showMessage('', 'Произошла ошибка', 'e');
 
   destroyModalF('unmount', true);
 };

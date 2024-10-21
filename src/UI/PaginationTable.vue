@@ -28,26 +28,28 @@
             </td>
           </tr>
         </tbody>
-        <MiniLoader v-if="state.loader" />
-        <tr
-          v-else
-          v-for="item in props.items"
-          :class="getClassForItem(item, state.activeId)"
-          :key="item"
-          @click="
-            e => {
-              clickItem(item);
-            }
-          "
-        >
-          <td>
-            {{ item.name
-            }}<span class="exclamation_item" v-if="item.attention">!</span>
-          </td>
-        </tr>
-        <tr>
-          <td>...</td>
-        </tr>
+        <tbody>
+          <MiniLoader v-if="state.loader" />
+          <tr
+            v-else
+            v-for="item in props.items"
+            :class="getClassForItem(item, state.activeId)"
+            :key="item"
+            @click="
+              e => {
+                clickItem(item);
+              }
+            "
+          >
+            <td>
+              {{ item.name
+              }}<span class="exclamation_item" v-if="item.attention">!</span>
+            </td>
+          </tr>
+          <tr>
+            <td>...</td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>
@@ -55,7 +57,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { computedClass } from '@/utils/methods';
+import { computedClass } from '@sep-erp-server/zod-shared';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([

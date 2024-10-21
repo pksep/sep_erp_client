@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="3" style="font-size: 12px">
-        Кол-во: {{ state.allProduct.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="3" style="font-size: 12px">
+          Кол-во: {{ state.allProduct.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="3" scope="col">Изделие</th>
@@ -23,16 +25,20 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="prod in state.allProduct"
-      :key="prod"
-      class="td-row"
-      @click="e => setObject(prod, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ prod.designation }}</td>
-      <td>{{ prod.articl }}</td>
-      <td>{{ prod.name }}</td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="product in state.allProduct"
+        :key="product"
+        class="td-row"
+        @click="
+          e => setObject(product, (e.target as HTMLElement).parentElement)
+        "
+      >
+        <td>{{ product.designation }}</td>
+        <td>{{ product.articl }}</td>
+        <td>{{ product.name }}</td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalProduct
@@ -43,7 +49,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
@@ -57,13 +63,13 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct)
 });
 
-const setObject = (prod, e) => {
-  state.selected = prod;
+const setObject = (product, e) => {
+  state.selected = product;
   state.tr = eSelectSpan(state.tr, e);
 
-  if (!prod.id) return false;
+  if (!product.id) return false;
 
-  state.parametrs_product = prod.id;
+  state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
 

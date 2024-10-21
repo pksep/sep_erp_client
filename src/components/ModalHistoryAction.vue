@@ -14,21 +14,25 @@
             @scroll="callPagination"
           >
             <table>
-              <tr>
-                <th>Дата</th>
-                <th>Пользователь</th>
-                <th>Дейстие</th>
-              </tr>
-              <tr v-for="action in state.getActions" :key="action.id">
-                <td style="width: 25%">
-                  {{ parseDateHandle(action.createdAt) }}
-                </td>
-                <td>{{ action?.user?.login }}</td>
-                <td
-                  style="width: 50%"
-                  v-html="formatForTableHandle(action.action)"
-                ></td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Пользователь</th>
+                  <th>Дейстие</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="action in state.getActions" :key="action.id">
+                  <td style="width: 25%">
+                    {{ parseDateHandle(action.createdAt) }}
+                  </td>
+                  <td>{{ action?.user?.login }}</td>
+                  <td
+                    style="width: 50%"
+                    v-html="formatForTableHandle(action.action)"
+                  ></td>
+                </tr>
+              </tbody>
             </table>
           </div>
 
@@ -52,10 +56,10 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
-import { handleScroll } from '@/utils/pagination';
-import { parseDate } from '@/utils/';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useModal } from '@/extensions/use-modal';
+import { parseDate } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const actionsStore = useActionsStore();
 

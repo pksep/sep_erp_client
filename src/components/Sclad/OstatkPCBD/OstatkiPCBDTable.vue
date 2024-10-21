@@ -21,29 +21,31 @@
           </td>
         </tr>
       </tbody>
-      <tr
-        v-for="item in props.items"
-        :key="item.id"
-        class="td-row"
-        @click="
-          e => setItem({ item, e: (e.target as HTMLElement).parentElement })
-        "
-        @dblclick="emit('dblclickItem', item.id)"
-      >
-        <td v-if="!props.isShowInKit">{{ item.designation }}</td>
-        <td v-if="!props.isShowInKit">{{ item.articl }}</td>
-        <td v-else>{{ item.designation }}</td>
-        <td>{{ item.name }}</td>
-        <td class="center">{{ item.quantity }}</td>
-        <td class="center">{{ item.production_ordered }}</td>
-        <td v-if="props.isShowInKit" class="center">{{ item.in_kit }}</td>
-      </tr>
+      <tbody>
+        <tr
+          v-for="item in props.items"
+          :key="item.id"
+          class="td-row"
+          @click="
+            e => setItem({ item, e: (e.target as HTMLElement).parentElement })
+          "
+          @dblclick="emit('dblclickItem', item.id)"
+        >
+          <td v-if="!props.isShowInKit">{{ item.designation }}</td>
+          <td v-if="!props.isShowInKit">{{ item.articl }}</td>
+          <td v-else>{{ item.designation }}</td>
+          <td>{{ item.name }}</td>
+          <td class="center">{{ item.quantity }}</td>
+          <td class="center">{{ item.production_ordered }}</td>
+          <td v-if="props.isShowInKit" class="center">{{ item.in_kit }}</td>
+        </tr>
+      </tbody>
     </table>
   </div>
 </template>
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 
