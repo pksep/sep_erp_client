@@ -136,10 +136,10 @@ const setDB = (db, e) => {
 const loadDb = async () => {
   if (!state.select_db) return false;
   state.loader = true;
-  const res = await settingsStore.fetchLoadDb(state.select_db.name);
+  await settingsStore.fetchLoadDb(state.select_db.name);
   state.loader = false;
 
-  if (res) showMessage('', 'Резервная копия успешно загружена', 's');
+  showMessage('', 'Резервная копия успешно загружена', 's');
 };
 
 const dropDB = async () => {
