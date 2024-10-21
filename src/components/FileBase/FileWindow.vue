@@ -11,7 +11,7 @@
       <YDropdown
         width="354px"
         class="file-window__dropdown"
-        :defaultOption="state.dropdownDefaultValue"
+        :default-option="state.dropdownDefaultValue"
         :options="state.categories"
         @click="item => changeCategoriesType(item)"
       />
@@ -20,7 +20,7 @@
     <div class="file-window__table">
       <YScroll
         class="file-window__table-scroll"
-        :railStyle="{
+        :rail-style="{
           y: {
             right: '4px'
           }
@@ -31,9 +31,9 @@
         <Tables
           :documents="state.filesByParams"
           search_data=""
-          @pushFile="getFilesToClick"
-          @dbPushFile="dbPushFile"
-          @keySearch="keySearch"
+          @push-file="getFilesToClick"
+          @db-push-file="dbPushFile"
+          @key-search="keySearch"
         />
       </YScroll>
     </div>
@@ -45,12 +45,23 @@
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { fileWindowTypes, currentParams } from './enums/enums';
 import { useFilesStore } from '@/stores/files';
 
 const categoriesFiles = ['Все', 'Архив', 'Без связи', 'Без типа'];
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
+
+const categoriesMap = {
+  [currentParams.base]: 'Фильтрация по типу',
+  [currentParams.media]: 'Медиа (тип МД)',
+  [currentParams.constDoc]: 'Конструкторская документация (тип КД)',
+  [currentParams.sketch]: 'Чертежи (тип ЧЖ)',
+  [currentParams.dxf]: 'DXF',
+  [currentParams.pdf]: 'PDF',
+  [currentParams.relDoc]: 'Сопутствующие документы (тип СД)'
+};
 
 const state = reactive({
   searchData: '',
@@ -63,16 +74,8 @@ const state = reactive({
   currentPage: 1,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
-  categories: [
-    'Фильтрация по типу',
-    'Медиа (тип МД)',
-    'DXF',
-    'PDF',
-    'Конструкторская документация (тип КД)',
-    'Чертежи (тип ЧЖ)',
-    'Сопутствующие документы (тип СД)'
-  ],
-  dropdownDefaultValue: ''
+  categories: Object.values(categoriesMap),
+  dropdownDefaultValue: currentParams.base
 });
 
 const allFilesLink = ref();
@@ -96,41 +99,40 @@ const fetchFiles = async () => {
 };
 
 const changeCategoriesType = async (item: string): Promise<void> => {
-  state.dropdownDefaultValue = '';
-  const categoriestTitle = item =>
-    item !== 'PDF' || item !== 'DXF'
-      ? String(item).slice(-3).split(')')[0]
-      : item;
-
-  const categoriesTypes = state.categories.map(i => categoriestTitle(i));
-  if (categoriestTitle(item) === 'ипу') {
-    if (categoriesTypes.filter(i => i !== 'ипу').includes(state.currentParam)) {
-      return await getType('all', null, false);
+  state.dropdownDefaultValue = currentParams.base;
+  for (const key in categoriesMap) {
+    if (categoriesMap[key] === item) {
+      if (key === currentParams.base) {
+        return await getType('all', null, false);
+      }
+      await getType(key, null, false);
     }
-    return await getType(state.currentParam, null, false);
   }
-  await getType(categoriestTitle(item), null, false);
 };
 
-const getType = async (types, e = state.targetLink, isSwitch = true) => {
+const getType = async (
+  types,
+  e = state.targetLink,
+  isSwitch = true
+): Promise<void> => {
   scroll.value.scrollToTop();
 
   if (isSwitch) {
     switch (e.textContent) {
       case 'Все':
-        types = 'all';
+        types = fileWindowTypes.all;
         state.dropdownDefaultValue = state.categories[0];
         break;
       case 'Архив':
-        types = 'ban';
+        types = fileWindowTypes.ban;
         state.dropdownDefaultValue = state.categories[0];
         break;
       case 'Без связи':
-        types = 'noTies';
+        types = fileWindowTypes.noTies;
         state.dropdownDefaultValue = state.categories[0];
         break;
       case 'Без типа':
-        types = 'nonType';
+        types = fileWindowTypes.nonType;
         state.dropdownDefaultValue = state.categories[0];
         break;
       default:
@@ -146,20 +148,20 @@ const getType = async (types, e = state.targetLink, isSwitch = true) => {
 
   state.currentPage = 1;
   switch (types) {
-    case 'all':
-      state.nowType = 'all';
-      state.currentParam = 'all';
+    case fileWindowTypes.all:
+      state.nowType = fileWindowTypes.all;
+      state.currentParam = fileWindowTypes.all;
       break;
-    case 'ban':
-      state.nowType = 'ban';
-      state.currentParam = 'ban';
+    case fileWindowTypes.ban:
+      state.nowType = fileWindowTypes.ban;
+      state.currentParam = fileWindowTypes.ban;
       break;
-    case 'PDF':
-      state.nowType = 'typesFile';
-      state.currentParam = 'pdf';
+    case currentParams.pdf:
+      state.nowType = fileWindowTypes.typesFile;
+      state.currentParam = currentParams.pdf;
       break;
     default:
-      state.nowType = 'typesFile';
+      state.nowType = fileWindowTypes.typesFile;
       state.currentParam = types;
       break;
   }

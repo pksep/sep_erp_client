@@ -3,20 +3,17 @@
     <YScroll
       :style="{
         height: '60vh',
-        'align-content': isArrayExist(infoAccessories) ? 'inital' : 'center'
+        'align-content': checkIsArrayExist(state.infoAccessories) ? 'inital' : 'center'
       }"
       class="node-table__scroll"
     >
       <div class="node-table__accessory">
-        <template v-if="isArrayExist(infoAccessories)">
+        <template v-if="checkIsArrayExist(state.infoAccessories)">
           <h3>Принадлежность</h3>
-          <template v-for="accessory of infoAccessories" :key="accessory.name">
-            <details
-              class="details-yui-kit"
-              v-if="accessory.props?.length !== 0"
-            >
+          <template v-for="accessory of state.infoAccessories" :key="accessory.name">
+            <details class="details-yui-kit">
               <summary class="details-yui-kit__summary">
-                {{ accessory.name }} ({{ accessory.props?.length }})
+                {{ accessory.name }} ({{ accessory.entries?.length }})
                 <YIcon name="chevron-up" class="chevron-up" stroke-width="2" />
                 <YIcon
                   name="chevron-down"
@@ -44,7 +41,7 @@
                       </template>
                     </tr>
                     <tr
-                      v-for="(product, index) in accessory.props"
+                      v-for="(product, index) in accessory.entries"
                       :key="product.id"
                       class="table-yui-kit__tr"
                       @click="
@@ -117,22 +114,9 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/utils';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
-import { accessories } from '@/components/FileBase/info-accessories.ts';
+import { useAccessories } from '@/components/FileBase/info-accessories.ts';
 
 const props = withDefaults(defineProps<INodeTableProps>(), {});
-
-const infoAccessories = accessories({
-  props: props,
-  functions: {
-    detals: (e, detal) => setDetals(detal, e),
-    tr: e => setTr(e),
-    equipments: (e, equipment) => setEq(equipment, e),
-    providers: (e, provider) => setProvider(provider, e)
-  }
-});
-
-const isArrayExist = arr =>
-  arr.map(el => el.props?.length).reduce((acc, a) => acc + a, 0) > 0;
 
 const state = reactive({
   tr: null,
@@ -144,8 +128,20 @@ const state = reactive({
   eq_modal_id: null,
 
   keyProvidersModal: random(10, 999),
-  provider: null
+  provider: null,
+  infoAccessories: useAccessories({
+  entries: props,
+  functions: {
+    detals: (e, detal) => setDetals(detal, e),
+    tr: e => setTr(e),
+    equipments: (e, equipment) => setEq(equipment, e),
+    providers: (e, provider) => setProvider(provider, e)
+  }
+  })
 });
+
+const checkIsArrayExist = (arr: any[]): boolean =>
+  arr.map(el => el.props?.length).reduce((acc, a) => acc + a, 0) > 0;
 
 const setTr = e => {
   state.tr = eSelectSpan(state.tr, e, 'active');
