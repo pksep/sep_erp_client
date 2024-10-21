@@ -4,9 +4,9 @@
     <div class="base-file-page">
       <div>
         <FileWindow
-          @getFilesToClick="getFilesToClick"
-          @dbPushFile="dbPushFile"
-          @changeEnv="changeEnv"
+          @get-files-to-click="getFilesToClick"
+          @db-push-file="dbPushFile"
+          @change-env="changeEnv"
         />
         <div>
           <div class="base-file-page__dnd">
@@ -59,7 +59,7 @@
 
           <Assign
             v-if="state.showMiniModal && state.itemFiles"
-            :itemFiles="state.itemFiles"
+            :item-files="state.itemFiles"
             @unmount="exitModalAttach"
           />
         </div>

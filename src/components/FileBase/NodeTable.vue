@@ -3,15 +3,20 @@
     <YScroll
       :style="{
         height: '60vh',
-        'align-content': checkIsArrayExist(state.infoAccessories) ? 'inital' : 'center'
+        'align-content': checkIsArrayExist(state.infoAccessories)
+          ? 'inital'
+          : 'center'
       }"
       class="node-table__scroll"
     >
       <div class="node-table__accessory">
         <template v-if="checkIsArrayExist(state.infoAccessories)">
           <h3>Принадлежность</h3>
-          <template v-for="accessory of state.infoAccessories" :key="accessory.name">
-            <details class="details-yui-kit">
+          <template
+            v-for="accessory of state.infoAccessories"
+            :key="accessory.name"
+          >
+            <details class="details-yui-kit" v-if="accessory.entries?.length">
               <summary class="details-yui-kit__summary">
                 {{ accessory.name }} ({{ accessory.entries?.length }})
                 <YIcon name="chevron-up" class="chevron-up" stroke-width="2" />
@@ -24,51 +29,55 @@
               <div class="node-table__tables">
                 <div class="table-yui-kit__border">
                   <table class="table-yui-kit">
-                    <tr class="table-yui-kit__tr">
-                      <th class="table-yui-kit__th table-yui-kit__th-number">
-                        №
-                      </th>
-                      <template
-                        v-for="column of accessory.tableColumns"
-                        :key="column.title"
-                      >
-                        <th
-                          v-if="column.title !== '№'"
-                          class="table-yui-kit__th"
-                        >
-                          {{ column.title }}
+                    <thead>
+                      <tr class="table-yui-kit__tr">
+                        <th class="table-yui-kit__th table-yui-kit__th-number">
+                          №
                         </th>
-                      </template>
-                    </tr>
-                    <tr
-                      v-for="(product, index) in accessory.entries"
-                      :key="product.id"
-                      class="table-yui-kit__tr"
-                      @click="
-                        e =>
-                          accessory.hasOwnProperty('clickFn')
-                            ? accessory.clickFn(e, product)
-                            : null
-                      "
-                    >
-                      <td class="table-yui-kit__td">
-                        {{ index + 1 }}
-                      </td>
-                      <template
-                        v-for="column of accessory.tableColumns"
-                        :key="column.title"
-                      >
-                        <td
-                          v-if="column.data != 'date_shipments'"
-                          class="table-yui-kit__td"
+                        <template
+                          v-for="column of accessory.tableColumns"
+                          :key="column.title"
                         >
-                          {{ product[column.data] }}
+                          <th
+                            v-if="column.title !== '№'"
+                            class="table-yui-kit__th"
+                          >
+                            {{ column.title }}
+                          </th>
+                        </template>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="(product, index) in accessory.entries"
+                        :key="product.id"
+                        class="table-yui-kit__tr"
+                        @click="
+                          e =>
+                            accessory.hasOwnProperty('clickFn')
+                              ? accessory.clickFn(e, product)
+                              : null
+                        "
+                      >
+                        <td class="table-yui-kit__td">
+                          {{ index + 1 }}
                         </td>
-                        <td v-else class="table-yui-kit__td">
-                          {{ dateToFormat(product[column.data]) }}
-                        </td>
-                      </template>
-                    </tr>
+                        <template
+                          v-for="column of accessory.tableColumns"
+                          :key="column.title"
+                        >
+                          <td
+                            v-if="column.data != 'date_shipments'"
+                            class="table-yui-kit__td"
+                          >
+                            {{ product[column.data] }}
+                          </td>
+                          <td v-else class="table-yui-kit__td">
+                            {{ dateToFormat(product[column.data]) }}
+                          </td>
+                        </template>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
               </div>
@@ -130,18 +139,18 @@ const state = reactive({
   keyProvidersModal: random(10, 999),
   provider: null,
   infoAccessories: useAccessories({
-  entries: props,
-  functions: {
-    detals: (e, detal) => setDetals(detal, e),
-    tr: e => setTr(e),
-    equipments: (e, equipment) => setEq(equipment, e),
-    providers: (e, provider) => setProvider(provider, e)
-  }
+    entries: props,
+    functions: {
+      detals: (e, detal) => setDetals(detal, e),
+      tr: e => setTr(e),
+      equipments: (e, equipment) => setEq(equipment, e),
+      providers: (e, provider) => setProvider(provider, e)
+    }
   })
 });
 
 const checkIsArrayExist = (arr: any[]): boolean =>
-  arr.map(el => el.props?.length).reduce((acc, a) => acc + a, 0) > 0;
+  arr.map(el => el.entries?.length).reduce((acc, a) => acc + a, 0) > 0;
 
 const setTr = e => {
   state.tr = eSelectSpan(state.tr, e, 'active');
