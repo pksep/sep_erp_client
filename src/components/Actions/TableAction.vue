@@ -14,7 +14,7 @@
         <tr v-if="props.type === ActionObjectTypes.mark">
           <td colspan="3">
             <Search
-              :placeholder="'Поиск по наименованию'"
+              :placeholder="'Поиск по наименованию и обозначению'"
               @unmount="keySearch"
             />
           </td>
