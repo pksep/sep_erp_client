@@ -130,6 +130,7 @@
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            :disabled="state.loader"
             @click="saveCbed"
           >
             {{ route.params.copy == 'false' ? 'Обновить ' : 'Добавить' }}
@@ -521,7 +522,7 @@ const saveCbed = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
-
+  state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
@@ -560,8 +561,9 @@ const saveCbed = async () => {
   }
 
   setTimeout(() => {
+    state.loader = false;
     window.location.reload();
-  }, 3000);
+  }, 1000);
 };
 
 const changeSelected = () => {
