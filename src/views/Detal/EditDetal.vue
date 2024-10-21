@@ -175,6 +175,7 @@
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            :disabled="state.loader"
             @click="saveDetal"
           >
             Сохранить
@@ -435,6 +436,8 @@ const saveDetal = async () => {
   }
   if (!state.formData) state.formData = new FormData();
 
+  state.loader = true;
+
   state.formData.append('techProcessID', state.techProcessID || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
@@ -484,7 +487,11 @@ const saveDetal = async () => {
 };
 
 const clearData = () => {
-  setTimeout(() => window.location.reload(), 3000);
+  setTimeout(() => {
+    state.loader = false;
+    window.location.reload();
+  }, 1000);
+
   navigationStore.delitPathNavigate(route.path);
 };
 

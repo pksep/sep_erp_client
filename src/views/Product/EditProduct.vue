@@ -209,6 +209,7 @@
             <button
               class="btn-status btn-black"
               style="height: 0px"
+              :disabled="state.loader"
               @click="saveProduct"
             >
               Сохранить
@@ -523,7 +524,7 @@ const saveProduct = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
-
+  state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
@@ -559,8 +560,9 @@ const saveProduct = async () => {
   }
 
   setTimeout(() => {
+    state.loader = false;
     window.location.reload();
-  }, 3000);
+  }, 1000);
 };
 
 const changeSelected = () => {
