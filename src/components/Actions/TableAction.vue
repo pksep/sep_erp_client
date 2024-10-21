@@ -202,10 +202,7 @@ import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import {
-  ActionObjectTypes,
-  returnKolvoCreateWorking
-} from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
@@ -295,9 +292,12 @@ const getMarkInfo = async action => {
   try {
     state.loader = true;
     state.markIzd = await marksStore.fetchOneMark(action.mark_id);
-    const countCreate = returnKolvoCreateWorking(state.markIzd?.current);
 
-    state.objKolvoCreateInOperation = countCreate;
+    const mark = state.markIzd?.current?.marks.find(
+      mark => mark.id === action.mark_id
+    );
+
+    state.objKolvoCreateInOperation = mark.kol - mark.quantity_shipped;
 
     state.loader = false;
   } catch (e) {
