@@ -89,7 +89,7 @@
         </div>
       </div>
     </YScroll>
-    <div class="node-table__btns">
+    <div class="node-table__btns" v-if="flags.saveToExcel">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="upload-cloud" />
@@ -123,9 +123,12 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { dateToFormat } from '@/utils';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
-import { useAccessories } from '@/components/FileBase/info-accessories.ts';
+import { useAccessories } from '@/components/FileBase/info-accessories';
+import { useFeatureFlags } from '@/extensions/use-feature-flags';
 
 const props = withDefaults(defineProps<INodeTableProps>(), {});
+
+const flags = useFeatureFlags();
 
 const state = reactive({
   tr: null,
@@ -226,8 +229,7 @@ td.table-yui-kit__td:not(:first-child) {
   text-align: left;
 }
 
-table.table-yui-kit tr.table-yui-kit__tr:not(:first-child) {
-  color: black;
+table.table-yui-kit tr.table-yui-kit__tr {
   &:hover,
   &.active {
     cursor: pointer;
@@ -236,7 +238,7 @@ table.table-yui-kit tr.table-yui-kit__tr:not(:first-child) {
   }
 }
 
-table.table-yui-kit tr.table-yui-kit__tr:first-child {
+table.table-yui-kit thead tr.table-yui-kit__tr {
   &:hover,
   &.active {
     background-color: white !important;
@@ -244,7 +246,7 @@ table.table-yui-kit tr.table-yui-kit__tr:first-child {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 11.5px 8px;
+  color: black;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
