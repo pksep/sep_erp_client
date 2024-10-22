@@ -7,7 +7,7 @@
       type="cbed"
       @unmount-pagination="unmountPagination"
       :is-show-responsibleFilter="false"
-      :itemsLength="state.allCbed?.length || 0"
+      :items-length="state.allCbed?.length || 0"
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
       :total-items-count="cbedStore.totalCbedCount"
       :with-operations-items-count="state.withOperationsCbedCount.length"

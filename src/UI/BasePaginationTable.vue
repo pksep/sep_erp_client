@@ -19,7 +19,7 @@
       <MiniLoader v-if="state.loader" />
       <YScroll
         :style="{ width: props.width, height: '55vh' }"
-        :railStyle="{
+        :rail-style="{
           y: {
             right: '4px'
           }
@@ -35,7 +35,7 @@
                 <td class="table-yui-kit__td-search" colspan="3">
                   <YSearch
                     :placeholder="'Поиск по Артиклу и Наименованию'"
-                    :showHistory="true"
+                    :show-history="true"
                     @input="keySearch"
                   />
                 </td>
@@ -218,5 +218,9 @@ div.table-yui-kit__border {
   margin-right: 12px;
   margin-bottom: 12px !important;
   overflow: clip !important;
+}
+
+:global(.ps__thumb-y) {
+  min-height: 30px;
 }
 </style>
