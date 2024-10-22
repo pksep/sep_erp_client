@@ -346,7 +346,7 @@ onMounted(async () => {
 
   if (props.update) {
     if (!props.markId) return destroyModalF();
-    state.izd = await marksStore.fetchOneMark(props.markId);
+    state.izd = await marksStore.fetchOneMark(props.markId, false);
   } else {
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,

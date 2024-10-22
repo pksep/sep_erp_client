@@ -291,7 +291,7 @@ const getMarkInfo = async action => {
   if (action.type_object !== ActionObjectTypes.mark) return false;
   try {
     state.loader = true;
-    state.markIzd = await marksStore.fetchOneMark(action.mark_id);
+    state.markIzd = await marksStore.fetchOneMark(action.mark_id, true);
 
     const mark = state.markIzd?.current?.marks.find(
       mark => mark.id === action.mark_id
