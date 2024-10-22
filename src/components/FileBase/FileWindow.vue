@@ -63,6 +63,13 @@ const categoriesMap = {
   [currentParams.relDoc]: 'Сопутствующие документы (тип СД)'
 };
 
+/*
+const categoriesNext = {
+    filter: {
+        [currentParams.base]: {}
+    }
+}
+*/
 const state = reactive({
   searchData: '',
   targetLink: null,

@@ -108,7 +108,7 @@ const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
   changeType: 'Изменить тип',
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
+  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF', 'PDF'],
   targetLink: null,
   nowType: 'all',
   docFiles: [],
@@ -131,7 +131,6 @@ const state = reactive({
 const unmount = res => {
   if (!res) {
     state.docFiles = [];
-    state.itemFiles = null;
     state.showModalOpenFile = false;
     return 0;
   }
@@ -170,7 +169,7 @@ const getFilesToClick = file => {
 };
 
 const dbPushFile = file => {
-  if (state.itemFiles) {
+  if (file) {
     state.keyWhenModalGenerateFileOpen = random(5, 999);
     state.showModalOpenFile = true;
   } else {

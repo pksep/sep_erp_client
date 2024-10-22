@@ -47,14 +47,23 @@ export const useFilesStore = defineStore('files', {
     },
 
     async bannedFiles({ id, unpin = false }) {
+      if (!unpin) {
+        return { type: 'w', message: 'Операция отменена' };
+      }
+
       const res = await Req(`api/documents/${id}/${unpin}`, {
         method: 'delete'
       });
 
-      if (!res.ok)
-        return { type: 'e', message: 'Произошла ошибка при изменении' };
+      const content = await res.json()
 
-      return { type: 's', message: 'Файл отправлен в архи' };
+      if (!res.ok) {
+        return { type: 'e', message: 'Произошла ошибка при изменении' };
+      }
+      if (content.ban) {
+            return { type: 's', message: 'Файл отправлен в архив' };
+      }
+      return { type: 's', message: 'Файл возвращен из архива' };
     },
 
     async fetchFileById(id) {
