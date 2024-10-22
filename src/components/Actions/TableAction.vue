@@ -297,7 +297,7 @@ const getMarkInfo = async action => {
       mark => mark.id === action.mark_id
     );
 
-    state.objKolvoCreateInOperation = mark.kol - mark.quantity_shipped;
+    state.objKolvoCreateInOperation = mark.kol;
 
     state.loader = false;
   } catch (e) {
