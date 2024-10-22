@@ -6124,7 +6124,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.10.4': {}
 
-  '@sep-erp-server/zod-shared@0.0.38':
+  '@sep-erp-server/zod-shared@0.0.43':
     dependencies:
       lodash: 4.17.21
       zod: 3.23.8
