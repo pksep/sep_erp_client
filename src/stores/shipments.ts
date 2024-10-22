@@ -333,11 +333,17 @@ export const useShipmentStore = defineStore('shipments', {
      */
     async fetchAttributesForShipment(dto: GetAttributesDto) {
       const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
-        query: {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
           ...dto,
           attributes: JSON.stringify(dto.attributes)
-        }
+        })
       });
+
       return result;
     },
 
@@ -469,7 +475,8 @@ export const useShipmentStore = defineStore('shipments', {
         const productArticl = el?.shipments?.product?.articl;
         if (productArticl && el.number_complit) {
           return (
-            productArticl.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
+            productArticl.slice(0, str.length).toLowerCase() ==
+              str.toLowerCase() ||
             productArticl.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
             el.number_complit.slice(0, str.length).toLowerCase() ==
               str.toLowerCase() ||
