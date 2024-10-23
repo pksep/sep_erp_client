@@ -28,6 +28,7 @@
       </div>
 
       <TableAction
+        ref="tableActionRef"
         :responsibleUserId="state.responsibleUserId"
         :actions="state.actions"
         :type="state.type_object"
@@ -46,7 +47,7 @@
 <script setup lang="ts">
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableAction from '@/components/Actions/TableAction';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { random } from 'lodash';
 
@@ -62,6 +63,8 @@ const state = reactive({
   selectUserIndex: null
 });
 
+const tableActionRef = ref(null);
+
 /**
  * set_for_kits - Для выбора исполнителя для набора, передается с индексом
  * filter_responsible - пользователь по которому будут отсортированы наборы
@@ -73,6 +76,8 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 };
 
 const clearFilters = () => {
+  console.log('hello');
+  tableActionRef.value.clearMarksFilters();
   state.responsibleUserId = null;
   state.type_object = 1;
   filterType(1);
