@@ -246,6 +246,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   font-size: 14px;
   margin-top: 0;
   border: none;
+  height: 45vh;
   table-layout: fixed;
   & td {
     text-align: left;
@@ -261,8 +262,22 @@ table.table-yui-kit tr.table-yui-kit__tr {
   height: 58vh;
 }
 
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+  color: #1d2433;
+  font-size: 14px;
+}
+
+table.table-yui-kit > tbody > tr.table-yui-kit__tr {
+  cursor: pointer;
+}
+
 .ps__thumb-x,
 .ps__rail-x {
   display: none !important;
+}
+
+:global(.ps__thumb-y) {
+  min-height: 30px;
 }
 </style>

@@ -1301,12 +1301,16 @@ div.table-scroll-yui {
 }
 
 .button-yui-kit {
-    border: none;
-    height: 40px;
+  border: none;
+  height: 40px;
+  font-size: 14px;
+  &.small {
+    gap: 10px !important;
+  }
 }
 
-.button-yui-kit.small {
-  padding: 11px 13px;
+.table-yui-kit__td-search {
+  padding: 5px !important;
 }
 
 table.table-yui-kit {
@@ -1314,4 +1318,8 @@ table.table-yui-kit {
     width: initial;
     table-layout: fixed;
     margin-top: 0;
+}
+
+.button-yui-kit.small {
+  padding: 11.5px 13px;
 }
