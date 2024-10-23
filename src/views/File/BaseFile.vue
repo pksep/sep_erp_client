@@ -6,7 +6,7 @@
         <FileWindow
           @get-files-to-click="getFilesToClick"
           @db-push-file="dbPushFile"
-          @change-env="changeEnv"
+          @change-type-filter="changeBannedFilterType"
         />
         <div>
           <div class="base-file-page__dnd">
@@ -35,7 +35,7 @@
               <YButton
                 size="small"
                 :disabled="state.isDisabled"
-                v-if="state.nowType === 'ban'"
+                v-if="state.isBanCategory === fileWindowTypes.ban"
                 @click="changeBanned"
               >
                 <template v-slot:left-icon>
@@ -44,7 +44,7 @@
                 Вернуть из архива
               </YButton>
               <YButton
-                v-if="state.nowType !== 'ban'"
+                v-if="state.isBanCategory !== fileWindowTypes.ban"
                 @click="changeBanned"
                 size="small"
                 :disabled="state.isDisabled"
@@ -102,6 +102,7 @@ import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
+import { fileWindowTypes } from '@/components/FileBase/enums/enums';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -110,8 +111,8 @@ const state = reactive({
   changeType: 'Изменить тип',
   typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF', 'PDF'],
   targetLink: null,
-  nowType: 'all',
   docFiles: [],
+  isBanCategory: '',
   isChangeFolderFile: false,
   keyWhenModalGenerate: random(10, 999),
   keyWhenModalGenerateFileOpen: random(10, 999),
@@ -153,9 +154,9 @@ const unmount_promt = async res => {
   state.promtKeys = false;
 };
 
-const changeEnv = env => {
-  if (!env) return false;
-  state.nowType = env.nowType;
+const changeBannedFilterType = (val: fileWindowTypes): fileWindowTypes => {
+    if (!val) return fileWindowTypes.all;
+    state.isBanCategory = val
 };
 
 const getFilesToClick = file => {

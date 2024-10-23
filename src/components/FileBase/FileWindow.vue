@@ -2,8 +2,8 @@
   <div>
     <div class="file-window__filters">
       <YSwitch
-        :items="categoriesFiles"
-        @click="e => changeParams('', e.target)"
+        :items="state.typeFiles"
+        @change="({ index }) => changeParams('typeFilter', index)"
         class="file-window__switch"
         ref="allFilesLink"
       />
@@ -12,8 +12,8 @@
         width="354px"
         class="file-window__dropdown"
         :default-option="state.dropdownDefaultValue"
-        :options="state.categories"
-        @click="item => changeParams(item)"
+        :options="Object.values(state.categoriesMap)"
+        @click="item => changeParams('categoryFilter', item)"
       />
     </div>
 
@@ -48,46 +48,34 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { fileWindowTypes, currentParams } from './enums/enums';
 import { useFilesStore } from '@/stores/files';
 
-const categoriesFiles = ['Все', 'Архив', 'Без связи', 'Без типа'];
-
 const filesStore = useFilesStore();
-const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
-
-const categoriesMap = {
-  [currentParams.base]: 'Фильтрация по типу',
-  [currentParams.media]: 'Медиа (тип МД)',
-  [currentParams.constDoc]: 'Конструкторская документация (тип КД)',
-  [currentParams.sketch]: 'Чертежи (тип ЧЖ)',
-  [currentParams.dxf]: 'DXF',
-  [currentParams.pdf]: 'PDF',
-  [currentParams.relDoc]: 'Сопутствующие документы (тип СД)'
-};
-
-/*
-const categoriesNext = {
-    filter: [{
-       category: currentParams.base,
-       type: currentParams.base
-    }]
-}
-*/
+const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeTypeFilter']);
 
 const state = reactive({
   searchData: '',
   targetLink: null,
   nowType: 'all',
   searchFileType: '',
-  currentfilter: {
+  filterOptions: {
     category: '',
-    type: ''
+    typeFilter: ''
   },
-  //currentParam: '',
+  categoriesMap: {
+    [currentParams.base]: 'Фильтрация по типу',
+    [currentParams.media]: 'Медиа (тип МД)',
+    [currentParams.constDoc]: 'Конструкторская документация (тип КД)',
+    [currentParams.sketch]: 'Чертежи (тип ЧЖ)',
+    [currentParams.dxf]: 'DXF',
+    [currentParams.pdf]: 'PDF',
+    [currentParams.relDoc]: 'Сопутствующие документы (тип СД)'
+  },
+  currentParam: '',
   loader: false,
   isScrolling: false,
   currentPage: 1,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
-  categories: Object.values(categoriesMap),
+  typeFiles: ['Все', 'Архив', 'Без связи', 'Без типа'],
   dropdownDefaultValue: currentParams.base
 });
 
@@ -102,112 +90,44 @@ const dbPushFile = file => {
   emit('dbPushFile', file);
 };
 
-const fetchFiles = async () => {
+const fetchFiles = async filterOption => {
   filesStore.fetchFilesByParams({
     ban: state.nowType === 'ban' ? true : false,
     searchString: state.searchData,
     currentPage: state.currentPage,
-    currentParam: state.currentParam
+    filterOption
   });
 };
 
-const changeCategoriesType = async (item: string): Promise<void> => {
-  state.dropdownDefaultValue = currentParams.base;
-  for (const key in categoriesMap) {
-    if (categoriesMap[key] === item) {
-      if (key === currentParams.base) {
-        return await getType('all', null, false);
-      }
-      await getType(key, null, false);
-    }
-  }
-};
+const getCategory = (item: string): currentParams =>
+  Object.keys(state.categoriesMap).find(
+    key => state.categoriesMap[key] === item
+  );
 
-const getCategory = (item: string): currentParams => {
-  for (const key in categoriesMap) {
-    if (categoriesMap[key] === item) {
-      return key;
-    }
-  }
-};
+const getType = (index: number): fileWindowTypes =>
+  Object.values(fileWindowTypes)[index];
 
-const getType = (e): fileWindowTypes => {
-  scroll.value.scrollToTop();
-  state.searchData = '';
-  filesStore.clearAllFiles();
-  state.targetLink = e;
-
-  let types = fileWindowTypes.all;
-  switch (e.textContent) {
-    case 'Все':
-      types = fileWindowTypes.all;
-      break;
-    case 'Архив':
-      types = fileWindowTypes.ban;
-      break;
-    case 'Без связи':
-      types = fileWindowTypes.noTies;
-      break;
-    case 'Без типа':
-      types = fileWindowTypes.nonType;
-      break;
-    default:
-      break;
+const changeParams = async (type, val): Promise<void> => {
+  if (type === 'categoryFilter') {
+    state.filterOptions.category = getCategory(val);
   }
 
-  return types;
-};
+  if (type === 'typeFilter') {
+    state.filterOptions.typeFilter = getType(val);
+  }
 
-const changeParams = async (item, e = state.targetLink): Promise<void> => {
-  const types = getType(e);
-  const category = getCategory(item);
-  if (state.currentParam === types) return;
+  emit('changeTypeFilter', state.filterOptions.typeFilter);
+
   state.loader = true;
-  emit('changeEnv', { nowType: state.nowType });
-  await fetchFiles();
-  state.loader = false;
-};
-
-/*
-const getType = async (
-  types,
-  e = state.targetLink,
-  isSwitch = true
-): Promise<void> => {
   scroll.value.scrollToTop();
-
-  if (state.currentParam === types) return;
-  state.loader = true;
-  filesStore.clearAllFiles();
-  state.searchData = '';
-  state.targetLink = e;
-
   state.currentPage = 1;
-  console.log(types)
-  switch (types) {
-    case fileWindowTypes.all:
-      state.nowType = fileWindowTypes.all;
-      state.currentParam = fileWindowTypes.all;
-      break;
-    case fileWindowTypes.ban:
-      state.nowType = fileWindowTypes.ban;
-      state.currentParam = fileWindowTypes.ban;
-      break;
-    case currentParams.pdf:
-      state.nowType = fileWindowTypes.typesFile;
-      state.currentParam = currentParams.pdf;
-      break;
-    default:
-      state.nowType = fileWindowTypes.typesFile;
-      state.currentParam = types;
-      break;
-  }
-
-  emit('changeEnv', { nowType: state.nowType });
-  await fetchFiles();
+  state.searchData = '';
+  filesStore.clearAllFiles();
+  await fetchFiles(
+    state.filterOptions
+  );
   state.loader = false;
 };
-*/
 
 const keySearch = async str => {
   if (str === state.searchData) return;
