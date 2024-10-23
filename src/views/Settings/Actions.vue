@@ -76,7 +76,6 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 };
 
 const clearFilters = () => {
-  console.log('hello');
   tableActionRef.value.clearMarksFilters();
   state.responsibleUserId = null;
   state.type_object = 1;

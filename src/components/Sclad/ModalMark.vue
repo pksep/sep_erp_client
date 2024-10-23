@@ -418,12 +418,26 @@ onMounted(async () => {
     state.izd.kolvo_shipments - state.izd.kolvo_create
   );
   // Максимальное число которое может быть выполнено
-  state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
 
   // Количество сделанных по операции
   state.objKolvoCreateInOperation = countCreate;
   // Количество всех сделанных по заказу
   state.objKolvoAll = actualCreateByOrder;
+
+  if (props.markId) {
+    state.objMaxDet = moreMinusNum(
+      state.objKolvoAll -
+        state.izd.current.marks
+          .filter(mark => mark.id !== Number(props.markId))
+          .reduce((sum, mark) => {
+            if (!mark.brak && !mark.ban)
+              sum += moreMinusNum(mark.kol - mark.quantity_shipped);
+            return sum;
+          }, 0)
+    );
+  } else {
+    state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+  }
 
   state.operation_id = state.izd.operation_id || state.izd.current.id;
 
