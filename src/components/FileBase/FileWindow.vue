@@ -3,7 +3,7 @@
     <div class="file-window__filters">
       <YSwitch
         :items="categoriesFiles"
-        @click="e => getType('all', e.target)"
+        @click="e => changeParams('', e.target)"
         class="file-window__switch"
         ref="allFilesLink"
       />
@@ -13,7 +13,7 @@
         class="file-window__dropdown"
         :default-option="state.dropdownDefaultValue"
         :options="state.categories"
-        @click="item => changeCategoriesType(item)"
+        @click="item => changeParams(item)"
       />
     </div>
 
@@ -65,17 +65,23 @@ const categoriesMap = {
 
 /*
 const categoriesNext = {
-    filter: {
-        [currentParams.base]: {}
-    }
+    filter: [{
+       category: currentParams.base,
+       type: currentParams.base
+    }]
 }
 */
+
 const state = reactive({
   searchData: '',
   targetLink: null,
   nowType: 'all',
   searchFileType: '',
-  currentParam: '',
+  currentfilter: {
+    category: '',
+    type: ''
+  },
+  //currentParam: '',
   loader: false,
   isScrolling: false,
   currentPage: 1,
@@ -117,35 +123,58 @@ const changeCategoriesType = async (item: string): Promise<void> => {
   }
 };
 
+const getCategory = (item: string): currentParams => {
+  for (const key in categoriesMap) {
+    if (categoriesMap[key] === item) {
+      return key;
+    }
+  }
+};
+
+const getType = (e): fileWindowTypes => {
+  scroll.value.scrollToTop();
+  state.searchData = '';
+  filesStore.clearAllFiles();
+  state.targetLink = e;
+
+  let types = fileWindowTypes.all;
+  switch (e.textContent) {
+    case 'Все':
+      types = fileWindowTypes.all;
+      break;
+    case 'Архив':
+      types = fileWindowTypes.ban;
+      break;
+    case 'Без связи':
+      types = fileWindowTypes.noTies;
+      break;
+    case 'Без типа':
+      types = fileWindowTypes.nonType;
+      break;
+    default:
+      break;
+  }
+
+  return types;
+};
+
+const changeParams = async (item, e = state.targetLink): Promise<void> => {
+  const types = getType(e);
+  const category = getCategory(item);
+  if (state.currentParam === types) return;
+  state.loader = true;
+  emit('changeEnv', { nowType: state.nowType });
+  await fetchFiles();
+  state.loader = false;
+};
+
+/*
 const getType = async (
   types,
   e = state.targetLink,
   isSwitch = true
 ): Promise<void> => {
   scroll.value.scrollToTop();
-
-  if (isSwitch) {
-    switch (e.textContent) {
-      case 'Все':
-        types = fileWindowTypes.all;
-        state.dropdownDefaultValue = state.categories[0];
-        break;
-      case 'Архив':
-        types = fileWindowTypes.ban;
-        state.dropdownDefaultValue = state.categories[0];
-        break;
-      case 'Без связи':
-        types = fileWindowTypes.noTies;
-        state.dropdownDefaultValue = state.categories[0];
-        break;
-      case 'Без типа':
-        types = fileWindowTypes.nonType;
-        state.dropdownDefaultValue = state.categories[0];
-        break;
-      default:
-        break;
-    }
-  }
 
   if (state.currentParam === types) return;
   state.loader = true;
@@ -154,6 +183,7 @@ const getType = async (
   state.targetLink = e;
 
   state.currentPage = 1;
+  console.log(types)
   switch (types) {
     case fileWindowTypes.all:
       state.nowType = fileWindowTypes.all;
@@ -177,6 +207,7 @@ const getType = async (
   await fetchFiles();
   state.loader = false;
 };
+*/
 
 const keySearch = async str => {
   if (str === state.searchData) return;
