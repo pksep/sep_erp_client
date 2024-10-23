@@ -196,11 +196,13 @@ const setProvider = (provider, e) => {
 }
 
 .node-table__tables {
-  width: 100%;
+  width: 94.5%;
   overflow: hidden;
   max-height: 250px;
+  margin: 15px;
   height: auto;
   margin-top: 20px;
+  margin-bottom: 0;
   & th {
     width: 40em;
   }
@@ -274,41 +276,40 @@ table.table-yui-kit th.table-yui-kit__th {
   align-self: center;
 }
 
-details.details-yui-kit {
+summary.details-yui-kit__summary {
   padding: 18px 15px;
+  list-style: none;
+  background: #f9fbff;
   border-radius: 5px;
   margin-bottom: 0.625rem;
   color: #6498ec;
-  background: #f9fbff;
   &:hover {
     cursor: pointer;
     background: #f4f8ff;
   }
-}
-
-summary.details-yui-kit__summary {
-  list-style: none;
   display: grid;
   justify-content: center;
   grid-template-columns: 1fr 0.1fr;
-  svg.chevron-up {
+  & svg.chevron-up {
     pointer-events: none;
     display: none;
   }
-  svg.chevron-down {
+  & svg.chevron-down {
     pointer-events: none;
     justify-self: end;
   }
 }
 
 details.details-yui-kit[open] {
-  padding: 15px;
-  summary.details-yui-kit__summary {
-    svg.chevron-up {
+  background: #f9fbff;
+  border-radius: 5px;
+  padding-bottom: 15px;
+  & summary.details-yui-kit__summary {
+    & svg.chevron-up {
       display: block;
       justify-self: end;
     }
-    svg.chevron-down {
+    & svg.chevron-down {
       display: none;
     }
   }
