@@ -3,7 +3,7 @@
   <div class="instruments__switch">
     <YSwitch
       class="instruments__switch-block"
-      :items="instruments"
+      :items="state.instruments"
       @click="e => instansTools(e.target)"
     />
   </div>
@@ -67,8 +67,6 @@ const emits = defineEmits(['click']);
 
 const instrumentStore = useInstrumentStore();
 
-const instruments = ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'];
-
 const state = reactive({
   loader: false,
   typeId: null,
@@ -80,6 +78,7 @@ const state = reactive({
     isSortedByOwn: false
   },
   isDisabled: true,
+  instruments: ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'],
   unmountPagination: {
     type: null,
     subType: null,
@@ -159,7 +158,7 @@ const clearInstrument = () => {
 };
 
 const instansTools = li =>
-  (state.instanceType = instruments.indexOf(li.textContent));
+  (state.instanceType = state.instruments.indexOf(li.textContent));
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 
@@ -216,7 +215,7 @@ const paginationFunction = {
 <style scoped>
 .instruments__switch {
   display: flex;
-  &.instruments__switch-block {
+  & .instruments__switch-block {
     gap: 6px;
     font-size: 14px;
   }

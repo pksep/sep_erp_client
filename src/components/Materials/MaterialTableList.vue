@@ -3,8 +3,8 @@
   <div class="material-switch">
     <YSwitch
       class="material-switch__block"
-      :items="materialCategory"
-      @click="e => instansMaterial(e.target.textContent)"
+      :items="state.materialCategory"
+      @change="({ value }) => instansMaterial(value)"
     />
   </div>
   <div class="material-tables">
@@ -83,13 +83,6 @@ import { IMaterialTableListProps } from '@/components/Materials/interfaces/inter
 
 const materialStore = useMaterialStore();
 
-const materialCategory = [
-  'Все',
-  'Материалы для деталей',
-  'Покупные детали',
-  'Расходные материалы'
-];
-
 const { defaultInstans } = withDefaults(
   defineProps<IMaterialTableListProps>(),
   { defaultInstans: 0 }
@@ -121,6 +114,13 @@ const state = reactive({
   instansLet: defaultInstans,
   loader: false,
   material: null,
+  materialCategory: [
+  'Все',
+  'Материалы для деталей',
+  'Покупные детали',
+  'Расходные материалы'
+    ],
+
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   activated: false,
@@ -146,7 +146,7 @@ const instansMaterial = instans => {
   state.selectEntities.typeId = null;
   state.subTypeId = null;
   state.material = null;
-  state.instansLet = materialCategory.indexOf(instans);
+  state.instansLet = state.materialCategory.indexOf(instans);
 };
 
 const clearSubtypeMaterial = () => {

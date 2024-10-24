@@ -183,6 +183,12 @@ const paginationFunction = {
     updateFunction.inventary(state.unmountPagination.inventary);
   }
 };
+
+onMounted(async () => {
+  state.loader = true;
+  inventary.clearCascheMaterial();
+  state.loader = false;
+});
 </script>
 
 <style scoped>

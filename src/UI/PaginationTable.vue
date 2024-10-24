@@ -246,6 +246,10 @@ div.table-yui-kit__border {
   overflow: clip !important;
 }
 
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+}
+
 :global(table.table-yui-kit) {
   height: 60vh;
 }
