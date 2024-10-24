@@ -265,7 +265,7 @@ const returnStatus = oper => {
 };
 
 const returnStatusMarks = mark => {
-  if (mark.brak) return 'delete_operation';
+  return mark.brak ? 'delete_operation' : '';
 };
 
 const openMark = markId => {

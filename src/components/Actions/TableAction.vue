@@ -275,6 +275,11 @@ watch(
   }
 );
 
+const clearMarksFilters = () => {
+  state.searchString = '';
+  state.selectedOperation = { name: 'Все операции', id: null };
+};
+
 const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
 };
@@ -443,6 +448,10 @@ onUnmounted(() => {
       scrollRef.value.removeEventListener('scroll', callPagination);
     }
   });
+});
+
+defineExpose({
+  clearMarksFilters
 });
 </script>
 
