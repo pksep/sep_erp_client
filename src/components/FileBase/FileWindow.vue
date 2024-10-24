@@ -123,9 +123,7 @@ const changeParams = async (type, val): Promise<void> => {
   state.currentPage = 1;
   state.searchData = '';
   filesStore.clearAllFiles();
-  await fetchFiles(
-    state.filterOptions
-  );
+  await fetchFiles(state.filterOptions);
   state.loader = false;
 };
 

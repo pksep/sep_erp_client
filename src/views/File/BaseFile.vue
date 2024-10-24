@@ -155,8 +155,8 @@ const unmount_promt = async res => {
 };
 
 const changeBannedFilterType = (val: fileWindowTypes): fileWindowTypes => {
-    if (!val) return fileWindowTypes.all;
-    state.isBanCategory = val
+  if (!val) return fileWindowTypes.all;
+  state.isBanCategory = val;
 };
 
 const getFilesToClick = file => {
