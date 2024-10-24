@@ -12,9 +12,9 @@
             </p>
           </div>
         </div>
-        <p v-if="parametrs.parent" class="name_parg">
+        <p v-if="parametrs.parent">
           <span style="font-weight: bold">Тип: </span>
-          <span>{{ parametrs.parent.name }}</span>
+          <span npo-copy>{{ parametrs.parent.name }}</span>
         </p>
         <div v-if="parametrs.inventary == 'PODTYPE'">
           <h3>{{ state.titleapp }} подтипа непроизв. техники и инвентаря</h3>

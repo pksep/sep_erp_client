@@ -8,7 +8,7 @@
       </div>
       <div>
         <strong>Напименование: </strong><br />
-        <span class="name_parg">{{ state.setObject?.name }}</span>
+        <span npo-copy>{{ state.setObject?.name }}</span>
       </div>
     </div>
 

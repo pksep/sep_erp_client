@@ -11,8 +11,9 @@
         <span>Выбранное изделие: </span>
         <span
           v-if="state.select_product && !state.is_not_product"
-          class="select_span_href name_parg"
+          class="select_span_href"
           @click="openIzd(state.select_product)"
+          npo-copy
           >{{ sliceNameHandle(state.select_product.name) }}</span
         >
         <label v-else for="is_not_product">Заказ без изделия:</label>

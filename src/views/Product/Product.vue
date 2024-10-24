@@ -23,13 +23,15 @@
     <div class="right_info_block" v-if="state.selecteProduct">
       <h3>Краткая Информация о изделии</h3>
       <div class="block">
-        <p class="name_parg">
+        <p>
           <span class="title_span">Наименование: </span>
-          <span style="font-weight: bold">{{ state.selecteProduct.name }}</span>
+          <span style="font-weight: bold" npo-copy>{{
+            state.selecteProduct.name
+          }}</span>
         </p>
-        <p class="name_parg">
+        <p>
           <span class="title_span">Артикул: </span>
-          <span style="font-weight: bold">{{
+          <span style="font-weight: bold" npo-copy>{{
             state.selecteProduct.articl
           }}</span>
         </p>
@@ -58,17 +60,17 @@
             :type_izd="'izd'"
           />
         </div>
-        <div v-if="state.selecteProduct.characteristic" class="name_parg">
+        <div v-if="state.selecteProduct.characteristic">
           <h3>Характеристики</h3>
           <p v-for="har in state.selecteProduct.characteristic" :key="har">
-            <span>{{ har?.name }}({{ har?.ez }}): </span>
+            <span npo-copy>{{ har?.name }}({{ har?.ez }}): </span>
             <span style="font-weight: bold">{{ har?.znach }} </span>
           </p>
         </div>
         <div v-if="state.selecteProduct.parametrs">
           <h3>Параметры</h3>
           <p v-for="par in state.selecteProduct.parametrs" :key="par">
-            <span>{{ par?.name }}({{ par?.ez }}): </span>
+            <span npo-copy>{{ par?.name }}({{ par?.ez }}): </span>
             <span style="font-weight: bold">{{ par?.znach }} </span>
           </p>
         </div>

@@ -6,13 +6,13 @@
         <div>
           <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
             <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
-            <p class="name_parg">
+            <p>
               <strong>Наименование: </strong>
-              <span>{{ item?.cbed?.name }}</span>
+              <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
-            <p class="name_parg">
+            <p>
               <strong>Обозначение: </strong>
-              <span>{{ item?.cbed?.designation }}</span>
+              <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
             <h3>Скомплектованные наборы</h3>

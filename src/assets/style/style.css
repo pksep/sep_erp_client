@@ -252,9 +252,7 @@
   user-select: none;
 }
 
-.name_parg {
-  white-space: pre-wrap;
-}
+
 
 table td {
   font-size: 14px;
@@ -1258,6 +1256,7 @@ textarea {
 *[npo-copy] {
   cursor: pointer;
   user-select: text;
+  white-space: pre-wrap;
 }
 
 *[npo-copy]:hover {

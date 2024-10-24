@@ -5,8 +5,10 @@
       <div :style="hiddens">
         <div>
           <h3>История изменений</h3>
-          <p class="name_parg">
-            <span style="font-weight: bold">&nbsp;{{ props.name }}</span>
+          <p>
+            <span style="font-weight: bold" npo-copy
+              >&nbsp;{{ props.name }}</span
+            >
           </p>
           <div
             v-if="state.getActions.length"

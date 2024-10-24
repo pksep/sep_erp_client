@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов1</h3>
-        <p v-if="props.izd" class="name_parg">
+        <p v-if="props.izd" npo-copy>
           Для
           <strong>Материала:</strong>
           {{ izd?.name }}

@@ -29,9 +29,9 @@
     <div class="right_info_block" v-if="state.getOneNameInstrument?.name">
       <div class="block">
         <h3>Краткая Информация о инструменте или оснастки</h3>
-        <p class="name_parg">
+        <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.getOneNameInstrument.name }}</span>
+          ><span npo-copy>{{ state.getOneNameInstrument.name }}</span>
         </p>
         <MediaSlider
           v-if="state.getOneNameInstrument.documents.length"

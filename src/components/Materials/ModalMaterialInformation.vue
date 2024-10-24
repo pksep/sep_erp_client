@@ -9,9 +9,9 @@
         >
           <div class="block">
             <h3>Краткая Информация об Материале</h3>
-            <p class="name_parg">
+            <p>
               <span class="title_span">Наименование: </span
-              ><span>{{ state.getOneMaterial.name }}</span>
+              ><span npo-copy>{{ state.getOneMaterial.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"

@@ -27,9 +27,9 @@
     <div class="right_info_block" v-if="state.getOneInventary?.name">
       <div class="block">
         <h3>Краткая Информация</h3>
-        <p class="name_parg">
+        <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.getOneInventary.name }}</span>
+          ><span npo-copy>{{ state.getOneInventary.name }}</span>
         </p>
         <MediaSlider
           v-if="state.getOneInventary?.documents?.length"

@@ -25,7 +25,7 @@
               <span class="tooltiptext">Сотрудник в системе</span>
             </span>
           </span>
-          <span class="role name_parg">
+          <span class="role" npo-copy>
             {{ state.getAuth?.role?.name || '' }}
           </span>
         </p>

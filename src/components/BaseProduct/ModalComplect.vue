@@ -22,13 +22,11 @@
                 <div>
                   <h3>
                     Наименование:
-                    <strong class="name_parg">{{ state.entity.name }}</strong>
+                    <strong npo-copy>{{ state.entity.name }}</strong>
                   </h3>
                   <h3>
                     Обозначение:
-                    <strong class="name_parg">{{
-                      state.entity.designation
-                    }}</strong>
+                    <strong npo-copy>{{ state.entity.designation }}</strong>
                   </h3>
                 </div>
                 <button

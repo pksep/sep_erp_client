@@ -46,9 +46,11 @@
     <div class="right_info_block" v-if="state.selectedCbEd">
       <h3>Краткая Информация о сборочной единице</h3>
       <div class="block">
-        <p class="name_parg">
+        <p>
           <span class="title_span">Наименование: </span
-          ><span style="font-weight: bold">{{ state.selectedCbEd.name }}</span>
+          ><span style="font-weight: bold" npo-copy>{{
+            state.selectedCbEd.name
+          }}</span>
         </p>
         <p>
           <span class="title_span">Обозначение: </span
@@ -82,23 +84,15 @@
         </div>
         <div v-if="state.selectedCbEd.characteristic">
           <h3>Характеристики</h3>
-          <p
-            v-for="har in state.selectedCbEd.characteristic"
-            :key="har"
-            class="name_parg"
-          >
-            <span>{{ har.name }}({{ har.ez }}): </span>
+          <p v-for="har in state.selectedCbEd.characteristic" :key="har">
+            <span npo-copy>{{ har.name }}({{ har.ez }}): </span>
             <span style="font-weight: bold">{{ har.znach }} </span>
           </p>
         </div>
         <div v-if="state.selectedCbEd.parametrs">
           <h3>Параметры</h3>
-          <p
-            v-for="par in state.selectedCbEd.parametrs"
-            :key="par"
-            class="name_parg"
-          >
-            <span>{{ par.name }}({{ par.ez }}): </span>
+          <p v-for="par in state.selectedCbEd.parametrs" :key="par">
+            <span npo-copy>{{ par.name }}({{ par.ez }}): </span>
             <span style="font-weight: bold">{{ par.znach }} </span>
           </p>
         </div>

@@ -6,13 +6,13 @@
         <div class="right_info_block">
           <h3>Краткая Информация о Сборочной Единице</h3>
           <div class="block" v-if="state.selectedCbEd">
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Наименование: </strong
               ><span npo-copy npo-copy-content>{{
                 state.selectedCbEd.name
               }}</span>
             </p>
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Обозначение: </strong
               ><span npo-copy npo-copy-content>{{
                 state.selectedCbEd.designation

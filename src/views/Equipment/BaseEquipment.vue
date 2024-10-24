@@ -27,9 +27,9 @@
     <div class="right_info_block" v-if="state.equipment?.name">
       <div class="block">
         <h3>Краткая Информация об оборудовании</h3>
-        <p class="name_parg">
+        <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.equipment?.name }}</span>
+          ><span npo-copy>{{ state.equipment?.name }}</span>
         </p>
         <MediaSlider
           v-if="state.equipment?.documents?.length"

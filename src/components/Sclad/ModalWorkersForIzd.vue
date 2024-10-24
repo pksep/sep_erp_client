@@ -4,13 +4,13 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <div class="block">
-          <p class="name_parg">
+          <p>
             <span>Обозначение: </span
-            ><strong>{{ props.izd?.designation }}</strong>
+            ><strong npo-copy>{{ props.izd?.designation }}</strong>
           </p>
           <p>
             <span>Наименование: </span
-            ><strong class="name_parg">{{ props.izd?.name }}</strong>
+            ><strong npo-copy>{{ props.izd?.name }}</strong>
           </p>
           <p>
             <span>Всего заказано: </span

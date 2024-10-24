@@ -12,17 +12,17 @@
               <span>{{ props.treatment?.id || '-' }}</span>
             </p>
 
-            <p class="name_parg">
+            <p npo-copy>
               <span>{{
                 type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
               }}</span>
-              <span v-if="props.treatment?.detal?.name">{{
+              <span npo-copy v-if="props.treatment?.detal?.name">{{
                 props.treatment.detal?.name
               }}</span>
-              <span v-else-if="props.treatment?.cbed?.name">{{
+              <span npo-copy v-else-if="props.treatment?.cbed?.name">{{
                 props.treatment.cbed?.name
               }}</span>
-              <span v-else-if="props.treatment?.product?.name">{{
+              <span npo-copy v-else-if="props.treatment?.product?.name">{{
                 props.treatment.product?.name
               }}</span>
             </p>
