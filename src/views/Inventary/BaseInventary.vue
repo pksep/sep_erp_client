@@ -27,7 +27,7 @@
     <div class="right_info_block" v-if="state.getOneInventary?.name">
       <div class="block">
         <h3>Краткая Информация</h3>
-        <p>
+        <p class="name_parg">
           <span class="title_span">Наименование: </span
           ><span>{{ state.getOneInventary.name }}</span>
         </p>

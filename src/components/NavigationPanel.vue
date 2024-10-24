@@ -17,7 +17,7 @@
       :class="inx == 0 ? 'links link_gradient' : 'links'"
     >
       <span
-        class="span_name active-span first_span"
+        class="span_name active-span name_parg first_span"
         v-if="inx == 0"
         ref="firstSpan"
         @click="e => pushNavigate(nav.path, inx)"
@@ -25,7 +25,7 @@
         {{ nav.name }}
       </span>
       <span
-        class="span_name"
+        class="span_name name_parg"
         v-if="inx != 0"
         @click="e => pushNavigate(nav.path, inx)"
         >{{ nav.name }}</span

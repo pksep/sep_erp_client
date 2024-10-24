@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>
+        <h3 class="name_parg">
           Накладная
           {{ state.waybill?.name }}
         </h3>

@@ -27,7 +27,7 @@
     <div class="right_info_block" v-if="state.equipment?.name">
       <div class="block">
         <h3>Краткая Информация об оборудовании</h3>
-        <p>
+        <p class="name_parg">
           <span class="title_span">Наименование: </span
           ><span>{{ state.equipment?.name }}</span>
         </p>

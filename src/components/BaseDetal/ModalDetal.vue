@@ -54,7 +54,7 @@
               </p>
               <p>
                 <span>Материал:</span>
-                <span class="bold">{{
+                <span class="bold name_parg">{{
                   state.mat_zag ? state.mat_zag.name : ''
                 }}</span>
               </p>

@@ -12,6 +12,7 @@
                 v-for="operation in state.getTypeOperations"
                 :key="operation"
                 :value="operation.id"
+                class="name_parg"
               >
                 {{ operation.name }}
               </option>

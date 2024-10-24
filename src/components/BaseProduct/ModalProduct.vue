@@ -48,6 +48,7 @@
               <h3>Характеристики</h3>
               <div>
                 <p
+                  class="name_parg"
                   v-for="har in state.selectedProduct.characteristic"
                   :key="har"
                 >
@@ -58,7 +59,11 @@
             </div>
             <div v-if="state.selectedProduct.parametrs">
               <h3>Параметры</h3>
-              <p v-for="par in state.selectedProduct.parametrs" :key="par">
+              <p
+                v-for="par in state.selectedProduct.parametrs"
+                :key="par"
+                class="name_parg"
+              >
                 <span>{{ par?.name }}({{ par?.ez }}): </span>
                 <span style="font-weight: bold">{{ par?.znach }} </span>
               </p>

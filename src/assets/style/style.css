@@ -252,6 +252,10 @@
   user-select: none;
 }
 
+.name_parg {
+  white-space: pre-wrap;
+}
+
 table td {
   font-size: 14px;
 }

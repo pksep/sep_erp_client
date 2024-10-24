@@ -47,7 +47,7 @@
                         v-for="rek in state.obj.rekvisit"
                         :key="rek"
                       >
-                        <th>{{ rek.name }}</th>
+                        <th class="name_parg">{{ rek.name }}</th>
                         <td>{{ rek.description }}</td>
                       </tr>
                     </tbody>

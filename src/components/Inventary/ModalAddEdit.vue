@@ -12,7 +12,7 @@
             </p>
           </div>
         </div>
-        <p v-if="parametrs.parent">
+        <p v-if="parametrs.parent" class="name_parg">
           <span style="font-weight: bold">Тип: </span>
           <span>{{ parametrs.parent.name }}</span>
         </p>

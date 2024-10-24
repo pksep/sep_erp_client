@@ -9,7 +9,7 @@
         <span>Выбранное изделие: </span>
         <span
           v-if="state.select_product && !state.is_not_product"
-          class="select_span_href"
+          class="select_span_href name_parg"
           @click="openIzd(state.select_product)"
           >{{ sliceName(state.select_product.name, 32) }}</span
         >
@@ -50,7 +50,7 @@
         <span class="hover"
           >Покупатель: {{ state.getOneShipments?.buyerId }}
         </span>
-        <span v-if="state.getOneShipments?.buyer?.name">{{
+        <span class="name_parg" v-if="state.getOneShipments?.buyer?.name">{{
           state.getOneShipments?.buyer?.name
         }}</span>
         <span class="tooltip" v-else>

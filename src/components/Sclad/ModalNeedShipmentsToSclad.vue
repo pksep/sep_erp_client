@@ -6,13 +6,13 @@
         <div>
           <h3>Принадлежность</h3>
 
-          <p>
+          <p class="name_parg">
             <strong
               >{{ props.type === 'detal' ? 'Деталь' : 'Сборка' }}:
             </strong>
             {{ state.izd?.name }}
           </p>
-          <p>
+          <p class="name_parg">
             <strong>Обозначение: </strong>
             {{ state.izd?.designation }}
           </p>

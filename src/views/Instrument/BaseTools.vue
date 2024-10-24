@@ -29,7 +29,7 @@
     <div class="right_info_block" v-if="state.getOneNameInstrument?.name">
       <div class="block">
         <h3>Краткая Информация о инструменте или оснастки</h3>
-        <p>
+        <p class="name_parg">
           <span class="title_span">Наименование: </span
           ><span>{{ state.getOneNameInstrument.name }}</span>
         </p>

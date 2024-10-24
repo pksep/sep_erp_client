@@ -23,11 +23,11 @@
     <div class="right_info_block" v-if="state.selecteProduct">
       <h3>Краткая Информация о изделии</h3>
       <div class="block">
-        <p>
+        <p class="name_parg">
           <span class="title_span">Наименование: </span>
           <span style="font-weight: bold">{{ state.selecteProduct.name }}</span>
         </p>
-        <p>
+        <p class="name_parg">
           <span class="title_span">Артикул: </span>
           <span style="font-weight: bold">{{
             state.selecteProduct.articl
@@ -58,7 +58,7 @@
             :type_izd="'izd'"
           />
         </div>
-        <div v-if="state.selecteProduct.characteristic">
+        <div v-if="state.selecteProduct.characteristic" class="name_parg">
           <h3>Характеристики</h3>
           <p v-for="har in state.selecteProduct.characteristic" :key="har">
             <span>{{ har?.name }}({{ har?.ez }}): </span>

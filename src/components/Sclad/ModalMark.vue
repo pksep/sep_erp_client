@@ -36,7 +36,7 @@
               }}</span>
             </p>
           </div>
-          <p>
+          <p class="name_parg">
             <span>Операция: </span>
             <span class="small_hide" v-if="state.izd?.before"
               >{{

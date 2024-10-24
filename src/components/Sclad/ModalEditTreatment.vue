@@ -12,7 +12,7 @@
               <span>{{ props.treatment?.id || '-' }}</span>
             </p>
 
-            <p>
+            <p class="name_parg">
               <span>{{
                 type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
               }}</span>

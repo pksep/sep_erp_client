@@ -67,7 +67,7 @@
             </button>
           </div>
         </div>
-        <p v-if="props.parametrs.parent">
+        <p v-if="props.parametrs.parent" class="name_parg">
           <span style="font-weight: bold">Тип: </span
           ><span>{{ props.parametrs.parent.name }}</span>
         </p>

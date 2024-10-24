@@ -6,11 +6,11 @@
         <div>
           <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
             <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
-            <p>
+            <p class="name_parg">
               <strong>Наименование: </strong>
               <span>{{ item?.cbed?.name }}</span>
             </p>
-            <p>
+            <p class="name_parg">
               <strong>Обозначение: </strong>
               <span>{{ item?.cbed?.designation }}</span>
             </p>

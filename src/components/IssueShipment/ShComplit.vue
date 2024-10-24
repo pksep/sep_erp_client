@@ -1,7 +1,7 @@
 <template>
   <div v-if="state.shipments">
     <div class="block head_block">
-      <p>
+      <p class="name_parg">
         <span
           ><strong>№ Заказа: </strong> {{ state.number_order || '-' }}
         </span>

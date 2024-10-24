@@ -11,7 +11,7 @@
         <span>Выбранное изделие: </span>
         <span
           v-if="state.select_product && !state.is_not_product"
-          class="select_span_href"
+          class="select_span_href name_parg"
           @click="openIzd(state.select_product)"
           >{{ sliceNameHandle(state.select_product.name) }}</span
         >

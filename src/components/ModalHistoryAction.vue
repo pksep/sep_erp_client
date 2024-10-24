@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <div>
           <h3>История изменений</h3>
-          <p>
+          <p class="name_parg">
             <span style="font-weight: bold">&nbsp;{{ props.name }}</span>
           </p>
           <div
