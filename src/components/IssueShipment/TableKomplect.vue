@@ -1,184 +1,201 @@
 <template>
   <div class="table-scroll">
     <table id="tableshipments">
-      <tr :class="props.fixed_table">
-        <th v-if="props.cheked_show" id="check">
-          <unicon name="check" fill="royalblue" />
-        </th>
-        <th v-if="props.remove_show" id="check">
-          <unicon name="glass-tea" fill="#ee0942d0" width="20" />
-        </th>
-        <th>№</th>
-        <th>Заказ</th>
-        <th class="fix_size">Артикул изделия</th>
-        <th class="fix_size">Наименование изделия</th>
-        <th class="fix_size" id="complect">Комплектация/особенности заказа</th>
-        <th>Кол-во, шт.</th>
-        <th>Кол-во, дней</th>
-        <th>Осталось дней</th>
-        <th class="fix_size">Основание</th>
-        <th class="fix_size">Покупатель</th>
-        <th class="fix_size">Ур. комплектации</th>
-        <th class="fix_size">Готовность к отгрузке в %</th>
-        <th>Статус</th>
-        <th>Дата План. отгрузки</th>
-        <th>Дата Факт. отгрузки</th>
-        <th>Н/Ч требуется</th>
-        <th>Н/Ч выполнено</th>
-        <th>Н/Ч осталось</th>
-        <th class="fix_size" id="description">Примечание</th>
-      </tr>
-      <tr v-if="props.is_search">
-        <th colspan="4">
-          <Search
-            :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
-            @unmount="keySearch"
-          />
-        </th>
-        <th colspan="15"></th>
-      </tr>
-      <tr
-        v-for="(shipments, inx) of props.shipmentsArr"
-        :key="shipments?.id"
-        :class="
-          'td-row ' + (shipments.id == props.select_sh ? 'td-row-all' : '')
-        "
-        @click="
-          e => setShipments(shipments, (e.target as HTMLElement).parentElement)
-        "
-        @dblclick="openShipmentsModal(shipments)"
-      >
-        <td v-if="props.cheked_show" id="check">
-          <div
-            class="center_block checkbox_parent"
-            style="border: none; border-bottom: 1px solid #e4e4e4ce"
+      <thead>
+        <tr :class="props.fixed_table">
+          <th v-if="props.cheked_show" id="check">
+            <unicon name="check" fill="royalblue" />
+          </th>
+          <th v-if="props.remove_show" id="check">
+            <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+          </th>
+          <th>№</th>
+          <th>Заказ</th>
+          <th class="fix_size">Артикул изделия</th>
+          <th class="fix_size">Наименование изделия</th>
+          <th class="fix_size" id="complect">
+            Комплектация/особенности заказа
+          </th>
+          <th>Кол-во, шт.</th>
+          <th>Кол-во, дней</th>
+          <th>Осталось дней</th>
+          <th class="fix_size">Основание</th>
+          <th class="fix_size">Покупатель</th>
+          <th class="fix_size">Ур. комплектации</th>
+          <th class="fix_size">Готовность к отгрузке в %</th>
+          <th>Статус</th>
+          <th>Дата план. отгрузки</th>
+          <th>Дата Факт. отгрузки</th>
+          <th>Н/Ч требуется</th>
+          <th>Н/Ч выполнено</th>
+          <th>Н/Ч осталось</th>
+          <th class="fix_size" id="description">Примечание</th>
+        </tr>
+        <tr v-if="props.is_search">
+          <th colspan="4">
+            <Search
+              :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
+              @unmount="keySearch"
+            />
+          </th>
+          <th colspan="15"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="(shipments, inx) of props.shipmentsArr"
+          :key="shipments?.id"
+          :class="
+            'td-row ' + (shipments.id == props.select_sh ? 'td-row-all' : '')
+          "
+          @click="
+            e =>
+              setShipments(shipments, (e.target as HTMLElement).parentElement)
+          "
+          @dblclick="openShipmentsModal(shipments)"
+        >
+          <td v-if="props.cheked_show" id="check">
+            <div
+              class="center_block checkbox_parent"
+              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            >
+              <p
+                class="checkbox_block"
+                @click="responseShipments(shipments)"
+              ></p>
+            </div>
+          </td>
+          <td v-if="props.remove_show" id="check">
+            <div
+              class="center_block checkbox_parent"
+              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            >
+              <p
+                class="checkbox_block_del"
+                @click="removeShipments(shipments)"
+              ></p>
+            </div>
+          </td>
+          <td class="center">
+            {{ returnOffsetInx(inx) }}
+          </td>
+          <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
+          <!-- Заказ -->
+          <td>
+            {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
+          </td>
+          <!-- Артикул Изделия -->
+          <td>
+            {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+          </td>
+          <!-- Наименование Изделия -->
+          <td
+            class="center"
+            @click="openComplectation(shipments)"
+            id="complect"
           >
-            <p class="checkbox_block" @click="responseShipments(shipments)"></p>
-          </div>
-        </td>
-        <td v-if="props.remove_show" id="check">
-          <div
-            class="center_block checkbox_parent"
-            style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            <img
+              src="@/assets/img/link.jpg"
+              class="link_img"
+              atl="Показать"
+              v-if="shipments.list_cbed_detal"
+            />
+            <p v-else>Нет комплектации</p>
+          </td>
+          <!-- Комплектация -->
+          <td class="center">{{ shipments.kol }}</td>
+          <!-- Количество -->
+          <td class="center">
+            {{
+              dateDifferenceHandle(
+                shipments.date_order,
+                shipments.date_shipments
+              )
+            }}
+          </td>
+          <!-- Кол-во Дней -->
+          <td class="center">{{ shipments.difference }}</td>
+          <!-- Осталось дней -->
+          <td
+            style="width: 50px; word-break: break-all"
+            class="center active"
+            @click="openDocuments(shipments)"
+          >
+            {{ shipments.base }}
+          </td>
+          <!-- Основание/Счет -->
+          <td class="center">
+            {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
+          </td>
+          <!-- Покупатель -->
+          <th
+            :class="`center ${Number(shipments?.lvl_complectation) < 100 ? 'work_operation' : 'success_operation'}`"
+          >
+            {{ shipments?.lvl_complectation + '%' }}
+          </th>
+          <!-- Ур. комплектации -->
+          <td class="center">0</td>
+          <!-- Готовность к отгрузки в % -->
+          <td
+            v-if="shipments.status == state.enumShipments[0]"
+            class="work_operation center"
+          >
+            {{ shipments.status }}
+          </td>
+          <td
+            v-if="shipments.status == state.enumShipments[1]"
+            class="delete_operation center"
+          >
+            {{ shipments.status }}
+          </td>
+          <td
+            v-if="shipments.status == state.enumShipments[2]"
+            class="success_operation center"
+          >
+            {{ shipments.status }}
+          </td>
+          <td
+            v-if="shipments.status == state.enumShipments[3]"
+            class="delete_operation center"
+          >
+            {{ shipments.status }}
+          </td>
+          <!-- Статус -->
+          <td class="center">{{ dateToFormat(shipments.date_shipments) }}</td>
+          <!-- Дата отгрузки -->
+          <td class="center">
+            {{
+              shipments?.sh_complit?.date_shipments_fakt
+                ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
+                : '-'
+            }}
+          </td>
+          <!-- Дата ФАКТ отгрузки -->
+          <td></td>
+          <td></td>
+          <td></td>
+          <td
+            class="center fix_size attemtion_spetification_td"
+            v-if="!state.description_show"
+            id="description"
           >
             <p
-              class="checkbox_block_del"
-              @click="removeShipments(shipments)"
-            ></p>
-          </div>
-        </td>
-        <td class="center">
-          {{ returnOffsetInx(inx) }}
-        </td>
-        <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
-        <!-- Заказ -->
-        <td>
-          {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
-        </td>
-        <!-- Артикул Изделия -->
-        <td>
-          {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
-        </td>
-        <!-- Наименование Изделия -->
-        <td class="center" @click="openComplectation(shipments)" id="complect">
-          <img
-            src="@/assets/img/link.jpg"
-            class="link_img"
-            atl="Показать"
-            v-if="shipments.list_cbed_detal"
-          />
-          <p v-else>Нет комплектации</p>
-        </td>
-        <!-- Комплектация -->
-        <td class="center">{{ shipments.kol }}</td>
-        <!-- Количество -->
-        <td class="center">
-          {{
-            dateDifferenceHandle(shipments.date_order, shipments.date_shipments)
-          }}
-        </td>
-        <!-- Кол-во Дней -->
-        <td class="center">{{ shipments.difference }}</td>
-        <!-- Осталось дней -->
-        <td
-          style="width: 50px; word-break: break-all"
-          class="center active"
-          @click="openDocuments(shipments)"
-        >
-          {{ shipments.base }}
-        </td>
-        <!-- Основание/Счет -->
-        <td class="center">
-          {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
-        </td>
-        <!-- Покупатель -->
-        <th
-          :class="`center ${Number(shipments?.lvl_complectation) < 100 ? 'work_operation' : 'success_operation'}`"
-        >
-          {{ shipments?.lvl_complectation + '%' }}
-        </th>
-        <!-- Ур. комплектации -->
-        <td class="center">0</td>
-        <!-- Готовность к отгрузки в % -->
-        <td
-          v-if="shipments.status == state.enumShipments[0]"
-          class="work_operation center"
-        >
-          {{ shipments.status }}
-        </td>
-        <td
-          v-if="shipments.status == state.enumShipments[1]"
-          class="delete_operation center"
-        >
-          {{ shipments.status }}
-        </td>
-        <td
-          v-if="shipments.status == state.enumShipments[2]"
-          class="success_operation center"
-        >
-          {{ shipments.status }}
-        </td>
-        <td
-          v-if="shipments.status == state.enumShipments[3]"
-          class="delete_operation center"
-        >
-          {{ shipments.status }}
-        </td>
-        <!-- Статус -->
-        <td class="center">{{ dateToFormat(shipments.date_shipments) }}</td>
-        <!-- Дата отгрузки -->
-        <td class="center">
-          {{
-            shipments?.sh_complit?.date_shipments_fakt
-              ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
-              : '-'
-          }}
-        </td>
-        <!-- Дата ФАКТ отгрузки -->
-        <td></td>
-        <td></td>
-        <td></td>
-        <td
-          class="center fix_size attemtion_spetification_td"
-          v-if="!state.description_show"
-          id="description"
-        >
-          <p
-            class="attemtion_spetification"
-            v-if="shipments.CHANGE_SPETIFICATION"
-          >
-            <span class="exclamation_item">!</span> Комплектация изделия
-            изменена
-          </p>
-          <img
-            src="@/assets/img/link.jpg"
-            @click="openDescription(shipments.description)"
-            class="link_img"
-            atl="Показать"
-          />
-        </td>
-        <td v-else id="description">{{ shipments.description }}</td>
-      </tr>
+              class="attemtion_spetification"
+              v-if="shipments.CHANGE_SPETIFICATION"
+            >
+              <span class="exclamation_item">!</span> Комплектация изделия
+              изменена
+            </p>
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openDescription(shipments.description)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
+          <td v-else id="description">{{ shipments.description }}</td>
+        </tr>
+      </tbody>
     </table>
     <ModalDescription
       v-if="state.showDescriptionModal"
@@ -207,15 +224,17 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { dateDifference } from '@/utils/';
-import { shipmentsNullOne } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import {
+  eSelectSpan,
+  dateDifference,
+  shipmentsNullOne,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
-import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 

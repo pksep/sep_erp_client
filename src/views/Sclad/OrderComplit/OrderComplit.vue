@@ -35,57 +35,61 @@
               </th>
             </tr>
           </tbody>
-
-          <tr
-            v-for="(sh_complit, inx) of state.getShComplits"
-            :key="sh_complit"
-            class="td-row"
-            @click="
-              e =>
-                setComplit(sh_complit, (e.target as HTMLElement).parentElement)
-            "
-            @dblclick="openComplitModal(sh_complit)"
-          >
-            <td class="center">{{ inx + 1 }}</td>
-            <td class="center">
-              {{ dateToFormat(sh_complit.date_shipments_fakt) }}
-            </td>
-            <td class="center">{{ sh_complit.number_complit }}</td>
-            <td class="center fix_size">
-              {{ getBuyer(sh_complit?.shipments) }}
-            </td>
-            <td class="center fix_size">
-              {{ getNumberShipments(sh_complit?.shipments) }}
-            </td>
-            <td class="center fix_size">
-              {{ getProduct(sh_complit?.shipments)?.articl }}
-            </td>
-            <td class="center fix_size">
-              {{ getProduct(sh_complit?.shipments)?.name }}
-            </td>
-            <td
-              class="center fix_size"
-              @click="openComplectation(sh_complit?.shipments)"
-              id="complect"
+          <tbody>
+            <tr
+              v-for="(sh_complit, inx) of state.getShComplits"
+              :key="sh_complit"
+              class="td-row"
+              @click="
+                e =>
+                  setComplit(
+                    sh_complit,
+                    (e.target as HTMLElement).parentElement
+                  )
+              "
+              @dblclick="openComplitModal(sh_complit)"
             >
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-                v-if="sh_complit?.shipments"
-              />
-              <p v-else>Нет комплектации</p>
-            </td>
-            <!-- Комплектация -->
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDescription(sh_complit.description)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
+              <td class="center">{{ inx + 1 }}</td>
+              <td class="center">
+                {{ dateToFormat(sh_complit.date_shipments_fakt) }}
+              </td>
+              <td class="center">{{ sh_complit.number_complit }}</td>
+              <td class="center fix_size">
+                {{ getBuyer(sh_complit?.shipments) }}
+              </td>
+              <td class="center fix_size">
+                {{ getNumberShipments(sh_complit?.shipments) }}
+              </td>
+              <td class="center fix_size">
+                {{ getProduct(sh_complit?.shipments)?.articl }}
+              </td>
+              <td class="center fix_size">
+                {{ getProduct(sh_complit?.shipments)?.name }}
+              </td>
+              <td
+                class="center fix_size"
+                @click="openComplectation(sh_complit?.shipments)"
+                id="complect"
+              >
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                  v-if="sh_complit?.shipments"
+                />
+                <p v-else>Нет комплектации</p>
+              </td>
+              <!-- Комплектация -->
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openDescription(sh_complit.description)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -112,8 +116,8 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat, dateToTimestampFormat, showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { showMessage } from '@/utils/';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
@@ -121,6 +125,10 @@ import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpd
 import { reactive, computed } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { handleScroll } from '@/utils/pagination';
+import {
+  dateToFormat,
+  dateToTimestampFormat
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 

@@ -38,7 +38,7 @@
       <div class="shipments_block">
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['detal']"
+          :modelsInclude="[IzdType.detal]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersMetal"
           @update_data="clearMetallworkingHandle"
@@ -102,9 +102,8 @@ import { computed, nextTick, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
 import { ITableOperationBodyProps } from './interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType, MetalloworkingStatus } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();

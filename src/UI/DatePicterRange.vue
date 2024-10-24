@@ -22,9 +22,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, onUpdated, reactive, watch, defineProps } from 'vue';
-import { comparison, dataFormat } from '@/utils';
+import { onMounted, onUpdated, reactive, watch } from 'vue';
 import { IDatePicterRangeProps } from '@/UI/interfaces/interfaces';
+import { comparison, dataFormat } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
   fromTodayTime: false,

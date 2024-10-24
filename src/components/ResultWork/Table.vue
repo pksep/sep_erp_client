@@ -45,7 +45,7 @@
               <th>Машинное время, н.ч.</th>
               <th>Всего, н.ч.</th>
               <th>Примечание</th>
-              <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже" 
+              <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
           Давид 22.08.2024
           <th>Задания, н.ч.</th>
           <th>План за день, н.ч.</th>
@@ -56,69 +56,73 @@
             </tr>
           </tbody>
 
-          <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
-            <td class="center">
-              <span>{{ idx + 1 }}</span>
-            </td>
-            <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
-            <td>{{ userObject(mark.user_id)?.login }}</td>
-            <td>{{ mark.date_build }}</td>
-            <td>{{ mark.operation?.full_name }}</td>
-            <td class="center">Д</td>
-            <td>{{ mark?.metalloworking?.detal?.designation }}</td>
-            <td>{{ mark?.metalloworking?.detal?.name }}</td>
-            <td class="center">
-              {{ mark?.metalloworking?.number_order?.split('_')[0] }}
-            </td>
+          <tbody>
+            <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
+              <td class="center">
+                <span>{{ idx + 1 }}</span>
+              </td>
+              <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
+              <td>{{ userObject(mark.user_id)?.login }}</td>
+              <td>{{ mark.date_build }}</td>
+              <td>{{ mark.operation?.full_name }}</td>
+              <td class="center">Д</td>
+              <td>{{ mark?.metalloworking?.detal?.designation }}</td>
+              <td>{{ mark?.metalloworking?.detal?.name }}</td>
+              <td class="center">
+                {{ mark?.metalloworking?.number_order?.split('_')[0] }}
+              </td>
 
-            <td class="center">{{ mark.kol }}</td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).preTime }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).helperTime }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).mainTime }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).helperTime * mark.kol }}
-            </td>
-            <td class="center">
-              {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
-            </td>
-            <td class="center">
-              {{
-                getTime(mark.operation_execution_time).preTime +
-                (Number(getTime(mark.operation_execution_time).helperTime) +
-                  Number(getTime(mark.operation_execution_time).mainTime)) *
-                  mark.kol
-              }}
-            </td>
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="
-                  () => {
-                    openDescription(mark.description);
-                  }
-                "
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
+              <td class="center">{{ mark.kol }}</td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).preTime }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).helperTime }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).mainTime }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
+              </td>
+              <td class="center">
+                {{
+                  getTime(mark.operation_execution_time).helperTime * mark.kol
+                }}
+              </td>
+              <td class="center">
+                {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
+              </td>
+              <td class="center">
+                {{
+                  getTime(mark.operation_execution_time).preTime +
+                  (Number(getTime(mark.operation_execution_time).helperTime) +
+                    Number(getTime(mark.operation_execution_time).mainTime)) *
+                    mark.kol
+                }}
+              </td>
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="
+                    () => {
+                      openDescription(mark.description);
+                    }
+                  "
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
 
-          <tr>
-            <th scope="col" colspan="18"></th>
-            <th>Итого, н.ч.</th>
-            <th></th>
-            <th></th>
-            <th></th>
-          </tr>
+            <tr>
+              <th scope="col" colspan="18"></th>
+              <th>Итого, н.ч.</th>
+              <th></th>
+              <th></th>
+              <th></th>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="btn-control">
@@ -135,15 +139,15 @@
 </template>
 
 <script setup lang="ts">
-import { OperationTime } from '@/utils/operation';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
-import { handleScroll } from '@/utils/pagination';
+import { OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { random } from 'lodash';
+import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
 const marksStore = useMarkStore();
@@ -157,8 +161,8 @@ const state = reactive({
   page: 0,
   isScrolling: false,
   dateRange: {
-    start: new Date(new Date().setHours(12, 0, 0, 0)),
-    end: new Date(new Date().setHours(23, 59, 59, 999))
+    start: `${new Date(new Date().setHours(12, 0, 0, 0))}`,
+    end: `${new Date(new Date().setHours(23, 59, 59, 999))}`
   },
   description: '',
   descriptionKey: 0,

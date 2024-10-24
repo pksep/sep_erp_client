@@ -2,23 +2,27 @@
   <div>
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
-        <tr>
-          <th
-            colspan="3"
-            class="hide_td"
-            @click="state.show_is = !state.show_is"
-            style="width: 150px; height: 20px"
-          >
-            {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-          </th>
-          <th
-            @click="cleanSelectedShipments"
-            class="hide_td"
-            style="width: 150px; height: 20px"
-          >
-            Сбросить все фильтры
-          </th>
-        </tr>
+        <table>
+          <thead>
+            <tr>
+              <th
+                colspan="3"
+                class="hide_td"
+                @click="state.show_is = !state.show_is"
+                style="width: 150px; height: 20px"
+              >
+                {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+              </th>
+              <th
+                @click="cleanSelectedShipments"
+                class="hide_td"
+                style="width: 150px; height: 20px"
+              >
+                Сбросить все фильтры
+              </th>
+            </tr>
+          </thead>
+        </table>
         <div
           ref="scrollRef"
           class="scroll_right shipment_container"
@@ -73,7 +77,9 @@
                 <td @click="openShipments(order.id)" class="td-row">
                   {{ dateToFormat(order.date_shipments) }}
                 </td>
-                <td v-if="props.showProductName">{{ order?.product?.name }}</td>
+                <td v-if="props.showProductName">
+                  {{ order?.product?.name }}
+                </td>
                 <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
@@ -111,14 +117,18 @@
     <td class="tooltiptext" v-if="state.miniData">
       <MiniLoader v-if="!state.shipments_info" />
       <table v-else>
-        <tr>
-          <th>Изделие</th>
-          <th>Поставщик</th>
-        </tr>
-        <tr>
-          <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
-          <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Изделие</th>
+            <th>Поставщик</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
+            <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
+          </tr>
+        </tbody>
       </table>
     </td>
     <ModalShipments
@@ -147,12 +157,11 @@
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
 import { useWorkingStore } from '@/stores/working';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -223,17 +232,19 @@ const sendEmitMultiselect = () =>
   emit('unmountMultiselect', state.multiSelectShipments);
 
 const fetchData = async () => {
+  const attributes = [];
+  if (props.showProductName) attributes.push('productName');
+  if (props.showBuyerName) attributes.push('buyerName');
   await Promise.all([
-    shipmentsStore.fetchAllShipmentsListPagination({
-      searchString: state.serchDataShipment,
-      light: true,
-      modelsInclude: JSON.stringify(props.modelsInclude),
-      attributes: [
-        props.showProductName && 'productName',
-        props.showBuyerName && 'buyerName'
-      ],
-      page: state.currentPageShipments
-    }),
+    shipmentsStore.fetchAllShipmentsListPagination(
+      {
+        searchString: state.serchDataShipment,
+        modelsInclude: JSON.stringify(props.modelsInclude),
+        attributes: attributes,
+        page: state.currentPageShipments
+      },
+      true
+    ),
     await workingsStore.fetchAllWorkingsPagination({
       searchString: state.serchDataShipment,
       modelsInclude: JSON.stringify(props.modelsInclude),

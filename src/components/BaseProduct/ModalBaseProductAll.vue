@@ -15,7 +15,7 @@
               <p class="btn_align_p" v-if="props.enum == 'three'">
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('prod')"
+                  @click="selectElement(IzdType.product)"
                 >
                   Выбрать
                 </button>
@@ -34,7 +34,7 @@
               >
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('cbed')"
+                  @click="selectElement(IzdType.cbed)"
                 >
                   Выбрать
                 </button>
@@ -50,7 +50,7 @@
               <p v-if="props.isShowDetal" class="btn_align_p">
                 <button
                   class="btn-small btn-add"
-                  @click="selectElement('detal')"
+                  @click="selectElement(IzdType.detal)"
                 >
                   Выбрать
                 </button>
@@ -60,56 +60,63 @@
           <!-- selected elements lists -->
           <div v-if="isShowElementsTable()">
             <table style="width: 700px; margin-bottom: 100px">
-              <tr>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Действие</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
 
-              <tr>
-                <td class="center" colspan="3">Изделия</td>
-              </tr>
-              <tr
-                v-for="item of state.selectedElements.products"
-                :key="item.id"
-              >
-                <td class="td_kolvo">{{ item.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td
-                  class="delete_span"
-                  @click="delSelectedPos('products', item.id)"
+              <tbody>
+                <tr>
+                  <td class="center" colspan="3">Изделия</td>
+                </tr>
+                <tr
+                  v-for="item of state.selectedElements.products"
+                  :key="item.id"
                 >
-                  удалить
-                </td>
-              </tr>
+                  <td class="td_kolvo">{{ item.designation }}</td>
+                  <td>{{ item.name }}</td>
+                  <td
+                    class="delete_span"
+                    @click="delSelectedPos('products', item.id)"
+                  >
+                    удалить
+                  </td>
+                </tr>
 
-              <tr>
-                <td class="center" colspan="3">Сборки</td>
-              </tr>
-              <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
-                <td class="td_kolvo">{{ item.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td
-                  class="delete_span"
-                  @click="delSelectedPos('cbeds', item.id)"
-                >
-                  удалить
-                </td>
-              </tr>
+                <tr>
+                  <td class="center" colspan="3">Сборки</td>
+                </tr>
+                <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
+                  <td class="td_kolvo">{{ item.designation }}</td>
+                  <td>{{ item.name }}</td>
+                  <td
+                    class="delete_span"
+                    @click="delSelectedPos('cbeds', item.id)"
+                  >
+                    удалить
+                  </td>
+                </tr>
 
-              <tr>
-                <td class="center" colspan="3">Детали</td>
-              </tr>
-              <tr v-for="item of state.selectedElements.detals" :key="item.id">
-                <td class="td_kolvo">{{ item.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td
-                  class="delete_span"
-                  @click="delSelectedPos('detals', item.id)"
+                <tr>
+                  <td class="center" colspan="3">Детали</td>
+                </tr>
+                <tr
+                  v-for="item of state.selectedElements.detals"
+                  :key="item.id"
                 >
-                  удалить
-                </td>
-              </tr>
+                  <td class="td_kolvo">{{ item.designation }}</td>
+                  <td>{{ item.name }}</td>
+                  <td
+                    class="delete_span"
+                    @click="delSelectedPos('detals', item.id)"
+                  >
+                    удалить
+                  </td>
+                </tr>
+              </tbody>
             </table>
 
             <div class="container__out-btn-control">
@@ -152,7 +159,7 @@
  */
 
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import { useModal } from '@/extensions/use-modal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -164,7 +171,7 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IModalBaseProductAllProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
@@ -286,19 +293,19 @@ const infoModalProduct = product => {
 const selectElement = async type => {
   let selectObj;
 
-  if (type === 'detal') {
+  if (type === IzdType.detal) {
     selectObj = await detalStore.getOneDetal({
       id: state.selectedDetal.id,
       modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
     });
     if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
-  } else if (type === 'cbed') {
+  } else if (type === IzdType.cbed) {
     selectObj = await cbedStore.getOneCbEdById({
       id: state.selectedCbEd.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
     });
     if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
-  } else if (type === 'prod') {
+  } else if (type === IzdType.product) {
     selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]

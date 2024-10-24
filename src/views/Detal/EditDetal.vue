@@ -28,27 +28,31 @@
           <div>
             <h3>Комплектация</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Ед.</th>
-                <th>Кол-вл</th>
-              </tr>
-              <tr>
-                <th colspan="4">Расходные материалы (Тип РМ)</th>
-              </tr>
-              <tr v-for="material in state.materialList" :key="material">
-                <td>{{ material.designation }}</td>
-                <td>{{ material.name }}</td>
-                <td>
-                  <span v-if="material.units == 1"> шт</span>
-                  <span v-if="material.units == 2"> л </span>
-                  <span v-if="material.units == 3"> кг</span>
-                  <span v-if="material.units == 4"> м </span>
-                  <span v-if="material.units == 5"> м.куб</span>
-                </td>
-                <td>{{ material.quantity }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>Ед.</th>
+                  <th>Кол-вл</th>
+                </tr>
+                <tr>
+                  <th colspan="4">Расходные материалы (Тип РМ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="material in state.materialList" :key="material">
+                  <td>{{ material.designation }}</td>
+                  <td>{{ material.name }}</td>
+                  <td>
+                    <span v-if="material.units == 1"> шт</span>
+                    <span v-if="material.units == 2"> л </span>
+                    <span v-if="material.units == 3"> кг</span>
+                    <span v-if="material.units == 4"> м </span>
+                    <span v-if="material.units == 5"> м.куб</span>
+                  </td>
+                  <td>{{ material.quantity }}</td>
+                </tr>
+              </tbody>
             </table>
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
@@ -79,39 +83,45 @@
           <div>
             <h3>Параметры детали</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
-              </tr>
-              <tr>
-                <td>
-                  Норма времени подготовительная (учитывается только один раз
-                  при изготовлении партии)
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.preTime.ez }}
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.preTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени вспомогателная</td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.helperTime.ez }}
-                </td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.helperTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени основная</td>
-                <td class="td_center">{{ state.obj.parametrs.mainTime.ez }}</td>
-                <td class="td_center">
-                  {{ state.obj.parametrs.mainTime.znach }}
-                </td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Норма времени подготовительная (учитывается только один раз
+                    при изготовлении партии)
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.preTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.preTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени вспомогателная</td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.helperTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.helperTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени основная</td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.mainTime.ez }}
+                  </td>
+                  <td class="td_center">
+                    {{ state.obj.parametrs.mainTime.znach }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div>
@@ -165,6 +175,7 @@
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            :disabled="state.loader"
             @click="saveDetal"
           >
             Сохранить
@@ -238,11 +249,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
-import { isThisExclusionDesignation } from '@/utils/methods';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -425,6 +436,8 @@ const saveDetal = async () => {
   }
   if (!state.formData) state.formData = new FormData();
 
+  state.loader = true;
+
   state.formData.append('techProcessID', state.techProcessID || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
@@ -474,7 +487,11 @@ const saveDetal = async () => {
 };
 
 const clearData = () => {
-  setTimeout(() => window.location.reload(), 3000);
+  setTimeout(() => {
+    state.loader = false;
+    window.location.reload();
+  }, 1000);
+
   navigationStore.delitPathNavigate(route.path);
 };
 

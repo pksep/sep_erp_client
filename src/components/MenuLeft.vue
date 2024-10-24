@@ -223,9 +223,9 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { eSelectSpan } from '@/utils/methods';
 
 const storeAuth = useAuthStore();
 

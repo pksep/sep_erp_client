@@ -20,7 +20,7 @@ import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { reactive, ref } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const assembleStore = useAssembleStore();
 const state = reactive({

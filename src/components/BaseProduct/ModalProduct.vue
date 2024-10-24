@@ -139,10 +139,13 @@ import TableSpetification from '@/components/CbEd/TableSptification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
-import { openInNewTab } from '@/utils/methods';
+import {
+  IzdType,
+  ModuleInclude,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { IzdType } from '../BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 

@@ -31,56 +31,60 @@
           <!-- Detal List -->
           <div v-if="state.detalList.length > 0">
             <table>
-              <tr>
-                <th>Обозначение</th>
-                <th>Выбранное</th>
-                <th>ЕИ</th>
-                <th>Количество</th>
-                <th>Действие</th>
-              </tr>
-              <tr v-for="det of state.detalList" :key="det">
-                <td class="td_kolvo">
-                  <input
-                    class="inputs-small"
-                    type="text"
-                    :value="det.designation"
-                    @change="e => changeDesignation(e.target, det)"
-                  />
-                </td>
-                <td>{{ det.name }}</td>
-                <td>
-                  <select
-                    class="select-small"
-                    @change="e => selecter(e.target, det)"
-                    v-model="det.units"
-                  >
-                    <option value="1" v-if="det.units == 1 || det.units">
-                      шт
-                    </option>
-                    <option value="2" v-if="det.units == 2 || det.units">
-                      л
-                    </option>
-                    <option value="3" v-if="det.units == 3 || det.units">
-                      кг
-                    </option>
-                    <option value="4" v-if="det.units == 4 || det.units">
-                      м
-                    </option>
-                    <option value="5" v-if="det.units == 5 || det.units">
-                      м.куб
-                    </option>
-                  </select>
-                </td>
-                <td class="td_kolvo">
-                  <input
-                    class="inputs-small"
-                    type="number"
-                    :value="det.quantity"
-                    @change="e => changeKolvo(e.target, det)"
-                  />
-                </td>
-                <td class="delete_span" @click="delDet(det.id)">удалить</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Выбранное</th>
+                  <th>ЕИ</th>
+                  <th>Количество</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="det of state.detalList" :key="det">
+                  <td class="td_kolvo">
+                    <input
+                      class="inputs-small"
+                      type="text"
+                      :value="det.designation"
+                      @change="e => changeDesignation(e.target, det)"
+                    />
+                  </td>
+                  <td>{{ det.name }}</td>
+                  <td>
+                    <select
+                      class="select-small"
+                      @change="e => selecter(e.target, det)"
+                      v-model="det.units"
+                    >
+                      <option value="1" v-if="det.units == 1 || det.units">
+                        шт
+                      </option>
+                      <option value="2" v-if="det.units == 2 || det.units">
+                        л
+                      </option>
+                      <option value="3" v-if="det.units == 3 || det.units">
+                        кг
+                      </option>
+                      <option value="4" v-if="det.units == 4 || det.units">
+                        м
+                      </option>
+                      <option value="5" v-if="det.units == 5 || det.units">
+                        м.куб
+                      </option>
+                    </select>
+                  </td>
+                  <td class="td_kolvo">
+                    <input
+                      class="inputs-small"
+                      type="number"
+                      :value="det.quantity"
+                      @change="e => changeKolvo(e.target, det)"
+                    />
+                  </td>
+                  <td class="delete_span" @click="delDet(det.id)">удалить</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -123,9 +127,9 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';

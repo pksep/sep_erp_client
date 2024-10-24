@@ -27,90 +27,92 @@
               </th>
             </tr>
           </tbody>
-          <tr
-            v-for="(prod, inx) of props.items"
-            :key="prod"
-            :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
-          >
-            <td
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+          <tbody>
+            <tr
+              v-for="(prod, inx) of props.items"
+              :key="prod"
+              :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
             >
-              <p
-                class="checkbox_block"
-                @click="
-                  () => {
-                    emit('unmountReturnObject', prod);
-                  }
+              <td
+                class="center_block checkbox_parent"
+                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              >
+                <p
+                  class="checkbox_block"
+                  @click="
+                    () => {
+                      emit('unmountReturnObject', prod);
+                    }
+                  "
+                ></p>
+              </td>
+              <td>
+                {{ prod.designation || '-' }}
+              </td>
+              <!-- Обозначение -->
+              <td class="td-row" @click="showInformIzdel(prod, prod.type)">
+                {{ prod.name || '-' }}
+              </td>
+              <td class="center">
+                {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
+                {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
+              </td>
+              <!-- Заказано/Сделано/Осталось -->
+              <td class="center">шт</td>
+              <!-- ЕИ -->
+              <td class="center">
+                {{
+                  prod.type == PositionItemType.cbed
+                    ? 'СБ'
+                    : prod.type == PositionItemType.product
+                      ? 'Изд.'
+                      : prod.type == PositionItemType.detal
+                        ? 'Д'
+                        : '-'
+                }}
+              </td>
+              <td>
+                <input
+                  type="number"
+                  @change="
+                    e =>
+                      editKol(
+                        inx,
+                        (e.target as HTMLInputElement).value,
+                        props.items
+                      )
+                  "
+                  min="0"
+                  :value="prod.kol"
+                  :max="getMaxValue(prod)"
+                />
+              </td>
+              <!-- Кол-во/План приход -->
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="returnShipmentsDateModal(prod)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Заказы -->
+              <td
+                :class="
+                  returnAStatus(
+                    Number(precentWorksAsOperation(prod)) < 100
+                      ? statusWorkingsEnum.process
+                      : prod?.status,
+                    precentWorksAsOperation(prod)
+                  ) + ' tooltip center'
                 "
-              ></p>
-            </td>
-            <td>
-              {{ prod.designation || '-' }}
-            </td>
-            <!-- Обозначение -->
-            <td class="td-row" @click="showInformIzdel(prod, prod.type)">
-              {{ prod.name || '-' }}
-            </td>
-            <td class="center">
-              {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
-              {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
-            </td>
-            <!-- Заказано/Сделано/Осталось -->
-            <td class="center">шт</td>
-            <!-- ЕИ -->
-            <td class="center">
-              {{
-                prod.type == PositionItemType.cbed
-                  ? 'СБ'
-                  : prod.type == PositionItemType.prod
-                    ? 'Изд.'
-                    : prod.type == PositionItemType.detal
-                      ? 'Д'
-                      : '-'
-              }}
-            </td>
-            <td>
-              <input
-                type="number"
-                @change="
-                  e =>
-                    editKol(
-                      inx,
-                      (e.target as HTMLInputElement).value,
-                      props.items
-                    )
-                "
-                min="0"
-                :value="prod.kol"
-                :max="getMaxValue(prod)"
-              />
-            </td>
-            <!-- Кол-во/План приход -->
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(prod)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Заказы -->
-            <td
-              :class="
-                returnAStatus(
-                  Number(precentWorksAsOperation(prod)) < 100
-                    ? statusWorkingsEnum.process
-                    : prod?.status,
-                  precentWorksAsOperation(prod)
-                ) + ' tooltip center'
-              "
-            >
-              {{ precentWorksAsOperation(prod) }}%
-            </td>
-            <!-- процент готовности -->
-            <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
-          </tr>
+              >
+                {{ precentWorksAsOperation(prod) }}%
+              </td>
+              <!-- процент готовности -->
+              <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -154,22 +156,25 @@
 
 import { showMessage } from '@/utils/';
 import { random, toNumber, debounce } from 'lodash';
-import { compareShipmentWorkingDate, moreMinusNum } from '@/utils/methods';
-import { precentWorksAsOperation } from '@/utils/operation';
-import { returnStatus } from '@/utils/operation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  EntityTypes,
+  statusWorkingsEnum,
+  compareShipmentWorkingDate,
+  moreMinusNum,
+  returnStatus,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import {
   PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
-import { statusWorkingsEnum } from '@/utils/interfaces/interfaces';
 
 const emit = defineEmits([
   'unmountReturnObject',
@@ -263,7 +268,7 @@ const showInformIzdel = (item, type) => {
       state.cbedModalKey = random(1, 999);
     }
   }
-  if (type == PositionItemType.prod) {
+  if (type == PositionItemType.product) {
     if (item) {
       state.parametrs_product = item.product_id;
       state.productModalKey = random(1, 999);
@@ -287,7 +292,7 @@ const returnShipmentsDateModal = async prod => {
     state.typeForShipment = EntityTypes.cbed;
     state.idForSchipment = prod.entityId;
   }
-  if (type === PositionItemType.prod) {
+  if (type === PositionItemType.product) {
     state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.product;
   }
@@ -296,6 +301,7 @@ const returnShipmentsDateModal = async prod => {
     state.idForSchipment = prod.entityId;
     state.typeForShipment = EntityTypes.detal;
   }
+
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
@@ -308,7 +314,7 @@ const getMaxValue = ({
   kolvo_shipments,
   kol
 }) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.prod) {
+  if (type == PositionItemType.cbed || type == PositionItemType.product) {
     return moreMinusNum(collected - kolvo_create);
   }
 

@@ -1,4 +1,4 @@
-import { IHandleScroll } from './interfaces/interfaces';
+import { IHandleScroll } from './types/types';
 
 /**
  * Поднимает текущее положение экрана пользователя на тот,

@@ -17,42 +17,46 @@
     />
 
     <table class="provider_table">
-      <tr>
-        <th>ИНН</th>
-        <th style="width: 440px">Наименование поставщика</th>
-      </tr>
-      <tr>
-        <td colspan="2">
-          <Search
-            :placeholder="`Поиск по наименованиям и ИНН`"
-            @unmount="keySearch"
-          />
-        </td>
-      </tr>
-      <tr
-        v-for="provider in state.allProvider"
-        :key="provider"
-        class="td-row"
-        @click="
-          e => setProvider(provider, (e.target as HTMLElement).parentElement)
-        "
-      >
-        <td>{{ provider.inn }}</td>
-        <td>
-          {{ provider.name
-          }}<span class="exclamation_item" v-if="provider.attention">!</span>
-        </td>
-      </tr>
-      <tr>
-        <td>...</td>
-        <td>...</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>ИНН</th>
+          <th style="width: 440px">Наименование поставщика</th>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <Search
+              :placeholder="`Поиск по наименованиям и ИНН`"
+              @unmount="keySearch"
+            />
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="provider in state.allProvider"
+          :key="provider"
+          class="td-row"
+          @click="
+            e => setProvider(provider, (e.target as HTMLElement).parentElement)
+          "
+        >
+          <td>{{ provider.inn }}</td>
+          <td>
+            {{ provider.name
+            }}<span class="exclamation_item" v-if="provider.attention">!</span>
+          </td>
+        </tr>
+        <tr>
+          <td>...</td>
+          <td>...</td>
+        </tr>
+      </tbody>
     </table>
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useProvidersStore } from '@/stores/providers';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -160,9 +164,8 @@ onMounted(async () => {
 </script>
 <style scoped>
 .scroll-table {
-  height: 90vh;
-  max-height: 650px;
-  overflow: auto;
+  height: 600px;
+  overflow-y: scroll;
   direction: ltr;
   width: max-content;
 }

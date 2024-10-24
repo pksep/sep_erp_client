@@ -1,6 +1,13 @@
 <template>
   <div>
-    <div @scroll="callPagination" class="scroll-table">
+    <div
+      @scroll="callPagination"
+      class="scroll-table"
+      :style="{
+        height: 100 + state.getMetaloworkings.length * 100 + 'px',
+        minHeight: 500 + 'px'
+      }"
+    >
       <table id="tablebody">
         <tbody :class="state.css.tbody_header">
           <tr>
@@ -493,6 +500,7 @@
     <ModalMark
       v-if="state.metalId"
       :id="state.metalId"
+      :operation-id="state.operationId"
       :tOperationId="state.metalTOperationId"
       :key="state.markKey"
       :typeIzd="ProductionOperationType.metalworking"
@@ -537,10 +545,18 @@
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { moreMinusNum } from '@/utils/methods';
-import { OperationTime, workingForMarks } from '@/utils/operation';
+import {
+  moreMinusNum,
+  OperationTime,
+  workingForMarks
+} from '@sep-erp-server/zod-shared';
 import ModalMark from '@/components/Sclad/ModalMark';
-import { EntityTypes, ProductionOperationType } from '@/utils/enums/common';
+import { handleScroll } from '@/utils/pagination';
+import {
+  EntityTypes,
+  MetalloworkingStatus,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -556,12 +572,12 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@/utils/enums/common';
-import { handleScroll } from '@/utils/pagination';
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
+import {
+  ModuleInclude,
+  compareShipmentWorkingDate,
+  leftToDoByMarks
+} from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
-import { leftToDoByMarks } from '@/utils/operation';
-import { compareShipmentWorkingDate } from '@/utils/methods';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -586,7 +602,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: false,
-
+  operationId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   descriptionKey: null,
@@ -846,6 +862,7 @@ const responsible = metal => {
 const addMark = metal => {
   state.markKey = random(1, 999);
   state.metalId = metal.id;
+  state.operationId = metal.current.id;
   state.metalTOperationId = metal.current.tOperationId;
 };
 
@@ -933,7 +950,7 @@ defineExpose({
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 95vh !important;
+  max-height: 95vh;
   overflow-y: scroll;
 }
 th {

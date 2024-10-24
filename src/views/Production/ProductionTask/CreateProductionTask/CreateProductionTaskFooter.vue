@@ -5,7 +5,7 @@
       <DatePicterCustom
         @unmount="changeDatePicter"
         :no-fo1rmat="true"
-        :date-start="dateToFormat(dateToTimestampFormat(new Date()))"
+        :date-start="dateToFormat(dateToTimestampFormat(`${new Date()}`))"
       />
     </div>
     <button class="btn-small btn-add btn" @click="saveEvent">Создать ПЗ</button>
@@ -14,8 +14,11 @@
 
 <script setup lang="ts">
 import DatePicterCustom from '@/UI/DatePicter';
-import { dateToTimestampFormat, dateToFormat } from '@/utils';
-import { reactive, defineEmits } from 'vue';
+import {
+  dateToFormat,
+  dateToTimestampFormat
+} from '@sep-erp-server/zod-shared';
+import { reactive } from 'vue';
 
 const emits = defineEmits(['unmountSaveEvent']);
 const state = reactive({
