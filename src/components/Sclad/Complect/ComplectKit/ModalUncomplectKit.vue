@@ -44,7 +44,12 @@
                       :max="kit.kolvo_collected"
                       min="0"
                       :disabled="kit.kolvo_collected <= 0"
-                      v-model="kit.uncomplectQuntity"
+                      :value="kit.uncomplectQuntity"
+                      @change="
+                        event => {
+                          checkMaxUncomplektQuantity(event, kit);
+                        }
+                      "
                     />
                   </td>
                 </tr>
@@ -103,15 +108,30 @@ const state = reactive({
   )
 });
 
+const checkMaxUncomplektQuantity = (event, kit) => {
+  const newNumber = Number(event.target.value);
+  if (kit.kolvo_collected >= newNumber && newNumber > -1) {
+    kit.uncomplectQuntity = newNumber;
+  } else {
+    event.target.value = kit.uncomplectQuntity;
+    showMessage(
+      '',
+      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected}`,
+      'w'
+    );
+  }
+};
+
 const startToWokring = async inx => {
   const { assembly_kits, id: assembly_id } = state.assembles[inx];
 
   for (const kit of assembly_kits) {
     const { uncomplectQuntity, id } = kit;
+
     if (!uncomplectQuntity) continue;
 
     state.loader = true;
-    const res = await assembleStore.fetchAssenblyKitBan({
+    const res = await assembleStore.fetchAssemblyKitBan({
       kit_id: id,
       uncomplect_quntity: uncomplectQuntity
     });
