@@ -276,6 +276,7 @@
               </tr>
             </tbody>
           </table>
+
           <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
@@ -327,6 +328,13 @@
       :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
     />
+
+    <ModalShipmentsToIzedUpdated
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :id="state.id"
+      :type="EntityTypes.product"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -350,10 +358,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated.vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -364,6 +373,8 @@ const router = useRouter();
 
 const state = reactive({
   idWithThisDesignation: Number(route.params.id),
+  shipmentKey: null,
+  isSpecificationChanged: false,
   obj: {
     articl: '',
     name: '',
@@ -384,6 +395,11 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+
+  materialListInitial: [],
+  listPokDetInitial: [],
+  listDetalInitial: [],
+  listCbedInitial: [],
 
   listMaterials: [],
 
@@ -474,8 +490,24 @@ const file_unmount = e => {
 };
 
 const unmount_material = mat => {
-  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
-  if (state.instanMaterial == 3) state.materialList = mat.materialList;
+  if (state.instanMaterial == 2) {
+    if (!state.isSpecificationChanged) {
+      state.isSpecificationChanged = !isListsEquial(
+        state.listPokDetInitial,
+        mat
+      );
+    }
+    state.listPokDet = mat.materialList;
+  }
+  if (state.instanMaterial == 3) {
+    if (!state.isSpecificationChanged) {
+      state.isSpecificationChanged = !isListsEquial(
+        state.materialListInitial,
+        mat
+      );
+    }
+    state.materialList = mat.materialList;
+  }
 };
 
 const historyAction = () => {
@@ -515,13 +547,15 @@ const saveProduct = async () => {
       'w'
     );
   }
-
   if (
     (state.idWithThisDesignation !== Number(route.params.id) ||
       state.isEditAndCopt) &&
     state.idWithThisDesignation
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+  if (route.params.copy == 'false') {
+    console.log(state.isSpecificationChanged, 'hello');
   }
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
@@ -592,6 +626,12 @@ const changeSelected = () => {
 };
 
 const responsDetal = detal => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      state.listDetalInitial,
+      detal
+    );
+  }
   state.listDetal = detal;
 };
 
@@ -642,7 +682,19 @@ const exit = () => {
 };
 
 const responsCbed = res => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(state.listCbedInitial, res);
+  }
   state.listCbed = res;
+};
+
+const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
+  if (firstArray.length !== secondArray.length) return false;
+  for (const currentItem of firstArray) {
+    const findItemIndex = secondArray.find(elem => elem.id === currentItem.id);
+    if (!findItemIndex) return false;
+  }
+  return true;
 };
 
 const updateForEdit = async () => {
@@ -657,6 +709,12 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectProduct.listPokDet;
   state.listDetal = state.getOneSelectProduct.listDetal;
   state.listCbed = state.getOneSelectProduct.listCbed;
+
+  state.materialListInitial = [].concat(state.getOneSelectProduct.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listPokDet);
+  state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
+  state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
+
   state.obj.designation = state.getOneSelectProduct.designation;
 
   if (route.params.copy == 'false') {
