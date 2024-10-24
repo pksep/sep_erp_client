@@ -78,6 +78,7 @@ export interface IPaginationTableProps {
   type?: string;
   title?: string;
   width?: number;
+  height?: number;
   attention?: boolean;
   isTypeTable?: boolean;
   isMainTable?: boolean;

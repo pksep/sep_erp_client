@@ -2,7 +2,7 @@
   <div class="pagination-table">
     <div :class="`${props.type}`">
       <YScroll
-        :style="{ height: '63vh' }"
+        :style="{ height: `${props.height}vh` }"
         :railStyle="{
           y: {
             right: '4px'
@@ -70,6 +70,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   items: () => [],
   type: '',
   title: '',
+  height: 60,
   attention: false,
   isTypeTable: false,
   isMainTable: false,
@@ -106,8 +107,8 @@ watch(
   () => props.typeId,
   async (newValue, oldValue) => {
     if (newValue !== oldValue && !props.isTypeTable && newValue !== null) {
-      state.subtypeIdFromProps = null;
       state.typeIdFromProps = newValue;
+      state.subtypeIdFromProps = null;
       state.activeId = null;
       clearPaginationData();
       await updateData();
@@ -163,9 +164,6 @@ const clearFilters = async () => {
 const clearPaginationData = () => {
   state.searchString = '';
   state.page = 0;
-  state.filterByTime = false;
-  state.filterByAttention = false;
-  state.filtereByOwn = false;
   emit('unmount_clear_items');
 };
 
@@ -184,7 +182,7 @@ const updateData = async () => {
     subTypeId: state.subtypeIdFromProps,
     typeId: state.typeIdFromProps
   };
-  if (!props.instans) {
+  if (props.instans) {
     data.instance_type = props.instans;
   }
   await emit('paginationFunction', data);
@@ -195,7 +193,7 @@ const changeTableScroll = parametr => {
 };
 const paginationFetch = async () => {
   state.loader = true;
-  state.page += 1;
+  //state.page += 1;
   await updateData();
   state.loader = false;
 };
@@ -214,6 +212,7 @@ const callPagination = async event => {
 
   state.loader = false;
 };
+
 onMounted(async () => {
   state.loader = true;
   await clearFilters();
@@ -251,7 +250,8 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 :global(table.table-yui-kit) {
-  height: 60vh;
+  height: 57.2vh;
+  font-size: 14px;
 }
 
 :global(table.table-yui-kit td) {

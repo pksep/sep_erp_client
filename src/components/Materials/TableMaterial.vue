@@ -20,7 +20,7 @@
             <tr class="table-yui-kit__tr">
               <td class="table-yui-kit__td table-yui-kit__td-search">
                 <YSearch
-                  :placeholder="`Поиск по наименованиям`"
+                  placeholder="Поиск по наименованиям"
                   @input="keySearch"
                   :showHistory="true"
                 />

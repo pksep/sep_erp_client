@@ -4,7 +4,7 @@
     <YSwitch
       class="instruments__switch-block"
       :items="state.instruments"
-      @click="e => instansTools(e.target)"
+      @change="({index }) => instansTools(index)"
     />
   </div>
   <section class="instruments__tables">
@@ -61,7 +61,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { InstrumentEntitiesTypes } from './enum/enum.ts';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
-import PaginationTable from '@/UI/PaginationTable';
+import PaginationTable from '@/UI/PaginationTable'
 
 const emits = defineEmits(['click']);
 
@@ -157,8 +157,7 @@ const clearInstrument = () => {
   instrumentStore.clearInstrument();
 };
 
-const instansTools = li =>
-  (state.instanceType = state.instruments.indexOf(li.textContent));
+const instansTools = index => (state.instanceType = index);
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 
@@ -217,7 +216,6 @@ const paginationFunction = {
   display: flex;
   & .instruments__switch-block {
     gap: 6px;
-    font-size: 14px;
   }
 }
 

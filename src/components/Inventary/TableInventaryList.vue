@@ -184,11 +184,13 @@ const paginationFunction = {
   }
 };
 
+/*
 onMounted(async () => {
   state.loader = true;
   inventary.clearCascheMaterial();
   state.loader = false;
 });
+*/
 </script>
 
 <style scoped>

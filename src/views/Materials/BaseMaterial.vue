@@ -52,14 +52,12 @@
         </YButton>
       </div>
     </section>
-    <TableNode v-if="state.material" :izd="state.material" />
     <Loader v-if="state.loader" />
   </main>
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import TableNode from '@/components/Materials/TableNode';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';

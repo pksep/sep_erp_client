@@ -287,8 +287,7 @@ onMounted(async () => {
 <style scoped>
 .material-switch {
   display: flex;
-  & .material-switch-block {
-    font-size: 14px;
+  & .material-switch__block {
     gap: 6px;
   }
 }
