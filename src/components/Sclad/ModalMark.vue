@@ -430,7 +430,7 @@ onMounted(async () => {
         state.izd.current.marks
           .filter(mark => mark.id !== Number(props.markId))
           .reduce((sum, mark) => {
-            if (!mark.brak && !mark.ban)
+            if (!mark.brak || !mark.ban)
               sum += moreMinusNum(mark.kol - mark.quantity_shipped);
             return sum;
           }, 0)
