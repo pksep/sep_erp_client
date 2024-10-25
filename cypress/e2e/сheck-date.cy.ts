@@ -14,29 +14,27 @@ describe('Комплектация сборок на план', () => {
     const checkTableRows = () => {
       cy.get('.table-scroll table tbody .td-row').each(($row, index) => {
         if (index === 0 || (index + 1) % 5 === 0) {
-
-          const tableDate = $row.find('td:nth-child(6)').text().trim(); 
+          const tableDate = $row.find('td:nth-child(6)').text().trim();
 
           cy.log(tableDate);
 
           if (tableDate === '-') {
-
             cy.wrap($row).find('td:nth-child(7) .link_img').click();
 
             cy.get('.title_block').contains('Заказы покупателей');
 
             cy.get('body').dblclick(1, 1);
-
           } else {
-  
             cy.wrap($row).find('td:nth-child(7) .link_img').click();
 
             cy.get('.content-modal-right-menu').should('be.visible');
 
-            cy.get('.content-modal-right-menu tbody tr:first-child td:nth-child(3)')
+            cy.get(
+              '.content-modal-right-menu tbody tr:first-child td:nth-child(3)'
+            )
               .invoke('text')
               .then(modalDate => {
-                let modifiedModalDate = modalDate.slice(0, 10);
+                const modifiedModalDate = modalDate.slice(0, 10);
                 cy.log(modalDate);
                 cy.wait(500);
                 expect(modifiedModalDate).to.equal(tableDate);
@@ -48,19 +46,19 @@ describe('Комплектация сборок на план', () => {
       });
     };
 
-        const scrollAndCheck = () => {
-            checkTableRows();
+    const scrollAndCheck = () => {
+      checkTableRows();
 
-            cy.get('.table-scroll').scrollTo('bottom');
-            cy.wait(1000);
+      cy.get('.table-scroll').scrollTo('bottom');
+      cy.wait(1000);
 
-            cy.get('.table-scroll table tbody .td-row').then(($rows) => {
-                if ($rows.length > 0) {
-                    scrollAndCheck();
-                }
-            });
-        };
+      cy.get('.table-scroll table tbody .td-row').then($rows => {
+        if ($rows.length > 0) {
+          scrollAndCheck();
+        }
+      });
+    };
 
-        scrollAndCheck();
+    scrollAndCheck();
   });
 });
