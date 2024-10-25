@@ -38,19 +38,19 @@
           </div>
           <p>
             <span>Операция: </span>
-            <span class="small_hide" v-if="state.izd?.before"
+            <span npo-copy class="small_hide" v-if="state.izd?.before"
               >{{
                 `${state.izd?.before?.name}. ${state.izd?.before?.full_name}`
               }}
               >
             </span>
-            <span style="font-weight: bold"
+            <span style="font-weight: bold" npo-copy
               >{{
                 `${state.izd?.current?.name}. ${state.izd?.current?.full_name}`
               }}
               ></span
             >
-            <span class="small_hide" v-if="state.izd?.after"
+            <span npo-copy class="small_hide" v-if="state.izd?.after"
               >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
           </p>

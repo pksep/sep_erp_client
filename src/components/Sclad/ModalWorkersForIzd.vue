@@ -6,10 +6,11 @@
         <div class="block">
           <p>
             <span>Обозначение: </span
-            ><strong>{{ props.izd?.designation }}</strong>
+            ><strong npo-copy>{{ props.izd?.designation }}</strong>
           </p>
           <p>
-            <span>Наименование: </span><strong>{{ props.izd?.name }}</strong>
+            <span>Наименование: </span
+            ><strong npo-copy>{{ props.izd?.name }}</strong>
           </p>
           <p>
             <span>Всего заказано: </span

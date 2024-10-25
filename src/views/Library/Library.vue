@@ -17,7 +17,7 @@
               :key="chapt"
               @click="e => setChapter(chapt, e.target)"
             >
-              <th>{{ chapt.name }}</th>
+              <th npo-copy>{{ chapt.name }}</th>
             </tr>
           </tbody>
         </table>

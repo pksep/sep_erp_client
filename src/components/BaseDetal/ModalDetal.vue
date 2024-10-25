@@ -6,13 +6,13 @@
         <div class="right_info_block" v-if="!isEmptyF(state.getOneSelectDetal)">
           <h3>Краткая Информация о детали</h3>
           <div class="block">
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Наименование: </strong
               ><span npo-copy npo-copy-content>{{
                 state.getOneSelectDetal.name
               }}</span>
             </p>
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Обозначение: </strong
               ><span npo-copy-content npo-copy>{{
                 state.getOneSelectDetal.designation
@@ -54,7 +54,7 @@
               </p>
               <p>
                 <span>Материал:</span>
-                <span class="bold">{{
+                <span class="bold" npo-copy>{{
                   state.mat_zag ? state.mat_zag.name : ''
                 }}</span>
               </p>

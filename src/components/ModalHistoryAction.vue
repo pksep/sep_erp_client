@@ -6,7 +6,9 @@
         <div>
           <h3>История изменений</h3>
           <p>
-            <span style="font-weight: bold">&nbsp;{{ props.name }}</span>
+            <span style="font-weight: bold" npo-copy
+              >&nbsp;{{ props.name }}</span
+            >
           </p>
           <div
             v-if="state.getActions.length"

@@ -1,7 +1,7 @@
 <template>
   <div class="main_block_content">
     <div class="left_content">
-      <h3>{{ route.name }}</h3>
+      <h3 npo-copy>{{ route.name }}</h3>
       <div class="block title_block">
         <p>
           <span>Обозначение: </span

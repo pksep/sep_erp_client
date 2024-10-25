@@ -15,7 +15,7 @@
             @click="showOperation(oper)"
           >
             <span>{{ oper.id }}.</span>
-            <span
+            <span npo-copy
               >{{ oper.name }} <span>({{ oper.couns_working }})</span></span
             >
           </div>

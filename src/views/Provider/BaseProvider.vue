@@ -69,7 +69,7 @@
                         v-for="rek in state.obj.rekvisit"
                         :key="rek"
                       >
-                        <th>{{ rek.name }}</th>
+                        <th npo-copy>{{ rek.name }}</th>
                         <td>{{ rek.description }}</td>
                       </tr>
                     </tbody>

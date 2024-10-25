@@ -6,13 +6,13 @@
         <div>
           <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
             <h3>Отметка о передачи набора на сборку № {{ inx + 1 }}</h3>
-            <p>
+            <p c>
               <strong>Наименование: </strong>
-              <span>{{ item?.cbed?.name }}</span>
+              <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
             <p>
               <strong>Обозначение: </strong>
-              <span>{{ item?.cbed?.designation }}</span>
+              <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
             <p>
