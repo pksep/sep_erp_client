@@ -69,7 +69,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@/utils/enums/material';
+import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

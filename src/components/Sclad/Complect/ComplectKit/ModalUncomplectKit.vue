@@ -8,22 +8,24 @@
             <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
             <p>
               <strong>Наименование: </strong>
-              <span>{{ item?.cbed?.name }}</span>
+              <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
             <p>
               <strong>Обозначение: </strong>
-              <span>{{ item?.cbed?.designation }}</span>
+              <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
             <h3>Скомплектованные наборы</h3>
 
             <table>
               <thead>
-                <td>№</td>
-                <td>№ Набора</td>
-                <td>Кол-во в наборе</td>
-                <td>Передано на сборку</td>
-                <td>Разкомплектовать</td>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Разкомплектовать</td>
+                </tr>
               </thead>
               <tbody>
                 <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">

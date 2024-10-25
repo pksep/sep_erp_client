@@ -8,7 +8,7 @@
       </div>
       <div>
         <strong>Напименование: </strong><br />
-        <span>{{ state.setObject?.name }}</span>
+        <span npo-copy>{{ state.setObject?.name }}</span>
       </div>
     </div>
 
@@ -26,34 +26,38 @@
         </button>
 
         <table style="width: 700px" v-if="state.showParentsTable">
-          <tr>
-            <th>Артикул</th>
-            <th>Наименование</th>
-          </tr>
+          <thead>
+            <tr>
+              <th>Артикул</th>
+              <th>Наименование</th>
+            </tr>
+          </thead>
 
-          <tr>
-            <td class="center" colspan="3">Изделия</td>
-          </tr>
-          <tr v-for="item of state.manyObjects.products" :key="item.id">
-            <td class="td_kolvo">{{ item.designation }}</td>
-            <td>{{ item.name }}</td>
-          </tr>
+          <tbody>
+            <tr>
+              <td class="center" colspan="3">Изделия</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.products" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
 
-          <tr>
-            <td class="center" colspan="3">Сборки</td>
-          </tr>
-          <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
-            <td class="td_kolvo">{{ item.designation }}</td>
-            <td>{{ item.name }}</td>
-          </tr>
+            <tr>
+              <td class="center" colspan="3">Сборки</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
 
-          <tr>
-            <td class="center" colspan="3">Детали</td>
-          </tr>
-          <tr v-for="item of state.manyObjects.detals" :key="item.id">
-            <td class="td_kolvo">{{ item.designation }}</td>
-            <td>{{ item.name }}</td>
-          </tr>
+            <tr>
+              <td class="center" colspan="3">Детали</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.detals" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>

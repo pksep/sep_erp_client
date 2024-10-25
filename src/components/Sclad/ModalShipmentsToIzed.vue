@@ -5,7 +5,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов</h3>
-        <p v-if="state.izdels">
+        <p v-if="state.izdels" npo-copy>
           Для
           <strong v-if="props?.type === EntityTypes.cbed">Сборки:</strong>
           <strong v-if="props?.type === EntityTypes.detal">Детали:</strong>
@@ -15,31 +15,36 @@
           >
           {{ state.izdels?.name }}
         </p>
-        Обозначение: <strong>{{ state.izdels?.designation }}</strong>
+        Обозначение:
+        <strong npo-copy>{{ state.izdels?.designation }}</strong>
         <br /><span class="title_block">Заказы покупателей:</span>
 
         <div class="block">
           <table v-if="state.shipments_arr.length">
-            <tr>
-              <th>№ Заказа</th>
-              <th>Дата Заказа</th>
-              <th>Планируемая дата отгрузки</th>
-              <th>Кол-во Изделий на Заказ</th>
-            </tr>
+            <thead>
+              <tr>
+                <th>№ Заказа</th>
+                <th>Дата Заказа</th>
+                <th>Планируемая дата отгрузки</th>
+                <th>Кол-во Изделий на Заказ</th>
+              </tr>
+            </thead>
 
-            <tr
-              v-for="shipment of state.shipments_arr"
-              :key="shipment?.id"
-              class="td-row"
-              @click="openShipments(shipment.id)"
-            >
-              <td>{{ shipment.number_order }}</td>
-              <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
-              <td class="center">
-                {{ dateToFormat(shipment?.date_shipments) }}
-              </td>
-              <td class="center">{{ shipment.kolvoIzd || shipment.kol }}</td>
-            </tr>
+            <tbody>
+              <tr
+                v-for="shipment of state.shipments_arr"
+                :key="shipment?.id"
+                class="td-row"
+                @click="openShipments(shipment.id)"
+              >
+                <td>{{ shipment.number_order }}</td>
+                <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
+                <td class="center">
+                  {{ dateToFormat(shipment?.date_shipments) }}
+                </td>
+                <td class="center">{{ shipment.kolvoIzd || shipment.kol }}</td>
+              </tr>
+            </tbody>
           </table>
           <span v-else>Заказов нет </span>
         </div>
@@ -51,27 +56,34 @@
           <p>Заказы склада:</p>
           <div class="block">
             <table v-if="state.sclad_arr.length">
-              <tr>
-                <th>№ Заказа</th>
-                <th>Дата Заказа</th>
-                <th>Планируемая дата отгрузки</th>
-                <th>Кол-во Изделий на Заказ</th>
-                <th>Отгружено по заказу</th>
-              </tr>
-              <tr
-                v-for="work of state.sclad_arr"
-                :key="work.id"
-                @click="openScladShipments(work)"
-                class="td-row"
-              >
-                <td>{{ work?.working?.number_order + '_' + work.id }}</td>
-                <td class="center">{{ work?.working?.date_order }}</td>
-                <td class="center">
-                  {{ dateToFormat(work?.working?.date_shipments) || '-' }}
-                </td>
-                <td class="center">{{ work.count_shipments }}</td>
-                <td class="center">{{ work.count_create }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>№ Заказа</th>
+                  <th>Дата Заказа</th>
+                  <th>Кол-во Изделий на Заказ</th>
+                  <th>Отгружено по заказу</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="work of state.sclad_arr"
+                  :key="work.id"
+                  @click="openScladShipments(work)"
+                  class="td-row"
+                >
+                  <td>{{ work?.working?.number_order + '_' + work.id }}</td>
+                  <td class="center">
+                    {{
+                      work?.working?.date_order
+                        ? dateToFormat(work?.working?.date_order)
+                        : '-'
+                    }}
+                  </td>
+
+                  <td class="center">{{ work.count_shipments }}</td>
+                  <td class="center">{{ work.count_create }}</td>
+                </tr>
+              </tbody>
             </table>
             <span v-else>Заказов нет </span>
           </div>
@@ -118,9 +130,8 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
-import { dateToFormat } from '@/utils';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

@@ -1,10 +1,17 @@
 BRANCH ?= main
 
 git:
-	git reset --hard origin/$(BRANCH)
-	git fetch
-	git checkout $(BRANCH)
-	git pull origin $(BRANCH)
+	@BRANCH=$(BRANCH); \
+	if git ls-remote --exit-code --heads origin $$BRANCH; then \
+		echo "Branch $$BRANCH exists, proceeding..."; \
+	else \
+		echo "Branch $$BRANCH does not exist, defaulting to 'main'"; \
+		BRANCH=main; \
+	fi; \
+	git reset --hard origin/$$BRANCH; \
+	git fetch; \
+	git checkout $$BRANCH; \
+	git pull origin $$BRANCH; \
 	git status
 
 deploy-start:

@@ -125,8 +125,8 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, defineProps, computed } from 'vue';
-import { dateToFormat, showMessage } from '@/utils';
+import { reactive, computed } from 'vue';
+import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
@@ -135,8 +135,11 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { movingPositionsInArray } from '@/utils/moving';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
+import {
+  movingPositionsInArray,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 
@@ -258,7 +261,8 @@ const openInformationModal = item => {
 
   if (item?.type_izd) {
     if (item.type_izd === IzdType.cbed) state.randomKeyCbedModal = uuidv4();
-    if (item.type_izd === 'prod') state.randomKeyProductModal = uuidv4();
+    if (item.type_izd === IzdType.product)
+      state.randomKeyProductModal = uuidv4();
     return;
   }
 

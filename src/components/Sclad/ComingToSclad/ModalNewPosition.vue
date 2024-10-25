@@ -8,25 +8,29 @@
 
         <div v-if="state.position_list.length">
           <table style="width: 90%">
-            <tr>
-              <th>Выбранное</th>
-              <th>Тип</th>
-              <th>Кол-во, м</th>
-              <th style="cursor: pointer" @click="allItemsDel">
-                <unicon name="glass-tea" fill="#ee0942d0" width="20" />
-              </th>
-            </tr>
-            <tr v-for="pos of state.position_list" :key="pos">
-              <td>{{ pos.name }}</td>
-              <td>{{ returnTypePositions(pos.type) }}</td>
-              <td class="center">{{ pos.kol }}</td>
-              <td
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              >
-                <p class="checkbox_block_del" @click="delProd(pos)"></p>
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Выбранное</th>
+                <th>Тип</th>
+                <th>Кол-во, м</th>
+                <th style="cursor: pointer" @click="allItemsDel">
+                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="pos of state.position_list" :key="pos">
+                <td>{{ pos.name }}</td>
+                <td>{{ returnTypePositions(pos.type) }}</td>
+                <td class="center">{{ pos.kol }}</td>
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p class="checkbox_block_del" @click="delProd(pos)"></p>
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
 
@@ -59,11 +63,11 @@
  * Кликнул на "создать приход" -> поставщик -> добавить новый
  */
 
-import { returnTypePosition } from '@/utils/methods';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
+import { returnTypePosition } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();

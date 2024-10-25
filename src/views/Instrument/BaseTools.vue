@@ -31,7 +31,7 @@
         <h3>Краткая Информация о инструменте или оснастки</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.getOneNameInstrument.name }}</span>
+          ><span npo-copy>{{ state.getOneNameInstrument.name }}</span>
         </p>
         <MediaSlider
           v-if="state.getOneNameInstrument.documents.length"
@@ -52,17 +52,21 @@
         <div v-if="state.getOneNameInstrument.documents.length">
           <h3>Документы</h3>
           <table style="width: 100%">
-            <tr>
-              <th>Файл</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc in state.getOneNameInstrument.documents"
-              :key="doc"
-              @click="setDocs(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="td-row"
+                v-for="doc in state.getOneNameInstrument.documents"
+                :key="doc"
+                @click="setDocs(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control">
             <button class="btn-small" @click="openDock">Открыть</button>

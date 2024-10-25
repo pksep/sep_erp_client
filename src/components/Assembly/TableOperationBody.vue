@@ -36,7 +36,7 @@
       <div class="shipments_block">
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['detal']"
+          :modelsInclude="[IzdType.cbed, IzdType.product]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersWork"
           @update_data="clearAllAssembly"
@@ -92,7 +92,6 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { AssembleStatus } from '@/utils/assembly/assembly.enum';
 import {
   onBeforeMount,
   reactive,
@@ -108,6 +107,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import TableOperation from '@/components/Assembly/TableOperation';
 import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
+import { AssembleStatus, IzdType } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -180,7 +180,8 @@ const toSetOrders = async shipments => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
   await tableOperationRef.value.clearAllAssembly({
-    cbedIds: shipments.cbed_ids
+    cbedIds: shipments.cbed_ids,
+    productIds: [shipments.productId]
   });
   state.loader = false;
 };
@@ -188,7 +189,10 @@ const toSetOrders = async shipments => {
 const toSetOrdersWork = async work => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
-  await tableOperationRef.value.clearAllAssembly({ cbedIds: work.cbed_ids });
+  await tableOperationRef.value.clearAllAssembly({
+    cbedIds: work.cbed_ids,
+    productIds: work.product_ids
+  });
   state.loader = false;
 };
 

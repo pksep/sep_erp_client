@@ -2,13 +2,34 @@
   <div class="scroll-table" ref="scrollRef">
     <table>
       <thead class="fixed_table_10">
-        <th>Дата и Время</th>
-        <th>Инициатор</th>
-        <th>Тип объекта</th>
-        <th>Действие</th>
-        <th>Подробно</th>
+        <tr>
+          <th>Дата и Время</th>
+          <th>Инициатор</th>
+          <th>Тип объекта</th>
+          <th>Действие</th>
+          <th>Подробно</th>
+        </tr>
       </thead>
       <tbody>
+        <tr v-if="props.type === ActionObjectTypes.mark">
+          <td colspan="3">
+            <Search
+              :placeholder="'Поиск по наименованию и обозначению'"
+              @unmount="keySearch"
+            />
+          </td>
+          <td colspan="2">
+            <select v-model="state.selectedOperation">
+              <option
+                v-for="operation of state.getTypeOperations"
+                :value="operation"
+                :key="operation"
+              >
+                {{ operation.name }}
+              </option>
+            </select>
+          </td>
+        </tr>
         <tr
           class="td-row"
           v-for="item of state.getActions"
@@ -24,7 +45,11 @@
             class="center action-description"
             v-html="formatForTables(item.action)"
           ></td>
-          <td class="center">
+          <td
+            class="center tooltip"
+            @mouseenter="getMarkInfo(item)"
+            @mouseleave="clearMarkIzd"
+          >
             <img
               src="@/assets/img/link.jpg"
               @click="
@@ -35,6 +60,58 @@
               class="link_img"
               atl="Показать"
             />
+            <div
+              v-if="item.type_object === ActionObjectTypes.mark"
+              class="tooltiptext"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Тип объекта</th>
+                    <th>Название операции</th>
+                    <th>Наименование</th>
+                    <th>Инициалы</th>
+                    <th>Кол-во сделанных</th>
+                    <th>Дата выполнения</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr class="td-row">
+                    <td>
+                      {{
+                        state.markIzd?.typeIzd ===
+                        ProductionOperationType.assembly
+                          ? 'СБ:'
+                          : 'Д'
+                      }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.name
+                          ? `${state.markIzd?.current?.name}. ${state.markIzd?.current?.full_name}`
+                          : '-'
+                      }}
+                    </td>
+                    <td>
+                      {{ state.markIzd?.entityName || '-' }}
+                    </td>
+                    <td>
+                      {{
+                        state.markIzd?.current?.typeOperation?.users[0]
+                          ?.login || '-'
+                      }}
+                    </td>
+                    <td>
+                      <span style="font-weight: bold"
+                        >{{ state.objKolvoCreateInOperation }}
+                      </span>
+                    </td>
+                    <td>{{ state.markIzd?.dateBuild || '-' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -97,6 +174,7 @@
       v-if="state.modalMarkKey"
       :key="state.modalMarkKey"
       :update="true"
+      :is-hide-complet="true"
       :markId="state.entityId"
     />
   </div>
@@ -120,25 +198,36 @@ import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpd
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
-import { handleScroll } from '@/utils/pagination';
 import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { openInNewTab } from '@/utils/methods';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
+import { useMarkStore } from '@/stores/marks';
+import { handleScroll } from '@/utils/pagination';
+import {
+  ProductionOperationType,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+import { useOperationStore } from '@/stores/operation';
 
 const actionsStore = useActionsStore();
+const marksStore = useMarkStore();
+const operationStore = useOperationStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {});
 
 const state = reactive({
   loader: false,
+  searchString: '',
+  selectedOperation: { name: 'Все операции', id: null },
+  objKolvoCreateInOperation: 0,
   responsible_id: null,
   id_object: null,
   offset: 0,
+  markIzd: null,
   entityId: null,
   modalDetalKey: null,
   modalCbedKey: null,
@@ -152,15 +241,27 @@ const state = reactive({
   modalShComplitKey: null,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
+  getTypeOperations: [],
   getActionsCount: computed(() => actionsStore.getActionsCount)
 });
 const scrollRef = ref(null);
+
+watch(
+  () => state.selectedOperation,
+  async () => {
+    actionsStore.clearAllActions();
+    state.offset = 0;
+    state.searchString = '';
+    await fetchActions();
+  }
+);
 
 watch(
   () => props.type,
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
+    state.searchString = '';
     await fetchActions();
   }
 );
@@ -169,9 +270,15 @@ watch(
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
+    state.searchString = '';
     await fetchActions();
   }
 );
+
+const clearMarksFilters = () => {
+  state.searchString = '';
+  state.selectedOperation = { name: 'Все операции', id: null };
+};
 
 const typeObjectsHandle = ({ type_object }) => {
   return Object.assign(props.typeObjects)[type_object];
@@ -179,6 +286,28 @@ const typeObjectsHandle = ({ type_object }) => {
 
 const additionalNotAvailiable = () => {
   showMessage('', 'Дополнительная информация недоступна', 'w');
+};
+
+const clearMarkIzd = () => {
+  state.markIzd = null;
+};
+
+const getMarkInfo = async action => {
+  if (action.type_object !== ActionObjectTypes.mark) return false;
+  try {
+    state.loader = true;
+    state.markIzd = await marksStore.fetchOneMark(action.mark_id, true);
+
+    const mark = state.markIzd?.current?.marks.find(
+      mark => mark.id === action.mark_id
+    );
+
+    state.objKolvoCreateInOperation = mark.kol;
+
+    state.loader = false;
+  } catch (e) {
+    console.error(e);
+  }
 };
 
 const checkModalType = item => {
@@ -241,6 +370,13 @@ const checkModalType = item => {
   }
 };
 
+const keySearch = async (str: string) => {
+  state.searchString = str;
+  state.offset = 0;
+  actionsStore.clearAllActions();
+  await fetchActions();
+};
+
 const showAction = item => {
   console.log(item);
 };
@@ -252,12 +388,19 @@ const formatForTables = actions => {
 const fetchActions = async () => {
   try {
     state.loader = true;
-    await actionsStore.fetchActionsByObject({
+    const data: any = {
       type_object: props.type,
       responsible_id: props.responsibleUserId,
       id_object: state.id_object,
-      offset: state.offset
-    });
+      offset: state.offset,
+      searchString: state.searchString
+    };
+
+    if (state.selectedOperation?.id) {
+      data.operationId = state.selectedOperation.id;
+    }
+
+    await actionsStore.fetchActionsByObject(data);
     state.loader = false;
   } catch (err) {
     console.error(err);
@@ -289,6 +432,8 @@ onMounted(async () => {
   actionsStore.clearAllActions();
   fetchActions();
   scrollRef.value = document.querySelector('.scroll-table');
+  const res = await operationStore.getAllTypeOperations();
+  state.getTypeOperations = [{ name: 'Все операции', id: null }, ...res];
 
   nextTick(() => {
     if (scrollRef.value) {
@@ -303,6 +448,10 @@ onUnmounted(() => {
       scrollRef.value.removeEventListener('scroll', callPagination);
     }
   });
+});
+
+defineExpose({
+  clearMarksFilters
 });
 </script>
 
@@ -322,5 +471,40 @@ onUnmounted(() => {
   margin: 0px !important;
   padding: 0px;
   text-align: start;
+}
+
+.fixed_table_10 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  margin: 10px 10px 10px -50%;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+  position: absolute;
+  z-index: 999;
+}
+
+.tooltiptext {
+  position: absolute;
+  z-index: 999;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  margin: 10px;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
 }
 </style>

@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов1</h3>
-        <p v-if="props.izd">
+        <p v-if="props.izd" npo-copy>
           Для
           <strong>Материала:</strong>
           {{ izd?.name }}
@@ -12,25 +12,29 @@
         <br /><span class="title_block">Заказы покупателей:</span>
         <div class="block">
           <table v-if="shipments.length">
-            <tr>
-              <th>№ Заказа</th>
-              <th>Дата Заказа</th>
-              <th>Планируемая дата отгрузки</th>
-              <th>Кол-во Изделий на Заказ</th>
-            </tr>
-            <tr
-              v-for="shipment of state.shipments_arr"
-              :key="shipment"
-              class="td-row"
-              @click="openShipments(shipment.id)"
-            >
-              <td>{{ shipment.number_order }}</td>
-              <td class="center">{{ shipment.date_order }}</td>
-              <td class="center">
-                {{ dateToFormat(shipment?.date_shipments) }}
-              </td>
-              <td class="center">{{ shipment.quantity }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№ Заказа</th>
+                <th>Дата Заказа</th>
+                <th>Планируемая дата отгрузки</th>
+                <th>Кол-во Изделий на Заказ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="shipment of state.shipments_arr"
+                :key="shipment"
+                class="td-row"
+                @click="openShipments(shipment.id)"
+              >
+                <td>{{ shipment.number_order }}</td>
+                <td class="center">{{ shipment.date_order }}</td>
+                <td class="center">
+                  {{ dateToFormat(shipment?.date_shipments) }}
+                </td>
+                <td class="center">{{ shipment.quantity }}</td>
+              </tr>
+            </tbody>
           </table>
           <span v-else>Заказов нет </span>
         </div>
@@ -57,10 +61,10 @@ import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { useModal } from '@/extensions/use-modal';
-import { dateToFormat } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalShipmentsToMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();

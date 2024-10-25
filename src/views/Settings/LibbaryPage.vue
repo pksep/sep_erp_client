@@ -3,19 +3,23 @@
     <h3>14. Разделы библиотеки</h3>
     <div class="cont">
       <table>
-        <tr>
-          <th>№</th>
-          <th class="width-350">Наименование раздела</th>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="(chapt, inx) of state.getChapter"
-          @click="selected(chapt)"
-          :key="chapt"
-        >
-          <td>{{ inx + 1 }}</td>
-          <td>{{ chapt.name }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th class="width-350">Наименование раздела</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="td-row"
+            v-for="(chapt, inx) of state.getChapter"
+            @click="selected(chapt)"
+            :key="chapt"
+          >
+            <td>{{ inx + 1 }}</td>
+            <td>{{ chapt.name }}</td>
+          </tr>
+        </tbody>
       </table>
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="create">Создать</button>

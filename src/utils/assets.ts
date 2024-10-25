@@ -1,49 +1,73 @@
-export default function accessesFunction(path: string, accesses: any) {
+export const accessesFunction = (path: string, accesses: any) => {
   switch (path) {
     case '/':
       return true;
     // PRODUCT
     case '/product':
       return accesses.baseProduct.read;
-    case '/product/edit/true' || '/product/edit/false' || '/createproduct':
+    case '/product/edit/true':
+      return accesses.baseProduct.changeEverything;
+    case '/product/edit/false':
+      return accesses.baseProduct.changeEverything;
+    case '/createproduct':
       return accesses.baseProduct.changeEverything;
     // FILEBASE
     case '/filebase':
       return accesses.baseFile.read;
     // BASEMATERIAL
-    case '/basematerial' || '/material/add/copy':
+    case '/basematerial':
       return accesses.baseMaterial.read;
-    case '/material/add/edit' || '/material/add/create':
+    case '/material/add/copy':
+      return accesses.baseMaterial.read;
+    case '/material/add/edit':
+      return accesses.baseMaterial.changeEverything;
+    case '/material/add/create':
       return accesses.baseMaterial.changeEverything;
     // BASE BUYER
     case '/basebuyer':
       return accesses.baseBuyer.read;
-    case '/buyer/edit' || '/buyer/create':
+    case '/buyer/edit':
+      return accesses.baseBuyer.changeEverything;
+    case '/buyer/create':
       return accesses.baseBuyer.changeEverything;
     // BASE PROVIDER
     case '/baseprovider':
       return accesses.baseProvider.read;
-    case '/provider/edit' || '/baseprovider/addedit/add':
+    case '/baseprovider/addedit/add':
+      return accesses.baseProvider.changeEverything;
+    case '/provider/edit':
       return accesses.baseProvider.changeEverything;
     // BASE TOOLS
     case '/basetools':
       return accesses.baseTools.read;
-    case '/instrument/edit/false' ||
-      '/instrument/edit/true' ||
-      '/instrument/add/create':
+    case '/instrument/edit/false':
+      return accesses.baseTools.changeEverything;
+    case '/instrument/edit/true':
+      return accesses.baseTools.changeEverything;
+    case '/instrument/add/create':
       return accesses.baseTools.changeEverything;
     // BASE  EQUIPMENT
     case '/baseequipment':
       return accesses.baseEquipment.read;
-    case '/equipment/edit/true' || '/equipment/edit/false' || '/equipment/add':
+    case '/equipment/edit/true':
+      return accesses.baseEquipment.changeEverything;
+    case '/equipment/edit/false':
+      return accesses.baseEquipment.changeEverything;
+    case '/equipment/add':
       return accesses.baseEquipment.changeEverything;
     // BASE DETAL
     case '/basedetals':
       return accesses.baseDetal.read;
-    case '/detal/edit/false' || '/detal/edit/true' || '/detal/add':
+    case '/detal/edit/false':
+      return accesses.baseDetal.changeEverything;
+    case '/detal/edit/true':
+      return accesses.baseDetal.changeEverything;
+    case '/detal/add':
       return accesses.baseDetal.changeEverything;
     // SCLAD
-    case '/racks/edit' || '/racks/create':
+    case '/racks/edit':
+      return true;
+    case '/racks/create':
       return true;
     case '/sclad':
       return accesses.sclad.read;
@@ -105,7 +129,11 @@ export default function accessesFunction(path: string, accesses: any) {
     // BASE CBED
     case '/cbed':
       return accesses.baseCbed.read;
-    case '/cbed/edit/true' || '/cbed/edit/false' || '/cbed/create':
+    case '/cbed/edit/true':
+      return accesses.baseCbed.read;
+    case '/cbed/edit/false':
+      return accesses.baseCbed.read;
+    case '/cbed/create':
       return accesses.baseCbed.read;
     // ISSUE SHIPMENTS
     case '/issueshipment':
@@ -168,4 +196,4 @@ export default function accessesFunction(path: string, accesses: any) {
     default:
       return true;
   }
-}
+};

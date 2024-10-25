@@ -2,15 +2,15 @@
   <div v-if="state.shipments">
     <div class="block head_block">
       <p>
-        <span
+        <span npo-copy
           ><strong>№ Заказа: </strong> {{ state.number_order || '-' }}
         </span>
-        <span
+        <span npo-copy
           ><strong>Обозначение: </strong> {{ state.designation || '-' }}
         </span>
       </p>
       <p>
-        <span
+        <span npo-copy
           ><strong>Дата заказа: </strong> {{ state.date_order || '-' }}</span
         >
         <span
@@ -92,10 +92,10 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
-import { dateToFormat } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShComplitProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

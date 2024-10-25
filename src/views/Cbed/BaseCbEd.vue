@@ -48,7 +48,9 @@
       <div class="block">
         <p>
           <span class="title_span">Наименование: </span
-          ><span style="font-weight: bold">{{ state.selectedCbEd.name }}</span>
+          ><span style="font-weight: bold" npo-copy>{{
+            state.selectedCbEd.name
+          }}</span>
         </p>
         <p>
           <span class="title_span">Обозначение: </span
@@ -83,14 +85,14 @@
         <div v-if="state.selectedCbEd.characteristic">
           <h3>Характеристики</h3>
           <p v-for="har in state.selectedCbEd.characteristic" :key="har">
-            <span>{{ har.name }}({{ har.ez }}): </span>
+            <span npo-copy>{{ har.name }}({{ har.ez }}): </span>
             <span style="font-weight: bold">{{ har.znach }} </span>
           </p>
         </div>
         <div v-if="state.selectedCbEd.parametrs">
           <h3>Параметры</h3>
           <p v-for="par in state.selectedCbEd.parametrs" :key="par">
-            <span>{{ par.name }}({{ par.ez }}): </span>
+            <span npo-copy>{{ par.name }}({{ par.ez }}): </span>
             <span style="font-weight: bold">{{ par.znach }} </span>
           </p>
         </div>
@@ -147,7 +149,7 @@
 import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -159,8 +161,8 @@ import TableCbed from '@/components/CbEd/TableCbed';
 import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

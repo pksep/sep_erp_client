@@ -6,7 +6,8 @@ import {
   GetOneCbedDto,
   GetRemainsCbedDto
 } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
+import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
+import { myQuantityForDeficit } from '@/utils/deficits';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -254,6 +255,17 @@ export const useCbedStore = defineStore('cbed', {
       });
       return res;
     },
+    /**
+     * Получаем все дефицитные позиции для Сборок
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/cbed/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
+    },
     reverseMidlevareCbed() {
       if (!this._middleware_state.length) return false;
       this._cbed = this._middleware_state;
@@ -385,6 +397,13 @@ export const useCbedStore = defineStore('cbed', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        cbed => (cbed.my_kolvo = myQuantityForDeficit(cbed, IzdType.cbed))
+      );
+
+      this.addAllCbed(result);
     }
   }
 });

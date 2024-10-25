@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="4" style="font-size: 12px">
-        Кол-во: {{ state.allCbed.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="4" style="font-size: 12px">
+          Кол-во: {{ state.allCbed.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
@@ -25,29 +27,35 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="cb in state.allCbed" :key="cb" class="td-row">
-      <td
-        @dblclick="e => setObject(cb, (e.target as HTMLElement).parentElement)"
-      >
-        {{ cb.designation }}
-      </td>
-      <td
-        @dblclick="e => setObject(cb, (e.target as HTMLElement).parentElement)"
-      >
-        {{ cb.name }}
-        <span class="exclamation_item" v-if="cb.attention">!</span>
-      </td>
-      <td class="center">{{ cb?.update_kolvo || cb.quantity }}</td>
-      <td class="center">
-        <div
-          class="edit_pen"
-          :contenteditable="true"
-          @keyup.enter="e => updateKolvo(cb, e)"
+    <tbody>
+      <tr v-for="cb in state.allCbed" :key="cb" class="td-row">
+        <td
+          @dblclick="
+            e => setObject(cb, (e.target as HTMLElement).parentElement)
+          "
         >
-          {{ cb.quantity }}
-        </div>
-      </td>
-    </tr>
+          {{ cb.designation }}
+        </td>
+        <td
+          @dblclick="
+            e => setObject(cb, (e.target as HTMLElement).parentElement)
+          "
+        >
+          {{ cb.name }}
+          <span class="exclamation_item" v-if="cb.attention">!</span>
+        </td>
+        <td class="center">{{ cb?.update_kolvo || cb.quantity }}</td>
+        <td class="center">
+          <div
+            class="edit_pen"
+            :contenteditable="true"
+            @keyup.enter="e => updateKolvo(cb, e)"
+          >
+            {{ cb.quantity }}
+          </div>
+        </td>
+      </tr>
+    </tbody>
   </table>
   <ModalCbed
     :id="state.open_cbed"
@@ -63,7 +71,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { reactive, onMounted, computed } from 'vue';

@@ -13,6 +13,7 @@
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
           @click="openIzd(state.select_product)"
+          npo-copy
           >{{ sliceNameHandle(state.select_product.name) }}</span
         >
         <label v-else for="is_not_product">Заказ без изделия:</label>
@@ -32,7 +33,7 @@
         />
       </p>
       <p class="p_flex">
-        <span>Дата План. отгрузки:</span>
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments?.date_shipments"
           :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
@@ -79,14 +80,13 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { sliceName } from '@/utils/methods';
+import { sliceName, dateToFormat } from '@sep-erp-server/zod-shared';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@/utils';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

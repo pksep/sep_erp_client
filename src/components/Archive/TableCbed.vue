@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="2" style="font-size: 12px">
-        Кол-во: {{ state.allCbed.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="2" style="font-size: 12px">
+          Кол-во: {{ state.allCbed.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
@@ -22,18 +24,20 @@
         </td>
       </tr>
     </tbody>
-    <tr
-      v-for="cb in state.allCbed"
-      :key="cb"
-      class="td-row"
-      @click="e => setObject(cb, (e.target as HTMLElement).parentElement)"
-    >
-      <td>{{ cb.designation }}</td>
-      <td>
-        {{ cb.name }}
-        <span class="exclamation_item" v-if="cb.attention">!</span>
-      </td>
-    </tr>
+    <tbody>
+      <tr
+        v-for="cb in state.allCbed"
+        :key="cb"
+        class="td-row"
+        @click="e => setObject(cb, (e.target as HTMLElement).parentElement)"
+      >
+        <td>{{ cb.designation }}</td>
+        <td>
+          {{ cb.name }}
+          <span class="exclamation_item" v-if="cb.attention">!</span>
+        </td>
+      </tr>
+    </tbody>
   </table>
   <ModalCbed
     :id="state.open_cbed"
@@ -43,10 +47,10 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { computed, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 

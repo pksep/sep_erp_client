@@ -15,23 +15,37 @@ export const generateShelfArray = (
 ): ShelfType[] => {
   let newArray = currentArray.slice();
 
+  // Удаляем лишние полки сверху вниз
   if (currentArray.length > ySize) {
     newArray = newArray.slice(currentArray.length - ySize);
   }
 
-  for (let yIndex = 0; yIndex < ySize - currentArray.length; yIndex++) {
+  // Добавляем недостающие полки сверху вниз
+  while (newArray.length < ySize) {
     newArray.unshift(returnEmptyShelf());
   }
 
   for (let yIndex = 0; yIndex < ySize; yIndex++) {
-    newArray[yIndex].cells = newArray[yIndex].cells.slice(0, xSize);
+    // Убеждаемся, что каждая полка имеет массив ячеек
+    if (!newArray[yIndex]) {
+      newArray[yIndex] = returnEmptyShelf();
+    }
+
+    // Удаляем лишние ячейки, если текущий массив ячеек больше нового размера
+    if (newArray[yIndex].cells.length > xSize) {
+      newArray[yIndex].cells = newArray[yIndex].cells.slice(0, xSize);
+    }
+
+    // Добавляем недостающие ячейки
+    while (newArray[yIndex].cells.length < xSize) {
+      newArray[yIndex].cells.push(returnEmptyCell());
+    }
+
+    // Проверяем и корректируем ширину ячеек
     for (let xIndex = 0; xIndex < xSize; xIndex++) {
-      if (!newArray[yIndex].cells[xIndex]) {
-        newArray[yIndex].cells[xIndex] = returnEmptyCell();
-      }
       if (
-        newArray[yIndex - 1]?.cells[xIndex]?.width > 1 &&
-        newArray[yIndex - 1]?.cells[xIndex]?.width !==
+        newArray[yIndex + 1]?.cells[xIndex]?.width > 1 &&
+        newArray[yIndex + 1]?.cells[xIndex]?.width !==
           newArray[yIndex]?.cells[xIndex]?.width
       ) {
         newArray = newArray.map(currentShelf => {
@@ -42,7 +56,7 @@ export const generateShelfArray = (
                 ...currentCell,
                 width:
                   cellIndex === xIndex
-                    ? newArray[yIndex - 1]?.cells[xIndex]?.width
+                    ? newArray[yIndex + 1]?.cells[xIndex]?.width
                     : currentCell.width
               };
             })

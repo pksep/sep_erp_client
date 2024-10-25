@@ -18,7 +18,7 @@
         </div>
         <ShipmentList
           ref="shipmentListRef"
-          :modelsInclude="['detal']"
+          :modelsInclude="[IzdType.detal]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersMetal"
           @update_data="clearAllMetallworking"
@@ -64,7 +64,7 @@
                 />
               </th>
               <th id="th4">
-                Нимаенование Деталь
+                Наименование Детали
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -188,124 +188,128 @@
               <th colspan="13"></th>
             </tr>
           </tbody>
-          <tr
-            v-for="(metalowork, inx) of state.getMetaloworkings"
-            :key="metalowork"
-            @click="
-              e =>
-                setObject(metalowork, (e.target as HTMLElement).parentElement)
-            "
-            :class="
-              metalowork?.detal.ban === true
-                ? 'delete_operation td-row'
-                : 'td-row'
-            "
-          >
-            <td id="th1">{{ inx + 1 }}</td>
-            <td id="th2">
-              <img
-                v-if="metalowork?.detal?.ava_path"
-                width="100"
-                height="100"
-                :src="state.pathCDN + metalowork?.detal?.ava_path"
-                alt=""
-              />
-              <img
-                v-else
-                width="100"
-                height="100"
-                src="@/assets/img/not_fount_img.jpg"
-                alt=""
-              />
-            </td>
-            <td npo-copy npo-copy-contentid="th3">
-              {{ metalowork?.detal?.designation || 'Нет детали' }}
-            </td>
-            <!-- Обозначение Детали -->
-            <td
-              id="th4"
-              @dblclick="showInformIzdel(metalowork?.detal.id)"
-              npo-copy
-              npo-copy-content
+          <tbody>
+            <tr
+              v-for="(metalowork, inx) of state.getMetaloworkings"
+              :key="metalowork"
+              @click="
+                e =>
+                  setObject(metalowork, (e.target as HTMLElement).parentElement)
+              "
+              :class="
+                metalowork?.detal.ban === true
+                  ? 'delete_operation td-row'
+                  : 'td-row'
+              "
             >
-              {{ metalowork?.detal?.name || 'Нет детали' }}
-            </td>
-            <!-- Наименование Детали -->
-            <td id="th5" class="center tooltip">
-              {{
-                moreMinNull(
-                  metalowork.kolvo_shipments - metalowork.kolvo_create
-                )
-              }}
-            </td>
-            <!-- Заказано -->
-            <td id="th6" class="center">
-              {{ compareShipmentWorkingDate(metalowork) }}
-            </td>
-            <!-- Дата план отгрузки -->
-            <td id="th7" class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(metalowork?.detal)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Заказы -->
-            <td id="th8" class="center">
-              {{ metalowork?.detal?.shipments_kolvo }}
-            </td>
-            <!-- Потребность по заказам покупателя -->
-            <td id="th9" class="center">
-              {{ returnDificits(metalowork?.detal) }}
-            </td>
-            <!-- Дефицит с уч. мин. остатка -->
-            <td id="th10" class="center">
-              {{ metalowork?.detal?.quantity }}
-            </td>
-            <!-- Кол-во на складе -->
-            <td id="th11" class="center">
-              <p>{{ showOperationLength(metalowork) }}</p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(metalowork)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Операции -->
-            <td
-              id="th12"
-              v-if="metalowork.precentCreated >= 100"
-              :class="'success_operation tooltip center'"
-            >
-              <span>{{ metalowork.precentCreated }}%</span>
-            </td>
-            <td id="th12" v-else :class="'work_operation tooltip center'">
-              <span>{{ metalowork.precentCreated }}%</span>
-            </td>
-            <!-- Готовность -->
-            <td id="th13" class="center">
-              <!-- Здесь открывается модальное окно со всеми металлообработками -->
-              <img
-                src="@/assets/img/link.jpg"
-                @click="OpenWorkersForIzd(metalowork)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <td id="th14" class="center">
-              <div
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              <td id="th1">{{ inx + 1 }}</td>
+              <td id="th2">
+                <img
+                  v-if="metalowork?.detal?.ava_path"
+                  width="100"
+                  height="100"
+                  :src="state.pathCDN + metalowork?.detal?.ava_path"
+                  alt=""
+                />
+                <img
+                  v-else
+                  width="100"
+                  height="100"
+                  src="@/assets/img/not_fount_img.jpg"
+                  alt=""
+                />
+              </td>
+              <td npo-copy npo-copy-contentid="th3">
+                {{ metalowork?.detal?.designation || 'Нет детали' }}
+              </td>
+              <!-- Обозначение Детали -->
+              <td
+                id="th4"
+                @dblclick="showInformIzdel(metalowork?.detal.id)"
+                npo-copy
+                npo-copy-content
               >
-                <p
-                  class="checkbox_block"
-                  @click="e => selectItem(e.currentTarget, metalowork)"
-                ></p>
-              </div>
-            </td>
-          </tr>
+                {{ metalowork?.detal?.name || 'Нет детали' }}
+              </td>
+              <!-- Наименование Детали -->
+              <td id="th5" class="center tooltip">
+                {{
+                  moreMinNull(
+                    metalowork.kolvo_shipments - metalowork.kolvo_create
+                  )
+                }}
+              </td>
+              <!-- Заказано -->
+              <td id="th6" class="center">
+                {{ compareShipmentWorkingDate(metalowork) }}
+              </td>
+              <!-- Дата план отгрузки -->
+              <td id="th7" class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="returnShipmentsDateModal(metalowork?.detal)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Заказы -->
+              <td id="th8" class="center">
+                {{ metalowork?.detal?.shipments_kolvo }}
+              </td>
+              <!-- Потребность по заказам покупателя -->
+              <td id="th9" class="center">
+                {{ returnDificits(metalowork?.detal) }}
+              </td>
+              <!-- Дефицит с уч. мин. остатка -->
+              <td id="th10" class="center">
+                {{ metalowork?.detal?.quantity }}
+              </td>
+              <!-- Кол-во на складе -->
+              <td id="th11" class="center">
+                <p>{{ showOperationLength(metalowork) }}</p>
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openOperationPath(metalowork)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Операции -->
+              <td
+                id="th12"
+                v-if="metalowork.precentCreated >= 100"
+                :class="'success_operation tooltip center'"
+              >
+                <span>{{ metalowork.precentCreated }}%</span>
+              </td>
+              <td id="th12" v-else :class="'work_operation tooltip center'">
+                <span>{{ metalowork.precentCreated }}%</span>
+              </td>
+              <!-- Готовность -->
+              <td id="th13" class="center">
+                <!-- Здесь открывается модальное окно со всеми металлообработками -->
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="OpenWorkersForIzd(metalowork)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <td id="th14" class="center">
+                <div
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="e => selectItem(e.currentTarget, metalowork)"
+                  ></p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+
+          <tbody></tbody>
         </table>
       </div>
     </div>
@@ -394,28 +398,30 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { compareShipmentWorkingDate, eSelectSpan } from '@/utils/methods';
-import { moreMinusNum } from '@/utils/methods';
+import { moreMinusNum, returnDificit } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { returnDificit } from '@/utils/methods';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalDescription from '@/UI/ModalDescription';
-import { statusWorkings } from '@/utils/operation';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { handleScroll } from '@/utils/pagination';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { IzdType } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan,
+  statusWorkings
+} from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

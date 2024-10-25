@@ -1,5 +1,3 @@
-@import 'v-calendar/style.css';
-
 .exclamation {
   background: whitesmoke;
   border-radius: 8px;
@@ -253,6 +251,8 @@
   justify-content: center;
   user-select: none;
 }
+
+
 
 table td {
   font-size: 14px;
@@ -1256,6 +1256,7 @@ textarea {
 *[npo-copy] {
   cursor: pointer;
   user-select: text;
+  white-space: pre-wrap;
 }
 
 *[npo-copy]:hover {

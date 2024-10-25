@@ -63,18 +63,22 @@
                 >
               </div>
               <table>
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr>
-                  <td>
-                    {{
-                      state.file[state.file_increment]
-                        ? state.file[state.file_increment].name
-                        : ''
-                    }}
-                  </td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      {{
+                        state.file[state.file_increment]
+                          ? state.file[state.file_increment].name
+                          : ''
+                      }}
+                    </td>
+                  </tr>
+                </tbody>
               </table>
               <div class="btn-control">
                 <button
@@ -227,13 +231,14 @@
 import print from 'print-js';
 import { isArray } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { photoPreloadUrl, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
