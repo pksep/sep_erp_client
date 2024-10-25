@@ -901,7 +901,8 @@ import { random, isArray } from 'lodash';
 import {
   moreMinusNum,
   compareShipmentWorkingDate,
-  lessPlusNum
+  lessPlusNum,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -1316,12 +1317,8 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === AssembleFilterTypeIzd.cbed)
-          item.kol = returnCountIzd(
-            item,
-            state.ass.cbed,
-            AssembleFilterTypeIzd.cbed
-          );
+        if (state.ass.type_izd === IzdType.cbed)
+          item.kol = returnCountIzd(item, state.ass.cbed, IzdType.cbed);
 
         state.shipments_arr.push(item);
       }

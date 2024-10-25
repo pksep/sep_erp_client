@@ -21,7 +21,6 @@ export enum WaybilTypeComingEnums {
 }
 
 export enum PositionItemType {
-  prod = 'prod', // TODO prod полностью заменить на product
   product = ActionObjectTypes.product,
   cbed = ActionObjectTypes.cbed,
   material = ActionObjectTypes.material,
