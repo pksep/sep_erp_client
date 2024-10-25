@@ -1,10 +1,10 @@
 <template>
   <Loader v-if="state.loader" />
   <div v-else class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Список заказов</h3>
+        <h3>Обновить спецификацию в Задачах на отгрузку</h3>
         <p v-if="state.izdels">
           Для
           <strong v-if="props?.type === EntityTypes.product">Изделия:</strong>
@@ -17,26 +17,36 @@
           <table v-if="state.shipments_arr.length">
             <thead>
               <tr>
+                <th>Обновить</th>
                 <th>№ Заказа</th>
                 <th>Дата Заказа</th>
-                <th>Планируемая дата отгрузки</th>
-                <th>Кол-во Изделий на Заказ</th>
+                <th>Покупатель</th>
               </tr>
             </thead>
 
             <tbody>
               <tr
-                v-for="shipment of state.shipments_arr"
+                v-for="(shipment, index) of state.shipments_arr"
                 :key="shipment?.id"
                 class="td-row"
-                @click="openShipments(shipment.id)"
               >
-                <td>{{ shipment.number_order }}</td>
-                <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
-                <td class="center">
-                  {{ dateToFormat(shipment?.date_shipments) }}
+                <td>
+                  <input
+                    type="checkbox"
+                    id="checbox_th"
+                    :checked="shipment?.isChecked"
+                    @change.stop="
+                      () => {
+                        changeIsChecked(index);
+                      }
+                    "
+                  />
                 </td>
-                <td class="center">{{ shipment.kolvoIzd || shipment.kol }}</td>
+                <td @click="openShipments(shipment.id)">
+                  {{ shipment.number_order }}
+                </td>
+                <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
+                <td class="center">{{ shipment?.buyer?.name || '-' }}</td>
               </tr>
             </tbody>
           </table>
@@ -44,6 +54,14 @@
         </div>
         <div style="margin: 10px">
           <strong>Всего: {{ state.allKolvo }}</strong>
+        </div>
+        <div class="btn-control">
+          <button class="btn-add btn-small" @click="changeSpecification">
+            Изменить спецификацию
+          </button>
+          <button class="btn-black btn-small" @click="closeuUpdate">
+            Отменить
+          </button>
         </div>
       </div>
     </div>
@@ -73,7 +91,7 @@ import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 
-const emit = defineEmits([]);
+const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
@@ -100,23 +118,43 @@ const openShipments = id => {
   state.shipments_id = id;
 };
 
+const changeIsChecked = (index: number) => {
+  state.shipments_arr[index].isChecked = !state.shipments_arr[index].isChecked;
+};
+
+const closeuUpdate = () => {
+  destroyModalF();
+};
+
+const changeSpecification = () => {
+  emit(
+    'unmount',
+    state.shipments_arr
+      .filter(shipment => shipment.isChecked)
+      .map(shipment => shipment.id)
+  );
+  return destroyModalF();
+};
+
 const computedShipments = async () => {
   state.loader = true;
 
-  {
-    state.izdels = await productStore.getAllProductById({
-      id: props.id
-    });
-    const { shipments } = await productStore.fetchIncludesProduct({
-      id: state.izdels?.id,
-      includes: ['shipments']
-    });
+  state.izdels = await productStore.getAllProductById({
+    id: props.id
+  });
+  const { shipments } = await productStore.fetchIncludesProduct({
+    id: state.izdels?.id,
+    includes: ['shipments']
+  });
 
-    state.shipments_arr = shipments || [];
-  }
+  state.shipments_arr =
+    shipments.map(shipment => {
+      return { ...shipment, isChecked: true };
+    }) || [];
 
   counAllKolvoIzd({ izd: state.izdels, type: props.type });
   sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
+  if (!state.shipments_arr.length) return destroyModalF('unmount', []);
   state.loader = false;
 };
 

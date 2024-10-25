@@ -334,6 +334,7 @@
       :key="state.shipmentKey"
       :id="state.id"
       :type="EntityTypes.product"
+      @unmount="unmountUpdateSpecification"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -362,7 +363,7 @@ import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
-import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated.vue';
+import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -395,9 +396,7 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
-
-  materialListInitial: [],
-  listPokDetInitial: [],
+  shipmentsToUpdate: [],
   listDetalInitial: [],
   listCbedInitial: [],
 
@@ -467,6 +466,12 @@ const unmount_tech_process = tp => {
   }
 };
 
+const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
+  state.shipmentsToUpdate = shipmentsIds?.length ? shipmentsIds : [];
+  state.isSpecificationChanged = false;
+  await saveProduct();
+};
+
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
@@ -491,21 +496,9 @@ const file_unmount = e => {
 
 const unmount_material = mat => {
   if (state.instanMaterial == 2) {
-    if (!state.isSpecificationChanged) {
-      state.isSpecificationChanged = !isListsEquial(
-        state.listPokDetInitial,
-        mat
-      );
-    }
     state.listPokDet = mat.materialList;
   }
   if (state.instanMaterial == 3) {
-    if (!state.isSpecificationChanged) {
-      state.isSpecificationChanged = !isListsEquial(
-        state.materialListInitial,
-        mat
-      );
-    }
     state.materialList = mat.materialList;
   }
 };
@@ -538,6 +531,7 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+
 const saveProduct = async () => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3) {
@@ -554,9 +548,11 @@ const saveProduct = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-  if (route.params.copy == 'false') {
-    console.log(state.isSpecificationChanged, 'hello');
+  if (route.params.copy == 'false' && state.isSpecificationChanged) {
+    state.shipmentKey = random(1, 999);
+    return;
   }
+
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
@@ -580,6 +576,11 @@ const saveProduct = async () => {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   if (state.materialList.length)
     state.formData.append('materialList', JSON.stringify(state.materialList));
+  if (state.shipmentsToUpdate.length)
+    state.formData.append(
+      'shipmentsToUpdate',
+      JSON.stringify(state.shipmentsToUpdate)
+    );
 
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
@@ -710,8 +711,6 @@ const updateForEdit = async () => {
   state.listDetal = state.getOneSelectProduct.listDetal;
   state.listCbed = state.getOneSelectProduct.listCbed;
 
-  state.materialListInitial = [].concat(state.getOneSelectProduct.materialList);
-  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listPokDet);
   state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
   state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
 
