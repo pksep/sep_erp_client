@@ -1282,6 +1282,19 @@ textarea {
   background-color: #77a6ff !important;
 }
 
+.button-yui-kit {
+  border: none;
+  height: 40px;
+  font-size: 14px;
+  &.small {
+    gap: 10px !important;
+  }
+}
+
+.table-yui-kit__td-search {
+  padding: 5px !important;
+}
+
 div.accessory-yui,
 div.table-scroll-yui {
   & ::-webkit-scrollbar {

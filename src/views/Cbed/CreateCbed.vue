@@ -24,7 +24,7 @@
       </div>
 
       <div class="content_left_block">
-        <div class="content_left_block_left">
+        <div>
           <Specification
             :tableSpecification="tableSpecification"
             type-izd="cbed"
@@ -275,7 +275,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import Specification from '@/components/CbEd/Specification';
+import Specification from '@/components/Specification/Specification';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -284,7 +284,7 @@ import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, computed } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';

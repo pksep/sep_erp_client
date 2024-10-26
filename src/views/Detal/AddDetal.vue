@@ -24,7 +24,7 @@
       </div>
 
       <div class="content_left_block">
-        <div class="content_left_block_left">
+        <div>
           <Specification :tableSpecification="tableDetalSpecification" />
           <ModalBaseMaterial
             :key="state.modalMaterialKey"
@@ -162,7 +162,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
-import Specification from '@/components/CbEd/Specification';
+import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@/utils/methods';
 

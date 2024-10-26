@@ -23,7 +23,7 @@
         </p>
       </div>
       <div class="content_left_block">
-        <div class="content_left_block_left">
+        <div>
           <div>
             <Specification
               ref="refSpecification"
@@ -328,7 +328,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import Specification from '@/components/CbEd/Specification';
+import Specification from '@/components/Specification/Specification';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';

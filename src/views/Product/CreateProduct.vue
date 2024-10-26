@@ -34,7 +34,7 @@
     <div class="content_block">
       <div class="left_content">
         <div class="content_left_block">
-          <div class="content_left_block_left">
+          <div class="left-block__wrapper">
             <div>
               <Specification
                 :tableSpecification="tableSpecification"
@@ -305,7 +305,7 @@ import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import Specification from '@/components/CbEd/Specification';
+import Specification from '@/components/Specification/Specification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';

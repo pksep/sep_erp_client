@@ -111,4 +111,12 @@ table.table-yui-kit {
   font-size: 14px;
   /* table-layout: fixed;*/
 }
+
+table.table-yui-kit th.table-yui-kit__th {
+    height: 50px;
+}
+
+table.table-yui-kit th.table-yui-kit__th.colored {
+    height: 66px;
+}
 </style>

@@ -98,6 +98,7 @@ const specificationDialogElements = [
   border-radius: 5px;
   background: var(--white);
   padding-left: 15px;
+  padding-right: 15px;
   gap: 15px;
 }
 

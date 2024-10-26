@@ -24,7 +24,7 @@
       </div>
 
       <div class="content_left_block">
-        <div class="content_left_block_left">
+        <div>
           <div>
             <Specification :tableSpecification="tableDetalSpecification" />
             <ModalBaseMaterial
@@ -215,7 +215,7 @@ import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@/utils/methods';
-import Specification from '@/components/CbEd/Specification';
+import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items.ts';
 
 const usersStore = useUsersStore();

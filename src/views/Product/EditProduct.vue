@@ -32,7 +32,7 @@
     <div class="content_block">
       <div class="left_content">
         <div class="content_left_block">
-          <div class="content_left_block_left">
+          <div>
             <div>
               <Specification
                 :tableSpecification="tableSpecification"
@@ -331,7 +331,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import Specification from '@/components/CbEd/Specification';
+import Specification from '@/components/Specification/Specification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
