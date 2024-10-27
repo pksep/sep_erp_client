@@ -31,11 +31,11 @@ const saveCbed = () => emits('click');
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  align-self: flex-end;
-  width: 60vw;
+  align-self: end;
+  width: 85vw;
   gap: 20px;
   height: 80px;
   background: var(--white);
-  position: fixed;
+  box-shadow: 0px 0px 22px 0px #00000012;
 }
 </style>

@@ -135,7 +135,7 @@ import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import TableSpetification from '@/components/CbEd/TableSpecification';
+import TableSpetification from '@/components/Specification/TableSpecification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';

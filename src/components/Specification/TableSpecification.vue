@@ -51,9 +51,9 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { reactive } from 'vue';
-import { ITableSpecificationProps } from '@/components/CbEd/interfaces/interfaces';
+import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ITableSpecificationProps>(), {
+const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => []
 });
 
@@ -113,10 +113,10 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-    height: 50px;
+  height: 50px;
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
-    height: 66px;
+  height: 66px;
 }
 </style>

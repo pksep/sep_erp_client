@@ -1,260 +1,265 @@
 <template>
-  <div class="main_block_content">
-    <div class="left_content">
-      <h3>Создать сборочную единицу</h3>
+  <main class="editor">
+    <h3 class="editor__headings">Создать сборочную единицу</h3>
+    <div class="editor__left">
+      <section class="editor__information">
+        <div class="editor__information-top">
+          <div class="editor__information-inputs">
+            <span>Обозначение: </span>
+            <input
+              type="text"
+              @blur="checkDesignationUniq"
+              v-model.trim="state.obj.designation"
+            />
+          </div>
+          <div class="editor__information-inputs">
+            <span>Наименование: </span
+            ><input type="text" v-model.trim="state.obj.name" />
+          </div>
+          <div class="editor__information-responsible">
+            <span>Ответственный: </span>
+          </div>
+          <div>
+            <label class="label" for="attention">Выделить в поиске </label>
+            <input type="checkbox" id="attention" v-model="state.attention" />
+          </div>
+        </div>
+        <div class="editor__information-btns">
+          <template v-for="item in state.informationButtons" :key="item.text">
+            <YButton type="outline">
+              {{ item.text }}
+            </YButton>
+          </template>
+        </div>
+      </section>
+      <section class="editor__information-description">
+        <h3>Описание / Примечание</h3>
+        <textarea
+          maxlength="250"
+          class="textarea"
+          v-model.trim="state.obj.description"
+          cols="30"
+          rows="10"
+        ></textarea>
+      </section>
+    </div>
+    <!--
       <div class="block title_block">
         <p>
-          <span>Обозначение: </span
-          ><input
-            type="text"
-            @blur="checkDesignationUniq"
-            v-model.trim="state.obj.designation"
-          />
-          <span>Наименование: </span
-          ><input type="text" v-model.trim="state.obj.name" />
-          <span>Ответственный: </span>
           <select class="select-small sle" v-model="state.obj.responsible">
             <option v-for="user in state.getUsers" :key="user" :value="user.id">
               {{ user.login }}
             </option>
           </select>
-          <label class="label" for="attention">Выделить</label>
-          <input type="checkbox" id="attention" v-model="state.attention" />
         </p>
       </div>
-
-      <div class="content_left_block">
+      -->
+    <section class="editor__specification">
+      <Specification :tableSpecification="tableSpecification" type-izd="cbed" />
+      <!-- Покупные Детали -->
+      <ModalBaseMaterial
+        :key="state.modalMaterialKey"
+        v-if="state.modalMaterialIsShow"
+        @unmount_material="unmount_material"
+        :instanMaterial="state.instanMaterial"
+        :getOneMaterial="false"
+        :allMaterial="state.listMaterials"
+      />
+      <ModalBaseDetal
+        v-if="state.showBFM"
+        :key="state.generateKeyBFM"
+        @responsDetal="responsDetal"
+        :getListDetal="true"
+        :listDetal="state.listDetal"
+      />
+      <div class="editor__characteristic">
         <div>
-          <Specification
-            :tableSpecification="tableSpecification"
-            type-izd="cbed"
+          <h3>Параметры</h3>
+          <div class="table-yui-kit__border">
+            <table class="table-yui-kit">
+              <thead>
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored">Наименование</th>
+                  <th class="table-yui-kit__th colored">ЕИ</th>
+                  <th class="table-yui-kit__th colored">Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(par, inx) in state.obj.parametrs"
+                  :key="par.name + inx"
+                  @click="state.selectParametrs = { par, inx }"
+                >
+                  <td class="table-yui-kit__td">
+                    <input
+                      type="text"
+                      :value="par.name"
+                      class="inputs-small"
+                      @change="
+                        e =>
+                          changeParametrs(
+                            (e.target as HTMLInputElement).value,
+                            'name',
+                            inx
+                          )
+                      "
+                    />
+                  </td>
+                  <td class="table-yui-kit__td">
+                    <input
+                      type="text"
+                      :value="par.ez"
+                      style="width: 50px; text-align: center"
+                      class="inputs-small small"
+                      @change="
+                        e =>
+                          changeParametrs(
+                            (e.target as HTMLInputElement).value,
+                            'ez',
+                            inx
+                          )
+                      "
+                    />
+                  </td>
+                  <td class="table-yui-kit__td">
+                    <input
+                      type="text"
+                      :value="par.znach"
+                      style="width: 50px; text-align: center"
+                      class="inputs-small"
+                      @change="
+                        e =>
+                          changeParametrs(
+                            (e.target as HTMLInputElement).value,
+                            'znach',
+                            inx
+                          )
+                      "
+                    />
+                  </td>
+                </tr>
+                <tr clss="table-yui-kit__tr">
+                  <td class="table-yui-kit__td_buttons" colspan="3">
+                    <div class="characteristic__buttons">
+                      <YButton type="ghost" @click="addParametrs">
+                        <template v-slot:left-icon>
+                          <YIcon width="16" height="16" name="plus" />
+                        </template>
+                        Добавить
+                      </YButton>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Характеристики</h3>
+          <div class="table-yui-kit__border">
+            <table class="table-yui-kit">
+              <thead>
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored">Наименование</th>
+                  <th class="table-yui-kit__th colored">ЕИ</th>
+                  <th class="table-yui-kit__th colored">Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(har, inx) in state.obj.characteristic"
+                  :key="har.name + inx"
+                  @click="state.selectHaracteristic = { har, inx }"
+                >
+                  <td class="table-yui-kit__td">
+                    <input
+                      type="text"
+                      :value="har.name"
+                      class="inputs-small"
+                      @change="
+                        e =>
+                          changeHaracteristic(
+                            (e.target as HTMLInputElement).value,
+                            'name',
+                            inx
+                          )
+                      "
+                    />
+                  </td>
+                  <td class="table-yui-kit__td">
+                    <input
+                      type="text"
+                      :value="har.ez"
+                      style="width: 50px; text-align: center"
+                      class="inputs-small small"
+                      @change="
+                        e =>
+                          changeHaracteristic(
+                            (e.target as HTMLInputElement).value,
+                            'ez',
+                            inx
+                          )
+                      "
+                    />
+                  </td>
+                  <td class="table-yui-kit__td">
+                    <input
+                      type="text"
+                      :value="har.znach"
+                      style="width: 50px; text-align: center"
+                      class="inputs-small"
+                      @change="
+                        e =>
+                          changeHaracteristic(
+                            (e.target as HTMLInputElement).value,
+                            'znach',
+                            inx
+                          )
+                      "
+                    />
+                  </td>
+                </tr>
+                <tr class="table-yui-kit__tr">
+                  <td class="table-yui-kit__td_buttons" colspan="3">
+                    <div class="characteristic__buttons">
+                      <YButton type="ghost" @click="addHaracteristic">
+                        <template v-slot:left-icon>
+                          <YIcon width="16" height="16" name="plus" />
+                        </template>
+                        Добавить
+                      </YButton>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="editor__specification-media">
+        <div>
+          <h3>Медиа файлы</h3>
+          <MediaSlider
+            v-if="state.dataMedia.length"
+            :static="true"
+            :data="state.dataMedia"
+            :key="state.dataMedia.length"
+            :width="'width: 30%;'"
+            :width_main="'width: 97%;'"
           />
-          <div>
-            <!-- Покупные Детали -->
-            <ModalBaseMaterial
-              :key="state.modalMaterialKey"
-              v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="state.instanMaterial"
-              :getOneMaterial="false"
-              :allMaterial="state.listMaterials"
-            />
-            <ModalBaseDetal
-              v-if="state.showBFM"
-              :key="state.generateKeyBFM"
-              @responsDetal="responsDetal"
-              :getListDetal="true"
-              :listDetal="state.listDetal"
-            />
-            <!--
-            <div class="btn-control">
-              <select
-                class="btn-add select-small"
-                v-model="state.select_model"
-                @change="changeSelected"
-              >
-                <option value="1">Добавить</option>
-                <option value="2">Сборочную единицу (тип СБ)</option>
-                <option value="3">Деталь (тип Д)</option>
-                <option value="4">
-                  Стандартную или покупную деталь (тип ПД)
-                </option>
-                <option value="5">Расходный материал (тип РМ)</option>
-              </select>
-            </div>
-            -->
-          </div>
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
-        <div class="content_left_block_right">
-          <div>
-            <h3>Описание / Примечание</h3>
-            <textarea
-              maxlength="250"
-              class="textarea"
-              v-model.trim="state.obj.description"
-              cols="30"
-              rows="10"
-            ></textarea>
-          </div>
-          <div>
-            <div class="slider">
-              <h3>Фото и видео</h3>
-              <MediaSlider
-                v-if="state.dataMedia.length"
-                :static="true"
-                :data="state.dataMedia"
-                :key="state.dataMedia.length"
-                :width="'width: 30%;'"
-                :width_main="'width: 97%;'"
-              />
-            </div>
-            <h3>Документы</h3>
-            <MiniTableDocument
-              :arrFileGet="state.documentsData"
-              @unmount="setDocs"
-              style="margin-top: 50px"
-              :key="state.documentsData.length"
-            />
-            <div style="height: 50px">
-              <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-            </div>
-          </div>
-          <div class="btn-control" style="margin-top: 20px">
-            <button class="btn-small" @click="addFileModal">
-              Добавить из базы
-            </button>
-          </div>
-          <h3 class="link_h3">Себестоимость</h3>
-          <h3 class="link_h3">История изменений</h3>
-        </div>
+        <YButton @click="addFileModal">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Добавить из базы
+        </YButton>
       </div>
-    </div>
+    </section>
     <ButtonSaveAndCancel @click="saveCbed" />
-    <div class="right_content">
-      <div>
-        <h3>Параметры</h3>
-        <table class="tables_bf">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr
-            class="tr_haracteristic td-row"
-            v-for="(par, inx) in state.obj.parametrs"
-            :key="par.name + inx"
-            @click="state.selectParametrs = { par, inx }"
-          >
-            <td>
-              <input
-                type="text"
-                :value="par.name"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'name',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="par.ez"
-                style="width: 50px; text-align: center"
-                class="inputs-small small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'ez',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="par.znach"
-                style="width: 50px; text-align: center"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeParametrs(
-                      (e.target as HTMLInputElement).value,
-                      'znach',
-                      inx
-                    )
-                "
-              />
-            </td>
-          </tr>
-        </table>
-        <div class="btn-control" v-if="state.hasAcess">
-          <button class="btn-add btn-small" @click="addParametrs">
-            Добавить
-          </button>
-          <button class="btn-small" @click="removeParametrs">Удалить</button>
-        </div>
-      </div>
-      <div>
-        <h3>Характеристики</h3>
-        <table class="tables_bf">
-          <tr>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th>Значение</th>
-          </tr>
-          <tr
-            class="tr_haracteristic td-row"
-            v-for="(har, inx) in state.obj.characteristic"
-            :key="har.name + inx"
-            @click="state.selectHaracteristic = { har, inx }"
-          >
-            <td>
-              <input
-                type="text"
-                :value="har.name"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeHaracteristic(
-                      (e.target as HTMLInputElement).value,
-                      'name',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="har.ez"
-                style="width: 50px; text-align: center"
-                class="inputs-small small"
-                @change="
-                  e =>
-                    changeHaracteristic(
-                      (e.target as HTMLInputElement).value,
-                      'ez',
-                      inx
-                    )
-                "
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                :value="har.znach"
-                style="width: 50px; text-align: center"
-                class="inputs-small"
-                @change="
-                  e =>
-                    changeHaracteristic(
-                      (e.target as HTMLInputElement).value,
-                      'znach',
-                      inx
-                    )
-                "
-              />
-            </td>
-          </tr>
-        </table>
-        <div class="btn-control" v-if="state.hasAcess">
-          <button class="btn-add btn-small" @click="addHaracteristic">
-            Добавить
-          </button>
-          <button class="btn-small" @click="removeHaracteristic">
-            Удалить
-          </button>
-        </div>
-      </div>
-      <h3 class="link_h3">Принадлежность</h3>
-    </div>
     <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
@@ -270,7 +275,7 @@
       :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
-  </div>
+  </main>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -316,6 +321,20 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+  informationButtons: [
+    {
+      text: 'Технологический процесс'
+    },
+    {
+      text: 'Себестоимость'
+    },
+    {
+      text: 'Принадлежность'
+    },
+    {
+      text: 'История изменений'
+    }
+  ],
 
   listMaterials: [],
 
@@ -555,6 +574,74 @@ onMounted(async () => {
   & .complectaion__block-text {
     font-size: 14px;
   }
+}
+
+.editor__characteristic {
+  background: var(--white);
+  padding: 15px;
+}
+
+.characteristic__buttons {
+  display: grid;
+  justify-items: center;
+}
+
+.editor {
+  display: grid;
+  gap: 20px;
+}
+
+.editor__specification {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.editor__specification-media {
+  padding: 15px;
+  background: var(--white);
+}
+
+.editor__left {
+  display: grid;
+  grid-template-columns: 1fr 0.5fr;
+  column-gap: 20px;
+}
+
+.editor__information {
+  display: grid;
+  row-gap: 15px;
+  padding: 20px;
+  background: white;
+}
+
+.editor__information-top {
+  display: flex;
+  gap: 20px;
+}
+
+.editor__information-btns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.editor__information-inputs {
+  display: grid;
+  gap: 5px;
+}
+
+.table-yui-kit {
+  margin: 0;
+  border: none;
+  font-size: 14px;
+  width: 100%;
+}
+
+.table-yui-kit__td_buttons {
+  border: none;
+  text-align: center;
+  vertical-align: middle;
 }
 
 /* OLD STYLES */

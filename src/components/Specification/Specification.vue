@@ -34,13 +34,12 @@
     >
       <div class="specification-dialog__wrapper">
         <template
-          v-for="element in specificationDialogElements"
+          v-for="element in state.specificationDialogElements"
           :key="element.text"
         >
-          <YCard class="specification-dialog__card">
+          <YCard class="specification-dialog__card" @click="element.clickFn">
             <YIcon
               class="specification-dialog__icon"
-              :class="{ assembly: element.icon === 'base-of-assembly-units' }"
               :name="element.icon"
               color="#77A6FF"
             />
@@ -53,42 +52,66 @@
 </template>
 
 <script setup lang="ts">
+import { random } from 'lodash';
 import { ref, reactive } from 'vue';
-import { ITableSpecificationProps } from '@/components/CbEd/interfaces/interfaces';
-import TableSpecification from '@/components/CbEd/TableSpecification';
+import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+import TableSpecification from '@/components/Specification/TableSpecification';
 
-const props = withDefaults(defineProps<ITableSpecificationProps>(), {
+const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => []
 });
 
 const refTableSpecification = ref(null);
 
 const state = reactive({
-  specificationDialog: false
+  specificationDialog: false,
+  specificationDialogElements: [
+    {
+      text: 'Сборочную единицу',
+      icon: 'baseOfAssemblyUnits',
+      modal: refTableSpecification.value?.cbed(),
+      clickFn: id => openCbed(id)
+    },
+    {
+      text: 'Деталь',
+      icon: 'baseDetail',
+      modal: refTableSpecification.value?.detal(),
+      clickFn: id => openDetal(id)
+    },
+    {
+      text: 'Cтандартную или покупную деталь',
+      icon: 'theDatabaseOfMaterials',
+      modal: refTableSpecification.value?.material(),
+      clickFn: () => openModalComplect()
+    },
+    {
+      text: 'Расходный материал',
+      icon: 'theDatabaseOfMaterials',
+      modal: refTableSpecification.value?.material(),
+      clickFn: id => openMaterial(id)
+    }
+  ]
 });
 
-const specificationDialogElements = [
-  {
-    text: 'Сборочную единицу',
-    icon: 'baseOfAssemblyUnits',
-    modal: refTableSpecification.value?.cbed()
-  },
-  {
-    text: 'Деталь',
-    icon: 'baseDetail',
-    modal: refTableSpecification.value?.detal()
-  },
-  {
-    text: 'Cтандартную или покупную деталь',
-    icon: 'theDatabaseOfMaterials',
-    modal: refTableSpecification.value?.material()
-  },
-  {
-    text: 'Расходный материал',
-    icon: 'theDatabaseOfMaterials',
-    modal: refTableSpecification.value?.material()
-  }
-];
+const openModalComplect = () => {
+  state.showComplectModal = true;
+  state.keyComplectModal = random(1, 999);
+};
+
+const openMaterial = id => {
+  state.material_key = random(1, 999);
+  state.material_id = id;
+};
+
+const openCbed = id => {
+  state.cbedModalKey = random(1, 999);
+  state.parametrsCbed = id;
+};
+
+const openDetal = id => {
+  state.parametrsDetal = id;
+  state.detalModalKey = random(1, 999);
+};
 </script>
 
 <style scoped>
