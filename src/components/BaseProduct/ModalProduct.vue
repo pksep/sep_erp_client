@@ -3,88 +3,42 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="right_info_block" v-if="state.selectedProduct">
-          <h3>Краткая Информация о Изделии</h3>
-          <div class="block" v-if="state.selectedProduct">
-            <p class="name_parg">
-              <strong class="title_span">Наименование: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.selectedProduct.name
-              }}</span>
-            </p>
-            <p class="name_parg">
-              <strong class="title_span">Артикул: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.selectedProduct.articl
-              }}</span>
-            </p>
-            <MediaSlider
-              :width="'width: 93%;'"
-              v-if="state.selectedProduct.documents.length"
-              :data="state.selectedProduct.documents"
-              :key="state.selectedProduct.documents"
-            />
-            <button
-              style="width: 98%"
+        <section class="short-information" v-if="state.selectedProduct">
+          <h3 class="short-information__headings">
+            Краткая информация о изделии
+          </h3>
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Наименование:
+            </span>
+            <span>{{ state.selectedProduct.name }}</span>
+          </div>
+          <div class="short-information__information">
+            <span class="short-information__information-title">Артикул: </span>
+            <span>{{ state.selectedProduct.articl }}</span>
+          </div>
+          <h4 class="short-information__category-title">Медиа файлы</h4>
+          <MediaSlider
+            :width="'width: 93%;'"
+            v-if="state.selectedProduct.documents.length"
+            :data="state.selectedProduct.documents"
+            :key="state.selectedProduct.documents"
+          />
+          <div class="short-information__btns">
+            <YButton
               v-if="state.selectedProduct"
+              type="outline"
               @click="openInNewTabHandle"
-              class="btn"
             >
               Полная информация
-            </button>
-            <div>
-              <h3>Спецификация Изделия</h3>
-              <TableSpetification
-                :key="state.selectedProduct.id"
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
-                :izd="state.selectedProduct"
-                :type_izd="'izd'"
-              />
-            </div>
-            <div>
-              <h3>Характеристики</h3>
-              <div>
-                <p
-                  v-for="har in state.selectedProduct.characteristic"
-                  :key="har"
-                >
-                  <span>{{ har?.name }}({{ har?.ez }}): </span>
-                  <span style="font-weight: bold">{{ har?.znach }} </span>
-                </p>
-              </div>
-            </div>
-            <div v-if="state.selectedProduct.parametrs">
-              <h3>Параметры</h3>
-              <p v-for="par in state.selectedProduct.parametrs" :key="par">
-                <span>{{ par?.name }}({{ par?.ez }}): </span>
-                <span style="font-weight: bold">{{ par?.znach }} </span>
-              </p>
-            </div>
-            <div>
-              <h3>Описание / Примечание</h3>
-              <textarea
-                maxlength="250"
-                style="width: 90%; height: 120px"
-                :value="state.selectedProduct.description"
-              >
-              </textarea>
-            </div>
-
-            <TableDocument
-              :title="'Документы'"
-              :documents="state.selectedProduct.documents"
-              :key="state.selectedProduct.id"
-            />
-
-            <h3
-              class="link_h3"
+            </YButton>
+            <YButton
               @click="showTechProcess"
+              type="outline"
               v-if="state.selectedProduct?.techProcesses"
             >
-              Технологический процес
+              Технологический процесс
+              <!--
               <span style="font-size: 12px">
                 ({{
                   state.selectedProduct?.techProcesses?.operations?.length
@@ -92,23 +46,83 @@
                     : 0
                 }}
                 операции)</span
-              >
-            </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
+              -->
+            </YButton>
+            <YButton v-else type="outline" @click="createTechProcess">
               Добавить технологический процесс
-            </h3>
-            <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
-            <NodeParent
-              v-if="state.selectedProduct && state.show_node_modal"
-              :izd="state.selectedProduct"
-              :key="state.key_node_modal"
-              :no_show_det="'true'"
-              :no_show_cb="'true'"
-              :css="'full'"
-              :title="' '"
-            />
+            </YButton>
           </div>
-        </div>
+          <Specification
+                :isShortInformation="true"
+                :key="state.selectedProduct.id"
+                :tableSpecification="tableSpecification"
+                :izd="state.selectedProduct"
+                type-izd="izd"
+          />
+          <div>
+            <h4 class="short-information__category-title">Характеристики</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+                v-for="har in state.selectedProduct.characteristic"
+                :key="har"
+              >
+                <span class="short-information__characteristic-title">
+                  {{ har?.name }}
+                </span>
+                <span class="short-information__characteristic-items"
+                  >{{ har?.znach }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div v-if="state.selectedProduct.parametrs">
+            <h4 class="short-information__category-title">Параметры</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic"
+                v-for="par in state.selectedProduct.parametrs"
+                :key="par"
+              >
+                <span class="short-information__characteristic-title"
+                  >{{ par?.name }}({{ par?.ez }}):
+                </span>
+                <span class="short-information__characteristic-items"
+                  >{{ par?.znach }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <TableDocument
+            title="Документы"
+            :documents="state.selectedProduct.documents"
+            :key="state.selectedProduct.id"
+          />
+
+          <NodeParent
+            v-if="state.selectedProduct && state.show_node_modal"
+            :izd="state.selectedProduct"
+            :key="state.key_node_modal"
+            :no_show_det="'true'"
+            :no_show_cb="'true'"
+            :css="'full'"
+            :title="' '"
+          />
+          <div>
+            <h4 class="short-information__category-title">
+              Описание / Примечание
+            </h4>
+            <textarea
+              maxlength="250"
+              style="width: 90%; height: 120px"
+              :value="state.selectedProduct.description"
+            >
+            </textarea>
+          </div>
+          <YButton type="outline" @click="showModalNode"
+            >Принадлежность</YButton
+          >
+        </section>
       </div>
     </div>
   </div>
@@ -134,8 +148,9 @@ import { random, isEmpty } from 'lodash';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import Specification from '@/components/Specification/Specification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
@@ -166,6 +181,15 @@ const state = reactive({
 
   techProcessKey: null,
   techProcessID: null
+});
+
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
 });
 
 const unmount_tech_process = tp => {
@@ -220,6 +244,76 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.short-information {
+  display: grid;
+  padding: 30px;
+  gap: 15px;
+}
+
+.short-information__headings {
+  font-size: 20px;
+  margin: 0;
+  font-weight: bold;
+}
+
+.short-information__information {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 15px;
+  & span {
+    font-size: 18px;
+  }
+  & .short-information__information-title {
+    color: var(--text-blue);
+  }
+}
+
+.short-information__category-title {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.short-information__characteristic-border {
+  border: 0.5px solid var(--grey3);
+  border-radius: 15px;
+}
+
+.short-information__characteristic_har {
+  &:first-child {
+    border-bottom: 0.5px solid var(--grey3);
+  }
+}
+
+.short-information__characteristic {
+  display: grid;
+  grid-template-columns: 0.5fr 0.5fr;
+  align-items: center;
+  &:first-child .short-information__characteristic-title {
+    border-top-left-radius: 15px;
+  }
+  &:last-child .short-information__characteristic-title {
+    border-bottom-left-radius: 15px;
+  }
+  & .short-information__characteristic-title {
+    padding: 8px 11.5px;
+    background: var(--blue9);
+    border-right: 0.5px solid var(--grey3);
+    font-weight: bold;
+    color: #1d2433;
+  }
+  & .short-information__characteristic-items {
+    justify-self: center;
+  }
+}
+
+.short-information__btns {
+    display: flex;
+    gap: 10px;
+}
+
+/* OLD STYLES */
+
 .informat {
   z-index: 10;
 }

@@ -1,27 +1,38 @@
 <template>
-  <div v-if="props.documents && props.documents.length">
+  <div class="table-document" v-if="props.documents && props.documents.length">
     <div class="scroll-table">
       <h3>{{ props.title }}</h3>
-      <table>
-        <tr>
-          <th>№</th>
-          <th>Файл</th>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="(doc, inx) in state.sort_documents"
-          :key="doc"
-          @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
-          @dblclick="openDocs()"
-        >
-          <td class="center" :style="doc.ava ? 'background: orange;' : ''">
-            {{ inx + 1 }}
-          </td>
-          <td :style="doc.ava ? 'background: orange;' : ''">
-            {{ doc.name }}
-          </td>
-        </tr>
-      </table>
+      <div class="table-yui-kit__border">
+        <table class="table-yui-kit">
+          <thead>
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored">№</th>
+              <th class="table-yui-kit__th colored">Файл</th>
+              <th class="table-yui-kit__th colored"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="table-yui-kit__tr"
+              v-for="(doc, inx) in state.sort_documents"
+              :key="doc"
+              @click="
+                e => setDocs(doc, (e.target as HTMLElement).parentElement)
+              "
+              @dblclick="openDocs()"
+            >
+              <td class="table-yui-kit__td">
+                {{ inx + 1 }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ doc.name }}
+              </td>
+              <td class="table-yui-kit__td">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.showModalFiles"
@@ -29,6 +40,13 @@
         @unmount_ava="unmount_ava"
       />
     </div>
+    <YButton class="table-document__btn" disabled>
+      <template v-slot:left-icon>
+        <YIcon width="16" height="16" name="printer" />
+      </template>
+      Печать
+    </YButton>
+    <!--
     <div class="btn-control">
       <button
         class="btn-small"
@@ -40,6 +58,7 @@
       <button class="btn-small" @click="printOneDoc">Печать Выборочно</button>
       <button class="btn-small" @click="printAllDoc">Печать Всего</button>
     </div>
+    -->
   </div>
 </template>
 <script setup lang="ts">
@@ -138,7 +157,7 @@ const printAllDoc = () => {
 onMounted(async () => {
   if (!props.documents) return false;
 
-  for (const doc of props.documents) {
+  for (const  doc of props.documents) {
     if (doc.name.indexOf('_archive_v', 1) !== -1)
       state.arhive_documents.push(doc);
     else state.white_documents.push(doc);
@@ -148,12 +167,18 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.scroll-table {
-  width: 100%;
-  height: fit-content;
+table.table-yui-kit {
+  border: none;
+  margin-top: 0;
+  font-size: 14px;
 }
-.scroll-table > table {
-  width: 100%;
-  height: fit-content;
+
+.table-document {
+    display: grid;
+    gap: 10px;
+}
+
+.table-document__btn {
+    justify-self: end;
 }
 </style>

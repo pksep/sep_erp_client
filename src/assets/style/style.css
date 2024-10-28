@@ -1294,3 +1294,20 @@ div.table-scroll-yui {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
+
+.button-yui-kit {
+  border: none;
+  height: 40px;
+  font-size: 14px;
+  &.small {
+    gap: 10px !important;
+  }
+}
+
+.table-yui-kit__td-search {
+  padding: 5px !important;
+}
+
+.button-yui-kit.small {
+  padding: 11.5px 13px;
+}
