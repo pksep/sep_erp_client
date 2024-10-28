@@ -101,7 +101,7 @@
               :min="state.minDet"
               :max="state.objMaxDet"
               :value="state.kol"
-              @change="changeMarkKol"
+              @input="changeMarkKol"
             />
           </p>
           <p>
