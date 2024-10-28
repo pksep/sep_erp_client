@@ -14,7 +14,7 @@
         <br /><span class="title_block">Заказы покупателей:</span>
 
         <div class="block">
-          <table v-if="state.shipments_arr.length">
+          <table v-if="state.shipmentsArr.length">
             <thead>
               <tr>
                 <th>Обновить</th>
@@ -26,7 +26,7 @@
 
             <tbody>
               <tr
-                v-for="(shipment, index) of state.shipments_arr"
+                v-for="(shipment, index) of state.shipmentsArr"
                 :key="shipment?.id"
                 class="td-row"
               >
@@ -67,9 +67,9 @@
     </div>
   </div>
   <ModalShipments
-    :key="state.key_modal_shipments"
-    v-if="state.shipments_id"
-    :id_shipments="state.shipments_id"
+    :key="state.keyModalShipments"
+    v-if="state.shipmentsId"
+    :id_shipments="state.shipmentsId"
   />
 </template>
 <script setup lang="ts">
@@ -97,29 +97,25 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 
 const state = reactive({
-  key_modal_shipments: random(1, 999),
-  shipments_id: null,
-  sclad_arr: [],
-  shipments_arr: [],
-
+  keyModalShipments: random(1, 999),
+  shipmentsId: null,
+  shipmentsArr: [],
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
-
   loader: true,
-
   izdels: null
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
 const openShipments = id => {
-  state.key_modal_shipments = random(1, 999);
-  state.shipments_id = id;
+  state.keyModalShipments = random(1, 999);
+  state.shipmentsId = id;
 };
 
 const changeIsChecked = (index: number) => {
-  state.shipments_arr[index].isChecked = !state.shipments_arr[index].isChecked;
+  state.shipmentsArr[index].isChecked = !state.shipmentsArr[index].isChecked;
 };
 
 const closeuUpdate = () => {
@@ -129,7 +125,7 @@ const closeuUpdate = () => {
 const changeSpecification = () => {
   emit(
     'unmount',
-    state.shipments_arr
+    state.shipmentsArr
       .filter(shipment => shipment.isChecked)
       .map(shipment => shipment.id)
   );
@@ -147,14 +143,14 @@ const computedShipments = async () => {
     includes: ['shipments']
   });
 
-  state.shipments_arr =
+  state.shipmentsArr =
     shipments.map(shipment => {
       return { ...shipment, isChecked: true };
     }) || [];
 
   counAllKolvoIzd({ izd: state.izdels, type: props.type });
   sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-  if (!state.shipments_arr.length) return destroyModalF('unmount', []);
+  if (!state.shipmentsArr.length) return destroyModalF('unmount', []);
   state.loader = false;
 };
 
