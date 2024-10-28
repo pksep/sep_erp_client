@@ -9,8 +9,8 @@
         >
           <div class="block">
             <h3>Краткая Информация об оборудовании</h3>
-            <p class="name_parg">
-              <span class="title_span">Наименование: </span
+            <p>
+              <span class="title_span" npo-copy>Наименование: </span
               ><span>{{ state.equipment.name }}</span>
             </p>
             <MediaSlider

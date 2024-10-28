@@ -31,7 +31,7 @@
         <h3>Краткая Информация о инструменте или оснастки</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.getOneNameInstrument.name }}</span>
+          ><span npo-copy>{{ state.getOneNameInstrument.name }}</span>
         </p>
         <MediaSlider
           v-if="state.getOneNameInstrument.documents.length"

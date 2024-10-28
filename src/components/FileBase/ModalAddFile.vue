@@ -224,19 +224,17 @@ const addFiles = async (getFormData = 'pushfile') => {
   const dataArr = [];
 
   for (const inx in state.arrItemsFile) {
-    state.arrItemsFile[inx].NameDocument = state.arrItemsFile[
-      inx
-    ].NameDocument.slice(0, 244);
+    const currentFileItem = state.arrItemsFile[inx];
 
-    formData.append('document', state.arrItemsFile[inx]);
+    formData.append('document', currentFileItem);
 
     dataArr.push({
-      type: state.arrItemsFile[inx].TypeDocument,
-      version: state.arrItemsFile[inx].VersionDocument,
-      description: state.arrItemsFile[inx].DescriptionDocument,
-      name: state.arrItemsFile[inx].NameDocument,
-      newVersion: state.arrItemsFile[inx].newVersion,
-      ava: state.arrItemsFile[inx].ava
+      type: currentFileItem.TypeDocument,
+      version: currentFileItem.VersionDocument,
+      description: currentFileItem.DescriptionDocument,
+      name: currentFileItem.NameDocument,
+      newVersion: currentFileItem.newVersion,
+      ava: currentFileItem.ava
     });
   }
   formData.append('docs', JSON.stringify(dataArr));

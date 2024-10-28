@@ -3,7 +3,9 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if="props.editIssue">Задача {{ props.editIssue.name }}</h3>
+        <h3 v-if="props.editIssue" npo-copy>
+          Задача {{ props.editIssue.name }}
+        </h3>
         <h3 v-else>Новая задача № от {{ dataReturn() }}</h3>
         <h3>Примечание</h3>
         <textarea v-model="state.description"></textarea>
@@ -121,7 +123,7 @@
           <div class="izd_block">
             <span>Изделия, СБ, детали:</span>
             <div v-for="izd in state.izdList" :key="izd" class="izd_block_two">
-              <span class="select_span_href">{{ izd.name }}</span>
+              <span class="select_span_href" npo-copy>{{ izd.name }}</span>
               <span class="delete_span" @click="deleteIzd(izd)"
                 ><unicon
                   name="minus-square-full"
@@ -145,7 +147,7 @@
               @click="setDocs(file)"
               :key="file"
             >
-              <span class="select_span_href">{{ file.name }}</span>
+              <span class="select_span_href" npo-copy>{{ file.name }}</span>
             </div>
 
             <!-- Просматриваем временные файлы -->
@@ -156,7 +158,7 @@
                 @click="setDocs(file)"
                 :key="file"
               >
-                <span class="select_span_href">{{ file.name }}</span>
+                <span class="select_span_href" npo-copy>{{ file.name }}</span>
               </div>
             </div>
             <button

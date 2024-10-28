@@ -38,19 +38,19 @@
           </div>
           <p>
             <span>Операция: </span>
-            <span class="small_hide" v-if="state.izd?.before"
+            <span npo-copy class="small_hide" v-if="state.izd?.before"
               >{{
                 `${state.izd?.before?.name}. ${state.izd?.before?.full_name}`
               }}
               >
             </span>
-            <span style="font-weight: bold"
+            <span style="font-weight: bold" npo-copy
               >{{
                 `${state.izd?.current?.name}. ${state.izd?.current?.full_name}`
               }}
               ></span
             >
-            <span class="small_hide" v-if="state.izd?.after"
+            <span npo-copy class="small_hide" v-if="state.izd?.after"
               >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
           </p>
@@ -100,7 +100,8 @@
               type="number"
               :min="state.minDet"
               :max="state.objMaxDet"
-              v-model="state.kol"
+              :value="state.kol"
+              @change="changeMarkKol"
             />
           </p>
           <p>
@@ -238,6 +239,7 @@ const state = reactive({
   izd: null,
   objName: null,
   objMaxDet: 0,
+  objMaKolInThisMark: 0,
   objKolvoCreateInOperation: 0,
   objKolvoAll: 0,
   minDet: 1,
@@ -267,6 +269,22 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
+
+const changeMarkKol = event => {
+  const number = Number(event.target.value);
+
+  if (number > 0 && number <= state.objMaxDet) {
+    state.kol = number;
+  } else {
+    showMessage(
+      '',
+      `Вы указали слишком большое кол-во выполненных\n
+						Максимальное кол-во выполненных не может быть более: ${state.objMaxDet}`,
+      'w'
+    );
+    event.target.value = state.kol;
+  }
+};
 
 const openChangeEntityPage = () => {
   switch (state.izd.entityType) {
@@ -391,16 +409,35 @@ onMounted(async () => {
       state.metaloworkingId = state.izd.id;
     }
   }
-  const countCreate = returnKolvoCreateWorking(state.izd?.current || state.izd);
+
+  const countCreate = returnKolvoCreateWorking(
+    state.izd?.current || state.izd,
+    false
+  );
   const actualCreateByOrder = moreMinusNum(
     state.izd.kolvo_shipments - state.izd.kolvo_create
   );
   // Максимальное число которое может быть выполнено
-  state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+
   // Количество сделанных по операции
   state.objKolvoCreateInOperation = countCreate;
   // Количество всех сделанных по заказу
   state.objKolvoAll = actualCreateByOrder;
+
+  if (props.markId) {
+    state.objMaxDet = moreMinusNum(
+      state.objKolvoAll -
+        state.izd.current.marks
+          .filter(mark => mark.id !== Number(props.markId))
+          .reduce((sum, mark) => {
+            if (!mark.brak || !mark.ban)
+              sum += moreMinusNum(mark.kol - mark.quantity_shipped);
+            return sum;
+          }, 0)
+    );
+  } else {
+    state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+  }
 
   state.operation_id = state.izd.operation_id || state.izd.current.id;
 

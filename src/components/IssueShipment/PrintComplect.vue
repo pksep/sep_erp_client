@@ -10,6 +10,7 @@
         <span
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
+          npo-copy
           @click="openIzd(state.select_product)"
           >{{ sliceName(state.select_product.name, 32) }}</span
         >
@@ -50,7 +51,7 @@
         <span class="hover"
           >Покупатель: {{ state.getOneShipments?.buyerId }}
         </span>
-        <span v-if="state.getOneShipments?.buyer?.name">{{
+        <span npo-copy v-if="state.getOneShipments?.buyer?.name">{{
           state.getOneShipments?.buyer?.name
         }}</span>
         <span class="tooltip" v-else>

@@ -29,7 +29,7 @@
         <h3>Краткая Информация об оборудовании</h3>
         <p>
           <span class="title_span">Наименование: </span
-          ><span>{{ state.equipment?.name }}</span>
+          ><span npo-copy>{{ state.equipment?.name }}</span>
         </p>
         <MediaSlider
           v-if="state.equipment?.documents?.length"

@@ -130,7 +130,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns { documents: [], id }
      */
     async fetchIncludesCbed(data: GetIncludeCbedDto) {
-      const res = await Req(`api/cbed/getinclude/${data.id}`, {
+      const res = await Req(`api/cbed/getinclude/${data.id}/`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'

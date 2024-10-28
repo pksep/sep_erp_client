@@ -5,7 +5,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов</h3>
-        <p v-if="state.izdels">
+        <p v-if="state.izdels" npo-copy>
           Для
           <strong v-if="props?.type === EntityTypes.cbed">Сборки:</strong>
           <strong v-if="props?.type === EntityTypes.detal">Детали:</strong>
@@ -15,7 +15,8 @@
           >
           {{ state.izdels?.name }}
         </p>
-        Обозначение: <strong>{{ state.izdels?.designation }}</strong>
+        Обозначение:
+        <strong npo-copy>{{ state.izdels?.designation }}</strong>
         <br /><span class="title_block">Заказы покупателей:</span>
 
         <div class="block">
