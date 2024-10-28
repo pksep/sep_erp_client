@@ -6,15 +6,19 @@
         <div>
           <h3>Принадлежность</h3>
 
-          <p npo-copy>
+          <p>
             <strong
               >{{ props.type === 'detal' ? 'Деталь' : 'Сборка' }}:
             </strong>
-            {{ state.izd?.name }}
+            <span npo-copy>
+              {{ state.izd?.name }}
+            </span>
           </p>
-          <p npo-copy>
+          <p>
             <strong>Обозначение: </strong>
-            {{ state.izd?.designation }}
+            <span npo-copy>
+              {{ state.izd?.designation }}
+            </span>
           </p>
         </div>
 
