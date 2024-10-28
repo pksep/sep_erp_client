@@ -1,7 +1,7 @@
 describe('Комплектация сборок на план', () => {
   beforeEach(() => {
     cy.login();
-    cy.visit('/complectizd');
+    cy.visit('/completcbed');
   });
 
   it('Проверяем даты срок отгруки и списком заказов покупателей', () => {
