@@ -5,15 +5,15 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов</h3>
-        <p v-if="state.izdels" npo-copy>
+        <p v-if="state.izdels">
           Для
           <strong v-if="props?.type === EntityTypes.cbed">Сборки:</strong>
           <strong v-if="props?.type === EntityTypes.detal">Детали:</strong>
           <strong v-if="props?.type === EntityTypes.product">Изделия:</strong>
-          <strong v-if="props?.type === EntityTypes.material"
-            >Материала:</strong
-          >
-          {{ state.izdels?.name }}
+          <strong v-if="props?.type === EntityTypes.material">Материала:</strong
+          ><span npo-copy>
+            {{ state.izdels?.name }}
+          </span>
         </p>
         Обозначение:
         <strong npo-copy>{{ state.izdels?.designation }}</strong>

@@ -3,8 +3,11 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if="props.editIssue" npo-copy>
-          Задача {{ props.editIssue.name }}
+        <h3 v-if="props.editIssue">
+          Задача
+          <span npo-copy>
+            {{ props.editIssue.name }}
+          </span>
         </h3>
         <h3 v-else>Новая задача № от {{ dataReturn() }}</h3>
         <h3>Примечание</h3>

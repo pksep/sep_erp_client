@@ -2,17 +2,26 @@
   <div v-if="state.shipments">
     <div class="block head_block">
       <p>
-        <span npo-copy
-          ><strong>№ Заказа: </strong> {{ state.number_order || '-' }}
+        <span
+          ><strong>№ Заказа: </strong>
+          <span npo-copy>
+            {{ state.number_order || '-' }}
+          </span>
         </span>
-        <span npo-copy
-          ><strong>Обозначение: </strong> {{ state.designation || '-' }}
+        <span
+          ><strong>Обозначение: </strong>
+          <span npo-copy>
+            {{ state.designation || '-' }}
+          </span>
         </span>
       </p>
       <p>
-        <span npo-copy
-          ><strong>Дата заказа: </strong> {{ state.date_order || '-' }}</span
-        >
+        <span
+          ><strong>Дата заказа: </strong>
+          <span npo-copy>
+            {{ state.date_order || '-' }}
+          </span>
+        </span>
         <span
           ><strong>Транспортная компания: </strong> {{ state.transport || '-' }}
         </span>
