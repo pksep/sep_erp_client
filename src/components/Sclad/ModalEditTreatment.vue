@@ -12,7 +12,7 @@
               <span>{{ props.treatment?.id || '-' }}</span>
             </p>
 
-            <p npo-copy>
+            <p>
               <span>{{
                 type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
               }}</span>

@@ -3,9 +3,11 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 npo-copy>
+        <h3>
           Накладная
-          {{ state.waybill?.name }}
+          <span npo-copy>
+            {{ state.waybill?.name }}
+          </span>
         </h3>
         <div class="block header_block">
           <div>

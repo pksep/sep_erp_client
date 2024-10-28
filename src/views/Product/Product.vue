@@ -63,14 +63,14 @@
         <div v-if="state.selecteProduct.characteristic">
           <h3>Характеристики</h3>
           <p v-for="har in state.selecteProduct.characteristic" :key="har">
-            <span npo-copy>{{ har?.name }}({{ har?.ez }}): </span>
+            <span>{{ har?.name }}({{ har?.ez }}): </span>
             <span style="font-weight: bold">{{ har?.znach }} </span>
           </p>
         </div>
         <div v-if="state.selecteProduct.parametrs">
           <h3>Параметры</h3>
           <p v-for="par in state.selecteProduct.parametrs" :key="par">
-            <span npo-copy>{{ par?.name }}({{ par?.ez }}): </span>
+            <span>{{ par?.name }}({{ par?.ez }}): </span>
             <span style="font-weight: bold">{{ par?.znach }} </span>
           </p>
         </div>

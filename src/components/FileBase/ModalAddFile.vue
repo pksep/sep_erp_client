@@ -224,10 +224,6 @@ const addFiles = async (getFormData = 'pushfile') => {
   const dataArr = [];
 
   for (const inx in state.arrItemsFile) {
-    state.arrItemsFile[inx].NameDocument = state.arrItemsFile[
-      inx
-    ].NameDocument.slice(0, 244);
-
     const currentFileItem = state.arrItemsFile[inx];
 
     formData.append('document', currentFileItem);
