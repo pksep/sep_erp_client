@@ -18,7 +18,6 @@
     >
       <span
         class="span_name active-span first_span"
-        npo-copy
         v-if="inx == 0"
         ref="firstSpan"
         @click="e => pushNavigate(nav.path, inx)"
@@ -28,7 +27,6 @@
       <span
         class="span_name"
         v-if="inx != 0"
-        npo-copy
         @click="e => pushNavigate(nav.path, inx)"
         >{{ nav.name }}</span
       >

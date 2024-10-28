@@ -85,14 +85,14 @@
         <div v-if="state.selectedCbEd.characteristic">
           <h3>Характеристики</h3>
           <p v-for="har in state.selectedCbEd.characteristic" :key="har">
-            <span npo-copy>{{ har.name }}({{ har.ez }}): </span>
+            <span>{{ har.name }}({{ har.ez }}): </span>
             <span style="font-weight: bold">{{ har.znach }} </span>
           </p>
         </div>
         <div v-if="state.selectedCbEd.parametrs">
           <h3>Параметры</h3>
           <p v-for="par in state.selectedCbEd.parametrs" :key="par">
-            <span npo-copy>{{ par.name }}({{ par.ez }}): </span>
+            <span>{{ par.name }}({{ par.ez }}): </span>
             <span style="font-weight: bold">{{ par.znach }} </span>
           </p>
         </div>
