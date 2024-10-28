@@ -3,22 +3,22 @@
     <table>
       <thead>
         <tr>
-          <th>Наименование</th>
-          <th>Обозначение</th>
-          <th>Артикул</th>
+          <th>Номер заказа</th>
+          <th>Дата заказа</th>
+          <th>Дата отгрузки</th>
         </tr>
       </thead>
 
       <tbody v-if="state.entity">
         <tr class="td-row">
           <td>
-            {{ state.entity.name }}
+            {{ state.entity.number_order }}
           </td>
           <td>
-            {{ state.entity.designation || '-' }}
+            {{ dateToFormat(state.entity.date_order) }}
           </td>
           <td>
-            {{ state.entity.articl }}
+            {{ dateToFormat(state.entity.date_shipments_fakt) }}
           </td>
         </tr>
       </tbody>
@@ -27,24 +27,25 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ITooltipProps } from './interfaces/interfaces';
+import { useShipmentStore } from '@/stores/shipments';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useProductStore } from '@/stores/product';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const productStore = useProductStore();
+const shipmentsStore = useShipmentStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getProductInfo = async productId => {
-  if (!productId) return false;
+const getShComplitStore = async shComplitId => {
+  if (!shComplitId) return false;
   try {
     state.loader = true;
-    state.entity = await productStore.getAllProductById({ id: productId });
+    state.entity = await shipmentsStore.fetchShComplitById(shComplitId);
 
     state.loader = false;
   } catch (e) {
@@ -54,7 +55,8 @@ const getProductInfo = async productId => {
 
 onMounted(async () => {
   state.loader = true;
-  await getProductInfo(props.entityId);
+
+  await getShComplitStore(props.entityId);
   state.loader = false;
 });
 </script>

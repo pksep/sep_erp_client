@@ -4,7 +4,6 @@
       <thead>
         <tr>
           <th>Наименование</th>
-          <th>Обозначение</th>
         </tr>
       </thead>
 
@@ -13,9 +12,6 @@
           <td>
             {{ state.entity.name }}
           </td>
-          <td>
-            {{ state.entity.designation || '-' }}
-          </td>
         </tr>
       </tbody>
     </table>
@@ -23,24 +19,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useDetalStore } from '@/stores/detal';
+import { useInventaryStore } from '@/stores/inventary';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const detalStore = useDetalStore();
+const inventaryStore = useInventaryStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getDetalInfo = async detalId => {
-  if (!detalId) return false;
+const getInventaryInfo = async inventaryId => {
+  if (!inventaryId) return false;
   try {
     state.loader = true;
-    state.entity = await detalStore.getOneDetal({ id: detalId });
+    state.entity = await inventaryStore.fetchOneInventary(inventaryId);
 
     state.loader = false;
   } catch (e) {
@@ -51,7 +47,7 @@ const getDetalInfo = async detalId => {
 onMounted(async () => {
   state.loader = true;
 
-  await getDetalInfo(props.entityId);
+  await getInventaryInfo(props.entityId);
   state.loader = false;
 });
 </script>

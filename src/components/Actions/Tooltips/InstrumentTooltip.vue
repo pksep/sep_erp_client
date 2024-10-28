@@ -19,7 +19,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 

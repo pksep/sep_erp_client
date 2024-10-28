@@ -3,18 +3,18 @@
     <table>
       <thead>
         <tr>
-          <th>Наименование</th>
-          <th>Обозначение</th>
+          <th>Наименование прихода</th>
+          <th>Тип прихода</th>
         </tr>
       </thead>
 
       <tbody v-if="state.entity">
         <tr class="td-row">
           <td>
-            {{ state.entity.name }}
+            {{ state.entity?.name }}
           </td>
           <td>
-            {{ state.entity.designation || '-' }}
+            {{ state.entity?.type_сoming }}
           </td>
         </tr>
       </tbody>
@@ -23,26 +23,23 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useCbedStore } from '@/stores/cbed';
+import { useProvidersStore } from '@/stores/providers';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const cbedStore = useCbedStore();
+const waylbillStore = useProvidersStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getCbedInfo = async cbedId => {
-  if (!cbedId) return false;
+const getWaylbillTooltip = async waylbillId => {
+  if (!waylbillId) return false;
   try {
-    state.loader = true;
-    state.entity = await cbedStore.getOneCbEdById({ id: cbedId });
-
-    state.loader = false;
+    state.entity = await waylbillStore.fetchWaybillById(waylbillId);
   } catch (e) {
     console.error(e);
   }
@@ -50,8 +47,7 @@ const getCbedInfo = async cbedId => {
 
 onMounted(async () => {
   state.loader = true;
-
-  await getCbedInfo(props.entityId);
+  await getWaylbillTooltip(props.entityId);
   state.loader = false;
 });
 </script>

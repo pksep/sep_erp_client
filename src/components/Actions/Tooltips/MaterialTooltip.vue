@@ -4,8 +4,6 @@
       <thead>
         <tr>
           <th>Наименование</th>
-          <th>Тип</th>
-          <th>Версия</th>
         </tr>
       </thead>
 
@@ -14,12 +12,6 @@
           <td>
             {{ state.entity.name }}
           </td>
-          <td>
-            {{ state.entity.type }}
-          </td>
-          <td>
-            {{ state.entity.version }}
-          </td>
         </tr>
       </tbody>
     </table>
@@ -27,24 +19,27 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useFilesStore } from '@/stores/files';
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
+import { useMaterialStore } from '@/stores/material';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const documentStore = useFilesStore();
+const materialStore = useMaterialStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getDocumentInfo = async documentId => {
-  if (!documentId) return false;
+const getMaterialTooltip = async materialId => {
+  if (!materialId) return false;
   try {
     state.loader = true;
-    state.entity = await documentStore.fetchFileById(documentId);
+    state.entity = await materialStore.fetchGetOneMaterial({
+      id: materialId,
+      light: true
+    });
 
     state.loader = false;
   } catch (e) {
@@ -55,7 +50,7 @@ const getDocumentInfo = async documentId => {
 onMounted(async () => {
   state.loader = true;
 
-  await getDocumentInfo(props.entityId);
+  await getMaterialTooltip(props.entityId);
   state.loader = false;
 });
 </script>

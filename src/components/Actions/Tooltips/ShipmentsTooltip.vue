@@ -3,22 +3,26 @@
     <table>
       <thead>
         <tr>
-          <th>Номер заказа</th>
-          <th>Дата заказа</th>
-          <th>Дата отгрузки</th>
+          <th>Артикул изделия</th>
+          <th>Планируемая дата отгрузки</th>
+          <th>Статус</th>
+          <th>Покупатель</th>
         </tr>
       </thead>
 
       <tbody v-if="state.entity">
         <tr class="td-row">
           <td>
-            {{ state.entity.number_order }}
+            {{ state.entity?.product?.articl }}
           </td>
           <td>
-            {{ dateToFormat(state.entity.date_order) }}
+            {{ dateToFormat(state.entity?.date_shipments) }}
           </td>
           <td>
-            {{ dateToFormat(state.entity.date_shipments_fakt) }}
+            {{ state.entity?.status }}
+          </td>
+          <td>
+            {{ state.entity?.buyer?.name }}
           </td>
         </tr>
       </tbody>
@@ -27,9 +31,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useShipmentStore } from '@/stores/shipments';
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
+import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
@@ -41,13 +45,13 @@ const state = reactive({
   entity: null
 });
 
-const getShComplitStore = async shComplitId => {
-  if (!shComplitId) return false;
+const getShipmentsInfo = async shipmentId => {
+  if (!shipmentId) return false;
   try {
-    state.loader = true;
-    state.entity = await shipmentsStore.fetchShComplitById(shComplitId);
-
-    state.loader = false;
+    state.entity = await shipmentsStore.fetchAllShipmentsById({
+      id: shipmentId,
+      light: true
+    });
   } catch (e) {
     console.error(e);
   }
@@ -55,8 +59,7 @@ const getShComplitStore = async shComplitId => {
 
 onMounted(async () => {
   state.loader = true;
-
-  await getShComplitStore(props.entityId);
+  await getShipmentsInfo(props.entityId);
   state.loader = false;
 });
 </script>

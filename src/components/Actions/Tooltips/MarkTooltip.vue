@@ -46,7 +46,7 @@
 </template>
 <script setup lang="ts">
 import { ProductionOperationType } from '@sep-erp-server/zod-shared';
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
 import { onMounted, reactive } from 'vue';
 

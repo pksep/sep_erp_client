@@ -4,6 +4,8 @@
       <thead>
         <tr>
           <th>Наименование</th>
+          <th>Тип</th>
+          <th>Версия</th>
         </tr>
       </thead>
 
@@ -12,6 +14,12 @@
           <td>
             {{ state.entity.name }}
           </td>
+          <td>
+            {{ state.entity.type }}
+          </td>
+          <td>
+            {{ state.entity.version }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -19,24 +27,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ITooltipProps } from './interfaces/interfaces';
+import { useFilesStore } from '@/stores/files';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useInventaryStore } from '@/stores/inventary';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const inventaryStore = useInventaryStore();
+const documentStore = useFilesStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getInventaryInfo = async inventaryId => {
-  if (!inventaryId) return false;
+const getDocumentInfo = async documentId => {
+  if (!documentId) return false;
   try {
     state.loader = true;
-    state.entity = await inventaryStore.fetchOneInventary(inventaryId);
+    state.entity = await documentStore.fetchFileById(documentId);
 
     state.loader = false;
   } catch (e) {
@@ -47,7 +55,7 @@ const getInventaryInfo = async inventaryId => {
 onMounted(async () => {
   state.loader = true;
 
-  await getInventaryInfo(props.entityId);
+  await getDocumentInfo(props.entityId);
   state.loader = false;
 });
 </script>

@@ -32,7 +32,7 @@
         </tr>
         <tr
           class="td-row"
-          v-for="item of state.getActions"
+          v-for="(item, index) of state.getActions"
           :key="item.id"
           @click="showAction(item)"
         >
@@ -47,7 +47,7 @@
           ></td>
           <td
             class="center tooltip"
-            @mouseenter="getTooltipInfo(item)"
+            @mouseenter="getTooltipInfo(item, index)"
             @mouseleave="clearEntity"
           >
             <img
@@ -65,7 +65,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.mark &&
-                item.mark_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -74,7 +74,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.product &&
-                item.product_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -83,7 +83,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.cbed &&
-                item.cbed_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -92,7 +92,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.shcomplit &&
-                item.shcomplit_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -101,7 +101,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.detal &&
-                item.detal_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -110,7 +110,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.material &&
-                item.material_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -119,7 +119,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.instrument &&
-                item.instrument_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -128,7 +128,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.inventary &&
-                item.inventary_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -137,7 +137,7 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.equipment &&
-                item.equipment_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
               "
             />
 
@@ -146,7 +146,43 @@
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.document &&
-                item.document_id === state.entityIdTooltip
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <TechProcessTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.tech_process &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <OperationsTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.operation &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <ShipmentsTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.shipment &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <WaylbillTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.waybill &&
+                index === state.entityTooltipIndex
               "
             />
           </td>
@@ -240,22 +276,26 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import { openInNewTab } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
-import MarkTooltip from './MarkTooltip.vue';
-import ProductTooltip from './ProductTooltip.vue';
-import CbedTooltip from './CbedTooltip.vue';
-import ShComplitTooltip from './ShComplitTooltip.vue';
-import DetalTooltip from './DetalTooltip.vue';
-import MaterialTooltip from './MaterialTooltip.vue';
-import InstrumentTooltip from './InstrumentTooltip.vue';
-import InventaryTooltip from './InventaryTooltip.vue';
-import EquipmentTooltip from './EquipmentTooltip.vue';
-import DocumentTooltip from './DocumentTooltip.vue';
+import MarkTooltip from '@/components/Actions/Tooltips/MarkTooltip';
+import ProductTooltip from '@/components/Actions/Tooltips/ProductTooltip';
+import CbedTooltip from '@/components/Actions/Tooltips/CbedTooltip';
+import ShComplitTooltip from '@/components/Actions/Tooltips/ShComplitTooltip';
+import DetalTooltip from '@/components/Actions/Tooltips/DetalTooltip';
+import MaterialTooltip from '@/components/Actions/Tooltips/MaterialTooltip';
+import InstrumentTooltip from '@/components/Actions/Tooltips/InstrumentTooltip';
+import InventaryTooltip from '@/components/Actions/Tooltips/InventaryTooltip';
+import EquipmentTooltip from '@/components/Actions/Tooltips/EquipmentTooltip';
+import DocumentTooltip from '@/components/Actions/Tooltips/DocumentTooltip';
+import TechProcessTooltip from '@/components/Actions/Tooltips/TechProcessTooltip';
+import OperationsTooltip from '@/components/Actions/Tooltips/OperationsTooltip';
+import ShipmentsTooltip from '@/components/Actions/Tooltips/ShipmentsTooltip';
+import WaylbillTooltip from '@/components/Actions/Tooltips/WaylbillTooltip';
 
 const actionsStore = useActionsStore();
 const operationStore = useOperationStore();
@@ -264,6 +304,7 @@ const props = withDefaults(defineProps<ITableActionProps>(), {});
 const state = reactive({
   loader: false,
   entityIdTooltip: null,
+  entityTooltipIndex: null,
   searchString: '',
   selectedOperation: { name: 'Все операции', id: null },
   responsible_id: null,
@@ -333,10 +374,12 @@ const additionalNotAvailiable = () => {
 const clearEntity = () => {
   if (!state.entityIdTooltip) return false;
   state.entityIdTooltip = null;
+  state.entityTooltipIndex = null;
 };
 
-const getTooltipInfo = item => {
+const getTooltipInfo = (item, index: number) => {
   if (state.entityIdTooltip) return false;
+  state.entityTooltipIndex = index;
   switch (item.type_object) {
     case ActionObjectTypes.product:
       state.entityIdTooltip = item.product_id;
@@ -368,22 +411,18 @@ const getTooltipInfo = item => {
     case ActionObjectTypes.document:
       state.entityIdTooltip = item.document_id;
       break;
-    // case ActionObjectTypes.tech_process:
-    //   state.modalTechProcessKey = random(1, 999);
-    //   state.entityId = item.tech_process_id;
-    //   break;
-    // case ActionObjectTypes.operation:
-    //   state.modalOperationKey = random(1, 999);
-    //   state.entityId = item.operation_id;
-    //   break;
-    // case ActionObjectTypes.shipment:
-    //   state.modalShipmentKey = random(1, 999);
-    //   state.entityId = item.shipment_id;
-    //   break;
-    // case ActionObjectTypes.waybill:
-    //   state.modalWaybillKey = random(1, 999);
-    //   state.entityId = item.waybill_id;
-    //   break;
+    case ActionObjectTypes.tech_process:
+      state.entityIdTooltip = item.tech_process_id;
+      break;
+    case ActionObjectTypes.operation:
+      state.entityIdTooltip = item.operation_id;
+      break;
+    case ActionObjectTypes.shipment:
+      state.entityIdTooltip = item.shipment_id;
+      break;
+    case ActionObjectTypes.waybill:
+      state.entityIdTooltip = item.waybill_id;
+      break;
     default:
       additionalNotAvailiable();
       break;

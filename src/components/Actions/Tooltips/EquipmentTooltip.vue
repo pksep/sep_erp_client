@@ -19,27 +19,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ITooltipProps } from './interfaces/interfaces';
+import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useMaterialStore } from '@/stores/material';
+import { useEquipmentStore } from '@/stores/equipment';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const materialStore = useMaterialStore();
+const equipmentStore = useEquipmentStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getMaterialTooltip = async materialId => {
-  if (!materialId) return false;
+const getEquipmentInfo = async equipmentId => {
+  if (!equipmentId) return false;
   try {
     state.loader = true;
-    state.entity = await materialStore.fetchGetOneMaterial({
-      id: materialId,
-      light: true
-    });
+    state.entity = await equipmentStore.fetchOneEquipment(equipmentId);
 
     state.loader = false;
   } catch (e) {
@@ -50,7 +47,7 @@ const getMaterialTooltip = async materialId => {
 onMounted(async () => {
   state.loader = true;
 
-  await getMaterialTooltip(props.entityId);
+  await getEquipmentInfo(props.entityId);
   state.loader = false;
 });
 </script>
