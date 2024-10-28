@@ -45,7 +45,19 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+    async fetchAssembleByIdLight(id) {
+      const res = await Req(`api/assemble/light/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
 
+    async getAssembleKitById(id) {
+      const res = await Req(`api/assemble/complectkit/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
     async fetchAssembleComing(data: GetAssembleComingDto) {
       const res = await Req(`api/assemble/coming/pagination`, {
         headers: {

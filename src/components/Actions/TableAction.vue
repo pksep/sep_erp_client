@@ -177,11 +177,92 @@
               "
             />
 
+            <RackTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.rack &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <MetaloworkingTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.metaloworking &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <AssembleTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.ass &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <ProviderTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.provider &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <BuyerTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.buyer &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <WorkingItemTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.working_item &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <WorkingTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.working &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <AssembleKitTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.assembly_kit &&
+                index === state.entityTooltipIndex
+              "
+            />
+
             <WaylbillTooltip
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
                 item.type_object === ActionObjectTypes.waybill &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <RoleTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.role &&
                 index === state.entityTooltipIndex
               "
             />
@@ -296,6 +377,15 @@ import TechProcessTooltip from '@/components/Actions/Tooltips/TechProcessTooltip
 import OperationsTooltip from '@/components/Actions/Tooltips/OperationsTooltip';
 import ShipmentsTooltip from '@/components/Actions/Tooltips/ShipmentsTooltip';
 import WaylbillTooltip from '@/components/Actions/Tooltips/WaylbillTooltip';
+import RackTooltip from './Tooltips/RackTooltip.vue';
+import ProviderTooltip from './Tooltips/ProviderTooltip.vue';
+import BuyerTooltip from './Tooltips/BuyerTooltip.vue';
+import MetaloworkingTooltip from './Tooltips/MetaloworkingTooltip.vue';
+import AssembleTooltip from './Tooltips/AssembleTooltip.vue';
+import AssembleKitTooltip from './Tooltips/AssembleKitTooltip.vue';
+import WorkingItemTooltip from './Tooltips/WorkingItemTooltip.vue';
+import WorkingTooltip from './Tooltips/WorkingTooltip.vue';
+import RoleTooltip from './Tooltips/RoleTooltip.vue';
 
 const actionsStore = useActionsStore();
 const operationStore = useOperationStore();
@@ -384,14 +474,29 @@ const getTooltipInfo = (item, index: number) => {
     case ActionObjectTypes.product:
       state.entityIdTooltip = item.product_id;
       break;
+    case ActionObjectTypes.rack:
+      state.entityIdTooltip = item.rack_id;
+      break;
+    case ActionObjectTypes.provider:
+      state.entityIdTooltip = item.provider_id;
+      break;
+    case ActionObjectTypes.buyer:
+      state.entityIdTooltip = item.buyer_id;
+      break;
     case ActionObjectTypes.cbed:
       state.entityIdTooltip = item.cbed_id;
+      break;
+    case ActionObjectTypes.metaloworking:
+      state.entityIdTooltip = item.metaloworking_id;
       break;
     case ActionObjectTypes.mark:
       state.entityIdTooltip = item.mark_id;
       break;
     case ActionObjectTypes.shcomplit:
       state.entityIdTooltip = item.shcomplit_id;
+      break;
+    case ActionObjectTypes.ass:
+      state.entityIdTooltip = item.ass_id;
       break;
     case ActionObjectTypes.detal:
       state.entityIdTooltip = item.detal_id;
@@ -405,8 +510,20 @@ const getTooltipInfo = (item, index: number) => {
     case ActionObjectTypes.inventary:
       state.entityIdTooltip = item.inventary_id;
       break;
+    case ActionObjectTypes.working:
+      state.entityIdTooltip = item.working_id;
+      break;
+    case ActionObjectTypes.role:
+      state.entityIdTooltip = item.role_id;
+      break;
     case ActionObjectTypes.equipment:
       state.entityIdTooltip = item.equipment_id;
+      break;
+    case ActionObjectTypes.assembly_kit:
+      state.entityIdTooltip = item.assembly_kit_id;
+      break;
+    case ActionObjectTypes.working_item:
+      state.entityIdTooltip = item.working_item_id;
       break;
     case ActionObjectTypes.document:
       state.entityIdTooltip = item.document_id;
@@ -481,7 +598,11 @@ const checkModalType = item => {
       break;
     case ActionObjectTypes.mark:
       state.modalMarkKey = random(1, 999);
+
       state.entityId = item.mark_id;
+      break;
+    case ActionObjectTypes.rack:
+      openInNewTab(`/racks/edit/${item.rack_id}`);
       break;
     default:
       additionalNotAvailiable();

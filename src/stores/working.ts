@@ -110,8 +110,8 @@ export const useWorkingStore = defineStore('working', {
       if (!res.ok) return false;
       return true;
     },
-    async fetchOneWorking(_id) {
-      const res = await Req(`api/working/one/${_id}`);
+    async fetchOneWorking(_id, light = false) {
+      const res = await Req(`api/working/one/${light}/${_id}`);
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -142,6 +142,13 @@ export const useWorkingStore = defineStore('working', {
       if (!res) return false;
       return true;
     },
+    async getOneWorkingItem(id_item) {
+      const res = await Req(`api/working/item/${id_item}`);
+      if (!res) return false;
+      const result = res.json();
+      return result;
+    },
+
     async fetchUpdateWorkerItem(data) {
       return await Reqi(`api/working/items`, {
         headers: {

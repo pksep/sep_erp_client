@@ -60,6 +60,18 @@ export const useMetalworkingStore = defineStore('metalworking', {
       const res = await Reqi(`api/metaloworking/${id}`);
       return res;
     },
+    /**
+     * Получаем полную Задачу склада МО по ID
+     * @param {*} _
+     * @param {*} id
+     * @returns
+     */
+    async fetchMetaloworkingByIdLight(id) {
+      const res = await Req(`api/metaloworking/light/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
     async fetchMetaloworkingPagination(data) {
       const res = await Reqi(`api/metaloworking/pagination`, {
         headers: {
