@@ -20,6 +20,12 @@ export const useMovementObjectStore = defineStore('movement_object', {
       if (res) this.addMovementObjectHistory(res);
       return res;
     },
+
+    async getOneMovementObject(object_id) {
+      const res = await Reqi(`api/movement-object/one/${object_id}`);
+      if (!res?.ok) false;
+      return res;
+    },
     addMovementObjectHistory(history) {
       this._movementObjectHistory = history;
     }

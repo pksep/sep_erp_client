@@ -51,6 +51,13 @@ export const useIssueStore = defineStore('issue', {
       this.issueTypesMutation(userId);
       return result;
     },
+
+    async getOneIssue(issueId) {
+      const res = await Req(`api/issue/${issueId}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
     addAllIssues(result) {
       this._issues = result;
     },

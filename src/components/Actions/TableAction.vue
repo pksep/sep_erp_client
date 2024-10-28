@@ -266,6 +266,42 @@
                 index === state.entityTooltipIndex
               "
             />
+
+            <UserTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.user &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <IssueTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.issue &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <MovementObjectTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.movement_object &&
+                index === state.entityTooltipIndex
+              "
+            />
+
+            <DeliveryTooltip
+              :key="state.entityIdTooltip"
+              :entity-id="state.entityIdTooltip"
+              v-if="
+                item.type_object === ActionObjectTypes.deliveries &&
+                index === state.entityTooltipIndex
+              "
+            />
           </td>
         </tr>
       </tbody>
@@ -377,15 +413,19 @@ import TechProcessTooltip from '@/components/Actions/Tooltips/TechProcessTooltip
 import OperationsTooltip from '@/components/Actions/Tooltips/OperationsTooltip';
 import ShipmentsTooltip from '@/components/Actions/Tooltips/ShipmentsTooltip';
 import WaylbillTooltip from '@/components/Actions/Tooltips/WaylbillTooltip';
-import RackTooltip from './Tooltips/RackTooltip.vue';
-import ProviderTooltip from './Tooltips/ProviderTooltip.vue';
-import BuyerTooltip from './Tooltips/BuyerTooltip.vue';
-import MetaloworkingTooltip from './Tooltips/MetaloworkingTooltip.vue';
-import AssembleTooltip from './Tooltips/AssembleTooltip.vue';
-import AssembleKitTooltip from './Tooltips/AssembleKitTooltip.vue';
-import WorkingItemTooltip from './Tooltips/WorkingItemTooltip.vue';
-import WorkingTooltip from './Tooltips/WorkingTooltip.vue';
-import RoleTooltip from './Tooltips/RoleTooltip.vue';
+import RackTooltip from '@/components/Actions/Tooltips/RackTooltip';
+import ProviderTooltip from '@/components/Actions/Tooltips/ProviderTooltip';
+import BuyerTooltip from '@/components/Actions/Tooltips/BuyerTooltip';
+import MetaloworkingTooltip from '@/components/Actions/Tooltips/MetaloworkingTooltip';
+import AssembleTooltip from '@/components/Actions/Tooltips/AssembleTooltip';
+import AssembleKitTooltip from '@/components/Actions/Tooltips/AssembleKitTooltip';
+import WorkingItemTooltip from '@/components/Actions/Tooltips/WorkingItemTooltip';
+import WorkingTooltip from '@/components/Actions/Tooltips/WorkingTooltip';
+import RoleTooltip from '@/components/Actions/Tooltips/RoleTooltip';
+import UserTooltip from '@/components/Actions/Tooltips/UserTooltip';
+import IssueTooltip from '@/components/Actions/Tooltips/IssueTooltip';
+import MovementObjectTooltip from '@/components/Actions/Tooltips/MovementObjectTooltip';
+import DeliveryTooltip from '@/components/Actions/Tooltips/DeliveryTooltip';
 
 const actionsStore = useActionsStore();
 const operationStore = useOperationStore();
@@ -539,6 +579,18 @@ const getTooltipInfo = (item, index: number) => {
       break;
     case ActionObjectTypes.waybill:
       state.entityIdTooltip = item.waybill_id;
+      break;
+    case ActionObjectTypes.user:
+      state.entityIdTooltip = item.user_id;
+      break;
+    case ActionObjectTypes.deliveries:
+      state.entityIdTooltip = item.deliveries_id;
+      break;
+    case ActionObjectTypes.issue:
+      state.entityIdTooltip = item.issue_id;
+      break;
+    case ActionObjectTypes.movement_object:
+      state.entityIdTooltip = item.movement_object_id;
       break;
     default:
       additionalNotAvailiable();

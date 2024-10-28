@@ -3,13 +3,17 @@
     <table>
       <thead>
         <tr>
-          <th>Наименование</th>
+          <th>Табель</th>
+          <th>Логин</th>
+          <th>Роль</th>
         </tr>
       </thead>
 
       <tbody v-if="state.entity">
         <tr class="td-row">
-          <td>{{ state.entity.name }}</td>
+          <td>{{ state.entity.tabel }}</td>
+          <td>{{ state.entity.login }}</td>
+          <td>{{ state.entity?.role?.name }}</td>
         </tr>
       </tbody>
     </table>
@@ -19,22 +23,22 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useRolesStore } from '@/stores/roles';
+import { useUsersStore } from '@/stores/users';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const roleStore = useRolesStore();
+const userStore = useUsersStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getRoleInfo = async roleId => {
-  if (!roleId) return false;
+const getUserInfo = async userId => {
+  if (!userId) return false;
   try {
     state.loader = true;
-    state.entity = await roleStore.getRoleByPk(roleId);
+    state.entity = await userStore.getUserById(userId);
 
     state.loader = false;
   } catch (e) {
@@ -44,8 +48,7 @@ const getRoleInfo = async roleId => {
 
 onMounted(async () => {
   state.loader = true;
-
-  await getRoleInfo(props.entityId);
+  if (props.entityId) await getUserInfo(props.entityId);
   state.loader = false;
 });
 </script>

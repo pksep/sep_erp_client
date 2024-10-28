@@ -148,6 +148,13 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveriesPagination(result);
       return result;
     },
+    async getOneDelivery(id) {
+      const res = await Req(`api/deliveries/${id}`);
+      if (!res.ok) return false;
+      const result = res.json();
+      return result;
+    },
+
     async updateDeliveries(data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
