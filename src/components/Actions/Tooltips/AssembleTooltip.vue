@@ -17,7 +17,7 @@
             {{
               state.entity.product?.name
                 ? state.entity.product?.name
-                : state.entity.cbed?.name
+                : state.entity.cbed?.name || '-'
             }}
           </td>
           <td>

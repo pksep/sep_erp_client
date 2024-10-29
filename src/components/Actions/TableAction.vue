@@ -771,6 +771,10 @@ defineExpose({
   background: #b6b6b6;
 }
 
+.tooltip {
+  position: relative;
+}
+
 .tooltip .tooltiptext {
   visibility: hidden;
   background-color: #464646;
@@ -778,21 +782,10 @@ defineExpose({
   text-align: center;
   border-radius: 3px;
   padding: 5px 5px;
-  margin: 10px 10px 10px -50%;
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
   position: absolute;
   z-index: 999;
-}
-
-.tooltiptext {
-  position: absolute;
-  z-index: 999;
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 5px 5px;
-  margin: 10px;
+  left: -100%;
+  transform: translateX(-80%);
   border-left: 3px solid rgba(61, 150, 34, 0.788);
 }
 
