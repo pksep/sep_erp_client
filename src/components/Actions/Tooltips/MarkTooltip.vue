@@ -32,7 +32,7 @@
             {{ state.entity?.entityName || '-' }}
           </td>
           <td>
-            {{ state.entity?.current?.typeOperation?.users[0]?.login || '-' }}
+            {{ state.entity?.userName }}
           </td>
           <td>
             <span style="font-weight: bold">{{ state.entity.kol }} </span>
@@ -69,6 +69,7 @@ const getMarkInfo = async markId => {
 
     state.entity = {
       ...entity,
+      userName: mark.user?.login || '-',
       kol: mark.kol
     };
     state.loader = false;
