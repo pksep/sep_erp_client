@@ -240,6 +240,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   loader: false,
+  currentMark: null,
   izd: null,
   objName: null,
   objMaxDet: 0,
@@ -362,6 +363,16 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
+const markActualisation = () => {
+  state.kol = moreMinusNum(
+    state.currentMark.kol - state.currentMark.quantity_shipped
+  );
+  state.brak = state.currentMark.brak;
+  state.date = state.currentMark.date_build;
+
+  state.executionTime = state.currentMark.execution_time || 0;
+};
+
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
@@ -369,6 +380,12 @@ onMounted(async () => {
   if (props.update) {
     if (!props.markId) return destroyModalF();
     state.izd = await marksStore.fetchOneMark(props.markId, false);
+    state.currentMark = state.izd.current.marks.find(
+      mark => mark.id === Number(props.markId)
+    );
+    if (state.currentMark) {
+      markActualisation();
+    }
   } else {
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
@@ -378,7 +395,6 @@ onMounted(async () => {
   }
   await operationStore.getAllTypeOperations();
   state.typeIzdFromProps = state.izd.typeIzd;
-  state.executionTime = Number(state.izd.generalCountTime);
   state.operationExecutionTime.preTime = state.izd.current.preTime;
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
