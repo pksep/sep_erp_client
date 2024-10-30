@@ -119,14 +119,8 @@
                       render-as="svg"
                     />
                     <span>
-                      {{
-                        state.rackRouterId > 10
-                          ? state.rackRouterId
-                          : `0${state.rackRouterId}`
-                      }}-П{{ state.shelfs.length - (yIndex - 1) }}-{{
-                        xIndex - 1 > 10 ? xIndex - 1 : `0${xIndex - 1}`
-                      }}</span
-                    >
+                      {{ generateCellsNames(xIndex, yIndex) }}
+                    </span>
                   </div>
                 </template>
               </td>
@@ -204,6 +198,14 @@ const shelfSizeChange = () => {
     state.isRackChanged = true;
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
   }
+};
+
+const generateCellsNames = (xIndex: number, yIndex: number): string => {
+  return `${
+    state.rackRouterId > 10 ? state.rackRouterId : `0${state.rackRouterId}`
+  }-П${state.shelfs.length - (yIndex - 1)}-${
+    xIndex - 1 > 10 ? xIndex - 1 : `0${xIndex - 1}`
+  }`;
 };
 
 const validateXSize = event => {
