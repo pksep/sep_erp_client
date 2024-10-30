@@ -45,7 +45,9 @@ const state = reactive({
   entity: null
 });
 
-const getShipmentsInfo = async shipmentId => {
+const getShipmentsInfo = async (
+  shipmentId: number
+): Promise<void | boolean> => {
   if (!shipmentId) return false;
   try {
     state.entity = await shipmentsStore.fetchAllShipmentsById({

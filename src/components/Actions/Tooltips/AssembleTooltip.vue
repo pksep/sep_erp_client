@@ -51,7 +51,7 @@ const state = reactive({
   entity: null
 });
 
-const getAsembleInfo = async assembleId => {
+const getAsembleInfo = async (assembleId: number): Promise<void | boolean> => {
   if (!assembleId) return false;
   try {
     state.loader = true;

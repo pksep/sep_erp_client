@@ -32,7 +32,9 @@ const state = reactive({
   entity: null
 });
 
-const getInstrumentTooltip = async instrumentId => {
+const getInstrumentTooltip = async (
+  instrumentId: number
+): Promise<void | boolean> => {
   if (!instrumentId) return false;
   try {
     state.loader = true;

@@ -34,7 +34,7 @@ const state = reactive({
   entity: null
 });
 
-const getUserInfo = async userId => {
+const getUserInfo = async (userId: number): Promise<void | boolean> => {
   if (!userId) return false;
   try {
     state.loader = true;

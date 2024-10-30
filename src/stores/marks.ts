@@ -76,7 +76,7 @@ export const useMarkStore = defineStore('mark', {
       if (res.ok) return await res.json();
       return false;
     },
-    async fetchOneMark(id, isIncludeBan = false) {
+    async fetchOneMark(id: number, isIncludeBan = false) {
       const res = await Req(`api/marks/mark/${isIncludeBan}/${id}`);
       if (!res.ok) return false;
       const result = await res.json();

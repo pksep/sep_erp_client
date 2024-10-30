@@ -41,7 +41,9 @@ const state = reactive({
   entity: null
 });
 
-const getShComplitStore = async shComplitId => {
+const getShComplitStore = async (
+  shComplitId: number
+): Promise<void | boolean> => {
   if (!shComplitId) return false;
   try {
     state.loader = true;

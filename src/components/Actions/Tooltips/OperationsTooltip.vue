@@ -37,7 +37,9 @@ const state = reactive({
   entity: null
 });
 
-const getOperationInfo = async operationsId => {
+const getOperationInfo = async (
+  operationsId: number
+): Promise<void | boolean> => {
   if (!operationsId) return false;
   try {
     state.entity = await operationStore.fetchOneOperationById(operationsId);

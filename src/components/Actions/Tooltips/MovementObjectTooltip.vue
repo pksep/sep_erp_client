@@ -38,7 +38,7 @@ const state = reactive({
   entity: null
 });
 
-const getMovementInfo = async movementId => {
+const getMovementInfo = async (movementId: number): Promise<void | boolean> => {
   if (!movementId) return false;
   try {
     state.loader = true;

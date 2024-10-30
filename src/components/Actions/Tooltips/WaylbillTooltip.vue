@@ -36,7 +36,9 @@ const state = reactive({
   entity: null
 });
 
-const getWaylbillTooltip = async waylbillId => {
+const getWaylbillTooltip = async (
+  waylbillId: number
+): Promise<void | boolean> => {
   if (!waylbillId) return false;
   try {
     state.entity = await waylbillStore.fetchWaybillById(waylbillId);

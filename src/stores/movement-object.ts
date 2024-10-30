@@ -21,7 +21,7 @@ export const useMovementObjectStore = defineStore('movement_object', {
       return res;
     },
 
-    async getOneMovementObject(object_id) {
+    async getOneMovementObject(object_id: number) {
       const res = await Reqi(`api/movement-object/one/${object_id}`);
       if (!res?.ok) false;
       return res;

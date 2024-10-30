@@ -36,7 +36,9 @@ const state = reactive({
   entity: null
 });
 
-const getMetaloworkingInfo = async metalworkingId => {
+const getMetaloworkingInfo = async (
+  metalworkingId: number
+): Promise<void | boolean> => {
   if (!metalworkingId) return false;
   try {
     state.loader = true;

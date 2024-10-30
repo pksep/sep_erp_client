@@ -63,7 +63,7 @@ const state = reactive({
   entity: null
 });
 
-const getMarkInfo = async markId => {
+const getMarkInfo = async (markId: number): Promise<void | boolean> => {
   if (!markId) return false;
   try {
     state.loader = true;

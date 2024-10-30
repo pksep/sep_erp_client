@@ -45,14 +45,14 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
-    async fetchAssembleByIdLight(id) {
+    async fetchAssembleByIdLight(id: number) {
       const res = await Req(`api/assemble/light/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
 
-    async getAssembleKitById(id) {
+    async getAssembleKitById(id: number) {
       const res = await Req(`api/assemble/complectkit/${id}`);
       if (!res.ok) return false;
       const result = await res.json();

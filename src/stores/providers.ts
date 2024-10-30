@@ -148,7 +148,7 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllDeliveriesPagination(result);
       return result;
     },
-    async getOneDelivery(id) {
+    async getOneDelivery(id: number) {
       const res = await Req(`api/deliveries/${id}`);
       if (!res.ok) return false;
       const result = res.json();
@@ -233,7 +233,7 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllWaybill(result);
       return result;
     },
-    async fetchWaybillById(waybill_id) {
+    async fetchWaybillById(waybill_id: number) {
       const result = await Reqi(`api/waybill/${waybill_id}`);
       return result;
     },

@@ -40,7 +40,7 @@ const state = reactive({
   entity: null
 });
 
-const getDocumentInfo = async documentId => {
+const getDocumentInfo = async (documentId: number): Promise<void | boolean> => {
   if (!documentId) return false;
   try {
     state.loader = true;

@@ -30,7 +30,7 @@ const state = reactive({
   entity: null
 });
 
-const getRoleInfo = async roleId => {
+const getRoleInfo = async (roleId: number): Promise<void | boolean> => {
   if (!roleId) return false;
   try {
     state.loader = true;

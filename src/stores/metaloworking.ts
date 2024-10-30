@@ -66,7 +66,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
      * @param {*} id
      * @returns
      */
-    async fetchMetaloworkingByIdLight(id) {
+    async fetchMetaloworkingByIdLight(id: number) {
       const res = await Req(`api/metaloworking/light/${id}`);
       if (!res.ok) return false;
       const result = await res.json();

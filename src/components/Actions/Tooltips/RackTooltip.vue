@@ -40,7 +40,7 @@ const state = reactive({
   entity: null
 });
 
-const getRackInfo = async rackId => {
+const getRackInfo = async (rackId: number): Promise<void | boolean> => {
   if (!rackId) return false;
   try {
     state.loader = true;

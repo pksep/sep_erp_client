@@ -32,7 +32,9 @@ const state = reactive({
   entity: null
 });
 
-const getMaterialTooltip = async materialId => {
+const getMaterialTooltip = async (
+  materialId: number
+): Promise<void | boolean> => {
   if (!materialId) return false;
   try {
     state.loader = true;

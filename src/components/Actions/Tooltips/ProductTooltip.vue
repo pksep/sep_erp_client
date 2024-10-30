@@ -40,7 +40,7 @@ const state = reactive({
   entity: null
 });
 
-const getProductInfo = async productId => {
+const getProductInfo = async (productId: number): Promise<void | boolean> => {
   if (!productId) return false;
   try {
     state.loader = true;

@@ -49,7 +49,9 @@ const state = reactive({
   entity: null
 });
 
-const getWorkingItemInfo = async workingItemId => {
+const getWorkingItemInfo = async (
+  workingItemId: number
+): Promise<void | boolean> => {
   if (!workingItemId) return false;
   try {
     state.loader = true;

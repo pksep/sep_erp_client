@@ -52,7 +52,7 @@ export const useIssueStore = defineStore('issue', {
       return result;
     },
 
-    async getOneIssue(issueId) {
+    async getOneIssue(issueId: number) {
       const res = await Req(`api/issue/${issueId}`);
       if (!res.ok) return false;
       const result = await res.json();

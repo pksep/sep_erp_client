@@ -110,7 +110,7 @@ export const useWorkingStore = defineStore('working', {
       if (!res.ok) return false;
       return true;
     },
-    async fetchOneWorking(_id, light = false) {
+    async fetchOneWorking(_id: number, light = false) {
       const res = await Req(`api/working/one/${light}/${_id}`);
       if (!res.ok) return false;
 
@@ -142,7 +142,7 @@ export const useWorkingStore = defineStore('working', {
       if (!res) return false;
       return true;
     },
-    async getOneWorkingItem(id_item) {
+    async getOneWorkingItem(id_item: number) {
       const res = await Req(`api/working/item/${id_item}`);
       if (!res) return false;
       const result = res.json();

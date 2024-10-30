@@ -41,7 +41,9 @@ const state = reactive({
   entity: null
 });
 
-const getTechProcessInfo = async techProcessID => {
+const getTechProcessInfo = async (
+  techProcessID: number
+): Promise<void | boolean> => {
   if (!techProcessID) return false;
   try {
     state.loader = true;
