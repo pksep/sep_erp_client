@@ -5,15 +5,15 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов</h3>
-        <p v-if="state.izdels" npo-copy>
+        <p v-if="state.izdels">
           Для
           <strong v-if="props?.type === EntityTypes.cbed">Сборки:</strong>
           <strong v-if="props?.type === EntityTypes.detal">Детали:</strong>
           <strong v-if="props?.type === EntityTypes.product">Изделия:</strong>
-          <strong v-if="props?.type === EntityTypes.material"
-            >Материала:</strong
-          >
-          {{ state.izdels?.name }}
+          <strong v-if="props?.type === EntityTypes.material">Материала:</strong
+          ><span npo-copy>
+            {{ state.izdels?.name }}
+          </span>
         </p>
         Обозначение:
         <strong npo-copy>{{ state.izdels?.designation }}</strong>
@@ -195,7 +195,7 @@ const computedShipments = async () => {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, working_items } =
           await detalStore.fetchIncludesDetal({
-            id: state.izdels?.id,
+            id: props.id,
             includes: ['shipments', 'working_items']
           });
         WI = working_items || [];
@@ -205,13 +205,9 @@ const computedShipments = async () => {
     case EntityTypes.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
-        const { shipments } = await cbedStore.fetchIncludesCbed({
-          id: state.izdels?.id,
-          includes: ['shipments']
-        });
-        const { working_items } = await cbedStore.fetchIncludesCbed({
-          id: state.izdels?.id,
-          includes: ['working_items']
+        const { shipments, working_items } = await cbedStore.fetchIncludesCbed({
+          id: props.id,
+          includes: ['shipments', 'working_items']
         });
         WI = working_items || [];
         state.shipments_arr = shipments || [];

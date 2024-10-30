@@ -4,10 +4,12 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Список заказов1</h3>
-        <p v-if="props.izd" npo-copy>
+        <p v-if="props.izd">
           Для
           <strong>Материала:</strong>
-          {{ izd?.name }}
+          <span npo-copy>
+            {{ izd?.name }}
+          </span>
         </p>
         <br /><span class="title_block">Заказы покупателей:</span>
         <div class="block">

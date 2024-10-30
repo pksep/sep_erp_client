@@ -38,18 +38,22 @@
           </div>
           <p>
             <span>Операция: </span>
-            <span npo-copy class="small_hide" v-if="state.izd?.before"
-              >{{
-                `${state.izd?.before?.name}. ${state.izd?.before?.full_name}`
-              }}
+            <span class="small_hide" v-if="state.izd?.before">
+              <span npo-copy>
+                {{
+                  `${state.izd?.before?.name}. ${state.izd?.before?.full_name}`
+                }}
+              </span>
               >
             </span>
-            <span style="font-weight: bold" npo-copy
-              >{{
-                `${state.izd?.current?.name}. ${state.izd?.current?.full_name}`
-              }}
-              ></span
-            >
+            <span style="font-weight: bold">
+              <span npo-copy>
+                {{
+                  `${state.izd?.current?.name}. ${state.izd?.current?.full_name}`
+                }}
+              </span>
+              >
+            </span>
             <span npo-copy class="small_hide" v-if="state.izd?.after"
               >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
@@ -101,7 +105,7 @@
               :min="state.minDet"
               :max="state.objMaxDet"
               :value="state.kol"
-              @change="changeMarkKol"
+              @input="changeMarkKol"
             />
           </p>
           <p>
