@@ -177,6 +177,7 @@ import {
 } from '@/stores/dto/waybill/create-waybill.dto';
 
 const emit = defineEmits([
+  'unmountReturnAllObjects',
   'unmountReturnObject',
   'unmountClearItems',
   'unmountFetchItems'

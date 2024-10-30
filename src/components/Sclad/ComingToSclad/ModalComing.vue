@@ -147,6 +147,7 @@
           <!-- Металл и Сборка -->
           <ModalComingTableMetaloworking
             @unmountReturnObject="toggleSelectMetalloworking"
+            @unmountReturnAllObjects="allItemsAddMetallworking"
             v-if="state.typeComing === WaybilTypeComingEnums.metal"
             :parent-data="props.parentData"
             @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
@@ -733,6 +734,16 @@ const toggleSelectReturn = (prod, arr, select_arr) => {
 const parseDate = dateString => {
   const [day, month, year] = dateString.split('.');
   return new Date(year, month - 1, day);
+};
+
+const allItemsAddMetallworking = () => {
+  // for (const prod of state.getMetaloworkings) {
+  //   toggleSelectMetalloworking(prod);
+  // }
+  state.scladArrSelected = state.scladArrSelected.concat(
+    state.getMetaloworkings
+  );
+  metalWorkingStore.clearMetallworking();
 };
 
 const toggleSelectMetalloworking = prod => {
