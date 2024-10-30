@@ -17,6 +17,12 @@ export const useRolesStore = defineStore('roles', {
       this.updateRoles(result);
       return true;
     },
+    async getRoleByPk(id: number) {
+      const res = await Req(`api/roles/one/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
     async removeRole(data) {
       const res = await Req(`api/roles/${data.id}`, {
         method: 'delete'

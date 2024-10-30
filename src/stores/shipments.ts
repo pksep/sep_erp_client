@@ -13,7 +13,8 @@ import {
   differencesShipments,
   comparison,
   shipmentsNull,
-  dateToFormat
+  dateToFormat,
+  ShipmentsType
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -84,7 +85,7 @@ export const useShipmentStore = defineStore('shipments', {
       return true;
     },
 
-    async fetchShComplitById(id) {
+    async fetchShComplitById(id: number) {
       const res = await Req(`api/shipments/shcomplite/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
@@ -298,7 +299,10 @@ export const useShipmentStore = defineStore('shipments', {
       const result = res.json();
       return result;
     },
-    async fetchAllShipmentsById(obj) {
+    async fetchAllShipmentsById(obj: {
+      id: number;
+      light: boolean;
+    }): Promise<ShipmentsType | boolean> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 

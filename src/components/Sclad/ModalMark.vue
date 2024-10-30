@@ -7,11 +7,13 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Отметка о выполнении</h3>
+
         <div class="head_block">
           <div class="first_b">
             <p class="obj_char">
               <span
                 >Тип:
+
                 {{
                   state.typeIzdFromProps === ProductionOperationType.assembly
                     ? 'СБ:'
@@ -105,7 +107,7 @@
               :min="state.minDet"
               :max="state.objMaxDet"
               :value="state.kol"
-              @change="changeMarkKol"
+              @input="changeMarkKol"
             />
           </p>
           <p>
@@ -210,7 +212,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
@@ -393,6 +395,7 @@ onMounted(async () => {
       typeIzd: props.typeIzd
     });
   }
+
   await operationStore.getAllTypeOperations();
   state.typeIzdFromProps = state.izd.typeIzd;
   state.operationExecutionTime.preTime = state.izd.current.preTime;
@@ -462,6 +465,13 @@ onMounted(async () => {
   state.operation_id = state.izd.operation_id || state.izd.current.id;
 
   if (state.objMaxDet <= 0) state.minDet = 0;
+
+  if (props.markId) {
+    state.izd.currentMarkUser = state.izd.current?.marks?.find(
+      mark => mark.id === Number(props.markId)
+    );
+    state.userId = state.izd?.currentMarkUser?.user?.id || 1;
+  }
 
   state.loader = false;
 });
