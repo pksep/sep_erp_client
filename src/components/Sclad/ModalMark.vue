@@ -375,7 +375,7 @@ const markActualisation = () => {
   state.executionTime = state.currentMark.execution_time || 0;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
