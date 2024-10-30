@@ -1076,7 +1076,8 @@ const unmount_waybill = data => {
         }
         if (type_coming == 'Металлообработка') {
           obj.quantity += Number(kol);
-          getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
+
+          getOneWorks([obj.metaloworking]).kolvo_create += Number(kol);
         }
 
         obj.deficit = lessPlusNum(obj.deficit + Number(kol));
