@@ -49,7 +49,7 @@ const showMessage = (
   const notificationStore = useNotificationsStore();
 
   if (message) {
-    let messageType;
+    let messageType: string;
     switch (type) {
       case 'w':
         messageType = 'Предупреждение';

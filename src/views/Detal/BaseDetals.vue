@@ -24,7 +24,7 @@
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
-      <YButton size="small" @click="state.dialogOpen = true">
+      <YButton size="small" @click="openBanDialog">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
@@ -43,7 +43,7 @@
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="ban">
+      <YButton size="small" :disabled="state.isDisabled" @click="openBanDialog">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -51,6 +51,24 @@
       </YButton>
     </div>
   </main>
+
+  <YDialog
+    :open="state.banDialogOpen"
+    width="492px"
+    class="detailsdb-ban"
+    @close="state.banDialogOpen = false"
+  >
+    <h3 class="detailsdb-ban__title">Архив</h3>
+    <span class="detailsdb-ban__text">
+      Вы уверены, что хотите перенести в архив "{{ state.selectedItem.name }}"?
+    </span>
+    <div class="detailsdb-ban__buttons">
+      <YButton type="secondary" @click="state.banDialogOpen = false">
+        Нет
+      </YButton>
+      <YButton type="primary" @click="ban"> Да </YButton>
+    </div>
+  </YDialog>
 
   <YDialog
     class="detailsdb-dialog"
@@ -144,6 +162,7 @@ const state = reactive({
   parametrs_product: null,
   productModalKey: random(1, 999),
   dialogOpen: false,
+  banDialogOpen: false,
 
   productOperation: [],
   cbedOperation: [],
@@ -162,6 +181,11 @@ const state = reactive({
     detal: null,
     product: null,
     cbed: null
+  },
+  selectedItem: {
+    id: null,
+    name: null,
+    type: null
   },
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
@@ -285,22 +309,51 @@ const edit = () => {
   });
 };
 
-const ban = async () => {
+const openBanDialog = () => {
+  state.banDialogOpen = true;
   Object.entries(state.selected).map(async ([type, category]) => {
     if (category != null) {
       switch (type) {
         case 'product':
-          await productStore.fetchDeleteProduct(category.id);
+          state.selectedItem = {
+            id: category.id,
+            name: category.name,
+            type: type
+          };
           break;
         case 'cbed':
-          await cbedStore.deleteCbedById(category.id);
+          state.selectedItem = {
+            id: category.id,
+            name: category.name,
+            type: type
+          };
           break;
         default:
-          await detalStore.deleteDetelyId(category.id);
+          state.selectedItem = {
+            id: category.id,
+            name: category.name,
+            type: type
+          };
           break;
       }
     }
   });
+};
+
+const ban = async () => {
+  state.banDialogOpen = !state.banDialogOpen;
+  const type = state.selectedItem.type;
+  switch (type) {
+    case 'product':
+      await productStore.fetchDeleteProduct(state.selectedItem.id);
+      break;
+    case 'cbed':
+      await cbedStore.deleteCbedById(state.selectedItem.id);
+      break;
+    default:
+      await detalStore.deleteDetelyId(state.selectedItem.id);
+      break;
+  }
 };
 </script>
 
@@ -351,5 +404,40 @@ const ban = async () => {
   &.assembly {
     width: 58px;
   }
+}
+
+.detailsdb-ban {
+  background: var(--white) !important;
+}
+
+:global(.detailsdb-ban > .dialog-yui-kit__dialog-content) {
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detailsdb-ban__buttons {
+  display: grid;
+  grid-auto-flow: column;
+  margin-top: 5px;
+  gap: 10px;
+}
+
+.detailsdb-ban__buttons .button-yui-kit {
+  display: grid;
+  justify-items: center;
+  width: 170px;
+}
+
+.detailsdb-ban__title {
+  font-weight: bold;
+  font-size: 20px;
+  margin: 0;
+}
+
+.detailsdb-ban__text {
+  color: var(--text-grey);
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
 }
 </style>
