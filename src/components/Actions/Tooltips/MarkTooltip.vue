@@ -6,6 +6,7 @@
           <th>Тип объекта</th>
           <th>Название операции</th>
           <th>Наименование</th>
+          <th>Обозначение</th>
           <th>Инициалы</th>
           <th>Кол-во сделанных</th>
           <th>Дата выполнения</th>
@@ -30,6 +31,9 @@
           </td>
           <td>
             {{ state.entity?.entityName || '-' }}
+          </td>
+          <td>
+            {{ state.entity?.entityDesignation || '-' }}
           </td>
           <td>
             {{ state.entity?.userName }}
