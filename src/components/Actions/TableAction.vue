@@ -97,10 +97,7 @@
                       {{ state.markIzd?.entityName || '-' }}
                     </td>
                     <td>
-                      {{
-                        state.markIzd?.current?.typeOperation?.users[0]
-                          ?.login || '-'
-                      }}
+                      {{ state.markIzd?.userName || '-' }}
                     </td>
                     <td>
                       <span style="font-weight: bold"
@@ -301,6 +298,11 @@ const getMarkInfo = async action => {
     const mark = state.markIzd?.current?.marks.find(
       mark => mark.id === action.mark_id
     );
+
+    state.markIzd = {
+      ...state.markIzd,
+      userName: action.user.login
+    };
 
     state.objKolvoCreateInOperation = mark.kol;
 
