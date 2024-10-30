@@ -275,7 +275,7 @@ export const useAssembleStore = defineStore('assemble', {
     async fetchAsseblyByIzdId({ id, type_izd }) {
       return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
     },
-    async fetchAssenblyKitBan({ kit_id, uncomplect_quntity }) {
+    async fetchAssemblyKitBan({ kit_id, uncomplect_quntity }) {
       const res = await Req(
         `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
         {
