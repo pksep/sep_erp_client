@@ -195,7 +195,7 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       return result;
     },
-    async fetchOneEquipment(id) {
+    async fetchOneEquipment(id: number) {
       const res = await Req(`api/equipment/eq/${id}`);
       const result = await res.json();
       this.addOneEquipment(result);
