@@ -39,17 +39,25 @@
         </div>
       </div>
       <div class="table">
-        <table class="center" id="qr_table">
+        <table class="center" :id="`qr_table`">
           <thead>
             <tr>
               <th
                 class="width"
                 v-for="index in state.shelfs[0]?.cells?.length + 1"
                 :key="index"
+                :id="`yth${index}`"
               >
                 <template v-if="index === 1"> Ширина/Высота </template>
                 <template v-else>
                   №{{ index - 1 }}
+                  <input
+                    type="checkbox"
+                    id="checbox_th"
+                    v-if="state.isPrint"
+                    :checked="showOrHiddenTh(`yth${index}`)"
+                    @change="thToggleShow(`yth${index}`)"
+                  />
                   <input
                     class="input"
                     id="y-size"
@@ -66,36 +74,59 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="yIndex in state.shelfs?.length" :key="`${yIndex}-y`">
+            <tr
+              v-for="yIndex in state.shelfs?.length"
+              :key="`${yIndex}-y`"
+              :id="`xth${yIndex}`"
+            >
               <td
                 v-for="xIndex in state.shelfs[0]?.cells?.length + 1"
                 :key="`${xIndex}-x`"
+                :id="`yth${xIndex}`"
               >
                 <template v-if="xIndex === 1">
-                  <input
-                    class="input"
-                    id="y-size"
-                    type="number"
-                    @input="
-                      event => {
-                        validateHeigth(event, yIndex - 1);
-                      }
-                    "
-                    :value="state.shelfs[yIndex - 1].height"
-                  />
+                  <div :id="`xth${yIndex}`">
+                    <input
+                      class="input"
+                      id="y-size"
+                      type="number"
+                      @input="
+                        event => {
+                          validateHeigth(event, yIndex - 1);
+                        }
+                      "
+                      :value="state.shelfs[yIndex - 1].height"
+                    />
+
+                    <input
+                      type="checkbox"
+                      id="checbox_th"
+                      v-if="state.isPrint"
+                      :checked="showOrHiddenTh(`xth${yIndex}`)"
+                      @change="thToggleShow(`xth${yIndex}`)"
+                    />
+                  </div>
                 </template>
                 <template v-else>
                   <div v-if="!state.isPrint">
                     П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
                   </div>
-                  <div v-else>
-                    1
+                  <div v-else class="qr_block">
                     <qrcode-vue
                       :value="`/cell/${state.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
                       :size="100"
                       level="H"
                       render-as="svg"
                     />
+                    <span>
+                      {{
+                        state.rackRouterId > 10
+                          ? state.rackRouterId
+                          : `0${state.rackRouterId}`
+                      }}-П{{ state.shelfs.length - (yIndex - 1) }}-{{
+                        xIndex - 1 > 10 ? xIndex - 1 : `0${xIndex - 1}`
+                      }}</span
+                    >
                   </div>
                 </template>
               </td>
@@ -104,13 +135,26 @@
         </table>
       </div>
       <div class="btn-control">
-        <button class="btn-small btn-add" @click="updateRack">Сохранить</button>
         <button
           class="btn-small btn-add"
-          v-if="!state.isRackChanged"
+          @click="updateRack"
+          v-if="!state.isPrint"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-small btn-add"
+          v-if="!state.isRackChanged && !state.isPrint"
+          @click="isPrint"
+        >
+          Выбрать столбцы для печати
+        </button>
+        <button
+          class="btn-small btn-add"
+          v-if="!state.isRackChanged && state.isPrint"
           @click="generateQRTable"
         >
-          Сгенерировать QR
+          Печать
         </button>
       </div>
     </div>
@@ -126,6 +170,7 @@ import print from 'print-js';
 import { useRoute, useRouter } from 'vue-router';
 import QrcodeVue from 'qrcode.vue';
 import { isValidNumber } from '@sep-erp-server/zod-shared';
+import { usePrintTable } from '@/extensions/use-print-table';
 
 const rackStore = useRackStore();
 const router = useRouter();
@@ -136,6 +181,8 @@ const state = reactive({
   isRackChanged: false,
   isPrint: false,
   deept: 1,
+  yRowsToIgnore: [],
+  xColumnToIgonre: [],
   size: {
     x: null,
     y: null
@@ -144,6 +191,13 @@ const state = reactive({
   rackRouterId: computed(() => Number(route.params.id)),
   oneRack: computed(() => rackStore.oneRack)
 });
+
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
+  'th8',
+  'th9',
+  'th12',
+  'th14'
+]);
 
 const shelfSizeChange = () => {
   if (state.size.x > 0 && state.size.y > 0) {
@@ -208,14 +262,17 @@ const validateWidth = (event, indexToChangeWidth) => {
   }
 };
 
-const generateQRTable = async () => {
+const isPrint = () => {
   state.isPrint = true;
+};
+
+const generateQRTable = async () => {
   await nextTick();
   print({
     printable: 'qr_table',
     type: 'html',
     targetStyles: ['*'],
-    ignoreElements: ['button'],
+    ignoreElements: [...hide_ths_print.value, 'button', 'checbox_th'],
     documentTitle: `Стеллаж - №${state.rackRouterId}`,
     font_size: '10pt',
     onLoadingEnd: () => {
@@ -278,6 +335,13 @@ onBeforeMount(async () => {
 
 .input {
   width: 75px;
+}
+
+.qr_block {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-direction: column;
 }
 
 .coordinates {
