@@ -5,7 +5,10 @@
         <table>
           <tbody class="fixed_table_10">
             <tr>
-              <th style="cursor: pointer" @click="allItemsAdd(props.items)">
+              <th
+                style="cursor: pointer"
+                @click="allItemsAdd(props.items.slice(0, 29))"
+              >
                 <unicon name="check" fill="royalblue" width="20" />
               </th>
               <th>Обозначение</th>
@@ -116,7 +119,6 @@
         </table>
       </div>
     </div>
-
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
@@ -249,8 +251,13 @@ const clearPaginationData = () => {
 
 const allItemsAdd = async arr => {
   if (state.typeComing === WaybilTypeComingEnums.cbed) return;
+
   for (const prod of arr) {
     emit('unmountReturnObject', prod);
+  }
+
+  if (props.items.length < 40 && props.count) {
+    await paginationFetch();
   }
 };
 
