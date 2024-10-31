@@ -151,8 +151,6 @@ const state = reactive({
   isRackChanged: false,
   isPrint: false,
   deept: 1,
-  yRowsToIgnore: [],
-  xColumnToIgonre: [],
   size: {
     x: null,
     y: null

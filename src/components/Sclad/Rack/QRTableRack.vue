@@ -1,35 +1,16 @@
 <template>
   <div class="qr_main">
     <div class="center qr_table" :id="`qr_table`">
-      <div class="qr_header" v-show="!state.isStartedPrint">
-        <div
-          v-for="index in props.items[0]?.cells?.length + 1"
-          :key="index"
-          :id="`yth${index}`"
-          :class="{
-            header_print: state.isStartedPrint && index !== 1,
-            qr_header__block: true
-          }"
-        >
-          <template v-if="index === 1"><span> Ширина/Высота </span> </template>
-          <template v-else>
-            <div>
-              №{{ index - 1 }}
-              <input
-                type="checkbox"
-                id="checbox_th"
-                :checked="showOrHiddenTh(`yth${index}`)"
-                @change="thToggleShow(`yth${index}`)"
-              />
-            </div>
-          </template>
-        </div>
-      </div>
       <div
         v-for="yIndex in props.items?.length"
         :key="`${yIndex}-y`"
         :id="`xth${yIndex}`"
-        class="qr_body"
+        :style="{
+          flexWrap: !state.isStartedPrint ? 'nowrap' : 'wrap',
+          maxWidth: !state.isStartedPrint ? 'none' : '1400px',
+          display: 'flex',
+          alignItems: 'center'
+        }"
       >
         <div
           v-for="xIndex in props.items[0]?.cells?.length + 1"
@@ -37,7 +18,8 @@
           :id="`yth${xIndex}`"
           :class="{
             qr_td: state.isStartedPrint && xIndex !== 1,
-            qr_body__block: !state.isStartedPrint || xIndex !== 1
+            qr_body__block: !state.isStartedPrint || xIndex !== 1,
+            qr_body__block_height: state.isStartedPrint
           }"
         >
           <div
@@ -54,10 +36,20 @@
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">
+            <div v-if="yIndex === 1 && !state.isStartedPrint">
+              №{{ xIndex - 1 }}
+              <input
+                type="checkbox"
+                id="checbox_th"
+                :checked="showOrHiddenTh(`yth${xIndex}`)"
+                @change="thToggleShow(`yth${xIndex}`)"
+              />
+            </div>
             <qrcode-vue
               :value="`/cell/${props.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
               :size="100"
               level="H"
+              v-if="state.isStartedPrint"
               render-as="svg"
             />
             <span>
@@ -131,6 +123,8 @@ const generateQRTable = async () => {
 }
 .qr_body {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 1400px;
   align-items: center;
 }
 
@@ -149,17 +143,23 @@ const generateQRTable = async () => {
 
 .qr_body__block {
   width: 120px;
-  height: 140px;
+  height: 65px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1px solid black;
 }
+
+.qr_body__block_height {
+  height: 160px;
+}
+
 .qr_header__block {
   width: 120px;
 }
 
 .qr_main {
+  margin-top: 15px;
   gap: 20px;
   display: flex;
   flex-direction: column;
