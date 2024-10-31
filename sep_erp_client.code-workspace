@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../sep_erp_server"
+		},
+		{
+			"path": "../sep_yui"
+		}
+	]
+}
