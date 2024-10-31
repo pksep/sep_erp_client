@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="qr_main">
     <div class="center qr_table" :id="`qr_table`">
       <div class="qr_header" v-show="!state.isStartedPrint">
         <div
@@ -40,7 +40,6 @@
             qr_body__block: !state.isStartedPrint || xIndex !== 1
           }"
         >
-          11
           <div
             class="qr_block"
             :id="`xth${yIndex}`"
@@ -98,9 +97,7 @@ const state = reactive({
   isStartedPrint: false
 });
 
-const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
-  'yth2'
-]);
+const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([]);
 
 const generateCellsNames = (xIndex: number, yIndex: number): string => {
   return `${
@@ -112,7 +109,6 @@ const generateCellsNames = (xIndex: number, yIndex: number): string => {
 
 const generateQRTable = async () => {
   state.isStartedPrint = true;
-  console.log(hide_ths_print.value);
   await nextTick();
   print({
     printable: 'qr_table',
@@ -161,5 +157,12 @@ const generateQRTable = async () => {
 }
 .qr_header__block {
   width: 120px;
+}
+
+.qr_main {
+  gap: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 </style>

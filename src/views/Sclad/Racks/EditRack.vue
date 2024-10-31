@@ -40,14 +40,13 @@
       </div>
       <div class="table" v-if="!state.isPrint">
         <table class="center" :id="`qr_table`">
-          <thead v-show="!state.isStartedPrint">
+          <thead>
             <tr>
               <th
                 class="width"
                 v-for="index in state.shelfs[0]?.cells?.length + 1"
                 :key="index"
                 :id="`yth${index}`"
-                :class="{ header_print: state.isStartedPrint && index !== 1 }"
               >
                 <template v-if="index === 1"
                   ><span> Ширина/Высота </span>
@@ -55,13 +54,7 @@
                 <template v-else>
                   <div>
                     №{{ index - 1 }}
-                    <input
-                      type="checkbox"
-                      id="checbox_th"
-                      v-if="state.isPrint"
-                      :checked="showOrHiddenTh(`yth${index}`)"
-                      @change="thToggleShow(`yth${index}`)"
-                    />
+
                     <input
                       class="input"
                       id="y-size"
@@ -88,10 +81,9 @@
                 v-for="xIndex in state.shelfs[0]?.cells?.length + 1"
                 :key="`${xIndex}-x`"
                 :id="`yth${xIndex} `"
-                :class="{ qr_td: state.isStartedPrint && xIndex !== 1 }"
               >
                 <template v-if="xIndex === 1">
-                  <div :id="`xth${yIndex}`" v-show="!state.isStartedPrint">
+                  <div :id="`xth${yIndex}`">
                     <input
                       class="input"
                       id="y-size"
@@ -103,30 +95,11 @@
                       "
                       :value="state.shelfs[yIndex - 1].height"
                     />
-
-                    <input
-                      type="checkbox"
-                      id="checbox_th"
-                      v-if="state.isPrint"
-                      :checked="showOrHiddenTh(`xth${yIndex}`)"
-                      @change="thToggleShow(`xth${yIndex}`)"
-                    />
                   </div>
                 </template>
                 <template v-else>
-                  <div v-if="!state.isPrint">
+                  <div>
                     П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
-                  </div>
-                  <div v-else class="qr_block">
-                    <qrcode-vue
-                      :value="`/cell/${state.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
-                      :size="100"
-                      level="H"
-                      render-as="svg"
-                    />
-                    <span>
-                      {{ generateCellsNames(xIndex, yIndex) }}
-                    </span>
                   </div>
                 </template>
               </td>
@@ -155,13 +128,6 @@
         >
           Выбрать столбцы для печати
         </button>
-        <!-- <button
-          class="btn-small btn-add"
-          v-if="!state.isRackChanged && state.isPrint"
-          @click="generateQRTable"
-        >
-          Печать
-        </button> -->
       </div>
     </div>
     <Loader v-if="state.loader" />
@@ -173,9 +139,7 @@ import { computed, onBeforeMount, reactive } from 'vue';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
-import QrcodeVue from 'qrcode.vue';
 import { isValidNumber } from '@sep-erp-server/zod-shared';
-import { usePrintTable } from '@/extensions/use-print-table';
 import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
 
 const rackStore = useRackStore();
@@ -187,7 +151,6 @@ const state = reactive({
   isRackChanged: false,
   isPrint: false,
   deept: 1,
-  isStartedPrint: false,
   yRowsToIgnore: [],
   xColumnToIgonre: [],
   size: {
@@ -199,8 +162,6 @@ const state = reactive({
   oneRack: computed(() => rackStore.oneRack)
 });
 
-const { showOrHiddenTh, thToggleShow } = usePrintTable([]);
-
 const unmountPrintQrCode = () => {
   state.isPrint = false;
 };
@@ -210,14 +171,6 @@ const shelfSizeChange = () => {
     state.isRackChanged = true;
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
   }
-};
-
-const generateCellsNames = (xIndex: number, yIndex: number): string => {
-  return `${
-    state.rackRouterId >= 10 ? state.rackRouterId : `0${state.rackRouterId}`
-  }-П${state.shelfs.length - (yIndex - 1)}-${
-    xIndex - 1 >= 10 ? xIndex - 1 : `0${xIndex - 1}`
-  }`;
 };
 
 const validateXSize = event => {
@@ -280,41 +233,6 @@ const isPrint = () => {
   state.isPrint = true;
 };
 
-// const generateQRTable = async () => {
-//   state.isStartedPrint = true;
-//   await nextTick();
-//   print({
-//     printable: 'qr_table',
-//     type: 'html',
-//     targetStyles: ['*'],
-//     ignoreElements: [...hide_ths_print.value, 'button', 'checbox_th'],
-//     documentTitle: `Стеллаж - №${state.rackRouterId}`,
-//     font_size: '8pt',
-//     style: `
-//     @page {
-//       size: landscape;
-//     }
-//     table {
-//       width: 100%;
-//       page-break-inside: avoid;
-//     }
-//     th, td {
-//       padding: 2px;
-//     }
-//     .qr_block {
-//       display: flex;
-//       flex-direction: column;
-//       align-items: center;
-//       justify-content: center;
-//     }
-//   `,
-//     onLoadingEnd: () => {
-//       state.isPrint = false;
-//       state.isStartedPrint = false;
-//     }
-//   });
-// };
-
 const updateRack = async () => {
   state.loader = true;
   const res = await rackStore.updateRack({
@@ -369,21 +287,6 @@ onBeforeMount(async () => {
 
 .input {
   width: 75px;
-}
-
-.qr_block {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-direction: column;
-}
-
-.header_print {
-  width: 140px !important;
-}
-
-.qr_td {
-  height: 120px !important;
 }
 
 .coordinates {
