@@ -1,5 +1,5 @@
 <template>
-  <section class="specification">
+  <div class="specification">
     <h3 class="specification__heading">Спецификация</h3>
     <div class="specification__btns">
       <YButton
@@ -49,7 +49,7 @@
         </template>
       </div>
     </YDialog>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -122,8 +122,10 @@ const openDetal = id => {
   justify-content: start;
   border-radius: 5px;
   background: var(--white);
+  /*
   padding-left: 15px;
   padding-right: 15px;
+  */
   gap: 15px;
 }
 

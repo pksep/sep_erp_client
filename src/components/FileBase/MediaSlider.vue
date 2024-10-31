@@ -1,30 +1,30 @@
 <template>
-    <div class="slider" v-if="state.files.length">
-        <div class="slider__btn-left" @click="swapMedia('l')">
-            <YIcon name="chevron-left" />
-            <!-- &#8592; -->
-        </div>
-        <div class="slider__picture" v-if="state.file">
-          <picture v-if="state.file?.type == 'img'">
-              <img
-                class="slider__picture"
-                @click="img => sizeImg(img.target)"
-                :src="state.file?.path"
-              />
-        </picture>
-          <video
-            v-if="state.file?.type == 'movi'"
-            @click="img => sizeImg(img.target)"
-            controls="controls"
-          >
-            <source :src="state.file?.path" />
-          </video>
-        </div>
-        <div class="slider__btn-right" @click="swapMedia('r')">
-            <YIcon name="chevron-right" />
-            <!-- &#8594; -->
-        </div>
+  <div class="slider" v-if="state.files.length">
+    <div class="slider__btn-left" @click="swapMedia('l')">
+      <YIcon name="chevron-left" />
+      <!-- &#8592; -->
     </div>
+    <div class="slider__picture" v-if="state.file">
+      <picture v-if="state.file?.type == 'img'">
+        <img
+          class="slider__picture"
+          @click="img => sizeImg(img.target)"
+          :src="state.file?.path"
+        />
+      </picture>
+      <video
+        v-if="state.file?.type == 'movi'"
+        @click="img => sizeImg(img.target)"
+        controls="controls"
+      >
+        <source :src="state.file?.path" />
+      </video>
+    </div>
+    <div class="slider__btn-right" @click="swapMedia('r')">
+      <YIcon name="chevron-right" />
+      <!-- &#8594; -->
+    </div>
+  </div>
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
@@ -115,16 +115,16 @@ onMounted(async () => {
   padding-bottom: 20px;
   margin-bottom: 5px;
   grid-template-columns: 0.5fr 1fr 0.5fr;
-  border: 0.5px solid #E0E0E0;
+  border: 0.5px solid #e0e0e0;
   border-radius: 15px;
   background: var(--blue9);
 }
 
 .slider__picture {
-    align-self: center;
-    border-radius: 5.39px;
-    width: 100%;
-    height: auto;
+  align-self: center;
+  border-radius: 5.39px;
+  width: 100%;
+  height: auto;
 }
 
 .slider__btn-left,
@@ -146,13 +146,13 @@ onMounted(async () => {
 }
 
 .slider__btn-left {
-    justify-self: start;
-    margin-left: 20px;
+  justify-self: start;
+  margin-left: 20px;
 }
 
 .slider__btn-right {
-    justify-self: end;
-    margin-right: 20px;
+  justify-self: end;
+  margin-right: 20px;
 }
 
 .img_content {

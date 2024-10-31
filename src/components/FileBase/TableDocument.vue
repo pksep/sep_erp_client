@@ -1,51 +1,48 @@
 <template>
   <div class="table-document" v-if="props.documents && props.documents.length">
-      <h3>{{ props.title }}</h3>
-      <div class="table-yui-kit__border">
-        <table class="table-yui-kit">
-          <thead>
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="5%">№</th>
-              <th class="table-yui-kit__th colored" width="80%">Файл</th>
-              <th class="table-yui-kit__th colored" width="5%"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              class="table-yui-kit__tr"
-              v-for="(doc, inx) in state.sort_documents"
-              :key="doc"
-              @click="
-                e => setDocs(doc, (e.target as HTMLElement).parentElement)
-              "
-              @dblclick="openDocs()"
-            >
-              <td class="table-yui-kit__td">
-                {{ inx + 1 }}
-              </td>
-              <td class="table-yui-kit__td">
-                {{ doc.name }}
-              </td>
-              <td class="table-yui-kit__td">
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.showModalFiles"
-        :key="state.keyWhenModalGenerateFileOpen"
-        @unmount_ava="unmount_ava"
-      />
+    <h4 class="table-document__title">{{ props.title }}</h4>
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="5%">№</th>
+            <th class="table-yui-kit__th colored" width="80%">Файл</th>
+            <th class="table-yui-kit__th colored" width="5%"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="table-yui-kit__tr"
+            v-for="(doc, inx) in state.sort_documents"
+            :key="doc"
+            @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
+            @dblclick="openDocs()"
+          >
+            <td class="table-yui-kit__td">
+              {{ inx + 1 }}
+            </td>
+            <td class="table-yui-kit__td">
+              {{ doc.name }}
+            </td>
+            <td class="table-yui-kit__td"></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <YButton class="table-document__btn" disabled>
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="printer" />
-      </template>
-      Печать
-    </YButton>
-    <!--
+    <ModalOpenFile
+      :parametrs="state.itemFiles"
+      v-if="state.showModalFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
+      @unmount_ava="unmount_ava"
+    />
+  </div>
+  <YButton class="table-document__btn" disabled>
+    <template v-slot:left-icon>
+      <YIcon width="16" height="16" name="printer" />
+    </template>
+    Печать
+  </YButton>
+  <!--
     <div class="btn-control">
       <button
         class="btn-small"
@@ -155,7 +152,7 @@ const printAllDoc = () => {
 onMounted(async () => {
   if (!props.documents) return false;
 
-  for (const  doc of props.documents) {
+  for (const doc of props.documents) {
     if (doc.name.indexOf('_archive_v', 1) !== -1)
       state.arhive_documents.push(doc);
     else state.white_documents.push(doc);
@@ -166,8 +163,8 @@ onMounted(async () => {
 
 <style scoped>
 div.table-yui-kit__border {
-    margin-bottom: 0px;
-    width: 31.5vw;
+  margin-bottom: 0px;
+  width: 31.5vw;
 }
 table.table-yui-kit {
   border: none;
@@ -177,11 +174,18 @@ table.table-yui-kit {
 }
 
 .table-document {
-    display: grid;
-    gap: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+.table-document__title {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 400;
+  margin-bottom: 5px;
 }
 
 .table-document__btn {
-    justify-self: end;
+  justify-self: end;
 }
 </style>

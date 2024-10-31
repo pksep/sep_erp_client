@@ -19,7 +19,6 @@
           </div>
           <h4 class="short-information__category-title">Медиа файлы</h4>
           <MediaSlider
-            :width="'width: 93%;'"
             v-if="state.selectedProduct.documents.length"
             :data="state.selectedProduct.documents"
             :key="state.selectedProduct.documents"
@@ -52,17 +51,17 @@
               Добавить технологический процесс
             </YButton>
             <YButton type="outline">
-                <YIcon name="external-link" />
+              <YIcon name="external-link" />
             </YButton>
           </div>
           <Specification
-                :isShortInformation="true"
-                :key="state.selectedProduct.id"
-                :tableSpecification="tableSpecification"
-                :izd="state.selectedProduct"
-                type-izd="izd"
+            :isShortInformation="true"
+            :key="state.selectedProduct.id"
+            :tableSpecification="tableSpecification"
+            :izd="state.selectedProduct"
+            type-izd="izd"
           />
-          <div>
+          <div class="short-information__category">
             <h4 class="short-information__category-title">Характеристики</h4>
             <div class="short-information__characteristic-border">
               <div
@@ -79,7 +78,7 @@
               </div>
             </div>
           </div>
-          <div v-if="state.selectedProduct.parametrs">
+          <div v-if="state.selectedProduct.parametrs" class="short-information__category">
             <h4 class="short-information__category-title">Параметры</h4>
             <div class="short-information__characteristic-border">
               <div
@@ -111,7 +110,7 @@
             :css="'full'"
             :title="' '"
           />
-          <div>
+          <div class="short-information__category">
             <h4 class="short-information__category-title">
               Описание / Примечание
             </h4>
@@ -122,9 +121,12 @@
             >
             </textarea>
           </div>
-          <YButton type="outline" @click="showModalNode"
-            >Принадлежность</YButton
-          >
+          <div class="short-information__btns-last">
+            <YButton type="outline" @click="showModalNode"
+              >Принадлежность
+            </YButton>
+            <YButton type="outline">Себестоимость</YButton>
+          </div>
         </section>
       </div>
     </div>
@@ -272,8 +274,14 @@ onMounted(async () => {
   }
 }
 
+.short-information__category {
+    display: grid;
+    gap: 15px;
+}
+
 .short-information__category-title {
   font-size: 18px;
+  margin: 0;
   font-weight: 400;
 }
 
@@ -311,13 +319,23 @@ onMounted(async () => {
 }
 
 .short-information__btns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto auto min-content;
+  gap: 10px;
+  .button-yui-kit {
+    justify-content: center;
+  }
+}
+
+
+.short-information__btns-last {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: auto auto min-content;
-    gap: 10px;
-   .button-yui-kit {
-      justify-content: center;
-    }
+    grid-auto-columns: min-content auto;
+    column-gap: 10px;
+    justify-items: start;
+
 }
 
 /* OLD STYLES */
