@@ -38,64 +38,68 @@
           </label>
         </div>
       </div>
-      <div class="table">
-        <table class="center" id="qr_table">
+      <div class="table" v-if="!state.isPrint">
+        <table class="center" :id="`qr_table`">
           <thead>
             <tr>
               <th
                 class="width"
                 v-for="index in state.shelfs[0]?.cells?.length + 1"
                 :key="index"
+                :id="`yth${index}`"
               >
-                <template v-if="index === 1"> Ширина/Высота </template>
+                <template v-if="index === 1"
+                  ><span> Ширина/Высота </span>
+                </template>
                 <template v-else>
-                  №{{ index - 1 }}
-                  <input
-                    class="input"
-                    id="y-size"
-                    type="number"
-                    @input="
-                      event => {
-                        validateWidth(event, index - 2);
-                      }
-                    "
-                    :value="state.shelfs[0]?.cells[index - 2]?.width"
-                  />
+                  <div>
+                    №{{ index - 1 }}
+
+                    <input
+                      class="input"
+                      id="y-size"
+                      type="number"
+                      @input="
+                        event => {
+                          validateWidth(event, index - 2);
+                        }
+                      "
+                      :value="state.shelfs[0]?.cells[index - 2]?.width"
+                    />
+                  </div>
                 </template>
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="yIndex in state.shelfs?.length" :key="`${yIndex}-y`">
+            <tr
+              v-for="yIndex in state.shelfs?.length"
+              :key="`${yIndex}-y`"
+              :id="`xth${yIndex}`"
+            >
               <td
                 v-for="xIndex in state.shelfs[0]?.cells?.length + 1"
                 :key="`${xIndex}-x`"
+                :id="`yth${xIndex} `"
               >
                 <template v-if="xIndex === 1">
-                  <input
-                    class="input"
-                    id="y-size"
-                    type="number"
-                    @input="
-                      event => {
-                        validateHeigth(event, yIndex - 1);
-                      }
-                    "
-                    :value="state.shelfs[yIndex - 1].height"
-                  />
+                  <div :id="`xth${yIndex}`">
+                    <input
+                      class="input"
+                      id="y-size"
+                      type="number"
+                      @input="
+                        event => {
+                          validateHeigth(event, yIndex - 1);
+                        }
+                      "
+                      :value="state.shelfs[yIndex - 1].height"
+                    />
+                  </div>
                 </template>
                 <template v-else>
-                  <div v-if="!state.isPrint">
+                  <div>
                     П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
-                  </div>
-                  <div v-else>
-                    1
-                    <qrcode-vue
-                      :value="`/cell/${state.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
-                      :size="100"
-                      level="H"
-                      render-as="svg"
-                    />
                   </div>
                 </template>
               </td>
@@ -103,14 +107,26 @@
           </tbody>
         </table>
       </div>
+      <QRTableRack
+        v-else
+        :rack-router-id="state.rackRouterId"
+        :items="state.shelfs"
+        @unmount="unmountPrintQrCode"
+      />
       <div class="btn-control">
-        <button class="btn-small btn-add" @click="updateRack">Сохранить</button>
         <button
           class="btn-small btn-add"
-          v-if="!state.isRackChanged"
-          @click="generateQRTable"
+          @click="updateRack"
+          v-if="!state.isPrint"
         >
-          Сгенерировать QR
+          Сохранить
+        </button>
+        <button
+          class="btn-small btn-add"
+          v-if="!state.isRackChanged && !state.isPrint"
+          @click="isPrint"
+        >
+          Выбрать столбцы для печати
         </button>
       </div>
     </div>
@@ -119,13 +135,12 @@
 </template>
 <script setup lang="ts">
 import { useRackStore } from '@/stores/rack';
-import { computed, nextTick, onBeforeMount, reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
-import print from 'print-js';
 import { useRoute, useRouter } from 'vue-router';
-import QrcodeVue from 'qrcode.vue';
 import { isValidNumber } from '@sep-erp-server/zod-shared';
+import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
 
 const rackStore = useRackStore();
 const router = useRouter();
@@ -144,6 +159,10 @@ const state = reactive({
   rackRouterId: computed(() => Number(route.params.id)),
   oneRack: computed(() => rackStore.oneRack)
 });
+
+const unmountPrintQrCode = () => {
+  state.isPrint = false;
+};
 
 const shelfSizeChange = () => {
   if (state.size.x > 0 && state.size.y > 0) {
@@ -208,20 +227,8 @@ const validateWidth = (event, indexToChangeWidth) => {
   }
 };
 
-const generateQRTable = async () => {
+const isPrint = () => {
   state.isPrint = true;
-  await nextTick();
-  print({
-    printable: 'qr_table',
-    type: 'html',
-    targetStyles: ['*'],
-    ignoreElements: ['button'],
-    documentTitle: `Стеллаж - №${state.rackRouterId}`,
-    font_size: '10pt',
-    onLoadingEnd: () => {
-      state.isPrint = false;
-    }
-  });
 };
 
 const updateRack = async () => {
@@ -283,5 +290,9 @@ onBeforeMount(async () => {
 .coordinates {
   display: flex;
   gap: 20px;
+}
+
+.table {
+  width: 100vh;
 }
 </style>

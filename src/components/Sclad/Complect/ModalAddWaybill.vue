@@ -1064,22 +1064,24 @@ const unmount_waybill = data => {
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
   // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
-  if (type_coming == 'Сборка' || type_coming == 'Металлообработка') {
+  if (type_coming === 'Сборка' || type_coming === 'Металлообработка') {
     for (const item of selected_works) {
       const { kol, designation, id } = item;
+      const parsedKol = Number(kol);
       for (const obj of [...state.cbed, ...state.detal]) {
         if (obj.designation != designation && obj.id != id) continue;
 
-        if (type_coming == 'Сборка') {
-          obj.quantity += Number(kol);
-          getOneWorks(obj.assemble).kolvo_create += Number(kol);
+        if (type_coming === 'Сборка') {
+          obj.quantity += parsedKol;
+          getOneWorks(obj.assemble).kolvo_create += parsedKol;
         }
-        if (type_coming == 'Металлообработка') {
-          obj.quantity += Number(kol);
-          getOneWorks(obj.metaloworking).kolvo_create += Number(kol);
+        if (type_coming === 'Металлообработка') {
+          obj.quantity += parsedKol;
+
+          getOneWorks([obj.metaloworking]).kolvo_create += parsedKol;
         }
 
-        obj.deficit = lessPlusNum(obj.deficit + Number(kol));
+        obj.deficit = lessPlusNum(obj.deficit + parsedKol);
       }
     }
   }

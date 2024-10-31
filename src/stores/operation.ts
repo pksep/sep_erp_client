@@ -76,7 +76,7 @@ export const useOperationStore = defineStore('operation', {
       this.deleteTypeOperationMutation(id);
       return result;
     },
-    async fetchOneOperationById(id) {
+    async fetchOneOperationById(id: number) {
       const res = await Req(`api/operation/operation/get/${id}`);
 
       if (!res.ok) return false;

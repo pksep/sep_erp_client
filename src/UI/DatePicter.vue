@@ -48,6 +48,14 @@ watch(
   }
 );
 
+watch(
+  () => props.dateStart,
+  () => {
+    const dateFormat = new Date(toFormatString(props.dateStart));
+    state.date = dateFormat;
+  }
+);
+
 onMounted(() => {
   if (props.dateStart) {
     state.notWatch = true;
