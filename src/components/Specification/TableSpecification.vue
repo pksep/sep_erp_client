@@ -102,7 +102,7 @@ defineExpose({
 div.table-yui-kit__border {
   margin-top: 12px;
   overflow: clip !important;
-  width: 20vw;
+  width: 30vw;
 }
 
 table.table-yui-kit {

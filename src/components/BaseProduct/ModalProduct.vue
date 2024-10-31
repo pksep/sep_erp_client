@@ -51,6 +51,9 @@
             <YButton v-else type="outline" @click="createTechProcess">
               Добавить технологический процесс
             </YButton>
+            <YButton type="outline">
+                <YIcon name="external-link" />
+            </YButton>
           </div>
           <Specification
                 :isShortInformation="true"
@@ -308,8 +311,13 @@ onMounted(async () => {
 }
 
 .short-information__btns {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto auto min-content;
     gap: 10px;
+   .button-yui-kit {
+      justify-content: center;
+    }
 }
 
 /* OLD STYLES */

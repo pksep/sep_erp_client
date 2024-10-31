@@ -1,5 +1,4 @@
 <template>
-  <div :style="props.width_main">
     <div class="slider" v-if="state.files.length">
         <div class="slider__btn-left" @click="swapMedia('l')">
             <YIcon name="chevron-left" />
@@ -26,7 +25,6 @@
             <!-- &#8594; -->
         </div>
     </div>
-  </div>
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
@@ -125,6 +123,8 @@ onMounted(async () => {
 .slider__picture {
     align-self: center;
     border-radius: 5.39px;
+    width: 100%;
+    height: auto;
 }
 
 .slider__btn-left,
@@ -153,11 +153,6 @@ onMounted(async () => {
 .slider__btn-right {
     justify-self: end;
     margin-right: 20px;
-}
-
-.slider__picture {
-    width: 100%;
-    height: 100%;
 }
 
 .img_content {

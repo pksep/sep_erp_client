@@ -1,14 +1,13 @@
 <template>
   <div class="table-document" v-if="props.documents && props.documents.length">
-    <div class="scroll-table">
       <h3>{{ props.title }}</h3>
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead>
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored">№</th>
-              <th class="table-yui-kit__th colored">Файл</th>
-              <th class="table-yui-kit__th colored"></th>
+              <th class="table-yui-kit__th colored" width="5%">№</th>
+              <th class="table-yui-kit__th colored" width="80%">Файл</th>
+              <th class="table-yui-kit__th colored" width="5%"></th>
             </tr>
           </thead>
           <tbody>
@@ -59,7 +58,6 @@
       <button class="btn-small" @click="printAllDoc">Печать Всего</button>
     </div>
     -->
-  </div>
 </template>
 <script setup lang="ts">
 import print from 'print-js';
@@ -167,10 +165,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+div.table-yui-kit__border {
+    margin-bottom: 0px;
+    width: 31.5vw;
+}
 table.table-yui-kit {
   border: none;
   margin-top: 0;
   font-size: 14px;
+  table-layout: fixed;
 }
 
 .table-document {

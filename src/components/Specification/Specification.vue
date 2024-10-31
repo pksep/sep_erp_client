@@ -134,12 +134,14 @@ const openDetal = id => {
 
 .specification__btns {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto min-content;
 
-  &:has(.specification__btns-full) {
-    grid-template-columns: 1fr 0.1fr;
+  .button-yui-kit {
+    text-align: center;
+    justify-content: center;
   }
 
-  grid-template-columns: 0.1fr;
   gap: 10px;
 }
 
