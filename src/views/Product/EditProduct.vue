@@ -276,6 +276,7 @@
               </tr>
             </tbody>
           </table>
+
           <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
@@ -327,6 +328,14 @@
       :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
     />
+
+    <ModalShipmentsToIzedUpdated
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :id="state.id"
+      :type="EntityTypes.product"
+      @unmount="unmountUpdateSpecification"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -350,10 +359,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -364,6 +374,8 @@ const router = useRouter();
 
 const state = reactive({
   idWithThisDesignation: Number(route.params.id),
+  shipmentKey: null,
+  isSpecificationChanged: false,
   obj: {
     articl: '',
     name: '',
@@ -384,6 +396,9 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+  shipmentsToUpdate: [],
+  listDetalInitial: [],
+  listCbedInitial: [],
 
   listMaterials: [],
 
@@ -451,6 +466,12 @@ const unmount_tech_process = tp => {
   }
 };
 
+const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
+  state.shipmentsToUpdate = shipmentsIds?.length ? shipmentsIds : [];
+  state.isSpecificationChanged = false;
+  await saveProduct();
+};
+
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
@@ -474,8 +495,12 @@ const file_unmount = e => {
 };
 
 const unmount_material = mat => {
-  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
-  if (state.instanMaterial == 3) state.materialList = mat.materialList;
+  if (state.instanMaterial == 2) {
+    state.listPokDet = mat.materialList;
+  }
+  if (state.instanMaterial == 3) {
+    state.materialList = mat.materialList;
+  }
 };
 
 const historyAction = () => {
@@ -506,6 +531,7 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+
 const saveProduct = async () => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3) {
@@ -515,7 +541,6 @@ const saveProduct = async () => {
       'w'
     );
   }
-
   if (
     (state.idWithThisDesignation !== Number(route.params.id) ||
       state.isEditAndCopt) &&
@@ -523,6 +548,11 @@ const saveProduct = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
+  if (route.params.copy == 'false' && state.isSpecificationChanged) {
+    state.shipmentKey = random(1, 999);
+    return;
+  }
+
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
@@ -546,6 +576,11 @@ const saveProduct = async () => {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   if (state.materialList.length)
     state.formData.append('materialList', JSON.stringify(state.materialList));
+  if (state.shipmentsToUpdate.length)
+    state.formData.append(
+      'shipmentsToUpdate',
+      JSON.stringify(state.shipmentsToUpdate)
+    );
 
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
@@ -592,6 +627,12 @@ const changeSelected = () => {
 };
 
 const responsDetal = detal => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      state.listDetalInitial,
+      detal
+    );
+  }
   state.listDetal = detal;
 };
 
@@ -642,7 +683,19 @@ const exit = () => {
 };
 
 const responsCbed = res => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(state.listCbedInitial, res);
+  }
   state.listCbed = res;
+};
+
+const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
+  if (firstArray.length !== secondArray.length) return false;
+  for (const currentItem of firstArray) {
+    const findItemIndex = secondArray.find(elem => elem.id === currentItem.id);
+    if (!findItemIndex) return false;
+  }
+  return true;
 };
 
 const updateForEdit = async () => {
@@ -657,6 +710,10 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectProduct.listPokDet;
   state.listDetal = state.getOneSelectProduct.listDetal;
   state.listCbed = state.getOneSelectProduct.listCbed;
+
+  state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
+  state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
+
   state.obj.designation = state.getOneSelectProduct.designation;
 
   if (route.params.copy == 'false') {
