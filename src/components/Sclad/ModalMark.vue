@@ -339,7 +339,7 @@ const save = async () => {
     );
 
   const data = {
-    kol: state.kol,
+    kol: state.actualKol,
     brak: state.brak,
     date_build: state.date,
     user_id: state.userId,
