@@ -109,6 +109,7 @@ const generateQRTable = async () => {
     ignoreElements: [...hide_ths_print.value, 'button', 'checbox_th'],
     documentTitle: `Стеллаж - №${props.rackRouterId}`,
     font_size: '8pt',
+
     onLoadingEnd: () => {
       state.isStartedPrint = false;
       emit('unmount');
@@ -151,7 +152,9 @@ const generateQRTable = async () => {
 }
 
 .qr_body__block_height {
-  height: 160px;
+  min-height: 235.31px;
+  page-break-inside: avoid;
+  height: auto;
 }
 
 .qr_header__block {
