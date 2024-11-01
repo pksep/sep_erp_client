@@ -175,7 +175,6 @@ const delPos = async pos => {
 };
 
 const editWorksType = work => {
-  console.log(work, 'work');
   state.treatment = work;
   state.type_treatment = work.type;
   state.treatment_key = random(1, 999);
@@ -230,6 +229,7 @@ onMounted(async () => {
   if (!props.select_worker_id) return destroyModalF();
 
   state.loader = true;
+  workingsStore.deleteOneWorkign(props.select_worker_id);
   const res = await workingsStore.fetchOneWorking(props.select_worker_id);
   state.loader = false;
 
