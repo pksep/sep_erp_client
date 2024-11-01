@@ -1,5 +1,5 @@
 <template>
-  <div class="tooltiptext">
+  <div class="tooltiptext" v-if="state.entity">
     <table>
       <thead>
         <tr>
@@ -13,7 +13,7 @@
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
+      <tbody>
         <tr class="td-row">
           <td>
             {{
@@ -53,6 +53,7 @@ import { ProductionOperationType } from '@sep-erp-server/zod-shared';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
 import { onMounted, reactive } from 'vue';
+import { showMessage } from '@/utils';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
@@ -68,7 +69,9 @@ const getMarkInfo = async (markId: number): Promise<void | boolean> => {
   try {
     state.loader = true;
     const entity = await marksStore.fetchOneMark(markId, true);
-
+    if (!entity) {
+      return showMessage('', 'Информация по отметке не доступна', 'w');
+    }
     const mark = entity?.current?.marks.find(mark => mark.id === markId);
 
     state.entity = {

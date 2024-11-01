@@ -106,9 +106,20 @@
               type="number"
               :min="state.minDet"
               :max="state.objMaxDet"
-              :value="state.kol"
+              :value="state.actualKol"
               @input="changeMarkKol"
             />
+          </p>
+          <p>
+            <span style="font-weight: bold"
+              >Количество отгруженных
+              {{
+                state.typeIzdFromProps === ProductionOperationType.metalworking
+                  ? 'деталей'
+                  : 'сборочных единиц'
+              }}:</span
+            >
+            {{ state.quantityShipped }}
           </p>
           <p>
             <span style="font-weight: bold">Брак: </span>
@@ -256,6 +267,8 @@ const state = reactive({
   description: '',
   userId: 1,
   kol: 1,
+  actualKol: 1,
+  quantityShipped: 0,
   brak: false,
   executionTime: 0,
   date: new Date().toLocaleDateString('ru-RU'),
@@ -280,16 +293,16 @@ const state = reactive({
 const changeMarkKol = event => {
   const number = Number(event.target.value);
 
-  if (number > 0 && number <= state.objMaxDet) {
-    state.kol = number;
+  if (number > state.quantityShipped && number <= state.objMaxDet) {
+    state.actualKol = number;
   } else {
     showMessage(
       '',
-      `Вы указали слишком большое кол-во выполненных\n
-						Максимальное кол-во выполненных не может быть более: ${state.objMaxDet}`,
+      `Вы указали слишком неверное кол-во выполненных\n
+						кол-во выполненных не может быть более ${state.objMaxDet} и не менее ${state.quantityShipped}`,
       'w'
     );
-    event.target.value = state.kol;
+    event.target.value = state.actualKol;
   }
 };
 
@@ -349,7 +362,7 @@ const fethUpdate = async () => {
   state.loader = true;
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
-    kol: state.kol,
+    kol: state.actualKol,
     date_build: state.date,
     description: state.description,
     user_id: state.userId,
@@ -366,9 +379,12 @@ const fethUpdate = async () => {
 };
 
 const markActualisation = () => {
+  if (!state.izd) destroyModalF();
   state.kol = moreMinusNum(
     state.currentMark.kol - state.currentMark.quantity_shipped
   );
+  state.actualKol = state.currentMark.kol;
+  state.quantityShipped = state.currentMark.quantity_shipped;
   state.brak = state.currentMark.brak;
   state.date = state.currentMark.date_build;
 
@@ -382,6 +398,12 @@ onBeforeMount(async () => {
   if (props.update) {
     if (!props.markId) return destroyModalF();
     state.izd = await marksStore.fetchOneMark(props.markId, false);
+    if (!state.izd) {
+      state.loader = false;
+      showMessage('', 'Информация по отметке не доступна', 'w');
+      return destroyModalF();
+    }
+
     state.currentMark = state.izd.current.marks.find(
       mark => mark.id === Number(props.markId)
     );
@@ -394,6 +416,11 @@ onBeforeMount(async () => {
       id: props.id,
       typeIzd: props.typeIzd
     });
+    if (!state.izd) {
+      state.loader = false;
+      showMessage('', 'Информация по отметке не доступна', 'w');
+      return destroyModalF();
+    }
   }
 
   await operationStore.getAllTypeOperations();
@@ -448,18 +475,20 @@ onBeforeMount(async () => {
   state.objKolvoAll = actualCreateByOrder;
 
   if (props.markId) {
-    state.objMaxDet = moreMinusNum(
-      state.objKolvoAll -
-        state.izd.current.marks
-          .filter(mark => mark.id !== Number(props.markId))
-          .reduce((sum, mark) => {
-            if (!mark.brak || !mark.ban)
-              sum += moreMinusNum(mark.kol - mark.quantity_shipped);
-            return sum;
-          }, 0)
-    );
+    state.objMaxDet =
+      moreMinusNum(
+        state.objKolvoAll -
+          state.izd.current.marks
+            .filter(mark => mark.id !== Number(props.markId))
+            .reduce((sum, mark) => {
+              if (!mark.brak || !mark.ban)
+                sum += moreMinusNum(mark.kol - mark.quantity_shipped);
+              return sum;
+            }, 0)
+      ) + state.quantityShipped;
   } else {
-    state.objMaxDet = leftToDoByMarks(state.izd.current, state.izd);
+    state.objMaxDet =
+      leftToDoByMarks(state.izd.current, state.izd) + state.quantityShipped;
   }
 
   state.operation_id = state.izd.operation_id || state.izd.current.id;
