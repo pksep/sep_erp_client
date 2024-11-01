@@ -155,6 +155,7 @@
                 metalWorkingStore.clearMetallworking();
               }
             "
+            :kol-need="props.kolNeed"
             :fetch-function="metalWorkingStore.fetchMetaloworkingComing"
             :type-coming="state.typeComing"
             :count="state.getMetaloworkingsCount"
@@ -426,7 +427,8 @@ const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalComingProps>(), {
-  parametrs: 0
+  parametrs: 0,
+  kolNeed: () => []
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

@@ -476,7 +476,9 @@
                     {{ det.material || 'Нет заготовки' }}
                   </td>
                   <!-- Материал -->
-                  <td class="center">{{ det.kolForIzd * state.me_kolvo }}</td>
+                  <td class="center">
+                    {{ det.kolForIzd * state.me_kolvo }}
+                  </td>
                   <!-- Потребность -->
                   <td class="center">
                     {{
@@ -873,6 +875,7 @@
         parentId: state.ass.cbed_id,
         parentType: state.ass?.type_izd
       }"
+      :kol-need="state.detalKolIzd"
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
@@ -963,6 +966,8 @@ const state = reactive({
   materialPok: [],
   material: [],
   loader: true,
+
+  detalKolIzd: [],
 
   metal_props: null,
   assembly_props: null,
@@ -1271,6 +1276,9 @@ const watchCountsForComplit = () => {
     // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
     if (needs > material_kolvo - in_kit) state.is_can_completations = false;
   }
+  state.detalKolIzd = state.detal.map(detal => {
+    return { id: detal.id, kolForIzd: detal.kolForIzd * state.me_kolvo };
+  });
 };
 
 const createWaybill = () => {

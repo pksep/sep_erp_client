@@ -184,7 +184,8 @@ const emit = defineEmits([
   'unmountFetchItems'
 ]);
 const props = withDefaults(defineProps<IModalComingTableProps>(), {
-  items: () => []
+  items: () => [],
+  kolNeed: () => []
 });
 
 const state = reactive({
@@ -253,7 +254,13 @@ const allItemsAdd = async arr => {
   if (state.typeComing === WaybilTypeComingEnums.cbed) return;
 
   for (const prod of arr) {
-    emit('unmountReturnObject', prod);
+    const findKol = props.kolNeed.find(
+      currentProd => currentProd.id === prod.entityId
+    );
+    emit('unmountReturnObject', {
+      ...prod,
+      kol: findKol?.kolForIzd ? findKol.kolForIzd : prod.kol
+    });
   }
 
   if (props.items.length < 40 && props.count) {
