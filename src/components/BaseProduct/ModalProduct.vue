@@ -78,7 +78,10 @@
               </div>
             </div>
           </div>
-          <div v-if="state.selectedProduct.parametrs" class="short-information__category">
+          <div
+            v-if="state.selectedProduct.parametrs"
+            class="short-information__category"
+          >
             <h4 class="short-information__category-title">Параметры</h4>
             <div class="short-information__characteristic-border">
               <div
@@ -275,8 +278,8 @@ onMounted(async () => {
 }
 
 .short-information__category {
-    display: grid;
-    gap: 15px;
+  display: grid;
+  gap: 15px;
 }
 
 .short-information__category-title {
@@ -328,14 +331,12 @@ onMounted(async () => {
   }
 }
 
-
 .short-information__btns-last {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min-content auto;
-    column-gap: 10px;
-    justify-items: start;
-
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min-content auto;
+  column-gap: 10px;
+  justify-items: start;
 }
 
 /* OLD STYLES */

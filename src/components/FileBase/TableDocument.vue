@@ -6,8 +6,8 @@
         <thead>
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="5%">№</th>
-            <th class="table-yui-kit__th colored" width="80%">Файл</th>
-            <th class="table-yui-kit__th colored" width="5%"></th>
+            <th class="table-yui-kit__th colored" width="27%">Файл</th>
+            <th class="table-yui-kit__th colored" width="4%"><YCheckbox @change="(val) => (state.allChecked = val ?? null)" size="small" /></th>
           </tr>
         </thead>
         <tbody>
@@ -24,7 +24,9 @@
             <td class="table-yui-kit__td">
               {{ doc.name }}
             </td>
-            <td class="table-yui-kit__td"></td>
+            <td class="table-yui-kit__td">
+                <YCheckbox size="small" :checked="state.allChecked" />
+            </td>
           </tr>
         </tbody>
       </table>
@@ -72,6 +74,7 @@ const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 const state = reactive({
   itemFiles: null,
   showModalFiles: false,
+  allChecked: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   white_documents: [],
@@ -99,7 +102,7 @@ const unmount_ava = doc => {
 };
 
 const setDocs = (dc, e) => {
-  state.span_select = eSelectSpan(state.span_select, e);
+  state.span_select = eSelectSpan(state.span_select, e, 'active');
   state.itemFiles = dc;
 };
 
@@ -165,6 +168,7 @@ onMounted(async () => {
 div.table-yui-kit__border {
   margin-bottom: 0px;
   width: 31.5vw;
+  overflow-x: hidden;
 }
 table.table-yui-kit {
   border: none;
