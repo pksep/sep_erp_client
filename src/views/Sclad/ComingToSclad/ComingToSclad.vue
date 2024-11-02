@@ -76,6 +76,7 @@
               >
                 {{ waybill.documents.length ? waybill.documents[0].name : '' }}
               </td>
+
               <!-- Основание -->
               <td class="center">{{ getAllSum(waybill.product) }}</td>
               <td @click="OpenDescription(waybill.description)" class="center">
@@ -126,7 +127,7 @@
                         <td colspan="6">
                           Общая сумма:
                           {{
-                            state.detals_order[0].kol
+                            state.detals_order[0]?.kol
                               ? Number(state.detals_order[0].kol) *
                                 Number(state.detals_order[0].sum)
                               : 0
@@ -255,8 +256,9 @@ const keySearch = str => {
 
 const getDetals = order => {
   if (!order.product) return false;
+
   try {
-    const prod = JSON.parse(order.product);
+    const prod = order.product;
     state.detals_order = prod;
   } catch (e) {
     console.error(e);
@@ -268,7 +270,7 @@ const getAllSum = product => {
 
   try {
     let count = 0;
-    const pars = JSON.parse(product);
+    const pars = product;
     for (const prod of pars) {
       count = count + Number(prod.kol) * Number(prod.sum);
     }
