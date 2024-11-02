@@ -220,7 +220,7 @@ const editVariable = () => {
   state.sclad = state.typeComing == 'Постащики' ? false : true;
   state.description = state.waybill.description;
   try {
-    const pars = JSON.parse(state.waybill.product);
+    const pars = state.waybill.product;
     if (state.sclad) state.scladArrSelected = pars;
   } catch (err) {
     return destroyModalF();
