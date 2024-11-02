@@ -7,7 +7,12 @@
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="5%">№</th>
             <th class="table-yui-kit__th colored" width="27%">Файл</th>
-            <th class="table-yui-kit__th colored" width="4%"><YCheckbox @change="(val) => (state.allChecked = val ?? null)" size="small" /></th>
+            <th class="table-yui-kit__th colored" width="4%">
+              <YCheckbox
+                @change="val => (state.allChecked = val ?? null)"
+                size="small"
+              />
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -25,7 +30,7 @@
               {{ doc.name }}
             </td>
             <td class="table-yui-kit__td">
-                <YCheckbox size="small" :checked="state.allChecked" />
+              <YCheckbox size="small" :checked="state.allChecked" />
             </td>
           </tr>
         </tbody>

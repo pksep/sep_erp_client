@@ -11,7 +11,7 @@
         </tr>
       </thead>
       <template
-        v-for="columns of props.tableSpecification"
+        v-for="(columns,index) of state.tableSpecification"
         :key="columns.title"
       >
         <thead>
@@ -26,21 +26,23 @@
         </thead>
         <tbody>
           <tr
-            v-for="(prop, inx) in columns.props"
+            v-for="(column, inx) in columns.entities"
             class="table-yui-kit__tr"
-            :key="prop.id"
-            @click="column.clickFn(prop.id)"
+            :key="column.id"
+            @click="clickFn(index, column.id)"
           >
             <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td">{{ prop.designation }}</td>
-            <td class="table-yui-kit__td">{{ prop.name }}</td>
+            <td class="table-yui-kit__td">{{ column.designation }}</td>
+            <td class="table-yui-kit__td">{{ column.name }}</td>
             <td class="table-yui-kit__td">
               <template v-for="(unit, index) in units" :key="unit">
-                <span v-if="prop.units === index"> {{ unit[prop.units] }}</span>
+                <span v-if="column.units === index">
+                  {{ unit[column.units] }}</span
+                >
               </template>
             </td>
             <td class="table-yui-kit__td table-yui-kit__td-center">
-              {{ prop.quantity }}
+              {{ column.quantity }}
             </td>
           </tr>
         </tbody>
@@ -49,52 +51,28 @@
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
-import { reactive } from 'vue';
+import { reactive, watchEffect } from 'vue';
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+
+const emits = defineEmits(['clickFunctions']);
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => []
 });
 
 const state = reactive({
-  parametrs_detal: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
-  parametrs_cbed: null,
-  material_key: random(1, 999),
-  material_id: null
+  tableSpecification: []
 });
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
-const openCbed = id => {
-  if (!id) return false;
-  state.cbedModalKey = random(1, 999);
-  state.parametrs_cbed = id;
-};
+const clickFn = (inx, id) => emits('clickFunction', inx, id);
 
-const openDetal = id => {
-  if (!id) return false;
-  state.parametrs_detal = id;
-  state.detalModalKey = random(1, 999);
-};
-
-const openMaterial = id => {
-  state.material_key = random(1, 999);
-  state.material_id = id;
-};
-
-defineExpose({
-  detal: openDetal,
-  cbed: openCbed,
-  material: openMaterial
-});
+watchEffect(() => (state.tableSpecification = props.tableSpecification));
 </script>
 
 <style scoped>
 .table-specification__colored-th {
-  /* color: #77a6ff; */
   color: var(--text-blue);
   font-weight: bold;
 }
@@ -109,7 +87,6 @@ table.table-yui-kit {
   border: initial;
   margin-top: 0;
   font-size: 14px;
-  /* table-layout: fixed;*/
 }
 
 table.table-yui-kit th.table-yui-kit__th {

@@ -37,15 +37,6 @@
               v-if="state.selectedProduct?.techProcesses"
             >
               Технологический процесс
-              <!--
-              <span style="font-size: 12px">
-                ({{
-                  state.selectedProduct?.techProcesses?.operations?.length
-                    ? state.selectedProduct.techProcesses.operations.length
-                    : 0
-                }}
-                операции)</span
-              -->
             </YButton>
             <YButton v-else type="outline" @click="createTechProcess">
               Добавить технологический процесс
@@ -57,7 +48,7 @@
           <Specification
             :isShortInformation="true"
             :key="state.selectedProduct.id"
-            :tableSpecification="tableSpecification"
+            :tableSpecification="state.tableSpecification"
             :izd="state.selectedProduct"
             type-izd="izd"
           />
@@ -159,7 +150,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@/utils/enums/common';
@@ -186,18 +177,10 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+  tableSpecification: [],
 
   techProcessKey: null,
   techProcessID: null
-});
-
-const tableSpecification = useSpecificationItems({
-  entity: {
-    cbed: state.listCbed,
-    detal: state.listDetal,
-    pokDet: state.listPokDet,
-    material: state.materialList
-  }
 });
 
 const unmount_tech_process = tp => {
@@ -209,6 +192,7 @@ const unmount_tech_process = tp => {
 const openInNewTabHandle = () => {
   openInNewTab(`/product/edit/false/${state.selectedProduct.id}`);
 };
+
 const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
@@ -231,6 +215,7 @@ onMounted(async () => {
     id: props.id,
     modelsInclude: [ModuleInclude.document]
   });
+
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
   );
@@ -249,6 +234,20 @@ onMounted(async () => {
   if (state.selectedProduct.listCbed)
     state.listCbed = state.selectedProduct.listCbed;
 });
+
+watch(
+  () => [state.listCbed, state.listDetal, state.listPokDet, state.materialList],
+  () => {
+    state.tableSpecification = useSpecificationItems({
+      entity: {
+        cbed: state.listCbed,
+        detal: state.listDetal,
+        pokDet: state.listPokDet,
+        material: state.materialList
+      }
+    });
+  }
+);
 </script>
 
 <style scoped>

@@ -6,8 +6,8 @@
         v-if="props.typeIzd"
         class="specification__btns-full"
         type="outline"
+        @click="openModalComplect"
       >
-        <!-- @click="openModalComplect" -->
         Полная спецификация
       </YButton>
       <YButton
@@ -23,8 +23,9 @@
     </div>
     <TableSpecification
       ref="refTableSpecification"
-      :tableSpecification="props.tableSpecification"
+      :tableSpecification="state.tableSpecification"
       :type-izd="props.typeIzd"
+      @clickFunction="(inx, id) => openFns[inx](id)"
     />
     <YDialog
       :open="state.specificationDialog"
@@ -49,14 +50,44 @@
         </template>
       </div>
     </YDialog>
+    <ModalComplect
+      v-if="state.showComplectModal && props.izd"
+      :key="state.keyComplectModal"
+      :parametrs="{ type: props.typeIzd, obj: props.izd }"
+    />
+    <ModalCbed
+      :id="state.parametrs.cbedId"
+      :key="state.parametrs.cbedKey"
+      v-if="state.parametrs.cbedId"
+    />
+    <ModalDetal
+      :key="state.parametrs.detalKey"
+      v-if="state.parametrs.detalId"
+      :id="state.parametrs.detalId"
+    />
+    <ModalMaterialInformation
+      :key="state.parametrs.materialKey"
+      v-if="state.parametrs.materialId"
+      :id="state.parametrs.materialId"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, reactive } from 'vue';
-import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+import { ref, reactive, watchEffect, defineAsyncComponent } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
+import ModalComplect from '@/components/BaseProduct/ModalComplect';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -67,6 +98,17 @@ const refTableSpecification = ref(null);
 
 const state = reactive({
   specificationDialog: false,
+  showComplectModal: false,
+  tableSpecification: [],
+  keyComplectModal: 0,
+  parametrs: {
+    materialId: null,
+    materialKey: random(1, 999),
+    detalId: null,
+    detalKey: random(1, 999),
+    cbedId: null,
+    cbedKey: random(1, 999)
+  },
   specificationDialogElements: [
     {
       text: 'Сборочную единицу',
@@ -84,7 +126,7 @@ const state = reactive({
       text: 'Cтандартную или покупную деталь',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
-      clickFn: () => openModalComplect()
+      clickFn: () => openModalComplect
     },
     {
       text: 'Расходный материал',
@@ -101,19 +143,28 @@ const openModalComplect = () => {
 };
 
 const openMaterial = id => {
-  state.material_key = random(1, 999);
-  state.material_id = id;
+  state.parametrs.materialKey = random(1, 999);
+  state.parametrs.materialId = id;
 };
 
 const openCbed = id => {
-  state.cbedModalKey = random(1, 999);
-  state.parametrsCbed = id;
+  state.parametrs.cbedKey = random(1, 999);
+  state.parametrs.cbedId = id;
 };
 
 const openDetal = id => {
-  state.parametrsDetal = id;
-  state.detalModalKey = random(1, 999);
+  state.parametrs.detalId = id;
+  state.parametrs.detalKey = random(1, 999);
 };
+
+const openFns = [
+  id => openCbed(id),
+  id => openDetal(id),
+  id => openMaterial(id),
+  id => openMaterial(id)
+];
+
+watchEffect(() => (state.tableSpecification = props.tableSpecification));
 </script>
 
 <style scoped>
