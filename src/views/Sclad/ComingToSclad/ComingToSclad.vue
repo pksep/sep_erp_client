@@ -94,8 +94,8 @@
                         <th>Наименование</th>
                         <th>ЕИ</th>
                         <th>Кол-во</th>
-                        <th>Сумма, руб (за шт.)</th>
                         <th>Примечание</th>
+                        <th>Сумма</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -116,14 +116,22 @@
                           >
                         </td>
                         <td>{{ prod.kol }}</td>
-                        <td class="tooltip">
-                          {{ prod.sum }}
-                          <span class="tooltiptext"
-                            >Общая сумма:
-                            {{ Number(prod.kol) * Number(prod.sum) }}</span
-                          >
-                        </td>
+
                         <td>{{ prod.description }}</td>
+                        <td>
+                          {{ prod.sum }}
+                        </td>
+                      </tr>
+                      <tr colspan="6">
+                        <td colspan="6">
+                          Общая сумма:
+                          {{
+                            state.detals_order[0].kol
+                              ? Number(state.detals_order[0].kol) *
+                                Number(state.detals_order[0].sum)
+                              : 0
+                          }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -341,9 +349,28 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.tooltiptext {
-  margin-top: 40px;
+.tooltip {
+  position: relative;
 }
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  position: absolute;
+  z-index: 999;
+  left: -100%;
+  transform: translateX(-80%);
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
 .table-scroll {
   max-height: 660px;
   overflow: auto;
