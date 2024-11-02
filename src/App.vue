@@ -1,27 +1,10 @@
 <template>
   <div>
-    <!--
-    <InformFolder
-      :title="state.getTitleInform"
-      :message="state.getMessageInform"
-      :type="state.getTypeInform"
-      :key="state.getKeyInform"
-    />
-      -->
-
-    <div id="nav" v-if="state.renderApplication">
+   <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
       <UserActionNotificationsVue />
-      <YPushNotification
-        ref="pushNotification"
-        :messageType="state.getTypeInform"
-        :messageField="{
-          title: state.getTitleInform,
-          description: state.getMessageInform
-        }"
-      />
-
+      <PushNotification />
       <div class="container">
         <YBreadCrumbs
           :items="routes"
@@ -48,17 +31,15 @@
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav';
-import * as DarkReader from 'darkreader';
 import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive, ref, watch } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
+import PushNotification from '@/UI/PushNotification'
 import { useAuthStore } from '@/stores/auth';
-import { useGlobalStore } from '@/stores/global';
 import { useRoute, useRouter } from 'vue-router';
 
-const globalStore = useGlobalStore();
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
@@ -89,29 +70,12 @@ const state = reactive({
   renderApplication: computed(
     () => authStore.getAuth && route.path !== '/oidc'
   ),
-  getTitleInform: computed(() => globalStore.getTitleInform),
-  getMessageInform: computed(() => globalStore.getMessageInform),
-  getTypeInform: computed(() => globalStore.getTypeInform),
-  getKeyInform: computed(() => globalStore.getKeyInform)
 });
 
 const unAuth = () => authStore.unAuth();
-
-if (localStorage.getItem('dark-mode')) {
-  if (!DarkReader.isEnabled()) {
-    DarkReader.enable({
-      brightness: 90,
-      contrast: 90,
-      sepia: 0
-    });
-  }
-} else {
-  if (DarkReader.isEnabled()) DarkReader.disable();
-}
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
-
 <style>
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
