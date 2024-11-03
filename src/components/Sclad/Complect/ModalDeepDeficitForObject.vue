@@ -573,10 +573,10 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble';
 import { useScladStore } from '@/stores/sclad';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const workingsStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -1039,7 +1039,7 @@ const initFetch = async () => {
     state.loader = true;
     await pushingComplect();
     await buyerStore.fetchAllBuyers(true);
-    await workingsStore.fetchAllWorkings();
+    await workingsStore.fetchAllStockOrders();
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
@@ -1061,7 +1061,7 @@ const initFetch = async () => {
       }
     }
 
-    const wokring = await workingsStore.fetchWorkingByObject({
+    const wokring = await workingsStore.fetchStockOrderByObject({
       id_object: state.izdel.id,
       type_object: props.assembly.type_izd
     });

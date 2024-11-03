@@ -400,7 +400,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
 import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable';
@@ -418,7 +418,7 @@ import {
   returnTypePosition
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const workingsStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -834,7 +834,7 @@ onMounted(async () => {
   state.loader = true;
   await providerStore.fetchGetDeliveriesComing();
   editVariable();
-  await workingsStore.fetchAllWorkings();
+  await workingsStore.fetchAllStockOrders();
   state.loader = false;
 });
 </script>

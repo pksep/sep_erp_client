@@ -95,11 +95,11 @@ import { showMessage } from '@/utils/';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { WorkingType } from '@/stores/enums/production-task';
 import { IModalWorkersForIzdProps } from '@/components/Sclad/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const workingsStore = useStockOrderStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -119,7 +119,7 @@ const delPos = async pos => {
   if (!pos?.id) return false;
   state.loader = true;
 
-  const res = await workingsStore.fetchWorkingItemDelete(pos.id);
+  const res = await workingsStore.fetchStockOrderItemDelete(pos.id);
 
   state.loader = false;
   if (res) {
@@ -153,7 +153,7 @@ const changeKolShipments = async (val, inx) => {
     id: _id
   };
 
-  const res = await workingsStore.fetchUpdateWorkerItem(data);
+  const res = await workingsStore.fetchUpdateStockOrderItem(data);
 
   res
     ? showMessage('', 'Успешно. Изменения приняты.', 's')
@@ -174,7 +174,7 @@ onMounted(async () => {
 
   if (!state.work || !props.izd?.id) return destroyModalF();
 
-  state.komplect = await workingsStore.fetchWorkingByObject({
+  state.komplect = await workingsStore.fetchStockOrderByObject({
     id_object: props.izd.id,
     type_object: state.type
   });

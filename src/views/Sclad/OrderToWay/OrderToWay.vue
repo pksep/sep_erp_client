@@ -1,7 +1,7 @@
 <template>
   <div class="main">
     <h3>Заказано / в пути</h3>
-    <div v-if="state.getAllMaterials.length || state.getWorkings.length">
+    <div v-if="state.getAllMaterials.length || state.getStockOrders.length">
       <div
         class="scroll-table table_material"
         v-if="state.getAllMaterials.length"
@@ -67,7 +67,7 @@
         </table>
       </div>
 
-      <div class="scroll-table" v-if="state.getWorkings.length">
+      <div class="scroll-table" v-if="state.getStockOrders.length">
         <table>
           <thead>
             <tr class="fixed_table_10">
@@ -83,7 +83,7 @@
               <th>Подробнее</th>
             </tr>
           </thead>
-          <tbody v-for="(works, inx) of state.getWorkings" :key="works">
+          <tbody v-for="(works, inx) of state.getStockOrders" :key="works">
             <tr class="td-row" @click="setWorkers(works)">
               <td class="center">
                 {{ (state.inxWork = inx + 1 + state.inxMet) }}
@@ -169,8 +169,8 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
-import { useWorkingStore } from '@/stores/working';
-const workingsStore = useWorkingStore();
+import { useStockOrderStore } from '@/stores/stock-order';
+const workingsStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
@@ -191,7 +191,7 @@ const state = reactive({
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getWorkings: computed(() => workingsStore.getWorkings)
+  getStockOrders: computed(() => workingsStore.getStockOrders)
 });
 
 /**
@@ -254,7 +254,7 @@ onMounted(async () => {
   state.loader = true;
   materialStore.clearCascheMaterial();
   await materialStore.fetchGetAllShipmentsMaterial();
-  await workingsStore.fetchAllWorkings();
+  await workingsStore.fetchAllStockOrders();
   state.loader = false;
 });
 </script>

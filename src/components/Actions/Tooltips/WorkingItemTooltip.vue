@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import {
   ActionObjTypeRuLang,
   dateToFormat,
@@ -42,7 +42,7 @@ import {
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const workingStore = useWorkingStore();
+const workingStore = useStockOrderStore();
 
 const state = reactive({
   loader: false,
@@ -55,7 +55,7 @@ const getWorkingItemInfo = async (
   if (!workingItemId) return false;
   try {
     state.loader = true;
-    state.entity = await workingStore.getOneWorkingItem(workingItemId);
+    state.entity = await workingStore.getOneStockOrderItem(workingItemId);
 
     state.loader = false;
   } catch (e) {
