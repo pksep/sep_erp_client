@@ -18,9 +18,8 @@
         <tbody>
           <tr
             class="table-yui-kit__tr"
-            v-for="(doc, inx) in state.sort_documents"
+            v-for="(doc, inx) in state.sortDocuments"
             :key="doc"
-            @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
             @dblclick="openDocs()"
           >
             <td class="table-yui-kit__td">
@@ -30,7 +29,11 @@
               {{ doc.name }}
             </td>
             <td class="table-yui-kit__td">
-              <YCheckbox size="small" :checked="state.allChecked" />
+              <YCheckbox
+                size="small"
+                :checked="state.allChecked"
+                @change="val => setDocs(doc, val)"
+              />
             </td>
           </tr>
         </tbody>
@@ -40,15 +43,21 @@
       :parametrs="state.itemFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      @unmount_ava="unmount_ava"
+      @unmount_ava="unmountAva"
     />
+    <YButton
+      class="table-document__btn"
+      @click="printDoc"
+      :disabled="
+        !(Object.values(state.checked).includes(true) || state.allChecked)
+      "
+    >
+      <template v-slot:left-icon>
+        <YIcon width="16" height="16" name="printer" />
+      </template>
+      Печать
+    </YButton>
   </div>
-  <YButton class="table-document__btn" disabled>
-    <template v-slot:left-icon>
-      <YIcon width="16" height="16" name="printer" />
-    </template>
-    Печать
-  </YButton>
   <!--
     <div class="btn-control">
       <button
@@ -58,57 +67,60 @@
       >
         {{ state.is_archive_show ? 'Все файлы' : 'Файлы в архиве' }}
       </button>
-      <button class="btn-small" @click="printOneDoc">Печать Выборочно</button>
-      <button class="btn-small" @click="printAllDoc">Печать Всего</button>
     </div>
     -->
 </template>
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { photoPreloadUrl, showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
-import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
 const state = reactive({
-  itemFiles: null,
+  itemFiles: [],
   showModalFiles: false,
   allChecked: false,
+  checked: {},
   keyWhenModalGenerateFileOpen: random(1, 999),
 
-  white_documents: [],
-  arhive_documents: [],
-  sort_documents: [],
-  is_archive_show: false,
-
-  span_select: null
+  whiteDocuments: [],
+  arhiveDocuments: [],
+  sortDocuments: [],
+  isArchiveShow: false
 });
 
 watch(
-  () => state.is_archive_show,
+  () => state.isArchiveShow,
   val => {
     val
-      ? (state.sort_documents = state.arhive_documents)
-      : (state.sort_documents = state.white_documents);
+      ? (state.sortDocuments = state.arhiveDocuments)
+      : (state.sortDocuments = state.whiteDocuments);
   }
 );
 
-const unmount_ava = doc => {
-  state.sort_documents = state.sort_documents.map(el => {
+const unmountAva = doc => {
+  state.sortDocuments = state.sortDocuments.map(el => {
     if (el.id == doc.id) el.ava = doc.ava;
     return el;
   });
 };
 
-const setDocs = (dc, e) => {
-  state.span_select = eSelectSpan(state.span_select, e, 'active');
-  state.itemFiles = dc;
+const setDocs = (doc, val: boolean): void => {
+  state.checked[doc.id] = val;
+  if (val) {
+    state.itemFiles.push(doc);
+    return;
+  }
+  if (state.itemFiles) {
+    state.itemFiles = state.itemFiles.filter(dc => dc.id !== doc.id);
+    console.log(state.itemFiles)
+  }
 };
 
 const openDocs = () => {
@@ -116,45 +128,47 @@ const openDocs = () => {
   state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
-const printOneDoc = () => {
-  if (!state.itemFiles) return showMessage('', 'Выберите документ', 'w');
-  photoPreloadUrl(
-    { name: state.itemFiles.path },
-    res => {
-      if (!res) return false;
-      let type = 'image';
-      if (res.type != 'img' && res.typename != 'pdf') return false;
-      if (res.typename == 'pdf') type = 'pdf';
-      print({
-        printable: `${PATH_TO_FILE_CDN}${state.itemFiles.path}`,
-        type: type,
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-      });
-    },
-    true
-  );
-};
-
-const printAllDoc = () => {
-  if (!state.white_documents.length)
-    return showMessage('', 'Нет документов', 'w');
-  const array_img = [];
-  for (const doc of state.white_documents) {
+const printMultiplyDoc = (files): void => {
+  if (!files) return showMessage('', 'Выберите документ', 'w');
+  const arrayImg = [];
+  let type = null;
+  for (const file of files) {
     photoPreloadUrl(
-      { name: doc.path },
+      { name: file.path },
       res => {
-        if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
+        if (!res) return false;
+        switch (res.type) {
+          case 'img':
+            type = 'image';
+            break;
+          case 'pdf':
+            type = 'pdf';
+            break;
+          default:
+            showMessage('', 'Тип документа не возможно распечатать', 'w');
+            return false;
+        }
+        arrayImg.push(`${PATH_TO_FILE_CDN}${file.path}`);
       },
       true
     );
   }
 
-  if (!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
+  if (!arrayImg.length) return showMessage('', 'Нет объектов для печати', 'w');
+
   print({
-    printable: array_img,
-    type: 'image',
+    printable: arrayImg,
+    type: type,
     imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
   });
+};
+
+const printDoc = (): void => {
+  if (state.allChecked) {
+    printMultiplyDoc(state.whiteDocuments);
+    return;
+  }
+  printMultiplyDoc(state.itemFiles);
 };
 
 onMounted(async () => {
@@ -162,10 +176,10 @@ onMounted(async () => {
 
   for (const doc of props.documents) {
     if (doc.name.indexOf('_archive_v', 1) !== -1)
-      state.arhive_documents.push(doc);
-    else state.white_documents.push(doc);
+      state.arhiveDocuments.push(doc);
+    else state.whiteDocuments.push(doc);
   }
-  state.sort_documents = state.white_documents;
+  state.sortDocuments = state.whiteDocuments;
 });
 </script>
 

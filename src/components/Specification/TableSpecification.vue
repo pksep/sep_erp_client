@@ -11,7 +11,7 @@
         </tr>
       </thead>
       <template
-        v-for="(columns,index) of state.tableSpecification"
+        v-for="(columns, index) of state.tableSpecification"
         :key="columns.title"
       >
         <thead>
