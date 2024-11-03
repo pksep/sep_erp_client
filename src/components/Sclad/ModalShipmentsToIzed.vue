@@ -191,23 +191,24 @@ const computedShipments = async () => {
     case EntityTypes.detal:
       {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
-        const { shipments, working_items } =
+        const { shipments, stock_orders_items } =
           await detalStore.fetchIncludesDetal({
             id: props.id,
-            includes: ['shipments', 'working_items']
+            includes: ['shipments', 'stock_orders_items']
           });
-        WI = working_items || [];
+        WI = stock_orders_items || [];
         state.shipments_arr = shipments || [];
       }
       break;
     case EntityTypes.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
-        const { shipments, working_items } = await cbedStore.fetchIncludesCbed({
-          id: props.id,
-          includes: ['shipments', 'working_items']
-        });
-        WI = working_items || [];
+        const { shipments, stock_orders_items } =
+          await cbedStore.fetchIncludesCbed({
+            id: props.id,
+            includes: ['shipments', 'stock_orders_items']
+          });
+        WI = stock_orders_items || [];
         state.shipments_arr = shipments || [];
       }
       break;
@@ -216,12 +217,12 @@ const computedShipments = async () => {
         state.izdels = await productStore.getAllProductById({
           id: props.id
         });
-        const { shipments, working_items } =
+        const { shipments, stock_orders_items } =
           await productStore.fetchIncludesProduct({
             id: state.izdels?.id,
-            includes: ['shipments', 'working_items']
+            includes: ['shipments', 'stock_orders_items']
           });
-        WI = working_items || [];
+        WI = stock_orders_items || [];
         state.shipments_arr = shipments || [];
       }
       break;
