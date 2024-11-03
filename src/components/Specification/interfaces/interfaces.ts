@@ -4,14 +4,8 @@ interface ITableSpecification {
 }
 
 export interface ISpecificationProps {
-  /*
-    listCbed?: listCbedType[];
-    listDetal?: listCbedType[];
-    listPokDet?: listCbedType[];
-    materialList?: listCbedType[];
-  */
   tableSpecification?: ITableSpecification[] | ITableSpecification;
   izd?: any;
   typeIzd?: 'cbed' | 'izd';
-  isShortInformation: boolean;
+  isShortInformation?: boolean;
 }

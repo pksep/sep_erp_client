@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal informat">
+  <div class="right-menu-modal modal-index">
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -108,13 +108,14 @@
             <h4 class="short-information__category-title">
               Описание / Примечание
             </h4>
-            <textarea
+            <YTextarea
+              class="short-information__textarea"
               maxlength="250"
-              style="width: 90%; height: 120px"
+              title="Описание"
+              placeholder="Введите примечание"
               :value="state.selectedProduct.description"
-            >
-            </textarea>
-          </div>
+            />
+           </div>
           <div class="short-information__btns-last">
             <YButton type="outline" @click="showModalNode"
               >Принадлежность
@@ -338,55 +339,11 @@ watch(
   justify-items: start;
 }
 
-/* OLD STYLES */
+.short-information__textarea {
+  --white: #F8F9FD;
+}
 
-.informat {
+.modal-index {
   z-index: 10;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
 }
 </style>
