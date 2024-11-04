@@ -24,7 +24,7 @@
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody v-if="columns.entities.length">
           <tr
             v-for="(column, inx) in columns.entities"
             class="table-yui-kit__tr"
@@ -78,7 +78,9 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 }
 
 div.table-yui-kit__border {
+  --margin-bottom: 0px;
   margin-top: 12px;
+  margin-bottom: var(--margin-bottom) !important;
   overflow: clip !important;
   width: 31.5vw;
 }
@@ -95,5 +97,11 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit th.table-yui-kit__th.colored {
   height: 66px;
+}
+
+table.table-yui-kit tbody {
+  tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
 }
 </style>

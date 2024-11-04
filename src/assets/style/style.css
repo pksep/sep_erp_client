@@ -797,9 +797,9 @@ textarea {
 }
 
 .left-block-modal {
-  width: 70%;
+  width: 65%;
   animation: width-right 1s 1 ease;
-  height: 10000px;
+  height: 100vh;
   background: rgb(106, 106, 106);
   opacity: 0.6;
   position: fixed;
@@ -822,7 +822,7 @@ textarea {
   animation: width 1s 1 ease;
   height: 100vh;
   overflow: scroll;
-  width: 35%;
+  width: 35vw;
   background: white;
   /* padding: 10px; */
   position: absolute;

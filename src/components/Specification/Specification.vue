@@ -182,7 +182,8 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 .specification__heading {
   font-size: 18px;
-  margin: 15px 0 0;
+  margin: 0;
+  /* margin: 15px 0 0; */
 }
 
 .specification__btns {

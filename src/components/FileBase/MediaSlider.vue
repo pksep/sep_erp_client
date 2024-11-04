@@ -113,7 +113,6 @@ onMounted(async () => {
   display: grid;
   padding-top: 20px;
   padding-bottom: 20px;
-  margin-bottom: 5px;
   grid-template-columns: 0.5fr 1fr 0.5fr;
   border: 0.5px solid #e0e0e0;
   border-radius: 15px;

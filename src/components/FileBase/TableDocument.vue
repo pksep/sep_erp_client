@@ -119,7 +119,7 @@ const setDocs = (doc, val: boolean): void => {
   }
   if (state.itemFiles) {
     state.itemFiles = state.itemFiles.filter(dc => dc.id !== doc.id);
-    console.log(state.itemFiles)
+    console.log(state.itemFiles);
   }
 };
 
