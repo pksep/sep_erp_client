@@ -1,6 +1,6 @@
 <template>
   <div>
-   <div id="nav" v-if="state.renderApplication">
+    <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
       <UserActionNotificationsVue />
@@ -36,7 +36,7 @@ import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive, ref, watch } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
-import PushNotification from '@/UI/PushNotification'
+import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -67,9 +67,7 @@ const routesSelect = item => {
 };
 
 const state = reactive({
-  renderApplication: computed(
-    () => authStore.getAuth && route.path !== '/oidc'
-  ),
+  renderApplication: computed(() => authStore.getAuth && route.path !== '/oidc')
 });
 
 const unAuth = () => authStore.unAuth();

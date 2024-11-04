@@ -1,15 +1,16 @@
 <template>
-    <div v-if="state.messages.length">
-      <template v-for="(msg, inx) of state.messages" :key="inx">
+  <template v-if="state.messages.length">
+    <template v-for="(msg, inx) of state.messages" :key="inx">
       <YPushNotification
         :type="getMessageType(msg.type)"
-        :pushKey="msg.id"
+        :pushKey="inx"
         :title="msg.title"
+        :timeout="7"
         :description="msg.message"
         @close="destroy(msg.id)"
       />
-      </template>
-    </div>
+    </template>
+  </template>
 </template>
 
 <script setup lang="ts">
@@ -21,7 +22,7 @@ const notificationsStore = useNotificationsStore();
 const state = reactive({
   messages: [],
   userActionNotified: computed(() => notificationsStore.getUserActionNotified)
-})
+});
 
 const destroy = id => {
   notificationsStore.removeUserActionNotified(id);
@@ -41,8 +42,8 @@ const getMessageType = type => {
 };
 
 watch(
-  () => state.userActionNotified,
-  newVal => (state.messages = newVal),
+  () => state.userActionNotified.length,
+  () => (state.messages = state.userActionNotified),
   { immediate: true }
 );
 </script>

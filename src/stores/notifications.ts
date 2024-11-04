@@ -30,6 +30,7 @@ export const useNotificationsStore = defineStore('notifications', {
       }, 7000);
     },
 
+
     removeUserActionNotified(_id) {
       this._userActionNotified = this._userActionNotified.filter(
         item => item.id !== _id
