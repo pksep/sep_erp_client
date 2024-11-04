@@ -93,7 +93,7 @@
                 class="td-row"
                 @click="openScladShipments(item)"
               >
-                <td class="center">№{{ item?.working?.number_order }}</td>
+                <td class="center">№{{ item?.stock_order?.number_order }}</td>
 
                 <td class="center">{{ 'Склад' }}</td>
                 <td class="center">{{ item?.count_shipments }}</td>
@@ -576,7 +576,7 @@ import { useScladStore } from '@/stores/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -1039,7 +1039,7 @@ const initFetch = async () => {
     state.loader = true;
     await pushingComplect();
     await buyerStore.fetchAllBuyers(true);
-    await workingsStore.fetchAllStockOrders();
+    await stockOrderStore.fetchAllStockOrders();
 
     const { shipments } =
       props.assembly.type_izd === 'cbed'
@@ -1061,7 +1061,7 @@ const initFetch = async () => {
       }
     }
 
-    const wokring = await workingsStore.fetchStockOrderByObject({
+    const wokring = await stockOrderStore.fetchStockOrderByObject({
       id_object: state.izdel.id,
       type_object: props.assembly.type_izd
     });

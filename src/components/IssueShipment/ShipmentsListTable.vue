@@ -166,7 +166,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();
 
 const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
@@ -205,9 +205,9 @@ const state = reactive({
   select_worker_id: null,
   key_worker: random(1, 999),
   getShipments: computed(() => shipmentsStore.getShipments),
-  getStockOrders: computed(() => workingsStore.getStockOrders),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getStockOrdersCount: computed(() => workingsStore.getStockOrdersCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
 
   multiSelectShipments: []
 });
@@ -219,7 +219,7 @@ const unmount_shpment = async () => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
   await fetchData();
   state.loader = false;
 };
@@ -245,7 +245,7 @@ const fetchData = async () => {
       },
       true
     ),
-    await workingsStore.fetchAllStockOrdersPagination({
+    await stockOrderStore.fetchAllStockOrdersPagination({
       searchString: state.serchDataShipment,
       modelsInclude: JSON.stringify(props.modelsInclude),
       currentPage: state.currentPageShipments
@@ -309,7 +309,7 @@ const keySearch = async (str, filterByOrder = false) => {
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
   if (filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;
@@ -372,7 +372,7 @@ onMounted(async () => {
   state.loader = true;
   state.varShipment = state.getShipments;
   shipmentsStore.clearShipments();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
   await fetchData();
   scrollRef.value = document.querySelector('.shipment_container');
   nextTick(() => {

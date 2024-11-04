@@ -418,7 +418,7 @@ import {
   returnTypePosition
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -834,7 +834,7 @@ onMounted(async () => {
   state.loader = true;
   await providerStore.fetchGetDeliveriesComing();
   editVariable();
-  await workingsStore.fetchAllStockOrders();
+  await stockOrderStore.fetchAllStockOrders();
   state.loader = false;
 });
 </script>

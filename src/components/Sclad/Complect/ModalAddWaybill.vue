@@ -169,7 +169,7 @@
                     @click="openScladShipments(item)"
                   >
                     <td colspan="2" class="center">
-                      №{{ item?.working?.number_order }}
+                      №{{ item?.stock_order?.number_order }}
                     </td>
 
                     <td class="center">{{ 'Склад' }}</td>
@@ -938,7 +938,7 @@ import {
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -1140,7 +1140,7 @@ const trueStatus = () => {
 
 const openOperationPathMetall = detal => {
   const metal = detal.metaloworking;
-  if (!detal.metaloworking?.working)
+  if (!detal.metaloworking?.stock_order)
     return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
@@ -1345,7 +1345,7 @@ const initFetch = async () => {
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
-  const wokring = await workingsStore.fetchStockOrderByObject({
+  const wokring = await stockOrderStore.fetchStockOrderByObject({
     id_object: state.ass.cbed_id,
     type_object: state.ass.type_izd
   });

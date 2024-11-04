@@ -82,7 +82,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalEditTreatmentProps } from '@/components/Sclad/interfaces/interfaces';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount_treatment', 'unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -117,7 +117,7 @@ const save = async () => {
     id: props.treatment.id
   };
 
-  const res = await workingsStore.fetchUpdateStockOrderItem(data);
+  const res = await stockOrderStore.fetchUpdateStockOrderItem(data);
   res
     ? showMessage('', 'Успешно', 's')
     : showMessage('', 'Произошла ошибка при изменении', 'e');

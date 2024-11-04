@@ -13,16 +13,16 @@
         <tr class="td-row">
           <td>
             {{
-              state.entity.working?.type === WorkingType.metall
+              state.entity?.type === StockOrderType.metall
                 ? ActionObjTypeRuLang.metaloworking
                 : ActionObjTypeRuLang.ass
             }}
           </td>
           <td>
-            {{ state.entity.working?.number_order || '-' }}
+            {{ state.entity?.number_order || '-' }}
           </td>
           <td>
-            {{ dateToFormat(state.entity.working?.date_order) }}
+            {{ dateToFormat(state.entity?.date_order) }}
           </td>
         </tr>
       </tbody>
@@ -37,25 +37,23 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import {
   ActionObjTypeRuLang,
   dateToFormat,
-  WorkingType
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const workingStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getWorkingItemInfo = async (
-  workingItemId: number
-): Promise<void | boolean> => {
-  if (!workingItemId) return false;
+const getWorkingInfo = async (workingId: number): Promise<void | boolean> => {
+  if (!workingId) return false;
   try {
     state.loader = true;
-    state.entity = await workingStore.getOneStockOrderItem(workingItemId);
+    state.entity = await stockOrderStore.fetchOneStockOrder(workingId, true);
 
     state.loader = false;
   } catch (e) {
@@ -66,7 +64,7 @@ const getWorkingItemInfo = async (
 onMounted(async () => {
   state.loader = true;
 
-  await getWorkingItemInfo(props.entityId);
+  await getWorkingInfo(props.entityId);
   state.loader = false;
 });
 </script>

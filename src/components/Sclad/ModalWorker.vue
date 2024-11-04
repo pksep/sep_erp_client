@@ -127,7 +127,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalWorkerProps } from '@/components/Sclad/interfaces/interfaces';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 
 const emit = defineEmits([
   'unmount_working',
@@ -166,7 +166,7 @@ const unmount_treatment = treatment => {
 };
 
 const delPos = async pos => {
-  const res = await workingsStore.fetchStockOrderItemDelete(pos.id);
+  const res = await stockOrderStore.fetchStockOrderItemDelete(pos.id);
   if (res) {
     state.komplect = state.komplect.filter(el => el.id !== pos.id);
     emit('unmountDeleteTreatment', pos.id);
@@ -193,10 +193,10 @@ const archeves = async () => {
   if (!state.worker.id) return false;
 
   state.loader = true;
-  const res = await workingsStore.fetchBannedStockOrder(state.worker.id);
+  const res = await stockOrderStore.fetchBannedStockOrder(state.worker.id);
   if (!res) showMessage('', 'Произошла ошибка...', 'e');
   if (!state.worker.ban) {
-    workingsStore.deleteOneStockOrder(state.worker.id);
+    stockOrderStore.deleteOneStockOrder(state.worker.id);
   }
   state.loader = false;
 
@@ -230,7 +230,7 @@ onMounted(async () => {
   if (!props.select_worker_id) return destroyModalF();
 
   state.loader = true;
-  const res = await workingsStore.fetchOneStockOrder(props.select_worker_id);
+  const res = await stockOrderStore.fetchOneStockOrder(props.select_worker_id);
   state.loader = false;
 
   if (!res) return destroyModalF();

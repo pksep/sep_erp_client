@@ -69,11 +69,11 @@
                   @click="openScladShipments(work)"
                   class="td-row"
                 >
-                  <td>{{ work?.working?.number_order + '_' + work.id }}</td>
+                  <td>{{ work?.stock_order?.number_order + '_' + work.id }}</td>
                   <td class="center">
                     {{
-                      work?.working?.date_order
-                        ? dateToFormat(work?.working?.date_order)
+                      work?.stock_order?.date_order
+                        ? dateToFormat(work?.stock_order?.date_order)
                         : '-'
                     }}
                   </td>
@@ -179,8 +179,8 @@ const openShipments = id => {
 };
 
 const openScladShipments = work => {
-  if (!work?.working?.id) return false;
-  state.select_worker_id = work.working.id;
+  if (!work?.stock_order?.id) return false;
+  state.select_worker_id = work.stock_order.id;
   state.key_worker = random(1, 999);
 };
 

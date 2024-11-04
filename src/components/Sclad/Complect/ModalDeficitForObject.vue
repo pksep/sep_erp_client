@@ -48,6 +48,7 @@
                   <td class="center" npo-copy npo-copy-content>
                     {{ state.izdel?.name }}
                   </td>
+
                   <td class="center">
                     {{
                       returnFirstDate(state.izdel?.shipments) == '-'

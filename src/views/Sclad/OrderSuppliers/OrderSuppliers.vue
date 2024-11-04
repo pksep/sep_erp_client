@@ -222,7 +222,7 @@ import {
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const state = reactive({
@@ -259,9 +259,9 @@ const state = reactive({
 
   update_mini_nav: 0,
   getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
-  getStockOrdersCount: computed(() => workingsStore.getStockOrdersCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getStockOrders: computed(() => workingsStore.getStockOrders),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -282,7 +282,7 @@ watch(
       clearPaginationData();
       state.arhives = false;
       providerStore.clearDelivery();
-      workingsStore.clearStockOrders();
+      stockOrderStore.clearStockOrders();
       await updateData();
       state.loader = false;
     }
@@ -291,7 +291,7 @@ watch(
 const unmount_order = async () => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.order_parametr = null;
   state.loader = false;
@@ -299,8 +299,8 @@ const unmount_order = async () => {
 
 const unmount_working = async _id => {
   if (!_id) return false;
-  workingsStore.deleteOneStockOrder(_id);
-  await workingsStore.fetchOneStockOrder(_id);
+  stockOrderStore.deleteOneStockOrder(_id);
+  await stockOrderStore.fetchOneStockOrder(_id);
 };
 
 const addOrder = () => {
@@ -343,7 +343,7 @@ const filterType = async number => {
   clearPaginationData();
 
   providerStore.clearDelivery();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
 
   if (number === 1) {
     state.show_work = true;
@@ -369,7 +369,7 @@ const updateData = async () => {
   }
 
   if (state.select_nav === 1 || state.select_nav > 2) {
-    await workingsStore.fetchAllStockOrdersWithPagination({
+    await stockOrderStore.fetchAllStockOrdersWithPagination({
       dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
@@ -393,7 +393,7 @@ const keySearch = async str => {
   state.arhives = false;
   state.searchString = str;
   providerStore.clearDelivery();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 };
@@ -423,7 +423,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearStockOrders();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 });

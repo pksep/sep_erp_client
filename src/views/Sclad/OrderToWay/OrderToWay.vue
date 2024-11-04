@@ -170,7 +170,7 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useStockOrderStore } from '@/stores/stock-order';
-const workingsStore = useStockOrderStore();
+const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
@@ -191,7 +191,7 @@ const state = reactive({
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getStockOrders: computed(() => workingsStore.getStockOrders)
+  getStockOrders: computed(() => stockOrderStore.getStockOrders)
 });
 
 /**
@@ -254,7 +254,7 @@ onMounted(async () => {
   state.loader = true;
   materialStore.clearCascheMaterial();
   await materialStore.fetchGetAllShipmentsMaterial();
-  await workingsStore.fetchAllStockOrders();
+  await stockOrderStore.fetchAllStockOrders();
   state.loader = false;
 });
 </script>

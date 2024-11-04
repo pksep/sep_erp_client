@@ -27,7 +27,7 @@
             {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
           </td>
           <td class="center">
-            {{ item.working_type === WorkingType.metall ? 'М' : 'Сб' }}
+            {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
           </td>
           <td class="center">{{ item.commonTimeExecution }}</td>
           <td class="center"></td>
@@ -64,10 +64,8 @@
 </template>
 
 <script setup lang="ts">
-import {
-  StatusProductionTask,
-  WorkingType
-} from '@/stores/enums/production-task/index';
+import { StatusProductionTask } from '@/stores/enums/production-task/index';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 interface ITaskTableProps {
   items: any[];
