@@ -1140,8 +1140,6 @@ const trueStatus = () => {
 
 const openOperationPathMetall = detal => {
   const metal = detal.metaloworking;
-  if (!detal.metaloworking?.working)
-    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
