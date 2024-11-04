@@ -3,31 +3,31 @@ import { differencesShipments } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 /**
- * Working
+ * stockOrder
  * Модель в БД
  * Содержит в себе Сборки или Металлообработки,
  * а также другую информацию по конкретному заказу.
  */
-export const useWorkingStore = defineStore('working', {
+export const useStockOrderStore = defineStore('stock-order', {
   state: () => ({
-    _workings: [],
-    _workingsCount: 0,
-    _middlewareWorkings: []
+    _stockOrders: [],
+    _stockOrdersCount: 0,
+    _middlewareStockOrders: []
   }),
   getters: {
-    getWorkings: state => state._workings,
-    getWorkingsCount: state => state._workingsCount
+    getStockOrders: state => state._stockOrders,
+    getStockOrdersCount: state => state._stockOrdersCount
   },
   actions: {
-    async fetchAllWorkings(archive = false) {
-      const res = await Req(`api/working/all/${archive}`);
+    async fetchAllStockOrders(archive = false) {
+      const res = await Req(`api/stock-order/all/${archive}`);
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllWorkings(result);
+      this.addAllStockOrders(result);
     },
-    async fetchAllWorkingsWithPagination(data) {
-      const res = await Req(`api/working/pagination`, {
+    async fetchAllStockOrdersWithPagination(data) {
+      const res = await Req(`api/stock-order/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -38,15 +38,15 @@ export const useWorkingStore = defineStore('working', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllWorkings(result);
+      this.addAllStockOrders(result);
     },
-    async fetchAllWorkingsPagination({
+    async fetchAllStockOrdersPagination({
       archive = false,
       currentPage,
       searchString,
       modelsInclude
     }) {
-      const res = await Req(`api/working/pagination/${archive}`, {
+      const res = await Req(`api/stock-order/pagination/${archive}`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -61,17 +61,17 @@ export const useWorkingStore = defineStore('working', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllWorkings(result);
+      this.addAllStockOrders(result);
     },
-    async fetchWorkingsCount() {
-      const res = await Req(`api/working/count/`);
+    async fetchStockOrdersCount() {
+      const res = await Req(`api/stock-order/count/`);
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
     },
-    async fetchBannedWorkers(_id) {
-      const res = await Req(`api/working/banned/${_id}`, {
+    async fetchBannedStockOrder(_id) {
+      const res = await Req(`api/stock-order/banned/${_id}`, {
         method: 'delete'
       });
       if (!res.ok) return false;
@@ -97,8 +97,8 @@ export const useWorkingStore = defineStore('working', {
      * }
      * @returns
      */
-    async fetchCreateWorking(data) {
-      const res = await Req(`api/working/`, {
+    async fetchCreateStockOrder(data) {
+      const res = await Req(`api/stock-order/`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -110,12 +110,12 @@ export const useWorkingStore = defineStore('working', {
       if (!res.ok) return false;
       return true;
     },
-    async fetchOneWorking(_id: number, light = false) {
-      const res = await Req(`api/working/one/${light}/${_id}`);
+    async fetchOneStockOrder(_id: number, light = false) {
+      const res = await Req(`api/stock-order/one/${light}/${_id}`);
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addOneWorking(result);
+      this.addOneStockOrder(result);
       return result;
     },
     /**
@@ -126,31 +126,31 @@ export const useWorkingStore = defineStore('working', {
      * }
      * @returns
      */
-    async fetchWorkingByObject({ id_object, type_object }) {
+    async fetchStockOrderByObject({ id_object, type_object }) {
       const res = await Req(
-        `api/working/by_obj_id/${id_object}/${type_object}`
+        `api/stock-order/by_obj_id/${id_object}/${type_object}`
       );
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
     },
-    async fetchWorkingItemDelete(id_item) {
-      const res = await Req(`api/working/items/${id_item}`, {
+    async fetchStockOrderItemDelete(id_item) {
+      const res = await Req(`api/stock-order/items/${id_item}`, {
         method: 'delete'
       });
       if (!res) return false;
       return true;
     },
-    async getOneWorkingItem(id_item: number) {
-      const res = await Req(`api/working/item/${id_item}`);
+    async getOneStockOrderItem(id_item: number) {
+      const res = await Req(`api/stock-order/item/${id_item}`);
       if (!res) return false;
       const result = res.json();
       return result;
     },
 
-    async fetchUpdateWorkerItem(data) {
-      return await Reqi(`api/working/items`, {
+    async fetchUpdateStockOrderItem(data) {
+      return await Reqi(`api/stock-order/items`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -159,50 +159,31 @@ export const useWorkingStore = defineStore('working', {
         body: JSON.stringify(data)
       });
     },
-    clearWorkings() {
-      this._workings = [];
+    clearStockOrders() {
+      this._stockOrders = [];
     },
-    addAllWorkings(workings) {
-      if (workings?.rows) {
-        this._workings = this._workings.concat(
-          differencesShipments(workings.rows, 'date_order', false)
+    addAllStockOrders(stockOrders) {
+      if (stockOrders?.rows) {
+        this._stockOrders = this._stockOrders.concat(
+          differencesShipments(stockOrders.rows, 'date_order', false)
         );
-        this._workingsCount = workings.rows.length ? workings.count : 0;
+        this._stockOrdersCount = stockOrders.rows.length
+          ? stockOrders.count
+          : 0;
       } else {
-        this._workings = differencesShipments(workings, 'date_order', false);
+        this._stockOrders = differencesShipments(
+          stockOrders,
+          'date_order',
+          false
+        );
       }
     },
-    addOneWorking(working) {
-      this._workings.push(working);
+    addOneStockOrder(stockOrder) {
+      this._stockOrders.push(stockOrder);
     },
 
-    deleteOneWorkign(_id) {
-      this._workings = this._workings.filter(el => el.id != _id);
-    },
-    filterToSearchWorkings(str) {
-      if (!this._middlewareWorkings.length)
-        this._middlewareWorkings = this._workings;
-
-      if (!str) return (this._workings = this._middlewareWorkings);
-
-      this._workings = this._middlewareWorkings.filter(its => {
-        let is_find = false;
-        if (its?.items) {
-          for (const item of its.items) {
-            const obj = item?.detal || item?.cbed || item?.product;
-            if (!obj) continue;
-
-            const find =
-              obj.designation?.slice(0, str.length).toLowerCase() ==
-                str.toLowerCase() ||
-              obj.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1;
-
-            if (find) is_find = true;
-          }
-        }
-
-        return is_find;
-      });
+    deleteOneStockOrder(_id) {
+      this._stockOrders = this._stockOrders.filter(el => el.id != _id);
     }
   }
 });

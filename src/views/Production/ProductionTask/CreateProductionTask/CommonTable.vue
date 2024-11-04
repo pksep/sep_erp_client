@@ -3,9 +3,9 @@
     <table>
       <thead class="fixed_table">
         <tr>
-          <th :colspan="props.typeWorking === WorkingType.metall ? 14 : 15">
+          <th :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15">
             {{
-              props.typeWorking === WorkingType.metall
+              props.typeWorking === StockOrderType.metall
                 ? 'Металлообработка'
                 : 'Сборка'
             }}
@@ -14,7 +14,9 @@
         <tr>
           <th>№</th>
           <th>№ Заказа покупателя</th>
-          <th v-if="props.typeWorking === WorkingType.ass">Изделие/Сборка</th>
+          <th v-if="props.typeWorking === StockOrderType.ass">
+            Изделие/Сборка
+          </th>
           <th>Артикул/Обозначение</th>
           <th>Наименование</th>
           <th>Дата планируемой отгрузки</th>
@@ -40,7 +42,7 @@
         >
           <td class="center">{{ inx + 1 }}</td>
           <td class="center">{{ returnNumberOrder(item.entity) }}</td>
-          <td class="center" v-if="props.typeWorking === WorkingType.ass">
+          <td class="center" v-if="props.typeWorking === StockOrderType.ass">
             {{ item.type_izd === IzdType.cbed ? 'Сб.' : 'Изд.' }}
           </td>
           <td class="center" @dblclick="openInformationModal(item)">
@@ -130,12 +132,11 @@ import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useUsersStore } from '@/stores/users';
-import { WorkingType } from '@/stores/enums/production-task';
 import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, StockOrderType } from '@sep-erp-server/zod-shared';
 import {
   movingPositionsInArray,
   dateToFormat

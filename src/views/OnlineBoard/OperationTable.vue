@@ -98,12 +98,15 @@
 <script setup>
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  dateToFormat,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { WorkingType } from '@/stores/enums/production-task';
 import { IzdType } from '@sep-erp-server/zod-shared';
 
 const props = defineProps({
@@ -161,7 +164,7 @@ const returnFirstDate = entity => {
 };
 
 const openModal = item => {
-  if (props.workingType === WorkingType.metall) {
+  if (props.workingType === StockOrderType.metall) {
     state.selectDetal = item?.entity;
     state.detalModalKey = random(1, 999);
     return;

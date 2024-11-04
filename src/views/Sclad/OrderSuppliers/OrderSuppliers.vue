@@ -120,7 +120,7 @@
           </tbody>
 
           <!-- Workers-->
-          <tbody v-for="work of state.getWorkings" :key="work">
+          <tbody v-for="work of state.getStockOrders" :key="work">
             <tr class="td-row" @click="openWorkers(work)">
               <td class="center">
                 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
@@ -215,14 +215,14 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const state = reactive({
@@ -259,9 +259,9 @@ const state = reactive({
 
   update_mini_nav: 0,
   getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
-  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getWorkings: computed(() => workingsStore.getWorkings),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -282,7 +282,7 @@ watch(
       clearPaginationData();
       state.arhives = false;
       providerStore.clearDelivery();
-      workingsStore.clearWorkings();
+      stockOrderStore.clearStockOrders();
       await updateData();
       state.loader = false;
     }
@@ -291,7 +291,7 @@ watch(
 const unmount_order = async () => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.order_parametr = null;
   state.loader = false;
@@ -299,8 +299,8 @@ const unmount_order = async () => {
 
 const unmount_working = async _id => {
   if (!_id) return false;
-  workingsStore.deleteOneWorkign(_id);
-  await workingsStore.fetchOneWorking(_id);
+  stockOrderStore.deleteOneStockOrder(_id);
+  await stockOrderStore.fetchOneStockOrder(_id);
 };
 
 const addOrder = () => {
@@ -343,7 +343,7 @@ const filterType = async number => {
   clearPaginationData();
 
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
 
   if (number === 1) {
     state.show_work = true;
@@ -369,7 +369,7 @@ const updateData = async () => {
   }
 
   if (state.select_nav === 1 || state.select_nav > 2) {
-    await workingsStore.fetchAllWorkingsWithPagination({
+    await stockOrderStore.fetchAllStockOrdersWithPagination({
       dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
@@ -393,7 +393,7 @@ const keySearch = async str => {
   state.arhives = false;
   state.searchString = str;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 };
@@ -410,8 +410,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAllDeliveriesCount + state.getWorkingsCount,
-    allFilesLength: state.getAllDeliveries.length + state.getWorkings.length,
+    filesCount: state.getAllDeliveriesCount + state.getStockOrdersCount,
+    allFilesLength: state.getAllDeliveries.length + state.getStockOrders.length,
     state: state,
     scrollElement: '.scroll-table',
     el: document
@@ -423,7 +423,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 });

@@ -1,6 +1,6 @@
-import { WorkingType } from '@/stores/enums/production-task/';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface IModalOperationProps {
   operation: any;
-  workType: WorkingType;
+  workType: StockOrderType;
 }

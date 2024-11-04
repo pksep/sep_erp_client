@@ -113,12 +113,12 @@
 
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { dateToTimestampFormat, IzdType } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -183,7 +183,7 @@ const start = async () => {
     return showMessage('', 'Комплектация не определена', 'w');
 
   state.loader = true;
-  const res = await workingsStore.fetchCreateWorking({
+  const res = await stockOrderStore.fetchCreateStockOrder({
     workers_complect: working,
     workers_data
   });
@@ -206,7 +206,7 @@ onMounted(async () => {
     if (!item.my_kolvo || item.my_kolvo < 1) item.my_kolvo = item.min_remaining;
   }
   const count =
-    (await workingsStore.fetchWorkingsCount()) || new Date().getTime();
+    (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
   state.number_order =
     state.date_order.slice(state.date_order.length - 2) +
     '-' +
