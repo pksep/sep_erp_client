@@ -2,7 +2,7 @@ name: Build
 on:
   push:
     branches:
-      - main
+      - canary
 jobs:
   update-packages:
     runs-on: self-hosted
