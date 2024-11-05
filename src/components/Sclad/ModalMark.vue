@@ -500,6 +500,8 @@ onBeforeMount(async () => {
       mark => mark.id === Number(props.markId)
     );
     state.userId = state.izd?.currentMarkUser?.user?.id || 1;
+  } else {
+    state.userId = state.userOptaions[0].id;
   }
 
   state.loader = false;

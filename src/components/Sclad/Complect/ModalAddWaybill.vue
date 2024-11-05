@@ -1071,22 +1071,22 @@ const unmount_waybill = data => {
   // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
   if (type_coming === 'Сборка' || type_coming === 'Металлообработка') {
     for (const item of selected_works) {
-      const { kol, designation, id } = item;
+      const { kol, designation, entityId } = item;
       const parsedKol = Number(kol);
-      for (const obj of [...state.cbed, ...state.detal]) {
-        if (obj.designation != designation && obj.id != id) continue;
+      const findItem = [...state.cbed, ...state.detal].find(
+        item => item.id === entityId && item.designation === designation
+      );
 
+      if (findItem) {
         if (type_coming === 'Сборка') {
-          obj.quantity += parsedKol;
-          getOneWorks(obj.assemble).kolvo_create += parsedKol;
+          findItem.quantity += parsedKol;
+          getOneWorks(findItem.assemble).kolvo_create += parsedKol;
         }
         if (type_coming === 'Металлообработка') {
-          obj.quantity += parsedKol;
-
-          getOneWorks([obj.metaloworking]).kolvo_create += parsedKol;
+          findItem.quantity += parsedKol;
+          getOneWorks([findItem.metaloworking]).kolvo_create += parsedKol;
         }
-
-        obj.deficit = lessPlusNum(obj.deficit + parsedKol);
+        findItem.deficit = lessPlusNum(findItem.deficit + parsedKol);
       }
     }
   }
