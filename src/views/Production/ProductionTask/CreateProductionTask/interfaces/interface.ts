@@ -1,4 +1,4 @@
-import { WorkingType } from '@/stores/enums/production-task/';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 
 export interface IFilterObjectProdTask {
@@ -13,7 +13,7 @@ export interface IFilterObjectProdTask {
   };
   onlyDeficit: boolean;
   searchStr: string;
-  productionOperationType: WorkingType;
+  productionOperationType: StockOrderType;
 }
 
 export interface IProdTaskState {

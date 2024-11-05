@@ -80,7 +80,7 @@ const shipmentForIzd = state => {
     if (!scladWodking?.length) return null;
 
     for (const work of scladWodking) {
-      if (work?.working?.ban || work.ban) continue;
+      if (work?.stock_order?.ban || work.ban) continue;
 
       state.sclad_arr.push(work);
       state.allKolvoSclad += Number(work.count_shipments);

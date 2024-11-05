@@ -88,10 +88,10 @@ import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
-import { WorkingType } from '@/stores/enums/production-task';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 
@@ -103,7 +103,7 @@ const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
 
   filterObject: {
-    productionWorkType: WorkingType.metall,
+    productionWorkType: StockOrderType.metall,
     typeOperationId: null,
     employeId: null,
     searchStr: '',
@@ -166,9 +166,10 @@ const unmounEmployeOrOperation = result => {
 };
 
 const unmountByProductionType = result => {
-  state.filterObject.productionWorkType = [WorkingType.metall, WorkingType.ass][
-    --result
-  ];
+  state.filterObject.productionWorkType = [
+    StockOrderType.metall,
+    StockOrderType.ass
+  ][--result];
 
   emit('unmount', state.filterObject);
 };

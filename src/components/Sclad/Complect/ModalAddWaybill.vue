@@ -169,7 +169,7 @@
                     @click="openScladShipments(item)"
                   >
                     <td colspan="2" class="center">
-                      №{{ item?.working?.number_order }}
+                      №{{ item?.stock_order?.number_order }}
                     </td>
 
                     <td class="center">{{ 'Склад' }}</td>
@@ -927,7 +927,7 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useAssembleStore } from '@/stores/assemble';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
@@ -938,7 +938,7 @@ import {
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -1140,6 +1140,8 @@ const trueStatus = () => {
 
 const openOperationPathMetall = detal => {
   const metal = detal.metaloworking;
+  if (!detal.metaloworking?.stock_order)
+    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
@@ -1343,7 +1345,7 @@ const initFetch = async () => {
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
-  const wokring = await workingsStore.fetchWorkingByObject({
+  const wokring = await stockOrderStore.fetchStockOrderByObject({
     id_object: state.ass.cbed_id,
     type_object: state.ass.type_izd
   });
