@@ -45,7 +45,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch, onMounted } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { InventaryEntitiesTypes } from './enums/enums.ts';
 import { useInventaryStore } from '@/stores/inventary';
@@ -184,13 +184,11 @@ const paginationFunction = {
   }
 };
 
-/*
 onMounted(async () => {
   state.loader = true;
-  inventary.clearCascheMaterial();
+  inventaryStore.clearCascheMaterial();
   state.loader = false;
 });
-*/
 </script>
 
 <style scoped>

@@ -34,7 +34,6 @@
     :name="state.equipment?.name"
     @ban="banned"
   />
-
 </template>
 
 <script setup lang="ts">

@@ -1,6 +1,7 @@
 import Req from '@/utils/req';
 import { sortState } from '@/utils';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 
 export const useEquipmentStore = defineStore('equipment', {
   state: () => ({
@@ -237,11 +238,16 @@ export const useEquipmentStore = defineStore('equipment', {
       return result;
     },
     async banEquipment(id) {
-      await Req(`api/equipment/ban/${id}`, {
+      const res = await Req(`api/equipment/ban/${id}`, {
         method: 'delete'
       });
+      if (!res.ok) {
+          showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false
+      };
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
     },
 
     async attachFileToEquipment(data) {

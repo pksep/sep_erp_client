@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 
 export const useInstrumentStore = defineStore('instrument', {
   state: () => ({
@@ -222,9 +223,14 @@ export const useInstrumentStore = defineStore('instrument', {
       return result;
     },
     async banNameInstrument(id) {
-      await Req(`api/instrument/ban/${id}`, {
+      const res = await Req(`api/instrument/ban/${id}`, {
         method: 'delete'
       });
+      if (!res.ok) {
+          showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false
+      };
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.hideNameInstrument(id);
     },
     async fetchAllInstruments() {

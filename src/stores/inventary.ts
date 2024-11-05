@@ -1,5 +1,6 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 
 export const useInventaryStore = defineStore('inventary', {
   state: () => ({
@@ -119,8 +120,9 @@ export const useInventaryStore = defineStore('inventary', {
         method: 'delete'
       });
 
-      if (!res.ok) return false;
-
+      if (!res.ok) {
+          return false;
+      }
       this.removeTInventaryMutation(id);
     },
     async updateNewTInventary(data) {
@@ -243,8 +245,12 @@ export const useInventaryStore = defineStore('inventary', {
       const res = await Req(`api/inventary/name/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+          showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false
+      };
 
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },
     async attachFileToInventary(data) {

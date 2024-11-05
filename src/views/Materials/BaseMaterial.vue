@@ -54,7 +54,7 @@
     </section>
     <Loader v-if="state.loader" />
   </main>
-   <BanDialog
+  <BanDialog
     :dialogOpen="state.banDialogOpen"
     :name="state.material?.name"
     @ban="banMaterial"
