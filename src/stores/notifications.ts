@@ -25,9 +25,6 @@ export const useNotificationsStore = defineStore('notifications', {
           this._userActionNotified.push({ ...action });
         }
       }
-      setTimeout(() => {
-        this.removeUserActionNotified(action.id);
-      }, 7000);
     },
 
 
