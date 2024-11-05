@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
 import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
 import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
+import { showMessage } from '@/utils';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -169,8 +170,12 @@ export const useCbedStore = defineStore('cbed', {
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+        return false;
+      }
       this.deleteCbedByIdMutation(id);
+      showMessage('', 'Файл успешно перенесён в архив', 's');
     },
     /**
      *  Получаем тех процесс и отсортированные операции
@@ -224,7 +229,7 @@ export const useCbedStore = defineStore('cbed', {
       return await res.json();
     },
     /**
-     * 
+     *
      * @param {*} data : {
         cbed_id: number;
         is_appended_materials?: boolean;

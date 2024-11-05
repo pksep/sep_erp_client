@@ -4,6 +4,7 @@ import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import { showMessage } from '@/utils';
 
 export interface IGetAllDetalPagination {
   isSortedByAttention: boolean;
@@ -135,8 +136,14 @@ export const useDetalStore = defineStore('detal', {
       const res = await Req(`api/detal/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      const result = await res.json();
       this.deleteDetalById(id);
+      return result;
     },
     async fetchUpdateDetal(data) {
       const res = await Req(`api/detal/update`, {

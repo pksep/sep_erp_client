@@ -1,27 +1,11 @@
 <template>
   <div>
-    <!--
-    <InformFolder
-      :title="state.getTitleInform"
-      :message="state.getMessageInform"
-      :type="state.getTypeInform"
-      :key="state.getKeyInform"
-    />
-      -->
+    <InformFolder />
 
     <div id="nav" v-if="state.renderApplication">
       <HeadersNav @exit="unAuth" />
       <MenuItem />
       <UserActionNotificationsVue />
-      <YPushNotification
-        ref="pushNotification"
-        :messageType="state.getTypeInform"
-        :messageField="{
-          title: state.getTitleInform,
-          description: state.getMessageInform
-        }"
-      />
-
       <div class="container">
         <YBreadCrumbs
           :items="routes"
