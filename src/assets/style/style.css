@@ -821,7 +821,6 @@ textarea {
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
-  overflow: scroll;
   width: 35vw;
   background: white;
   /* padding: 10px; */
@@ -1282,6 +1281,8 @@ textarea {
   background-color: #77a6ff !important;
 }
 
+.short-information,
+.content-modal-right-menu,
 div.accessory-yui,
 div.table-scroll-yui {
   & ::-webkit-scrollbar {
@@ -1289,6 +1290,8 @@ div.table-scroll-yui {
   }
 }
 
+.short-information,
+.content-modal-right-menu,
 div.accessory-yui,
 div.table-scroll-yui {
   scrollbar-width: none; /* Firefox */

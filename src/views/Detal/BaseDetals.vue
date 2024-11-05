@@ -289,6 +289,7 @@ const deleteProduct = async () => {
 <style scoped>
 .main {
   width: fit-content;
+  height: 60vh;
 }
 
 td {

@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <YScroll>
+          <YScroll :style="{height: '100vh' }">
           <section class="short-information" v-if="state.selectedProduct">
             <h3 class="short-information__headings">
               Краткая информация о изделии
@@ -268,6 +268,7 @@ watch(
 .short-information {
   display: grid;
   padding: 30px;
+  overflow: scroll;
   gap: 20px;
   overflow-x: hidden;
 }
