@@ -94,7 +94,7 @@ const fetchFiles = async filterOption => {
   filesStore.fetchFilesByParams({
     ban: state.nowType === 'ban' ? true : false,
     searchString: state.searchData,
-    currentPage: state.currentPage,
+    page: state.currentPage,
     filterOption
   });
 };
