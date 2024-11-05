@@ -40,7 +40,8 @@
         :id="`xth${yIndex}`"
         :style="{
           flexWrap: !state.isStartedPrint ? 'nowrap' : 'wrap',
-          maxWidth: !state.isStartedPrint ? 'none' : '1400px',
+          maxWidth: !state.isStartedPrint ? 'none' : '800px',
+          breakInside: 'avoid-column',
           display: 'flex',
           alignItems: 'center'
         }"
@@ -69,17 +70,8 @@
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">
-            <!-- <div v-if="yIndex === 1 && !state.isStartedPrint">
-              №{{ xIndex - 1 }}
-              <input
-                type="checkbox"
-                id="checbox_th"
-                :checked="showOrHiddenTh(`yth${xIndex}`)"
-                @change="thToggleShow(`yth${xIndex}`)"
-              />
-            </div> -->
             <qrcode-vue
-              :value="`/cell/${props.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
+              :value="`/cell/${props.rackRouterId}/${props.items.length - (yIndex - 1)}/${xIndex - 1}`"
               :size="100"
               level="H"
               v-if="state.isStartedPrint"
@@ -189,8 +181,10 @@ const generateQRTable = async () => {
 }
 
 .qr_body__block_height {
-  min-height: 235.31px;
-  page-break-inside: avoid;
+  min-height: 235.2px;
+  display: block;
+  /* page-break-inside: avoid; */
+  /* break-inside: avoid; */
   height: auto;
 }
 
