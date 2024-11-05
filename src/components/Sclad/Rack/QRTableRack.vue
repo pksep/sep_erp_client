@@ -1,6 +1,39 @@
 <template>
   <div class="qr_main">
     <div class="center qr_table" :id="`qr_table`">
+      <div class="first_line" v-if="!state.isStartedPrint">
+        <div
+          v-for="xIndex in props.items[0]?.cells?.length + 1"
+          :key="`${xIndex}-x`"
+          :id="`yth${xIndex}`"
+          :class="{
+            qr_td: state.isStartedPrint && xIndex !== 1,
+            qr_body__block: !state.isStartedPrint || xIndex !== 1
+          }"
+        >
+          <div
+            class="qr_block"
+            :id="`xth${xIndex}`"
+            v-show="!state.isStartedPrint && xIndex !== 1"
+          >
+            №{{ xIndex - 1 }}
+            <input
+              type="checkbox"
+              id="checbox_th"
+              :checked="showOrHiddenTh(`yth${xIndex}`)"
+              @change="thToggleShow(`yth${xIndex}`)"
+            />
+          </div>
+          <div
+            class="qr_block"
+            :id="`xth${xIndex}`"
+            v-show="!state.isStartedPrint && xIndex === 1"
+          >
+            Выбор столбцов к печати
+          </div>
+        </div>
+      </div>
+
       <div
         v-for="yIndex in props.items?.length"
         :key="`${yIndex}-y`"
@@ -36,7 +69,7 @@
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">
-            <div v-if="yIndex === 1 && !state.isStartedPrint">
+            <!-- <div v-if="yIndex === 1 && !state.isStartedPrint">
               №{{ xIndex - 1 }}
               <input
                 type="checkbox"
@@ -44,7 +77,7 @@
                 :checked="showOrHiddenTh(`yth${xIndex}`)"
                 @change="thToggleShow(`yth${xIndex}`)"
               />
-            </div>
+            </div> -->
             <qrcode-vue
               :value="`/cell/${props.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
               :size="100"
@@ -140,6 +173,10 @@ const generateQRTable = async () => {
   align-items: center;
   flex-direction: column;
   gap: 10px;
+}
+
+.first_line {
+  display: flex;
 }
 
 .qr_body__block {
