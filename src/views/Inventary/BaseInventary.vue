@@ -43,7 +43,7 @@
         size="small"
         type="primary"
         :disabled="state.isDisabled"
-        @click="banned"
+        @click="openBan"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
@@ -53,6 +53,12 @@
     </div>
     <Loader v-if="state.loader" />
   </main>
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.getOneInventary?.name"
+    @ban="banned"
+  />
+  <Loader v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -62,6 +68,7 @@ import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
+import BanDialog from '@/UI/BanDialog';
 import Filter from '@/UI/Filter';
 
 const router = useRouter();
@@ -72,6 +79,7 @@ const state = reactive({
   itemFiles: null,
   showFile: false,
   showProviders: false,
+  banDialogOpen: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
@@ -103,9 +111,14 @@ const copy = () => {
   router.push({ path: `/inventary/copy/${state.getOneInventary.id}` });
 };
 
+const openBan = (): void => {
+  state.banDialogOpen = !state.banDialogOpen;
+};
+
 const banned = async () => {
   if (!state.getOneInventary) return 0;
   await inventaryStore.banInventary(state.getOneInventary.id);
+  state.banDialogOpen = false;
 };
 </script>
 

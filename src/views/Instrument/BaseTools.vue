@@ -27,7 +27,7 @@
           </template>
           Редактировать
         </YButton>
-        <YButton size="small" :disabled="state.isDisabled" @click="banned">
+        <YButton size="small" :disabled="state.isDisabled" @click="openBan">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="archive" />
           </template>
@@ -35,8 +35,13 @@
         </YButton>
       </div>
     </section>
-    <Loader v-if="state.loader" />
   </main>
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.getOneNameInstrument?.name"
+    @ban="banned"
+  />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -44,6 +49,7 @@ import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
+import BanDialog from '@/UI/BanDialog';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
 const router = useRouter();
 
@@ -52,6 +58,7 @@ const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
   showFile: false,
+  banDialogOpen: false,
   showProviders: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -79,9 +86,14 @@ const addCopy = () => {
   });
 };
 
+const openBan = (): void => {
+  state.banDialogOpen = !state.banDialogOpen;
+};
+
 const banned = async () => {
   if (!state.getOneNameInstrument) return 0;
   await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
+  state.banDialogOpen = false;
 };
 </script>
 

@@ -115,11 +115,11 @@ const state = reactive({
   loader: false,
   material: null,
   materialCategory: [
-  'Все',
-  'Материалы для деталей',
-  'Покупные детали',
-  'Расходные материалы'
-    ],
+    'Все',
+    'Материалы для деталей',
+    'Покупные детали',
+    'Расходные материалы'
+  ],
 
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),

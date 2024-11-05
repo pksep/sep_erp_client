@@ -21,7 +21,7 @@
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="banned">
+      <YButton size="small" :disabled="state.isDisabled" @click="openBan">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -29,6 +29,12 @@
       </YButton>
     </div>
   </main>
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.equipment?.name"
+    @ban="banned"
+  />
+
 </template>
 
 <script setup lang="ts">
@@ -38,6 +44,7 @@ import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
+import BanDialog from '@/UI/BanDialog';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
@@ -47,6 +54,7 @@ const state = reactive({
   itemFiles: null,
   showFile: false,
   showProviders: false,
+  banDialogOpen: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   isDisabled: true,
@@ -69,9 +77,14 @@ const copyEquipment = () => {
   router.push({ path: `/equipment/edit/true/${state.equipment.id}` });
 };
 
+const openBan = (): void => {
+  state.banDialogOpen = !state.banDialogOpen;
+};
+
 const banned = async () => {
   if (isEmpty(state.equipment)) return 0;
   await equipmentStore.banEquipment(state.equipment.id);
+  state.banDialogOpen = false;
 };
 </script>
 

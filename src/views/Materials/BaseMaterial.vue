@@ -43,7 +43,7 @@
           size="small"
           type="primary"
           :disabled="state.isDisabled"
-          @click="banMaterial"
+          @click="openBan"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="archive" />
@@ -54,6 +54,11 @@
     </section>
     <Loader v-if="state.loader" />
   </main>
+   <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.material?.name"
+    @ban="banMaterial"
+  />
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
@@ -62,6 +67,7 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
+import BanDialog from '@/UI/BanDialog';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -70,6 +76,7 @@ const router = useRouter();
 const state = reactive({
   material: null,
   loader: false,
+  banDialogOpen: false,
   isDisabled: true,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
@@ -94,6 +101,10 @@ const createCopy = () => {
   });
 };
 
+const openBan = (): void => {
+  state.banDialogOpen = !state.banDialogOpen;
+};
+
 const banMaterial = async () => {
   if (!state.material.id) return 0;
 
@@ -101,6 +112,7 @@ const banMaterial = async () => {
   const res = await materialStore.bannedMaterial(state.material.id);
   if (!res) return showMessage('', 'Произошла ошибка', 'e');
   showMessage('', 'Материал перемещен в архив', 's');
+  state.banDialogOpen = false;
   state.loader = false;
 };
 </script>

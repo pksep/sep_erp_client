@@ -101,3 +101,8 @@ export interface ISearchProps {
 export interface ISelectObjectProps {
   selectIsMany?: boolean;
 }
+
+export interface IBanDialogProps {
+    dialogOpen: boolean;
+    name?: string;
+}
