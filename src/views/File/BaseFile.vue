@@ -83,10 +83,10 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <BanDialog
-    :dialogOpen="state.banDialogOpen"
-    :name="state.itemFiles?.name"
-    @ban="banned"
-  />
+      :dialogOpen="state.banDialogOpen"
+      :name="state.itemFiles?.name"
+      @ban="banned"
+    />
   </main>
 </template>
 <script setup lang="ts">
@@ -189,7 +189,7 @@ const editFile = () => {
 const changeBanned = () => {
   if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
 
-  console.log('itemFiles: ',state.itemFiles.id)
+  console.log('itemFiles: ', state.itemFiles.id);
   state.banDialogOpen = !state.banDialogOpen;
 };
 

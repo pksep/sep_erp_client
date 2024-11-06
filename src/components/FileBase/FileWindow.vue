@@ -47,7 +47,11 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { fileWindowTypes, currentParams } from './enums/enums';
 import { useFilesStore } from '@/stores/files';
-import { filterOptions, FileType, FileCategory } from '@sep-erp-server/zod-shared';
+import {
+  filterOptions,
+  FileType,
+  FileCategory
+} from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeTypeFilter']);
@@ -115,7 +119,7 @@ const changeParams = async (type, val): Promise<void> => {
 
   if (type === 'typeFilter') {
     state.filterOptions.typeFilter = getType(val) === 'all' ? '' : getType(val);
-    console.log(state.filterOptions.typeFilter)
+    console.log(state.filterOptions.typeFilter);
   }
 
   emit('changeTypeFilter', state.filterOptions.typeFilter);
