@@ -75,36 +75,8 @@ test.describe.serial('Buyer Management Tests', () => {
       .fill(email);
     await page.locator('textarea').fill(describeTextarea);
 
-    // await page.locator('[data-testid="btn-status.btn-black"]').click();
     await page.waitForTimeout(2000);
     await page.getByRole('button', { name: 'Сохранить' }).click();
-
-    // const warningMessageLocator = page.locator('.mesmessage-folder-block');
-
-    // await warningMessageLocator.waitFor({ state: 'visible', timeout: 5000 });
-
-    // const isVisible = await warningMessageLocator.isVisible();
-    // if (!isVisible) {
-    //   throw new Error(
-    //     'Тест завершен провалом: элемент с предупреждением не виден.'
-    //   );
-    // }
-
-    // const warningText = await warningMessageLocator.textContent();
-
-    // if (!warningText) {
-    //   throw new Error(
-    //     'Тест завершен провалом: текст предупреждения не найден.'
-    //   );
-    // }
-
-    // if (warningText.includes('Предупреждение')) {
-    //   console.log('Предупреждение успешно получено:', warningText);
-    // } else {
-    //   throw new Error(
-    //     `Тест завершен провалом: ожидалось "Предупреждение", но получено: ${warningText}`
-    //   );
-    // }
   });
 
   test('Проверяем что таблица не пустая и редактируем пользователя', async ({
@@ -120,9 +92,13 @@ test.describe.serial('Buyer Management Tests', () => {
     await page.getByPlaceholder('Поиск по наименованиям и ИНН').click();
     await page
       .getByPlaceholder('Поиск по наименованиям и ИНН')
-      .fill('Тестовый покупатель');
+      .fill(testNameBuyer);
     await page.getByPlaceholder('Поиск по наименованиям и ИНН').press('Enter');
-    await page.getByRole('cell', { name: 'Тестовый покупатель!' }).click();
+    await page
+      .getByRole('row', { name: testNameBuyer, exact: true })
+      .getByRole('cell')
+      .click();
+    await page.getByRole('cell', { name: testNameBuyer }).first().click();
 
     await page.getByRole('button', { name: 'Редактировать' }).click();
     await page.waitForTimeout(500);
@@ -199,44 +175,45 @@ test.describe.serial('Buyer Management Tests', () => {
   test('Перемещаем в архив и проверяем что в таблице искомых значений стало меньше.', async ({
     page
   }) => {
+    const element = await page.locator(
+      'input[placeholder="Поиск по наименованиям и ИНН"]'
+    );
+
     await page.route('**/api/buyer/pagination', async route => {
       const response = await route.fetch();
       expect(response.status()).toBe(201);
       await route.fulfill({ response });
     });
 
-    const rows = page.locator('.provider_table tr');
+    const rows = page.locator('.scroll-table tr');
     const rowCount = await rows.count();
     expect(rowCount).toBeGreaterThan(3);
 
+    await element.fill(testNameBuyer);
+    await page.getByPlaceholder('Поиск по наименованиям и ИНН').press('Enter');
     await page
-      .locator('input[placeholder="Поиск по наименованиям и ИНН"]')
-      .fill(testNameBuyer);
-    await page.keyboard.press('Enter');
+      .getByRole('row', { name: testNameBuyer, exact: true })
+      .getByRole('cell')
+      .click();
 
-    await page.waitForResponse('**/api/buyer/pagination');
-
-    const buyerRow = page.locator('.provider_table').getByText(testNameBuyer);
-    if (await buyerRow.isVisible()) {
-      console.log('Значение найдено:', await buyerRow.textContent());
-      await page
-        .getByRole('heading', { name: 'Подробная информация о покупателе' })
-        .click();
-      await page.locator('.td-row').getByText(testNameBuyer).click();
-    }
-
-    const initialCount = await page.locator('.provider_table tbody tr').count();
+    const initialCount = await page.locator('.scroll-table tbody tr').count();
     console.log('Начальное количество строк:', initialCount);
 
     await page.getByRole('button', { name: 'В архив' }).click();
 
+    await element.scrollIntoViewIfNeeded();
+
+    await page.getByPlaceholder('Поиск по Наименованию').focus();
+    await page.getByPlaceholder('Поиск по Наименованию').click();
+    await element.fill(testNameBuyer);
+
+    await page.getByPlaceholder('Поиск по наименованиям и ИНН').press('Enter');
     await page
-      .locator('input[placeholder="Поиск по наименованиям и ИНН"]')
-      .fill(testNameBuyer);
-    await page.keyboard.press('Enter');
+      .getByRole('row', { name: testNameBuyer, exact: true })
+      .getByRole('cell');
 
     await page.waitForResponse('**/api/buyer/pagination');
-    const newCount = await page.locator('.provider_table tbody tr').count();
+    const newCount = await page.locator('.scroll-table tbody tr').count();
     expect(newCount).toBe(initialCount - 1);
     console.log(
       `Количество искомых значений в таблице уменьшилось с ${initialCount} на ${newCount}`
