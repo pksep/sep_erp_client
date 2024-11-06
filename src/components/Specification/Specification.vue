@@ -1,10 +1,11 @@
 <template>
   <div class="specification">
-    <h3 class="specification__heading">Спецификация</h3>
+     <h3 class="specification__heading">{{ props.title }}</h3>
     <div class="specification__btns">
       <YButton
         v-if="props.typeIzd"
         class="specification__btns-full"
+        size="small"
         type="outline"
         @click="openModalComplect"
       >
@@ -13,6 +14,7 @@
       <YButton
         class="specification__btns-adding"
         v-if="!props.isShortInformation"
+        size="small"
         @click="state.specificationDialog = true"
       >
         <template v-slot:left-icon>
@@ -91,7 +93,8 @@ const ModalCbed = defineAsyncComponent(
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
-  isShortInformation: false
+  isShortInformation: false,
+  title: 'Спецификация'
 });
 
 const refTableSpecification = ref(null);

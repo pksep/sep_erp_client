@@ -4,6 +4,7 @@ interface ITableSpecification {
 }
 
 export interface ISpecificationProps {
+  title?: string;
   tableSpecification?: ITableSpecification[] | ITableSpecification;
   izd?: any;
   typeIzd?: 'cbed' | 'izd';

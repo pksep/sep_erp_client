@@ -54,6 +54,7 @@
               </YButton>
             </div>
             <Specification
+              title="Спецификация Изделия"
               :isShortInformation="true"
               :key="state.selectedProduct.id"
               :tableSpecification="state.tableSpecification"
@@ -129,10 +130,10 @@
               />
             </div>
             <div class="short-information__btns-last">
-              <YButton type="outline" @click="showModalNode"
+              <YButton size="small" type="outline" @click="showModalNode"
                 >Принадлежность
               </YButton>
-              <YButton type="outline">Себестоимость</YButton>
+              <YButton size="small" type="outline">Себестоимость</YButton>
             </div>
           </section>
         </YScroll>
@@ -305,6 +306,10 @@ watch(
   font-weight: 400;
 }
 
+.short-information__media {
+    margin-bottom: -5px;
+}
+
 .short-information__characteristic-border {
   border: 0.5px solid var(--grey3);
   border-radius: 15px;
@@ -329,6 +334,7 @@ watch(
   & .short-information__characteristic-title {
     padding: 8px 11.5px;
     background: var(--blue9);
+    font-size: 14px;
     border-right: 0.5px solid var(--grey3);
     font-weight: bold;
     color: #1d2433;

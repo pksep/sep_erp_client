@@ -47,6 +47,7 @@
     />
     <YButton
       class="table-document__btn"
+      size="small"
       @click="printDoc"
       :disabled="
         !(Object.values(state.checked).includes(true) || state.allChecked)

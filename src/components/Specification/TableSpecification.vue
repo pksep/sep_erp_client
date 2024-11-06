@@ -4,7 +4,7 @@
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored">№</th>
-          <th class="table-yui-kit__th colored">Артикул</th>
+          <th class="table-yui-kit__th colored">Обозначение</th>
           <th class="table-yui-kit__th colored">Наименование</th>
           <th class="table-yui-kit__th colored">Ед.</th>
           <th class="table-yui-kit__th colored">Кол-вл</th>
@@ -79,7 +79,6 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 div.table-yui-kit__border {
   --margin-bottom: 0px;
-  margin-top: 12px;
   margin-bottom: var(--margin-bottom) !important;
   overflow: clip !important;
   width: 31.5vw;
