@@ -90,12 +90,13 @@ const dbPushFile = file => {
   emit('dbPushFile', file);
 };
 
-const fetchFiles = async filterOption => {
+const fetchFiles = async filterOptions => {
+  console.log('filterOptionsFn:', filterOptions)
   filesStore.fetchFilesByParams({
     ban: state.nowType === 'ban' ? true : false,
     searchString: state.searchData,
     page: state.currentPage,
-    filterOption
+    filterOptions
   });
 };
 
@@ -123,6 +124,9 @@ const changeParams = async (type, val): Promise<void> => {
   state.currentPage = 1;
   state.searchData = '';
   filesStore.clearAllFiles();
+
+  console.log('filterOptionObject:', state.filterOptions)
+
   await fetchFiles(state.filterOptions);
   state.loader = false;
 };
@@ -133,14 +137,14 @@ const keySearch = async str => {
   filesStore.clearAllFiles();
   state.searchData = str;
 
-  await fetchFiles();
+  await fetchFiles(state.filterOption);
   state.loader = false;
 };
 
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage++;
-  const res = await fetchFiles();
+  const res = await fetchFiles(state.filterOption);
   state.loader = false;
   return res;
 };
@@ -165,9 +169,9 @@ const callPagination = event => {
 onMounted(async () => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
-  await getType('all');
+  // await getType('all');
   filesStore.clearAllFiles();
-  await fetchFiles();
+  await fetchFiles(state.filterOptions);
   state.loader = false;
 });
 </script>
