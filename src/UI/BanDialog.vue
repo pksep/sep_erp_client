@@ -1,0 +1,82 @@
+<template>
+  <YDialog
+    :open="state.banDialogOpen"
+    width="492px"
+    class="dialog-ban"
+    @close="state.banDialogOpen = false"
+  >
+    <h3 class="dialog-ban__title">Архив</h3>
+    <span class="dialog-ban__text">
+      Вы уверены, что хотите перенести в архив "{{ props.name }}"?
+    </span>
+    <div class="dialog-ban__buttons">
+      <YButton type="secondary" @click="state.banDialogOpen = false">
+        Нет
+      </YButton>
+      <YButton type="primary" @click="ban"> Да </YButton>
+    </div>
+  </YDialog>
+</template>
+
+<script setup lang="ts">
+import { reactive, watch } from 'vue';
+import type { IBanDialogProps } from './interfaces/interfaces';
+
+const emits = defineEmits(['ban']);
+
+const props = withDefaults(defineProps<IBanDialogProps>(), {
+  dialogOpen: false
+});
+
+const state = reactive({
+  banDialogOpen: false
+});
+
+watch(
+  () => props.dialogOpen,
+  () => {
+    state.banDialogOpen = props.dialogOpen;
+  }
+);
+
+const ban = (): void => {
+  emits('ban');
+};
+</script>
+
+<style scoped>
+.dialog-ban {
+  background: var(--white) !important;
+}
+
+:global(.dialog-ban > .dialog-yui-kit__dialog-content) {
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dialog-ban__buttons {
+  display: grid;
+  grid-auto-flow: column;
+  margin-top: 5px;
+  gap: 10px;
+}
+
+.dialog-ban__buttons .button-yui-kit {
+  display: grid;
+  justify-items: center;
+  width: 170px;
+}
+
+.dialog-ban__title {
+  font-weight: bold;
+  font-size: 20px;
+  margin: 0;
+}
+
+.dialog-ban__text {
+  color: var(--text-grey);
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+}
+</style>

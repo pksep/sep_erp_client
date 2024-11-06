@@ -47,6 +47,7 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { fileWindowTypes, currentParams } from './enums/enums';
 import { useFilesStore } from '@/stores/files';
+import { filterOptions, FileType, FileCategory } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeTypeFilter']);
@@ -57,17 +58,17 @@ const state = reactive({
   nowType: 'all',
   searchFileType: '',
   filterOptions: {
-    category: '',
-    typeFilter: ''
-  },
+    category: null,
+    typeFilter: null
+  } as filterOptions,
   categoriesMap: {
-    [currentParams.base]: 'Фильтрация по типу',
-    [currentParams.media]: 'Медиа (тип МД)',
-    [currentParams.constDoc]: 'Конструкторская документация (тип КД)',
-    [currentParams.sketch]: 'Чертежи (тип ЧЖ)',
-    [currentParams.dxf]: 'DXF',
-    [currentParams.pdf]: 'PDF',
-    [currentParams.relDoc]: 'Сопутствующие документы (тип СД)'
+    '': 'Фильтрация по типу',
+    [FileType.MD]: 'Медиа (тип МД)',
+    [FileType.KD]: 'Конструкторская документация (тип КД)',
+    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+    [FileType.DXF]: 'DXF',
+    [FileType.PDF]: 'PDF',
+    [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
   currentParam: '',
   loader: false,
@@ -91,7 +92,6 @@ const dbPushFile = file => {
 };
 
 const fetchFiles = async filterOptions => {
-  console.log('filterOptionsFn:', filterOptions)
   filesStore.fetchFilesByParams({
     ban: state.nowType === 'ban' ? true : false,
     searchString: state.searchData,
@@ -100,12 +100,12 @@ const fetchFiles = async filterOptions => {
   });
 };
 
-const getCategory = (item: string): currentParams =>
+const getCategory = (item: string): FileType =>
   Object.keys(state.categoriesMap).find(
     key => state.categoriesMap[key] === item
   );
 
-const getType = (index: number): fileWindowTypes =>
+const getType = (index: number): fileWindowTypes | FileCategory =>
   Object.values(fileWindowTypes)[index];
 
 const changeParams = async (type, val): Promise<void> => {
@@ -114,7 +114,8 @@ const changeParams = async (type, val): Promise<void> => {
   }
 
   if (type === 'typeFilter') {
-    state.filterOptions.typeFilter = getType(val);
+    state.filterOptions.typeFilter = getType(val) === 'all' ? '' : getType(val);
+    console.log(state.filterOptions.typeFilter)
   }
 
   emit('changeTypeFilter', state.filterOptions.typeFilter);
@@ -124,8 +125,6 @@ const changeParams = async (type, val): Promise<void> => {
   state.currentPage = 1;
   state.searchData = '';
   filesStore.clearAllFiles();
-
-  console.log('filterOptionObject:', state.filterOptions)
 
   await fetchFiles(state.filterOptions);
   state.loader = false;
@@ -144,7 +143,7 @@ const keySearch = async str => {
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage++;
-  const res = await fetchFiles(state.filterOption);
+  const res = await fetchFiles(state.filterOptions);
   state.loader = false;
   return res;
 };
@@ -169,7 +168,6 @@ const callPagination = event => {
 onMounted(async () => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
-  // await getType('all');
   filesStore.clearAllFiles();
   await fetchFiles(state.filterOptions);
   state.loader = false;

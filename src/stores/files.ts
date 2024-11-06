@@ -21,8 +21,10 @@ export const useFilesStore = defineStore('files', {
         },
         body: JSON.stringify(data)
       });
+
       if (!res.ok) return false;
       const result = await res.json();
+      console.log('fetchResult:', result)
       this.updateFilesByParam(result);
     },
 
@@ -48,10 +50,6 @@ export const useFilesStore = defineStore('files', {
     },
 
     async bannedFiles({ id, unpin = false }) {
-      if (!unpin) {
-        return { type: 'w', message: 'Операция отменена' };
-      }
-
       const res = await Req(`api/documents/${id}/${unpin}`, {
         method: 'delete'
       });
@@ -62,13 +60,12 @@ export const useFilesStore = defineStore('files', {
         return { type: 'e', message: 'Произошла ошибка при изменении' };
       }
       if (content.ban) {
-            return { type: 's', message: 'Файл отправлен в архив' };
+        return { type: 's', message: 'Файл отправлен в архив' };
       }
-      return { type: 's', message: 'Файл возвращен из архива' };
     },
 
     async fetchFileById(id) {
-      const res = await Req(`api/documents/${id}`);
+      const res = await Req(`api/documents/${id}/false`);
 
       const result = await res.json();
       if (!res.ok) return false;

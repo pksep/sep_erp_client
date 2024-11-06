@@ -82,12 +82,11 @@
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ModalPromptMini
-      v-if="state.promtKeys"
-      :text="'Открепить файл от всех объектов?'"
-      :key="state.promtKeys"
-      @unmount="unmount_promt"
-    />
+    <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.itemFiles?.name"
+    @ban="banned"
+  />
   </main>
 </template>
 <script setup lang="ts">
@@ -95,13 +94,13 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
-import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
+import BanDialog from '@/UI/BanDialog';
 import { fileWindowTypes } from '@/components/FileBase/enums/enums';
 
 const filesStore = useFilesStore();
@@ -121,7 +120,7 @@ const state = reactive({
   nodeTableKey: random(10, 999),
   isDisabled: true,
   showMiniModal: false,
-  promtKeys: null,
+  banDialogOpen: false,
   isUnpin: false,
 
   hasAcess: computed(() =>
@@ -143,15 +142,14 @@ const unmount = res => {
   showMessage('', res.message, res.type);
 };
 
-const unmount_promt = async res => {
-  state.isUnpin = res;
+const banned = async () => {
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
-    unpin: state.isUnpin
+    unpin: state.banDialogOpen
   });
 
   showMessage('', result.message, result.type);
-  state.promtKeys = false;
+  state.banDialogOpen = false;
 };
 
 const changeBannedFilterType = (val: fileWindowTypes): fileWindowTypes => {
@@ -191,7 +189,8 @@ const editFile = () => {
 const changeBanned = () => {
   if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
 
-  state.promtKeys = random(1, 999);
+  console.log('itemFiles: ',state.itemFiles.id)
+  state.banDialogOpen = !state.banDialogOpen;
 };
 
 const exitModalAttach = () => {
