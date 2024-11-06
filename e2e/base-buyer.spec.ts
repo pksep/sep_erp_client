@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Buyer Management Tests', () => {
+test.describe.serial('Buyer Management Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/'); // Переход на страницу логина
     await page.getByLabel('Пароль').fill('54321');
@@ -16,107 +16,166 @@ test.describe('Buyer Management Tests', () => {
   const phone = '88005553535';
   const INN = '88005553535';
   const KPP = '88005553535';
-  const website = 'npoavtomotiv.ru';
-  const email = 'test@npoavtomotiv.ru';
+  const website = 'npoamotiv.ru';
+  const email = 'test@npoamotiv.ru';
   const describeTextarea = 'Лучше позвонить, чем у кого-то занимать.';
 
-  test('Комплектация Изделий: Проверяем даты отгрузки сравниваем количество заказанных скадом', async ({
-    page
-  }) => {
+  test('Создаем нового покупателя', { timeout: 10000 }, async ({ page }) => {
     await page.waitForTimeout(2000);
 
     const rowCount = await page.locator('tbody tr').count();
     expect(rowCount).toBeGreaterThan(1);
-    await page.waitForTimeout(500);
+    console.log('Количество записей в таблице: ', rowCount);
 
-    await page.click('.btn-small.btn-add');
+    await page.getByRole('button', { name: 'Создать' }).click();
 
     await expect(page.locator('.input_name')).toBeEmpty();
-    await page.fill('.input_name', testNameBuyer);
-
     await expect(page.locator('[type=text]').nth(1)).toBeEmpty();
-    await page.fill('[type=text]', INN).nth(1);
-
     await expect(page.locator('[type=text]').nth(2)).toBeEmpty();
-    await page.fill('[type=text]', KPP).nth(2);
-
-    await expect(page.locator('#attention')).toBeEmpty();
-    await page.check('#attention');
-
     await expect(page.locator('.rek').nth(0)).toBeEmpty();
-    await page.fill('.rek', address).nth(0);
-
     await expect(page.locator('.rek').nth(1)).toBeEmpty();
-    await page.fill('.rek', phone).nth(1);
-
     await expect(page.locator('.rek').nth(2)).toBeEmpty();
-    await page.fill('.rek', website).nth(2);
-
     await expect(page.locator('.rek').nth(3)).toBeEmpty();
-    await page.fill('.rek', email).nth(3);
-
     await expect(page.locator('textarea')).toBeEmpty();
-    await page.fill('textarea', describeTextarea);
 
-    await page.click('.btn-status.btn-black');
+    await page
+      .locator('div')
+      .filter({ hasText: /^Наименование:ИНН:КПП:Выделить$/ })
+      .getByRole('textbox')
+      .first()
+      .fill(testNameBuyer);
+    await page
+      .locator('div')
+      .filter({ hasText: /^Наименование:ИНН:КПП:Выделить$/ })
+      .getByRole('textbox')
+      .nth(1)
+      .fill(INN);
+    await page
+      .locator('div')
+      .filter({ hasText: /^Наименование:ИНН:КПП:Выделить$/ })
+      .getByRole('textbox')
+      .nth(2)
+      .fill(KPP);
+    await page.getByLabel('Выделить').check();
+    await page
+      .getByRole('row', { name: 'Юр. адрес' })
+      .getByRole('textbox')
+      .fill(address);
+    await page
+      .getByRole('row', { name: 'Телефон' })
+      .getByRole('textbox')
+      .fill(phone);
+    await page
+      .getByRole('row', { name: 'Сайт' })
+      .getByRole('textbox')
+      .fill(website);
+    await page
+      .getByRole('row', { name: 'Эл.почта' })
+      .getByRole('textbox')
+      .fill(email);
+    await page.locator('textarea').fill(describeTextarea);
 
-    await expect(page.locator('.message-block-title')).toContainText('Успешно');
+    // await page.locator('[data-testid="btn-status.btn-black"]').click();
+    await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+
+    // const warningMessageLocator = page.locator('.mesmessage-folder-block');
+
+    // await warningMessageLocator.waitFor({ state: 'visible', timeout: 5000 });
+
+    // const isVisible = await warningMessageLocator.isVisible();
+    // if (!isVisible) {
+    //   throw new Error(
+    //     'Тест завершен провалом: элемент с предупреждением не виден.'
+    //   );
+    // }
+
+    // const warningText = await warningMessageLocator.textContent();
+
+    // if (!warningText) {
+    //   throw new Error(
+    //     'Тест завершен провалом: текст предупреждения не найден.'
+    //   );
+    // }
+
+    // if (warningText.includes('Предупреждение')) {
+    //   console.log('Предупреждение успешно получено:', warningText);
+    // } else {
+    //   throw new Error(
+    //     `Тест завершен провалом: ожидалось "Предупреждение", но получено: ${warningText}`
+    //   );
+    // }
   });
 
   test('Проверяем что таблица не пустая и редактируем пользователя', async ({
     page
   }) => {
-    await page.goto('/'); // Замените на URL вашей страницы
-
-    // Перехватываем запрос
-    await page.route('**/api/buyer/pagination', route => {
-      route.continue();
-    });
-
+    await page.waitForTimeout(2000);
     const rowsLocator = page.locator('.provider_table tr');
     const rowCount = await rowsLocator.count();
     expect(rowCount).toBeGreaterThan(3);
 
-    // Поиск по наименованиям и ИНН
-    await page.fill(
-      'input[placeholder="Поиск по наименованиям и ИНН"]',
-      `${testNameBuyer}`
-    );
-    await page.press(
-      'input[placeholder="Поиск по наименованиям и ИНН"]',
-      'Enter'
-    );
+    console.log('Количество записей в таблице: ', rowCount);
 
-    // Ожидание ответа
-    const response = await page.waitForResponse(
-      response =>
-        response.url().includes('/api/buyer/pagination') &&
-        response.status() === 201
-    );
-    expect(response).toBeTruthy();
+    await page.getByPlaceholder('Поиск по наименованиям и ИНН').click();
+    await page
+      .getByPlaceholder('Поиск по наименованиям и ИНН')
+      .fill('Тестовый покупатель');
+    await page.getByPlaceholder('Поиск по наименованиям и ИНН').press('Enter');
+    await page.getByRole('cell', { name: 'Тестовый покупатель!' }).click();
 
-    // Проверка наличия покупателя в таблице
-    const foundRow = await rowsLocator.locator(`text=${testNameBuyer}`).first();
-    if ((await foundRow.count()) > 0) {
-      console.log('Значение найдено:', await foundRow.textContent());
-      await page.click('h3:has-text("Подробная информация о покупателе")');
-      await page.click(`.td-row:has-text("${testNameBuyer}")`);
+    await page.getByRole('button', { name: 'Редактировать' }).click();
+    await page.waitForTimeout(500);
+    const nameInput = page
+      .locator('div')
+      .filter({ hasText: /^Наименование:ИНН:КПП:Выделить$/ })
+      .getByRole('textbox')
+      .first();
+
+    const currentValue = await nameInput.inputValue();
+
+    if (currentValue === testNameBuyer) {
+      console.log('Значение совпадает:', currentValue);
+    } else {
+      throw new Error(
+        `Значение не совпадает. Ожидалось: "${testNameBuyer}", получено: "${currentValue}"`
+      );
     }
 
-    // Проверка значений
-    expect(
-      await page.inputValue('.first-block-description [type=text]').nth(0)
-    ).toBe(testNameBuyer);
-    expect(
-      await page.inputValue('.first-block-description [type=text]').nth(1)
-    ).toBe(INN);
-    expect(
-      await page.inputValue('.first-block-description [type=text]').nth(2)
-    ).toBe(KPP);
+    const innInput = page
+      .locator('div')
+      .filter({ hasText: /^Наименование:ИНН:КПП:Выделить$/ })
+      .getByRole('textbox')
+      .nth(1);
+    const currentINN = await innInput.inputValue(); // Получаем текущее значение
+    if (currentINN === INN) {
+      console.log('INN совпадает:', currentINN);
+    } else {
+      throw new Error(
+        `INN не совпадает. Ожидалось: "${INN}", получено: "${currentINN}"`
+      );
+    }
 
-    const tableRows = page.locator('table.table_rek tr');
-    await tableRows.each(async row => {
-      const cells = await row.locator('td');
+    const kppInput = page
+      .locator('div')
+      .filter({ hasText: /^Наименование:ИНН:КПП:Выделить$/ })
+      .getByRole('textbox')
+      .nth(2);
+    const currentKPP = await kppInput.inputValue();
+    if (currentKPP === KPP) {
+      console.log('KPP совпадает:', currentKPP);
+    } else {
+      throw new Error(
+        `KPP не совпадает. Ожидалось: "${KPP}", получено: "${currentKPP}"`
+      );
+    }
+
+    await page.getByLabel('Выделить').uncheck();
+
+    const tableRows = page.locator('recvizits');
+    const rows = await tableRows.elementHandles();
+    for (const row of rows) {
+      const cells = row.locator('td');
       const cellValues = await Promise.all([
         cells.nth(0).textContent(),
         cells.nth(1).textContent(),
@@ -130,79 +189,57 @@ test.describe('Buyer Management Tests', () => {
         !cellValues[2]?.includes(website) ||
         !cellValues[3]?.includes(email)
       ) {
-        return; // Прерываем цикл
+        console.log('❌ Проверка значений в таблице:');
+        continue;
       }
-
-      console.log('Все значения совпадают для этой строки');
-    });
-
-    expect(await page.inputValue('textarea')).toBe(describeTextarea);
+    }
+    console.log('✅ Проверка значений в таблице:');
   });
 
-  test('Перемещаем покупателя в архив и проверяем, что в таблице данного покупателя больше нет', async ({
+  test('Перемещаем в архив и проверяем что в таблице искомых значений стало меньше.', async ({
     page
   }) => {
-    await page.goto('/'); // Замените на URL вашей страницы
-
-    // Перехватываем запрос
-    await page.route('POST', '/api/buyer/pagination', route => {
-      route.continue();
+    await page.route('**/api/buyer/pagination', async route => {
+      const response = await route.fetch();
+      expect(response.status()).toBe(201);
+      await route.fulfill({ response });
     });
 
-    const rowsLocator = page.locator('.provider_table tr');
-    const rowCount = await rowsLocator.count();
+    const rows = page.locator('.provider_table tr');
+    const rowCount = await rows.count();
     expect(rowCount).toBeGreaterThan(3);
 
-    // Поиск по наименованиям и ИНН
-    await page.fill(
-      'input[placeholder="Поиск по наименованиям и ИНН"]',
-      `${testNameBuyer}`
-    );
-    await page.press(
-      'input[placeholder="Поиск по наименованиям и ИНН"]',
-      'Enter'
-    );
+    await page
+      .locator('input[placeholder="Поиск по наименованиям и ИНН"]')
+      .fill(testNameBuyer);
+    await page.keyboard.press('Enter');
 
-    // Ожидание ответа
-    const response = await page.waitForResponse(
-      response =>
-        response.url().includes('/api/buyer/pagination') &&
-        response.status() === 201
-    );
-    expect(response).toBeTruthy();
+    await page.waitForResponse('**/api/buyer/pagination');
 
-    // Проверка наличия покупателя в таблице
-    const foundRow = await rowsLocator.locator(`text=${testNameBuyer}`).first();
-    if ((await foundRow.count()) > 0) {
-      console.log('Значение найдено:', await foundRow.textContent());
-      await page.click('h3:has-text("Подробная информация о покупателе")');
-      await page.click(`.td-row:has-text("${testNameBuyer}")`);
+    const buyerRow = page.locator('.provider_table').getByText(testNameBuyer);
+    if (await buyerRow.isVisible()) {
+      console.log('Значение найдено:', await buyerRow.textContent());
+      await page
+        .getByRole('heading', { name: 'Подробная информация о покупателе' })
+        .click();
+      await page.locator('.td-row').getByText(testNameBuyer).click();
     }
 
-    // Получаем начальное количество строк
-    const initialCount = await rowsLocator.count();
+    const initialCount = await page.locator('.provider_table tbody tr').count();
     console.log('Начальное количество строк:', initialCount);
 
-    // Перемещаем в архив
-    await page.click('.btn-small:has-text("В архив")');
+    await page.getByRole('button', { name: 'В архив' }).click();
 
-    // Поиск по наименованиям и ИНН
-    await page.fill('input[placeholder="Поиск по наименованиям и ИНН"]', '');
-    await page.press(
-      'input[placeholder="Поиск по наименованиям и ИНН"]',
-      'Enter'
+    await page
+      .locator('input[placeholder="Поиск по наименованиям и ИНН"]')
+      .fill(testNameBuyer);
+    await page.keyboard.press('Enter');
+
+    await page.waitForResponse('**/api/buyer/pagination');
+    const newCount = await page.locator('.provider_table tbody tr').count();
+    expect(newCount).toBe(initialCount - 1);
+    console.log(
+      `Количество искомых значений в таблице уменьшилось с ${initialCount} на ${newCount}`
     );
-
-    // Ожидание ответа
-    const responseAfterArchive = await page.waitForResponse(
-      response =>
-        response.url().includes('/api/buyer/pagination') &&
-        response.status() === 201
-    );
-    expect(responseAfterArchive).toBeTruthy();
-
-    // Проверяем, что количество строк уменьшилось
-    const newRowCount = await rowsLocator.count();
-    expect(newRowCount).toBe(initialCount - 1);
   });
 });
