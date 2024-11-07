@@ -6,13 +6,13 @@
         <div>
           <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
             <h3>Отметка о передачи набора на сборку № {{ inx + 1 }}</h3>
-            <p>
+            <p c>
               <strong>Наименование: </strong>
-              <span>{{ item?.cbed?.name }}</span>
+              <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
             <p>
               <strong>Обозначение: </strong>
-              <span>{{ item?.cbed?.designation }}</span>
+              <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
             <p>
@@ -32,12 +32,14 @@
 
             <table>
               <thead>
-                <td>№</td>
-                <td>№ Набора</td>
-                <td>Кол-во в наборе</td>
-                <td>Передано на сборку</td>
-                <td>Получатель</td>
-                <td>Выделить</td>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Получатель</td>
+                  <td>Выделить</td>
+                </tr>
               </thead>
               <tbody>
                 <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">

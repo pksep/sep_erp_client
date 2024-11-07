@@ -3,7 +3,12 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 v-if="props.editIssue">Задача {{ props.editIssue.name }}</h3>
+        <h3 v-if="props.editIssue">
+          Задача
+          <span npo-copy>
+            {{ props.editIssue.name }}
+          </span>
+        </h3>
         <h3 v-else>Новая задача № от {{ dataReturn() }}</h3>
         <h3>Примечание</h3>
         <textarea v-model="state.description"></textarea>
@@ -121,7 +126,7 @@
           <div class="izd_block">
             <span>Изделия, СБ, детали:</span>
             <div v-for="izd in state.izdList" :key="izd" class="izd_block_two">
-              <span class="select_span_href">{{ izd.name }}</span>
+              <span class="select_span_href" npo-copy>{{ izd.name }}</span>
               <span class="delete_span" @click="deleteIzd(izd)"
                 ><unicon
                   name="minus-square-full"
@@ -145,7 +150,7 @@
               @click="setDocs(file)"
               :key="file"
             >
-              <span class="select_span_href">{{ file.name }}</span>
+              <span class="select_span_href" npo-copy>{{ file.name }}</span>
             </div>
 
             <!-- Просматриваем временные файлы -->
@@ -156,7 +161,7 @@
                 @click="setDocs(file)"
                 :key="file"
               >
-                <span class="select_span_href">{{ file.name }}</span>
+                <span class="select_span_href" npo-copy>{{ file.name }}</span>
               </div>
             </div>
             <button
@@ -228,7 +233,6 @@
 import { random, isEmpty } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { dataFormat, photoPreloadUrl } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
@@ -237,6 +241,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, onMounted, reactive } from 'vue';
 import { useIssueStore } from '@/stores/issue';
 import { IModalAddIssueProps } from '@/components/Issue/interfaces/interfaces';
+import { dataFormat, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();

@@ -1,7 +1,7 @@
 <template>
   <div class="main">
     <h3>Заказано / в пути</h3>
-    <div v-if="state.getAllMaterials.length || state.getWorkings.length">
+    <div v-if="state.getAllMaterials.length || state.getStockOrders.length">
       <div
         class="scroll-table table_material"
         v-if="state.getAllMaterials.length"
@@ -9,80 +9,88 @@
         <TableObjects @unmount="unmount_table" />
 
         <table>
-          <tr>
-            <th>№</th>
-            <th>Наименование</th>
-            <th>ЕИ</th>
-            <th style="width: 10px">Планируемый приход</th>
-            <th>Дата прихода</th>
-            <th style="width: 120px">
-              План. остаток после план прихода и план. расхода
-            </th>
-            <th>Поставщик</th>
-            <th>№ счета</th>
-          </tr>
-          <tr
-            v-for="(subtypeMaterial, inx) of state.getAllMaterials"
-            :key="subtypeMaterial"
-          >
-            <td class="center">{{ (state.inxMet = inx + 1) }}</td>
-            <td
-              @click="e => setMaterial(subtypeMaterial, e.target)"
-              class="td-row"
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Наименование</th>
+              <th>ЕИ</th>
+              <th style="width: 10px">Планируемый приход</th>
+              <th>Дата прихода</th>
+              <th style="width: 120px">
+                План. остаток после план прихода и план. расхода
+              </th>
+              <th>Поставщик</th>
+              <th>№ счета</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(subtypeMaterial, inx) of state.getAllMaterials"
+              :key="subtypeMaterial"
             >
-              {{ subtypeMaterial.name }}
-            </td>
-            <td class="center" v-html="getComing(subtypeMaterial, 'ez')"></td>
-            <td class="center">{{ getComing(subtypeMaterial, 'kol') }}</td>
-            <td class="center">
-              {{
-                subtypeMaterial.dev ? subtypeMaterial.dev.date_shipments : ''
-              }}
-            </td>
-            <td class="center">{{ materialOstat(subtypeMaterial) }}</td>
-            <td>
-              {{
-                subtypeMaterial && subtypeMaterial.dev
-                  ? subtypeMaterial?.dev?.provider?.name
-                  : ''
-              }}
-            </td>
-            <td
-              @click="
-                subtypeMaterial.dev
-                  ? openCheck(subtypeMaterial.dev.documents)
-                  : false
-              "
-              class="select_span_href"
-            >
-              {{ subtypeMaterial.dev ? subtypeMaterial.dev.number_check : '' }}
-            </td>
-          </tr>
+              <td class="center">{{ (state.inxMet = inx + 1) }}</td>
+              <td
+                @click="e => setMaterial(subtypeMaterial, e.target)"
+                class="td-row"
+              >
+                {{ subtypeMaterial.name }}
+              </td>
+              <td class="center" v-html="getComing(subtypeMaterial, 'ez')"></td>
+              <td class="center">{{ getComing(subtypeMaterial, 'kol') }}</td>
+              <td class="center">
+                {{
+                  subtypeMaterial.dev ? subtypeMaterial.dev.date_shipments : ''
+                }}
+              </td>
+              <td class="center">{{ materialOstat(subtypeMaterial) }}</td>
+              <td>
+                {{
+                  subtypeMaterial && subtypeMaterial.dev
+                    ? subtypeMaterial?.dev?.provider?.name
+                    : ''
+                }}
+              </td>
+              <td
+                @click="
+                  subtypeMaterial.dev
+                    ? openCheck(subtypeMaterial.dev.documents)
+                    : false
+                "
+                class="select_span_href"
+              >
+                {{
+                  subtypeMaterial.dev ? subtypeMaterial.dev.number_check : ''
+                }}
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
 
-      <div class="scroll-table" v-if="state.getWorkings.length">
+      <div class="scroll-table" v-if="state.getStockOrders.length">
         <table>
-          <tr class="fixed_table_10">
-            <th>№</th>
-            <th>№ Заказа</th>
-            <th>Дата создания</th>
-            <th>Тип Заказа</th>
-            <th>Наименование поставщика</th>
-            <th>№ счета и Дата</th>
-            <th>Сумма, руб.</th>
-            <th>Дата прихода</th>
-            <th>Статус</th>
-            <th>Подробнее</th>
-          </tr>
-          <tbody v-for="(works, inx) of state.getWorkings" :key="works">
+          <thead>
+            <tr class="fixed_table_10">
+              <th>№</th>
+              <th>№ Заказа</th>
+              <th>Дата создания</th>
+              <th>Тип Заказа</th>
+              <th>Наименование поставщика</th>
+              <th>№ счета и Дата</th>
+              <th>Сумма, руб.</th>
+              <th>Дата прихода</th>
+              <th>Статус</th>
+              <th>Подробнее</th>
+            </tr>
+          </thead>
+          <tbody v-for="(works, inx) of state.getStockOrders" :key="works">
             <tr class="td-row" @click="setWorkers(works)">
               <td class="center">
                 {{ (state.inxWork = inx + 1 + state.inxMet) }}
               </td>
               <td class="center">{{ works.number_order }}</td>
               <!-- Номер заказа -->
-              <td class="center">{{ works.date_order }}</td>
+              <td class="center">{{ dateToFormat(works.date_order) }}</td>
               <!-- Дата заказа -->
               <td class="center bold">
                 {{ works.type == 'metall' ? 'M' : 'С' }}
@@ -90,17 +98,10 @@
               <!-- Тип Заказа -->
               <td class="center">склад</td>
               <!-- Поставщик -->
-              <td class="center">{{ works.date_order }}</td>
+              <td class="center">{{ dateToFormat(works.date_order) }}</td>
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
-              <td class="center">
-                {{
-                  returnShipmentsKolvo(works?.shipments) != '-'
-                    ? returnShipmentsKolvo(works?.shipments)
-                    : works.date_shipments
-                }}
-              </td>
               <!-- Дата прихода -->
               <td>В работе</td>
               <!-- Статус -->
@@ -163,15 +164,13 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
-import { returnShipmentsDate } from '@/utils/operation';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
-import { useWorkingStore } from '@/stores/working';
-
-const workingsStore = useWorkingStore();
+import { useStockOrderStore } from '@/stores/stock-order';
+const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
@@ -192,7 +191,7 @@ const state = reactive({
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getWorkings: computed(() => workingsStore.getWorkings)
+  getStockOrders: computed(() => stockOrderStore.getStockOrders)
 });
 
 /**
@@ -225,10 +224,6 @@ const setMaterial = (material, span) => {
   state.material = material;
 };
 
-const returnShipmentsKolvo = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
-};
-
 const getComing = (mat, type) => {
   if (!mat.dev) return 0;
   try {
@@ -259,7 +254,7 @@ onMounted(async () => {
   state.loader = true;
   materialStore.clearCascheMaterial();
   await materialStore.fetchGetAllShipmentsMaterial();
-  await workingsStore.fetchAllWorkings();
+  await stockOrderStore.fetchAllStockOrders();
   state.loader = false;
 });
 </script>

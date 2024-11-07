@@ -1,4 +1,4 @@
-import { MetalloworkingStatus } from '@/utils/metaloworking/metaloworkong.enum';
+import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
 
 export interface IModalOperationPathMetaloworkingProps {
   metaloworkingId: number;

@@ -254,6 +254,8 @@
   user-select: none;
 }
 
+
+
 table td {
   font-size: 14px;
 }
@@ -425,7 +427,7 @@ html * {
   justify-content: flex-end;
   position: fixed;
   bottom: 10px;
-  width: 1200px;
+  width: 80vh;
   background-color: #fdfdfd;
 }
 
@@ -1266,6 +1268,7 @@ textarea {
 *[npo-copy] {
   cursor: pointer;
   user-select: text;
+  white-space: pre-wrap;
 }
 
 *[npo-copy]:hover {

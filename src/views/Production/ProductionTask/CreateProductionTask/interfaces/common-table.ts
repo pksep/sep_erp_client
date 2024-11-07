@@ -1,8 +1,8 @@
-import { WorkingType } from '@/stores/enums/production-task/';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface ICommonTableProps {
   items: any[];
-  typeWorking: WorkingType;
+  typeWorking: StockOrderType;
   changePrioryIdx?: boolean;
   delitePosition?: boolean;
 }

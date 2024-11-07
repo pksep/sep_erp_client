@@ -77,185 +77,199 @@
         <div class="right-block">
           <h3>Параметры</h3>
           <table>
-            <tr>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Значение</th>
-            </tr>
-            <tr>
-              <td>Срок поставки</td>
-              <td>дн (дни)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.deliveryTime"
-                />
-              </td>
-            </tr>
-            <tr>
-              <td>Количество</td>
-              <td colspan="2">
-                <input
-                  value="1"
-                  type="checkbox"
-                  v-model="state.obj.units_measurement[0].used"
-                />
-                шт
-                <input
-                  value="2"
-                  type="checkbox"
-                  v-model="state.obj.units_measurement[1].used"
-                />
-                л
-                <input
-                  value="3"
-                  type="checkbox"
-                  v-model="state.obj.units_measurement[2].used"
-                />
-                кг
-                <input
-                  value="4"
-                  type="checkbox"
-                  v-model="state.obj.units_measurement[3].used"
-                />
-                м
-                <input
-                  value="5"
-                  type="checkbox"
-                  v-model="state.obj.units_measurement[4].used"
-                />
-                м.куб
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th>Значение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Срок поставки</td>
+                <td>дн (дни)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.deliveryTime"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>Количество</td>
+                <td colspan="2">
+                  <input
+                    value="1"
+                    type="checkbox"
+                    v-model="state.obj.units_measurement[0].used"
+                  />
+                  шт
+                  <input
+                    value="2"
+                    type="checkbox"
+                    v-model="state.obj.units_measurement[1].used"
+                  />
+                  л
+                  <input
+                    value="3"
+                    type="checkbox"
+                    v-model="state.obj.units_measurement[2].used"
+                  />
+                  кг
+                  <input
+                    value="4"
+                    type="checkbox"
+                    v-model="state.obj.units_measurement[3].used"
+                  />
+                  м
+                  <input
+                    value="5"
+                    type="checkbox"
+                    v-model="state.obj.units_measurement[4].used"
+                  />
+                  м.куб
+                </td>
+              </tr>
+            </tbody>
           </table>
           <h3>Характеристики</h3>
           <table>
-            <tr>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Значение</th>
-            </tr>
+            <thead>
+              <tr>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th>Значение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="isShowCharacteristics('length')">
+                <td>Длина (Д)</td>
+                <td>мм (миллиметр)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.characteristics['length'].znach"
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('length')">
-              <td>Длина (Д)</td>
-              <td>мм (миллиметр)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics['length'].znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('width')">
+                <td>Ширина (Ш)</td>
+                <td>мм (миллиметр)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.characteristics.width.znach"
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('width')">
-              <td>Ширина (Ш)</td>
-              <td>мм (миллиметр)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics.width.znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('height')">
+                <td>Высота (В)</td>
+                <td>мм (миллиметр)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.characteristics.height.znach"
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('height')">
-              <td>Высота (В)</td>
-              <td>мм (миллиметр)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics.height.znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('wallThickness')">
+                <td>Толщина стенки (ТС)</td>
+                <td>мм (миллиметр)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.characteristics.wallThickness.znach"
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('wallThickness')">
-              <td>Толщина стенки (ТС)</td>
-              <td>мм (миллиметр)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics.wallThickness.znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('outsideDiameter')">
+                <td>Наружный Диаметр (НД)</td>
+                <td>мм (миллиметр)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="
+                      state.obj.characteristics.outsideDiameter.znach
+                    "
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('outsideDiameter')">
-              <td>Наружный Диаметр (НД)</td>
-              <td>мм (миллиметр)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics.outsideDiameter.znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('thickness')">
+                <td>Толщина (Т)</td>
+                <td>мм (миллиметр)</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.characteristics.thickness.znach"
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('thickness')">
-              <td>Толщина (Т)</td>
-              <td>мм (миллиметр)</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics.thickness.znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('areaCrossSectional')">
+                <td>Площадь сечения (ПС)</td>
+                <td>метр. кв.</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="
+                      state.obj.characteristics.areaCrossSectional.znach
+                    "
+                  />
+                </td>
+              </tr>
 
-            <tr v-if="isShowCharacteristics('areaCrossSectional')">
-              <td>Площадь сечения (ПС)</td>
-              <td>метр. кв.</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="
-                    state.obj.characteristics.areaCrossSectional.znach
-                  "
-                />
-              </td>
-            </tr>
-
-            <tr v-if="isShowCharacteristics('density')">
-              <td>Плотность (П)</td>
-              <td>кг/м.куб.</td>
-              <td>
-                <input
-                  type="text"
-                  class="select-small"
-                  v-model.trim="state.obj.characteristics.density.znach"
-                />
-              </td>
-            </tr>
+              <tr v-if="isShowCharacteristics('density')">
+                <td>Плотность (П)</td>
+                <td>кг/м.куб.</td>
+                <td>
+                  <input
+                    type="text"
+                    class="select-small"
+                    v-model.trim="state.obj.characteristics.density.znach"
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
 
           <h3>Поставщики</h3>
 
           <table class="table_provider">
-            <tr>
-              <th style="width: 30px">
-                <unicon name="glass-tea" fill="#ee0942d0" width="15" />
-              </th>
-              <th>ИНН</th>
-              <th>Наименование</th>
-            </tr>
-            <tr v-for="prov in state.providers" :key="prov">
-              <td
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              >
-                <p class="checkbox_block_del" @click="delProvider(prov)"></p>
-              </td>
-              <td>{{ prov.inn }}</td>
-              <td>{{ prov.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th style="width: 30px">
+                  <unicon name="glass-tea" fill="#ee0942d0" width="15" />
+                </th>
+                <th>ИНН</th>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr v-for="prov in state.providers" :key="prov">
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p class="checkbox_block_del" @click="delProvider(prov)"></p>
+                </td>
+                <td>{{ prov.inn }}</td>
+                <td>{{ prov.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control" v-if="state.hasAcess" style="width: 84%">
             <button class="btn-small btn-add" @click="addProvider">
@@ -352,8 +366,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
-import { InstansMaterial } from '@/utils/enums/material';
 import { sha256 } from 'js-sha256';
+import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const route = useRoute();

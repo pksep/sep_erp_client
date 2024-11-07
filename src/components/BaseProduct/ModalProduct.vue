@@ -26,7 +26,7 @@
             >
               Медиа файлы
             </h4>
-            <MediaSlider
+           <MediaSlider
               v-if="state.selectedProduct.documents.length"
               :data="state.selectedProduct.documents"
               :key="state.selectedProduct.documents"
@@ -168,10 +168,13 @@ import Specification from '@/components/Specification/Specification';
 import { onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
-import { openInNewTab } from '@/utils/methods';
+import {
+  IzdType,
+  ModuleInclude,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { IzdType } from '../BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 

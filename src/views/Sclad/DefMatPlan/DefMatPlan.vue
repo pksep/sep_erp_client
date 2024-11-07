@@ -5,7 +5,7 @@
     <div class="table_block">
       <div style="width: 400px">
         <ShipmentList
-          :modelsInclude="['detal']"
+          :modelsInclude="[IzdType.detal]"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
           :byCustomer="['buyer']"
@@ -31,6 +31,7 @@ import { reactive } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();

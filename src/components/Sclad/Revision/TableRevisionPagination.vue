@@ -2,11 +2,13 @@
   <div class="main_container__table-content" @scroll="callPagination">
     <Loader v-if="state.loader" />
     <table class="table-base-detal">
-      <tr>
-        <th colspan="4" style="font-size: 12px">
-          Кол-во: {{ props.totalCount }}
-        </th>
-      </tr>
+      <thead>
+        <tr>
+          <th colspan="4" style="font-size: 12px">
+            Кол-во: {{ props.totalCount }}
+          </th>
+        </tr>
+      </thead>
       <tbody class="fixed_table_10">
         <tr>
           <th
@@ -36,78 +38,80 @@
           </td>
         </tr>
       </tbody>
-      <tr v-for="item in props.items" :key="item" class="td-row">
-        <td
-          v-if="props.typeObject === EntityTypes.material"
-          @click="
-            e =>
-              setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-          "
-        >
-          {{ item?.material?.name }}
-        </td>
-        <td
-          v-if="props.typeObject === EntityTypes.product"
-          @click="
-            e => {
-              clickItem({
-                item,
-                e: (e.target as HTMLElement).parentElement
-              });
-            }
-          "
-          @dblclick="
-            e =>
-              setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-          "
-        >
-          {{ item.designation }}
-        </td>
-        <td
-          v-if="props.typeObject !== EntityTypes.material"
-          @click="
-            e => {
-              clickItem({
-                item,
-                e: (e.target as HTMLElement).parentElement
-              });
-            }
-          "
-          @dblclick="
-            e =>
-              setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-          "
-        >
-          {{ item.articl || item.designation }}
-        </td>
-        <td
-          @click="
-            e => {
-              clickItem({
-                item,
-                e: (e.target as HTMLElement).parentElement
-              });
-            }
-          "
-          @dblclick="
-            e =>
-              setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-          "
-        >
-          {{ item.name }}
-          <span class="exclamation_item" v-if="item.attention">!</span>
-        </td>
-        <td class="center">{{ item?.update_kolvo || item.quantity }}</td>
-        <td class="center">
-          <div
-            class="edit_pen"
-            :contenteditable="true"
-            @keyup.enter="e => updateKolvo(item, e)"
+      <tbody>
+        <tr v-for="item in props.items" :key="item" class="td-row">
+          <td
+            v-if="props.typeObject === EntityTypes.material"
+            @click="
+              e =>
+                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
+            "
           >
-            {{ item.quantity }}
-          </div>
-        </td>
-      </tr>
+            {{ item?.material?.name }}
+          </td>
+          <td
+            v-if="props.typeObject === EntityTypes.product"
+            @click="
+              e => {
+                clickItem({
+                  item,
+                  e: (e.target as HTMLElement).parentElement
+                });
+              }
+            "
+            @dblclick="
+              e =>
+                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
+            "
+          >
+            {{ item.designation }}
+          </td>
+          <td
+            v-if="props.typeObject !== EntityTypes.material"
+            @click="
+              e => {
+                clickItem({
+                  item,
+                  e: (e.target as HTMLElement).parentElement
+                });
+              }
+            "
+            @dblclick="
+              e =>
+                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
+            "
+          >
+            {{ item.articl || item.designation }}
+          </td>
+          <td
+            @click="
+              e => {
+                clickItem({
+                  item,
+                  e: (e.target as HTMLElement).parentElement
+                });
+              }
+            "
+            @dblclick="
+              e =>
+                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
+            "
+          >
+            {{ item.name }}
+            <span class="exclamation_item" v-if="item.attention">!</span>
+          </td>
+          <td class="center">{{ item?.update_kolvo || item.quantity }}</td>
+          <td class="center">
+            <div
+              class="edit_pen"
+              :contenteditable="true"
+              @keyup.enter="e => updateKolvo(item, e)"
+            >
+              {{ item.quantity }}
+            </div>
+          </td>
+        </tr>
+      </tbody>
     </table>
 
     <ModalPromptMini
@@ -119,13 +123,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { ITableRevisionPaginationProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
 import { useMaterialStore } from '@/stores/material';
@@ -225,18 +229,13 @@ const paginationFetch = async () => {
   await updateData();
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: props.totalCount,
     allFilesLength: props.items.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.main_container__table-content',
     el: document
   });

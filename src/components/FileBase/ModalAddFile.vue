@@ -191,12 +191,12 @@
  * Кликнул на 'Перенесите сюда файлы или кликните для добавления с вашего компьютера'
  */
 
-import { photoPreloadUrl } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -222,16 +222,19 @@ const state = reactive({
 const addFiles = async (getFormData = 'pushfile') => {
   const formData = new FormData();
   const dataArr = [];
-  for (const doc of state.arrItemsFile) {
-    formData.append('document', doc);
+
+  for (const inx in state.arrItemsFile) {
+    const currentFileItem = state.arrItemsFile[inx];
+
+    formData.append('document', currentFileItem);
 
     dataArr.push({
-      type: doc.TypeDocument,
-      version: doc.VersionDocument,
-      description: doc.DescriptionDocument,
-      name: doc.NameDocument,
-      newVersion: doc.newVersion,
-      ava: doc.ava
+      type: currentFileItem.TypeDocument,
+      version: currentFileItem.VersionDocument,
+      description: currentFileItem.DescriptionDocument,
+      name: currentFileItem.NameDocument,
+      newVersion: currentFileItem.newVersion,
+      ava: currentFileItem.ava
     });
   }
   formData.append('docs', JSON.stringify(dataArr));

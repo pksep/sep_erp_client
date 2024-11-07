@@ -1,7 +1,7 @@
-import accessesFunction from '@/utils/assets';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
+import { accessesFunction } from '@/utils/assets';
 
 let rolesLoaded = false;
 let authStore = null;

@@ -6,20 +6,24 @@
         <h3>Список отгрузок</h3>
 
         <table style="width: 100%">
-          <tr>
-            <th>№</th>
-            <th>Дата</th>
-            <th>Кол-во</th>
-            <th>ФИО</th>
-          </tr>
-          <tr v-for="(wb, inx) of state.waybils" :key="inx">
-            <td>{{ inx + 1 }}</td>
-            <td class="center">
-              {{ new Date(wb.createdAt).toLocaleString('ru-RU') }}
-            </td>
-            <td class="center">{{ wb.count }}</td>
-            <td class="center">-</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Дата</th>
+              <th>Кол-во</th>
+              <th>ФИО</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(wb, inx) of state.waybils" :key="inx">
+              <td>{{ inx + 1 }}</td>
+              <td class="center">
+                {{ new Date(wb.createdAt).toLocaleString('ru-RU') }}
+              </td>
+              <td class="center">{{ wb.count }}</td>
+              <td class="center">-</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
