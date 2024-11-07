@@ -6,7 +6,7 @@
         <FileWindow
           @get-files-to-click="getFilesToClick"
           @db-push-file="dbPushFile"
-          @change-type-filter="changeBannedFilterType"
+          @change-category-filter="changeBannedFilterType"
         />
         <div>
           <div class="base-file-page__dnd">

@@ -122,7 +122,7 @@ import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
-import { useAccessories } from '@/components/FileBase/info-accessories';
+import { useAccessories } from '@/extensions/items/use-info-accessories';
 import { useFeatureFlags } from '@/extensions/use-feature-flags';
 
 const flags = useFeatureFlags();

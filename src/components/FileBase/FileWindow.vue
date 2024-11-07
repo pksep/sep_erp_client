@@ -2,8 +2,8 @@
   <div>
     <div class="file-window__filters">
       <YSwitch
-        :items="state.typeFiles"
-        @change="({ index }) => changeParams('typeFilter', index)"
+        :items="state.category"
+        @change="({ index }) => changeParams('categoryFilter', index)"
         class="file-window__switch"
         ref="allFilesLink"
       />
@@ -12,8 +12,8 @@
         width="354px"
         class="file-window__dropdown"
         :default-option="state.dropdownDefaultValue"
-        :options="Object.values(state.categoriesMap)"
-        @change="item => changeParams('categoryFilter', item)"
+        :options="Object.values(state.fileTypeMap)"
+        @change="item => changeParams('typeFilter', item)"
       />
     </div>
 
@@ -25,7 +25,7 @@
             right: '4px'
           }
         }"
-        @scroll="nextTick(() => callPagination())"
+        @scroll="callPagination"
         ref="scroll"
       >
         <Tables
@@ -44,8 +44,7 @@
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
-import { fileWindowTypes } from './enums/enums';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import {
   filterOptions,
@@ -54,7 +53,11 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
-const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeTypeFilter']);
+const emits = defineEmits([
+  'getFilesToClick',
+  'dbPushFile',
+  'changeCategoryFilter'
+]);
 
 const state = reactive({
   searchData: '',
@@ -64,7 +67,7 @@ const state = reactive({
     category: null,
     typeFilter: null
   } as filterOptions,
-  categoriesMap: {
+  fileTypeMap: {
     '': 'Фильтрация по типу',
     [FileType.MD]: 'Медиа (тип МД)',
     [FileType.KD]: 'Конструкторская документация (тип КД)',
@@ -79,7 +82,7 @@ const state = reactive({
   currentPage: 1,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
-  typeFiles: ['Все', 'Архив', 'Без связи', 'Без типа'],
+  category: ['Все', 'Архив', 'Без связи', 'Без типа'],
   dropdownDefaultValue: ''
 });
 
@@ -87,11 +90,11 @@ const allFilesLink = ref();
 const scroll = ref(null);
 
 const getFilesToClick = file => {
-  emit('getFilesToClick', file);
+  emits('getFilesToClick', file);
 };
 
 const dbPushFile = file => {
-  emit('dbPushFile', file);
+  emits('dbPushFile', file);
 };
 
 const fetchFiles = async filterOptions => {
@@ -102,24 +105,26 @@ const fetchFiles = async filterOptions => {
   });
 };
 
-const getCategory = (item: string): FileType =>
-  Object.keys(state.categoriesMap).find(
-    key => state.categoriesMap[key] === item
-  );
+const getType = (item: string): FileType =>
+  Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
 
-const getType = (index: number): fileWindowTypes | FileCategory =>
-  Object.values(fileWindowTypes)[index];
+const getCategory = (index: number): FileCategory | null => {
+  if (index === 0) {
+    return null;
+  }
+  return Object.values(FileCategory)[index-1];
+};
 
 const changeParams = async (type, val): Promise<void> => {
   if (type === 'typeFilter') {
-    state.filterOptions.category = getType(val) === 'all' ? null : getType(val);
+    state.filterOptions.typeFilter = getType(val);
   }
 
   if (type === 'categoryFilter') {
-    state.filterOptions.typeFilter = getCategory(val);
+    state.filterOptions.category = getCategory(val);
   }
 
-  emit('changeTypeFilter', state.filterOptions.typeFilter);
+  emits('changeCategoryFilter', state.filterOptions.category);
 
   state.loader = true;
   scroll.value.scrollToTop();
