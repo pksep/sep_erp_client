@@ -3,16 +3,25 @@
     <div class="block head_block">
       <p>
         <span
-          ><strong>№ Заказа: </strong> {{ state.number_order || '-' }}
+          ><strong>№ Заказа: </strong>
+          <span npo-copy>
+            {{ state.number_order || '-' }}
+          </span>
         </span>
         <span
-          ><strong>Обозначение: </strong> {{ state.designation || '-' }}
+          ><strong>Обозначение: </strong>
+          <span npo-copy>
+            {{ state.designation || '-' }}
+          </span>
         </span>
       </p>
       <p>
         <span
-          ><strong>Дата заказа: </strong> {{ state.date_order || '-' }}</span
-        >
+          ><strong>Дата заказа: </strong>
+          <span npo-copy>
+            {{ state.date_order || '-' }}
+          </span>
+        </span>
         <span
           ><strong>Транспортная компания: </strong> {{ state.transport || '-' }}
         </span>
@@ -92,10 +101,10 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
-import { dateToFormat } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShComplitProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -157,7 +166,7 @@ const update = complite => {
   state.date_shipments = complite.date_shipments;
   state.description = complite.description;
   state.transport = complite.transport;
-  state.date_shipments_fakt = complite.date_shipments_fakt;
+  state.date_shipments_fakt = dateToFormat(complite.date_shipments_fakt);
   state.name_check = complite.name_check;
   state.documentsData = complite.documents;
 };

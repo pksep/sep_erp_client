@@ -55,6 +55,7 @@ export interface IPaginationProps {
 }
 
 export interface IPaginationTableProps {
+  showSearch?: boolean;
   items?: any[];
   type?: string;
   title?: string;
@@ -80,4 +81,5 @@ export interface ISearchProps {
 
 export interface ISelectObjectProps {
   selectIsMany?: boolean;
+  isShowDetal?: boolean;
 }

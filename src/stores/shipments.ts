@@ -1,15 +1,28 @@
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments, comparison, shipmentsNull } from '@/utils/';
+
 import { defineStore } from 'pinia';
-import { ShipmentsListPagination } from '@/stores/dto/shipments/shipments.dto';
-import { OrganiseChildrenListDto } from './dto/shipments/organise-children-list.dto';
+import {
+  GetAttributesDto,
+  OrganiseChildrenListDto,
+  ShCheckDto,
+  ShipmentCheckPaginationDto,
+  ShipmentsCountDto,
+  ShipmentsListPaginationDto,
+  ShipmentsPaginateDto,
+  UpCreateShipmentsDto,
+  differencesShipments,
+  comparison,
+  shipmentsNull,
+  dateToFormat,
+  ShipmentsType
+} from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
     _shipments: [],
     _shipmentsCount: 0,
     _shipmentsParents: [],
-
+    _shComplitsCount: 0,
     _shComplits: [],
     _dateSortShcomplit: [],
     _strSortComplit: [],
@@ -26,10 +39,11 @@ export const useShipmentStore = defineStore('shipments', {
     getShipmentsCount: state => state._shipmentsCount,
     getOneShipments: state => state._oneShipments,
     getParentsShipments: state => state._shipmentsParents,
-    getShComplits: state => state._shComplits
+    getShComplits: state => state._shComplits,
+    getShComplitsCount: state => state._shComplitsCount
   },
   actions: {
-    async fetchCreateShipments(data) {
+    async fetchCreateShipments(data: UpCreateShipmentsDto) {
       const res = await Reqi(`api/shipments`, {
         method: 'post',
         body: data
@@ -37,13 +51,28 @@ export const useShipmentStore = defineStore('shipments', {
 
       return res;
     },
-    async fetchCreateShComplit(data) {
+    async fetchCreateShComplit(data: ShCheckDto) {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
         body: data
       });
 
       if (!res.ok) return false;
+      return true;
+    },
+    async fetchShComplitPagination(data: ShipmentCheckPaginationDto) {
+      const res = await Req(`api/shipments/shcheck/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      const result = await res.json();
+      this.allShipmentsComplitPagination(result);
       return true;
     },
     async fetchCreateShUpdate(data) {
@@ -56,7 +85,7 @@ export const useShipmentStore = defineStore('shipments', {
       return true;
     },
 
-    async fetchShComplitById(id) {
+    async fetchShComplitById(id: number) {
       const res = await Req(`api/shipments/shcomplite/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
@@ -115,6 +144,10 @@ export const useShipmentStore = defineStore('shipments', {
       return result;
     },
     /**
+     * @todo удалить. нигде не используется
+     * @date 15.10.2024
+     */
+    /**
      *
      * @param {*} data {
      * 	paginate: number,
@@ -127,18 +160,7 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchAllShipmentsPagination(
-      data = {
-        offset: 0,
-        status: 'all',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        buyer_id: 0,
-        search_str: null
-      }
-    ) {
+    async fetchAllShipmentsPagination(data: ShipmentsPaginateDto) {
       const res = await Req(`api/shipments/all/to/shipments_pagination`, {
         method: 'post',
         headers: {
@@ -185,7 +207,7 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsPagination(data) {
+    async fetchShipmentsPagination(data: ShipmentsPaginateDto) {
       const formattedData = {
         ...data
       };
@@ -220,6 +242,10 @@ export const useShipmentStore = defineStore('shipments', {
       return result;
     },
     /**
+     * @todo удалить. нигде не используется
+     * @date 15.10.2024
+     */
+    /**
      *
      * @param {*} data = {
      * 	status: string,
@@ -231,17 +257,7 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsStatusCount(
-      data = {
-        status: 'Заказано,Просрочено',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        buyer_id: 0,
-        search_str: null
-      }
-    ) {
+    async fetchShipmentsStatusCount(data: ShipmentsCountDto) {
       const res = await Reqi(`api/shipments/count`, {
         method: 'post',
         headers: {
@@ -252,6 +268,7 @@ export const useShipmentStore = defineStore('shipments', {
       });
       return res;
     },
+
     async fetchDeleteShipments(id) {
       const res = await Req(`api/shipments/${id}`, {
         method: 'delete'
@@ -282,7 +299,10 @@ export const useShipmentStore = defineStore('shipments', {
       const result = res.json();
       return result;
     },
-    async fetchAllShipmentsById(obj) {
+    async fetchAllShipmentsById(obj: {
+      id: number;
+      light: boolean;
+    }): Promise<ShipmentsType | boolean> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 
@@ -315,22 +335,28 @@ export const useShipmentStore = defineStore('shipments', {
      * @param attributes
      * @returns
      */
-    async fetchAttributesForShipment(
-      shipmentsId: number,
-      attributes: string[]
-    ) {
+    async fetchAttributesForShipment(dto: GetAttributesDto) {
       const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
-        query: {
-          id: shipmentsId,
-          attributes: JSON.stringify(attributes)
-        }
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...dto,
+          attributes: JSON.stringify(dto.attributes)
+        })
       });
+
       return result;
     },
 
-    async fetchAllShipmentsListPagination(data: ShipmentsListPagination) {
+    async fetchAllShipmentsListPagination(
+      data: ShipmentsListPaginationDto,
+      isLight: boolean
+    ) {
       const res = await Req(
-        `api/shipments/shipments-list/pagination/${data.light}`,
+        `api/shipments/shipments-list/pagination/${isLight}`,
         {
           method: 'post',
           headers: {
@@ -384,6 +410,10 @@ export const useShipmentStore = defineStore('shipments', {
       this._shipments = this._shipments.concat(result.rows);
       this._shipmentsCount = result.rows.length ? result.count : 0;
     },
+    allShipmentsComplitPagination(result) {
+      this._shComplits = this._shComplits.concat(result.rows);
+      this._shComplitsCount = result.rows.length ? result.count : 0;
+    },
     pushAddShipments(result) {
       this._shipments = result;
     },
@@ -395,6 +425,10 @@ export const useShipmentStore = defineStore('shipments', {
     },
     filterToParentShipments(id) {
       this._shipmentsParents = this._shipments.filter(ship => ship.id == id);
+    },
+    clearShipmentsComplit() {
+      this._shComplits = [];
+      this._shComplitsCount = 0;
     },
     setStatusShipments(sh_id) {
       for (const item of this._shipments) {
@@ -431,8 +465,8 @@ export const useShipmentStore = defineStore('shipments', {
       this._shComplits = this._dateSortShcomplit.filter(el => {
         if (
           el.date_order &&
-          comparison(start, el.date_shipments_fakt, '<=') &&
-          comparison(end, el.date_shipments_fakt, '>=')
+          comparison(start, dateToFormat(el.date_shipments_fakt), '<=') &&
+          comparison(end, dateToFormat(el.date_shipments_fakt), '>=')
         )
           return el;
       });
@@ -442,11 +476,12 @@ export const useShipmentStore = defineStore('shipments', {
 
       this._shComplits = this._strSortComplit;
       this._shComplits = this._shComplits.filter(el => {
-        const prod = el?.shipments?.product?.articl;
-        if (prod && el.number_complit) {
+        const productArticl = el?.shipments?.product?.articl;
+        if (productArticl && el.number_complit) {
           return (
-            prod.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-            prod.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
+            productArticl.slice(0, str.length).toLowerCase() ==
+              str.toLowerCase() ||
+            productArticl.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
             el.number_complit.slice(0, str.length).toLowerCase() ==
               str.toLowerCase() ||
             el.number_complit.toLowerCase().indexOf(str.toLowerCase(), 0) != -1

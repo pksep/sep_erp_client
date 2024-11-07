@@ -1,4 +1,4 @@
-import { EntityTypes } from '@/utils/enums/common';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface ITableRevisionProps {
   typeObject?: EntityTypes;

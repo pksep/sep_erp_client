@@ -1,5 +1,7 @@
+import { IzdType } from '@sep-erp-server/zod-shared';
+
 export enum AssembleFilterTypeIzd {
   all = 'all',
-  cbed = 'cbed',
-  prod = 'prod'
+  cbed = IzdType.cbed,
+  product = IzdType.product
 }

@@ -1,8 +1,4 @@
-export enum IzdType {
-  product = 'product',
-  cbed = 'cbed',
-  detal = 'detal'
-}
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 type listDetalType = {
   id: number;

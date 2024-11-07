@@ -1,4 +1,4 @@
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 
 export class GetOneDetalDto {
   id: number;

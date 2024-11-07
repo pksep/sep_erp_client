@@ -110,7 +110,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -124,9 +124,8 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
-import { ActionObjectTypes } from "@sep-erp-server/zod-shared";
+import { ModuleInclude, ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -322,7 +321,7 @@ const openBanDialog = () => {
             type: type
           };
           break;
-       case ActionObjectTypes.cbed:
+        case ActionObjectTypes.cbed:
           state.selectedItem = {
             id: category.id,
             name: category.name,

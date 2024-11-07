@@ -21,72 +21,76 @@
         </div>
         <div v-if="state.materialList.length > 0 && !props.getOneMaterial">
           <table>
-            <tr>
-              <th v-if="!props.matLightList">Артикул</th>
-              <th>Выбранное</th>
-              <th v-if="!props.matLightList">ЕИ</th>
-              <th v-if="!props.matLightList">Количество</th>
-              <th>Действие</th>
-            </tr>
-            <tr v-for="item of state.materialList" :key="item.id">
-              <td class="td_kolvo" v-if="!props.matLightList">
-                <input
-                  class="inputs-small"
-                  @change="e => changeDesignation(e.target, item)"
-                  type="text"
-                  :value="item.designation"
-                />
-              </td>
-              <td>{{ item.name }}</td>
-              <td v-if="!props.matLightList" class="center">
-                <select class="select-small" @change="e => item.units">
-                  <option
-                    :value="1"
-                    :selected="item.units == 1"
-                    v-if="showUnitByInx(item, 0)"
-                  >
-                    шт
-                  </option>
-                  <option
-                    :value="2"
-                    :selected="item.units == 2"
-                    v-if="showUnitByInx(item, 1)"
-                  >
-                    л
-                  </option>
-                  <option
-                    :value="3"
-                    :selected="item.units == 3"
-                    v-if="showUnitByInx(item, 2)"
-                  >
-                    кг
-                  </option>
-                  <option
-                    :value="4"
-                    :selected="item.units == 4"
-                    v-if="showUnitByInx(item, 3)"
-                  >
-                    м
-                  </option>
-                  <option
-                    :value="5"
-                    :selected="item.units == 5"
-                    v-if="showUnitByInx(item, 4)"
-                  >
-                    м.куб
-                  </option>
-                </select>
-              </td>
-              <td class="td_kolvo" v-if="!props.matLightList">
-                <input
-                  class="inputs-small"
-                  @change="e => changeKolvo(e.target, item)"
-                  type="number"
-                  :value="item.quantity"
-                />
-              </td>
-              <td class="delete_span" @click="delMat(item.id)">удалить</td>
-            </tr>
+            <thead>
+              <tr>
+                <th v-if="!props.matLightList">Артикул</th>
+                <th>Выбранное</th>
+                <th v-if="!props.matLightList">ЕИ</th>
+                <th v-if="!props.matLightList">Количество</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item of state.materialList" :key="item.id">
+                <td class="td_kolvo" v-if="!props.matLightList">
+                  <input
+                    class="inputs-small"
+                    @change="e => changeDesignation(e.target, item)"
+                    type="text"
+                    :value="item.designation"
+                  />
+                </td>
+                <td>{{ item.name }}</td>
+                <td v-if="!props.matLightList" class="center">
+                  <select class="select-small" @change="e => item.units">
+                    <option
+                      :value="1"
+                      :selected="item.units == 1"
+                      v-if="showUnitByInx(item, 0)"
+                    >
+                      шт
+                    </option>
+                    <option
+                      :value="2"
+                      :selected="item.units == 2"
+                      v-if="showUnitByInx(item, 1)"
+                    >
+                      л
+                    </option>
+                    <option
+                      :value="3"
+                      :selected="item.units == 3"
+                      v-if="showUnitByInx(item, 2)"
+                    >
+                      кг
+                    </option>
+                    <option
+                      :value="4"
+                      :selected="item.units == 4"
+                      v-if="showUnitByInx(item, 3)"
+                    >
+                      м
+                    </option>
+                    <option
+                      :value="5"
+                      :selected="item.units == 5"
+                      v-if="showUnitByInx(item, 4)"
+                    >
+                      м.куб
+                    </option>
+                  </select>
+                </td>
+                <td class="td_kolvo" v-if="!props.matLightList">
+                  <input
+                    class="inputs-small"
+                    @change="e => changeKolvo(e.target, item)"
+                    type="number"
+                    :value="item.quantity"
+                  />
+                </td>
+                <td class="delete_span" @click="delMat(item.id)">удалить</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control">

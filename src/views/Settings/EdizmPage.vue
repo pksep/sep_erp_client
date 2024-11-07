@@ -3,10 +3,12 @@
     <h3>2. {{ $t('views.settings.unitsOfMeasurement') }}</h3>
     <div class="cont">
       <table class="edizm-table" style="width: 400px">
-        <tr>
-          <th>Краткая запись</th>
-          <th>Полная запись</th>
-        </tr>
+        <thead>
+          <tr>
+            <th>Краткая запись</th>
+            <th>Полная запись</th>
+          </tr>
+        </thead>
         <tbody v-for="type in state.allTypeEdizm" :key="type.id">
           <tr>
             <th colspan="2" scope="colgroup">

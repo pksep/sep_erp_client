@@ -10,57 +10,63 @@
     <div class="table_block">
       <div class="table-scroll">
         <table style="width: 300px">
-          <tr
-            class="td-row"
-            v-for="chapt of state.getChapter"
-            :key="chapt"
-            @click="e => setChapter(chapt, e.target)"
-          >
-            <th>{{ chapt.name }}</th>
-          </tr>
+          <tbody>
+            <tr
+              class="td-row"
+              v-for="chapt of state.getChapter"
+              :key="chapt"
+              @click="e => setChapter(chapt, e.target)"
+            >
+              <th npo-copy>{{ chapt.name }}</th>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div>
         <div class="table-scroll" style="margin-left: 5px">
           <table>
-            <tr>
-              <th>Имя файла или ссылки</th>
-              <th>Расширение</th>
-              <th>Описание</th>
-              <th>Избранное</th>
-              <th>Загрузил</th>
-              <th>Просмотреть или перейти</th>
-            </tr>
-            <tr
-              v-for="link of state.getLinks"
-              :key="link"
-              class="td-row"
-              @click="
-                e => setLinks(link, (e.target as HTMLElement).parentElement)
-              "
-            >
-              <td>{{ link.name }}</td>
-              <td class="center">
-                {{ link.is_link ? 'WWW' : getFormat(link) }}
-              </td>
-              <td>{{ link.description }}</td>
-              <td class="center" @click="addToFavorites(link)">
-                <unicon name="star" fill="khaki" v-if="isFavorites(link)" />
-                <unicon name="star" fill="gray" v-else />
-              </td>
-              <td>{{ link.user ? link.user.login : '' }}</td>
-              <td v-if="link.is_link">
-                <a :href="link.link" class="active">{{ link.link }}</a>
-              </td>
-              <td
-                class="active"
-                style="cursor: pointer"
-                @click="openDocuments(link.documents)"
-                v-else
+            <thead>
+              <tr>
+                <th>Имя файла или ссылки</th>
+                <th>Расширение</th>
+                <th>Описание</th>
+                <th>Избранное</th>
+                <th>Загрузил</th>
+                <th>Просмотреть или перейти</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="link of state.getLinks"
+                :key="link"
+                class="td-row"
+                @click="
+                  e => setLinks(link, (e.target as HTMLElement).parentElement)
+                "
               >
-                {{ 'Посмотреть' }}
-              </td>
-            </tr>
+                <td>{{ link.name }}</td>
+                <td class="center">
+                  {{ link.is_link ? 'WWW' : getFormat(link) }}
+                </td>
+                <td>{{ link.description }}</td>
+                <td class="center" @click="addToFavorites(link)">
+                  <unicon name="star" fill="khaki" v-if="isFavorites(link)" />
+                  <unicon name="star" fill="gray" v-else />
+                </td>
+                <td>{{ link.user ? link.user.login : '' }}</td>
+                <td v-if="link.is_link">
+                  <a :href="link.link" class="active">{{ link.link }}</a>
+                </td>
+                <td
+                  class="active"
+                  style="cursor: pointer"
+                  @click="openDocuments(link.documents)"
+                  v-else
+                >
+                  {{ 'Посмотреть' }}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="btn-control">
@@ -114,7 +120,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

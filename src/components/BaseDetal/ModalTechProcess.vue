@@ -5,142 +5,146 @@
       <div :style="hiddens">
         <h3>Технологический процесс</h3>
         <table>
-          <tr>
-            <th>№</th>
-            <th>Нименование операции</th>
-            <th>Подготовительное время, н.м.</th>
-            <th>Вспомогательное время, н.м.</th>
-            <th>Основное время, н.м.</th>
-            <th>Требуемое оборудование</th>
-            <th>Требуемый инструмент</th>
-            <th>Оснастка</th>
-            <th>Мерительный инструмент</th>
-          </tr>
-          <tr
-            v-for="(operation, inx) in state.allOperationNewList"
-            :key="operation"
-            class="td-row"
-            draggable="true"
-            @dragstart="e => dragstartOperation(e)"
-            @dragleave="e => dragleaveOperation(e, inx)"
-            @click="e => selectTr(e.target, operation)"
-          >
-            <td>{{ inx + 1 }}</td>
-            <td>
-              <select
-                class="select-small operation_select"
-                v-model="operation.name"
-                style="font-weight: bold"
-              >
-                <option
-                  v-for="op in state.getTypeOperations"
-                  :key="op"
-                  :value="op.id"
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Нименование операции</th>
+              <th>Подготовительное время, н.м.</th>
+              <th>Вспомогательное время, н.м.</th>
+              <th>Основное время, н.м.</th>
+              <th>Требуемое оборудование</th>
+              <th>Требуемый инструмент</th>
+              <th>Оснастка</th>
+              <th>Мерительный инструмент</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(operation, inx) in state.allOperationNewList"
+              :key="operation"
+              class="td-row"
+              draggable="true"
+              @dragstart="e => dragstartOperation(e)"
+              @dragleave="e => dragleaveOperation(e, inx)"
+              @click="e => selectTr(e.target, operation)"
+            >
+              <td>{{ inx + 1 }}</td>
+              <td>
+                <select
+                  class="select-small operation_select"
+                  v-model="operation.name"
+                  style="font-weight: bold"
                 >
-                  {{ op.name }}
-                </option>
-              </select>
-            </td>
-            <td>{{ operation.preTime }}</td>
-            <td>{{ operation.helperTime }}</td>
-            <td>{{ operation.mainTime }}</td>
-            <td>
-              <select
-                v-if="operation.eqList"
-                class="select-small operation_select"
-                v-model="operation.eqID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'eq'
-                    )
-                "
-              >
-                <option
-                  v-for="eq in JSON.parse(operation.eqList)"
-                  :key="eq"
-                  :value="eq.id"
+                  <option
+                    v-for="op in state.getTypeOperations"
+                    :key="op"
+                    :value="op.id"
+                  >
+                    {{ op.name }}
+                  </option>
+                </select>
+              </td>
+              <td>{{ operation.preTime }}</td>
+              <td>{{ operation.helperTime }}</td>
+              <td>{{ operation.mainTime }}</td>
+              <td>
+                <select
+                  v-if="operation.eqList"
+                  class="select-small operation_select"
+                  v-model="operation.eqID"
+                  @change="
+                    e =>
+                      changeOperation(
+                        (e.target as HTMLInputElement).value,
+                        operation,
+                        'eq'
+                      )
+                  "
                 >
-                  {{ eq.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
-            </td>
-            <td>
-              <select
-                v-if="operation.instrumentList"
-                class="select-small operation_select"
-                v-model="operation.instrumentID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'inst'
-                    )
-                "
-              >
-                <option
-                  v-for="inst in JSON.parse(operation.instrumentList)"
-                  :key="inst"
-                  :value="inst.id"
+                  <option
+                    v-for="eq in JSON.parse(operation.eqList)"
+                    :key="eq"
+                    :value="eq.id"
+                  >
+                    {{ eq.name }}
+                  </option>
+                </select>
+                <span v-else>-</span>
+              </td>
+              <td>
+                <select
+                  v-if="operation.instrumentList"
+                  class="select-small operation_select"
+                  v-model="operation.instrumentID"
+                  @change="
+                    e =>
+                      changeOperation(
+                        (e.target as HTMLInputElement).value,
+                        operation,
+                        'inst'
+                      )
+                  "
                 >
-                  {{ inst.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
-            </td>
-            <td>
-              <select
-                v-if="operation.instrumentOsnList"
-                class="select-small operation_select"
-                v-model="operation.instrumentOsnID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'osn'
-                    )
-                "
-              >
-                <option
-                  v-for="inst in JSON.parse(operation.instrumentOsnList)"
-                  :key="inst"
-                  :value="inst.id"
+                  <option
+                    v-for="inst in JSON.parse(operation.instrumentList)"
+                    :key="inst"
+                    :value="inst.id"
+                  >
+                    {{ inst.name }}
+                  </option>
+                </select>
+                <span v-else>-</span>
+              </td>
+              <td>
+                <select
+                  v-if="operation.instrumentOsnList"
+                  class="select-small operation_select"
+                  v-model="operation.instrumentOsnID"
+                  @change="
+                    e =>
+                      changeOperation(
+                        (e.target as HTMLInputElement).value,
+                        operation,
+                        'osn'
+                      )
+                  "
                 >
-                  {{ inst.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
-            </td>
-            <td>
-              <select
-                v-if="operation.instrumentMerList"
-                class="select-small operation_select"
-                v-model="operation.instrumentMerID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'mer'
-                    )
-                "
-              >
-                <option
-                  v-for="inst in JSON.parse(operation.instrumentMerList)"
-                  :key="inst"
-                  :value="inst.id"
+                  <option
+                    v-for="inst in JSON.parse(operation.instrumentOsnList)"
+                    :key="inst"
+                    :value="inst.id"
+                  >
+                    {{ inst.name }}
+                  </option>
+                </select>
+                <span v-else>-</span>
+              </td>
+              <td>
+                <select
+                  v-if="operation.instrumentMerList"
+                  class="select-small operation_select"
+                  v-model="operation.instrumentMerID"
+                  @change="
+                    e =>
+                      changeOperation(
+                        (e.target as HTMLInputElement).value,
+                        operation,
+                        'mer'
+                      )
+                  "
                 >
-                  {{ inst.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
-            </td>
-          </tr>
+                  <option
+                    v-for="inst in JSON.parse(operation.instrumentMerList)"
+                    :key="inst"
+                    :value="inst.id"
+                  >
+                    {{ inst.name }}
+                  </option>
+                </select>
+                <span v-else>-</span>
+              </td>
+            </tr>
+          </tbody>
         </table>
         <div class="btn-control" v-if="state.hasAcess">
           <button class="btn-small btn-add" @click="addNewOperation">
@@ -166,26 +170,30 @@
           <div class="docs">
             <h3>Документы</h3>
             <table>
-              <tr>
-                <th>Файл</th>
-              </tr>
-              <tr
-                v-for="doc in state.formData
-                  ? state.formData.getAll('document')
-                  : []"
-                :key="doc"
-                class="td-row"
-              >
-                <td>{{ doc.name }}</td>
-              </tr>
-              <tr
-                v-for="doc in state.documentsData"
-                :key="doc"
-                class="td-row"
-                @click="setDocs(doc)"
-              >
-                <td>{{ doc.name }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Файл</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="doc in state.formData
+                    ? state.formData.getAll('document')
+                    : []"
+                  :key="doc"
+                  class="td-row"
+                >
+                  <td>{{ doc.name }}</td>
+                </tr>
+                <tr
+                  v-for="doc in state.documentsData"
+                  :key="doc"
+                  class="td-row"
+                  @click="setDocs(doc)"
+                >
+                  <td>{{ doc.name }}</td>
+                </tr>
+              </tbody>
             </table>
             <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
               <button class="btn-small" @click="openDock">Открыть</button>
@@ -228,11 +236,13 @@
           <div>
             <h3>История изменений</h3>
             <table>
-              <tr>
-                <th>Дата</th>
-                <th>Пользователь</th>
-                <th>Действие</th>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Пользователь</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
             </table>
           </div>
         </div>
@@ -276,9 +286,8 @@
  */
 
 import { showMessage } from '@/utils/';
-import { photoPreloadUrl } from '@/utils/';
 import { random, isEmpty } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

@@ -57,8 +57,8 @@ export const useFilesStore = defineStore('files', {
       return { type: 's', message: 'Файл отправлен в архи' };
     },
 
-    async fetchFileById(id) {
-      const res = await Req(`api/documents/${id}`);
+    async fetchFileById(id: number, light = false) {
+      const res = await Req(`api/documents/${id}/${light}`);
 
       const result = await res.json();
       if (!res.ok) return false;

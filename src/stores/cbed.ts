@@ -1,9 +1,14 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
-import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
 import { showMessage } from '@/utils';
+import {
+  GetIncludeCbedDto,
+  GetOneCbedDto,
+  GetRemainsCbedDto
+} from '@/stores/dto/cbed.dto';
+import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
+import { myQuantityForDeficit } from '@/utils/deficits';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -125,8 +130,8 @@ export const useCbedStore = defineStore('cbed', {
      * @example {fields: 'documents', id}
      * @returns { documents: [], id }
      */
-    async getOneCbEdField(data) {
-      const res = await Req(`api/cbed/field/${data.id}`, {
+    async fetchIncludesCbed(data: GetIncludeCbedDto) {
+      const res = await Req(`api/cbed/getinclude/${data.id}/`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -254,6 +259,17 @@ export const useCbedStore = defineStore('cbed', {
         body: JSON.stringify(data)
       });
       return res;
+    },
+    /**
+     * Получаем все дефицитные позиции для Сборок
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/cbed/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
     },
     reverseMidlevareCbed() {
       if (!this._middleware_state.length) return false;
@@ -386,6 +402,13 @@ export const useCbedStore = defineStore('cbed', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        cbed => (cbed.my_kolvo = myQuantityForDeficit(cbed, IzdType.cbed))
+      );
+
+      this.addAllCbed(result);
     }
   }
 });

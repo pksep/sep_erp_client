@@ -1,5 +1,4 @@
 import Req from '@/utils/req';
-import { sortState } from '@/utils/index';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
@@ -15,6 +14,9 @@ export interface IGetAllDetalPagination {
   page: number;
   searchString: string;
 }
+
+import { IzdType, sortState } from '@sep-erp-server/zod-shared';
+import { myQuantityForDeficit } from '@/utils/deficits';
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
@@ -242,6 +244,17 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return [];
       return await res.json();
     },
+    /**
+     * Получаем все дефицитные позиции для Сборок
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/detal/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
+    },
     clearDetal() {
       this._detal = [];
     },
@@ -312,14 +325,14 @@ export const useDetalStore = defineStore('detal', {
       const newDetals = [];
       try {
         for (const det of this._detal) {
-          for (const prod of product.detals) {
+          for (const detal of product.detals) {
             let pars = null;
             try {
               if (product.listDetal) pars = product.listDetal;
             } catch (e) {
               console.error(e);
             }
-            if (prod.id == det.id) {
+            if (detal.id == det.id) {
               const detal_new = det;
               if (pars && !product.designation) {
                 for (const uu of pars) {
@@ -417,6 +430,13 @@ export const useDetalStore = defineStore('detal', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
+      );
+
+      this.setDetalMutation(result);
     }
   }
 });

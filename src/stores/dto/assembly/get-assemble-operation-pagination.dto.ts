@@ -1,5 +1,4 @@
-import { AssembleStatus } from '@/utils/assembly/assembly.enum';
-import { ParentType } from '@/utils/assembly/assembly.type';
+import { AssembleStatus, ParentType } from '@sep-erp-server/zod-shared';
 
 export class GetAssembleByOperationPaginationDto {
   readonly page: number;
@@ -7,6 +6,7 @@ export class GetAssembleByOperationPaginationDto {
   readonly searchString: string;
   readonly status: AssembleStatus;
   readonly cbedIds: number[];
+  readonly productIds: number[];
   readonly parentData: {
     parentType: ParentType;
     parentId: number | null;

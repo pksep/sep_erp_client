@@ -3,6 +3,7 @@ import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 export interface IModalBaseProductAllProps {
   enum: string;
   selectIsMany?: boolean;
+  isShowDetal?: boolean;
 }
 
 export interface IModalComplectProps {

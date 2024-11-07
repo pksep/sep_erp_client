@@ -100,14 +100,18 @@
         <div>
           <h3>Поставщики</h3>
           <table class="table_provider">
-            <tr>
-              <th>ИНН</th>
-              <th>Наименование</th>
-            </tr>
-            <tr v-for="prov in state.providers" :key="prov">
-              <td>{{ prov.inn }}</td>
-              <td>{{ prov.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>ИНН</th>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="prov in state.providers" :key="prov">
+                <td>{{ prov.inn }}</td>
+                <td>{{ prov.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
@@ -118,17 +122,21 @@
         <div v-if="state.docFiles.length">
           <h3>Файлы</h3>
           <table style="width: 100%">
-            <tr>
-              <th>Наименование</th>
-            </tr>
-            <tr
-              class="td-row"
-              v-for="doc of state.docFiles"
-              :key="doc"
-              @click="openDock(doc)"
-            >
-              <td>{{ doc.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="td-row"
+                v-for="doc of state.docFiles"
+                :key="doc"
+                @click="openDock(doc)"
+              >
+                <td>{{ doc.name }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div v-if="state.dataMedia">

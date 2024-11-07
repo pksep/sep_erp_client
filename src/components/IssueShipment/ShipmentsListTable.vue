@@ -2,23 +2,27 @@
   <div>
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
-        <tr>
-          <th
-            colspan="3"
-            class="hide_td"
-            @click="state.show_is = !state.show_is"
-            style="width: 150px; height: 20px"
-          >
-            {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-          </th>
-          <th
-            @click="cleanSelectedShipments"
-            class="hide_td"
-            style="width: 150px; height: 20px"
-          >
-            Сбросить все фильтры
-          </th>
-        </tr>
+        <table>
+          <thead>
+            <tr>
+              <th
+                colspan="3"
+                class="hide_td"
+                @click="state.show_is = !state.show_is"
+                style="width: 150px; height: 20px"
+              >
+                {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+              </th>
+              <th
+                @click="cleanSelectedShipments"
+                class="hide_td"
+                style="width: 150px; height: 20px"
+              >
+                Сбросить все фильтры
+              </th>
+            </tr>
+          </thead>
+        </table>
         <div
           ref="scrollRef"
           class="scroll_right shipment_container"
@@ -73,7 +77,9 @@
                 <td @click="openShipments(order.id)" class="td-row">
                   {{ dateToFormat(order.date_shipments) }}
                 </td>
-                <td v-if="props.showProductName">{{ order?.product?.name }}</td>
+                <td v-if="props.showProductName">
+                  {{ order?.product?.name }}
+                </td>
                 <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
@@ -83,8 +89,8 @@
               </tr>
               <tr
                 v-for="work of props.byCustomer.includes(OrderTypeEnum.sclad) &&
-                state.getWorkings
-                  ? state.getWorkings
+                state.getStockOrders
+                  ? state.getStockOrders
                   : []"
                 :key="work.id"
                 @click="openScladShipments(work)"
@@ -111,14 +117,18 @@
     <td class="tooltiptext" v-if="state.miniData">
       <MiniLoader v-if="!state.shipments_info" />
       <table v-else>
-        <tr>
-          <th>Изделие</th>
-          <th>Поставщик</th>
-        </tr>
-        <tr>
-          <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
-          <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Изделие</th>
+            <th>Поставщик</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
+            <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
+          </tr>
+        </tbody>
       </table>
     </td>
     <ModalShipments
@@ -147,17 +157,16 @@
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { dateToFormat } from '@/utils/';
 import { useShipmentStore } from '@/stores/shipments';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();
 
 const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
@@ -179,7 +188,7 @@ const emit = defineEmits([
 
 const state = reactive({
   currentPageShipments: 1,
-  isShipmentsScroll: false,
+  isScrolling: false,
   serchDataShipment: '',
   metalloworing: [],
   loader: false,
@@ -196,9 +205,9 @@ const state = reactive({
   select_worker_id: null,
   key_worker: random(1, 999),
   getShipments: computed(() => shipmentsStore.getShipments),
-  getWorkings: computed(() => workingsStore.getWorkings),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
 
   multiSelectShipments: []
 });
@@ -210,7 +219,7 @@ const unmount_shpment = async () => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await fetchData();
   state.loader = false;
 };
@@ -223,18 +232,20 @@ const sendEmitMultiselect = () =>
   emit('unmountMultiselect', state.multiSelectShipments);
 
 const fetchData = async () => {
+  const attributes = [];
+  if (props.showProductName) attributes.push('productName');
+  if (props.showBuyerName) attributes.push('buyerName');
   await Promise.all([
-    shipmentsStore.fetchAllShipmentsListPagination({
-      searchString: state.serchDataShipment,
-      light: true,
-      modelsInclude: JSON.stringify(props.modelsInclude),
-      attributes: [
-        props.showProductName && 'productName',
-        props.showBuyerName && 'buyerName'
-      ],
-      page: state.currentPageShipments
-    }),
-    await workingsStore.fetchAllWorkingsPagination({
+    shipmentsStore.fetchAllShipmentsListPagination(
+      {
+        searchString: state.serchDataShipment,
+        modelsInclude: JSON.stringify(props.modelsInclude),
+        attributes: attributes,
+        page: state.currentPageShipments
+      },
+      true
+    ),
+    await stockOrderStore.fetchAllStockOrdersPagination({
       searchString: state.serchDataShipment,
       modelsInclude: JSON.stringify(props.modelsInclude),
       currentPage: state.currentPageShipments
@@ -256,11 +267,14 @@ const tooltipInfo = async order => {
 };
 
 const openShipments = id => {
+  state.miniData = false;
   state.ship_id = id;
   state.key_modal_shipments = random(1, 999);
 };
 
 const toSetOrders = async (shipments, e) => {
+  state.miniData = false;
+  state.loader = true;
   if (props.musiltiselect) {
     e.classList.toggle('checkbox_block_select');
     const findShipments = state.multiSelectShipments.find(
@@ -282,10 +296,12 @@ const toSetOrders = async (shipments, e) => {
 
   if (props.musiltiselect) {
     state.multiSelectShipments.push(res);
+    state.loader = false;
     return;
   }
   emit('unmount_set', res);
-  if (shipments.number_order) await keySearch(shipments.number_order, true);
+  if (shipments.number_order) await keySearch(shipments.number_order, false);
+  state.loader = false;
 };
 
 const keySearch = async (str, filterByOrder = false) => {
@@ -293,8 +309,8 @@ const keySearch = async (str, filterByOrder = false) => {
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  workingsStore.clearWorkings();
-  if (!filterByOrder) emit('update_data');
+  stockOrderStore.clearStockOrders();
+  if (filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;
 };
@@ -340,18 +356,13 @@ const paginationFetch = async () => {
   return res;
 };
 
-const changeScrollShipments = parametr => {
-  state.isShipmentsScroll = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getShipmentsCount + state.getWorkingsCount,
-    allFilesLength: state.getShipments.length + state.getWorkings.length,
-    changeIsScrol: changeScrollShipments,
-    isScrolling: state.isShipmentsScroll,
+    filesCount: state.getShipmentsCount + state.getStockOrdersCount,
+    allFilesLength: state.getShipments.length + state.getStockOrders.length,
+    state: state,
     scrollElement: '.shipment_container',
     el: document
   });
@@ -361,7 +372,7 @@ onMounted(async () => {
   state.loader = true;
   state.varShipment = state.getShipments;
   shipmentsStore.clearShipments();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await fetchData();
   scrollRef.value = document.querySelector('.shipment_container');
   nextTick(() => {
@@ -373,6 +384,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  state.miniData = false;
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   nextTick(() => {
