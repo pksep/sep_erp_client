@@ -73,7 +73,6 @@ const state = reactive({
     [FileType.KD]: 'Конструкторская документация (тип КД)',
     [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
     [FileType.DXF]: 'DXF',
-    [FileType.PDF]: 'PDF',
     [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
   currentParam: '',
