@@ -112,7 +112,7 @@ const getCategory = (index: number): FileCategory | null => {
   if (index === 0) {
     return null;
   }
-  return Object.values(FileCategory)[index-1];
+  return Object.values(FileCategory)[index - 1];
 };
 
 const changeParams = async (type, val): Promise<void> => {

@@ -61,6 +61,7 @@ export const useFilesStore = defineStore('files', {
       if (content.ban) {
         return { type: 's', message: 'Файл отправлен в архив' };
       }
+      return { type: 's', message: 'Файл возвращен из архива'};
     },
 
    async fetchFileById(id: number, light = false) {

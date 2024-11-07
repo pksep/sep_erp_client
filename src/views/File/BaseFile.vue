@@ -143,9 +143,15 @@ const unmount = res => {
 };
 
 const banned = async () => {
+  if (state.isBanCategory === 'ban') {
+    state.isUnpin = false;
+  } else {
+    state.isUnpin = true;
+  }
+
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
-    unpin: state.banDialogOpen
+    unpin: state.isUnpin
   });
 
   showMessage('', result.message, result.type);
@@ -189,7 +195,6 @@ const editFile = () => {
 const changeBanned = () => {
   if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
 
-  console.log('itemFiles: ', state.itemFiles.id);
   state.banDialogOpen = !state.banDialogOpen;
 };
 
