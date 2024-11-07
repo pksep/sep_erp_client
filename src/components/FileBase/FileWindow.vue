@@ -13,7 +13,7 @@
         class="file-window__dropdown"
         :default-option="state.dropdownDefaultValue"
         :options="Object.values(state.categoriesMap)"
-        @click="item => changeParams('categoryFilter', item)"
+        @change="item => changeParams('categoryFilter', item)"
       />
     </div>
 
@@ -45,7 +45,7 @@
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
-import { fileWindowTypes, currentParams } from './enums/enums';
+import { fileWindowTypes } from './enums/enums';
 import { useFilesStore } from '@/stores/files';
 import {
   filterOptions,
@@ -59,7 +59,6 @@ const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeTypeFilter']);
 const state = reactive({
   searchData: '',
   targetLink: null,
-  nowType: 'all',
   searchFileType: '',
   filterOptions: {
     category: null,
@@ -81,7 +80,7 @@ const state = reactive({
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   typeFiles: ['Все', 'Архив', 'Без связи', 'Без типа'],
-  dropdownDefaultValue: currentParams.base
+  dropdownDefaultValue: ''
 });
 
 const allFilesLink = ref();
@@ -97,7 +96,6 @@ const dbPushFile = file => {
 
 const fetchFiles = async filterOptions => {
   filesStore.fetchFilesByParams({
-    ban: state.nowType === 'ban' ? true : false,
     searchString: state.searchData,
     page: state.currentPage,
     filterOptions
@@ -113,13 +111,12 @@ const getType = (index: number): fileWindowTypes | FileCategory =>
   Object.values(fileWindowTypes)[index];
 
 const changeParams = async (type, val): Promise<void> => {
-  if (type === 'categoryFilter') {
-    state.filterOptions.category = getCategory(val);
+  if (type === 'typeFilter') {
+    state.filterOptions.category = getType(val) === 'all' ? null : getType(val);
   }
 
-  if (type === 'typeFilter') {
-    state.filterOptions.typeFilter = getType(val) === 'all' ? '' : getType(val);
-    console.log(state.filterOptions.typeFilter);
+  if (type === 'categoryFilter') {
+    state.filterOptions.typeFilter = getCategory(val);
   }
 
   emit('changeTypeFilter', state.filterOptions.typeFilter);
