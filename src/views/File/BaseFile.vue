@@ -35,7 +35,7 @@
               <YButton
                 size="small"
                 :disabled="state.isDisabled"
-                v-if="state.isBanCategory === fileWindowTypes.ban"
+                v-if="state.isBanCategory === FileCategory.ban"
                 @click="changeBanned"
               >
                 <template v-slot:left-icon>
@@ -44,7 +44,7 @@
                 Вернуть из архива
               </YButton>
               <YButton
-                v-if="state.isBanCategory !== fileWindowTypes.ban"
+                v-if="state.isBanCategory !== FileCategory.ban"
                 @click="changeBanned"
                 size="small"
                 :disabled="state.isDisabled"
@@ -85,7 +85,9 @@
     <BanDialog
       :dialogOpen="state.banDialogOpen"
       :name="state.itemFiles?.name"
+      :actionWord="state.actionWord"
       @ban="banned"
+      @cancel="val => (state.banDialogOpen = val)"
     />
   </main>
 </template>
@@ -100,8 +102,8 @@ import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
+import { FileCategory } from '@sep-erp-server/zod-shared';
 import BanDialog from '@/UI/BanDialog';
-import { fileWindowTypes } from '@/components/FileBase/enums/enums';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -122,13 +124,14 @@ const state = reactive({
   showMiniModal: false,
   banDialogOpen: false,
   isUnpin: false,
+  actionWord: '',
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
-const unmount = res => {
+const unmount = (res): void => {
   if (!res) {
     state.docFiles = [];
     state.showModalOpenFile = false;
@@ -142,7 +145,7 @@ const unmount = res => {
   showMessage('', res.message, res.type);
 };
 
-const banned = async () => {
+const banned = async (): void => {
   if (state.isBanCategory === 'ban') {
     state.isUnpin = false;
   } else {
@@ -158,12 +161,10 @@ const banned = async () => {
   state.banDialogOpen = false;
 };
 
-const changeBannedFilterType = (val: fileWindowTypes): fileWindowTypes => {
-  if (!val) return fileWindowTypes.all;
-  state.isBanCategory = val;
-};
+const changeBannedFilterType = (val: FileCategory | null): void =>
+  (state.isBanCategory = val);
 
-const getFilesToClick = file => {
+const getFilesToClick = (file): void => {
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     filesStore.fetchFileById(file.id).then(res => {
@@ -173,7 +174,7 @@ const getFilesToClick = file => {
   }
 };
 
-const dbPushFile = file => {
+const dbPushFile = (file): void => {
   if (file) {
     state.keyWhenModalGenerateFileOpen = random(5, 999);
     state.showModalOpenFile = true;
@@ -187,18 +188,20 @@ const dbPushFile = file => {
   }
 };
 
-const editFile = () => {
-  if (!state.itemFiles) return showMessage('', 'Для начала выберите файл', 'w');
+const editFile = (): void => {
   dbPushFile(state.itemFiles);
 };
 
-const changeBanned = () => {
-  if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
-
+const changeBanned = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
+  if (state.isBanCategory == FileCategory.ban) {
+    state.actionWord = 'вернуть из архива';
+  } else {
+    state.actionWord = 'перенести в архив';
+  }
 };
 
-const exitModalAttach = () => {
+const exitModalAttach = (): void => {
   state.showMiniModal = false;
 };
 </script>

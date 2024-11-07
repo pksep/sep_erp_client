@@ -96,7 +96,7 @@ const dbPushFile = file => {
   emits('dbPushFile', file);
 };
 
-const fetchFiles = async filterOptions => {
+const fetchFiles = async (filterOptions: filterOptions) => {
   filesStore.fetchFilesByParams({
     searchString: state.searchData,
     page: state.currentPage,
@@ -135,7 +135,7 @@ const changeParams = async (type, val): Promise<void> => {
   state.loader = false;
 };
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
   state.loader = true;
   filesStore.clearAllFiles();
@@ -145,7 +145,7 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.loader = true;
   state.currentPage++;
   const res = await fetchFiles(state.filterOptions);
@@ -153,7 +153,7 @@ const paginationFetch = async () => {
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -165,7 +165,7 @@ const callPagination = event => {
   });
 };
 
-onMounted(async () => {
+onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
   filesStore.clearAllFiles();
