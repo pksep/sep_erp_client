@@ -116,19 +116,18 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { dateToFormat, eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import EquipmentModal from '@/components/Equipment/ModalInformation';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { reactive } from 'vue';
-import { dateToFormat } from '@/utils';
 import { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
 import { useAccessories } from '@/components/FileBase/info-accessories';
 import { useFeatureFlags } from '@/extensions/use-feature-flags';
 
-const props = withDefaults(defineProps<INodeTableProps>(), {});
-
 const flags = useFeatureFlags();
+
+const props = withDefaults(defineProps<INodeTableProps>(), {});
 
 const state = reactive({
   tr: null,

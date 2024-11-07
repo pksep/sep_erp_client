@@ -5,15 +5,15 @@
 
     <div v-if="!state.loader">
       <CommonTable
-        v-if="state.productionOperationType === WorkingType.ass"
+        v-if="state.productionOperationType === StockOrderType.ass"
         :items="state.getProductionTaskAss"
-        :type-working="WorkingType.ass"
+        :type-working="StockOrderType.ass"
         @unmount-save-position="unmountSavePosition"
       />
       <CommonTable
-        v-if="state.productionOperationType === WorkingType.metall"
+        v-if="state.productionOperationType === StockOrderType.metall"
         :items="state.getProductionTaskMo"
-        :type-working="WorkingType.metall"
+        :type-working="StockOrderType.metall"
         @unmount-save-position="unmountSavePosition"
       />
 
@@ -30,27 +30,27 @@
       <div class="operation-block">
         <div v-if="state.uniqueOperationsAss.length">
           <OperationTable
-            :work-type="WorkingType.ass"
+            :work-type="StockOrderType.ass"
             :title="'Операции Сборки'"
             :operations="state.uniqueOperationsAss"
             :key="state.keyOperationsTableAss"
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
-              dueDate => createProductionTask(dueDate, WorkingType.ass)
+              dueDate => createProductionTask(dueDate, StockOrderType.ass)
             "
           />
         </div>
         <div v-if="state.uniqueOperationsMo.length">
           <OperationTable
-            :work-type="WorkingType.metall"
+            :work-type="StockOrderType.metall"
             :title="'Операции Металлообркботки'"
             :operations="state.uniqueOperationsMo"
             :key="state.keyOperationsTableMo"
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
-              dueDate => createProductionTask(dueDate, WorkingType.metall)
+              dueDate => createProductionTask(dueDate, StockOrderType.metall)
             "
           />
         </div>
@@ -81,9 +81,8 @@ import {
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/utils/';
-import { copyObject } from '@/utils/methods';
-import { WorkingType } from '@/stores/enums/production-task';
 import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
+import { copyObject, StockOrderType } from '@sep-erp-server/zod-shared';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -116,23 +115,23 @@ const state = reactive({
   keyOperationsTableAss: null,
   keyOperationsTableMo: null,
 
-  productionOperationType: WorkingType.metall,
+  productionOperationType: StockOrderType.metall,
   historySearch: null
 });
 
-const arrayByWorkType = (typeWork: WorkingType) =>
-  typeWork === WorkingType.ass
+const arrayByWorkType = (typeWork: StockOrderType) =>
+  typeWork === StockOrderType.ass
     ? state.uniqueOperationsAss
     : state.uniqueOperationsMo;
 
 const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
   state.selectedPositionPO = [];
 
-  if (typeWork === WorkingType.ass) {
+  if (typeWork === StockOrderType.ass) {
     state.uniqueOperationsAss = [];
     state.assemblyPositions = [];
   }
-  if (typeWork === WorkingType.metall) {
+  if (typeWork === StockOrderType.metall) {
     state.uniqueOperationsMo = [];
     state.metaloworkingPositions = [];
   }
@@ -143,8 +142,8 @@ const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
     const opers = item.entity?.techProcesses?.operations;
     if (!opers) continue;
 
-    if (typeWork === WorkingType.ass) state.assemblyPositions.push(item);
-    if (typeWork === WorkingType.metall)
+    if (typeWork === StockOrderType.ass) state.assemblyPositions.push(item);
+    if (typeWork === StockOrderType.metall)
       state.metaloworkingPositions.push(item);
 
     // Формируем список уникальных операций
@@ -169,14 +168,14 @@ const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
   }
 
   // Отображаем список операций
-  if (typeWork === WorkingType.ass) {
+  if (typeWork === StockOrderType.ass) {
     state.keyOperationsTableAss = uuidv4();
     state.selectedPositionPO = state.assemblyPositions;
-    state.selectTypeForCreatePZ = WorkingType.ass;
-  } else if (typeWork === WorkingType.metall) {
+    state.selectTypeForCreatePZ = StockOrderType.ass;
+  } else if (typeWork === StockOrderType.metall) {
     state.keyOperationsTableMo = uuidv4();
     state.selectedPositionPO = state.metaloworkingPositions;
-    state.selectTypeForCreatePZ = WorkingType.metall;
+    state.selectTypeForCreatePZ = StockOrderType.metall;
   }
 };
 
@@ -206,9 +205,12 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   state.loader = false;
 };
 
-const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
+const createProductionTask = async (
+  dueDate: Date,
+  typeWork: StockOrderType
+) => {
   const productionOperations =
-    typeWork === WorkingType.metall
+    typeWork === StockOrderType.metall
       ? state.metaloworkingPositions
       : state.assemblyPositions;
 
@@ -216,7 +218,7 @@ const createProductionTask = async (dueDate: Date, typeWork: WorkingType) => {
   productionOperations.forEach((el, inx) => (el.idx = inx));
 
   const operations =
-    typeWork === WorkingType.metall
+    typeWork === StockOrderType.metall
       ? state.uniqueOperationsMo
       : state.uniqueOperationsAss;
 

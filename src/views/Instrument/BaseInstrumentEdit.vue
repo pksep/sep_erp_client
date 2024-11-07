@@ -84,14 +84,18 @@
         <div>
           <h3>Поставщики</h3>
           <table class="table_provider">
-            <tr>
-              <th>ИНН</th>
-              <th>Наименование</th>
-            </tr>
-            <tr v-for="prov in state.providers" :key="prov">
-              <td>{{ prov.inn }}</td>
-              <td>{{ prov.name }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>ИНН</th>
+                <th>Наименование</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="prov in state.providers" :key="prov">
+                <td>{{ prov.inn }}</td>
+                <td>{{ prov.name }}</td>
+              </tr>
+            </tbody>
           </table>
           <ModalListProvider
             @unmount="pushProvider"

@@ -24,7 +24,6 @@ export const useFilesStore = defineStore('files', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      console.log('fetchResult:', result)
       this.updateFilesByParam(result);
     },
 
@@ -64,8 +63,8 @@ export const useFilesStore = defineStore('files', {
       }
     },
 
-    async fetchFileById(id) {
-      const res = await Req(`api/documents/${id}/false`);
+   async fetchFileById(id: number, light = false) {
+      const res = await Req(`api/documents/${id}/${light}`);
 
       const result = await res.json();
       if (!res.ok) return false;

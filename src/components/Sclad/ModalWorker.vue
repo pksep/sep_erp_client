@@ -20,12 +20,6 @@
               <span style="font-weight: bold">{{ state.number_order }}</span>
             </span>
           </p>
-          <p>
-            <span> Дата план отгрузки: </span>
-            <span style="font-weight: bold">
-              {{ state.date_shipments || '-' }}
-            </span>
-          </p>
         </div>
         <div>
           <h3>Примечание</h3>
@@ -48,37 +42,40 @@
                 <th>В архив</th>
               </tr>
             </tbody>
-            <tr>
-              <th colspan="6">
-                <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount="keySearch"
-                />
-              </th>
-            </tr>
-
-            <tr
-              v-for="item of state.komplect"
-              :key="item.id"
-              class="td-row"
-              @dblclick="editWorksType(item)"
-            >
-              <td class="center">{{ state.number_order + '_' + item.id }}</td>
-              <td v-if="item.detal">{{ item.detal?.designation }}</td>
-              <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
-              <td v-if="item.product">{{ item.product?.designation }}</td>
-              <td v-if="item.detal">{{ item.detal?.name }}</td>
-              <td v-if="item.cbed">{{ item.cbed?.name }}</td>
-              <td v-if="item.product">{{ item.product?.name }}</td>
-              <td class="center">{{ item.count_shipments }}</td>
-              <td class="center">{{ item.count_create }}</td>
-              <td
-                class="checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
+            <thead>
+              <tr>
+                <th colspan="6">
+                  <Search
+                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    @unmount="keySearch"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="item of state.komplect"
+                :key="item.id"
+                class="td-row"
+                @dblclick="editWorksType(item)"
               >
-                <p class="checkbox_block_del" @click="delPos(item)"></p>
-              </td>
-            </tr>
+                <td class="center">{{ state.number_order + '_' + item.id }}</td>
+                <td v-if="item.detal">{{ item.detal?.designation }}</td>
+                <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
+                <td v-if="item.product">{{ item.product?.designation }}</td>
+                <td v-if="item.detal">{{ item.detal?.name }}</td>
+                <td v-if="item.cbed">{{ item.cbed?.name }}</td>
+                <td v-if="item.product">{{ item.product?.name }}</td>
+                <td class="center">{{ item.count_shipments }}</td>
+                <td class="center">{{ item.count_create }}</td>
+                <td
+                  class="checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p class="checkbox_block_del" @click="delPos(item)"></p>
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="container__out-btn-control">
@@ -122,14 +119,15 @@
  */
 
 import { random } from 'lodash';
-import { dateToFormat, showMessage } from '@/utils/';
+import { showMessage } from '@/utils/';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalWorkerProps } from '@/components/Sclad/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 
 const emit = defineEmits([
   'unmount_working',
@@ -145,7 +143,6 @@ const state = reactive({
   date_order: '',
   number_order: '',
   description: '',
-  date_shipments: '',
 
   komplect: [],
   middeware_komplect: [],
@@ -169,7 +166,7 @@ const unmount_treatment = treatment => {
 };
 
 const delPos = async pos => {
-  const res = await workingsStore.fetchWorkingItemDelete(pos.id);
+  const res = await stockOrderStore.fetchStockOrderItemDelete(pos.id);
   if (res) {
     state.komplect = state.komplect.filter(el => el.id !== pos.id);
     emit('unmountDeleteTreatment', pos.id);
@@ -185,10 +182,9 @@ const editWorksType = work => {
 };
 
 const init = () => {
-  state.date_order = state.worker.date_order;
+  state.date_order = dateToFormat(state.worker.date_order);
   state.number_order = state.worker.number_order;
   state.description = state.worker.description;
-  state.date_shipments = dateToFormat(state.worker.date_shipments);
 
   state.komplect = state.worker.items;
 };
@@ -197,10 +193,10 @@ const archeves = async () => {
   if (!state.worker.id) return false;
 
   state.loader = true;
-  const res = await workingsStore.fetchBannedWorkers(state.worker.id);
+  const res = await stockOrderStore.fetchBannedStockOrder(state.worker.id);
   if (!res) showMessage('', 'Произошла ошибка...', 'e');
   if (!state.worker.ban) {
-    workingsStore.deleteOneWorkign(state.worker.id);
+    stockOrderStore.deleteOneStockOrder(state.worker.id);
   }
   state.loader = false;
 
@@ -234,7 +230,7 @@ onMounted(async () => {
   if (!props.select_worker_id) return destroyModalF();
 
   state.loader = true;
-  const res = await workingsStore.fetchOneWorking(props.select_worker_id);
+  const res = await stockOrderStore.fetchOneStockOrder(props.select_worker_id);
   state.loader = false;
 
   if (!res) return destroyModalF();

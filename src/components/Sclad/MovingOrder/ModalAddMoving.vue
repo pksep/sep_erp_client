@@ -53,36 +53,43 @@
 
         <div>
           <table>
-            <tr>
-              <th><unicon name="check" fill="royalblue" /></th>
-              <th>Категория</th>
-              <th>Тип</th>
-              <th>Артикул</th>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Кол-во</th>
-              <th>Кол-во на перемещение</th>
-            </tr>
-            <tr v-for="(prod, inx) of state.all_product" :key="prod">
-              <td
-                class="center_block checkbox_parent"
-                style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              >
-                <p
-                  class="checkbox_block"
-                  @click="e => toElements(prod, e.target)"
-                ></p>
-              </td>
-              <td>Продукция</td>
-              <td>П</td>
-              <td>{{ prod.articl }}</td>
-              <td>{{ prod.name }}</td>
-              <td class="center">шт</td>
-              <td class="center">{{ prod.quantity }}</td>
-              <td contenteditable="true" @keyup="e => editMove(inx, e.target)">
-                {{ prod.movind_kolvo }}
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th><unicon name="check" fill="royalblue" /></th>
+                <th>Категория</th>
+                <th>Тип</th>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th>Кол-во</th>
+                <th>Кол-во на перемещение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(product, inx) of state.all_product" :key="product">
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="e => toElements(product, e.target)"
+                  ></p>
+                </td>
+                <td>Продукция</td>
+                <td>П</td>
+                <td>{{ product.articl }}</td>
+                <td>{{ product.name }}</td>
+                <td class="center">шт</td>
+                <td class="center">{{ product.quantity }}</td>
+                <td
+                  contenteditable="true"
+                  @keyup="e => editMove(inx, e.target)"
+                >
+                  {{ product.movind_kolvo }}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
 
@@ -255,30 +262,30 @@ const openUserModal = from_is_to => {
 const editMove = (inx, e) => {
   if (!Number(e.innerText)) return false;
   state.all_product[inx].movind_kolvo = Number(e.innerText);
-  for (const prod in state.new_arr_product) {
-    if (state.new_arr_product[prod].id == state.all_product[inx].id)
-      state.new_arr_product[prod].movind_kolvo = Number(e.innerText);
+  for (const product in state.new_arr_product) {
+    if (state.new_arr_product[product].id == state.all_product[inx].id)
+      state.new_arr_product[product].movind_kolvo = Number(e.innerText);
   }
 };
 
-const toElements = (prod, e) => {
+const toElements = (product, e) => {
   e.classList.toggle('checkbox_block_select');
   for (const nap of state.new_arr_product) {
-    if (nap.id == prod.id) {
+    if (nap.id == product.id) {
       state.new_arr_product = state.new_arr_product.filter(
-        p => p.id !== prod.id
+        p => p.id !== product.id
       );
       return false;
     }
   }
-  state.new_arr_product.push(prod);
+  state.new_arr_product.push(product);
 };
 
 onMounted(async () => {
   await productStore.getAllProduct();
   state.all_product = state.allProduct;
-  for (const prod in state.all_product) {
-    state.all_product[prod].movind_kolvo = 0;
+  for (const product in state.all_product) {
+    state.all_product[product].movind_kolvo = 0;
   }
 });
 </script>

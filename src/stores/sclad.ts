@@ -5,6 +5,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { GetRemainsDto } from './dto/sclad/get-remains.dto';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -31,9 +32,10 @@ export const useScladStore = defineStore('sclad', {
       const materialStore = useMaterialStore();
       const detalStore = useDetalStore();
 
-      if (type_object === 'detal') detalStore.setDetalMutation(result);
-      else if (type_object === 'product') productStore.addAllProduct(result);
-      else if (type_object === 'cbed') cbedStore.addAllCbed(result);
+      if (type_object === IzdType.detal) detalStore.setDetalMutation(result);
+      else if (type_object === IzdType.product)
+        productStore.addAllProduct(result);
+      else if (type_object === IzdType.cbed) cbedStore.addAllCbed(result);
       else if (type_object === 'material')
         materialStore.pushAllMaterials(result);
 

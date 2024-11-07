@@ -51,8 +51,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { getReversDate } from '@/utils';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 

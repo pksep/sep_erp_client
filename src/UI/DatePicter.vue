@@ -13,9 +13,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch, defineProps } from 'vue';
-import { toFormatString } from '@/utils';
+import { onMounted, reactive, watch } from 'vue';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
+import { toFormatString } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IDatePicterProps>(), {});
 
@@ -45,6 +45,14 @@ watch(
       const date = props.noFormat ? newVal : dFormat;
       emits('unmount', date);
     } else state.notWatch = false;
+  }
+);
+
+watch(
+  () => props.dateStart,
+  () => {
+    const dateFormat = new Date(toFormatString(props.dateStart));
+    state.date = dateFormat;
   }
 );
 

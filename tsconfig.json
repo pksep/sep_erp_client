@@ -11,6 +11,7 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true,
+    "skipLibCheck": true,
     "types": ["vite/client"],
     "sourceMap": true,
     "baseUrl": ".",
@@ -18,21 +19,18 @@
       "@/*": ["./src/*"]
     },
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"],
-    "typeRoots": ["./types", "./node_modules/@types"]
+    "typeRoots": ["./types", "./node_modules/@types"],
+    "rootDir": "."
   },
   "include": [
-    "global.d.ts",
-    "src/*.ts",
-    "src/*.js",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "src/**/*.js",
-    "src/**/*.d.ts",
-    "src/**/*.vue",
-    "tests/**/*.ts",
-    "tests/**/*.tsx",
-    "src/**/*.json",
-    "src/utils/path.ts"
+    "./src/*.ts",
+    "./src/*.js",
+    "./src/**/*.ts",
+    "./src/**/*.js",
+    "./src/**/*.d.ts",
+    "./src/**/*.vue",
+    "./tests/**/*.ts",
+    "./src/**/*.json"
   ],
   "exclude": ["node_modules"]
 }

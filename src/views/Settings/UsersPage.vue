@@ -120,29 +120,33 @@
         </div>
         <div class="scroll-table" style="height: 190px; margin-left: 10px">
           <table>
-            <tr>
-              <th>Дата</th>
-              <th>№ Заказа</th>
-              <th>Изделие</th>
-              <th>Операция</th>
-              <th>Норма ч.</th>
-              <th>Кол-во, ч.</th>
-              <th>Итого, ч.</th>
-            </tr>
-            <tr v-for="iten in 6" :key="iten" class="td-row">
-              <td>13.05.2021</td>
-              <td>18-225</td>
-              <td>Выпрессовщик сайдендблоков ВСГ25</td>
-              <td>Заготовительная</td>
-              <td>5</td>
-              <td>4</td>
-              <td>8</td>
-            </tr>
-            <tr>
-              <th colspan="5" scope="colgroup" style="border: none"></th>
-              <th colspan="1" scope="colgroup">Итого, ч:</th>
-              <th colspan="1" scope="colgroup">46</th>
-            </tr>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>№ Заказа</th>
+                <th>Изделие</th>
+                <th>Операция</th>
+                <th>Норма ч.</th>
+                <th>Кол-во, ч.</th>
+                <th>Итого, ч.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="iten in 6" :key="iten" class="td-row">
+                <td>13.05.2021</td>
+                <td>18-225</td>
+                <td>Выпрессовщик сайдендблоков ВСГ25</td>
+                <td>Заготовительная</td>
+                <td>5</td>
+                <td>4</td>
+                <td>8</td>
+              </tr>
+              <tr>
+                <th colspan="5" scope="colgroup" style="border: none"></th>
+                <th colspan="1" scope="colgroup">Итого, ч:</th>
+                <th colspan="1" scope="colgroup">46</th>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -154,10 +158,11 @@
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import DatePicterRange from '@/UI/DatePicterRange';
 import UserTableList from '@/components/Users/UserTableList';
-import { showMessage, dataFormat, timeFormat } from '@/utils';
+import { showMessage } from '@/utils';
 import { reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
+import { dataFormat, timeFormat } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const router = useRouter();

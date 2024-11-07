@@ -20,7 +20,7 @@
  * Кликнул на  "наименование покупателя" - "Заказы покупателя - Примечание"
  */
 
-import { reactive, defineEmits, onMounted } from 'vue';
+import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { IModalDescriptionProps } from '@/UI/interfaces/interfaces';
 

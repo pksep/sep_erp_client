@@ -189,6 +189,7 @@ import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { IModalMaterialParentProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const deficitStore = useDeficitStore();
@@ -226,9 +227,9 @@ onMounted(async () => {
   state.parents = await deficitStore.fetchMatRemParent(props.mat_id);
   if (!state.parents) return destroyModalF();
 
-  state.products = state.parents.filter(el => el.type == 'prod');
-  state.cbeds = state.parents.filter(el => el.type == 'cbed');
-  state.detals = state.parents.filter(el => el.type == 'detal');
+  state.products = state.parents.filter(el => el.type == IzdType.product);
+  state.cbeds = state.parents.filter(el => el.type == IzdType.cbed);
+  state.detals = state.parents.filter(el => el.type == IzdType.detal);
 
   for (const item of state.parents) {
     if (item.type == 'provider' && item.count)

@@ -6,43 +6,54 @@
         <h3>Комплектация заказа {{ props.shipments?.number_order }}</h3>
         <div>
           <table>
-            <tr>
-              <th>№</th>
-              <th v-if="props.change_complect || props.is_change_komplit">
-                <unicon name="glass-tea" fill="#ee0942d0" width="20" />
-              </th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Кол-во</th>
-            </tr>
-            <tr v-for="(izd, inx) of state.komplect" :key="izd" class="td-row">
-              <td class="center">{{ inx + 1 }}</td>
-              <td v-if="props.change_complect || props.is_change_komplit">
-                <div
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                >
-                  <p class="checkbox_block_del" @click="delitComplect(izd)"></p>
-                </div>
-              </td>
-              <td style="width: 10%" @click="openModal(izd.obj.id, izd.type)">
-                {{ izd.obj.designation }}
-              </td>
-              <td style="width: 99%" @click="openModal(izd.obj.id, izd.type)">
-                {{ izd.obj.name }}
-              </td>
-              <td class="center">
-                <input
-                  v-if="props.change_complect || props.is_change_komplit"
-                  type="number"
-                  style="width: 35px"
-                  @change="e => changeKolIzd(inx, e.target)"
-                  v-model="izd.kol"
-                  min="1"
-                />
-                <span v-else>{{ izd.kol }}</span>
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th v-if="props.change_complect || props.is_change_komplit">
+                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+                </th>
+                <th>Обозначение</th>
+                <th>Наименование</th>
+                <th>Кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(izd, inx) of state.komplect"
+                :key="izd"
+                class="td-row"
+              >
+                <td class="center">{{ inx + 1 }}</td>
+                <td v-if="props.change_complect || props.is_change_komplit">
+                  <div
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block_del"
+                      @click="delitComplect(izd)"
+                    ></p>
+                  </div>
+                </td>
+                <td style="width: 10%" @click="openModal(izd.obj.id, izd.type)">
+                  {{ izd.obj.designation }}
+                </td>
+                <td style="width: 99%" @click="openModal(izd.obj.id, izd.type)">
+                  {{ izd.obj.name }}
+                </td>
+                <td class="center">
+                  <input
+                    v-if="props.change_complect || props.is_change_komplit"
+                    type="number"
+                    style="width: 35px"
+                    @change="e => changeKolIzd(inx, e.target)"
+                    v-model="izd.kol"
+                    min="1"
+                  />
+                  <span v-else>{{ izd.kol }}</span>
+                </td>
+              </tr>
+            </tbody>
           </table>
 
           <PrintComplet
