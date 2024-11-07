@@ -257,7 +257,7 @@ export const useMaterialStore = defineStore('material', {
      * @param {id: Number, light: true || false} data
      * @returns
      */
-    async fetchGetOneMaterial(data) {
+    async fetchGetOneMaterial(data: { id: number; light: boolean }) {
       const res = await Req(
         `api/material/material/get/${data.id}/${data.light}`
       );

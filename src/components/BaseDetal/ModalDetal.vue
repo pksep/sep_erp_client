@@ -6,13 +6,13 @@
         <div class="right_info_block" v-if="!isEmptyF(state.getOneSelectDetal)">
           <h3>Краткая Информация о детали</h3>
           <div class="block">
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Наименование: </strong
               ><span npo-copy npo-copy-content>{{
                 state.getOneSelectDetal.name
               }}</span>
             </p>
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Обозначение: </strong
               ><span npo-copy-content npo-copy>{{
                 state.getOneSelectDetal.designation
@@ -54,7 +54,7 @@
               </p>
               <p>
                 <span>Материал:</span>
-                <span class="bold">{{
+                <span class="bold" npo-copy>{{
                   state.mat_zag ? state.mat_zag.name : ''
                 }}</span>
               </p>
@@ -151,13 +151,13 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { ModuleInclude } from '@/utils/enums/common';
-import { useDetalStore } from '@/stores/detal';
-import { openInNewTab } from '@/utils/methods';
 import {
-  IModalDetalProps,
-  IzdType
-} from '@/components/BaseDetal/interfaces/interfaces';
+  IzdType,
+  ModuleInclude,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+import { useDetalStore } from '@/stores/detal';
+import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 
 const detalStore = useDetalStore();
 

@@ -3,3 +3,7 @@ export interface ITableActionProps {
   type: string;
   responsibleUserId: number;
 }
+
+export interface ITooltipProps {
+  entityId: number;
+}

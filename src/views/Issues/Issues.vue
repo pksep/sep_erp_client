@@ -26,15 +26,17 @@
       </div>
       <div class="table-scroll" style="margin-left: 5px">
         <table>
-          <tr>
-            <th>№</th>
-            <th>Дата задачи</th>
-            <th>Источник</th>
-            <th>Контролер</th>
-            <th>Примечание</th>
-            <th>Выполнить до</th>
-            <th>Статус</th>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Дата задачи</th>
+              <th>Источник</th>
+              <th>Контролер</th>
+              <th>Примечание</th>
+              <th>Выполнить до</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
         </table>
       </div>
     </div>

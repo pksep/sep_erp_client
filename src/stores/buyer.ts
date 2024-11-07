@@ -1,7 +1,7 @@
 import Req from '@/utils/req';
-import { sortState } from '@/utils/index';
 import { defineStore } from 'pinia';
 import { GetOneBuyerDto } from '@/stores/dto/buyer.dto';
+import { sortState } from '@sep-erp-server/zod-shared';
 
 export const useBuyerStore = defineStore('buyer', {
   state: () => ({

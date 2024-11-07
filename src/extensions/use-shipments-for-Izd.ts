@@ -1,5 +1,8 @@
-import { comparisonTimestamp } from '@/utils/';
-import { moreMinusNum } from '@/utils/methods';
+import {
+  moreMinusNum,
+  comparisonTimestamp,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 import { returnCountIzdType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {
@@ -8,7 +11,7 @@ const shipmentForIzd = state => {
     izd: any,
     type: returnCountIzdType
   ): number => {
-    if (type == 'prod') return item.kol || 0;
+    if (type == IzdType.product) return item.kol || 0;
     if (type == 'material') return item.shipments_material || 0;
 
     try {
@@ -77,7 +80,7 @@ const shipmentForIzd = state => {
     if (!scladWodking?.length) return null;
 
     for (const work of scladWodking) {
-      if (work?.working?.ban || work.ban) continue;
+      if (work?.stock_order?.ban || work.ban) continue;
 
       state.sclad_arr.push(work);
       state.allKolvoSclad += Number(work.count_shipments);

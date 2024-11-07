@@ -13,7 +13,7 @@ export const useTechProcess = defineStore('techProcess', {
       const result = await res.json();
       return result;
     },
-    async fetchTechProcess(id) {
+    async fetchTechProcess(id: number) {
       const res = await Req(`api/tech-process/${id}`);
       if (!res.ok) return false;
       const result = await res.json();

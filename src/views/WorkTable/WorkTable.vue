@@ -20,8 +20,11 @@
           @click="openWorkerByOperation(operation)"
         >
           <span>{{ inx + 1 }}.</span>
-          <span
-            >{{ operation.name }}
+          <span>
+            <span npo-copy>
+              {{ operation.name }}
+            </span>
+
             <span>({{ operation.couns_working }})</span></span
           >
         </div>
