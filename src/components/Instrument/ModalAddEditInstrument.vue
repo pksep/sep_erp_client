@@ -69,7 +69,7 @@
         </div>
         <p v-if="props.parametrs.parent">
           <span style="font-weight: bold">Тип: </span
-          ><span>{{ props.parametrs.parent.name }}</span>
+          ><span npo-copy>{{ props.parametrs.parent.name }}</span>
         </p>
         <div v-if="props.parametrs.instrument == 'PODTYPE'">
           <h3>{{ state.titleapp }} подтипа инструмента или оснастки</h3>

@@ -9,29 +9,33 @@
               <h3>База поставщиков</h3>
               <div class="scroll-table" style="height: 400px">
                 <table class="provider_table_modal">
-                  <tr>
-                    <th>ИНН</th>
-                    <th style="width: 440px">Наименование поставщика</th>
-                  </tr>
-                  <tr
-                    v-for="provider in props.allProvider"
-                    :key="provider"
-                    class="td-row"
-                    @click="
-                      e =>
-                        setProvider(
-                          provider,
-                          (e.target as HTMLElement).parentElement
-                        )
-                    "
-                  >
-                    <td>{{ provider.inn }}</td>
-                    <td>{{ provider.name }}</td>
-                  </tr>
-                  <tr>
-                    <td>...</td>
-                    <td>...</td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>ИНН</th>
+                      <th style="width: 440px">Наименование поставщика</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="provider in props.allProvider"
+                      :key="provider"
+                      class="td-row"
+                      @click="
+                        e =>
+                          setProvider(
+                            provider,
+                            (e.target as HTMLElement).parentElement
+                          )
+                      "
+                    >
+                      <td>{{ provider.inn }}</td>
+                      <td>{{ provider.name }}</td>
+                    </tr>
+                    <tr>
+                      <td>...</td>
+                      <td>...</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div class="btn-control" v-if="props.getProvider">
@@ -129,7 +133,7 @@
 
 import { random } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';

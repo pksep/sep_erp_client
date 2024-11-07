@@ -80,51 +80,40 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
 import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
+import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 
-const { defaultInstans } = withDefaults(
-  defineProps<IMaterialTableListProps>(),
-  { defaultInstans: 0 }
-);
-const emits = defineEmits(['set_material', 'unmount_db_click', 'click']);
+const props = withDefaults(defineProps<IMaterialTableListProps>(), {
+  defaultInstans: 0
+});
 
-const allTypeMaterials = computed(() => materialStore.allTypeMaterials);
-const allSubTypeMaterial = computed(() => materialStore.allSubTypeMaterial);
-const getAllMaterials = computed(() => materialStore.getAllMaterials);
-const getAllMaterialsCount = computed(() => materialStore.getMaterialCount);
-const getMaterialTypesCount = computed(
-  () => materialStore.getMaterialTypesCount
-);
-const getSubtypeMaterialsCount = computed(
-  () => materialStore.getSubtypeMaterialsCount
-);
+const emits = defineEmits(['set_material', 'unmount_db_click']);
 
 const refTableMaterialType = ref(null);
 const refTableMaterialSubType = ref(null);
 const refTableMaterial = ref(null);
 
 const state = reactive({
+  instansLet: props.defaultInstans,
+  loader: false,
+  material: null,
+  itemFiles: null,
+  keyWhenModalGenerateFileOpen: random(10, 999),
+  isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false
   },
-  isDisabled: true,
-  instansLet: defaultInstans,
-  loader: false,
-  material: null,
+  activated: false,
   materialCategory: [
     'Все',
     'Материалы для деталей',
     'Покупные детали',
     'Расходные материалы'
   ],
-
-  itemFiles: null,
-  keyWhenModalGenerateFileOpen: random(10, 999),
-  activated: false,
-  unmountPagination: {
+unmountPagination: {
     type: null,
     subType: null,
     mateiral: null
@@ -134,19 +123,38 @@ const state = reactive({
     subTypeId: null,
     materialId: null
   },
-  selectTypeEntity: null
-});
+  selectTypeEntity: null,
 
-const unmountFilterParams = async filter => (state.filterParams = filter);
+
+  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  getAllMaterials: computed(() => materialStore.getAllMaterials),
+  getAllMaterialsCount: computed(() => materialStore.getMaterialCount),
+  getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
+  getSubtypeMaterialsCount: computed(
+    () => materialStore.getSubtypeMaterialsCount
+  )
+});
 
 /**
  * Меняем инстанс и изменяем выбранный материал
  */
-const instansMaterial = instans => {
+const instansMaterial = (instans: InstansMaterial, spanRef) => {
+  const spans = document.querySelectorAll('.type-issue span');
+  let activeSpan = null;
+  spans.forEach(span => {
+    if (span.classList.contains('active')) {
+      activeSpan = span;
+      activeSpan.classList.remove('active');
+    }
+  });
+
+  spanRef.classList.add('active');
+  activeSpan = spanRef;
   state.selectEntities.typeId = null;
-  state.subTypeId = null;
+  state.selectEntities.subTypeId = null;
   state.material = null;
-  state.instansLet = state.materialCategory.indexOf(instans);
+  state.instansLet = instans;
 };
 
 const clearSubtypeMaterial = () => {
@@ -244,7 +252,7 @@ const change = async (parametrs: { id: number; type: string }) => {
     state.selectEntities.materialId = parametrs.id;
     state.isDisabled = false;
     if (state.material?.id !== parametrs.id) {
-      const materialData = await materialStore.fetchGetOneMaterial({
+        const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
         light: true
       });
@@ -252,10 +260,9 @@ const change = async (parametrs: { id: number; type: string }) => {
         id: materialData.id,
         includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
       });
+     state.material = materialData;
 
-      state.material = materialData;
-
-      if (includes) {
+      if (state.includes) {
         state.material.documents = includes.documents;
         state.material.detals = includes.detals;
         state.material.cbeds = includes.cbeds;
@@ -274,6 +281,7 @@ const change = async (parametrs: { id: number; type: string }) => {
   refTableMaterialType.value.changeTdActive(parametrs.type);
   refTableMaterialSubType.value.changeTdActive(parametrs.type);
   refTableMaterial.value.changeTdActive(parametrs.type);
+
   state.loader = false;
 };
 

@@ -8,22 +8,24 @@
             <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
             <p>
               <strong>Наименование: </strong>
-              <span>{{ item?.cbed?.name }}</span>
+              <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
             <p>
               <strong>Обозначение: </strong>
-              <span>{{ item?.cbed?.designation }}</span>
+              <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
             <h3>Скомплектованные наборы</h3>
 
             <table>
               <thead>
-                <td>№</td>
-                <td>№ Набора</td>
-                <td>Кол-во в наборе</td>
-                <td>Передано на сборку</td>
-                <td>Разкомплектовать</td>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Разкомплектовать</td>
+                </tr>
               </thead>
               <tbody>
                 <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">
@@ -42,7 +44,12 @@
                       :max="kit.kolvo_collected"
                       min="0"
                       :disabled="kit.kolvo_collected <= 0"
-                      v-model="kit.uncomplectQuntity"
+                      :value="kit.uncomplectQuntity"
+                      @change="
+                        event => {
+                          checkMaxUncomplektQuantity(event, kit);
+                        }
+                      "
                     />
                   </td>
                 </tr>
@@ -101,15 +108,30 @@ const state = reactive({
   )
 });
 
+const checkMaxUncomplektQuantity = (event, kit) => {
+  const newNumber = Number(event.target.value);
+  if (kit.kolvo_collected >= newNumber && newNumber > -1) {
+    kit.uncomplectQuntity = newNumber;
+  } else {
+    event.target.value = kit.uncomplectQuntity;
+    showMessage(
+      '',
+      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected}`,
+      'w'
+    );
+  }
+};
+
 const startToWokring = async inx => {
   const { assembly_kits, id: assembly_id } = state.assembles[inx];
 
   for (const kit of assembly_kits) {
     const { uncomplectQuntity, id } = kit;
+
     if (!uncomplectQuntity) continue;
 
     state.loader = true;
-    const res = await assembleStore.fetchAssenblyKitBan({
+    const res = await assembleStore.fetchAssemblyKitBan({
       kit_id: id,
       uncomplect_quntity: uncomplectQuntity
     });

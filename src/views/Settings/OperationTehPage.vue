@@ -4,98 +4,104 @@
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
         <table class="type-table" v-if="!state.loader">
-          <tr>
-            <th rowspan="2" scope="rowgroup">№</th>
-            <th rowspan="2" scope="rowgroup">Наименование операции</th>
-            <th colspan="3" scope="colgroup">
-              Учет выработки сотрудником в нормо-часах
-            </th>
-            <th colspan="4" scope="colgroup">Прочие параметры</th>
-          </tr>
-          <tr>
-            <th>Подготовительное</th>
-            <th>Вспомогательное</th>
-            <th>Основное</th>
-            <th>С ЧПУ</th>
-            <th>Резка круга / профиля</th>
-            <th>Листовая резка</th>
-            <th width="400px">Ответственные лица</th>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="(operation, inx) in state.operations"
-            :key="operation"
-            @click="
-              e => selectedF(operation, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ inx + 1 }}</td>
-            <td>
-              <input
-                type="text"
-                class="name_input"
-                v-model="operation.name"
-                style="font-size: 16px"
-              />
-            </td>
-            <td class="checkeds">
-              <input
-                type="checkbox"
-                :checked="operation.preTime"
-                v-model="operation.preTime"
-              />
-            </td>
-            <td class="checkeds">
-              <input
-                type="checkbox"
-                :checked="operation.helperTime"
-                v-model="operation.helperTime"
-              />
-            </td>
-            <td class="checkeds">
-              <input
-                type="checkbox"
-                :checked="operation.mainTime"
-                v-model="operation.mainTime"
-              />
-            </td>
-            <td class="checkeds">
-              <input
-                type="checkbox"
-                :checked="operation.cpu"
-                v-model="operation.cpu"
-              />
-            </td>
-            <td class="checkeds">
-              <input
-                type="radio"
-                name="square"
-                :checked="operation.square"
-                v-model="operation.square"
-              />
-            </td>
-            <td class="checkeds">
-              <input
-                type="radio"
-                name="list"
-                :checked="operation.list"
-                v-model="operation.list"
-              />
-            </td>
-            <td class="tooltip">
-              <multiselect
-                :key="operation.id"
-                v-model="operation.users"
-                :options="state.optionsUsers"
-                mode="multiple"
-                :close-on-select="false"
-                @change="console.log"
-              />
-              <p class="tooltiptext">
-                {{ returnUsersLogin(operation.users) }}
-              </p>
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th rowspan="2" scope="rowgroup">№</th>
+              <th rowspan="2" scope="rowgroup">Наименование операции</th>
+              <th colspan="3" scope="colgroup">
+                Учет выработки сотрудником в нормо-часах
+              </th>
+              <th colspan="4" scope="colgroup">Прочие параметры</th>
+            </tr>
+            <tr>
+              <th>Подготовительное</th>
+              <th>Вспомогательное</th>
+              <th>Основное</th>
+              <th>С ЧПУ</th>
+              <th>Резка круга / профиля</th>
+              <th>Листовая резка</th>
+              <th width="400px">Ответственные лица</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr></tr>
+            <tr
+              class="td-row"
+              v-for="(operation, inx) in state.operations"
+              :key="operation"
+              @click="
+                e =>
+                  selectedF(operation, (e.target as HTMLElement).parentElement)
+              "
+            >
+              <td>{{ inx + 1 }}</td>
+              <td>
+                <input
+                  type="text"
+                  class="name_input"
+                  v-model="operation.name"
+                  style="font-size: 16px"
+                />
+              </td>
+              <td class="checkeds">
+                <input
+                  type="checkbox"
+                  :checked="operation.preTime"
+                  v-model="operation.preTime"
+                />
+              </td>
+              <td class="checkeds">
+                <input
+                  type="checkbox"
+                  :checked="operation.helperTime"
+                  v-model="operation.helperTime"
+                />
+              </td>
+              <td class="checkeds">
+                <input
+                  type="checkbox"
+                  :checked="operation.mainTime"
+                  v-model="operation.mainTime"
+                />
+              </td>
+              <td class="checkeds">
+                <input
+                  type="checkbox"
+                  :checked="operation.cpu"
+                  v-model="operation.cpu"
+                />
+              </td>
+              <td class="checkeds">
+                <input
+                  type="radio"
+                  name="square"
+                  :checked="operation.square"
+                  v-model="operation.square"
+                />
+              </td>
+              <td class="checkeds">
+                <input
+                  type="radio"
+                  name="list"
+                  :checked="operation.list"
+                  v-model="operation.list"
+                />
+              </td>
+              <td class="tooltip">
+                <multiselect
+                  :key="operation.id"
+                  v-model="operation.users"
+                  :options="state.optionsUsers"
+                  mode="multiple"
+                  :close-on-select="false"
+                  @change="console.log"
+                />
+                <p class="tooltiptext">
+                  {{ returnUsersLogin(operation.users) }}
+                </p>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="btn-control" v-if="state.hasAcess">
@@ -123,7 +129,7 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';

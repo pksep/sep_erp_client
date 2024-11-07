@@ -1,5 +1,5 @@
 import Req from '@/utils/req';
-import { sortState } from '@/utils';
+import { sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 
@@ -196,7 +196,7 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       return result;
     },
-    async fetchOneEquipment(id) {
+    async fetchOneEquipment(id: number) {
       const res = await Req(`api/equipment/eq/${id}`);
       const result = await res.json();
       this.addOneEquipment(result);

@@ -117,11 +117,7 @@ watch(typeMaterialId, async (newValue, oldValue) => {
 });
 
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (
-    newValue !== oldValue &&
-    type.value === MaterialEntitiesTypes.material &&
-    newValue !== null
-  ) {
+  if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
     state.subtypeMaterialIdFromProps = newValue;
     state.activeTd = null;
     clearPaginationData();
@@ -152,7 +148,7 @@ const activeToggle = (e, entity, type) => {
     id: entity.id,
     type
   });
-};
+}
 
 const clearFilters = async () => {
   state.loader = true;
@@ -188,9 +184,6 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const changeTableScroll = parametr => {
-  state.isTableScrolling = parametr;
-};
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
@@ -205,8 +198,7 @@ const callPagination = async event => {
     fetchFunction: paginationFetch,
     filesCount: count.value,
     allFilesLength: items.value.length,
-    changeIsScrol: changeTableScroll,
-    isScrolling: state.isTableScrolling,
+    state: state,
     scrollElement: `.${type.value}`,
     el: document
   });

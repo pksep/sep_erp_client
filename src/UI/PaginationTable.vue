@@ -67,6 +67,7 @@ const emit = defineEmits([
   'paginationFunction'
 ]);
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
+  showSearch: true,
   items: () => [],
   type: '',
   title: '',
@@ -85,7 +86,10 @@ const state = reactive({
   page: 0,
   loader: false,
   searchString: '',
-  isTableScrolling: false,
+  isScrolling: false,
+  filterByAttention: false,
+  filtereByOwn: false,
+  filterByTime: false,
   activeId: null,
   typeIdFromProps: null,
   subtypeIdFromProps: null
@@ -188,9 +192,7 @@ const updateData = async () => {
   await emit('paginationFunction', data);
   state.loader = false;
 };
-const changeTableScroll = parametr => {
-  state.isTableScrolling = parametr;
-};
+
 const paginationFetch = async () => {
   state.loader = true;
   //state.page += 1;
@@ -204,8 +206,7 @@ const callPagination = async event => {
     fetchFunction: paginationFetch,
     filesCount: props.count,
     allFilesLength: props.items?.length,
-    changeIsScrol: changeTableScroll,
-    isScrolling: state.isTableScrolling,
+    state: state,
     scrollElement: `.${props.type}`,
     el: document
   });

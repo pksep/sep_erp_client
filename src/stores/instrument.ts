@@ -202,7 +202,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstruments();
       return result;
     },
-    async fetchOneNameInstrument(id) {
+    async fetchOneNameInstrument(id: number) {
       const res = await Req(`api/instrument/name/${id}`);
       const result = await res.json();
       this.addOneNameInstrument(result);

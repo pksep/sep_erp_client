@@ -5,19 +5,23 @@
       <div :style="hiddens">
         <h3>Смена должности</h3>
         <table>
-          <tr>
-            <th>№</th>
-            <th class="width-350">Название должности</th>
-          </tr>
-          <tr
-            class="td-row"
-            v-for="role in state.allRoles"
-            :key="role.id"
-            @click="e => clickRole(role, e.currentTarget)"
-          >
-            <td>{{ role.id }}</td>
-            <td>{{ role.name }}</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th class="width-350">Название должности</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="td-row"
+              v-for="role in state.allRoles"
+              :key="role.id"
+              @click="e => clickRole(role, e.currentTarget)"
+            >
+              <td>{{ role.id }}</td>
+              <td>{{ role.name }}</td>
+            </tr>
+          </tbody>
         </table>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
@@ -60,7 +64,7 @@ import { computed, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();

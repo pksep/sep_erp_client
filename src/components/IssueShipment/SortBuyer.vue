@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { sliceName } from '@/utils/methods';
+import { sliceName } from '@sep-erp-server/zod-shared';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 import { reactive } from 'vue';
 

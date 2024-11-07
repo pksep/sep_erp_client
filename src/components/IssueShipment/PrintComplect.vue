@@ -10,6 +10,7 @@
         <span
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
+          npo-copy
           @click="openIzd(state.select_product)"
           >{{ sliceName(state.select_product.name, 32) }}</span
         >
@@ -23,7 +24,7 @@
         <span>Количество: {{ state.getOneShipments?.kol }}</span>
       </p>
       <p class="p_flex">
-        <span>Дата План. отгрузки:</span>
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments?.date_shipments"
           :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
@@ -50,7 +51,7 @@
         <span class="hover"
           >Покупатель: {{ state.getOneShipments?.buyerId }}
         </span>
-        <span v-if="state.getOneShipments?.buyer?.name">{{
+        <span npo-copy v-if="state.getOneShipments?.buyer?.name">{{
           state.getOneShipments?.buyer?.name
         }}</span>
         <span class="tooltip" v-else>
@@ -90,18 +91,22 @@
       {{ shipmentsNullOneHandle(state.getOneShipments?.number_order) }}
     </h4>
     <table>
-      <tr>
-        <th class="center">№</th>
-        <th class="center">Обозначение</th>
-        <th class="center">Наименование СБ или Детали</th>
-        <th class="center">Кол-во</th>
-      </tr>
-      <tr v-for="(ko, inx) of state.list_cbed_detal" :key="inx">
-        <td class="center">{{ inx + 1 }}</td>
-        <td class="center">{{ ko.obj.designation }}</td>
-        <td class="center">{{ ko.obj.name }}</td>
-        <td class="center">{{ ko.kol }}</td>
-      </tr>
+      <thead>
+        <tr>
+          <th class="center">№</th>
+          <th class="center">Обозначение</th>
+          <th class="center">Наименование СБ или Детали</th>
+          <th class="center">Кол-во</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(ko, inx) of state.list_cbed_detal" :key="inx">
+          <td class="center">{{ inx + 1 }}</td>
+          <td class="center">{{ ko.obj.designation }}</td>
+          <td class="center">{{ ko.obj.name }}</td>
+          <td class="center">{{ ko.kol }}</td>
+        </tr>
+      </tbody>
     </table>
     <ModalProduct
       :id="state.parametrs_product"
@@ -113,10 +118,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { sliceName } from '@/utils/methods';
-import { differencesShipments } from '@/utils/';
 import print from 'print-js';
-import { shipmentsNullOne } from '@/utils/';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -124,8 +126,13 @@ import { useModal } from '@/extensions/use-modal';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@/utils';
 import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
+import {
+  sliceName,
+  differencesShipments,
+  shipmentsNullOne,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

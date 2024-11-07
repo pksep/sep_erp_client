@@ -19,25 +19,30 @@
       </h3>
       <div class="scroll-table table-fbp" v-if="state.showIzd">
         <table>
-          <tr>
-            <th>Артикул</th>
-            <th>Наименование</th>
-            <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
-          </tr>
-          <tr
-            v-for="product in props.izd.products"
-            :key="product"
-            :class="product.ban ? 'del_background td-row' : 'td-row'"
-            @click="
-              e => setProduct(product, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td>{{ product.articl }}</td>
-            <td>{{ product.name }}</td>
-            <td class="center" v-if="props.type_izd">
-              {{ kolvoForOne(product) }}
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Артикул</th>
+              <th>Наименование</th>
+              <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="product in props.izd.products"
+              :key="product"
+              :class="product.ban ? 'del_background td-row' : 'td-row'"
+              @click="
+                e =>
+                  setProduct(product, (e.target as HTMLElement).parentElement)
+              "
+            >
+              <td>{{ product.articl }}</td>
+              <td>{{ product.name }}</td>
+              <td class="center" v-if="props.type_izd">
+                {{ kolvoForOne(product) }}
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <h3
@@ -128,7 +133,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 import { ITableNodeProps } from '@/components/Materials/interfaces/interfaces';
@@ -179,10 +184,10 @@ const setCbed = (cbed, e) => {
   state.parametrs_cbed = cbed.id;
 };
 
-const setProduct = (prod, e) => {
+const setProduct = (product, e) => {
   setTr(e);
   state.product_modal_key = random(1, 999);
-  state.parametrs_product = prod.id;
+  state.parametrs_product = product.id;
 };
 
 const kolvoForOne = izd => {

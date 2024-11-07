@@ -26,7 +26,7 @@ export interface IModalDeficitForObjectProps {
   prevIzd?: {
     id: number;
     type: string;
-  };
+  }[];
 }
 
 export interface IModalListWaybillForStockProps {

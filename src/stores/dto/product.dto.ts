@@ -1,4 +1,4 @@
-import { ModuleInclude } from '@/utils/enums/common';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 
 export class GetOneProductDto {
   id: number;
@@ -8,4 +8,9 @@ export class GetOneProductDto {
 export class GetRemainsProductDto {
   page: number;
   searchString: number;
+}
+
+export class GetIncludeProductDto {
+  id: number;
+  includes?: string[] = [];
 }
