@@ -31,8 +31,6 @@
     "sep-yui": "^0.0.41",
     "simplebar": "^6.2.7",
     "simplebar-vue": "^2.3.5",
-    "socket.io-client": "^4.7.2",
-    "uuid": "^9.0.1",
     "qrcode.vue": "^3.5.0",
     "socket.io-client": "^4.8.0",
     "uuid": "^9.0.1",
