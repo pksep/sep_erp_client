@@ -4,13 +4,13 @@
     <BasePaginationTable
       ref="basePaginationTable"
       title="Изделие"
-      @unmount-pagination="unmountPagination"
-      :is-show-responsible-filter="false"
       type="product"
+      :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
-      @clear-all-items-mutation="productStore.clearProduct"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.withOperationsProductsCount.length"
+      @unmount-pagination="unmountPagination"
+      @clear-all-items-mutation="productStore.clearProduct"
     >
       <template v-slot:header>
         <tr class="table-yui-kit__tr">
@@ -77,6 +77,7 @@ const state = reactive({
 watch(
   () => props.filterParams,
   async () => {
+    basePaginationTable.value.scrollToTop()
     await updateDataFetch();
   },
   { deep: true }

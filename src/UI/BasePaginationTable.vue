@@ -79,13 +79,17 @@ const state = reactive({
 
 const refScroll = ref(null);
 
+const scrollToTop = (str: string = ''): void => {
+  clearFilters(str);
+  refScroll.value?.scrollToTop();
+}
+
 watch(
   () => props.listDetal,
   async () => {
     state.loader = true;
-    clearFilters();
+    scrollToTop()
     await updateData();
-    refScroll.value.scrollToTop();
     state.loader = false;
   }
 );
@@ -93,20 +97,19 @@ watch(
   () => props.listCbed,
   async () => {
     state.loader = true;
-    clearFilters();
+    scrollToTop()
     await updateData();
-    refScroll.value.scrollToTop();
     state.loader = false;
   }
 );
 
-const clearFilters = () => {
+const clearFilters = (str: string = ''): void => {
   emit('clearAllItemsMutation');
-  state.searchData = '';
+  state.searchData = str;
   state.currentPage = 1;
 };
 
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
   state.loader = true;
   const payload: IUnmountPagination = {
     page: state.currentPage,
@@ -119,13 +122,10 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const keySearch = async string => {
+const keySearch = async (str: string):Promise<void> => {
   state.loader = true;
-  emit('clearAllItemsMutation');
-  state.searchData = string.trim();
-  state.currentPage = 1;
+  scrollToTop(str.trim());
   await updateData();
-  scroll.value.scrollToTop();
   state.loader = false;
 };
 
@@ -137,7 +137,7 @@ const paginationFetch = async () => {
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   state.loader = true;
   handleScroll({
     event,
@@ -154,16 +154,11 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
-  clearFilters();
   scrollToTop();
   await updateData();
   state.loader = false;
 });
 
-const scrollToTop = (): void => {
-  emit('clearAllItemsMutation');
-  refScroll.value?.scrollToTop();
-}
 
 defineExpose({
   scrollToTop

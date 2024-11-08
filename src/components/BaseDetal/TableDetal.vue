@@ -76,8 +76,9 @@ const basePaginationTable = ref(null);
 
 watch(
   () => props.filterParams,
-  () => {
-    updateDataFetch();
+  async () => {
+    basePaginationTable.value.scrollToTop()
+    await updateDataFetch();
   },
   { deep: true }
 );
@@ -94,6 +95,7 @@ const updateDataFetch = async (): Promise<void> => {
     isSortedByDate: props.filterParams.isSortedByDate,
     isSortedByOwn: props.filterParams.isSortedByOwn
   };
+
 
   await detalStore.getAllDetalPagination(parametrs);
 };
