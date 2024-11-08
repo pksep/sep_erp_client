@@ -88,9 +88,6 @@ const unmountPagination = (data: IUnmountPagination): Promise<void> => {
 };
 
 const updateDataFetch = async (): Promise<void> => {
-  state.loader = true;
-  basePaginationTable.value.clearFilters();
-  basePaginationTable.value.scrollToTop();
   const parametrs = {
     ...state.unmounPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
@@ -99,7 +96,6 @@ const updateDataFetch = async (): Promise<void> => {
   };
 
   await detalStore.getAllDetalPagination(parametrs);
-  state.loader = false;
 };
 
 onMounted(async () => {

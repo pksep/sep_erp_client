@@ -90,10 +90,6 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
 };
 
 const updateDataFetch = async (): Promise<void> => {
-  state.loader = true;
-
-  basePaginationTable.value.clearFilters();
-  basePaginationTable.value.scrollToTop();
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
@@ -102,7 +98,6 @@ const updateDataFetch = async (): Promise<void> => {
     idsToIgnore: props.idsToIgnore || []
   };
   await cbedStore.getAllCbedPagination(parametrs);
-  state.loader = false;
 };
 
 onMounted(async () => {

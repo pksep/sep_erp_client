@@ -24,7 +24,7 @@
             right: '4px'
           }
         }"
-        @scroll="nextTick(() => callPagination())"
+        @scroll="e => nextTick(() => callPagination(e))"
         ref="refScroll"
       >
         <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
