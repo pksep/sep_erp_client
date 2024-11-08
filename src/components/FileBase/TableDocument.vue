@@ -9,6 +9,7 @@
             <th class="table-yui-kit__th colored" width="27%">Файл</th>
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
+                class="table-document__checkbox"
                 @change="val => (state.allChecked = val ?? null)"
                 size="small"
               />
@@ -31,6 +32,7 @@
             <td class="table-yui-kit__td">
               <YCheckbox
                 size="small"
+                class="table-document__checkbox"
                 :checked="state.allChecked"
                 @change="val => setDocs(doc, val)"
               />
@@ -221,5 +223,9 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
 
 .table-document__btn {
   justify-self: end;
+}
+
+.table-document__checkbox {
+    padding: 0;
 }
 </style>
