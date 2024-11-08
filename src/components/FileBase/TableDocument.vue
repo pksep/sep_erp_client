@@ -203,6 +203,10 @@ table.table-yui-kit th.table-yui-kit__th {
     text-align: center;
 }
 
+table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
+    text-align: start;
+}
+
 .table-document {
   display: grid;
   gap: 10px;

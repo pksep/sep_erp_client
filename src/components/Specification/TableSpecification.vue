@@ -33,7 +33,7 @@
           >
             <td class="table-yui-kit__td">{{ inx + 1 }}</td>
             <td class="table-yui-kit__td">{{ column.designation }}</td>
-            <td class="table-yui-kit__td">{{ column.name }}</td>
+            <td class="table-yui-kit__td table-yui-kit__td_text-start">{{ column.name }}</td>
             <td class="table-yui-kit__td">
               <template v-for="(unit, index) in units" :key="unit">
                 <span v-if="column.units === index">
@@ -81,7 +81,6 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 div.table-yui-kit__border {
   --margin-bottom: 0px;
-  /* margin-bottom: var(--margin-bottom) !important; */
   width: 31.5vw;
 }
 
@@ -98,6 +97,10 @@ table.table-yui-kit th {
 
 table.table-yui-kit th.table-yui-kit__th.colored {
     padding: 13px 0;
+}
+
+td.table-yui-kit__td_text-start {
+    text-align: start;
 }
 
 table.table-yui-kit tbody {
