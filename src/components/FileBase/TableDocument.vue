@@ -121,7 +121,6 @@ const setDocs = (doc, val: boolean): void => {
   }
   if (state.itemFiles) {
     state.itemFiles = state.itemFiles.filter(dc => dc.id !== doc.id);
-    console.log(state.itemFiles);
   }
 };
 
@@ -196,6 +195,12 @@ table.table-yui-kit {
   margin-top: 0;
   font-size: 14px;
   table-layout: fixed;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+    padding: 11px 8px;
+    font-size: 14px;
+    text-align: center;
 }
 
 .table-document {
