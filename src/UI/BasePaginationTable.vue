@@ -160,10 +160,12 @@ onMounted(async () => {
   state.loader = false;
 });
 
-const scrollToTop = () => refScroll.value?.scrollToTop();
+const scrollToTop = (): void => {
+  emit('clearAllItemsMutation');
+  refScroll.value?.scrollToTop();
+}
 
 defineExpose({
-  clearFilters,
   scrollToTop
 });
 </script>
