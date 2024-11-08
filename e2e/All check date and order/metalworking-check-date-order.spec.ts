@@ -1,10 +1,18 @@
 import { test, expect } from '@playwright/test';
+import { TABLESTEPCHECK } from '../../tests/playwright/global-setup';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/'); // Переход на страницу логина
   await page.getByLabel('Пароль').fill('54321');
   await page.waitForTimeout(2000);
   await page.getByRole('button', { name: 'Войти' }).click();
+});
+
+test('Металлообработка: Проверка сортировки таблицы, даты плановой отгрузки, количество заказов склада на соответствие с информацией из модального окна "Список заказов"', async ({
+  page
+}: {
+  page: any;
+}) => {
   await page.waitForTimeout(2000);
   await page.getByRole('list').getByText('Производство').click();
   await page
@@ -12,29 +20,20 @@ test.beforeEach(async ({ page }) => {
     .filter({ hasText: /^Металлообработка$/ })
     .click();
   await expect(page).toHaveURL('/metalloworking');
-});
-
-test('Комплектация Сборок: Проверяем даты отгрузки сравниваем количество заказанных скадом', async ({
-  page
-}: {
-  page: any;
-}) => {
-  await page.waitForTimeout(2000);
 
   const checkTableRows = async (lastCheckedIndex: number) => {
     const rows = await page.$$('.scroll-table table tbody .td-row');
     let newRowsFound = false;
 
     for (let index = lastCheckedIndex; index < rows.length; index++) {
-      const step = 10;
-      const conditions = !index || !((index + 1) % step);
+      const conditions = !index || !((index + 1) % TABLESTEPCHECK);
       if (!conditions) continue;
 
       const tdDateElement = await rows[index].$('td:nth-child(6)');
       const tdDate = await tdDateElement.textContent();
 
-      const numberOrdersElement = await rows[index].$('td:nth-child(5)'); // Получаем элемент
-      const numberOrdersText = await numberOrdersElement.textContent(); // Получаем текст ячейки
+      const numberOrdersElement = await rows[index].$('td:nth-child(5)');
+      const numberOrdersText = await numberOrdersElement.textContent();
       const numberOrders = parseInt(numberOrdersText);
 
       const linkImgElement = await rows[index].$('td:nth-child(7) .link_img');
