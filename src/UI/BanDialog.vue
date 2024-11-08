@@ -10,9 +10,7 @@
       Вы уверены, что хотите {{ state.actionWord }} "{{ props.name }}"?
     </span>
     <div class="dialog-ban__buttons">
-      <YButton type="secondary" @click="cancel">
-        Нет
-      </YButton>
+      <YButton type="secondary" @click="cancel"> Нет </YButton>
       <YButton type="primary" @click="ban"> Да </YButton>
     </div>
   </YDialog>
@@ -48,9 +46,9 @@ watch(
 );
 
 const cancel = (): void => {
-    state.banDialogOpen = false
-    emits('cancel', state.banDialogOpen)
-}
+  state.banDialogOpen = false;
+  emits('cancel', state.banDialogOpen);
+};
 
 const ban = (): void => {
   emits('ban');
