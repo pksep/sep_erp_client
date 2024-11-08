@@ -13,13 +13,21 @@ export const useFilesStore = defineStore('files', {
   },
   actions: {
     async fetchFilesByParams(data) {
+      console.log(data);
+      const params = {
+        page: data.page || 1,
+        param: 'all',
+        ban: false,
+        searchString: data.searchString || ''
+      };
+
       const res = await Req(`api/documents/param`, {
-        method: 'post',
+        method: 'GET',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        query: params
       });
 
       if (!res.ok) return false;
@@ -53,7 +61,7 @@ export const useFilesStore = defineStore('files', {
         method: 'delete'
       });
 
-      const content = await res.json()
+      const content = await res.json();
 
       if (!res.ok) {
         return { type: 'e', message: 'Произошла ошибка при изменении' };
@@ -61,10 +69,10 @@ export const useFilesStore = defineStore('files', {
       if (content.ban) {
         return { type: 's', message: 'Файл отправлен в архив' };
       }
-      return { type: 's', message: 'Файл возвращен из архива'};
+      return { type: 's', message: 'Файл возвращен из архива' };
     },
 
-   async fetchFileById(id: number, light = false) {
+    async fetchFileById(id: number, light = false) {
       const res = await Req(`api/documents/${id}/${light}`);
 
       const result = await res.json();
