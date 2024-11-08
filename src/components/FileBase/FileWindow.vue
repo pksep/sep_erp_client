@@ -176,8 +176,7 @@ onMounted(async (): Promise<void> => {
 
 <style scoped>
 .file-window__table {
-  padding-top: 15px;
-  padding-left: 15px;
+  padding: 15px 0 15px 15px;
   background-color: white;
   border-radius: 15px;
 }
