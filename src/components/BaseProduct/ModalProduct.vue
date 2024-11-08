@@ -335,7 +335,7 @@ watch(
     border-bottom-left-radius: 15px;
   }
   & .short-information__characteristic-title {
-    padding: 8px 11.5px;
+    padding: 11.5px 8px;
     background: var(--blue9);
     font-size: 14px;
     border-right: 0.5px solid var(--grey3);
