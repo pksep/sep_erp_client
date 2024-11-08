@@ -3,11 +3,11 @@
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored">№</th>
-          <th class="table-yui-kit__th colored">Обозначение</th>
-          <th class="table-yui-kit__th colored">Наименование</th>
-          <th class="table-yui-kit__th colored">Ед.</th>
-          <th class="table-yui-kit__th colored">Кол-вл</th>
+          <th class="table-yui-kit__th colored" width="15%">№</th>
+          <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
+          <th class="table-yui-kit__th colored" width="30%">Наименование</th>
+          <th class="table-yui-kit__th colored" width="15%">Ед.</th>
+          <th class="table-yui-kit__th colored" width="20%">Кол-вл</th>
         </tr>
       </thead>
       <template
@@ -75,12 +75,13 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 .table-specification__colored-th {
   color: var(--text-blue);
   font-weight: bold;
+  padding: 14.5px 0;
+  font-size: 16px;
 }
 
 div.table-yui-kit__border {
   --margin-bottom: 0px;
-  margin-bottom: var(--margin-bottom) !important;
-  overflow: clip !important;
+  /* margin-bottom: var(--margin-bottom) !important; */
   width: 31.5vw;
 }
 
@@ -88,14 +89,15 @@ table.table-yui-kit {
   border: initial;
   margin-top: 0;
   font-size: 14px;
+  table-layout: fixed;
 }
 
-table.table-yui-kit th.table-yui-kit__th {
-  height: 50px;
+table.table-yui-kit th {
+    height: 66px;
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
-  height: 66px;
+    padding: 13px 0;
 }
 
 table.table-yui-kit tbody {
