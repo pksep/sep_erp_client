@@ -259,7 +259,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
@@ -437,8 +437,10 @@ const clearAllProducts = async () => {
   state.loader = false;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   state.loader = true;
+
+  productStore.resetState();
   await productStore.fetchDeficit();
 
   state.loader = false;

@@ -6,16 +6,20 @@ import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import { IzdType, sortState } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 
+const defaultState = {
+  _detal: [],
+  _filterDetal: [],
+  _middleware_detals: [],
+  _select_detal: null,
+  _detalCount: 0,
+  _tmp_attention: [],
+  _tmp_operation: [],
+  _tmp_responsible: []
+};
+
 export const useDetalStore = defineStore('detal', {
   state: () => ({
-    _detal: [],
-    _filterDetal: [],
-    _middleware_detals: [],
-    _select_detal: null,
-    _detalCount: 0,
-    _tmp_attention: [],
-    _tmp_operation: [],
-    _tmp_responsible: []
+    ...defaultState
   }),
   getters: {
     allDetal: state => state._detal,
@@ -417,6 +421,12 @@ export const useDetalStore = defineStore('detal', {
       );
 
       this.setDetalMutation(result);
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

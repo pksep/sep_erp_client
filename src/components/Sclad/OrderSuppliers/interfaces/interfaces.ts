@@ -1,5 +1,5 @@
 export interface IModalAddOrderProps {
-  order_parametr: any;
+  orderParametr: any;
   only_view?: boolean;
 }
 
