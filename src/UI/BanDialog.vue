@@ -52,6 +52,7 @@ const ban = (): void => {
 :global(.dialog-ban > .dialog-yui-kit__dialog-content) {
   flex-direction: column;
   gap: 20px;
+  padding: 20px !important;
 }
 
 .dialog-ban__buttons {
@@ -65,6 +66,11 @@ const ban = (): void => {
   display: grid;
   justify-items: center;
   width: 170px;
+  height: 35px;
+  padding: 9px 13px;
+  &:first-child {
+    --blue1: #181818;
+  }
 }
 
 .dialog-ban__title {
