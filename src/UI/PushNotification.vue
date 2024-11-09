@@ -6,7 +6,7 @@
         :pushKey="inx"
         :style="style(inx)"
         :title="msg.title"
-        :timeout="0"
+        :timeout="state.timeout"
         :description="msg.message"
         @close="destroy(msg.id, inx)"
       />
@@ -22,7 +22,8 @@ const notificationsStore = useNotificationsStore();
 
 const state = reactive({
   messages: [],
-  userActionNotified: computed(() => notificationsStore.getUserActionNotified)
+  userActionNotified: computed(() => notificationsStore.getUserActionNotified),
+  timeout: computed(() => notificationsStore.getTimeout)
 });
 
 const destroy = (id: string): void => {

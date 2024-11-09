@@ -3,10 +3,12 @@ import { AddUserActionNotifiedDto } from '@/stores/dto/notifications/notificatio
 
 export const useNotificationsStore = defineStore('notifications', {
   state: () => ({
-    _userActionNotified: []
+    _userActionNotified: [],
+    _timeout: 3000
   }),
   getters: {
-    getUserActionNotified: state => state._userActionNotified
+    getUserActionNotified: state => state._userActionNotified,
+    getTimeout: state => state._timeout / 1000
   },
   actions: {
     addUserActionNotified(action: AddUserActionNotifiedDto) {
@@ -25,6 +27,9 @@ export const useNotificationsStore = defineStore('notifications', {
           this._userActionNotified.push({ ...action });
         }
       }
+      setTimeout(() => {
+        this.removeUserActionNotified(action.id);
+      }, this._timeout);
     },
 
 
