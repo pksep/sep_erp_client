@@ -13,7 +13,7 @@
         class="file-window__dropdown"
         :default-option="state.dropdownDefaultValue"
         :options="Object.values(state.fileTypeMap)"
-        @change="item => changeParams('typeFilter', item)"
+        @change="item => changeParams('typeFile', item)"
       />
     </div>
 
@@ -65,7 +65,7 @@ const state = reactive({
   searchFileType: '',
   filterOptions: {
     category: null,
-    typeFilter: null
+    typeFile: null
   } as filterOptions,
   fileTypeMap: {
     '': 'Фильтрация по типу',
@@ -115,8 +115,8 @@ const getCategory = (index: number): FileCategory | null => {
 };
 
 const changeParams = async (type, val): Promise<void> => {
-  if (type === 'typeFilter') {
-    state.filterOptions.typeFilter = getType(val);
+  if (type === 'typeFile') {
+    state.filterOptions.typeFile = getType(val);
   }
 
   if (type === 'categoryFilter') {
