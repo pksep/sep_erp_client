@@ -30,8 +30,12 @@ const destroy = (id: string): void => {
 };
 
 const style = (inx: number): CSSProperties => {
+  const headerHeight = 68;
+  const pushNotificationHeight = 75;
+  const gap = 5;
   return {
-    marginTop:  68 + (inx + 1) * 20 + inx * 75 + 'px'
+    marginTop:
+      headerHeight + (inx + 1) * gap + inx * pushNotificationHeight + 'px'
   };
 };
 
