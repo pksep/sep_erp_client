@@ -3,11 +3,11 @@
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="15%">№</th>
+          <th class="table-yui-kit__th colored" width="10%">№</th>
           <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="30%">Наименование</th>
-          <th class="table-yui-kit__th colored" width="15%">Ед.</th>
-          <th class="table-yui-kit__th colored" width="20%">Кол-вл</th>
+          <th class="table-yui-kit__th colored" width="40%">Наименование</th>
+          <th class="table-yui-kit__th colored" width="10%">Ед.</th>
+          <th class="table-yui-kit__th colored" width="15%">Кол-вл</th>
         </tr>
       </thead>
       <template
@@ -75,7 +75,7 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 .table-specification__colored-th {
   color: var(--text-blue);
   font-weight: bold;
-  padding: 14.5px 0;
+  padding: 14.5px 0 !important;
   font-size: 16px;
 }
 
@@ -91,7 +91,7 @@ table.table-yui-kit {
   table-layout: fixed;
 }
 
-table.table-yui-kit th {
+table.table-yui-kit th.table-yui-kit__th.colored {
     height: 66px;
 }
 
