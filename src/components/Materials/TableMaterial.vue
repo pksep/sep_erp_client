@@ -56,7 +56,7 @@ import { MaterialEntitiesTypes } from './enums/enums.ts';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
 const emit = defineEmits([
-  'unmount_clear_items',
+  'unmountClearItems',
   'paginationFunction',
   'change'
 ]);
@@ -160,9 +160,9 @@ const clearFilters = async () => {
 };
 
 const clearPaginationData = () => {
+  emit('unmountClearItems');
   state.searchString = '';
   state.page = 1;
-  emit('unmount_clear_items');
 };
 
 const keySearch = async key => {
@@ -207,7 +207,7 @@ const callPagination = async event => {
 };
 
 onMounted(async () => {
-  emit('unmount_clear_items');
+  emit('unmountClearItems');
   await updateData();
 });
 

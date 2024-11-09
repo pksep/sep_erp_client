@@ -11,8 +11,8 @@
     <TableMaterial
       ref="refTableMaterialType"
       :type="MaterialEntitiesTypes.materialType"
-      :items="allTypeMaterials"
-      :count="getMaterialTypesCount"
+      :items="state.allTypeMaterials"
+      :count="state.getMaterialTypesCount"
       :subtype-material-id="state.selectEntities.subTypeId"
       :type-material-id="state.selectEntities.typeId"
       :instans="state.instansLet"
@@ -22,14 +22,14 @@
           ? 'Тип (Категория)'
           : 'Тип (Тип профиля заготовки)'
       "
-      @unmount_clear_items="clearTypeMaterial"
+      @unmount-clear-items="clearTypeMaterial"
       @change="change"
     />
     <TableMaterial
       ref="refTableMaterialSubType"
       :type="MaterialEntitiesTypes.materialSubType"
-      :items="allSubTypeMaterial"
-      :count="getSubtypeMaterialsCount"
+      :items="state.allSubTypeMaterial"
+      :count="state.getSubtypeMaterialsCount"
       :subtype-material-id="state.selectEntities.subTypeId"
       :type-material-id="state.selectEntities.typeId"
       :instans="state.instansLet"
@@ -40,23 +40,23 @@
       "
       @change="change"
       @pagination-function="paginationFunction.subType"
-      @unmount_clear_items="clearSubtypeMaterial"
+      @unmount-clear-items="clearSubtypeMaterial"
     />
     <TableMaterial
       ref="refTableMaterial"
       :type="MaterialEntitiesTypes.material"
-      :items="getAllMaterials"
+      :items="state.getAllMaterials"
       :title="'Наименование (Марка / типоразмер)'"
       :subtype-material-id="state.selectEntities.subTypeId"
       :type-material-id="state.selectEntities.typeId"
       :attention="true"
-      :count="getAllMaterialsCount"
+      :count="state.getAllMaterialsCount"
       :hide_filter_responsibil="true"
       :instans="state.instansLet"
-      @unmount_clear_items="clearMaterial"
+      @unmount-clear-items="clearMaterial"
       @change="change"
       @pagination-function="paginationFunction.material"
-      @dClickMat="
+      @d-click-mat="
         () => {
           emit('unmount_db_click');
         }
@@ -88,7 +88,7 @@ const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   defaultInstans: 0
 });
 
-const emits = defineEmits(['set_material', 'unmount_db_click']);
+const emits = defineEmits(['setMaterial', 'unmountDbClick', 'click']);
 
 const refTableMaterialType = ref(null);
 const refTableMaterialSubType = ref(null);
@@ -136,25 +136,16 @@ unmountPagination: {
   )
 });
 
+const unmountFilterParams = async filter => (state.filterParams = filter);
+
 /**
  * Меняем инстанс и изменяем выбранный материал
  */
-const instansMaterial = (instans: InstansMaterial, spanRef) => {
-  const spans = document.querySelectorAll('.type-issue span');
-  let activeSpan = null;
-  spans.forEach(span => {
-    if (span.classList.contains('active')) {
-      activeSpan = span;
-      activeSpan.classList.remove('active');
-    }
-  });
-
-  spanRef.classList.add('active');
-  activeSpan = spanRef;
+const instansMaterial = (instans: InstansMaterial) => {
   state.selectEntities.typeId = null;
   state.selectEntities.subTypeId = null;
   state.material = null;
-  state.instansLet = instans;
+  state.instansLet = state.materialCategory.indexOf(instans);
 };
 
 const clearSubtypeMaterial = () => {
@@ -238,15 +229,14 @@ const paginationFunction = {
 const change = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
-  state.isDisabled = !state.isDisabled;
 
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
+    state.isDisabled = true;
     state.selectEntities.typeId = parametrs.id;
-    state.isDisabled = false;
   }
   if (parametrs.type === MaterialEntitiesTypes.materialSubType) {
+    state.isDisabled = true;
     state.selectEntities.subTypeId = parametrs.id;
-    state.isDisabled = false;
   }
   if (parametrs.type === MaterialEntitiesTypes.material) {
     state.selectEntities.materialId = parametrs.id;
@@ -274,7 +264,7 @@ const change = async (parametrs: { id: number; type: string }) => {
         state.itemFiles = state.material.documents;
         state.keyWhenModalGenerateFileOpen = random(10, 999);
       }
-      emits('set_material', state.material);
+      emits('setMaterial', state.material);
     }
   }
 

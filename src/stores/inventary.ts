@@ -398,7 +398,7 @@ export const useInventaryStore = defineStore('inventary', {
       }
       this._inventary = this._inventary.filter(detal => detal.attention);
     },
-    clearCascheInventary() {
+    clearCacheInventary() {
       this._inventary = [];
       this._inventaryType = [];
       this._inventarySubtype = [];

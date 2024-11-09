@@ -3,10 +3,10 @@
     <h3 class="material-head">База материалов</h3>
     <section class="material-section">
       <MaterialTableList
-        @set_material="unmount_set_material"
+        @set-material="unmountSetMaterial"
         @click="val => (state.isDisabled = val)"
       />
-      <div class="btn-control" style="margin-top: 10px" v-if="state.hasAcess">
+      <div class="material-btns" v-if="state.hasAcess">
         <YButton
           size="small"
           type="primary"
@@ -83,18 +83,18 @@ const state = reactive({
   )
 });
 
-const unmount_set_material = material => {
+const unmountSetMaterial = (material): void => {
   state.material = material;
 };
 
-const editMaterial = () => {
+const editMaterial = (): void => {
   if (!state.material) return 0;
   router.push({
     path: `/material/add/edit/${state.material.id}`
   });
 };
 
-const createCopy = () => {
+const createCopy = (): void => {
   if (!state.material) return 0;
   router.push({
     path: `/material/add/copy/${state.material.id}`
@@ -105,7 +105,7 @@ const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
-const banMaterial = async () => {
+const banMaterial = async (): Promise<void> => {
   if (!state.material.id) return 0;
 
   state.loader = true;
@@ -127,5 +127,13 @@ const banMaterial = async () => {
   font-size: 18px;
   margin-top: 10px;
   margin-bottom: 15px;
+}
+
+.material-btns {
+    display: grid;
+    justify-self: end;
+    grid-auto-flow: column;
+    margin-top: -5px;
+    gap: 10px;
 }
 </style>

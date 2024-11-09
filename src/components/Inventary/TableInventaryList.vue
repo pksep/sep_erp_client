@@ -186,7 +186,7 @@ const paginationFunction = {
 
 onMounted(async () => {
   state.loader = true;
-  inventaryStore.clearCascheMaterial();
+  inventaryStore.clearCacheInventary();
   state.loader = false;
 });
 </script>
