@@ -52,24 +52,12 @@
     </div>
   </main>
 
-  <YDialog
-    :open="state.banDialogOpen"
-    width="492px"
-    class="detailsdb-ban"
-    @close="state.banDialogOpen = false"
-  >
-    <h3 class="detailsdb-ban__title">Архив</h3>
-    <span class="detailsdb-ban__text">
-      Вы уверены, что хотите перенести в архив "{{ state.selectedItem.name }}"?
-    </span>
-    <div class="detailsdb-ban__buttons">
-      <YButton type="secondary" @click="state.banDialogOpen = false">
-        Нет
-      </YButton>
-      <YButton type="primary" @click="ban"> Да </YButton>
-    </div>
-  </YDialog>
-
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.selectedItem.name"
+    @ban="banned"
+    @cancel="val => (state.banDialogOpen = val)"
+  />
   <YDialog
     class="detailsdb-dialog"
     :open="state.dialogOpen"
@@ -126,6 +114,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude, ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import BanDialog from '@/UI/BanDialog'
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -310,7 +299,7 @@ const edit = () => {
 };
 
 const openBanDialog = () => {
-  state.banDialogOpen = true;
+  state.banDialogOpen = !state.banDialogOpen;
   Object.entries(state.selected).map(async ([type, category]) => {
     if (category != null) {
       switch (type) {
@@ -340,8 +329,7 @@ const openBanDialog = () => {
   });
 };
 
-const ban = async () => {
-  state.banDialogOpen = !state.banDialogOpen;
+const banned = async () => {
   const type = state.selectedItem.type;
   switch (type) {
     case ActionObjectTypes.product:
@@ -354,6 +342,7 @@ const ban = async () => {
       await detalStore.deleteDetelyId(state.selectedItem.id);
       break;
   }
+  state.banDialogOpen = false;
 };
 </script>
 
@@ -404,40 +393,5 @@ const ban = async () => {
   &.assembly {
     width: 58px;
   }
-}
-
-.detailsdb-ban {
-  background: var(--white) !important;
-}
-
-:global(.detailsdb-ban > .dialog-yui-kit__dialog-content) {
-  flex-direction: column;
-  gap: 20px;
-}
-
-.detailsdb-ban__buttons {
-  display: grid;
-  grid-auto-flow: column;
-  margin-top: 5px;
-  gap: 10px;
-}
-
-.detailsdb-ban__buttons .button-yui-kit {
-  display: grid;
-  justify-items: center;
-  width: 170px;
-}
-
-.detailsdb-ban__title {
-  font-weight: bold;
-  font-size: 20px;
-  margin: 0;
-}
-
-.detailsdb-ban__text {
-  color: var(--text-grey);
-  text-align: center;
-  font-weight: bold;
-  font-size: 14px;
 }
 </style>
