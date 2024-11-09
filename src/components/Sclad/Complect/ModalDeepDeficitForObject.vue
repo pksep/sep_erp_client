@@ -175,7 +175,7 @@
               <td class="center">ШТ</td>
               <th class="center">{{ item.count_to_obj }}</th>
               <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
+              <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
               <td
                 class="center"
@@ -254,7 +254,7 @@
               <td class="center">ШТ</td>
               <th class="center">{{ item.count_to_obj }}</th>
               <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
+              <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
               <td
                 class="center"
@@ -339,7 +339,7 @@
               </td>
               <th class="center">{{ item.count_to_obj }}</th>
               <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
+              <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
               <td
                 class="center"
@@ -413,7 +413,7 @@
               </td>
               <th class="center">{{ item.count_to_obj }}</th>
               <!-- Кол-во на ед. -->
-              <td class="center">{{ needs(item) }}</td>
+              <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
               <td
                 class="center"
@@ -513,14 +513,14 @@
       v-if="state.modalNeedShipKey && state.selectIzd"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmount_operation_path_metal"
+      @unmount="unmountOperationPathMetal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
     />
 
     <ModalOperationPath
-      @unmount="unmount_operation_path"
+      @unmount="unmountOperationPath"
       :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
@@ -552,7 +552,9 @@ import {
   returnShipmentsDate,
   dateToFormat,
   precentWorksAsOperation,
-  IzdType
+  IzdType,
+  ActionObjectTypes,
+  InstansMaterial
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -652,26 +654,26 @@ const state = reactive({
     return reuslt;
   })
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
   useShipmentsForIzd(state);
 
-const unmount_operation_path = async assemble => {
-  if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
-  }
-};
+const unmountOperationPath = (assemble: any): void =>
+  assemble?.id && assembleStore.updateProcessAssemble(assemble);
 
-const unmount_operation_path_metal = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
-};
+const unmountOperationPathMetal = (metall: any): void =>
+  metall?.id && metalWorkingStore.updateProcessMetallworking(metall);
 
-const appendCollectedCountParent = async (item, type) => {
-  if (props.assembly.type_izd === 'cbed' && item.parent_type === 'cbed') {
+const appendCollectedCountParent = async (
+  item: any,
+  type: ActionObjectTypes
+): Promise<any> => {
+  if (
+    props.assembly.type_izd === ActionObjectTypes.cbed &&
+    item.parent_type === ActionObjectTypes.cbed
+  ) {
     if (item.parent_id === state.izdel.id) {
       item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
-      if (type === 'cbed' || type === 'detal') {
+      if (type === ActionObjectTypes.cbed || type === ActionObjectTypes.detal) {
         const { needs_by_parent_scald_orders } =
           await scladStore.fetchNeedsByParent({
             type,
@@ -696,7 +698,7 @@ const appendCollectedCountParent = async (item, type) => {
         parent_type: props.assembly.type_izd
       });
     item.count_to_needs = needs_by_parent_scald_orders;
-  } else if (item.parent_type === 'cbed') {
+  } else if (item.parent_type === ActionObjectTypes.cbed) {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
       item.KOLVO_COLLECTED_PARENT = find.collected;
@@ -710,7 +712,7 @@ const appendCollectedCountParent = async (item, type) => {
         });
       item.count_to_needs = needs_by_parent_scald_orders;
     }
-  } else if (item.parent_type === 'detal') {
+  } else if (item.parent_type === ActionObjectTypes.detal) {
     const find = state.izdel.dets.find(el => el.id === item.parent_id);
     if (find) {
       item.KOLVO_COLLECTED_PARENT = item.KOLVO_COLLECTED_PARENT
@@ -787,8 +789,8 @@ const pushingComplect = async () => {
           includes_detals: includes_detals
         });
 
-  for (let cbed of cbeds) {
-    cbed = await appendCollectedCountParent(cbed, 'cbed');
+  for (const part of cbeds) {
+    const cbed = await appendCollectedCountParent(part, ActionObjectTypes.cbed);
 
     const { assemble } = await cbedStore.fetchIncludesCbed({
       includes: ['assemble'],
@@ -815,8 +817,11 @@ const pushingComplect = async () => {
     state.izdel.cbs.push(item);
   }
 
-  for (let detal of detals) {
-    detal = await appendCollectedCountParent(detal, 'detal');
+  for (const part of detals) {
+    const detal = await appendCollectedCountParent(
+      part,
+      ActionObjectTypes.detal
+    );
 
     const { metaloworking } = await detalStore.fetchIncludesDetal({
       id: detal.id,
@@ -835,24 +840,27 @@ const pushingComplect = async () => {
     });
   }
 
-  for (let mat of materials) {
-    mat = await appendCollectedCountParent(mat, 'mat');
+  for (const part of materials) {
+    const material = await appendCollectedCountParent(
+      part,
+      ActionObjectTypes.material
+    );
 
-    if (mat.instance_type === 2) {
-      state.izdel.pds.push(mat);
-    } else state.izdel.mats.push(mat);
+    if (material.instance_type === InstansMaterial.purchased) {
+      state.izdel.pds.push(material);
+    } else state.izdel.mats.push(material);
   }
 };
 
-const setObject = (obj, type) => {
-  if (!obj.id) return;
+const setObject = (entity: any, type: ActionObjectTypes): void => {
+  if (!entity.id) return;
 
-  if (type === 'detal') {
-    state.parametrs_detal = obj?.id;
+  if (type === ActionObjectTypes.detal) {
+    state.parametrs_detal = entity?.id;
     state.detalModalKey = random(1, 999);
   }
-  if (type === 'cbed') {
-    state.parametrs_cbed = obj?.id;
+  if (type === ActionObjectTypes.cbed) {
+    state.parametrs_cbed = entity?.id;
     state.cbedModalKey = random(1, 999);
   }
 };
@@ -861,58 +869,56 @@ const returnFirstDate = (shipments, znach_return = 1) => {
   return returnShipmentsDate(shipments, znach_return);
 };
 
-const leftToDoIzd = () => {
+const leftToDoIzd = (): number => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
   const newCollected = props.assembly?.collected - props.assembly?.kolvo_create;
   return moreMinusNum(leftToDesignation - newCollected);
 };
 
-const freeQuantity = ({ quantity, in_kit }) => {
+const freeQuantity = ({ quantity, in_kit }): number => {
   return moreMinusNum(quantity - in_kit);
 };
 
-const falseStatus = () => {
+const falseStatus = (): string => {
   return 'Не заказано';
 };
 
-const trueStatus = () => {
+const trueStatus = (): string => {
   return 'Заказано';
 };
 
-const commonNeeds = ({ deficit_by_sclad }) => {
+const commonNeeds = ({ deficit_by_sclad }): number => {
   if (deficit_by_sclad === undefined) return 0;
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
 
-const morePlusNums = nums => {
+const morePlusNums = (nums: number): number => {
   return lessPlusNum(nums);
 };
 
-/**
- * Потребность это реальная потребность, т.е в данныый момент на объект родителя
- *
- */
-const needs = item => {
-  return item.count_to_needs;
-};
-
-const getDeficit = (item, type) => {
+const getDeficit = (item: any, type: ActionObjectTypes): number => {
   let part_count = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
-  if (type !== 'cbed') part_count = part_count * item.count_to_obj;
+  if (type !== ActionObjectTypes.cbed)
+    part_count = part_count * item.count_to_obj;
 
-  const part_needs = needs(item);
-  return morePlusNums(part_count - part_needs);
+  return morePlusNums(part_count - item.count_to_needs);
 };
 
-const printConfiguration = (onlyDeficits = false) => {
+const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
-    state.izdel.cbs = state.izdel.cbs.filter(el => getDeficit(el, 'cbed') < 0);
-    state.izdel.dets = state.izdel.dets.filter(
-      el => getDeficit(el, 'detal') < 0
+    state.izdel.cbs = state.izdel.cbs.filter(
+      el => !getDeficit(el, ActionObjectTypes.cbed)
     );
-    state.izdel.pds = state.izdel.pds.filter(el => getDeficit(el, 'mat') < 0);
-    state.izdel.mats = state.izdel.mats.filter(el => getDeficit(el, 'mat') < 0);
+    state.izdel.dets = state.izdel.dets.filter(
+      el => !getDeficit(el, ActionObjectTypes.detal)
+    );
+    state.izdel.pds = state.izdel.pds.filter(
+      el => !getDeficit(el, ActionObjectTypes.material)
+    );
+    state.izdel.mats = state.izdel.mats.filter(
+      el => !getDeficit(el, ActionObjectTypes.material)
+    );
   }
 
   state.isPrintProcess = true;
@@ -928,7 +934,7 @@ const printInit = async () => {
     font_size: '10pt',
     maxWidth: '100%',
     ignoreElements: ['btnelement']
-  });
+  } as any);
 
   state.isPrintProcess = false;
 
@@ -1042,7 +1048,7 @@ const initFetch = async () => {
     await stockOrderStore.fetchAllStockOrders();
 
     const { shipments } =
-      props.assembly.type_izd === 'cbed'
+      props.assembly.type_izd === ActionObjectTypes.cbed
         ? await cbedStore.fetchIncludesCbed({
             includes: ['shipments'],
             id: state.izdel.id
@@ -1054,8 +1060,12 @@ const initFetch = async () => {
 
     if (shipments) {
       for (const item of shipments) {
-        if (props.assembly.type_izd === 'cbed')
-          item.kol = returnCountIzd(item, state.izdel, 'cbed');
+        if (props.assembly.type_izd === ActionObjectTypes.cbed)
+          item.kol = ReturnCountIzdType(
+            item,
+            state.izdel,
+            ActionObjectTypes.cbed
+          );
 
         state.shipments_arr.push(item);
       }
