@@ -12,8 +12,8 @@
     "preinstall": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.0.21",
     "@babel/eslint-parser": "^7.25.7",
+    "@fontsource-variable/inter": "^5.0.21",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.10.4",
     "@sep-erp-server/zod-shared": "^0.0.54",
@@ -28,10 +28,10 @@
     "lodash": "^4.17.21",
     "pinia": "^2.2.4",
     "print-js": "^1.6.0",
-    "sep-yui": "^0.0.41",
+    "qrcode.vue": "^3.5.0",
+    "sep-yui": "^0.0.59",
     "simplebar": "^6.2.7",
     "simplebar-vue": "^2.3.5",
-    "qrcode.vue": "^3.5.0",
     "socket.io-client": "^4.8.0",
     "uuid": "^9.0.1",
     "v-calendar": "3.1.2",
