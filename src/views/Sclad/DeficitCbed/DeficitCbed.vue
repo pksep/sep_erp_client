@@ -277,7 +277,7 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
@@ -457,9 +457,9 @@ const clearAllCbed = async () => {
   state.loader = false;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   state.loader = true;
-  cbedStore.clearCbed();
+  cbedStore.resetState();
   await cbedStore.fetchDeficit();
   state.loader = false;
 });

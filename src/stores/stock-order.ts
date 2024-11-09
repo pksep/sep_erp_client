@@ -2,6 +2,12 @@ import Req, { Reqi } from '@/utils/req';
 import { differencesShipments } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
+const defaultState = {
+  _stockOrders: [],
+  _stockOrdersCount: 0,
+  _middlewareStockOrders: []
+};
+
 /**
  * stockOrder
  * Модель в БД
@@ -10,9 +16,7 @@ import { defineStore } from 'pinia';
  */
 export const useStockOrderStore = defineStore('stock-order', {
   state: () => ({
-    _stockOrders: [],
-    _stockOrdersCount: 0,
-    _middlewareStockOrders: []
+    ...defaultState
   }),
   getters: {
     getStockOrders: state => state._stockOrders,
@@ -111,12 +115,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       return true;
     },
     async fetchOneStockOrder(_id: number, light = false) {
-      const res = await Req(`api/stock-order/one/${light}/${_id}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.addOneStockOrder(result);
-      return result;
+      return await Reqi(`api/stock-order/one/${light}/${_id}`);
     },
     /**
      *
@@ -184,6 +183,12 @@ export const useStockOrderStore = defineStore('stock-order', {
 
     deleteOneStockOrder(_id) {
       this._stockOrders = this._stockOrders.filter(el => el.id != _id);
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

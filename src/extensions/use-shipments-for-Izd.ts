@@ -1,18 +1,18 @@
 import {
   moreMinusNum,
   comparisonTimestamp,
-  IzdType
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
-import { returnCountIzdType } from '@/extensions/interface/interface';
+import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {
-  const returnCountIzd = (
+  const ReturnCountIzdType = (
     item: any,
     izd: any,
-    type: returnCountIzdType
+    type: ReturnCountIzdTypeType
   ): number => {
-    if (type == IzdType.product) return item.kol || 0;
-    if (type == 'material') return item.shipments_material || 0;
+    if (type === ActionObjectTypes.product) return item.kol || 0;
+    if (type == ActionObjectTypes.material) return item.shipments_material || 0;
 
     try {
       let count = 0;
@@ -38,7 +38,7 @@ const shipmentForIzd = state => {
    */
   const counAllKolvoIzd = (izd: any): void => {
     for (const item in state.shipments_arr) {
-      state.shipments_arr[item].kolvoIzd = returnCountIzd(
+      state.shipments_arr[item].kolvoIzd = ReturnCountIzdType(
         state.shipments_arr[item],
         izd.izd,
         izd.type
@@ -91,7 +91,7 @@ const shipmentForIzd = state => {
       if (countLeftToDo) state.allKolvoLeftToDo += countLeftToDo;
     }
   };
-  return { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd };
+  return { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType };
 };
 
 export default shipmentForIzd;

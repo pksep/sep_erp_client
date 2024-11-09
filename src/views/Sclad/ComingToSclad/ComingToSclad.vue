@@ -351,28 +351,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.tooltip {
-  position: relative;
-}
-
-.tooltip .tooltiptext {
-  visibility: hidden;
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 5px 5px;
-  position: absolute;
-  z-index: 999;
-  left: -100%;
-  transform: translateX(-80%);
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
-}
-
-.tooltip:hover .tooltiptext {
-  visibility: visible;
-}
-
 .table-scroll {
   max-height: 660px;
   overflow: auto;

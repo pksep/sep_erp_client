@@ -853,7 +853,7 @@
       :id_shipments="state.shipments_id"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
+      :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
@@ -905,7 +905,7 @@ import {
   moreMinusNum,
   compareShipmentWorkingDate,
   lessPlusNum,
-  IzdType
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -1026,7 +1026,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
   useShipmentsForIzd(state);
 
 watch(
@@ -1327,8 +1327,12 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === IzdType.cbed)
-          item.kol = returnCountIzd(item, state.ass.cbed, IzdType.cbed);
+        if (state.ass.type_izd === ActionObjectTypes.cbed)
+          item.kol = ReturnCountIzdType(
+            item,
+            state.ass.cbed,
+            ActionObjectTypes.cbed
+          );
 
         state.shipments_arr.push(item);
       }

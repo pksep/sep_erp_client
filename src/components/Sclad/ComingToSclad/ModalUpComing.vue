@@ -227,9 +227,7 @@ const editVariable = () => {
   }
 };
 
-const returnTypePositions = type => {
-  return returnTypePosition(type)[0];
-};
+const returnTypePositions = type => returnTypePosition(type)[0];
 
 const editKol = (inx, val, arr) => {
   const check = toNumber(val);
