@@ -13,23 +13,14 @@ export const useFilesStore = defineStore('files', {
   },
   actions: {
     async fetchFilesByParams(data) {
-      console.log(data);
-      const params = {
-        page: data.page || 1,
-        param: 'all',
-        ban: false,
-        searchString: data.searchString || ''
-      };
-
       const res = await Req(`api/documents/param`, {
-        method: 'GET',
+        method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        query: params
+        body: JSON.stringify(data)
       });
-
       if (!res.ok) return false;
       const result = await res.json();
       this.updateFilesByParam(result);
