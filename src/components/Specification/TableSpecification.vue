@@ -33,7 +33,9 @@
           >
             <td class="table-yui-kit__td">{{ inx + 1 }}</td>
             <td class="table-yui-kit__td">{{ column.designation }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td_text-start">{{ column.name }}</td>
+            <td class="table-yui-kit__td table-yui-kit__td_text-start">
+              {{ column.name }}
+            </td>
             <td class="table-yui-kit__td">
               <template v-for="(unit, index) in units" :key="unit">
                 <span v-if="column.units === index">
@@ -92,18 +94,18 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
-    --font-color: #1D2433;
-    height: 66px;
-    font-size: 14px;
-    color: var(--font-color);
+  --font-color: #1d2433;
+  height: 66px;
+  font-size: 14px;
+  color: var(--font-color);
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
-    padding: 13px 0;
+  padding: 13px 0;
 }
 
 td.table-yui-kit__td_text-start {
-    text-align: start;
+  text-align: start;
 }
 
 table.table-yui-kit tbody {

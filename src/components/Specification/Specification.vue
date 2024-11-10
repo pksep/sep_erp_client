@@ -1,6 +1,6 @@
 <template>
   <div class="specification">
-     <h3 class="specification__heading">{{ props.title }}</h3>
+    <h3 class="specification__heading">{{ props.title }}</h3>
     <div class="specification__btns">
       <YButton
         v-if="props.typeIzd"

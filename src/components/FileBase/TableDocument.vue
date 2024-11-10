@@ -14,7 +14,7 @@
                 size="small"
               />
             </th>
-         </tr>
+          </tr>
         </thead>
         <tbody>
           <tr
@@ -189,15 +189,15 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-    --font-color: #1D2433;
-    padding: 11px 8px;
-    font-size: 14px;
-    text-align: center;
-    color: var(--font-color);
+  --font-color: #1d2433;
+  padding: 11px 8px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--font-color);
 }
 
 table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
-    text-align: start;
+  text-align: start;
 }
 
 .table-document {
@@ -217,6 +217,6 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
 }
 
 .table-document__checkbox {
-    padding: 0;
+  padding: 0;
 }
 </style>

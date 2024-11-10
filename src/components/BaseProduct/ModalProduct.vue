@@ -3,7 +3,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-          <YScroll :style="{height: '100vh' }">
+        <YScroll :style="{ height: '100vh' }">
           <section class="short-information" v-if="state.selectedProduct">
             <h3 class="short-information__headings">
               Краткая информация о изделии
@@ -26,7 +26,7 @@
             >
               Медиа файлы
             </h4>
-           <MediaSlider
+            <MediaSlider
               v-if="state.selectedProduct.documents.length"
               :data="state.selectedProduct.documents"
               :key="state.selectedProduct.documents"
@@ -148,12 +148,11 @@
  */
 
 import { random, isEmpty } from 'lodash';
-//import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { onMounted, reactive, watchEffect } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
@@ -213,6 +212,17 @@ const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
+watchEffect(() => {
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+});
+
 onMounted(async () => {
   if (!props.id) {
     return destroyModalF();
@@ -241,19 +251,6 @@ onMounted(async () => {
   if (state.selectedProduct.listCbed)
     state.listCbed = state.selectedProduct.listCbed;
 });
-
-watchEffect(
-  () => {
-    state.tableSpecification = useSpecificationItems({
-      entity: {
-        cbed: state.listCbed,
-        detal: state.listDetal,
-        pokDet: state.listPokDet,
-        material: state.materialList
-      }
-    });
-  }
-);
 </script>
 
 <style scoped>
