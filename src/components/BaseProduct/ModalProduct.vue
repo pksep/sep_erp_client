@@ -49,12 +49,13 @@
               <YButton v-else type="outline" @click="createTechProcess">
                 Добавить технологический процесс
               </YButton>
-              <YButton type="outline">
+              <YButton type="outline" class="short-information__btns-icon">
                 <YIcon name="external-link" />
               </YButton>
             </div>
             <Specification
               title="Спецификация Изделия"
+              class="short-information__specification"
               :isShortInformation="true"
               :key="state.selectedProduct.id"
               :tableSpecification="state.tableSpecification"
@@ -104,19 +105,6 @@
               :key="state.selectedProduct.id"
               class="short-information__document"
             />
-
-            <!--
-          <NodeParent
-            v-if="state.selectedProduct && state.nodeModalActive"
-            :izd="state.selectedProduct"
-            :key="state.keyNodeModal"
-            :no_show_det="'true'"
-            :no_show_cb="'true'"
-            :css="'full'"
-            :title="' '"
-          />
-          -->
-
             <div class="short-information__category">
               <h4 class="short-information__category-title">
                 Описание / Примечание
@@ -124,6 +112,7 @@
               <YTextarea
                 class="short-information__textarea"
                 maxlength="250"
+                disabled
                 title="Описание"
                 placeholder="Введите примечание"
                 :value="state.selectedProduct.description"
@@ -165,7 +154,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watchEffect } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import {
@@ -253,8 +242,7 @@ onMounted(async () => {
     state.listCbed = state.selectedProduct.listCbed;
 });
 
-watch(
-  () => [state.listCbed, state.listDetal, state.listPokDet, state.materialList],
+watchEffect(
   () => {
     state.tableSpecification = useSpecificationItems({
       entity: {
@@ -269,105 +257,5 @@ watch(
 </script>
 
 <style scoped>
-.short-information {
-  display: grid;
-  padding: 30px;
-  overflow: scroll;
-  gap: 20px;
-  overflow-x: hidden;
-}
-
-.short-information__headings {
-  font-size: 20px;
-  margin: 0;
-  margin-bottom: 5px;
-  font-weight: bold;
-}
-
-.short-information__information {
-  display: grid;
-  grid-auto-flow: column;
-  justify-content: start;
-  gap: 15px;
-  margin-top: -10px;
-  & span {
-    font-size: 18px;
-  }
-  & .short-information__information-title {
-    color: var(--text-blue);
-  }
-}
-
-.short-information__category {
-  display: grid;
-  gap: 15px;
-}
-
-.short-information__category-title {
-  font-size: 18px;
-  margin: 0;
-  font-weight: 400;
-}
-
-.short-information__media {
-    margin-bottom: -5px;
-}
-
-.short-information__characteristic-border {
-  border: 0.5px solid var(--grey3);
-  border-radius: 15px;
-}
-
-.short-information__characteristic_har {
-  &:first-child {
-    border-bottom: 0.5px solid var(--grey3);
-  }
-}
-
-.short-information__characteristic {
-  display: grid;
-  grid-template-columns: 0.5fr 0.5fr;
-  align-items: center;
-  &:first-child .short-information__characteristic-title {
-    border-top-left-radius: 15px;
-  }
-  &:last-child .short-information__characteristic-title {
-    border-bottom-left-radius: 15px;
-  }
-  & .short-information__characteristic-title {
-    padding: 11.5px 8px;
-    background: var(--blue9);
-    font-size: 14px;
-    border-right: 0.5px solid var(--grey3);
-    font-weight: bold;
-    color: #1d2433;
-  }
-  & .short-information__characteristic-items {
-    justify-self: center;
-  }
-}
-
-.short-information__btns {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: auto auto min-content;
-  gap: 10px;
-  margin-top: -5px;
-  .button-yui-kit {
-    justify-content: center;
-  }
-}
-
-.short-information__btns-last {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min-content auto;
-  column-gap: 10px;
-  margin-top: -5px;
-  justify-items: start;
-}
-
-.short-information__textarea {
-  --white: #f8f9fd;
-}
+@import url('@/assets/style/short-information.css');
 </style>

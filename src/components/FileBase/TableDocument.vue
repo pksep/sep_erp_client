@@ -6,7 +6,7 @@
         <thead>
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="5%">№</th>
-            <th class="table-yui-kit__th colored" width="27%">Файл</th>
+            <th class="table-yui-kit__th colored" width="27%">Файлы</th>
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
                 class="table-document__checkbox"
@@ -61,17 +61,6 @@
       Печать
     </YButton>
   </div>
-  <!--
-    <div class="btn-control">
-      <button
-        class="btn-small"
-        v-if="state.arhive_documents.length"
-        @click="state.is_archive_show = !state.is_archive_show"
-      >
-        {{ state.is_archive_show ? 'Все файлы' : 'Файлы в архиве' }}
-      </button>
-    </div>
-    -->
 </template>
 <script setup lang="ts">
 import print from 'print-js';
@@ -200,9 +189,11 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
+    --font-color: #1D2433;
     padding: 11px 8px;
     font-size: 14px;
     text-align: center;
+    color: var(--font-color);
 }
 
 table.table-yui-kit td.table-yui-kit__td:nth-child(2) {

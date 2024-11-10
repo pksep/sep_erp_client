@@ -92,7 +92,10 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
+    --font-color: #1D2433;
     height: 66px;
+    font-size: 14px;
+    color: var(--font-color);
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
