@@ -3,23 +3,33 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="right_info_block" v-if="!isEmptyF(state.getOneSelectDetal)">
-          <h3>Краткая Информация о детали</h3>
-          <div class="block">
-            <p>
-              <strong class="title_span">Наименование: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.getOneSelectDetal.name
-              }}</span>
-            </p>
-            <p>
-              <strong class="title_span">Обозначение: </strong
-              ><span npo-copy-content npo-copy>{{
-                state.getOneSelectDetal.designation
-              }}</span>
-            </p>
+        <YScroll :style="{ height: '100vh' }">
+          <section
+            class="short-information"
+            v-if="!isEmptyF(state.getOneSelectDetal)"
+          >
+            <h3 class="short-information__headings">
+              Краткая Информация о детали
+            </h3>
+            <div class="short-information__information">
+              <span class="short-information__information-title"
+                >Наименование:
+              </span>
+              <span>{{ state.getOneSelectDetal.name }}</span>
+            </div>
+            <div class="short-information__information">
+              <span class="short-information__information-title">
+                Обозначение:
+              </span>
+              <span> {{ state.getOneSelectDetal.designation }}</span>
+            </div>
+            <h4
+              v-if="state.getOneSelectDetal.documents.length"
+              class="short-information__category-title short-information__media"
+            >
+              Медиа файлы
+            </h4>
             <MediaSlider
-              :width="'width: 93%;'"
               v-if="
                 state.getOneSelectDetal.documents &&
                 state.getOneSelectDetal.documents.length
@@ -27,93 +37,118 @@
               :data="state.getOneSelectDetal.documents"
               :key="state.getOneSelectDetal.documents"
             />
-            <div class="btn-control">
-              <button
-                style="width: 98%"
+            <div class="short-information__btns">
+              <YButton
                 v-if="state.getOneSelectDetal"
+                type="outline"
                 @click="openInNewTabHandle"
-                class="btn bold"
               >
                 Полная информация
-              </button>
-              <unicon
-                name="share-alt"
-                fill="gray"
-                class="link_img"
-                style="width: 50px; margin-top: 15px"
+              </YButton>
+              <YButton
+                @click="showTechProcess"
+                type="outline"
+                v-if="state.getOneSelectDetal?.techProcesses"
+              >
+                Технологический процесс
+              </YButton>
+              <YButton v-else type="outline" @click="createTechProcess">
+                Добавить технологический процесс
+              </YButton>
+              <YButton
+                type="outline"
+                class="short-information__btns-icon"
                 @click="open3dGNodes"
-              />
+              >
+                <YIcon name="external-link" />
+              </YButton>
             </div>
-            <div>
-              <h3>Характеристики</h3>
-              <p>
-                <span>Масса(кг):</span>
-                <span class="bold">{{
-                  state.getOneSelectDetal.characteristic[0].znach
-                }}</span>
-              </p>
-              <p>
-                <span>Материал:</span>
-                <span class="bold" npo-copy>{{
-                  state.mat_zag ? state.mat_zag.name : ''
-                }}</span>
-              </p>
-              <p>
-                <span>Масса заготовки(кг):</span>
-                <span class="bold">{{ state.getCharacteristics.mass }}</span>
-              </p>
-              <p>
-                <span>Характеристики заготовки:</span>
-                <TableZag :characteristics="state.getCharacteristics" />
-              </p>
-              <p>
-                <span>Норма времени изготовления общая(н.ч.):</span>
-                <span class="bold">{{ state.generateTime }}</span>
-              </p>
+
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">Характеристики</h4>
+              <div class="short-information__characteristic-border">
+                <div
+                  class="short-information__characteristic short-information__characteristic_har"
+                >
+                  <span class="short-information__characteristic-title"
+                    >Масса(кг):</span
+                  >
+                  <span class="short-information__characteristic-items">
+                    {{ state.getOneSelectDetal.characteristic[0].znach }}
+                  </span>
+                </div>
+                <div
+                  class="short-information__characteristic short-information__characteristic_har"
+                >
+                  <span class="short-information__characteristic-title">
+                    Материал:
+                  </span>
+                  <span class="short-information__characteristic-items">
+                    {{ state.mat_zag ? state.mat_zag.name : '' }}
+                  </span>
+                </div>
+                <div
+                  class="short-information__characteristic short-information__characteristic_har"
+                >
+                  <span class="short-information__characteristic-title">
+                    Масса заготовки(кг):</span
+                  >
+                  <span class="short-information__characteristic-items">
+                    {{ state.getCharacteristics.mass }}
+                  </span>
+                </div>
+                <div
+                  class="short-information__characteristic short-information__characteristic_har"
+                  v-if="state.getCharacteristics"
+                >
+                  <div
+                    class="short-information__characteristic-title short-information__characteristic-title_table"
+                  >
+                    Характеристики заготовки:
+                  </div>
+                  <div class="short-information__characteristic-table">
+                    <TableZag :characteristics="state.getCharacteristics" />
+                  </div>
+                </div>
+                <div
+                  class="short-information__characteristic short-information__characteristic_har"
+                >
+                  <span class="short-information__characteristic-title">
+                    Норма времени изготовления общая(н.ч.):</span
+                  >
+                  <span class="short-information__characteristic-items">
+                    {{ state.generateTime }}</span
+                  >
+                </div>
+              </div>
             </div>
             <TableDocument
-              :title="'Документы'"
+              title="Документы"
               :documents="state.getOneSelectDetal.documents"
               :key="state.getOneSelectDetal.id"
+              class="short-information__document"
             />
-            <h3
-              class="link_h3"
-              @click="showTechProcess"
-              v-if="state.techProcess"
-            >
-              Технологический процес
-              <span style="font-size: 12px">
-                ({{
-                  state.techProcess?.operations?.length
-                    ? state.techProcess.operations.length
-                    : 0
-                }}
-                операции)</span
-              >
-            </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
-              Добавить технологический процесс
-            </h3>
-            <div>
-              <h3>Описание / Примечание</h3>
-              <textarea
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">
+                Описание / Примечание
+              </h4>
+              <YTextarea
+                class="short-information__textarea"
                 maxlength="250"
-                style="width: 90%; height: 120px"
+                disabled
+                title="Описание"
+                placeholder="Введите примечание"
                 :value="state.getOneSelectDetal.description"
-              ></textarea>
+              />
             </div>
-            <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
-            <NodeParent
-              v-if="state.getOneSelectDetal && state.show_node_modal"
-              :izd="state.getOneSelectDetal"
-              :key="state.key_node_modal"
-              :no_show_det="'true'"
-              :css="'full'"
-              :type_izd="IzdType.detal"
-              :title="' '"
-            />
-          </div>
-        </div>
+            <div class="short-information__btns-last">
+              <YButton size="small" type="outline" @click="showModalNode"
+                >Принадлежность
+              </YButton>
+              <YButton size="small" type="outline">Себестоимость</YButton>
+            </div>
+          </section>
+        </YScroll>
       </div>
     </div>
   </div>
@@ -145,7 +180,6 @@
 import { isEmpty, random } from 'lodash';
 import D3Nodes from '@/components/D3Nodes';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import NodeParent from '@/components/Materials/TableNode';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -275,56 +309,24 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.informat {
-  z-index: 10;
+@import url('@/assets/style/short-information.css');
+
+.short-information__characteristic_har:not(:last-child) {
+  border-bottom: 0.5px solid var(--grey3);
 }
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
+
+.short-information__characteristic-title {
+  display: grid;
+  align-content: center;
   height: 100%;
-  margin: 0;
-  border: none;
 }
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
+
+.short-information__characteristic-items {
+  word-break: break-all;
+  padding: 8px 11.5px;
 }
-.p-types span:first-child {
-  font-weight: bold;
-}
-table {
-  user-select: none;
+
+.short-information__characteristic-table {
+  padding: 8px 20px;
 }
 </style>
