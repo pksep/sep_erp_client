@@ -66,9 +66,7 @@
               v-if="state.getOneNameInstrument?.providers?.length"
             >
               <h4 class="short-information__category-title">Поставищики</h4>
-              <GeneralTableProvider
-                :allProvider="state.inventary.providers"
-              />
+              <GeneralTableProvider :allProvider="state.inventary.providers" />
             </div>
 
             <div class="short-information__category">
@@ -85,9 +83,7 @@
               />
             </div>
             <div class="short-information__btns-last">
-              <YButton size="small" type="outline" @click="showModalNode"
-                >Принадлежность
-              </YButton>
+              <YButton size="small" type="outline"> Принадлежность </YButton>
               <YButton size="small" type="outline">Себестоимость</YButton>
             </div>
           </section>
@@ -105,6 +101,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

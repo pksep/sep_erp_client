@@ -85,9 +85,7 @@
             </div>
 
             <div class="short-information__btns-last">
-              <YButton size="small" type="outline" @click="showModalNode"
-                >Принадлежность
-              </YButton>
+              <YButton size="small" type="outline"> >Принадлежность </YButton>
               <YButton size="small" type="outline">Себестоимость</YButton>
             </div>
           </section>
@@ -99,7 +97,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 

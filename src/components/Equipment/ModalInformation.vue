@@ -28,7 +28,7 @@
                 Подтип:
               </span>
               <span>
-                  {{ state.equipment.equipmentsubType?.name }}
+                {{ state.equipment.equipmentsubType?.name }}
               </span>
             </div>
             <h4
@@ -66,9 +66,7 @@
               v-if="state.getOneNameInstrument?.providers?.length"
             >
               <h4 class="short-information__category-title">Поставищики</h4>
-              <GeneralTableProvider
-                :allProvider="state.equipment.providers"
-              />
+              <GeneralTableProvider :allProvider="state.equipment.providers" />
             </div>
             <div class="short-information__category">
               <h4 class="short-information__category-title">
@@ -106,7 +104,7 @@
 import { isEmpty, random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
-import TableDocument from '@/components/FileBase/TableDocument'
+import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useEquipmentStore } from '@/stores/equipment';

@@ -25,11 +25,10 @@
     </div>
   </div>
   <ModalInformation
-      v-if="state.equipment"
-      :id="state.equipment.id"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
-
+    v-if="state.equipment"
+    :id="state.equipment.id"
+    :key="state.keyWhenModalGenerateFileOpen"
+  />
 
   <ModalProvider
     :allProvider="state.equipment?.providers"
@@ -45,7 +44,7 @@ import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
-import ModalInformation from '@/components/Equipment/ModalInformation'
+import ModalInformation from '@/components/Equipment/ModalInformation';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
 
 const authStore = useAuthStore();
