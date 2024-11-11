@@ -8,9 +8,9 @@
     "lint": "eslint --fix --ext .js,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "serve:prod": "vite preview",
-    "preinstall": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js",
-    "cy": "cypress open",
-    "prepare": "git config core.hooksPath .git-hooks || echo 'Not in a git repo'"
+    "prepare": "git config core.hooksPath .git-hooks || echo 'Not in a git repo'",
+    "test:ui": "pnpm exec playwright test --ui", 
+    "preinstall": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js"
   },
   "dependencies": {
     "@babel/eslint-parser": "^7.25.7",
@@ -22,7 +22,6 @@
     "@vueform/multiselect": "^2.6.10",
     "core-js": "^3.38.1",
     "cross-env": "^7.0.3",
-    "custom-vue-scrollbar": "^0.0.8",
     "cypress": "^13.15.1",
     "darkreader": "^4.9.94",
     "js-sha256": "^0.11.0",
@@ -46,6 +45,8 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-private-methods": "^7.25.7",
+    "@playwright/test": "^1.48.2",
+    "@types/node": "^22.8.2",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
     "@vitejs/plugin-vue": "^5.1.4",
