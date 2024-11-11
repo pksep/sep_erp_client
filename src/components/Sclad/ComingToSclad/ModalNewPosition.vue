@@ -67,10 +67,7 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
-import {
-  returnTypePosition,
-  TypeCategoryEnum
-} from '@sep-erp-server/zod-shared';
+import { returnTypePosition } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
@@ -111,8 +108,7 @@ const unmount_table = data => {
   else check = true;
 };
 
-const returnTypePositions = (type: TypeCategoryEnum): string =>
-  returnTypePosition(type)[0];
+const returnTypePositions = type => returnTypePosition(type)[0];
 
 const delProd = mat => {
   const arr = [];
