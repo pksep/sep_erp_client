@@ -104,7 +104,7 @@
                 :class="
                   returnAStatus(
                     Number(precentWorksAsOperation(prod)) < 100
-                      ? statusWorkingsEnum.process
+                      ? StatusWorkingsEnum.process
                       : prod?.status,
                     precentWorksAsOperation(prod)
                   ) + ' tooltip center'
@@ -166,7 +166,7 @@ import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
   EntityTypes,
-  statusWorkingsEnum,
+  StatusWorkingsEnum,
   compareShipmentWorkingDate,
   moreMinusNum,
   returnStatus,
