@@ -9,8 +9,7 @@
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "serve:prod": "vite preview",
     "preinstall": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js",
-    "cy": "cypress open",
-    "prepare": "git config core.hooksPath .git-hooks || echo 'Not in a git repo'"
+    "cy": "cypress open"
   },
   "dependencies": {
     "@babel/eslint-parser": "^7.25.7",
