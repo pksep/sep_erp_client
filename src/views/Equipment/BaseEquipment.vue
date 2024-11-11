@@ -23,81 +23,29 @@
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
-
-    <div class="right_info_block" v-if="state.equipment?.name">
-      <div class="block">
-        <h3>Краткая Информация об оборудовании</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span npo-copy>{{ state.equipment?.name }}</span>
-        </p>
-        <MediaSlider
-          v-if="state.equipment?.documents?.length"
-          :data="state.equipment.documents"
-          :key="state.equipment.documents"
-        />
-        <div>
-          <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="state.equipment?.description"
-          >
-          </textarea>
-        </div>
-        <div v-if="state.equipment?.documents?.length > 0">
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <thead>
-              <tr>
-                <th>Файл</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr></tr>
-              <tr
-                class="td-row"
-                v-for="doc in state.equipment?.documents"
-                :key="doc"
-                @click="setDocs(doc)"
-              >
-                <td>{{ doc.name }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
-          </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.showFile"
-            :key="state.keyWhenModalGenerateFileOpen"
-          />
-        </div>
-        <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.equipment?.providers?.length }}
-        </h3>
-        <ModalProvider
-          :allProvider="state.equipment?.providers"
-          :key="state.keyProvidersModal"
-          v-if="state.showProviders"
-        />
-      </div>
-    </div>
   </div>
+  <ModalInformation
+      v-if="state.equipment"
+      :id="state.equipment.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+
+
+  <ModalProvider
+    :allProvider="state.equipment?.providers"
+    :key="state.keyProvidersModal"
+    v-if="state.showProviders"
+  />
 </template>
 
 <script setup lang="ts">
 import { isEmpty, random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
 import { computed, reactive } from 'vue';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
+import ModalInformation from '@/components/Equipment/ModalInformation'
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
 
 const authStore = useAuthStore();

@@ -3,87 +3,100 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div
-          class="right_info_block"
-          v-if="state.getOneMaterial && state.getOneMaterial.name"
-        >
-          <div class="block">
-            <h3>Краткая Информация об Материале</h3>
-            <p>
-              <span class="title_span">Наименование: </span
-              ><span npo-copy>{{ state.getOneMaterial.name }}</span>
-            </p>
+        <YScroll :style="{ height: '100vh' }">
+          <section
+            class="short-information"
+            v-if="state.getOneMaterial && state.getOneMaterial.name"
+          >
+            <h3 class="short-information__headings">
+              Краткая Информация об Материале
+            </h3>
+            <div class="short-information__information">
+              <span class="short-information__information-title">
+                Наименование:
+              </span>
+              <span>
+                {{ state.getOneMaterial.name }}
+              </span>
+            </div>
+
+            <div class="short-information__information">
+              <span class="short-information__information-title"> Тип: </span>
+              <span>
+                {{ state.getOneMaterial.typeMaterial.name }}
+              </span>
+            </div>
+            <div class="short-information__information">
+              <span class="short-information__information-title">
+                Подтип:
+              </span>
+              <span>
+                {{ state.getOneMaterial.subtypeMaterial.name }}
+              </span>
+            </div>
+            <h4
+              v-if="state.getOneMaterial.documents?.length"
+              class="short-information__category-title short-information__media"
+            >
+              Медиа файлы
+            </h4>
             <MediaSlider
-              :width="'width: 93%;'"
               v-if="state.getOneMaterial.documents?.length"
               :data="state.getOneMaterial?.documents"
               :key="state.getOneMaterial?.documents"
             />
-            <button
-              style="width: 98%"
-              v-if="state.getOneMaterial"
-              @click="
-                router.push({
-                  path: `/material/add/edit/${state.getOneMaterial.id}`
-                })
-              "
-              class="btn"
-            >
-              Полная Информация
-            </button>
-            <div>
-              <span>Описание / Примечание</span>
-              <textarea
-                maxlength="250"
-                style="width: 90%; height: 120px"
-                cols="30"
-                rows="10"
-                :value="state.getOneMaterial.description"
+            <div class="short-information__btns">
+              <YButton
+                v-if="state.getOneMaterial"
+                @click="
+                  router.push({
+                    path: `/material/add/edit/${state.getOneMaterial.id}`
+                  })
+                "
+                type="outline"
               >
-              </textarea>
+                Полная информация
+              </YButton>
             </div>
-            <div v-if="state.getOneMaterial.documents?.length > 0">
-              <h3>Документы</h3>
-              <table style="width: 100%">
-                <thead>
-                  <tr>
-                    <th>Файл</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    class="td-row"
-                    v-for="doc in state.getOneMaterial.documents"
-                    :key="doc"
-                    @click="setDocs(doc)"
-                  >
-                    <td>{{ doc.name }}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="btn-control">
-                <button class="btn-small" @click="openDock">Открыть</button>
-              </div>
-              <ModalOpenFile
-                :parametrs="state.itemFiles"
-                v-if="state.showFile"
-                :key="state.keyWhenModalGenerateFileOpen"
+            <TableDocument
+              title="Документы"
+              :documents="state.getOneMaterial.documents"
+              :key="state.getOneMaterial.id"
+              class="short-information__document"
+            />
+            <div
+              class="short-information__category"
+              v-if="state.getOneMaterial?.providers?.length"
+            >
+              <h4 class="short-information__category-title">Поставищики</h4>
+              <GeneralTableProvider
+                :allProvider="state.getOneMaterial.providers"
               />
             </div>
-            <h3
-              @click="providershow"
-              v-if="state.getOneMaterial?.providers?.length"
-              style="cursor: pointer"
-            >
-              Поставищики {{ state.getOneMaterial.providers.length }}
-            </h3>
-            <ModalProvider
-              :allProvider="state.getOneMaterial.providers"
-              :key="state.keyProvidersModalEq"
-              v-if="state.showProvidersEq"
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">
+                Описание / Примечание
+              </h4>
+              <YTextarea
+                class="short-information__textarea"
+                maxlength="250"
+                disabled
+                title="Описание"
+                placeholder="Введите примечание"
+                :value="state.getOneMaterial.description"
+              />
+            </div>
+            <div class="short-information__btns-last">
+              <YButton size="small" type="outline"> Принадлежность </YButton>
+              <YButton size="small" type="outline">Себестоимость</YButton>
+            </div>
+            <ModalOpenFile
+              :parametrs="state.itemFiles"
+              v-if="state.showFile"
+              :key="state.keyWhenModalGenerateFileOpen"
             />
-          </div>
-        </div>
+          </section>
+        </YScroll>
       </div>
     </div>
   </div>
@@ -96,10 +109,11 @@
  * Кликнул на ячейку со сборочной единицей в модальном окне на кнопку -> "Полная спецификация" - "Наименование в Материалы для деталей"
  */
 
-import { isEmpty, random } from 'lodash';
+import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
+import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
@@ -122,21 +136,6 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
-const setDocs = dc => {
-  state.itemFiles = dc;
-};
-const openDock = () => {
-  if (isEmpty(state.itemFiles)) return 0;
-
-  state.showFile = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
-const providershow = () => {
-  if (state.getOneMaterial.providers.length > 0) {
-    state.keyProvidersModalEq = random(1, 999);
-    state.showProvidersEq = true;
-  }
-};
 
 onMounted(async () => {
   if (!props.id) return destroyModalF();
@@ -153,59 +152,5 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.informat {
-  z-index: 99999999;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.out-btn-control {
-  margin-top: 10px;
-}
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
-}
-table {
-  user-select: none;
-}
+@import url('@/assets/style/short-information.css');
 </style>

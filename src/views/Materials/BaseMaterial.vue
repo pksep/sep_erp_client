@@ -28,7 +28,6 @@
               <button class="btn-small" @click="banMaterial">В архив</button>
             </div>
           </div>
-          <TableNode v-if="state.material" :izd="state.material" />
         </div>
       </div>
       <Loader v-if="state.loader" />
@@ -38,7 +37,6 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import TableNode from '@/components/Materials/TableNode';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';

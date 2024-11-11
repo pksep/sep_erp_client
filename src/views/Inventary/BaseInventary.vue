@@ -23,83 +23,23 @@
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
-
-    <div class="right_info_block" v-if="state.getOneInventary?.name">
-      <div class="block">
-        <h3>Краткая Информация</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span npo-copy>{{ state.getOneInventary.name }}</span>
-        </p>
-        <MediaSlider
-          v-if="state.getOneInventary?.documents?.length"
-          :data="state.getOneInventary.documents"
-          :key="state.getOneInventary.documents"
-        />
-        <div>
-          <span>Описание / Примечание</span>
-          <textarea
-            maxlength="250"
-            style="width: 90%; height: 120px"
-            cols="30"
-            rows="10"
-            :value="state.getOneInventary.description"
-          >
-          </textarea>
-        </div>
-        <div v-if="state.getOneInventary?.documents?.length">
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <thead>
-              <tr>
-                <th>Файл</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr></tr>
-              <tr
-                class="td-row"
-                v-for="doc in state.getOneInventary.documents"
-                :key="doc"
-                @click="setDocs(doc)"
-              >
-                <td>{{ doc.name }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
-          </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.showFile"
-            :key="state.keyWhenModalGenerateFileOpen"
-          />
-        </div>
-        <h3 @click="providershow" style="cursor: pointer">
-          Поставищики {{ state.getOneInventary?.providers?.length }}
-        </h3>
-        <ModalProvider
-          :allProvider="state.getOneInventary.providers"
-          :key="state.keyProvidersModal"
-          v-if="state.showProviders"
-        />
-      </div>
-    </div>
+    <ModalInformation
+      v-if="state.getOneInventary"
+      :id="state.getOneInventary.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { random, isEmpty } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
+import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
+import ModalInformation from '@/components/Inventary/ModalInformation';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -135,23 +75,6 @@ const copy = () => {
 const banned = async () => {
   if (!state.getOneInventary) return 0;
   await inventaryStore.banInventary(state.getOneInventary.id);
-};
-
-const setDocs = dc => {
-  state.itemFiles = dc;
-};
-
-const openDock = () => {
-  if (isEmpty(state.itemFiles)) return 0;
-  state.showFile = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
-
-const providershow = () => {
-  if (state.getOneInventary.providers.length) {
-    state.keyProvidersModal = random(1, 999);
-    state.showProviders = true;
-  }
 };
 </script>
 

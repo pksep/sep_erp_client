@@ -3,87 +3,94 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div
-          class="right_info_block"
-          v-if="state.equipment && state.equipment.name"
-        >
-          <div class="block">
-            <h3>Краткая Информация об оборудовании</h3>
-            <p>
-              <span class="title_span">Наименование: </span
-              ><span npo-copy>{{ state.equipment.name }}</span>
-            </p>
+        <YScroll :style="{ height: '100vh' }">
+          <section
+            class="short-information"
+            v-if="state.equipment && state.equipment.name"
+          >
+            <h3 class="short-information__headings">
+              Краткая Информация об оборудовании
+            </h3>
+            <div class="short-information__information">
+              <span class="short-information__information-title">
+                Наименование:
+              </span>
+              <span>{{ state.equipment.name }}</span>
+            </div>
+            <div class="short-information__information">
+              <span class="short-information__information-title"> Тип: </span>
+              <span>
+                {{ state.equipment.equipmentType.name }}
+              </span>
+            </div>
+            <div class="short-information__information">
+              <span class="short-information__information-title">
+                Подтип:
+              </span>
+              <span>
+                  {{ state.equipment.equipmentsubType?.name }}
+              </span>
+            </div>
+            <h4
+              v-if="state.equipment.documents.length"
+              class="short-information__category-title short-information__media"
+            >
+              Медиа файлы
+            </h4>
             <MediaSlider
-              :width="'width: 93%;'"
               v-if="state.equipment.documents.length"
               :data="state.equipment.documents"
               :key="state.equipment.documents"
             />
-            <button
-              style="width: 98%"
-              v-if="state.equipment"
-              @click="
-                $router.push({
-                  path: `/equipment/edit/false/${state.equipment.id}`
-                })
-              "
-              class="btn"
-            >
-              Полная Информация
-            </button>
-            <div>
-              <span>Описание / Примечание</span>
-              <textarea
-                maxlength="250"
-                style="width: 90%; height: 120px"
-                cols="30"
-                rows="10"
-                :value="state.equipment.description"
+            <div class="short-information__btns">
+              <YButton
+                v-if="state.equipment"
+                type="outline"
+                @click="
+                  $router.push({
+                    path: `/equipment/edit/false/${state.equipment.id}`
+                  })
+                "
               >
-              </textarea>
+                Полная информация
+              </YButton>
             </div>
-            <div v-if="state.equipment.documents.length > 0">
-              <h3>Документы</h3>
-              <table style="width: 100%">
-                <thead>
-                  <tr>
-                    <th>Файл</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    class="td-row"
-                    v-for="doc in state.equipment.documents"
-                    :key="doc"
-                    @click="setDocs(doc)"
-                  >
-                    <td>{{ doc.name }}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="btn-control">
-                <button class="btn-small" @click="openDock">Открыть</button>
-              </div>
-              <ModalOpenFile
-                :parametrs="state.itemFiles"
-                v-if="state.showFile"
-                :key="state.keyWhenModalGenerateFileOpen"
+            <TableDocument
+              title="Документы"
+              :documents="state.equipment.documents"
+              :key="state.equipment.id"
+              class="short-information__document"
+            />
+            <div
+              class="short-information__category"
+              v-if="state.getOneNameInstrument?.providers?.length"
+            >
+              <h4 class="short-information__category-title">Поставищики</h4>
+              <GeneralTableProvider
+                :allProvider="state.equipment.providers"
               />
             </div>
-            <h3
-              @click="providershow"
-              v-if="!state.equipment.providers.length"
-              style="cursor: pointer"
-            >
-              Поставищики {{ state.equipment.providers.length }}
-            </h3>
-            <ModalProvider
-              :allProvider="state.equipment.providers"
-              :key="state.keyProvidersModalEq"
-              v-if="state.showProvidersEq"
-            />
-          </div>
-        </div>
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">
+                Описание / Примечание
+              </h4>
+              <YTextarea
+                class="short-information__textarea"
+                maxlength="250"
+                disabled
+                title="Описание"
+                placeholder="Введите примечание"
+                :value="state.equipment.description"
+              />
+            </div>
+            <div class="short-information__btns-last">
+              <YButton size="small" type="outline" @click="showModalNode"
+                >Принадлежность
+              </YButton>
+              <YButton size="small" type="outline">Себестоимость</YButton>
+            </div>
+          </section>
+        </YScroll>
       </div>
     </div>
   </div>
@@ -97,9 +104,9 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import TableDocument from '@/components/FileBase/TableDocument'
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useEquipmentStore } from '@/stores/equipment';
@@ -147,56 +154,5 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.informat {
-  z-index: 99999999;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
-}
-table {
-  user-select: none;
-}
+@import url('@/assets/style/short-information.css');
 </style>

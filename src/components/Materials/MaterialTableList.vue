@@ -77,20 +77,20 @@
           }
         "
       />
-      <ModalOpenFile
-        :parametrs="state.itemFiles && state.itemFiles[0]"
-        v-if="state.itemFiles != null"
-        :key="state.keyWhenModalGenerateFileOpen"
-      />
     </div>
+    <ModalMaterialInformation
+      v-if="state.material"
+      :id="state.material.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableMaterial from '@/components/Materials/TableMaterial';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
