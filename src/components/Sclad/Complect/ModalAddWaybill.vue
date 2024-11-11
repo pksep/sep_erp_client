@@ -1138,10 +1138,8 @@ const trueStatus = () => {
   return 'Заказано';
 };
 
-const openOperationPathMetall = detal => {
+const openOperationPathMetall = (detal: any): void => {
   const metal = detal.metaloworking;
-  if (!detal.metaloworking?.stock_order)
-    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
