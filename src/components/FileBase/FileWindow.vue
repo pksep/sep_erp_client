@@ -117,10 +117,15 @@ const getCategory = (index: number): FileCategory | null => {
 const changeParams = async (type, val): Promise<void> => {
   if (type === 'typeFile') {
     state.filterOptions.typeFile = getType(val);
+    state.dropdownDefaultValue = val
   }
 
   if (type === 'categoryFilter') {
-    state.filterOptions.category = getCategory(val);
+    const category = getCategory(val);
+    if (category === FileCategory.nonType) {
+        state.dropdownDefaultValue = state.fileTypeMap['']
+    }
+    state.filterOptions.category = category;
   }
 
   emits('changeCategoryFilter', state.filterOptions.category);
