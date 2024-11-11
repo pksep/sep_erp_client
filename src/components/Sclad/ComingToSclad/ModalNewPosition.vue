@@ -69,7 +69,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import {
   returnTypePosition,
-  typeCategoryEnum
+  TypeCategoryEnum
 } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
@@ -111,7 +111,7 @@ const unmount_table = data => {
   else check = true;
 };
 
-const returnTypePositions = (type: typeCategoryEnum): string =>
+const returnTypePositions = (type: TypeCategoryEnum) =>
   returnTypePosition(type)[0];
 
 const delProd = mat => {
