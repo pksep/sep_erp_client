@@ -10,55 +10,63 @@
     </div>
     <div class="table-scroll" style="margin-left: 5px">
       <table>
-        <tr>
-          <th>№</th>
-          <th>Дата задачи</th>
-          <th>Осталось дней</th>
-          <th>Источник</th>
-          <th>Наименование</th>
-          <th>Срочность</th>
-          <th>Исполнитель</th>
-          <th>Выполнить до</th>
-          <th>Время на выполнение, ч</th>
-          <th>Контролер</th>
-          <th>Контроль до</th>
-          <th>Время на контроль, ч</th>
-          <th>Статус</th>
-        </tr>
-        <tr
-          v-for="issue in state.getForMeIssue"
-          @click="showIssue(issue)"
-          class="td-row"
-          :key="issue"
-        >
-          <td class="center">{{ issue.name.split('от')[0].slice(1, 2) }}</td>
-          <td class="center">{{ issue.dateUse }}</td>
-          <td class="center">
-            {{ incrementDay(issue.dateUse, issue.normTime) }}
-          </td>
-          <td>{{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}</td>
-          <td>{{ issue.name }}</td>
-          <td class="center">{{ state.srokList[issue.srok] }}</td>
-          <td>
-            <select class="select-small">
-              <option v-for="us in issue.users" :value="us.id" :key="us">
-                {{ us.login }}
-              </option>
-            </select>
-          </td>
-          <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
-          <td class="center">{{ issue.normTime }}</td>
-          <td>
-            <select class="select-small">
-              <option v-for="us in issue.controllers" :value="us.id" :key="us">
-                {{ us.login }}
-              </option>
-            </select>
-          </td>
-          <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
-          <td class="center">{{ issue.srok_control }}</td>
-          <td>{{ issue.status }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Дата задачи</th>
+            <th>Осталось дней</th>
+            <th>Источник</th>
+            <th>Наименование</th>
+            <th>Срочность</th>
+            <th>Исполнитель</th>
+            <th>Выполнить до</th>
+            <th>Время на выполнение, ч</th>
+            <th>Контролер</th>
+            <th>Контроль до</th>
+            <th>Время на контроль, ч</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="issue in state.getForMeIssue"
+            @click="showIssue(issue)"
+            class="td-row"
+            :key="issue"
+          >
+            <td class="center">{{ issue.name.split('от')[0].slice(1, 2) }}</td>
+            <td class="center">{{ issue.dateUse }}</td>
+            <td class="center">
+              {{ incrementDay(issue.dateUse, issue.normTime) }}
+            </td>
+            <td>{{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}</td>
+            <td>{{ issue.name }}</td>
+            <td class="center">{{ state.srokList[issue.srok] }}</td>
+            <td>
+              <select class="select-small">
+                <option v-for="us in issue.users" :value="us.id" :key="us">
+                  {{ us.login }}
+                </option>
+              </select>
+            </td>
+            <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
+            <td class="center">{{ issue.normTime }}</td>
+            <td>
+              <select class="select-small">
+                <option
+                  v-for="us in issue.controllers"
+                  :value="us.id"
+                  :key="us"
+                >
+                  {{ us.login }}
+                </option>
+              </select>
+            </td>
+            <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
+            <td class="center">{{ issue.srok_control }}</td>
+            <td>{{ issue.status }}</td>
+          </tr>
+        </tbody>
       </table>
     </div>
     <ModalAddIssue
@@ -73,8 +81,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateIncrementHors } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan, dateIncrementHors } from '@sep-erp-server/zod-shared';
 import ModalAddIssue from '@/components/Issue/ModalAddIssue';
 import { computed, onMounted, reactive } from 'vue';
 import { useIssueStore } from '@/stores/issue';

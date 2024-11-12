@@ -132,6 +132,10 @@ td {
   margin-left: 10px;
 }
 
+option {
+  white-space: pre-wrap;
+}
+
 button {
   cursor: pointer;
   height: 25px;

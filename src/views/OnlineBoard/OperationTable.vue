@@ -66,7 +66,10 @@
                   {{ operation.full_name }}
                 </strong>
               </p>
-              <span>{{ operation.markCreated }} из {{ item.actualCount }}</span>
+              <span
+                >{{ operation.markCreated }} из
+                {{ operation.actualCount }}</span
+              >
             </div>
           </td>
           <td class="center">-</td>
@@ -95,14 +98,16 @@
 <script setup>
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import { eSelectSpan } from '@/utils/methods';
+import {
+  eSelectSpan,
+  dateToFormat,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { dateToFormat } from '@/utils';
-import { WorkingType } from '@/stores/enums/production-task';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 const props = defineProps({
   items: {
@@ -159,7 +164,7 @@ const returnFirstDate = entity => {
 };
 
 const openModal = item => {
-  if (props.workingType === WorkingType.metall) {
+  if (props.workingType === StockOrderType.metall) {
     state.selectDetal = item?.entity;
     state.detalModalKey = random(1, 999);
     return;
@@ -170,8 +175,7 @@ const openModal = item => {
     state.cbedModalKey = random(1, 999);
   }
 
-  // TODO: change prod to product in enum type (IzdType or other)
-  if (item?.type_izd === 'prod') {
+  if (item?.type_izd === IzdType.product) {
     state.selectProduct = item?.entity;
     state.productModalKey = random(1, 999);
   }

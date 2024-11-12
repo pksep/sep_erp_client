@@ -2,32 +2,36 @@
   <div>
     <h3>Комплектация</h3>
     <table v-if="state.load" style="width: 100%">
-      <tr class="fixed_table">
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th>Ед.</th>
-        <th>Кол-во на 1 СБ</th>
-        <th>Потребность</th>
-        <th>Кол-во всего, шт</th>
-        <th>Дефицит всего, шт.</th>
-      </tr>
-      <tr v-for="komp of state.komplect" :key="komp">
-        <td>{{ komp.designation }}</td>
-        <td>{{ komp.name }}</td>
-        <td class="center">
-          <span v-if="komp.units == 1"> шт</span>
-          <span v-if="komp.units == 2"> л </span>
-          <span v-if="komp.units == 3"> кг</span>
-          <span v-if="komp.units == 4"> м </span>
-          <span v-if="komp.units == 5"> м.куб</span>
-        </td>
-        <td class="center">{{ komp.quantity }}</td>
-        <td class="center">
-          {{ Number(state.production_ordered) * Number(komp.quantity) }}
-        </td>
-        <td class="center">{{ komp.kol_all }}</td>
-        <td class="center">{{ komp.dificit }}</td>
-      </tr>
+      <thead>
+        <tr class="fixed_table">
+          <th>Обозначение</th>
+          <th>Наименование</th>
+          <th>Ед.</th>
+          <th>Кол-во на 1 СБ</th>
+          <th>Потребность</th>
+          <th>Кол-во всего, шт</th>
+          <th>Дефицит всего, шт.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="komp of state.komplect" :key="komp">
+          <td>{{ komp.designation }}</td>
+          <td>{{ komp.name }}</td>
+          <td class="center">
+            <span v-if="komp.units == 1"> шт</span>
+            <span v-if="komp.units == 2"> л </span>
+            <span v-if="komp.units == 3"> кг</span>
+            <span v-if="komp.units == 4"> м </span>
+            <span v-if="komp.units == 5"> м.куб</span>
+          </td>
+          <td class="center">{{ komp.quantity }}</td>
+          <td class="center">
+            {{ Number(state.production_ordered) * Number(komp.quantity) }}
+          </td>
+          <td class="center">{{ komp.kol_all }}</td>
+          <td class="center">{{ komp.dificit }}</td>
+        </tr>
+      </tbody>
     </table>
     <MiniLoader v-else />
   </div>

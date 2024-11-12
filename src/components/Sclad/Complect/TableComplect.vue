@@ -15,37 +15,36 @@
       style="margin-left: 5px"
     >
       <table>
-        <tr class="fixed_table_85">
-          <th>№</th>
-          <th>Изображение</th>
-          <th>Обозначение</th>
-          <th>Наименование</th>
-          <th>Заказано</th>
-          <th>Срок отгрузки</th>
-          <th>Заказы</th>
-          <th>Операции</th>
-          <th>Статус</th>
-          <th>Дефициты</th>
-          <th>Ур. готовности к комплектации</th>
-          <th>Сделано, шт</th>
-          <th>Осталось, шт</th>
-          <th>Дата исполнения</th>
-          <th>Кол-во собрано</th>
-          <th>Исполнитель</th>
-          <th>Примечание</th>
-        </tr>
-        <tr>
-          <th colspan="4">
-            <Search
-              :placeholder="'Поиск по Обозначению и Наименованию'"
-              @unmount="keySearch"
-            />
-          </th>
-          <th colspan="13"></th>
-        </tr>
-        {{
-          console.log(state.getAssembles)
-        }}
+        <thead>
+          <tr class="fixed_table_85">
+            <th>№</th>
+            <th>Изображение</th>
+            <th>Обозначение</th>
+            <th>Наименование</th>
+            <th>Заказано</th>
+            <th>Срок отгрузки</th>
+            <th>Заказы</th>
+            <th>Операции</th>
+            <th>Статус</th>
+            <th>Дефициты</th>
+            <th>Ур. готовности к комплектации</th>
+            <th>Сделано, шт</th>
+            <th>Осталось, шт</th>
+            <th>Дата исполнения</th>
+            <th>Кол-во собрано</th>
+            <th>Исполнитель</th>
+            <th>Примечание</th>
+          </tr>
+          <tr>
+            <th colspan="4">
+              <Search
+                :placeholder="'Поиск по Обозначению и Наименованию'"
+                @unmount="keySearch"
+              />
+            </th>
+            <th colspan="13"></th>
+          </tr>
+        </thead>
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
             @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
@@ -89,7 +88,9 @@
               @dblclick="addWaybill()"
             >
               {{
-                props.type === 'prod' ? ass.cbed.articl : ass.cbed.designation
+                props.type === IzdType.product
+                  ? ass.cbed?.articl
+                  : ass.cbed?.designation
               }}
             </td>
             <td
@@ -99,7 +100,7 @@
               class="center"
               @dblclick="showInformIzdel(ass.cbed)"
             >
-              {{ ass.cbed.name }}
+              {{ ass.cbed?.name }}
             </td>
             <td
               class="center"
@@ -127,7 +128,7 @@
             >
               <img
                 src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(ass?.cbed)"
+                @click="returnShipmentsDateModal(ass)"
                 class="link_img"
                 atl="Показать"
               />
@@ -157,10 +158,7 @@
                 returnStatusHandle(ass.status, ass.precentCreated) + ' center'
               "
             >
-              <p class="tooltip">
-                {{ ass.status }}
-                <small class="tooltiptext">{{ ass.precentCreated }}%</small>
-              </p>
+              <p>{{ ass.precentCreated }}%</p>
             </td>
             <!-- Статус -->
             <td
@@ -229,8 +227,10 @@
                 atl="Показать"
                 @click="openDescription(kit.description)"
               />
+
               <!-- Примечание -->
             </td>
+
             <!-- Дата исполнения -->
           </tr>
         </tbody>
@@ -242,6 +242,7 @@
       :key="state.keyAddWaybill"
       :type_open="state.type_open"
       :assemblyId="state.selectedAss?.id"
+      @unmount="clearFetchAssemble"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -261,7 +262,7 @@
       :key="state.keyOperationPathModal"
     />
     <ModalDescription
-      v-if="state.description"
+      v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
@@ -273,6 +274,7 @@
     <ModalDeficitForObject
       :assemblyIdProps="state.selectedAss.id"
       :key="state.keyDefKomplectObject"
+      :prev-izd="[]"
       v-if="state.selectedAss && state.keyDefKomplectObject"
     />
     <ModalProduct
@@ -287,11 +289,13 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan } from '@/utils/methods';
-import { moreMinusNum } from '@/utils/methods';
+import {
+  moreMinusNum,
+  statusWorkings,
+  returnStatus,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { returnStatus } from '@/utils/operation';
-import { statusWorkings } from '@/utils/operation';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -301,7 +305,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
-import { handleScroll } from '@/utils/pagination';
+
 import {
   reactive,
   onMounted,
@@ -313,9 +317,13 @@ import {
 } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
-import { dateToFormat } from '@/utils';
 import { ITableComplectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { EntityTypes } from '@/utils/enums/common';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  eSelectSpan
+} from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -355,7 +363,7 @@ const state = reactive({
   keyOperationPathModal: 0,
   ass_props: null,
   description: '',
-  descriptionKey: random(1, 999),
+  descriptionKey: null,
 
   parametrs_cbed: null,
   informModalKey: null,
@@ -404,6 +412,8 @@ const toUnmountSetOrders = async shipments => {
   assembleStore.breackFIlterAssembl();
   state.cbed_ids = shipments.cbed_ids;
   state.product_id = shipments.product_id;
+  state.assemblesSearchString = '';
+  state.assemblesCurrentPage = 1;
   state.cbed_ids_workers = [];
   state.product_ids = [];
   assembleStore.clearAssemble();
@@ -429,6 +439,8 @@ const toUnmountSetOrdersAss = async work => {
   state.cbed_ids_workers = work.cbed_ids;
   state.product_ids = work.product_ids;
   state.product_id = null;
+  state.assemblesSearchString = '';
+  state.assemblesCurrentPage = 1;
   emit('unmount_clear_selected_object');
   assembleStore.clearAssemble();
   state.parentTypeFromProp = null;
@@ -437,10 +449,7 @@ const toUnmountSetOrdersAss = async work => {
 };
 
 const returnFirstDate = ass => {
-  const { shipments } = ass?.cbed;
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
-    : '-';
+  return compareShipmentWorkingDate(ass);
 };
 
 const showOperationLength = obj => {
@@ -449,11 +458,13 @@ const showOperationLength = obj => {
 
 const returnShipmentsDateModal = async izd => {
   if (!izd.id) return false;
+
+  state.selectedAss = izd;
   state.typeForShipment =
     state.selectedAss?.type_izd === EntityTypes.cbed
       ? EntityTypes.cbed
       : EntityTypes.product;
-  state.idForSchipment = izd.id;
+  state.idForSchipment = izd.cbed.id;
   state.shipmentKey = random(1, 999);
 };
 
@@ -464,7 +475,7 @@ const openOperationPath = ass => {
   state.keyOperationPathModal = random(1, 999);
 };
 
-const returnStatusHandle = (status, precent = '0') => {
+const returnStatusHandle = (status, precent = 0) => {
   return returnStatus(status, precent);
 };
 
@@ -492,7 +503,8 @@ const keySearch = async str => {
   await emit('unmount_clear_selected_object');
   await shipmentListRef.value.clearFilter();
   state.assemblesSearchString = str.trim();
-  (state.assemblesCurrentPage = 1), (state.parentTypeFromProp = null);
+  state.assemblesCurrentPage = 1;
+  state.parentTypeFromProp = null;
   assembleStore.clearAssemble();
   await updateAssemble();
   state.loader = false;
@@ -563,18 +575,13 @@ const paginationFetch = async () => {
   return res;
 };
 
-const changeScroll = parametr => {
-  state.isScrolling = parametr;
-};
-
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
-    changeIsScrol: changeScroll,
-    isScrolling: state.isScrolling,
+    state: state,
     scrollElement: '.table-scroll__listener',
     el: document
   });
@@ -606,7 +613,7 @@ onUnmounted(() => {
 <style scoped>
 .table-scroll__listener {
   overflow-y: scroll;
-  max-height: 75vh;
+  max-height: 700px;
 }
 .fixed_table_85 {
   position: sticky;

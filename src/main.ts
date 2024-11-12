@@ -21,6 +21,7 @@ import '@fontsource-variable/inter';
 
 import 'custom-vue-scrollbar/dist/style.css';
 import CustomScrollbar from 'custom-vue-scrollbar';
+import 'v-calendar/style.css';
 
 const app = createApp(App);
 const piniaStore = createPinia();

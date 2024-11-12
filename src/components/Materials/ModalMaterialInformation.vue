@@ -9,9 +9,9 @@
         >
           <div class="block">
             <h3>Краткая Информация об Материале</h3>
-            <p class="name_parg">
+            <p>
               <span class="title_span">Наименование: </span
-              ><span>{{ state.getOneMaterial.name }}</span>
+              ><span npo-copy>{{ state.getOneMaterial.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
@@ -45,17 +45,21 @@
             <div v-if="state.getOneMaterial.documents?.length > 0">
               <h3>Документы</h3>
               <table style="width: 100%">
-                <tr>
-                  <th>Файл</th>
-                </tr>
-                <tr
-                  class="td-row"
-                  v-for="doc in state.getOneMaterial.documents"
-                  :key="doc"
-                  @click="setDocs(doc)"
-                >
-                  <td>{{ doc.name }}</td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Файл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    class="td-row"
+                    v-for="doc in state.getOneMaterial.documents"
+                    :key="doc"
+                    @click="setDocs(doc)"
+                  >
+                    <td>{{ doc.name }}</td>
+                  </tr>
+                </tbody>
               </table>
               <div class="btn-control">
                 <button class="btn-small" @click="openDock">Открыть</button>

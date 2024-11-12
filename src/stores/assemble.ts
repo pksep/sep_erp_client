@@ -1,9 +1,4 @@
 import Req, { Reqi } from '@/utils/req';
-import {
-  moreMinusNum,
-  precentWorksAsOperation,
-  sortDateShipmentsWorkings
-} from '@/utils/methods';
 import { defineStore } from 'pinia';
 import {
   GetAllAssembleKitDto,
@@ -11,6 +6,14 @@ import {
 } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
+import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
+import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
+import {
+  moreMinusNum,
+  precentWorksAsOperation,
+  returnKolvoCreateWorking,
+  sortDateShipmentsWorkings
+} from '@sep-erp-server/zod-shared';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -42,6 +45,34 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
+    async fetchAssembleByIdLight(id: number) {
+      const res = await Req(`api/assemble/light/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+
+    async getAssembleKitById(id: number) {
+      const res = await Req(`api/assemble/complectkit/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async fetchAssembleComing(data: GetAssembleComingDto) {
+      const res = await Req(`api/assemble/coming/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemblePagination(result);
+    },
+
     async fetchAssemblePagination(
       data: IFetchAssemblePagination
     ): Promise<boolean | void> {
@@ -209,6 +240,25 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    /**
+     * получает сборку с учетом фильтрации по родителю
+     */
+    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
+      const res = await Req(`api/assemble/relative`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setFIlterAssembly();
+      this.allAssemble(result);
+      return result;
+    },
     async fetchAssembleKitByAssId(assembly_id) {
       const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`
@@ -237,7 +287,7 @@ export const useAssembleStore = defineStore('assemble', {
     async fetchAsseblyByIzdId({ id, type_izd }) {
       return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
     },
-    async fetchAssenblyKitBan({ kit_id, uncomplect_quntity }) {
+    async fetchAssemblyKitBan({ kit_id, uncomplect_quntity }) {
       const res = await Req(
         `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
         {
@@ -263,7 +313,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
     /**
      * @params izd_id : number
-     * @params izd_type : 'cbed' | 'prod'
+     * @params izd_type : 'cbed' | 'product'
      * @return {
      *  collected : number,
      *  submitted: number
@@ -278,29 +328,23 @@ export const useAssembleStore = defineStore('assemble', {
     },
     clearAssemble() {
       this._assembles = [];
+      this._assembleCount = 0;
     },
-    updateProcessAssemble(newAssemble) {
-      const index = this._assembles.findIndex(obj => obj.id === newAssemble.id);
+    updateProcessAssemble(newAssemble: any): void {
+      const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
+      if (!assembly) return;
 
-      if (index !== -1) {
-        newAssemble.precentCreated = precentWorksAsOperation(newAssemble);
-        if (this._assembles[index]?.current) {
-          const updatedAssemble = newAssemble.tech_process.operations.find(
-            operation => this._assembles[index].current.id === operation.id
-          );
-          this._assembles[index].current = {
-            ...updatedAssemble,
-            createCount: updatedAssemble.marks.reduce((summ, currentMark) => {
-              if (!currentMark.brak) return (summ += currentMark.kol);
-              else return summ;
-            }, 0)
-          };
-        }
-        this._assembles[index].tech_process = newAssemble.tech_process;
-        this._assembles[index].precentCreated = newAssemble.precentCreated;
-        this._assembles[index].kolComplitOperation =
-          newAssemble.kolComplitOperation;
-        this._assembles[index].cbed = newAssemble.cbed;
+      Object.assign(assembly, newAssemble);
+      assembly.precentCreated = precentWorksAsOperation(newAssemble);
+
+      if (assembly?.current) {
+        const updatedOperations = newAssemble.tech_process.operations.find(
+          operation => assembly.current.id === operation.id
+        );
+        assembly.current = {
+          ...updatedOperations,
+          createCount: returnKolvoCreateWorking(updatedOperations)
+        };
       }
     },
     allAssemblePagination(res) {
@@ -351,16 +395,19 @@ export const useAssembleStore = defineStore('assemble', {
       for (const ass of this._assembles) {
         for (const { id } of cbeds) {
           if (!ass.cbed) continue;
-          if (id == ass.cbed.id) new_arr.push(ass);
+          if (id == ass.cbed.id && ass.type_izd == 'cbed') new_arr.push(ass);
         }
       }
       if (this._filterAssembl.length == 0)
         this._filterAssembl = this._assembles;
-
       this._assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
     },
     breackFIlterAssembl() {
       if (this._filterAssembl.length) this._assembles = this._filterAssembl;
+    },
+    setFIlterAssembly() {
+      this._filterAssembl = this._assembles;
+      this.clearAssemble();
     },
     sortAssemply(str) {
       if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
@@ -414,7 +461,10 @@ export const useAssembleStore = defineStore('assemble', {
     },
     addMarksForAssembly(newMarks) {
       for (const item of this._assembles) {
-        if (item.id === newMarks.assemble_id) item.current.marks.push(newMarks);
+        if (item.id === newMarks.assemble_id) {
+          item.current.createCount += newMarks.kol;
+          item.current.marks.push(newMarks);
+        }
       }
     }
   }

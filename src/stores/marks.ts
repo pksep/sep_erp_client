@@ -1,9 +1,13 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetMarkForModalDto } from '@/stores/dto/marks/get-data-modal-mark-object.dto';
-import { IGetMarkForOperation } from '@/stores/interfaces/mark/interfaces';
 import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
-import { GetResultWorkDto } from './dto/marks/get-result-work.dto';
+import {
+  CreateMarkDto,
+  GetMarkForModalDto,
+  GetMarkForOperationType,
+  GetResultWorkingPaginationDto,
+  UpdateMarkDto
+} from '@sep-erp-server/zod-shared';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -21,7 +25,7 @@ export const useMarkStore = defineStore('mark', {
      */
     async fetchGetDataModelMarkObject(
       data: GetMarkForModalDto
-    ): Promise<IGetMarkForOperation | boolean> {
+    ): Promise<GetMarkForOperationType | boolean> {
       const res = await Req('api/marks/marks/operations', {
         method: 'post',
         headers: {
@@ -34,7 +38,7 @@ export const useMarkStore = defineStore('mark', {
       return false;
     },
     async fetchResultWorkMarks(
-      data: GetResultWorkDto
+      data: GetResultWorkingPaginationDto
     ): Promise<IGetResultWorksPagination | null> {
       const res = await Req(`api/marks/resultworks/`, {
         method: 'POST',
@@ -60,7 +64,7 @@ export const useMarkStore = defineStore('mark', {
       const result = await res.json();
       return result;
     },
-    async fetchCreateMarks(data) {
+    async fetchCreateMarks(data: CreateMarkDto) {
       const res = await Req(`api/marks/mark`, {
         method: 'post',
         headers: {
@@ -72,13 +76,13 @@ export const useMarkStore = defineStore('mark', {
       if (res.ok) return await res.json();
       return false;
     },
-    async fetchOneMark(id) {
-      const res = await Req(`api/marks/mark/${id}`);
+    async fetchOneMark(id: number, isIncludeBan = false) {
+      const res = await Req(`api/marks/mark/${isIncludeBan}/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
-    async fetchUpdateMarks(data) {
+    async fetchUpdateMarks(data: UpdateMarkDto) {
       const res = await Req(`api/marks/mark`, {
         method: 'put',
         headers: {

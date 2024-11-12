@@ -15,34 +15,38 @@
       </div>
 
       <table>
-        <tr>
-          <th>№</th>
-          <th>Месяц</th>
-          <th>Кол-во раб. дней</th>
-          <th>Рабочие часы</th>
-        </tr>
-        <tr
-          v-for="(i, index) in [
-            `Январь`,
-            `Февраль`,
-            `Март`,
-            `Апрель`,
-            `Май`,
-            `Июнь`,
-            `Июль`,
-            `Август`,
-            `Сентябрь`,
-            `Октябрь`,
-            `Ноябрь`,
-            `Декабрь`
-          ]"
-          :key="i"
-        >
-          <td>{{ index + 1 }}</td>
-          <td>{{ i }}</td>
-          <td style="text-align: end">21</td>
-          <td style="text-align: end">{{ index + 198 }}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Месяц</th>
+            <th>Кол-во раб. дней</th>
+            <th>Рабочие часы</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(i, index) in [
+              `Январь`,
+              `Февраль`,
+              `Март`,
+              `Апрель`,
+              `Май`,
+              `Июнь`,
+              `Июль`,
+              `Август`,
+              `Сентябрь`,
+              `Октябрь`,
+              `Ноябрь`,
+              `Декабрь`
+            ]"
+            :key="i"
+          >
+            <td>{{ index + 1 }}</td>
+            <td>{{ i }}</td>
+            <td style="text-align: end">21</td>
+            <td style="text-align: end">{{ index + 198 }}</td>
+          </tr>
+        </tbody>
       </table>
 
       <div class="btn-control" v-if="state.hasAcess">

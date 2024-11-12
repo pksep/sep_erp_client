@@ -39,12 +39,16 @@
           >
             <h3>Прикрепленный файл:</h3>
             <table style="width: 96%">
-              <tr>
-                <th>Наименование файла</th>
-              </tr>
-              <tr @click="openDocuments" class="td-row">
-                <td>{{ state.document.name }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование файла</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr @click="openDocuments" class="td-row">
+                  <td>{{ state.document.name }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div style="margin-top: 50px">

@@ -197,7 +197,7 @@ export const useInventaryStore = defineStore('inventary', {
       this.updatePTInventary(result);
       return result;
     },
-    async fetchOneInventary(id) {
+    async fetchOneInventary(id: number) {
       const res = await Req(`api/inventary/name/${id}`);
       if (!res.ok) return false;
 

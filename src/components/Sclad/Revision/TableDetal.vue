@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="4" style="font-size: 12px">
-        Кол-во: {{ state.allDetal.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="4" style="font-size: 12px">
+          Кол-во: {{ state.allDetal.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Деталь (Тип Д)</th>
@@ -25,33 +27,35 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="detal in state.allDetal" :key="detal" class="td-row">
-      <td
-        @dblclick="
-          e => setObject(detal, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ detal.designation }}
-      </td>
-      <td
-        @dblclick="
-          e => setObject(detal, (e.target as HTMLElement).parentElement)
-        "
-      >
-        {{ detal.name }}
-        <span class="exclamation_item" v-if="detal.attention">!</span>
-      </td>
-      <td class="center">{{ detal?.update_kolvo || detal.quantity }}</td>
-      <td class="center">
-        <div
-          class="edit_pen"
-          :contenteditable="true"
-          @keyup.enter="e => updateKolvo(detal, e)"
+    <tbody>
+      <tr v-for="detal in state.allDetal" :key="detal" class="td-row">
+        <td
+          @dblclick="
+            e => setObject(detal, (e.target as HTMLElement).parentElement)
+          "
         >
-          {{ detal.quantity }}
-        </div>
-      </td>
-    </tr>
+          {{ detal.designation }}
+        </td>
+        <td
+          @dblclick="
+            e => setObject(detal, (e.target as HTMLElement).parentElement)
+          "
+        >
+          {{ detal.name }}
+          <span class="exclamation_item" v-if="detal.attention">!</span>
+        </td>
+        <td class="center">{{ detal?.update_kolvo || detal.quantity }}</td>
+        <td class="center">
+          <div
+            class="edit_pen"
+            :contenteditable="true"
+            @keyup.enter="e => updateKolvo(detal, e)"
+          >
+            {{ detal.quantity }}
+          </div>
+        </td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalDetal
@@ -68,7 +72,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';

@@ -26,20 +26,20 @@ import BoardFilters from '@/views/OnlineBoard/BoardFilters';
 import OperationTable from '@/views/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
-import { WorkingType } from '@/stores/enums/production-task';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
-  workingType: WorkingType.metall,
+  workingType: StockOrderType.metall,
   loader: false
 });
 
 const unmountRefreshFilter = async (filters: IFilterObject) => {
   state.loader = true;
 
-  state.workingType = filters?.productionWorkType || WorkingType.metall;
+  state.workingType = filters?.productionWorkType || StockOrderType.metall;
 
   const parametrs = {
     workingType: state.workingType,

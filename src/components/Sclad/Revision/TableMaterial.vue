@@ -1,10 +1,12 @@
 <template>
   <table class="table-base-detal">
-    <tr>
-      <th colspan="4" style="font-size: 12px">
-        Кол-во: {{ state.getAllMaterials.length }}
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th colspan="4" style="font-size: 12px">
+          Кол-во: {{ state.getAllMaterials.length }}
+        </th>
+      </tr>
+    </thead>
     <tbody class="fixed_table_10">
       <tr>
         <th colspan="2" scope="col">Материалы</th>
@@ -22,24 +24,30 @@
         </td>
       </tr>
     </tbody>
-    <tr v-for="mat in state.getAllMaterials" :key="mat" class="td-row">
-      <td @click="e => setObject(mat, (e.target as HTMLElement).parentElement)">
-        {{ mat?.material?.name }}
-      </td>
-      <td @click="e => setObject(mat, (e.target as HTMLElement).parentElement)">
-        {{ mat.name }}
-      </td>
-      <td class="center">{{ mat?.update_kolvo || mat.quantity }}</td>
-      <td class="center">
-        <div
-          class="edit_pen"
-          :contenteditable="true"
-          @keyup.enter="e => updateKolvo(mat, e)"
+    <tbody>
+      <tr v-for="mat in state.getAllMaterials" :key="mat" class="td-row">
+        <td
+          @click="e => setObject(mat, (e.target as HTMLElement).parentElement)"
         >
-          {{ mat.quantity }}
-        </div>
-      </td>
-    </tr>
+          {{ mat?.material?.name }}
+        </td>
+        <td
+          @click="e => setObject(mat, (e.target as HTMLElement).parentElement)"
+        >
+          {{ mat.name }}
+        </td>
+        <td class="center">{{ mat?.update_kolvo || mat.quantity }}</td>
+        <td class="center">
+          <div
+            class="edit_pen"
+            :contenteditable="true"
+            @keyup.enter="e => updateKolvo(mat, e)"
+          >
+            {{ mat.quantity }}
+          </div>
+        </td>
+      </tr>
+    </tbody>
   </table>
 
   <ModalPromptMini
@@ -50,7 +58,7 @@
   />
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed } from 'vue';

@@ -21,14 +21,20 @@
             <!-- File List -->
             <div class="table_select" v-if="state.modalArrFiles.length > 0">
               <table>
-                <tr>
-                  <th>Выбранное</th>
-                  <th>Действие</th>
-                </tr>
-                <tr v-for="file of state.modalArrFiles" :key="file">
-                  <td>{{ file.name }}</td>
-                  <td class="delete_span" @click="delFile(file.id)">удалить</td>
-                </tr>
+                <thead>
+                  <tr>
+                    <th>Выбранное</th>
+                    <th>Действие</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="file of state.modalArrFiles" :key="file">
+                    <td>{{ file.name }}</td>
+                    <td class="delete_span" @click="delFile(file.id)">
+                      удалить
+                    </td>
+                  </tr>
+                </tbody>
               </table>
             </div>
             <div class="container__out-btn-control">
