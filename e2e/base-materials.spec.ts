@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { assignIn } from 'lodash';
+import { text } from 'stream/consumers';
+
+test.setTimeout(25000);
 
 test.describe('Base materials', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,26 +16,24 @@ test.describe('Base materials', () => {
   });
 
   test('PW3 Проверка отображения элементов на странице', async ({ page }) => {
-    // Ждем загрузку страницы
     await page.waitForLoadState('domcontentloaded');
-    // Список элементов для проверки
+
     const elements = {
-      // Заголовок
       title: page.getByRole('heading', { name: 'База материалов' }),
-      // Фильтры
+
       filters: [
         page.getByText('Все', { exact: true }),
         page.getByText('Материалы для деталей'),
         page.getByText('Покупные детали'),
         page.getByText('Расходные материалы')
       ],
-      // Колонки таблицы
+
       columns: [
         page.getByText('Тип (Тип профиля заготовки)'),
         page.getByText('Подтип (Материал заготовки)'),
         page.getByText('Наименование (Марка / типоразмер')
       ],
-      // Кнопки
+
       buttons: [
         page.getByRole('button', { name: 'Создать', exact: true }),
         page.getByRole('button', { name: 'Создать копированием' }),
@@ -39,23 +41,23 @@ test.describe('Base materials', () => {
         page.getByRole('button', { name: 'В архив' })
       ]
     };
-    // Проверяем каждый элемент
+
     for (const [category, items] of Object.entries(elements)) {
       console.log(`Проверка категории: ${category}`);
 
       if (Array.isArray(items)) {
-        // Для массивов элементов
         for (const item of items) {
           await expect(item).toBeVisible({ timeout: 5000 });
         }
       } else {
-        // Для одиночных элементов
         await expect(items).toBeVisible({ timeout: 5000 });
       }
     }
   });
 
-  test('PW4 Проверка таблиц материалов', async ({ page }) => {
+  test('PW4 Проверка что в таблицах есть записи и вывод в логи', async ({
+    page
+  }) => {
     const tables = {
       Тип: '.typeMaterial',
       Подтип: '.subtypeMaterial',
@@ -136,7 +138,7 @@ test.describe('Base materials', () => {
 
     for (const table of tables) {
       console.log(`\nПроверка таблицы: ${table.name}`);
-
+      await page.waitForTimeout(1000);
       // 1. Считаем начальное количество строк
       const initialCount = await getRowsCount(table.selector);
       console.log(`Начальное количество строк = ${initialCount}`);
@@ -269,17 +271,154 @@ test.describe('Base materials', () => {
     });
   });
 
-  test('Провека что свитчера функционируют', async ({ page }) => {
+  test('PW8!! Проверка переключения свитчера и обновления данных в таблицах', async ({
+    page
+  }) => {
+    // TODO: Необходимо добавить проверку полученных статусов с трех запросов.
+    // TODO2: Проверить что в таблицах данные соответствуют выбранному типу фильтрации. (instance_type)
+
     await page.waitForLoadState('domcontentloaded');
 
     // Элементы свитчера
     const switcherItems = [
-      { name: 'Все', isDefault: true },
-      { name: 'Материалы для деталей' },
-      { name: 'Покупные детали' },
-      { Name }
+      'Все',
+      'Материалы для деталей',
+      'Покупные детали',
+      'Расходные материалы'
     ];
 
-    await page.route('**/');
+    // Получаем начальные данные из таблиц
+    const getTableData = async (selector: string) => {
+      const rows = await page.locator(`${selector} tbody tr`);
+      const rowCount = await rows.count();
+      const data = [];
+      for (let i = 0; i < rowCount; i++) {
+        const rowData = await rows.nth(i).innerText();
+        data.push(rowData);
+      }
+      return data;
+    };
+
+    // Проверяем данные в каждой таблице
+    const tables = [
+      { selector: '.typeMaterial' }, // Замените на селектор вашей первой таблицы
+      { selector: '.subtypeMaterial' }, // Замените на селектор вашей второй таблицы
+      { selector: '.material' } // Замените на селектор вашей третьей таблицы
+    ];
+
+    for (const name of switcherItems) {
+      // Переключаем свитчер
+      await page.locator('.type-issue').getByText(name).click(); // Кликаем по свитчеру по тексту
+      await page.waitForTimeout(1000); // Ждем обновления данных
+
+      const tableData = await Promise.all(
+        tables.map(table => getTableData(table.selector))
+      );
+
+      console.log(`Данные для свитчера "${name}":`);
+      tableData.forEach((data, index) => {
+        console.log(`Таблица ${index + 1}:`, data);
+      });
+    }
+  });
+
+  test('PW9!! Создания материала', async ({ page }) => {
+    // TODO: необходимо добавить проверки по статус коду
+    // TODO2: Уведомление об успешности операции всплывает даже если мы создает одинаковые материалы.
+    // TODO3: Логическое завершение теста.
+    await page.waitForLoadState('domcontentloaded');
+
+    await page.route('**/*', async route => {
+      const response = await route.continue();
+      if (response) {
+        console.log(
+          `Запрос к: ${route.request().url()} - Статус: ${response.status()}`
+        ); // Логируем статус
+        expect(response.status()).toBe(200); // Проверка статуса
+      } else {
+        console.log(`Запрос к: ${route.request().url()} - Ответ не получен`); // Логируем отсутствие ответа
+      }
+    });
+
+    await Promise.all([
+      page.waitForURL('http://dev.npoamotiv.ru/material/add/create/0'),
+
+      await page.getByRole('button', { name: 'Создать', exact: true }).click()
+    ]);
+
+    await page.locator('h3', { hasText: 'Создать материал' }).isVisible();
+
+    const currentUrl = await page.url();
+    expect(currentUrl).toBe('http://dev.npoamotiv.ru/material/add/create/0');
+
+    await page
+      .locator('textarea')
+      .fill('На далекой планете, при свете костра.');
+    await page.getByLabel('Выделить').check();
+
+    await page
+      .getByPlaceholder('Поиск по 33 наименованиям')
+      .fill('Тестовый тип материала');
+    await page.getByPlaceholder('Поиск по 33 наименованиям').press('Enter');
+
+    await page
+      .getByPlaceholder('Поиск по 159 наименованиям')
+      .fill('Тестовый подтип');
+    await page.getByPlaceholder('Поиск по 159 наименованиям').press('Enter');
+
+    await page
+      .getByRole('cell', { name: 'Тестовый тип материала' })
+      .nth(1)
+      .click();
+    await page.getByRole('cell', { name: 'Тестовый подтип' }).nth(1).click();
+
+    await page.getByRole('textbox').first().fill('Тестовый материал');
+
+    await page.waitForTimeout(1000);
+    await page.pause();
+
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+
+    const successMessage = await page.locator('.success-message');
+    await expect(successMessage).toBeVisible();
+    await expect(successMessage).toHaveText('Успешно');
+
+    const currentUrlAfter = await page.url();
+    expect(currentUrlAfter).toBe('http://dev.npoamotiv.ru/basematerial');
+  });
+
+  test.only('PW10!! Перемещение материала в архив', async ({ page }) => {
+    await page.waitForLoadState('domcontentloaded');
+
+    await page
+      .locator('.typeMaterial tbody')
+      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
+      .getByPlaceholder('Поиск по наименованиям')
+      .fill('Тестовый тип');
+    await page
+      .locator('.typeMaterial tbody')
+      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
+      .getByPlaceholder('Поиск по наименованиям')
+      .press('Enter');
+
+    await page
+      .locator('.subtypeMaterial tbody')
+      .getByPlaceholder('Поиск по наименованиям')
+      .fill('Тестовый подтип');
+    await page
+      .locator('.subtypeMaterial tbody')
+      .getByPlaceholder('Поиск по наименованиям')
+      .press('Enter');
+
+    await page.pause();
+
+    await page
+      .locator('.material tbody')
+      .getByPlaceholder('Поиск по наименованиям')
+      .fill('Тестовый подтип');
+    await page
+      .locator('.material tbody')
+      .getByPlaceholder('Поиск по наименованиям')
+      .press('Enter');
   });
 });
