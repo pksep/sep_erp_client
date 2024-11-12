@@ -3,7 +3,7 @@
     <div class="file-window__filters">
       <YSwitch
         :items="state.category"
-        :default-value="defaultCategory"
+        :default-value="state.defaultCategory"
         @change="({ index }) => changeParams('categoryFilter', index)"
         class="file-window__switch"
         ref="allFilesLink"
@@ -83,7 +83,7 @@ const state = reactive({
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   category: ['Все', 'Архив', 'Без связи', 'Без типа'],
-  defaultCategory: 'Все',
+  defaultCategory: 0,
   dropdownDefaultValue: ''
 });
 
@@ -119,7 +119,8 @@ const getCategory = (index: number): FileCategory | null => {
 const changeParams = async (type, val): Promise<void> => {
   if (type === 'typeFile') {
     if (state.filterOptions.category === FileCategory.nonType) {
-        state.defaultCategory = 'Все'
+        state.defaultCategory = state.category[0]
+        state.filterOptions.category = getCategory(0)
     }
     state.filterOptions.typeFile = getType(val);
     state.dropdownDefaultValue = val;
@@ -129,9 +130,11 @@ const changeParams = async (type, val): Promise<void> => {
     const category = getCategory(val);
     if (category === FileCategory.nonType) {
       state.dropdownDefaultValue = state.fileTypeMap[''];
+      state.filterOptions.typeFile = getType(state.dropdownDefaultValue);
     }
-    state.defaultCategory = category;
+    state.defaultCategory = state.category[val];
     state.filterOptions.category = category;
+    console.log(state.filterOptions.typeFile)
   }
 
   emits('changeCategoryFilter', state.filterOptions.category);
