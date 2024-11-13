@@ -1,9 +1,6 @@
 <template>
   <div class="right-menu-modal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmountWorking', props.selectStockOrderId)"
-    ></div>
+    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Заказ</h3>
@@ -28,7 +25,7 @@
         <div>
           <h3>
             Комплектация ({{
-              state.stockOrder?.type == 'metall'
+              state.stockOrder?.type === 'metall'
                 ? 'Металлообработки'
                 : 'Сборки'
             }})
@@ -74,7 +71,10 @@
                   class="checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
                 >
-                  <p class="checkbox_block_del" @click="delPos(item)"></p>
+                  <p
+                    class="checkbox_block_del"
+                    @click="archiveStockOrderItem(item)"
+                  ></p>
                 </td>
               </tr>
             </tbody>
@@ -131,14 +131,14 @@ import { IModalStockOrderProps } from '@/components/Sclad/interfaces/interfaces'
 
 const stockOrderStore = useStockOrderStore();
 
-const emit = defineEmits([
-  'unmountWorking',
+const emits = defineEmits([
+  'unmountDeleteStockOrder',
   'unmountUpdateTreatment',
   'unmountDeleteTreatment'
 ]);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+  useModal(emits);
 const props = withDefaults(defineProps<IModalStockOrderProps>(), {});
 
 const state = reactive({
@@ -157,7 +157,6 @@ const state = reactive({
 });
 
 const unmountTreatment = (treatment: any): void => {
-  emit('unmountWorking', props.selectStockOrderId);
   if (treatment && state.treatment) {
     state.treatment.count_shipments =
       treatment.count_shipments || state.treatment.count_shipments;
@@ -167,13 +166,16 @@ const unmountTreatment = (treatment: any): void => {
   state.typeTreatment = null;
 };
 
-const delPos = async (pos: any): Promise<void> => {
-  const res = await stockOrderStore.fetchStockOrderItemDelete(pos.id);
-  if (res) {
-    state.komplect = state.komplect.filter(el => el.id !== pos.id);
-    emit('unmountDeleteTreatment', pos.id);
-    return showMessage('', 'Закакз склада перенесен в архив', 's');
-  } else showMessage('', 'Произошла ошибка', 'e');
+const archiveStockOrderItem = async (stockOrderItem: any): Promise<void> => {
+  const res = await stockOrderStore.fetchStockOrderItemDelete(
+    stockOrderItem.id
+  );
+
+  if (!res) return showMessage('', 'Произошла ошибка', 'e');
+
+  state.komplect = state.komplect.filter(el => el.id !== stockOrderItem.id);
+  emits('unmountDeleteTreatment', stockOrderItem.id);
+  return showMessage('', 'Закакз склада перенесен в архив', 's');
 };
 
 const editWorksType = (work: any): void => {
@@ -201,7 +203,10 @@ const archeves = async (): Promise<void> => {
   }
   state.loader = false;
 
-  emit('unmountWorking', state.stockOrder.id);
+  showMessage('', 'Заказ склада перенесен в архив', 's');
+
+  emits('unmountDeleteStockOrder', state.stockOrder.id);
+  destroyModalF();
 };
 
 const keySearch = (str: string): void => {
