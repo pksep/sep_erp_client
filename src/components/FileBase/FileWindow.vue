@@ -18,17 +18,7 @@
       />
     </div>
 
-    <div class="file-window__table">
-      <YScroll
-        class="file-window__table-scroll"
-        :rail-style="{
-          y: {
-            right: '4px'
-          }
-        }"
-        @scroll="callPagination"
-        ref="scroll"
-      >
+    <div class="file-window__table" @scroll="callPagination">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -36,7 +26,6 @@
           @db-push-file="dbPushFile"
           @key-search="keySearch"
         />
-      </YScroll>
     </div>
 
     <Loader v-if="state.loader" />
@@ -190,12 +179,6 @@ onMounted(async (): Promise<void> => {
 
 <style scoped>
 .file-window__table {
-  padding: 15px 0 15px 15px;
-  background-color: white;
-  border-radius: 15px;
-}
-
-.file-window__table > div:first-child {
   display: grid;
   justify-items: center;
   align-items: center;
@@ -203,12 +186,10 @@ onMounted(async (): Promise<void> => {
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 5px;
-}
-
-:global(.file-window__table-scroll) {
   height: 55vh;
-  padding-right: 15px;
-  width: 100%;
+  padding: 15px 0 15px 15px;
+  background-color: white;
+  border-radius: 15px;
 }
 
 .file-window__switch {
@@ -230,9 +211,5 @@ onMounted(async (): Promise<void> => {
 .dropdown-yui-kit {
   margin-left: 15px;
   font-size: 14px;
-}
-
-:global(.ps__thumb-y) {
-  min-height: 30px;
 }
 </style>
