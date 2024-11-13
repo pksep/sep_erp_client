@@ -801,6 +801,7 @@ textarea {
   height: 100vh;
   width: 35vw;
   background: white;
+  overflow: auto;
   /* padding: 10px; */
   position: absolute;
   right: 1px;
