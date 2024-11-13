@@ -24,7 +24,7 @@
             </thead>
             <tbody>
               <tr
-                v-for="shipment of state.shipments_arr"
+                v-for="shipment of state.shipmentsList"
                 :key="shipment"
                 class="td-row"
                 @click="openShipments(shipment.id)"
@@ -81,7 +81,7 @@ const state = reactive({
   select_worker_id: null,
   key_worker: random(1, 999),
 
-  shipments_arr: [],
+  shipmentsList: [],
   allKolvo: 0,
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -100,8 +100,8 @@ const openShipments = id => {
 
 onMounted(async () => {
   if (props.shipments.length) {
-    state.shipments_arr = props.shipments;
-    state.shipments_arr.map(el =>
+    state.shipmentsList = props.shipments;
+    state.shipmentsList.map(el =>
       isNaN(Number(el?.quantity)) ? 0 : (state.allKolvo += Number(el?.quantity))
     );
   }

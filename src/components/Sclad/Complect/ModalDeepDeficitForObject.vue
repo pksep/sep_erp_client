@@ -6,7 +6,11 @@
         <div v-if="state.izdel">
           <h3>
             Полный дефицит на комплектацию
-            {{ props.assembly?.type_izd === 'cbed' ? 'Сборки' : 'Изделия' }}
+            {{
+              props.assembly?.type_izd === ActionObjectTypes.cbed
+                ? 'Сборки'
+                : 'Изделия'
+            }}
           </h3>
 
           <div class="header-izd-block">
@@ -61,7 +65,7 @@
               </thead>
 
               <tr
-                v-for="item of state.shipments_arr"
+                v-for="item of state.shipmentsList"
                 :key="item.id"
                 class="td-row"
               >
@@ -88,7 +92,7 @@
               </thead>
 
               <tr
-                v-for="item of state.sclad_arr"
+                v-for="item of state.stockOrders"
                 :key="item.id"
                 class="td-row"
                 @click="openScladShipments(item)"
@@ -125,7 +129,7 @@
                   Выбрать для печати
                 </th>
                 <th class="th_black" colspan="2">Принадлежность</th>
-                <th class="th_black" rowspan="2">Артикул</th>
+                <th class="th_black" rowspan="2">Обозначение</th>
                 <th class="th_black" rowspan="2">Наименование</th>
                 <th class="th_black" rowspan="2">Ед.</th>
                 <th class="th_black" rowspan="2">Кол-во на ед.</th>
@@ -169,7 +173,10 @@
               <td>{{ item.parent_name }}</td>
               <td>{{ item.parent_designation }}</td>
               <td class="hover">{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'cbed')">
+              <td
+                class="hover"
+                @dblclick="setObject(item, ActionObjectTypes.cbed)"
+              >
                 {{ item.name }}
               </td>
               <td class="center">ШТ</td>
@@ -188,7 +195,7 @@
               <!-- Собрано наборов родителя -->
               <td
                 class="center href"
-                @click="openNeedsShipmentsToSclad(item, 'cbed')"
+                @click="openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)"
               >
                 {{ commonNeeds(item) }}
               </td>
@@ -197,7 +204,9 @@
               <!-- Свободное Кол-во -->
               <td class="center">{{ item.quantity }}</td>
               <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'cbed') }}</td>
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+              </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
@@ -223,7 +232,9 @@
                 />
               </td>
               <!-- Операции -->
-              <td class="center">{{ getPrecentDone(item, 'cbed') }}</td>
+              <td class="center">
+                {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+              </td>
               <!-- % Готовности -->
             </tr>
 
@@ -248,7 +259,10 @@
               <td>{{ item.parent_designation }}</td>
 
               <td>{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'detal')">
+              <td
+                class="hover"
+                @dblclick="setObject(item, ActionObjectTypes.detal)"
+              >
                 {{ item.name }}
               </td>
               <td class="center">ШТ</td>
@@ -267,7 +281,9 @@
               <!-- Собрано наборов родителя -->
               <td
                 class="center href"
-                @click="openNeedsShipmentsToSclad(item, 'detal')"
+                @click="
+                  openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
+                "
               >
                 {{ commonNeeds(item) }}
               </td>
@@ -276,7 +292,9 @@
               <!-- Свободное Кол-во -->
               <td class="center">{{ item.quantity }}</td>
               <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'detal') }}</td>
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.detal) }}
+              </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
@@ -302,7 +320,9 @@
                 />
               </td>
               <!-- Операции -->
-              <td class="center">{{ getPrecentDone(item, 'detal') }}</td>
+              <td class="center">
+                {{ getPrecentDone(item, ActionObjectTypes.detal) }}
+              </td>
               <!-- % Готовности -->
             </tr>
 
@@ -327,7 +347,10 @@
               <td>{{ item.parent_designation }}</td>
 
               <td>{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'pd')">
+              <td
+                class="hover"
+                @dblclick="setObject(item, ActionObjectTypes.material)"
+              >
                 {{ item.name }}
               </td>
               <td class="center">
@@ -344,7 +367,8 @@
               <td
                 class="center"
                 v-if="
-                  item?.KOLVO_COLLECTED_PARENT && item.parent_type != 'detal'
+                  item?.KOLVO_COLLECTED_PARENT &&
+                  item.parent_type !== ActionObjectTypes.detal
                 "
                 @click="openComplectInTab(item)"
               >
@@ -358,7 +382,9 @@
               <!-- Свободное Кол-во -->
               <td class="center">{{ item.quantity }}</td>
               <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'mat') }}</td>
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.material) }}
+              </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
@@ -401,7 +427,10 @@
               <td>{{ item.parent_designation }}</td>
 
               <td>{{ item.designation }}</td>
-              <td class="hover" @dblclick="setObject(item, 'mat')">
+              <td
+                class="hover"
+                @dblclick="setObject(item, ActionObjectTypes.material)"
+              >
                 {{ item.name }}
               </td>
               <td class="center">
@@ -418,7 +447,8 @@
               <td
                 class="center"
                 v-if="
-                  item?.KOLVO_COLLECTED_PARENT && item.parent_type != 'detal'
+                  item?.KOLVO_COLLECTED_PARENT &&
+                  item.parent_type !== ActionObjectTypes.detal
                 "
                 @click="openComplectInTab(item)"
               >
@@ -432,7 +462,9 @@
               <!-- Свободное Кол-во -->
               <td class="center">{{ item.quantity }}</td>
               <!-- Кол-во -->
-              <td class="center">{{ getDeficit(item, 'mat') }}</td>
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.material) }}
+              </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
@@ -637,8 +669,8 @@ const state = reactive({
   select_worker_id: null,
   key_worker: null,
 
-  sclad_arr: [],
-  shipments_arr: [],
+  stockOrders: [],
+  shipmentsList: [],
 
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -654,6 +686,7 @@ const state = reactive({
     return reuslt;
   })
 });
+
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
   useShipmentsForIzd(state);
 
@@ -943,8 +976,8 @@ const printInit = async () => {
   state.loader = false;
 };
 
-const isPrint = (izd, arrType) => {
-  state.izdel[arrType] = state.izdel[arrType].filter(el => el.id !== izd.id);
+const isPrint = (entity: any, arrType: string): void => {
+  state.izdel[arrType] = state.izdel[arrType].filter(el => el.id !== entity.id);
 };
 
 /**
@@ -1067,7 +1100,7 @@ const initFetch = async () => {
             ActionObjectTypes.cbed
           );
 
-        state.shipments_arr.push(item);
+        state.shipmentsList.push(item);
       }
     }
 
