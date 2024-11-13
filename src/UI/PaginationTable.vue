@@ -1,15 +1,7 @@
 <template>
   <div class="pagination-table">
-    <div :class="`${props.type}`">
-      <YScroll
-        :style="{ height: `${props.height}vh` }"
-        :railStyle="{
-          y: {
-            right: '4px'
-          }
-        }"
-        @scroll="callPagination"
-      >
+      <div :class="`${props.type}`" @scroll="callPagination">
+        <div>
         <div class="table-yui-kit__border">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
@@ -51,7 +43,7 @@
             </tbody>
           </table>
         </div>
-      </YScroll>
+      </div>
     </div>
   </div>
 </template>

@@ -1,14 +1,6 @@
 <template>
-  <div :class="`material-tables__table ${type}`">
-    <YScroll
-      :style="{ height: '58vh', width: '27.4vw' }"
-      :railStyle="{
-        y: {
-          right: '0px'
-        }
-      }"
-      @scroll="callPagination"
-    >
+    <div :class="`material-tables__table ${type}`" @scroll="callPagination">
+        <div>
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
@@ -46,7 +38,7 @@
           </tbody>
         </table>
       </div>
-    </YScroll>
+        </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -218,7 +210,6 @@ defineExpose({
 </script>
 <style scoped>
 div.table-yui-kit__border {
-  overflow: clip !important;
   width: 26.9vw;
 }
 
@@ -262,14 +253,5 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit > tbody > tr.table-yui-kit__tr {
   cursor: pointer;
-}
-
-.ps__thumb-x,
-.ps__rail-x {
-  display: none !important;
-}
-
-:global(.ps__thumb-y) {
-  min-height: 30px;
 }
 </style>

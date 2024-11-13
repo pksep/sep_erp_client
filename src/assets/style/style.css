@@ -366,13 +366,6 @@ table th {
   border: none;
 }
 
-html,
-html * {
-  scrollbar-color: #77a6ff #f5f5f5;
-  scrollbar-width: auto;
-  scrollbar-width: 4px;
-}
-
 ::selection {
   background: #7c7c7c;
 }
@@ -380,24 +373,7 @@ html * {
 ::-moz-selection {
   background: #7c7c7c;
 }
-::-webkit-scrollbar {
-  width: 8px;
-}
 
-::-webkit-scrollbar-track {
-  background-color: #f9f9fd;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: 10px;
-  background: linear-gradient(180deg, #7c7c7c, #141414);
-}
-
-::-webkit-scrollbar-track-piece {
-  border-radius: 10px;
-  background: linear-gradient(180deg, #e2e2e2, #d4d4d4);
-}
 .active {
   color: rgb(12, 64, 221);
 }
@@ -1012,6 +988,7 @@ textarea {
   src: url('../fonts/CasperBold/CasperBold.eot');
   src:
     url('../fonts/CasperBold/CasperBold.eot?#iefix') format('embedded-opentype'),
+
     url('../fonts/CasperBold/CasperBold.woff') format('woff'),
     url('../fonts/CasperBold/CasperBold.ttf') format('truetype');
   font-style: normal;
@@ -1275,32 +1252,6 @@ textarea {
 *[npo-copy]:hover {
   color: rgba(136, 136, 0, 0.815);
   font-weight: bold;
-}
-.scrollbar__thumbPlaceholder--vertical {
-  width: 6px;
-}
-
-.scrollbar__thumb {
-  border-radius: 5px;
-  background-color: #77a6ff !important;
-}
-
-.material-tables__table,
-div.table-yui-kit__border,
-.pagination-table,
-div.accessory-yui,
-div.table-scroll-yui {
-  & ::-webkit-scrollbar {
-    display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
-  }
-}
-
-.material-tables__table,
-.pagination-table,
-div.accessory-yui,
-div.table-scroll-yui {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
 .button-yui-kit {
