@@ -3,93 +3,89 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <YScroll :style="{ height: '100vh' }">
-          <section
-            class="short-information"
-            v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
+        <section
+          class="short-information"
+          v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
+        >
+          <h3 class="short-information__headings">
+            Краткая Информация об инструменте или оснастки
+          </h3>
+          <div class="short-information__information">
+            <span class="short-information__information-title">
+              Наименование: </span
+            ><span>{{ state.getOneNameInstrument.name }}</span>
+          </div>
+          <div class="short-information__information">
+            <span class="short-information__information-title"> Тип: </span>
+            <span>
+              {{ state.getOneNameInstrument.instrumentType?.name }}
+            </span>
+          </div>
+          <div class="short-information__information">
+            <span class="short-information__information-title"> Подтип: </span>
+            <span>
+              {{ state.getOneNameInstrument.instrumentSubType?.name }}
+            </span>
+          </div>
+          <h4
+            v-if="state.getOneNameInstrument?.documents.length"
+            class="short-information__category-title short-information__media"
           >
-            <h3 class="short-information__headings">
-              Краткая Информация об инструменте или оснастки
-            </h3>
-            <div class="short-information__information">
-              <span class="short-information__information-title">
-                Наименование: </span
-              ><span>{{ state.getOneNameInstrument.name }}</span>
-            </div>
-            <div class="short-information__information">
-              <span class="short-information__information-title"> Тип: </span>
-              <span>
-                {{ state.getOneNameInstrument.instrumentType?.name }}
-              </span>
-            </div>
-            <div class="short-information__information">
-              <span class="short-information__information-title">
-                Подтип:
-              </span>
-              <span>
-                {{ state.getOneNameInstrument.instrumentSubType?.name }}
-              </span>
-            </div>
-            <h4
-              v-if="state.getOneNameInstrument?.documents.length"
-              class="short-information__category-title short-information__media"
+            Медиа файлы
+          </h4>
+          <MediaSlider
+            v-if="state.getOneNameInstrument.documents.length"
+            :data="state.getOneNameInstrument.documents"
+            :key="state.getOneNameInstrument.documents"
+          />
+          <div class="short-information__btns">
+            <YButton
+              v-if="state.getOneNameInstrument"
+              type="outline"
+              @click="
+                $router.push({
+                  path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+                })
+              "
             >
-              Медиа файлы
+              Полная Информация
+            </YButton>
+          </div>
+          <TableDocument
+            title="Документы"
+            :documents="state.getOneNameInstrument.documents"
+            :key="state.getOneNameInstrument.id"
+            class="short-information__document"
+          />
+          <div
+            class="short-information__category"
+            v-if="state.getOneNameInstrument?.providers?.length"
+          >
+            <h4 class="short-information__category-title">Поставищики</h4>
+            <GeneralTableProvider
+              :allProvider="state.getOneNameInstrument.providers"
+            />
+          </div>
+
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">
+              Описание / Примечание
             </h4>
-            <MediaSlider
-              v-if="state.getOneNameInstrument.documents.length"
-              :data="state.getOneNameInstrument.documents"
-              :key="state.getOneNameInstrument.documents"
+            <YTextarea
+              class="short-information__textarea"
+              maxlength="250"
+              disabled
+              title="Описание"
+              placeholder="Введите примечание"
+              :value="state.getOneNameInstrument.description"
             />
-            <div class="short-information__btns">
-              <YButton
-                v-if="state.getOneNameInstrument"
-                type="outline"
-                @click="
-                  $router.push({
-                    path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
-                  })
-                "
-              >
-                Полная Информация
-              </YButton>
-            </div>
-            <TableDocument
-              title="Документы"
-              :documents="state.getOneNameInstrument.documents"
-              :key="state.getOneNameInstrument.id"
-              class="short-information__document"
-            />
-            <div
-              class="short-information__category"
-              v-if="state.getOneNameInstrument?.providers?.length"
-            >
-              <h4 class="short-information__category-title">Поставищики</h4>
-              <GeneralTableProvider
-                :allProvider="state.getOneNameInstrument.providers"
-              />
-            </div>
+          </div>
 
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">
-                Описание / Примечание
-              </h4>
-              <YTextarea
-                class="short-information__textarea"
-                maxlength="250"
-                disabled
-                title="Описание"
-                placeholder="Введите примечание"
-                :value="state.getOneNameInstrument.description"
-              />
-            </div>
-
-            <div class="short-information__btns-last">
-              <YButton size="small" type="outline"> >Принадлежность </YButton>
-              <YButton size="small" type="outline">Себестоимость</YButton>
-            </div>
-          </section>
-        </YScroll>
+          <div class="short-information__btns-last">
+            <YButton size="small" type="outline"> >Принадлежность </YButton>
+            <YButton size="small" type="outline">Себестоимость</YButton>
+          </div>
+        </section>
       </div>
     </div>
   </div>

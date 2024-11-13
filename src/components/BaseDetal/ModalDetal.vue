@@ -3,152 +3,150 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <YScroll :style="{ height: '100vh' }">
-          <section
-            class="short-information"
-            v-if="!isEmptyF(state.getOneSelectDetal)"
+        <section
+          class="short-information"
+          v-if="!isEmptyF(state.getOneSelectDetal)"
+        >
+          <h3 class="short-information__headings">
+            Краткая Информация о детали
+          </h3>
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Наименование:
+            </span>
+            <span>{{ state.getOneSelectDetal.name }}</span>
+          </div>
+          <div class="short-information__information">
+            <span class="short-information__information-title">
+              Обозначение:
+            </span>
+            <span> {{ state.getOneSelectDetal.designation }}</span>
+          </div>
+          <h4
+            v-if="state.getOneSelectDetal.documents.length"
+            class="short-information__category-title short-information__media"
           >
-            <h3 class="short-information__headings">
-              Краткая Информация о детали
-            </h3>
-            <div class="short-information__information">
-              <span class="short-information__information-title"
-                >Наименование:
-              </span>
-              <span>{{ state.getOneSelectDetal.name }}</span>
-            </div>
-            <div class="short-information__information">
-              <span class="short-information__information-title">
-                Обозначение:
-              </span>
-              <span> {{ state.getOneSelectDetal.designation }}</span>
-            </div>
-            <h4
-              v-if="state.getOneSelectDetal.documents.length"
-              class="short-information__category-title short-information__media"
+            Медиа файлы
+          </h4>
+          <MediaSlider
+            v-if="
+              state.getOneSelectDetal.documents &&
+              state.getOneSelectDetal.documents.length
+            "
+            :data="state.getOneSelectDetal.documents"
+            :key="state.getOneSelectDetal.documents"
+          />
+          <div class="short-information__btns">
+            <YButton
+              v-if="state.getOneSelectDetal"
+              type="outline"
+              @click="openInNewTabHandle"
             >
-              Медиа файлы
-            </h4>
-            <MediaSlider
-              v-if="
-                state.getOneSelectDetal.documents &&
-                state.getOneSelectDetal.documents.length
-              "
-              :data="state.getOneSelectDetal.documents"
-              :key="state.getOneSelectDetal.documents"
-            />
-            <div class="short-information__btns">
-              <YButton
-                v-if="state.getOneSelectDetal"
-                type="outline"
-                @click="openInNewTabHandle"
-              >
-                Полная информация
-              </YButton>
-              <YButton
-                @click="showTechProcess"
-                type="outline"
-                v-if="state.getOneSelectDetal?.techProcesses"
-              >
-                Технологический процесс
-              </YButton>
-              <YButton v-else type="outline" @click="createTechProcess">
-                Добавить технологический процесс
-              </YButton>
-              <YButton
-                type="outline"
-                class="short-information__btns-icon"
-                @click="open3dGNodes"
-              >
-                <YIcon name="external-link" />
-              </YButton>
-            </div>
+              Полная информация
+            </YButton>
+            <YButton
+              @click="showTechProcess"
+              type="outline"
+              v-if="state.getOneSelectDetal?.techProcesses"
+            >
+              Технологический процесс
+            </YButton>
+            <YButton v-else type="outline" @click="createTechProcess">
+              Добавить технологический процесс
+            </YButton>
+            <YButton
+              type="outline"
+              class="short-information__btns-icon"
+              @click="open3dGNodes"
+            >
+              <YIcon name="external-link" />
+            </YButton>
+          </div>
 
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">Характеристики</h4>
-              <div class="short-information__characteristic-border">
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">Характеристики</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+              >
+                <span class="short-information__characteristic-title"
+                  >Масса(кг):</span
                 >
-                  <span class="short-information__characteristic-title"
-                    >Масса(кг):</span
-                  >
-                  <span class="short-information__characteristic-items">
-                    {{ state.getOneSelectDetal.characteristic[0].znach }}
-                  </span>
+                <span class="short-information__characteristic-items">
+                  {{ state.getOneSelectDetal.characteristic[0].znach }}
+                </span>
+              </div>
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+              >
+                <span class="short-information__characteristic-title">
+                  Материал:
+                </span>
+                <span class="short-information__characteristic-items">
+                  {{ state.mat_zag ? state.mat_zag.name : '' }}
+                </span>
+              </div>
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+              >
+                <span class="short-information__characteristic-title">
+                  Масса заготовки(кг):</span
+                >
+                <span class="short-information__characteristic-items">
+                  {{ state.getCharacteristics.mass }}
+                </span>
+              </div>
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+                v-if="state.getCharacteristics"
+              >
+                <div
+                  class="short-information__characteristic-title short-information__characteristic-title_table"
+                >
+                  Характеристики заготовки:
                 </div>
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
-                >
-                  <span class="short-information__characteristic-title">
-                    Материал:
-                  </span>
-                  <span class="short-information__characteristic-items">
-                    {{ state.mat_zag ? state.mat_zag.name : '' }}
-                  </span>
-                </div>
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
-                >
-                  <span class="short-information__characteristic-title">
-                    Масса заготовки(кг):</span
-                  >
-                  <span class="short-information__characteristic-items">
-                    {{ state.getCharacteristics.mass }}
-                  </span>
-                </div>
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
-                  v-if="state.getCharacteristics"
-                >
-                  <div
-                    class="short-information__characteristic-title short-information__characteristic-title_table"
-                  >
-                    Характеристики заготовки:
-                  </div>
-                  <div class="short-information__characteristic-table">
-                    <TableZag :characteristics="state.getCharacteristics" />
-                  </div>
-                </div>
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
-                >
-                  <span class="short-information__characteristic-title">
-                    Норма времени изготовления общая(н.ч.):</span
-                  >
-                  <span class="short-information__characteristic-items">
-                    {{ state.generateTime }}</span
-                  >
+                <div class="short-information__characteristic-table">
+                  <TableZag :characteristics="state.getCharacteristics" />
                 </div>
               </div>
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+              >
+                <span class="short-information__characteristic-title">
+                  Норма времени изготовления общая(н.ч.):</span
+                >
+                <span class="short-information__characteristic-items">
+                  {{ state.generateTime }}</span
+                >
+              </div>
             </div>
-            <TableDocument
-              title="Документы"
-              :documents="state.getOneSelectDetal.documents"
-              :key="state.getOneSelectDetal.id"
-              class="short-information__document"
+          </div>
+          <TableDocument
+            title="Документы"
+            :documents="state.getOneSelectDetal.documents"
+            :key="state.getOneSelectDetal.id"
+            class="short-information__document"
+          />
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">
+              Описание / Примечание
+            </h4>
+            <YTextarea
+              class="short-information__textarea"
+              maxlength="250"
+              disabled
+              title="Описание"
+              placeholder="Введите примечание"
+              :value="state.getOneSelectDetal.description"
             />
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">
-                Описание / Примечание
-              </h4>
-              <YTextarea
-                class="short-information__textarea"
-                maxlength="250"
-                disabled
-                title="Описание"
-                placeholder="Введите примечание"
-                :value="state.getOneSelectDetal.description"
-              />
-            </div>
-            <div class="short-information__btns-last">
-              <YButton size="small" type="outline" @click="showModalNode"
-                >Принадлежность
-              </YButton>
-              <YButton size="small" type="outline">Себестоимость</YButton>
-            </div>
-          </section>
-        </YScroll>
+          </div>
+          <div class="short-information__btns-last">
+            <YButton size="small" type="outline" @click="showModalNode"
+              >Принадлежность
+            </YButton>
+            <YButton size="small" type="outline">Себестоимость</YButton>
+          </div>
+        </section>
       </div>
     </div>
   </div>

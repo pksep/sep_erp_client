@@ -1,8 +1,8 @@
 .short-information {
   display: grid;
   padding: 30px;
-  overflow: scroll;
   gap: 20px;
+  overflow-y: auto;
   overflow-x: hidden;
 }
 

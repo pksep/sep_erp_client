@@ -3,129 +3,125 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <YScroll :style="{ height: '100vh' }">
-          <section class="short-information" v-if="state.selectedProduct">
-            <h3 class="short-information__headings">
-              Краткая информация о изделии
-            </h3>
-            <div class="short-information__information">
-              <span class="short-information__information-title"
-                >Наименование:
-              </span>
-              <span>{{ state.selectedProduct.name }}</span>
-            </div>
-            <div class="short-information__information">
-              <span class="short-information__information-title"
-                >Артикул:
-              </span>
-              <span>{{ state.selectedProduct.articl }}</span>
-            </div>
-            <h4
-              v-if="state.selectedProduct.documents.length"
-              class="short-information__category-title short-information__media"
+        <section class="short-information" v-if="state.selectedProduct">
+          <h3 class="short-information__headings">
+            Краткая информация о изделии
+          </h3>
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Наименование:
+            </span>
+            <span>{{ state.selectedProduct.name }}</span>
+          </div>
+          <div class="short-information__information">
+            <span class="short-information__information-title">Артикул: </span>
+            <span>{{ state.selectedProduct.articl }}</span>
+          </div>
+          <h4
+            v-if="state.selectedProduct.documents.length"
+            class="short-information__category-title short-information__media"
+          >
+            Медиа файлы
+          </h4>
+          <MediaSlider
+            v-if="state.selectedProduct.documents.length"
+            :data="state.selectedProduct.documents"
+            :key="state.selectedProduct.documents"
+          />
+          <div class="short-information__btns">
+            <YButton
+              v-if="state.selectedProduct"
+              type="outline"
+              @click="openInNewTabHandle"
             >
-              Медиа файлы
+              Полная информация
+            </YButton>
+            <YButton
+              @click="showTechProcess"
+              type="outline"
+              v-if="state.selectedProduct?.techProcesses"
+            >
+              Технологический процесс
+            </YButton>
+            <YButton v-else type="outline" @click="createTechProcess">
+              Добавить технологический процесс
+            </YButton>
+            <YButton type="outline" class="short-information__btns-icon">
+              <YIcon name="external-link" />
+            </YButton>
+          </div>
+          <Specification
+            title="Спецификация Изделия"
+            class="short-information__specification"
+            :isShortInformation="true"
+            :key="state.selectedProduct.id"
+            :tableSpecification="state.tableSpecification"
+            :izd="state.selectedProduct"
+            type-izd="izd"
+          />
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">Характеристики</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+                v-for="har in state.selectedProduct.characteristic"
+                :key="har"
+              >
+                <span class="short-information__characteristic-title">
+                  {{ har?.name }}
+                </span>
+                <span class="short-information__characteristic-items"
+                  >{{ har?.znach }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            v-if="state.selectedProduct.parametrs"
+            class="short-information__category"
+          >
+            <h4 class="short-information__category-title">Параметры</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic"
+                v-for="par in state.selectedProduct.parametrs"
+                :key="par"
+              >
+                <span class="short-information__characteristic-title"
+                  >{{ par?.name }}({{ par?.ez }}):
+                </span>
+                <span class="short-information__characteristic-items"
+                  >{{ par?.znach }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <TableDocument
+            title="Документы"
+            :documents="state.selectedProduct.documents"
+            :key="state.selectedProduct.id"
+            class="short-information__document"
+          />
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">
+              Описание / Примечание
             </h4>
-            <MediaSlider
-              v-if="state.selectedProduct.documents.length"
-              :data="state.selectedProduct.documents"
-              :key="state.selectedProduct.documents"
+            <YTextarea
+              class="short-information__textarea"
+              maxlength="250"
+              disabled
+              title="Описание"
+              placeholder="Введите примечание"
+              :value="state.selectedProduct.description"
             />
-            <div class="short-information__btns">
-              <YButton
-                v-if="state.selectedProduct"
-                type="outline"
-                @click="openInNewTabHandle"
-              >
-                Полная информация
-              </YButton>
-              <YButton
-                @click="showTechProcess"
-                type="outline"
-                v-if="state.selectedProduct?.techProcesses"
-              >
-                Технологический процесс
-              </YButton>
-              <YButton v-else type="outline" @click="createTechProcess">
-                Добавить технологический процесс
-              </YButton>
-              <YButton type="outline" class="short-information__btns-icon">
-                <YIcon name="external-link" />
-              </YButton>
-            </div>
-            <Specification
-              title="Спецификация Изделия"
-              class="short-information__specification"
-              :isShortInformation="true"
-              :key="state.selectedProduct.id"
-              :tableSpecification="state.tableSpecification"
-              :izd="state.selectedProduct"
-              type-izd="izd"
-            />
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">Характеристики</h4>
-              <div class="short-information__characteristic-border">
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
-                  v-for="har in state.selectedProduct.characteristic"
-                  :key="har"
-                >
-                  <span class="short-information__characteristic-title">
-                    {{ har?.name }}
-                  </span>
-                  <span class="short-information__characteristic-items"
-                    >{{ har?.znach }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div
-              v-if="state.selectedProduct.parametrs"
-              class="short-information__category"
-            >
-              <h4 class="short-information__category-title">Параметры</h4>
-              <div class="short-information__characteristic-border">
-                <div
-                  class="short-information__characteristic"
-                  v-for="par in state.selectedProduct.parametrs"
-                  :key="par"
-                >
-                  <span class="short-information__characteristic-title"
-                    >{{ par?.name }}({{ par?.ez }}):
-                  </span>
-                  <span class="short-information__characteristic-items"
-                    >{{ par?.znach }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <TableDocument
-              title="Документы"
-              :documents="state.selectedProduct.documents"
-              :key="state.selectedProduct.id"
-              class="short-information__document"
-            />
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">
-                Описание / Примечание
-              </h4>
-              <YTextarea
-                class="short-information__textarea"
-                maxlength="250"
-                disabled
-                title="Описание"
-                placeholder="Введите примечание"
-                :value="state.selectedProduct.description"
-              />
-            </div>
-            <div class="short-information__btns-last">
-              <YButton size="small" type="outline" @click="showModalNode"
-                >Принадлежность
-              </YButton>
-              <YButton size="small" type="outline">Себестоимость</YButton>
-            </div>
-          </section>
-        </YScroll>
+          </div>
+          <div class="short-information__btns-last">
+            <YButton size="small" type="outline" @click="showModalNode"
+              >Принадлежность
+            </YButton>
+            <YButton size="small" type="outline">Себестоимость</YButton>
+          </div>
+        </section>
       </div>
     </div>
   </div>

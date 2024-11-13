@@ -3,134 +3,132 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <YScroll :style="{ height: '100vh' }">
-          <section class="short-information" v-if="state.selectedCbEd">
-            <h3 class="short-information__headings">
-              Краткая Информация о Сборочной Единице
-            </h3>
-            <div class="short-information__information">
-              <span class="short-information__information-title"
-                >Наименование:
-              </span>
-              <span>{{ state.selectedCbEd.name }}</span>
-            </div>
+        <section class="short-information" v-if="state.selectedCbEd">
+          <h3 class="short-information__headings">
+            Краткая Информация о Сборочной Единице
+          </h3>
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Наименование:
+            </span>
+            <span>{{ state.selectedCbEd.name }}</span>
+          </div>
 
-            <div class="short-information__information">
-              <span class="short-information__information-title">
-                Обозначение:
-              </span>
-              <span> {{ state.selectedCbEd.designation }}</span>
-            </div>
-            <h4
-              v-if="state.selectedCbEd.documents.length"
-              class="short-information__category-title short-information__media"
+          <div class="short-information__information">
+            <span class="short-information__information-title">
+              Обозначение:
+            </span>
+            <span> {{ state.selectedCbEd.designation }}</span>
+          </div>
+          <h4
+            v-if="state.selectedCbEd.documents.length"
+            class="short-information__category-title short-information__media"
+          >
+            Медиа файлы
+          </h4>
+          <MediaSlider
+            v-if="state.selectedCbEd.documents.length"
+            :data="state.selectedCbEd.documents"
+            :key="state.selectedCbEd.documents"
+          />
+          <div class="short-information__btns">
+            <YButton
+              v-if="state.selectedCbEd"
+              type="outline"
+              @click="openInNewTabHandle"
             >
-              Медиа файлы
+              Полная информация
+            </YButton>
+            <YButton
+              @click="showTechProcess"
+              type="outline"
+              v-if="state.selectedCbEd?.techProcesses"
+            >
+              Технологический процесс
+            </YButton>
+            <YButton v-else type="outline" @click="createTechProcess">
+              Добавить технологический процесс
+            </YButton>
+            <YButton
+              type="outline"
+              class="short-information__btns-icon"
+              @click="openDrafts"
+            >
+              <YIcon name="external-link" />
+            </YButton>
+          </div>
+          <Specification
+            title="Спецификация Изделия"
+            class="short-information__specification"
+            :isShortInformation="true"
+            :key="state.selectedCbEd.id"
+            :tableSpecification="state.tableSpecification"
+            :izd="state.selectedCbEd"
+            type-izd="izd"
+          />
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">Характеристики</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic short-information__characteristic_har"
+                v-for="har in state.selectedCbEd.characteristic"
+                :key="har"
+              >
+                <span class="short-information__characteristic-title">
+                  {{ har?.name }}({{ har.ez }})
+                </span>
+                <span class="short-information__characteristic-items"
+                  >{{ har?.znach }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            v-if="state.selectedCbEd.parametrs"
+            class="short-information__category"
+          >
+            <h4 class="short-information__category-title">Параметры</h4>
+            <div class="short-information__characteristic-border">
+              <div
+                class="short-information__characteristic"
+                v-for="par in state.selectedCbEd.parametrs"
+                :key="par"
+              >
+                <span class="short-information__characteristic-title"
+                  >{{ par?.name }}({{ par?.ez }}):
+                </span>
+                <span class="short-information__characteristic-items"
+                  >{{ par?.znach }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <TableDocument
+            title="Документы"
+            :documents="state.selectedCbEd.documents"
+            :key="state.selectedCbEd.id"
+            class="short-information__document"
+          />
+          <div class="short-information__category">
+            <h4 class="short-information__category-title">
+              Описание / Примечание
             </h4>
-            <MediaSlider
-              v-if="state.selectedCbEd.documents.length"
-              :data="state.selectedCbEd.documents"
-              :key="state.selectedCbEd.documents"
+            <YTextarea
+              class="short-information__textarea"
+              maxlength="250"
+              disabled
+              title="Описание"
+              placeholder="Введите примечание"
+              :value="state.selectedCbEd.description"
             />
-            <div class="short-information__btns">
-              <YButton
-                v-if="state.selectedCbEd"
-                type="outline"
-                @click="openInNewTabHandle"
-              >
-                Полная информация
-              </YButton>
-              <YButton
-                @click="showTechProcess"
-                type="outline"
-                v-if="state.selectedCbEd?.techProcesses"
-              >
-                Технологический процесс
-              </YButton>
-              <YButton v-else type="outline" @click="createTechProcess">
-                Добавить технологический процесс
-              </YButton>
-              <YButton
-                type="outline"
-                class="short-information__btns-icon"
-                @click="openDrafts"
-              >
-                <YIcon name="external-link" />
-              </YButton>
-            </div>
-            <Specification
-              title="Спецификация Изделия"
-              class="short-information__specification"
-              :isShortInformation="true"
-              :key="state.selectedCbEd.id"
-              :tableSpecification="state.tableSpecification"
-              :izd="state.selectedCbEd"
-              type-izd="izd"
-            />
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">Характеристики</h4>
-              <div class="short-information__characteristic-border">
-                <div
-                  class="short-information__characteristic short-information__characteristic_har"
-                  v-for="har in state.selectedCbEd.characteristic"
-                  :key="har"
-                >
-                  <span class="short-information__characteristic-title">
-                    {{ har?.name }}({{ har.ez }})
-                  </span>
-                  <span class="short-information__characteristic-items"
-                    >{{ har?.znach }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div
-              v-if="state.selectedCbEd.parametrs"
-              class="short-information__category"
-            >
-              <h4 class="short-information__category-title">Параметры</h4>
-              <div class="short-information__characteristic-border">
-                <div
-                  class="short-information__characteristic"
-                  v-for="par in state.selectedCbEd.parametrs"
-                  :key="par"
-                >
-                  <span class="short-information__characteristic-title"
-                    >{{ par?.name }}({{ par?.ez }}):
-                  </span>
-                  <span class="short-information__characteristic-items"
-                    >{{ par?.znach }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <TableDocument
-              title="Документы"
-              :documents="state.selectedCbEd.documents"
-              :key="state.selectedCbEd.id"
-              class="short-information__document"
-            />
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">
-                Описание / Примечание
-              </h4>
-              <YTextarea
-                class="short-information__textarea"
-                maxlength="250"
-                disabled
-                title="Описание"
-                placeholder="Введите примечание"
-                :value="state.selectedCbEd.description"
-              />
-            </div>
-            <div class="short-information__btns-last">
-              <YButton size="small" type="outline" @click="showModalNode"
-                >Принадлежность
-              </YButton>
-              <YButton size="small" type="outline">Себестоимость</YButton>
-            </div>
-          </section>
-        </YScroll>
+          </div>
+          <div class="short-information__btns-last">
+            <YButton size="small" type="outline" @click="showModalNode"
+              >Принадлежность
+            </YButton>
+            <YButton size="small" type="outline">Себестоимость</YButton>
+          </div>
+        </section>
       </div>
     </div>
   </div>
