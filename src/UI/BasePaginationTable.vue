@@ -14,20 +14,11 @@
         </span>
       </span>
     </div>
-    <div :class="`base-pagination-table ${props.type}`">
+    <div :class="`base-pagination-table ${props.type}`" @scroll="e => nextTick(() => callPagination(e))">
       <h3>{{ props.title }}</h3>
       <MiniLoader v-if="state.loader" />
-      <YScroll
-        :style="{ width: props.width, height: '55vh' }"
-        :rail-style="{
-          y: {
-            right: '4px'
-          }
-        }"
-        @scroll="e => nextTick(() => callPagination(e))"
-        ref="refScroll"
-      >
-        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
+      <div>
+        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }" >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <slot name="header"></slot>
@@ -47,7 +38,7 @@
             </tbody>
           </table>
         </div>
-      </YScroll>
+      </div>
     </div>
   </div>
 </template>
