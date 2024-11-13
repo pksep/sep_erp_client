@@ -75,13 +75,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       return result;
     },
     async fetchBannedStockOrder(_id) {
-      const res = await Req(`api/stock-order/banned/${_id}`, {
+      return await Reqi(`api/stock-order/banned/${_id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      return result;
     },
     /**
      * 

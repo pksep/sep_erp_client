@@ -112,7 +112,7 @@
                 </thead>
                 <tbody>
                   <tr
-                    v-for="item of state.shipments_arr"
+                    v-for="item of state.shipmentsList"
                     :key="item.id"
                     class="td-row"
                   >
@@ -163,7 +163,7 @@
                     <th colspan="5">Заказы склада</th>
                   </tr>
                   <tr
-                    v-for="item of state.sclad_arr"
+                    v-for="item of state.stockOrders"
                     :key="item.id"
                     class="td-row"
                     @click="openScladShipments(item)"
@@ -955,7 +955,7 @@ const state = reactive({
   ass: null,
   izdels: null,
 
-  sclad_arr: [],
+  stockOrders: [],
 
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -1016,7 +1016,7 @@ const state = reactive({
   parametrs: null,
   has_shipments_ids: [],
   tr_shipments: null,
-  shipments_arr: [],
+  shipmentsList: [],
   ava_path: '',
   setToScladKits: false,
 
@@ -1313,8 +1313,8 @@ const initFetch = async () => {
   state.allKolvo = 0;
   state.allKolvoSclad = 0;
   state.allKolvoLeftToDo = 0;
-  state.sclad_arr = [];
-  state.shipments_arr = [];
+  state.stockOrders = [];
+  state.shipmentsList = [];
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
@@ -1332,7 +1332,7 @@ const initFetch = async () => {
             ActionObjectTypes.cbed
           );
 
-        state.shipments_arr.push(item);
+        state.shipmentsList.push(item);
       }
     } catch (err) {
       console.error(err);
