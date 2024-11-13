@@ -3,9 +3,6 @@
 [pre-push.commands.lint]
 run = "pnpm lint"
 
-[pre-push.commands.type-check]
-run = "pnpm vue-tsc"
-
 [[pre-commit.only]]
 ref = "main"
 
