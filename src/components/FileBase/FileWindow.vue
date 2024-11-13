@@ -19,6 +19,7 @@
     </div>
 
     <div class="file-window__table" @scroll="callPagination">
+        <div class="file-window__table-wrapper">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -26,6 +27,7 @@
           @db-push-file="dbPushFile"
           @key-search="keySearch"
         />
+        </div>
     </div>
 
     <Loader v-if="state.loader" />
@@ -77,7 +79,6 @@ const state = reactive({
 });
 
 const allFilesLink = ref();
-const scroll = ref(null);
 
 const getFilesToClick = file => {
   emits('getFilesToClick', file);
@@ -129,7 +130,6 @@ const changeParams = async (type, val): Promise<void> => {
   emits('changeCategoryFilter', state.filterOptions.category);
 
   state.loader = true;
-  scroll.value.scrollToTop();
   state.currentPage = 1;
   state.searchData = '';
   filesStore.clearAllFiles();
@@ -187,7 +187,6 @@ onMounted(async (): Promise<void> => {
   overflow-x: hidden;
   border-radius: 5px;
   height: 55vh;
-  padding: 15px 0 15px 15px;
   background-color: white;
   border-radius: 15px;
 }
@@ -211,5 +210,9 @@ onMounted(async (): Promise<void> => {
 .dropdown-yui-kit {
   margin-left: 15px;
   font-size: 14px;
+}
+
+.file-window__table-wrapper {
+  padding: 15px;
 }
 </style>
