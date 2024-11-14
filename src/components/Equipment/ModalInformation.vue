@@ -25,7 +25,7 @@
           <div class="short-information__information">
             <span class="short-information__information-title"> Подтип: </span>
             <span>
-              {{ state.equipment.equipmentsubType?.name }}
+              {{ state.equipment.equipmentPType.name }}
             </span>
           </div>
           <h4
@@ -60,7 +60,7 @@
           />
           <div
             class="short-information__category"
-            v-if="state.getOneNameInstrument?.providers?.length"
+            v-if="state.equipment?.providers?.length"
           >
             <h4 class="short-information__category-title">Поставищики</h4>
             <GeneralTableProvider :allProvider="state.equipment.providers" />
@@ -97,18 +97,15 @@
  * Кликнул на ячейку в колонке Наименование(Марка / типоразмер) "Название оборудование"
  */
 
-import { isEmpty, random } from 'lodash';
+import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useEquipmentStore } from '@/stores/equipment';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
-import { useInstrumentStore } from '@/stores/instrument';
 
 const equipmentStore = useEquipmentStore();
-const instrumentStore = useInstrumentStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -122,25 +119,9 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  equipment: computed(() => equipmentStore.equipment),
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
+  equipment: computed(() => equipmentStore.equipment)
 });
 
-const setDocs = dc => {
-  state.itemFiles = dc;
-};
-
-const openDock = () => {
-  if (isEmpty(state.itemFiles)) return 0;
-  state.showFile = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
-const providershow = () => {
-  if (state.getOneNameInstrument.providers.length > 0) {
-    state.keyProvidersModalEq = random(1, 999);
-    state.showProvidersEq = true;
-  }
-};
 onMounted(async () => {
   if (!props.id) return destroyModalF();
   await equipmentStore.fetchOneEquipment(props.id);
