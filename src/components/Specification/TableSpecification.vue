@@ -7,7 +7,7 @@
           <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
           <th class="table-yui-kit__th colored" width="40%">Наименование</th>
           <th class="table-yui-kit__th colored" width="10%">Ед.</th>
-          <th class="table-yui-kit__th colored" width="15%">Кол-вл</th>
+          <th class="table-yui-kit__th colored" width="15%">Кол-во</th>
         </tr>
       </thead>
       <template

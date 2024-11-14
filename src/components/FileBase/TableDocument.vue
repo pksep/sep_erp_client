@@ -10,7 +10,8 @@
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
                 class="table-document__checkbox"
-                @change="val => (state.allChecked = val ?? null)"
+                :checked="getCheckAll(Object.values(state.checked))"
+                @change="checkAll"
                 size="small"
               />
             </th>
@@ -32,8 +33,8 @@
             <td class="table-yui-kit__td">
               <YCheckbox
                 size="small"
+                :checked="state.checked[doc.id]"
                 class="table-document__checkbox"
-                :checked="state.allChecked"
                 @change="val => setDocs(doc, val)"
               />
             </td>
@@ -51,9 +52,7 @@
       class="table-document__btn"
       size="small"
       @click="printDoc"
-      :disabled="
-        !(Object.values(state.checked).includes(true) || state.allChecked)
-      "
+      :disabled="!Object.values(state.checked).includes(true)"
     >
       <template v-slot:left-icon>
         <YIcon width="16" height="16" name="printer" />
@@ -104,9 +103,16 @@ const unmountAva = doc => {
   });
 };
 
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
+};
+
+const getCheckAll = (arr: boolean[]): boolean => arr.every(val => val === true);
+
 const setDocs = (doc, val: boolean): void => {
   state.checked[doc.id] = val;
-  if (val) {
+  if (state.checked[doc.id]) {
     state.itemFiles.push(doc);
     return;
   }
@@ -156,7 +162,7 @@ const printMultiplyDoc = (files): void => {
 };
 
 const printDoc = (): void => {
-  if (state.allChecked) {
+  if (getCheckAll(Object.values(state.checked))) {
     printMultiplyDoc(state.whiteDocuments);
     return;
   }
@@ -167,6 +173,7 @@ onMounted(async () => {
   if (!props.documents) return false;
 
   for (const doc of props.documents) {
+    state.checked[doc.id] = false;
     if (doc.name.indexOf('_archive_v', 1) !== -1)
       state.arhiveDocuments.push(doc);
     else state.whiteDocuments.push(doc);
