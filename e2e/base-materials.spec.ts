@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { assignIn } from 'lodash';
-import { text } from 'stream/consumers';
 
 test.setTimeout(25000);
+
+let searchTypeMaterial;
+let searchSubtypeMaterial;
+let searchMaterial;
 
 test.describe('Base materials', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,11 +15,22 @@ test.describe('Base materials', () => {
     await page.waitForTimeout(2000);
     await page.getByRole('list').getByText('База материалов').click();
     await expect(page).toHaveURL('/basematerial');
+    await page.waitForLoadState('domcontentloaded');
+
+    searchTypeMaterial = await page
+      .locator('.typeMaterial tbody')
+      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
+      .getByPlaceholder('Поиск по наименованиям');
+    searchSubtypeMaterial = await page
+      .locator('.subtypeMaterial tbody')
+      .filter({ hasText: 'Подтип (Материал заготовки)' })
+      .getByPlaceholder('Поиск по наименованиям');
+    searchMaterial = await page
+      .locator('.material tbody')
+      .getByPlaceholder('Поиск по наименованиям');
   });
 
   test('PW3 Проверка отображения элементов на странице', async ({ page }) => {
-    await page.waitForLoadState('domcontentloaded');
-
     const elements = {
       title: page.getByRole('heading', { name: 'База материалов' }),
 
@@ -78,7 +91,6 @@ test.describe('Base materials', () => {
   });
 
   test('PW5 Проверка что таблицы не пустые', async ({ page }) => {
-    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
     await page.waitForSelector('.typeMaterial tbody .td-row', {
       timeout: 5000
@@ -112,8 +124,6 @@ test.describe('Base materials', () => {
   test('PW6 Проверка подгрузки данных при прокрутке таблиц', async ({
     page
   }) => {
-    await page.waitForLoadState('domcontentloaded');
-
     // Функция для подсчета строк в таблице
     async function getRowsCount(selector: string) {
       const rows = page.locator(`${selector} table .td-row`);
@@ -183,7 +193,6 @@ test.describe('Base materials', () => {
     page
   }) => {
     test.setTimeout(50000);
-    await page.waitForLoadState('domcontentloaded');
 
     // Функция для подсчета строк в таблице
     async function getRowsCount(selector: string) {
@@ -275,19 +284,20 @@ test.describe('Base materials', () => {
     page
   }) => {
     // TODO: Необходимо добавить проверку полученных статусов с трех запросов.
+    // http://dev.npoamotiv.ru/api/material/pagination/type-material
+    // http://dev.npoamotiv.ru/api/material/pagination/subtype-materials
+    // http://dev.npoamotiv.ru/api/material/material/pagination
+    // Статус 201 у всех
+
     // TODO2: Проверить что в таблицах данные соответствуют выбранному типу фильтрации. (instance_type)
 
-    await page.waitForLoadState('domcontentloaded');
-
-    // Элементы свитчера
     const switcherItems = [
-      'Все',
       'Материалы для деталей',
       'Покупные детали',
-      'Расходные материалы'
+      'Расходные материалы',
+      'Все'
     ];
 
-    // Получаем начальные данные из таблиц
     const getTableData = async (selector: string) => {
       const rows = await page.locator(`${selector} tbody tr`);
       const rowCount = await rows.count();
@@ -299,17 +309,15 @@ test.describe('Base materials', () => {
       return data;
     };
 
-    // Проверяем данные в каждой таблице
     const tables = [
-      { selector: '.typeMaterial' }, // Замените на селектор вашей первой таблицы
-      { selector: '.subtypeMaterial' }, // Замените на селектор вашей второй таблицы
-      { selector: '.material' } // Замените на селектор вашей третьей таблицы
+      { selector: '.typeMaterial' },
+      { selector: '.subtypeMaterial' },
+      { selector: '.material' }
     ];
 
     for (const name of switcherItems) {
-      // Переключаем свитчер
-      await page.locator('.type-issue').getByText(name).click(); // Кликаем по свитчеру по тексту
-      await page.waitForTimeout(1000); // Ждем обновления данных
+      await page.locator('.type-issue').getByText(name).click();
+      await page.waitForTimeout(1000);
 
       const tableData = await Promise.all(
         tables.map(table => getTableData(table.selector))
@@ -324,19 +332,23 @@ test.describe('Base materials', () => {
 
   test('PW9!! Создания материала', async ({ page }) => {
     // TODO: необходимо добавить проверки по статус коду
+    // /api/material/type-material
+    // /api/material/subtype-material/all
+    // Ожидаемый статус 200
+
     // TODO2: Уведомление об успешности операции всплывает даже если мы создает одинаковые материалы.
+
     // TODO3: Логическое завершение теста.
-    await page.waitForLoadState('domcontentloaded');
 
     await page.route('**/*', async route => {
       const response = await route.continue();
       if (response) {
         console.log(
           `Запрос к: ${route.request().url()} - Статус: ${response.status()}`
-        ); // Логируем статус
-        expect(response.status()).toBe(200); // Проверка статуса
+        );
+        expect(response.status()).toBe(200);
       } else {
-        console.log(`Запрос к: ${route.request().url()} - Ответ не получен`); // Логируем отсутствие ответа
+        console.log(`Запрос к: ${route.request().url()} - Ответ не получен`);
       }
     });
 
@@ -353,18 +365,20 @@ test.describe('Base materials', () => {
 
     await page
       .locator('textarea')
-      .fill('На далекой планете, при свете костра.');
+      .fill('На далекой планете, при свете костра...');
     await page.getByLabel('Выделить').check();
 
-    await page
-      .getByPlaceholder('Поиск по 33 наименованиям')
-      .fill('Тестовый тип материала');
-    await page.getByPlaceholder('Поиск по 33 наименованиям').press('Enter');
+    const searchTypeMaterial = await page.getByPlaceholder(
+      'Поиск по 33 наименованиям'
+    );
+    await searchTypeMaterial.fill('Тестовый тип материала');
+    await searchTypeMaterial.press('Enter');
 
-    await page
-      .getByPlaceholder('Поиск по 159 наименованиям')
-      .fill('Тестовый подтип');
-    await page.getByPlaceholder('Поиск по 159 наименованиям').press('Enter');
+    const searchSubtypeMaterial = await page.getByPlaceholder(
+      'Поиск по 159 наименованиям'
+    );
+    await searchSubtypeMaterial.fill('Тестовый подтип');
+    await searchSubtypeMaterial.press('Enter');
 
     await page
       .getByRole('cell', { name: 'Тестовый тип материала' })
@@ -387,38 +401,61 @@ test.describe('Base materials', () => {
     expect(currentUrlAfter).toBe('http://dev.npoamotiv.ru/basematerial');
   });
 
-  test.only('PW10!! Перемещение материала в архив', async ({ page }) => {
-    await page.waitForLoadState('domcontentloaded');
+  test('PW10!! Проверка поиска в таблицах', async ({ page }) => {
+    await searchTypeMaterial.fill('Тестовый тип материала');
+    await searchTypeMaterial.press('Enter');
 
     await page
-      .locator('.typeMaterial tbody')
-      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
-      .getByPlaceholder('Поиск по наименованиям')
-      .fill('Тестовый тип');
-    await page
-      .locator('.typeMaterial tbody')
-      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
-      .getByPlaceholder('Поиск по наименованиям')
-      .press('Enter');
+      .locator('.typeMaterial')
+      .getByText('Тестовый тип материала')
+      .nth(0)
+      .click();
 
     await page
-      .locator('.subtypeMaterial tbody')
-      .getByPlaceholder('Поиск по наименованиям')
-      .fill('Тестовый подтип');
-    await page
-      .locator('.subtypeMaterial tbody')
-      .getByPlaceholder('Поиск по наименованиям')
-      .press('Enter');
+      .locator('.subtypeMaterial')
+      .getByText('Тестовый подтип материала')
+      .nth(0)
+      .click();
 
     await page.pause();
 
+    await searchSubtypeMaterial.fill('Криокапсула');
+    await searchSubtypeMaterial.press('Enter');
+
     await page
-      .locator('.material tbody')
-      .getByPlaceholder('Поиск по наименованиям')
-      .fill('Тестовый подтип');
+      .locator('.subtypeMaterial')
+      .getByText('Криокапсула')
+      .nth(0)
+      .click();
+
+    await searchMaterial.fill('Жидкий азот');
+    await searchMaterial.press('Enter');
+
+    await page.locator('.material').getByText('Жидкий азот').nth(0).click();
+  });
+
+  test.only('PW11!! Провека работы поиска в таблицах', async ({ page }) => {
+    await searchMaterial.fill('"Счастливый" подопечный');
+    await searchMaterial.press('Enter');
+
     await page
-      .locator('.material tbody')
-      .getByPlaceholder('Поиск по наименованиям')
-      .press('Enter');
+      .locator('.material')
+      .getByText('"Счастливый" подопечный')
+      .nth(0)
+      .click();
+
+    await page.pause();
+    await page.waitForResponse(
+      response =>
+        response.url().includes('/api/material') && response.status() === 200
+    );
+
+    await page.getByRole('button', { name: 'Редактировать' }).click();
+    await page.waitForSelector('h3', { hasText: 'Редактировать материал' });
+
+    await page.locator('h3', { hasText: 'Редактировать материал' }).click();
+
+    const currentUrl = await page.url();
+    expect(currentUrl).toBe('http://dev.npoamotiv.ru/material/add/edit/');
   });
 });
