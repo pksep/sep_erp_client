@@ -17,7 +17,7 @@
     <div :class="`base-pagination-table ${props.type}`" @scroll="e => nextTick(() => callPagination(e))" ref="scroll">
       <h3>{{ props.title }}</h3>
       <MiniLoader v-if="state.loader" />
-      <div>
+      <div class="base-pagination-table__wrapper">
         <div class="table-yui-kit__border" :style="{ width: '26.9vw' }" >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
@@ -202,9 +202,8 @@ defineExpose({
 div.table-yui-kit__border {
   margin-top: 0;
   margin-left: 12px;
-  margin-right: 12px;
-  margin-bottom: 12px !important;
-  overflow: clip !important;
+  margin-right: 6px;
+  margin-bottom: 12px;
 }
 
 :global(.ps__thumb-y) {
