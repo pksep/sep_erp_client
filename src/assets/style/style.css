@@ -731,6 +731,7 @@ textarea {
 }
 
 .fixed_table {
+  z-index: 9999;
   position: sticky;
   background: #b6b6b6;
   top: 0px;
