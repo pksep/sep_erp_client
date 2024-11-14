@@ -130,10 +130,10 @@ const banMaterial = async (): Promise<void> => {
 }
 
 .material-btns {
-    display: grid;
-    justify-self: end;
-    grid-auto-flow: column;
-    margin-top: -5px;
-    gap: 10px;
+  display: grid;
+  justify-self: end;
+  grid-auto-flow: column;
+  margin-top: -5px;
+  gap: 10px;
 }
 </style>

@@ -1,6 +1,10 @@
 <template>
-    <div :class="`material-tables__table ${type}`" @scroll="callPagination">
-        <div>
+  <div
+    :class="`material-tables__table ${type}`"
+    @scroll="callPagination"
+    ref="scroll"
+  >
+    <div class="material-tables__table__wrapper">
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
@@ -38,7 +42,7 @@
           </tbody>
         </table>
       </div>
-        </div>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -47,11 +51,7 @@ import { handleScroll } from '@/utils/pagination';
 import { MaterialEntitiesTypes } from './enums/enums.ts';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
-const emit = defineEmits([
-  'unmountClearItems',
-  'paginationFunction',
-  'change'
-]);
+const emit = defineEmits(['unmountClearItems', 'paginationFunction', 'change']);
 
 const props = withDefaults(defineProps<ITableMaterialProps>(), {
   items: () => [],
@@ -76,6 +76,8 @@ const state = reactive({
 });
 
 const selectedTdElement = ref<HTMLElement | null>(null);
+
+const scroll = ref<HTMLElement | null>(null);
 
 const {
   items,
@@ -140,7 +142,12 @@ const activeToggle = (e, entity, type) => {
     id: entity.id,
     type
   });
-}
+};
+
+const scrollTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
 
 const clearFilters = async () => {
   state.loader = true;
@@ -153,6 +160,7 @@ const clearFilters = async () => {
 
 const clearPaginationData = () => {
   emit('unmountClearItems');
+  scrollTop();
   state.searchString = '';
   state.page = 1;
 };
@@ -236,8 +244,11 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
-.material-tables__table {
+.material-tables__table__wrapper {
   padding: 12px;
+}
+
+.material-tables__table {
   width: 28.3vw;
   border-radius: 10px;
   background: white;

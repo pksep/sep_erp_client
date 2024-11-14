@@ -1,49 +1,49 @@
 <template>
-  <div class="pagination-table">
-      <div :class="`${props.type}`" @scroll="callPagination">
-        <div>
-        <div class="table-yui-kit__border">
-          <table class="table-yui-kit">
-            <thead class="table-yui-kit__thead">
-              <tr class="table-yui-kit__tr">
-                <th class="table-yui-kit__th colored">
-                  {{ props.title }}
-                </th>
-              </tr>
-              <tr class="table-yui-kit__tr">
-                <td class="table-yui-kit__td">
-                  <YSearch
-                    :placeholder="`Поиск по наименованиям`"
-                    @unmount="keySearch"
-                    :showHistory="true"
-                  />
-                </td>
-              </tr>
-            </thead>
-            <MiniLoader v-if="state.loader" />
-            <tbody v-else>
-              <tr
-                v-for="item in props.items"
-                :class="`table-yui-kit__tr ${item?.ban ? 'ban' : ''}`"
-                :key="item"
-                @click="
-                  e => {
-                    clickItem(e.target.parentElement, item);
-                  }
-                "
-              >
-                <td class="table-yui-kit__td">
-                  {{ item.name }}
-                  <span class="warning-block" v-if="item.attention">
-                    <YIcon name="alert-triangle" />
-                  </span>
-                </td>
-              </tr>
-              <tr class="table-yui-kit__empty"></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <div
+    :class="['pagination-table', `${props.type}`]"
+    @scroll="callPagination"
+    ref="scroll"
+  >
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
+        <thead class="table-yui-kit__thead">
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored">
+              {{ props.title }}
+            </th>
+          </tr>
+          <tr class="table-yui-kit__tr">
+            <td class="table-yui-kit__td">
+              <YSearch
+                :placeholder="`Поиск по наименованиям`"
+                @unmount="keySearch"
+                :showHistory="true"
+              />
+            </td>
+          </tr>
+        </thead>
+        <MiniLoader v-if="state.loader" />
+        <tbody v-else>
+          <tr
+            v-for="item in props.items"
+            :class="`table-yui-kit__tr ${item?.ban ? 'ban' : ''}`"
+            :key="item"
+            @click="
+              e => {
+                clickItem(e.target.parentElement, item);
+              }
+            "
+          >
+            <td class="table-yui-kit__td">
+              {{ item.name }}
+              <span class="warning-block" v-if="item.attention">
+                <YIcon name="alert-triangle" />
+              </span>
+            </td>
+          </tr>
+          <tr class="table-yui-kit__empty"></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
@@ -88,6 +88,11 @@ const state = reactive({
 });
 
 const selectedTdElement = ref<HTMLElement | null>(null);
+
+const scrollToTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
 
 watch(
   () => props.instans,
@@ -149,6 +154,7 @@ const clickItem = (e, item) => {
 };
 
 const clearFilters = async () => {
+  scrollToTop();
   state.loader = true;
   state.subtypeIdFromProps = null;
   state.typeIdFromProps = null;
@@ -223,6 +229,7 @@ defineExpose({
   border-radius: 10px;
   display: grid;
   justify-items: center;
+  height: 58vh;
   overflow-y: auto;
   overflow-x: hidden;
   width: 27.8vw;
@@ -230,12 +237,8 @@ defineExpose({
 }
 
 div.table-yui-kit__border {
-  margin-top: 12px;
-  margin-left: 12px;
-  margin-right: 12px;
-  margin-bottom: 12px !important;
+  margin: 12px;
   width: 26.6vw;
-  overflow: clip !important;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -243,7 +246,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 :global(table.table-yui-kit) {
-  height: 57.2vh;
+  height: 51vh;
   font-size: 14px;
 }
 

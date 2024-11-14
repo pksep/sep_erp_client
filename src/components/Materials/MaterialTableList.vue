@@ -113,7 +113,7 @@ const state = reactive({
     'Покупные детали',
     'Расходные материалы'
   ],
-unmountPagination: {
+  unmountPagination: {
     type: null,
     subType: null,
     mateiral: null
@@ -124,7 +124,6 @@ unmountPagination: {
     materialId: null
   },
   selectTypeEntity: null,
-
 
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
@@ -229,7 +228,6 @@ const paginationFunction = {
 const change = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
-
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
     state.isDisabled = true;
     state.selectEntities.typeId = parametrs.id;
@@ -242,7 +240,7 @@ const change = async (parametrs: { id: number; type: string }) => {
     state.selectEntities.materialId = parametrs.id;
     state.isDisabled = false;
     if (state.material?.id !== parametrs.id) {
-        const materialData = await materialStore.fetchGetOneMaterial({
+      const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
         light: true
       });
@@ -250,7 +248,7 @@ const change = async (parametrs: { id: number; type: string }) => {
         id: materialData.id,
         includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
       });
-     state.material = materialData;
+      state.material = materialData;
 
       if (state.includes) {
         state.material.documents = includes.documents;
