@@ -40,13 +40,20 @@
       @unmount_clear_items="clearInventary"
       @clickItem="clickItem"
     />
+    <ModalInformation
+      v-if="state.getOneInventary"
+      :id="state.getOneInventary.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
 
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, reactive, ref } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
+import ModalInformation from '@/components/Inventary/ModalInformation';
 import { useInventaryStore } from '@/stores/inventary';
 
 const inventaryStore = useInventaryStore();
@@ -55,6 +62,7 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  keyWhenModalGenerateFileOpen: random(1, 999),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary),
@@ -96,8 +104,10 @@ const clickItem = async (inventary, type) => {
   }
 
   if (type === 'inventary') {
-    if (state.getOneInventary?.id !== inventary.id)
+    if (state.getOneInventary?.id !== inventary.id) {
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
       await inventaryStore.fetchOneInventary(inventary.id);
+    }
     state.loader = false;
   }
   state.loader = false;

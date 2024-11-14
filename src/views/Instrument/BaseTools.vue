@@ -25,23 +25,15 @@
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
-    <ModalInstrumentInformation
-      v-if="state.getOneNameInstrument"
-      :id="state.getOneNameInstrument.id"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
-
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation';
 const router = useRouter();
 
 const instrumentStore = useInstrumentStore();
@@ -50,8 +42,6 @@ const state = reactive({
   itemFiles: null,
   showFile: false,
   showProviders: false,
-  keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
   loader: false,
 

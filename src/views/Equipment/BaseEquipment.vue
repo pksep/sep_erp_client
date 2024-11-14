@@ -24,27 +24,14 @@
       </div>
     </div>
   </div>
-  <ModalInformation
-    v-if="state.equipment"
-    :id="state.equipment.id"
-    :key="state.keyWhenModalGenerateFileOpen"
-  />
-
-  <ModalProvider
-    :allProvider="state.equipment?.providers"
-    :key="state.keyProvidersModal"
-    v-if="state.showProviders"
-  />
 </template>
 
 <script setup lang="ts">
 import { isEmpty, random } from 'lodash';
 import { computed, reactive } from 'vue';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
-import ModalInformation from '@/components/Equipment/ModalInformation';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
 
 const authStore = useAuthStore();
@@ -56,7 +43,6 @@ const state = reactive({
   showFile: false,
   showProviders: false,
   keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -79,23 +65,6 @@ const copyEquipment = () => {
 const banned = async () => {
   if (isEmpty(state.equipment)) return 0;
   await equipmentStore.banEquipment(state.equipment.id);
-};
-
-const setDocs = dc => {
-  state.itemFiles = dc;
-};
-
-const openDock = () => {
-  if (isEmpty(state.itemFiles)) return 0;
-  state.showFile = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
-
-const providershow = () => {
-  if (state.equipment.providers.length > 0) {
-    state.keyProvidersModal = random(1, 999);
-    state.showProviders = true;
-  }
 };
 </script>
 

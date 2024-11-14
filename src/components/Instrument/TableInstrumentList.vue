@@ -53,12 +53,20 @@
       @clickItem="clickItem"
     />
 
+    <ModalInstrumentInformation
+      v-if="state.getOneNameInstrument"
+      :id="state.getOneNameInstrument.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation';
 import PaginationTable from '@/UI/PaginationTable';
 
 const instrumentStore = useInstrumentStore();
@@ -67,6 +75,7 @@ const state = reactive({
   span: null,
   loader: false,
   typeId: null,
+  keyWhenModalGenerateFileOpen: random(1, 999),
   subTypeId: null,
   instanceType: 0,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
@@ -114,8 +123,10 @@ const clickItem = async (instrument, type) => {
   }
 
   if (type === 'instrument') {
-    if (state.getOneNameInstrument?.id !== instrument.id)
+    if (state.getOneNameInstrument?.id !== instrument.id) {
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
       await instrumentStore.fetchOneNameInstrument(instrument.id);
+    }
     state.loader = false;
   }
   state.loader = false;

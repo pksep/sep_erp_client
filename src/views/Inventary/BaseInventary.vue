@@ -23,23 +23,16 @@
         <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
-    <ModalInformation
-      v-if="state.getOneInventary"
-      :id="state.getOneInventary.id"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
     <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
-import ModalInformation from '@/components/Inventary/ModalInformation';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -49,8 +42,6 @@ const state = reactive({
   itemFiles: null,
   showFile: false,
   showProviders: false,
-  keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   span: null,
   loader: false,
 

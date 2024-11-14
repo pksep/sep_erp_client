@@ -40,13 +40,20 @@
       @unmount_clear_items="clearEquipment"
       @clickItem="clickItem"
     />
+    <ModalInformation
+      v-if="state.equipment"
+      :id="state.equipment.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
 
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, reactive, ref } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
+import ModalInformation from '@/components/Equipment/ModalInformation';
 import { useEquipmentStore } from '@/stores/equipment';
 
 const equipmentStore = useEquipmentStore();
@@ -55,6 +62,7 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  keyWhenModalGenerateFileOpen: random(1, 999),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
@@ -96,8 +104,10 @@ const clickItem = async (equipment, type) => {
   }
 
   if (type === 'equipment') {
-    if (state.equipment?.id !== equipment.id)
+    if (state.equipment?.id !== equipment.id) {
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
       await equipmentStore.fetchOneEquipment(equipment.id);
+    }
     state.loader = false;
   }
   state.loader = false;
