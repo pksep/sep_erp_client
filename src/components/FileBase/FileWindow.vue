@@ -18,8 +18,8 @@
       />
     </div>
 
-    <div class="file-window__table" @scroll="callPagination">
-        <div class="file-window__table-wrapper">
+    <div class="file-window__table" @scroll="callPagination" ref="scroll">
+      <div class="file-window__table-wrapper">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -27,7 +27,7 @@
           @db-push-file="dbPushFile"
           @key-search="keySearch"
         />
-        </div>
+      </div>
     </div>
 
     <Loader v-if="state.loader" />
@@ -79,6 +79,12 @@ const state = reactive({
 });
 
 const allFilesLink = ref();
+const scroll = ref(null);
+
+const scrollToTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
 
 const getFilesToClick = file => {
   emits('getFilesToClick', file);
@@ -107,10 +113,11 @@ const getCategory = (index: number): FileCategory | null => {
 };
 
 const changeParams = async (type, val): Promise<void> => {
+  scrollToTop();
   if (type === 'typeFile') {
     if (state.filterOptions.category === FileCategory.nonType) {
-        state.defaultCategory = state.category[0]
-        state.filterOptions.category = getCategory(0)
+      state.defaultCategory = state.category[0];
+      state.filterOptions.category = getCategory(0);
     }
     state.filterOptions.typeFile = getType(val);
     state.dropdownDefaultValue = val;
@@ -124,7 +131,6 @@ const changeParams = async (type, val): Promise<void> => {
     }
     state.defaultCategory = state.category[val];
     state.filterOptions.category = category;
-    console.log(state.filterOptions.typeFile)
   }
 
   emits('changeCategoryFilter', state.filterOptions.category);
