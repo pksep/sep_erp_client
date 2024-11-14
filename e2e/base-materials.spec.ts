@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { optionalResponse } from './utils/wait-optional-request';
 
 test.setTimeout(25000);
 
@@ -431,26 +432,42 @@ test.describe('Base materials', () => {
   test.only('PW11!! Провека работы поиска в таблицах', async ({ page }) => {
     test.slow();
 
-    await searchMaterial.fill('"Счастливый" подопечный');
+    await searchMaterial.fill('Резинометаллическое кольцо М6 (USIT)');
     await searchMaterial.press('Enter');
 
     const resultGetMaterial = page.waitForResponse(
       /api\/material\/material\/get\/\d+\/true/
     );
 
+    const resultGetMaterialInclude = page.waitForResponse(
+      /api\/material\/material\/include/
+    );
+
     await page
       .locator('.material')
-      .getByText('"Счастливый" подопечный')
+      .getByText('Резинометаллическое кольцо М6 (USIT)')
       .nth(0)
       .click();
 
-    const result = await resultGetMaterial;
+    const [fetchMaterial, fetchMaterialInclude, fetchMaterialDocument] =
+      await Promise.all([
+        resultGetMaterial,
+        resultGetMaterialInclude,
+        optionalResponse(page, /api\/documents\/\d+\/false/, 5000)
+      ]);
 
-    expect(result.status()).toBe(200);
+    expect(fetchMaterial.status()).toBe(200);
+    expect(fetchMaterialInclude.status()).toBe(201);
+    fetchMaterialDocument && expect(fetchMaterialDocument.status()).toBe(200);
 
-    await page.waitForTimeout(1000);
+    await page.waitForSelector('.btn-control');
 
-    await page.getByRole('button', { name: 'Редактировать' }).click();
+    const editButton = page
+      .locator('.btn-small')
+      .getByText('Редактировать')
+      .nth(0);
+
+    await editButton.click();
 
     await expect(page).toHaveURL(
       /http:\/\/dev\.npoamotiv\.ru\/material\/add\/edit\/\d+/
