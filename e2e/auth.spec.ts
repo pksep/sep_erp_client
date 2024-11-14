@@ -1,46 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Авторизация', () => {
-  // test('Проверка заголовков на странице входа', async ({ page }) => {
-  //   await page.goto('/');
-
-  //   const headings = page.locator('h2');
-  //   const count = await headings.count();
-  //   console.log('Найдено заголовков:', count);
-
-  //   for (let i = 0; i < count; i++) {
-  //     const text = await headings.nth(i).textContent();
-  //     console.log(`Заголовок ${i + 1}:`, text);
-  //   }
-
-  //   // 2. Проверяем заголовки по отдельности
-  //   const titles = [
-  //     { selector: 'h2:has-text("Система")', text: 'Система' },
-  //     { selector: 'h2:has-text("Эффективного")', text: 'Эффективного' }, // Исправили текст
-  //     { selector: 'h2:has-text("Производства")', text: 'Производства' }, // Исправили текст
-  //     { selector: '.item-form h2', text: 'Вход в систему' }
-  //   ];
-
-  //   for (const title of titles) {
-  //     await test.step(`Проверка заголовка "${title.text}"`, async () => {
-  //       const element = page.locator(title.selector);
-
-  //       // Добавляем отладочную информацию
-  //       const isVisible = await element.isVisible();
-  //       console.log(
-  //         `Заголовок "${title.text}" ${isVisible ? 'виден' : 'не виден'}`
-  //       );
-
-  //       await expect(element).toBeVisible({
-  //         timeout: 5000,
-  //         message: `Заголовок "${title.text}" должен быть видимым`
-  //       });
-
-  //       await expect(element).toHaveText(title.text);
-  //     });
-  //   }
-  // });
-
   test('PW2 Проверка элементов авторизации пользователя', async ({ page }) => {
     await page.goto('/');
 
@@ -179,7 +139,7 @@ test.describe('Авторизация', () => {
     ]);
 
     // 2. Определяем пользователей
-    const users: User[] = [
+    const users = [
       { tabel: '002', name: 'Елкин Д.С.', password: '' },
       { tabel: '001', name: 'Перов Д.А.', password: '54321' }
     ];

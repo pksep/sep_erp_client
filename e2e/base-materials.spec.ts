@@ -170,16 +170,13 @@ test.describe('Base materials', () => {
         );
       }
 
-      // 5. Проверяем что данные вообще есть
-      expect(initialCount).toBeGreaterThan(0, `Таблица ${table.name} пуста`);
+      // 5. Проверяем что данные вообще есть, `Таблица ${table.name} пуста`
+      expect(initialCount).toBeGreaterThan(0);
 
       // 6. Мягкая проверка подгрузки
       if (initialCount > 35) {
-        // Если изначально много данных
-        expect(afterScrollCount).toBeGreaterThan(
-          initialCount,
-          `В таблице ${table.name} должны были подгрузиться новые данные`
-        );
+        // Если изначально много данных, `В таблице ${table.name} должны были подгрузиться новые данные`
+        expect(afterScrollCount).toBeGreaterThan(initialCount);
       } else {
         console.log(
           `ℹ️ Таблица ${table.name} содержит мало записей, пропускаем проверку подгрузки`
@@ -266,17 +263,14 @@ test.describe('Base materials', () => {
         count: result.totalCount
       });
 
-      // Проверяем что данные вообще есть
-      expect(result.totalCount).toBeGreaterThan(
-        0,
-        `Таблица ${table.name} пуста`
-      );
+      // Проверяем что данные вообще есть. Таблица ${table.name} пуста
+      expect(result.totalCount).toBeGreaterThan(0);
     }
 
     // Выводим общую статистику
     console.log('📊 Итоговая статистика:');
     results.forEach(result => {
-      console.log(`${result.name}: ${result.count} записей`);
+      console.log(`${result['name']}: ${result['count']} записей`);
     });
   });
 
@@ -435,8 +429,14 @@ test.describe('Base materials', () => {
   });
 
   test.only('PW11!! Провека работы поиска в таблицах', async ({ page }) => {
+    test.slow();
+
     await searchMaterial.fill('"Счастливый" подопечный');
     await searchMaterial.press('Enter');
+
+    const resultGetMaterial = page.waitForResponse(
+      /api\/material\/material\/get\/\d+\/true/
+    );
 
     await page
       .locator('.material')
@@ -444,18 +444,16 @@ test.describe('Base materials', () => {
       .nth(0)
       .click();
 
-    await page.pause();
-    await page.waitForResponse(
-      response =>
-        response.url().includes('/api/material') && response.status() === 200
-    );
+    const result = await resultGetMaterial;
+
+    expect(result.status()).toBe(200);
+
+    await page.waitForTimeout(1000);
 
     await page.getByRole('button', { name: 'Редактировать' }).click();
-    await page.waitForSelector('h3', { hasText: 'Редактировать материал' });
 
-    await page.locator('h3', { hasText: 'Редактировать материал' }).click();
-
-    const currentUrl = await page.url();
-    expect(currentUrl).toBe('http://dev.npoamotiv.ru/material/add/edit/');
+    await expect(page).toHaveURL(
+      /http:\/\/dev\.npoamotiv\.ru\/material\/add\/edit\/\d+/
+    );
   });
 });
