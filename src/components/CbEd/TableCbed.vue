@@ -79,7 +79,7 @@ const state = reactive({
 watch(
   () => props.filterParams,
   async () => {
-    basePaginationTable.value.scrollToTop()
+    basePaginationTable.value.clearFilters('')
     await updateDataFetch();
   },
   { deep: true }

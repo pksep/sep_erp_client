@@ -14,7 +14,7 @@
         </span>
       </span>
     </div>
-    <div :class="`base-pagination-table ${props.type}`" @scroll="e => nextTick(() => callPagination(e))">
+    <div :class="`base-pagination-table ${props.type}`" @scroll="e => nextTick(() => callPagination(e))" ref="scroll">
       <h3>{{ props.title }}</h3>
       <MiniLoader v-if="state.loader" />
       <div>
@@ -56,6 +56,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   itemsLength: 0,
   isShowResponsibleFilter: true,
   totalItemsCount: 0,
+  isScrolling: false,
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => []
@@ -68,18 +69,11 @@ const state = reactive({
   loader: false
 });
 
-const refScroll = ref(null);
-
-const scrollToTop = (str: string = ''): void => {
-  clearFilters(str);
-  refScroll.value?.scrollToTop();
-}
-
 watch(
   () => props.listDetal,
   async () => {
     state.loader = true;
-    scrollToTop()
+    clearFilters('');
     await updateData();
     state.loader = false;
   }
@@ -88,14 +82,24 @@ watch(
   () => props.listCbed,
   async () => {
     state.loader = true;
-    scrollToTop()
+    clearFilters('');
     await updateData();
     state.loader = false;
   }
 );
 
+const scroll = ref(null)
+
+const scrollToTop = (): void => {
+    if (!scroll.value) return;
+    scroll.value.scrollTop = 0
+}
+
+
 const clearFilters = (str: string = ''): void => {
+  scrollToTop()
   emit('clearAllItemsMutation');
+  state.isScrolling = false;
   state.searchData = str;
   state.currentPage = 1;
 };
@@ -115,15 +119,15 @@ const updateData = async (): Promise<void> => {
 
 const keySearch = async (str: string):Promise<void> => {
   state.loader = true;
-  scrollToTop(str.trim());
+  clearFilters(str)
   await updateData();
   state.loader = false;
 };
 
 const paginationFetch = async () => {
   state.loader = true;
-  state.currentPage += 1;
   const res = await updateData();
+  state.currentPage += 1;
   state.loader = false;
   return res;
 };
@@ -145,15 +149,15 @@ const callPagination = (event: Event): void => {
 
 onMounted(async () => {
   state.loader = true;
-  scrollToTop();
+  clearFilters('')
   await updateData();
   state.loader = false;
 });
 
-
 defineExpose({
-  scrollToTop
-});
+    clearFilters
+})
+
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
