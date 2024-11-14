@@ -24,7 +24,7 @@
           <div class="short-information__information">
             <span class="short-information__information-title"> Подтип: </span>
             <span>
-              {{ state.getOneNameInstrument.instrumentSubType?.name }}
+              {{ state.getOneNameInstrument.parent?.name }}
             </span>
           </div>
           <h4
@@ -82,7 +82,7 @@
           </div>
 
           <div class="short-information__btns-last">
-            <YButton size="small" type="outline"> >Принадлежность </YButton>
+            <YButton size="small" type="outline"> Принадлежность </YButton>
             <YButton size="small" type="outline">Себестоимость</YButton>
           </div>
         </section>
