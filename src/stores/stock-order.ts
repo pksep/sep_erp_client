@@ -44,6 +44,20 @@ export const useStockOrderStore = defineStore('stock-order', {
       const result = await res.json();
       this.addAllStockOrders(result);
     },
+    async fetchAllStockOrdersToWayPagination(data) {
+      const res = await Req(`api/stock-order/order/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllStockOrdersPagination(result);
+    },
     async fetchAllStockOrdersPagination({
       archive = false,
       currentPage,
@@ -155,7 +169,12 @@ export const useStockOrderStore = defineStore('stock-order', {
       });
     },
     clearStockOrders() {
+      this._stockOrdersCount = 0;
       this._stockOrders = [];
+    },
+    addAllStockOrdersPagination(stockOrders) {
+      this._stockOrders = this._stockOrders.concat(stockOrders.rows);
+      this._stockOrdersCount = stockOrders.rows.length ? stockOrders.count : 0;
     },
     addAllStockOrders(stockOrders) {
       if (stockOrders?.rows) {
