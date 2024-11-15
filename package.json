@@ -28,7 +28,7 @@
     "lodash": "^4.17.21",
     "pinia": "^2.2.4",
     "print-js": "^1.6.0",
-    "sep-yui": "^0.0.41",
+    "sep-yui": "^0.0.59",
     "simplebar": "^6.2.7",
     "simplebar-vue": "^2.3.5",
     "socket.io-client": "^4.7.2",

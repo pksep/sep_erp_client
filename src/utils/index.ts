@@ -10,7 +10,7 @@ const showMessage = (
   const notificationStore = useNotificationsStore();
 
   if (message) {
-    let messageType;
+    let messageType: string;
     switch (type) {
       case 'w':
         messageType = 'Предупреждение';
@@ -27,7 +27,7 @@ const showMessage = (
         break;
     }
 
-    notificationStore.addUserActionNotified({
+   notificationStore.addUserActionNotified({
       title: title || messageType,
       message,
       type,

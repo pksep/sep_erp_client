@@ -9,7 +9,6 @@ import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import FileLoader from '@/UI/DragDropFile.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
-import InformFolder from '@/UI/InformFolder.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { Calendar, DatePicker } from 'v-calendar';
@@ -56,7 +55,6 @@ app
   .component('DatePicker', DatePicker)
   .component('FileLoader', FileLoader)
   .component('QuickFilter', QuickFilter)
-  .component('InformFolder', InformFolder)
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
