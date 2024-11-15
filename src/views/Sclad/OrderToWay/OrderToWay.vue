@@ -70,7 +70,7 @@
       <div class="scroll-table" v-if="state.getStockOrders.length">
         <table>
           <thead>
-            <tr class="fixed_table_10">
+            <tr class="fixed_table">
               <th>№</th>
               <th>№ Заказа</th>
               <th>Дата создания</th>
@@ -78,7 +78,6 @@
               <th>Наименование поставщика</th>
               <th>№ счета и Дата</th>
               <th>Сумма, руб.</th>
-              <th>Дата прихода</th>
               <th>Статус</th>
               <th>Подробнее</th>
             </tr>
