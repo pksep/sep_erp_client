@@ -261,14 +261,7 @@ const state = reactive({
   getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getStockOrders: computed(() => stockOrderStore.getStockOrders),
-  items: computed(() => [
-    ...stockOrderStore.getStockOrders.map(stockOrder => {
-      return { ...stockOrder, type: ActionObjectTypes.stock_order };
-    }),
-    ...providerStore.getAllDeliveries.map(delivery => {
-      return { ...delivery, type: ActionObjectTypes.deliveries };
-    })
-  ]),
+  items: computed(() => calculateItems()),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -278,6 +271,7 @@ const state = reactive({
     )
   )
 });
+
 watch(
   () => state.dateRange,
   async (newVal, oldVal) => {
@@ -295,6 +289,7 @@ watch(
     }
   }
 );
+
 const unmountOrder = async (): Promise<void> => {
   state.loader = true;
   providerStore.clearDelivery();
@@ -302,6 +297,21 @@ const unmountOrder = async (): Promise<void> => {
   await updateData();
   state.orderParametr = null;
   state.loader = false;
+};
+
+const calculateItems = (): any[] => {
+  return [
+    ...stockOrderStore.getStockOrders.map(stockOrder => {
+      return { ...stockOrder, type: ActionObjectTypes.stock_order };
+    }),
+    ...providerStore.getAllDeliveries.map(delivery => {
+      return { ...delivery, type: ActionObjectTypes.deliveries };
+    })
+  ].sort((a, b) => {
+    const aDate = a?.date_order || a?.date_shipments;
+    const bDate = b?.date_order || b?.date_shipments;
+    return new Date(aDate).getTime() - new Date(bDate).getTime();
+  });
 };
 
 const addOrder = () => {
