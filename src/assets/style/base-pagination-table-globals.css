@@ -33,8 +33,3 @@ table.table-yui-kit th.table-yui-kit__th {
   margin: 0 8px;
   vertical-align: middle;
 }
-
-.ps__thumb-x,
-.ps__rail-x {
-  display: none !important;
-}

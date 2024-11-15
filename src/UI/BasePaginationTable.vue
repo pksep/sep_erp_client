@@ -205,8 +205,4 @@ div.table-yui-kit__border {
   margin-right: 6px;
   margin-bottom: 12px;
 }
-
-:global(.ps__thumb-y) {
-  min-height: 30px;
-}
 </style>
