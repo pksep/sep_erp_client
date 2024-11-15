@@ -220,5 +220,6 @@ onMounted(async (): Promise<void> => {
 
 .file-window__table-wrapper {
   padding: 15px;
+  padding-right: 9px;
 }
 </style>
