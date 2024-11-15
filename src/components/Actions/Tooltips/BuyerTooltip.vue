@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th>Наименование</th>
-          <th>Инн</th>
+          <th>ИНН</th>
           <th>КПП</th>
         </tr>
       </thead>

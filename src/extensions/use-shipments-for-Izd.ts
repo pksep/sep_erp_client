@@ -1,18 +1,18 @@
 import {
   moreMinusNum,
   comparisonTimestamp,
-  IzdType
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
-import { returnCountIzdType } from '@/extensions/interface/interface';
+import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {
-  const returnCountIzd = (
+  const ReturnCountIzdType = (
     item: any,
     izd: any,
-    type: returnCountIzdType
+    type: ReturnCountIzdTypeType
   ): number => {
-    if (type == IzdType.product) return item.kol || 0;
-    if (type == 'material') return item.shipments_material || 0;
+    if (type === ActionObjectTypes.product) return item.kol || 0;
+    if (type == ActionObjectTypes.material) return item.shipments_material || 0;
 
     try {
       let count = 0;
@@ -37,61 +37,70 @@ const shipmentForIzd = state => {
    * @param {*} izd
    */
   const counAllKolvoIzd = (izd: any): void => {
-    for (const item in state.shipments_arr) {
-      state.shipments_arr[item].kolvoIzd = returnCountIzd(
-        state.shipments_arr[item],
+    for (const item in state.shipmentsList) {
+      state.shipmentsList[item].kolvoIzd = ReturnCountIzdType(
+        state.shipmentsList[item],
         izd.izd,
         izd.type
       );
-      if (state.shipments_arr[item].status !== 'Отгружено') {
+      if (state.shipmentsList[item].status !== 'Отгружено') {
         state.allKolvo +=
-          state.shipments_arr[item].kolvoIzd || state.shipments_arr[item].kol;
+          state.shipmentsList[item].kolvoIzd || state.shipmentsList[item].kol;
       }
     }
   };
+
   const sortedShipmentsAndWorkings = (
     _,
-    scladWodking: any[] = []
+    stockOrders: any[] = []
   ): null | void => {
     // sorted by date
 
     let variables;
-    for (const ship1 in state.shipments_arr) {
-      for (const ship2 in state.shipments_arr) {
+    for (const ship1 in state.shipmentsList) {
+      for (const ship2 in state.shipmentsList) {
         if (
           comparisonTimestamp(
-            state.shipments_arr[ship1]?.date_shipments,
-            state.shipments_arr[ship2]?.date_shipments,
+            state.shipmentsList[ship1]?.date_shipments,
+            state.shipmentsList[ship2]?.date_shipments,
             '<'
           )
         ) {
-          variables = state.shipments_arr[ship1];
-          state.shipments_arr[ship1] = state.shipments_arr[ship2];
-          state.shipments_arr[ship2] = variables;
+          variables = state.shipmentsList[ship1];
+          state.shipmentsList[ship1] = state.shipmentsList[ship2];
+          state.shipmentsList[ship2] = variables;
         }
       }
 
-      if (!state.shipments_arr[ship1]) continue;
-      state.shipments_arr = state.shipments_arr.filter(
+      if (!state.shipmentsList[ship1]) continue;
+      state.shipmentsList = state.shipmentsList.filter(
         el => el?.status && el.status !== 'Отгружено'
       );
     }
 
-    if (!scladWodking?.length) return null;
+    recalculateScladOrders(stockOrders);
+  };
 
-    for (const work of scladWodking) {
-      if (work?.working?.ban || work.ban) continue;
+  const recalculateScladOrders = (stockOrders: any[] = []): void => {
+    for (const stockOrder of stockOrders) {
+      if (stockOrder?.stock_order?.ban || stockOrder.ban) continue;
 
-      state.sclad_arr.push(work);
-      state.allKolvoSclad += Number(work.count_shipments);
+      state.stockOrders.push(stockOrder);
+      state.allKolvoSclad += Number(stockOrder.count_shipments);
 
       const countLeftToDo = moreMinusNum(
-        work.count_shipments - work.count_create
+        stockOrder.count_shipments - stockOrder.count_create
       );
       if (countLeftToDo) state.allKolvoLeftToDo += countLeftToDo;
     }
   };
-  return { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd };
+
+  return {
+    sortedShipmentsAndWorkings,
+    counAllKolvoIzd,
+    ReturnCountIzdType,
+    recalculateScladOrders
+  };
 };
 
 export default shipmentForIzd;

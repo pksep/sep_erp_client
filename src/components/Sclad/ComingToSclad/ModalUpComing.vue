@@ -220,16 +220,14 @@ const editVariable = () => {
   state.sclad = state.typeComing == 'Постащики' ? false : true;
   state.description = state.waybill.description;
   try {
-    const pars = JSON.parse(state.waybill.product);
+    const pars = state.waybill.product;
     if (state.sclad) state.scladArrSelected = pars;
   } catch (err) {
     return destroyModalF();
   }
 };
 
-const returnTypePositions = type => {
-  return returnTypePosition(type)[0];
-};
+const returnTypePositions = type => returnTypePosition(type)[0];
 
 const editKol = (inx, val, arr) => {
   const check = toNumber(val);

@@ -89,8 +89,8 @@
               </tr>
               <tr
                 v-for="work of props.byCustomer.includes(OrderTypeEnum.sclad) &&
-                state.getWorkings
-                  ? state.getWorkings
+                state.getStockOrders
+                  ? state.getStockOrders
                   : []"
                 :key="work.id"
                 @click="openScladShipments(work)"
@@ -138,7 +138,7 @@
       @unmount_shpment="unmount_shpment"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
+      :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
@@ -163,10 +163,10 @@ import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();
 
 const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
@@ -205,9 +205,9 @@ const state = reactive({
   select_worker_id: null,
   key_worker: random(1, 999),
   getShipments: computed(() => shipmentsStore.getShipments),
-  getWorkings: computed(() => workingsStore.getWorkings),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
 
   multiSelectShipments: []
 });
@@ -219,7 +219,7 @@ const unmount_shpment = async () => {
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await fetchData();
   state.loader = false;
 };
@@ -245,7 +245,7 @@ const fetchData = async () => {
       },
       true
     ),
-    await workingsStore.fetchAllWorkingsPagination({
+    await stockOrderStore.fetchAllStockOrdersPagination({
       searchString: state.serchDataShipment,
       modelsInclude: JSON.stringify(props.modelsInclude),
       currentPage: state.currentPageShipments
@@ -309,7 +309,7 @@ const keySearch = async (str, filterByOrder = false) => {
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
   shipmentsStore.clearShipments();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   if (filterByOrder) emit('update_data');
   await fetchData();
   state.loader = false;
@@ -360,8 +360,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getShipmentsCount + state.getWorkingsCount,
-    allFilesLength: state.getShipments.length + state.getWorkings.length,
+    filesCount: state.getShipmentsCount + state.getStockOrdersCount,
+    allFilesLength: state.getShipments.length + state.getStockOrders.length,
     state: state,
     scrollElement: '.shipment_container',
     el: document
@@ -372,7 +372,7 @@ onMounted(async () => {
   state.loader = true;
   state.varShipment = state.getShipments;
   shipmentsStore.clearShipments();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await fetchData();
   scrollRef.value = document.querySelector('.shipment_container');
   nextTick(() => {

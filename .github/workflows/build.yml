@@ -2,7 +2,7 @@ name: Build
 on:
   push:
     branches:
-      - main
+      - canary
 jobs:
   update-packages:
     runs-on: self-hosted
@@ -32,4 +32,4 @@ jobs:
       - name: Deploy code
         run: |
           cd /home/npo/sep_erp_client
-          make deploy
+          make deploy BRANCH=canary

@@ -1,0 +1,190 @@
+import Req, { Reqi } from '@/utils/req';
+import { differencesShipments } from '@sep-erp-server/zod-shared';
+import { defineStore } from 'pinia';
+
+const defaultState = {
+  _stockOrders: [],
+  _stockOrdersCount: 0,
+  _middlewareStockOrders: []
+};
+
+/**
+ * stockOrder
+ * Модель в БД
+ * Содержит в себе Сборки или Металлообработки,
+ * а также другую информацию по конкретному заказу.
+ */
+export const useStockOrderStore = defineStore('stock-order', {
+  state: () => ({
+    ...defaultState
+  }),
+  getters: {
+    getStockOrders: state => state._stockOrders,
+    getStockOrdersCount: state => state._stockOrdersCount
+  },
+  actions: {
+    async fetchAllStockOrders(archive = false) {
+      const res = await Req(`api/stock-order/all/${archive}`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllStockOrders(result);
+    },
+    async fetchAllStockOrdersWithPagination(data) {
+      const res = await Req(`api/stock-order/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllStockOrders(result);
+    },
+    async fetchAllStockOrdersPagination({
+      archive = false,
+      currentPage,
+      searchString,
+      modelsInclude
+    }) {
+      const res = await Req(`api/stock-order/pagination/${archive}`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          modelsInclude,
+          page: currentPage,
+          searchString
+        })
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllStockOrders(result);
+    },
+    async fetchStockOrdersCount() {
+      const res = await Req(`api/stock-order/count/`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async fetchBannedStockOrder(_id) {
+      return await Reqi(`api/stock-order/banned/${_id}`, {
+        method: 'delete'
+      });
+    },
+    /**
+     * 
+     * @param {*} data : {
+     *  workers_complect: Array<{
+     *    cbed_id: number,
+     *    detal_id: number,
+     *    my_kolvo: number,
+     *    shipments_kolvo: number,
+     *  }>
+     *  workers_data: {
+     *    date_order: string,
+          number_order: string,
+          description: string, 
+          type: string
+     *  }
+     * }
+     * @returns
+     */
+    async fetchCreateStockOrder(data) {
+      const res = await Req(`api/stock-order/`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) return false;
+      return true;
+    },
+    async fetchOneStockOrder(_id: number, light = false) {
+      return await Reqi(`api/stock-order/one/${light}/${_id}`);
+    },
+    /**
+     *
+     * @param {
+     *  id_object: number,
+     *  type_object: 'cbed' | 'product' | 'detal'
+     * }
+     * @returns
+     */
+    async fetchStockOrderByObject({ id_object, type_object }) {
+      const res = await Req(
+        `api/stock-order/by_obj_id/${id_object}/${type_object}`
+      );
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    async fetchStockOrderItemDelete(id_item) {
+      const res = await Req(`api/stock-order/items/${id_item}`, {
+        method: 'delete'
+      });
+      if (!res) return false;
+      return true;
+    },
+    async getOneStockOrderItem(id_item: number) {
+      const res = await Req(`api/stock-order/item/${id_item}`);
+      if (!res) return false;
+      const result = res.json();
+      return result;
+    },
+
+    async fetchUpdateStockOrderItem(data) {
+      return await Reqi(`api/stock-order/items`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+    },
+    clearStockOrders() {
+      this._stockOrders = [];
+    },
+    addAllStockOrders(stockOrders) {
+      if (stockOrders?.rows) {
+        this._stockOrders = this._stockOrders.concat(
+          differencesShipments(stockOrders.rows, 'date_order', false)
+        );
+        this._stockOrdersCount = stockOrders.rows.length
+          ? stockOrders.count
+          : 0;
+      } else {
+        this._stockOrders = differencesShipments(
+          stockOrders,
+          'date_order',
+          false
+        );
+      }
+    },
+    addOneStockOrder(stockOrder) {
+      this._stockOrders.push(stockOrder);
+    },
+
+    deleteOneStockOrder(_id) {
+      this._stockOrders = this._stockOrders.filter(el => el.id != _id);
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
+    }
+  }
+});

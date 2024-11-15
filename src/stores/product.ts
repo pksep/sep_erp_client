@@ -8,17 +8,21 @@ import {
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType } from '@sep-erp-server/zod-shared';
 
+const defaultState = {
+  _product: [],
+  _productCount: 0,
+  _filterProduct: [],
+  _select_product: null,
+  _middleware_state: [],
+
+  _tmpAttention: [],
+  _tmpOperation: [],
+  _tmpResponsible: []
+};
+
 export const useProductStore = defineStore('product', {
   state: () => ({
-    _product: [],
-    _productCount: 0,
-    _filterProduct: [],
-    _select_product: null,
-    _middleware_state: [],
-
-    _tmpAttention: [],
-    _tmpOperation: [],
-    _tmpResponsible: []
+    ...defaultState
   }),
   getters: {
     allProduct: state => state._product,
@@ -225,7 +229,7 @@ export const useProductStore = defineStore('product', {
      * @returns
      */
     async getAllChildrensListProduct(data) {
-      const res = await Reqi(`api/product/recursive_childrens`, {
+      const res = await Reqi(`api/product/recursive-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -355,6 +359,12 @@ export const useProductStore = defineStore('product', {
       );
 
       this.addAllProduct(result);
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

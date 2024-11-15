@@ -18,7 +18,7 @@
         <br /><span class="title_block">Заказы покупателей:</span>
 
         <div class="block">
-          <table v-if="state.shipments_arr.length">
+          <table v-if="state.shipmentsList.length">
             <thead>
               <tr>
                 <th>№ Заказа</th>
@@ -30,7 +30,7 @@
 
             <tbody>
               <tr
-                v-for="shipment of state.shipments_arr"
+                v-for="shipment of state.shipmentsList"
                 :key="shipment?.id"
                 class="td-row"
                 @click="openShipments(shipment.id)"
@@ -53,27 +53,27 @@
         <div v-if="!props.only_byer_order">
           <p>Заказы склада:</p>
           <div class="block">
-            <table v-if="state.sclad_arr.length">
+            <table v-if="state.stockOrders.length">
               <thead>
                 <tr>
                   <th>№ Заказа</th>
                   <th>Дата Заказа</th>
                   <th>Кол-во Изделий на Заказ</th>
-                  <th>Отгружено по заказу</th>
+                  <th>Оприходовано по заказу</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
-                  v-for="work of state.sclad_arr"
+                  v-for="work of state.stockOrders"
                   :key="work.id"
                   @click="openScladShipments(work)"
                   class="td-row"
                 >
-                  <td>{{ work?.working?.number_order + '_' + work.id }}</td>
+                  <td>{{ work?.stock_order?.number_order + '_' + work.id }}</td>
                   <td class="center">
                     {{
-                      work?.working?.date_order
-                        ? dateToFormat(work?.working?.date_order)
+                      work?.stock_order?.date_order
+                        ? dateToFormat(work?.stock_order?.date_order)
                         : '-'
                     }}
                   </td>
@@ -98,17 +98,18 @@
     </div>
   </div>
   <ModalShipments
-    :key="state.key_modal_shipments"
-    v-if="state.shipments_id"
-    :id_shipments="state.shipments_id"
+    :key="state.keyModalShipments"
+    v-if="state.shipmentsId"
+    :id_shipments="state.shipmentsId"
   />
   <ModalWorker
-    :select_worker_id="state.select_worker_id"
-    v-if="state.select_worker_id"
-    :key="state.key_worker"
+    :select-stock-order-id="state.selectScladOrderId"
+    v-if="state.selectScladOrderId"
+    :key="state.keyScladOrder"
     :acess="props.acess"
-    @unmountUpdateTreatment="unmountUpdateTreatment"
-    @unmountDeleteTreatment="unmountDeleteTreatment"
+    @unmount-update-treatment="unmountUpdateTreatment"
+    @unmount-delete-treatment="unmountDeleteTreatment"
+    @unmount-delete-stock-order="unmountDeleteStockOrder"
   />
 </template>
 <script setup lang="ts">
@@ -141,74 +142,83 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 
 const state = reactive({
-  key_modal_shipments: random(1, 999),
-  shipments_id: null,
-  sclad_arr: [],
-  shipments_arr: [],
+  keyModalShipments: random(1, 999),
+  shipmentsId: null,
+  stockOrders: [],
+  shipmentsList: [],
 
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
 
-  select_worker_id: null,
-  key_worker: random(1, 999),
+  selectScladOrderId: null,
+  keyScladOrder: random(1, 999),
   loader: true,
 
   izdels: null
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
   useShipmentsForIzd(state);
 
-const unmountUpdateTreatment = treatment => {
-  state.sclad_arr.forEach(item => {
+const unmountUpdateTreatment = (treatment: any): void => {
+  state.stockOrders.forEach(item => {
     if (item.id === treatment?.id) {
       item.count_shipments = treatment.count_shipments;
-      counAllKolvoIzd({ izd: state.izdels, type: props.type });
+      sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
     }
   });
 };
 
-const unmountDeleteTreatment = treatmentId => {
-  state.sclad_arr = state.sclad_arr.filter(item => item.id !== treatmentId);
-  counAllKolvoIzd({ izd: state.izdels, type: props.type });
+const unmountDeleteTreatment = (treatmentId: number): void => {
+  state.stockOrders = state.stockOrders.filter(item => item.id !== treatmentId);
+  sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
 };
 
-const openShipments = id => {
-  state.key_modal_shipments = random(1, 999);
-  state.shipments_id = id;
+const unmountDeleteStockOrder = (stockOrderId: number): void => {
+  state.stockOrders = state.stockOrders.filter(
+    item => item.stock_order_id !== stockOrderId
+  );
+
+  recalculateScladOrders(state.stockOrders);
 };
 
-const openScladShipments = work => {
-  if (!work?.working?.id) return false;
-  state.select_worker_id = work.working.id;
-  state.key_worker = random(1, 999);
+const openShipments = (id: number): void => {
+  state.keyModalShipments = random(1, 999);
+  state.shipmentsId = id;
 };
 
-const computedShipments = async () => {
+const openScladShipments = (work: any): void => {
+  if (!work?.stock_order?.id) return;
+  state.selectScladOrderId = work.stock_order.id;
+  state.keyScladOrder = random(1, 999);
+};
+
+const computedShipments = async (): Promise<void> => {
   state.loader = true;
   let WI = [];
   switch (props.type) {
     case EntityTypes.detal:
       {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
-        const { shipments, working_items } =
+        const { shipments, stock_orders_items } =
           await detalStore.fetchIncludesDetal({
             id: props.id,
-            includes: ['shipments', 'working_items']
+            includes: ['shipments', 'stock_orders_items']
           });
-        WI = working_items || [];
-        state.shipments_arr = shipments || [];
+        WI = stock_orders_items || [];
+        state.shipmentsList = shipments || [];
       }
       break;
     case EntityTypes.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
-        const { shipments, working_items } = await cbedStore.fetchIncludesCbed({
-          id: props.id,
-          includes: ['shipments', 'working_items']
-        });
-        WI = working_items || [];
-        state.shipments_arr = shipments || [];
+        const { shipments, stock_orders_items } =
+          await cbedStore.fetchIncludesCbed({
+            id: props.id,
+            includes: ['shipments', 'stock_orders_items']
+          });
+        WI = stock_orders_items || [];
+        state.shipmentsList = shipments || [];
       }
       break;
     case EntityTypes.product:
@@ -216,13 +226,13 @@ const computedShipments = async () => {
         state.izdels = await productStore.getAllProductById({
           id: props.id
         });
-        const { shipments, working_items } =
+        const { shipments, stock_orders_items } =
           await productStore.fetchIncludesProduct({
             id: state.izdels?.id,
-            includes: ['shipments', 'working_items']
+            includes: ['shipments', 'stock_orders_items']
           });
-        WI = working_items || [];
-        state.shipments_arr = shipments || [];
+        WI = stock_orders_items || [];
+        state.shipmentsList = shipments || [];
       }
       break;
     default:

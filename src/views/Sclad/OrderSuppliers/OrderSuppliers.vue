@@ -51,7 +51,7 @@
           <tbody v-for="order of state.getAllDeliveries" :key="order">
             <tr
               class="td-row"
-              v-if="state.show_dev"
+              v-if="state.showDev"
               @click="
                 e => selectOrder(order, (e.target as HTMLElement).parentElement)
               "
@@ -120,7 +120,7 @@
           </tbody>
 
           <!-- Workers-->
-          <tbody v-for="work of state.getWorkings" :key="work">
+          <tbody v-for="work of state.getStockOrders" :key="work">
             <tr
               :class="{ 'td-row': true, archived: work.ban }"
               @click="openWorkers(work)"
@@ -196,15 +196,14 @@
     <ModalAddOrder
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
-      @unmount="unmount_order"
-      :order_parametr="state.order_parametr"
+      @unmount="unmountOrder"
+      :order-parametr="state.orderParametr"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
-      v-if="state.show_worker && state.select_worker_id"
+      :select-stock-order-id="state.selectWorkerId"
+      v-if="state.showWorker && state.selectWorkerId"
       :acess="state.hasAcess"
-      :key="state.key_worker"
-      @unmount_working="unmount_working"
+      :key="state.keyWorker"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -218,14 +217,14 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const state = reactive({
@@ -248,23 +247,23 @@ const state = reactive({
   detals_order: [],
   span: null,
   order: null,
-  order_parametr: null,
+  orderParametr: null,
 
   loader: false,
 
-  show_dev: true,
-  show_work: true,
+  showDev: true,
+  showWork: true,
 
-  select_worker_id: null,
-  show_worker: false,
-  key_worker: random(1, 999),
+  selectWorkerId: null,
+  showWorker: false,
+  keyWorker: random(1, 999),
   arhives: false,
 
   update_mini_nav: 0,
   getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
-  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getWorkings: computed(() => workingsStore.getWorkings),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -285,60 +284,54 @@ watch(
       clearPaginationData();
       state.arhives = false;
       providerStore.clearDelivery();
-      workingsStore.clearWorkings();
+      stockOrderStore.clearStockOrders();
       await updateData();
       state.loader = false;
     }
   }
 );
-const unmount_order = async () => {
+const unmountOrder = async (): Promise<void> => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
-  state.order_parametr = null;
+  state.orderParametr = null;
   state.loader = false;
-};
-
-const unmount_working = async _id => {
-  if (!_id) return false;
-  workingsStore.deleteOneWorkign(_id);
-  await workingsStore.fetchOneWorking(_id);
 };
 
 const addOrder = () => {
   state.showAddOrder = true;
   state.AddOrderKey = random(1, 999);
 
-  state.order_parametr = null;
+  state.orderParametr = null;
 };
 
-const getDetals = order => {
+const getDetals = (order: any): void => {
   if (order.delivery_position_list)
     state.detals_order = order.delivery_position_list;
 };
 
-const selectOrder = (order, span) => {
+const selectOrder = (order, span: HTMLElement): void => {
   state.order = order;
   state.span = eSelectSpan(state.span, span);
 };
 
-const changeDatePicterRange = async val => {
+const changeDatePicterRange = (val: any): void => {
   state.dateRange = {
     start: dateToTimestampFormat(val.start, false),
     end: dateToTimestampFormat(val.end)
   };
 };
 
-const clearPaginationData = () => {
+const clearPaginationData = (): void => {
   state.currentPage = 1;
   state.searchString = '';
 };
 
-const filterType = async number => {
+const filterType = async (number: number): Promise<void> => {
   if (number === state.select_nav && number !== 5) return;
-  state.show_work = false;
-  state.show_dev = false;
+  state.showWork = false;
+  state.showDev = false;
   state.loader = true;
   if (number !== 5) {
     state.arhives = false;
@@ -346,15 +339,15 @@ const filterType = async number => {
   clearPaginationData();
 
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
 
   if (number === 1) {
-    state.show_work = true;
-    state.show_dev = true;
+    state.showWork = true;
+    state.showDev = true;
   } else if (number === 2) {
-    state.show_dev = true;
+    state.showDev = true;
   } else if (number < 5) {
-    state.show_work = true;
+    state.showWork = true;
   } else if (number === 5) {
     state.arhives = !state.arhives;
   }
@@ -362,7 +355,8 @@ const filterType = async number => {
   await updateData();
   state.loader = false;
 };
-const updateData = async () => {
+
+const updateData = async (): Promise<void> => {
   state.loader = true;
   if (state.select_nav <= 2 || state.select_nav === 5) {
     await providerStore.fetchGetDeliveriesPagination({
@@ -372,7 +366,7 @@ const updateData = async () => {
   }
 
   if (state.select_nav === 1 || state.select_nav > 2) {
-    await workingsStore.fetchAllWorkingsWithPagination({
+    await stockOrderStore.fetchAllStockOrdersWithPagination({
       dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
@@ -385,9 +379,9 @@ const updateData = async () => {
 };
 
 const openWorkers = obj => {
-  state.select_worker_id = obj.id;
-  state.show_worker = true;
-  state.key_worker = random(1, 999);
+  state.selectWorkerId = obj.id;
+  state.showWorker = true;
+  state.keyWorker = random(1, 999);
 };
 
 const keySearch = async str => {
@@ -396,7 +390,7 @@ const keySearch = async str => {
   state.arhives = false;
   state.searchString = str;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 };
@@ -413,8 +407,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAllDeliveriesCount + state.getWorkingsCount,
-    allFilesLength: state.getAllDeliveries.length + state.getWorkings.length,
+    filesCount: state.getAllDeliveriesCount + state.getStockOrdersCount,
+    allFilesLength: state.getAllDeliveries.length + state.getStockOrders.length,
     state: state,
     scrollElement: '.scroll-table',
     el: document
@@ -426,7 +420,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 });

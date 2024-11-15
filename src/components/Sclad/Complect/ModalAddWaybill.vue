@@ -112,7 +112,7 @@
                 </thead>
                 <tbody>
                   <tr
-                    v-for="item of state.shipments_arr"
+                    v-for="item of state.shipmentsList"
                     :key="item.id"
                     class="td-row"
                   >
@@ -163,13 +163,13 @@
                     <th colspan="5">Заказы склада</th>
                   </tr>
                   <tr
-                    v-for="item of state.sclad_arr"
+                    v-for="item of state.stockOrders"
                     :key="item.id"
                     class="td-row"
                     @click="openScladShipments(item)"
                   >
                     <td colspan="2" class="center">
-                      №{{ item?.working?.number_order }}
+                      №{{ item?.stock_order?.number_order }}
                     </td>
 
                     <td class="center">{{ 'Склад' }}</td>
@@ -476,7 +476,9 @@
                     {{ det.material || 'Нет заготовки' }}
                   </td>
                   <!-- Материал -->
-                  <td class="center">{{ det.kolForIzd * state.me_kolvo }}</td>
+                  <td class="center">
+                    {{ det.kolForIzd * state.me_kolvo }}
+                  </td>
                   <!-- Потребность -->
                   <td class="center">
                     {{
@@ -851,7 +853,7 @@
       :id_shipments="state.shipments_id"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
+      :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
@@ -873,6 +875,7 @@
         parentId: state.ass.cbed_id,
         parentType: state.ass?.type_izd
       }"
+      :kol-need="state.detalKolIzd"
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
@@ -902,7 +905,7 @@ import {
   moreMinusNum,
   compareShipmentWorkingDate,
   lessPlusNum,
-  IzdType
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -924,7 +927,7 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useAssembleStore } from '@/stores/assemble';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
@@ -935,7 +938,7 @@ import {
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -952,7 +955,7 @@ const state = reactive({
   ass: null,
   izdels: null,
 
-  sclad_arr: [],
+  stockOrders: [],
 
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -963,6 +966,8 @@ const state = reactive({
   materialPok: [],
   material: [],
   loader: true,
+
+  detalKolIzd: [],
 
   metal_props: null,
   assembly_props: null,
@@ -1011,7 +1016,7 @@ const state = reactive({
   parametrs: null,
   has_shipments_ids: [],
   tr_shipments: null,
-  shipments_arr: [],
+  shipmentsList: [],
   ava_path: '',
   setToScladKits: false,
 
@@ -1021,7 +1026,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
   useShipmentsForIzd(state);
 
 watch(
@@ -1066,22 +1071,22 @@ const unmount_waybill = data => {
   // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
   if (type_coming === 'Сборка' || type_coming === 'Металлообработка') {
     for (const item of selected_works) {
-      const { kol, designation, id } = item;
+      const { kol, designation, entityId } = item;
       const parsedKol = Number(kol);
-      for (const obj of [...state.cbed, ...state.detal]) {
-        if (obj.designation != designation && obj.id != id) continue;
+      const findItem = [...state.cbed, ...state.detal].find(
+        item => item.id === entityId && item.designation === designation
+      );
 
+      if (findItem) {
         if (type_coming === 'Сборка') {
-          obj.quantity += parsedKol;
-          getOneWorks(obj.assemble).kolvo_create += parsedKol;
+          findItem.quantity += parsedKol;
+          getOneWorks(findItem.assemble).kolvo_create += parsedKol;
         }
         if (type_coming === 'Металлообработка') {
-          obj.quantity += parsedKol;
-
-          getOneWorks([obj.metaloworking]).kolvo_create += parsedKol;
+          findItem.quantity += parsedKol;
+          getOneWorks([findItem.metaloworking]).kolvo_create += parsedKol;
         }
-
-        obj.deficit = lessPlusNum(obj.deficit + parsedKol);
+        findItem.deficit = lessPlusNum(findItem.deficit + parsedKol);
       }
     }
   }
@@ -1133,10 +1138,8 @@ const trueStatus = () => {
   return 'Заказано';
 };
 
-const openOperationPathMetall = detal => {
+const openOperationPathMetall = (detal: any): void => {
   const metal = detal.metaloworking;
-  if (!detal.metaloworking?.working)
-    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
@@ -1271,6 +1274,9 @@ const watchCountsForComplit = () => {
     // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
     if (needs > material_kolvo - in_kit) state.is_can_completations = false;
   }
+  state.detalKolIzd = state.detal.map(detal => {
+    return { id: detal.id, kolForIzd: detal.kolForIzd * state.me_kolvo };
+  });
 };
 
 const createWaybill = () => {
@@ -1307,8 +1313,8 @@ const initFetch = async () => {
   state.allKolvo = 0;
   state.allKolvoSclad = 0;
   state.allKolvoLeftToDo = 0;
-  state.sclad_arr = [];
-  state.shipments_arr = [];
+  state.stockOrders = [];
+  state.shipmentsList = [];
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
@@ -1319,10 +1325,14 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === IzdType.cbed)
-          item.kol = returnCountIzd(item, state.ass.cbed, IzdType.cbed);
+        if (state.ass.type_izd === ActionObjectTypes.cbed)
+          item.kol = ReturnCountIzdType(
+            item,
+            state.ass.cbed,
+            ActionObjectTypes.cbed
+          );
 
-        state.shipments_arr.push(item);
+        state.shipmentsList.push(item);
       }
     } catch (err) {
       console.error(err);
@@ -1337,7 +1347,7 @@ const initFetch = async () => {
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
-  const wokring = await workingsStore.fetchWorkingByObject({
+  const wokring = await stockOrderStore.fetchStockOrderByObject({
     id_object: state.ass.cbed_id,
     type_object: state.ass.type_izd
   });

@@ -23,7 +23,7 @@
         </div>
         <h3 v-if="state.type">
           {{
-            state.type === WorkingType.metall ? 'Металлообработки' : 'Сборки'
+            state.type === StockOrderType.metall ? 'Металлообработки' : 'Сборки'
           }}
         </h3>
         <p class="description">
@@ -47,11 +47,11 @@
           <tbody>
             <tr v-for="(work, inx) of state.komplect" :key="inx" class="td-row">
               <th class="center">{{ inx + 1 }}</th>
-              <td class="center">{{ work?.working?.number_order }}</td>
+              <td class="center">{{ work?.stock_order?.number_order }}</td>
               <td class="center">
                 {{
-                  work?.working?.date_order
-                    ? dateToFormat(work?.working?.date_order)
+                  work?.stock_order?.date_order
+                    ? dateToFormat(work?.stock_order?.date_order)
                     : '-'
                 }}
               </td>
@@ -92,14 +92,13 @@
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
 import { showMessage } from '@/utils/';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat, StockOrderType } from '@sep-erp-server/zod-shared';
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useWorkingStore } from '@/stores/working';
-import { WorkingType } from '@/stores/enums/production-task';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalWorkersForIzdProps } from '@/components/Sclad/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -119,7 +118,7 @@ const delPos = async pos => {
   if (!pos?.id) return false;
   state.loader = true;
 
-  const res = await workingsStore.fetchWorkingItemDelete(pos.id);
+  const res = await stockOrderStore.fetchStockOrderItemDelete(pos.id);
 
   state.loader = false;
   if (res) {
@@ -153,7 +152,7 @@ const changeKolShipments = async (val, inx) => {
     id: _id
   };
 
-  const res = await workingsStore.fetchUpdateWorkerItem(data);
+  const res = await stockOrderStore.fetchUpdateStockOrderItem(data);
 
   res
     ? showMessage('', 'Успешно. Изменения приняты.', 's')
@@ -174,7 +173,7 @@ onMounted(async () => {
 
   if (!state.work || !props.izd?.id) return destroyModalF();
 
-  state.komplect = await workingsStore.fetchWorkingByObject({
+  state.komplect = await stockOrderStore.fetchStockOrderByObject({
     id_object: props.izd.id,
     type_object: state.type
   });

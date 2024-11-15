@@ -10,7 +10,7 @@ import {
   IUpdateProductionTaskData,
   IUpdateStatusProductionTaskData
 } from '@/stores/interfaces/production-task';
-import { WorkingType } from '@/stores/enums/production-task';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -156,8 +156,8 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    refreshPlanProductionTask(result: any, wType: WorkingType) {
-      wType === WorkingType.ass
+    refreshPlanProductionTask(result: any, wType: StockOrderType) {
+      wType === StockOrderType.ass
         ? (this._planProductionTaskAss = result)
         : (this._planProductionTaskMo = result);
     },

@@ -48,6 +48,7 @@
                   <td class="center" npo-copy npo-copy-content>
                     {{ state.izdel?.name }}
                   </td>
+
                   <td class="center">
                     {{
                       returnFirstDate(state.izdel?.shipments) == '-'
@@ -117,9 +118,10 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
-                <td class="center" v-if="item?.collected">
+                <td class="center" v-if="item?.collected && item.assemble?.id">
                   <router-link
-                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                    v-if="item.assemble?.id"
+                    :to="{ path: `/complect_kit/${item.assemble?.id}` }"
                     target="_blank"
                   >
                     <strong class="href">{{ item?.collected }}</strong>
@@ -531,7 +533,7 @@ const commonNeeds = ({ deficit_by_sclad }) => {
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
 
-const pushingComplect = async () => {
+const pushingComplect = async (): Promise<void> => {
   state.izdel.cbs = [];
   state.izdel.dets = [];
   state.izdel.pds = [];

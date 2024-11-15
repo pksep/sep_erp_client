@@ -76,6 +76,7 @@
               >
                 {{ waybill.documents.length ? waybill.documents[0].name : '' }}
               </td>
+
               <!-- Основание -->
               <td class="center">{{ getAllSum(waybill.product) }}</td>
               <td @click="OpenDescription(waybill.description)" class="center">
@@ -94,8 +95,8 @@
                         <th>Наименование</th>
                         <th>ЕИ</th>
                         <th>Кол-во</th>
-                        <th>Сумма, руб (за шт.)</th>
                         <th>Примечание</th>
+                        <th>Сумма</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -116,14 +117,22 @@
                           >
                         </td>
                         <td>{{ prod.kol }}</td>
-                        <td class="tooltip">
-                          {{ prod.sum }}
-                          <span class="tooltiptext"
-                            >Общая сумма:
-                            {{ Number(prod.kol) * Number(prod.sum) }}</span
-                          >
-                        </td>
+
                         <td>{{ prod.description }}</td>
+                        <td>
+                          {{ prod.sum }}
+                        </td>
+                      </tr>
+                      <tr colspan="6">
+                        <td colspan="6">
+                          Общая сумма:
+                          {{
+                            state.detals_order[0]?.kol
+                              ? Number(state.detals_order[0].kol) *
+                                Number(state.detals_order[0].sum)
+                              : 0
+                          }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -247,8 +256,9 @@ const keySearch = str => {
 
 const getDetals = order => {
   if (!order.product) return false;
+
   try {
-    const prod = JSON.parse(order.product);
+    const prod = order.product;
     state.detals_order = prod;
   } catch (e) {
     console.error(e);
@@ -260,7 +270,7 @@ const getAllSum = product => {
 
   try {
     let count = 0;
-    const pars = JSON.parse(product);
+    const pars = product;
     for (const prod of pars) {
       count = count + Number(prod.kol) * Number(prod.sum);
     }
@@ -341,9 +351,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.tooltiptext {
-  margin-top: 40px;
-}
 .table-scroll {
   max-height: 660px;
   overflow: auto;

@@ -377,7 +377,7 @@
       v-if="state.paremetrs_for_start_production"
       :parametrs="state.paremetrs_for_start_production"
       :key="state.production_modal_key"
-      @unmount="unmount_start_production"
+      @unmount="unmountStartProduction"
     />
   </div>
 </template>
@@ -426,7 +426,7 @@ const scladStore = useScladStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalAddOrderProps>(), {});
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['unmount', 'unmountSave']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -518,12 +518,12 @@ const unmount_position = mat_l => {
   }
 };
 
-const unmount = e => {
-  if (!e) return 0;
+const unmount = (e: HTMLFormElement): void => {
+  if (!e) return;
 
   state.formData = e.formData;
   if (state.formData.get('document'))
-    state.name_check = state.formData.get('document').name;
+    state.name_check = state.formData.get('document')['name'];
 };
 
 const unmount_provider = provider => {
@@ -556,7 +556,7 @@ const addObjectToScad = (obj, el) => {
   el.classList.toggle('checkbox_block_select');
 };
 
-const unmount_start_production = () => {
+const unmountStartProduction = (): void => {
   const allSelectElements = document.querySelectorAll(
     '#production_table .checkbox_block_select'
   );
@@ -585,14 +585,12 @@ const changeCountForObject = (val, el) => {
 };
 
 // Просматриваем файл-счет
-const openFiles = () => {
+const openFiles = (): void => {
   state.keyWhenModalGenerateFileOpen = random(1, 999);
   state.showModalFiles = true;
 };
 
-const returnTypePositions = type => {
-  return returnTypePosition(type)[0];
-};
+const returnTypePositions = type => returnTypePosition(type)[0];
 
 const addDock = val => {
   if (!val?.target?.files) return null;
@@ -672,9 +670,7 @@ const clearToSelect = () => {
   );
 };
 
-const setSelected = material => {
-  state.select_material = material;
-};
+const setSelected = material => (state.select_material = material);
 
 const checkMaterialList = () => {
   if (!state.position_lists.length) return false;
@@ -738,8 +734,8 @@ const save = async () => {
   state.formData.append('description', state.description);
 
   let res = null;
-  if (props.order_parametr) {
-    state.formData.append('id', props.order_parametr.id);
+  if (props.orderParametr) {
+    state.formData.append('id', props.orderParametr.id);
     res = await providerStore.updateDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
@@ -749,7 +745,8 @@ const save = async () => {
       return showMessage('', 'Произошла ошибка при создании поставки', 'e');
   }
 
-  res && emits('unmount', res);
+  emits('unmount', res);
+
   showMessage('', 'Успешно!', 's', state);
   destroyModalF();
 };
@@ -810,7 +807,7 @@ onMounted(async () => {
   await deficitStore.fetchGetAllDeficitPPM();
   state.loader = false;
 
-  if (props.order_parametr) editVariables(props.order_parametr);
+  if (props.orderParametr) editVariables(props.orderParametr);
 });
 </script>
 

@@ -1,13 +1,47 @@
 <template>
   <div class="qr_main">
     <div class="center qr_table" :id="`qr_table`">
+      <div class="first_line" v-if="!state.isStartedPrint">
+        <div
+          v-for="xIndex in props.items[0]?.cells?.length + 1"
+          :key="`${xIndex}-x`"
+          :id="`yth${xIndex}`"
+          :class="{
+            qr_td: state.isStartedPrint && xIndex !== 1,
+            qr_body__block: !state.isStartedPrint || xIndex !== 1
+          }"
+        >
+          <div
+            class="qr_block"
+            :id="`xth${xIndex}`"
+            v-show="!state.isStartedPrint && xIndex !== 1"
+          >
+            №{{ xIndex - 1 }}
+            <input
+              type="checkbox"
+              id="checbox_th"
+              :checked="showOrHiddenTh(`yth${xIndex}`)"
+              @change="thToggleShow(`yth${xIndex}`)"
+            />
+          </div>
+          <div
+            class="qr_block"
+            :id="`xth${xIndex}`"
+            v-show="!state.isStartedPrint && xIndex === 1"
+          >
+            Выбор столбцов к печати
+          </div>
+        </div>
+      </div>
+
       <div
         v-for="yIndex in props.items?.length"
         :key="`${yIndex}-y`"
         :id="`xth${yIndex}`"
         :style="{
           flexWrap: !state.isStartedPrint ? 'nowrap' : 'wrap',
-          maxWidth: !state.isStartedPrint ? 'none' : '1400px',
+          maxWidth: !state.isStartedPrint ? 'none' : '800px',
+          breakInside: 'avoid-column',
           display: 'flex',
           alignItems: 'center'
         }"
@@ -36,17 +70,8 @@
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">
-            <div v-if="yIndex === 1 && !state.isStartedPrint">
-              №{{ xIndex - 1 }}
-              <input
-                type="checkbox"
-                id="checbox_th"
-                :checked="showOrHiddenTh(`yth${xIndex}`)"
-                @change="thToggleShow(`yth${xIndex}`)"
-              />
-            </div>
             <qrcode-vue
-              :value="`/cell/${props.rackRouterId}/${yIndex - 1}/${xIndex - 1}`"
+              :value="`/cell/${props.rackRouterId}/${props.items.length - (yIndex - 1)}/${xIndex - 1}`"
               :size="100"
               level="H"
               v-if="state.isStartedPrint"
@@ -109,6 +134,7 @@ const generateQRTable = async () => {
     ignoreElements: [...hide_ths_print.value, 'button', 'checbox_th'],
     documentTitle: `Стеллаж - №${props.rackRouterId}`,
     font_size: '8pt',
+
     onLoadingEnd: () => {
       state.isStartedPrint = false;
       emit('unmount');
@@ -141,6 +167,10 @@ const generateQRTable = async () => {
   gap: 10px;
 }
 
+.first_line {
+  display: flex;
+}
+
 .qr_body__block {
   width: 120px;
   height: 65px;
@@ -151,7 +181,11 @@ const generateQRTable = async () => {
 }
 
 .qr_body__block_height {
-  height: 160px;
+  min-height: 235.2px;
+  display: block;
+  /* page-break-inside: avoid; */
+  /* break-inside: avoid; */
+  height: auto;
 }
 
 .qr_header__block {

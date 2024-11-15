@@ -79,10 +79,10 @@ import { showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalEditTreatmentProps } from '@/components/Sclad/interfaces/interfaces';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount_treatment', 'unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -117,7 +117,7 @@ const save = async () => {
     id: props.treatment.id
   };
 
-  const res = await workingsStore.fetchUpdateWorkerItem(data);
+  const res = await stockOrderStore.fetchUpdateStockOrderItem(data);
   res
     ? showMessage('', 'Успешно', 's')
     : showMessage('', 'Произошла ошибка при изменении', 'e');
