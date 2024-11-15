@@ -2,10 +2,8 @@
   <div class="main">
     <h3>Заказано / в пути</h3>
     <div v-if="state.getAllMaterials.length || state.getStockOrders.length">
-      <div
-        class="scroll-table table_material"
-        v-if="state.getAllMaterials.length"
-      >
+      <!-- Не реализовано -->
+      <div class="scroll-table table_material" v-if="false">
         <TableObjects @unmount="unmount_table" />
 
         <table>
@@ -179,7 +177,6 @@ const state = reactive({
   isScrolling: false,
 
   span: null,
-  instansLet: 0,
 
   material: null,
   span_material: null,
@@ -189,7 +186,6 @@ const state = reactive({
 
   loader: false,
 
-  select_worker: null,
   inxMet: 0,
   inxWork: 0,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
