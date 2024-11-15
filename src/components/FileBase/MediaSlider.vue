@@ -1,6 +1,6 @@
 <template>
-    <YSlider 
-       v-if="state.files.length" 
+    <YSlider
+       v-if="state.files.length"
        :items="state.files"
     />
     <!--
@@ -31,7 +31,6 @@
   -->
 </template>
 <script setup lang="ts">
-import { isEmpty } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
@@ -46,6 +45,7 @@ const state = reactive({
   isDisabled: true
 });
 
+/*
 const swapMedia = (ate = 'r') => {
   if (isEmpty(state.file)) {
     state.fPoz = 0;
@@ -61,6 +61,7 @@ const swapMedia = (ate = 'r') => {
     state.file = state.files[state.fPoz];
   }
 };
+*/
 
 onMounted(async () => {
   if (!props.data) return 0;
@@ -99,87 +100,11 @@ onMounted(async () => {
     });
     state.files.unshift(findItem);
   }
-  swapMedia('l')
-  console.log(state.files)
 });
 </script>
 
 <style scoped>
-.slider {
-  display: grid;
-  padding-top: 20px;
-  padding-bottom: 20px;
-  grid-template-columns: 0.5fr 1fr 0.5fr;
-  border: 0.5px solid #e0e0e0;
-  border-radius: 15px;
-  background: var(--blue9);
-}
-
-.slider__picture {
-  align-self: center;
-  border-radius: 5.39px;
-  cursor: zoom-in;
-  width: 100%;
-  height: auto;
-}
-
-.slider__btn-left,
-.slider__btn-right {
-  cursor: pointer;
-  display: grid;
-  align-items: center;
-  justify-content: center;
-  width: 70px;
-  border-radius: 10px;
-  background-color: var(--white);
-  z-index: 3;
-}
-
-.slider__btn-left:hover,
-.slider__btn-right:hover {
-  color: var(--blue1);
-  background-color: var(--blue12);
-}
-
-.slider__btn-left {
-  justify-self: start;
-  margin-left: 20px;
-}
-
-.slider__btn-right {
-  justify-self: end;
-  margin-right: 20px;
-}
-
-.slider__btn-left .disabled{
-    background-color: var(--grey);
-}
-
-.img_content {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-.img_folder {
-  position: absolute;
-  width: 434px;
-  display: flex;
-}
-.all_size_block {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  background-color: black;
-  z-index: 6;
-}
-.all_size_img {
-  height: 100%;
-  position: fixed;
+button {
+    height: 0;
 }
 </style>
