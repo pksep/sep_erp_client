@@ -1,4 +1,9 @@
 <template>
+    <YSlider 
+       v-if="state.files.length" 
+       :items="state.files"
+    />
+    <!--
   <div class="slider" v-if="state.files.length">
       <div :class="[`slider__btn-left`,{ 'disabled': state.isDisabled }]" @click="swapMedia('l')">
       <YIcon name="chevron-left" />
@@ -23,6 +28,7 @@
       <YIcon name="chevron-right" />
     </div>
   </div>
+  -->
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
@@ -56,14 +62,6 @@ const swapMedia = (ate = 'r') => {
   }
 };
 
-const sizeImg = img => {
-  img.parentElement.classList.toggle('all_size_block');
-  if (img.parentElement.classList.contains('all_size_block'))
-    img.parentElement.style = 'width: 100%';
-  else img.parentElement.style = props.width;
-  img.classList.toggle('all_size_img');
-};
-
 onMounted(async () => {
   if (!props.data) return 0;
 
@@ -74,7 +72,6 @@ onMounted(async () => {
     if (file.ban) continue;
     if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
     if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
-
     photoPreloadUrl(
       file,
       res => {
@@ -102,8 +99,8 @@ onMounted(async () => {
     });
     state.files.unshift(findItem);
   }
-
-  swapMedia('l');
+  swapMedia('l')
+  console.log(state.files)
 });
 </script>
 
