@@ -1,6 +1,6 @@
 <template>
   <div class="slider" v-if="state.files.length">
-    <div class="slider__btn-left" @click="swapMedia('l')">
+      <div :class="[`slider__btn-left`,{ 'disabled': state.isDisabled }]" @click="swapMedia('l')">
       <YIcon name="chevron-left" />
     </div>
     <div class="slider__picture" v-if="state.file">
@@ -36,7 +36,8 @@ const props = withDefaults(defineProps<IMediaSliderProps>(), {});
 const state = reactive({
   files: [],
   file: null,
-  fPoz: 0
+  fPoz: 0,
+  isDisabled: true
 });
 
 const swapMedia = (ate = 'r') => {
@@ -151,6 +152,10 @@ onMounted(async () => {
 .slider__btn-right {
   justify-self: end;
   margin-right: 20px;
+}
+
+.slider__btn-left .disabled{
+    background-color: var(--grey);
 }
 
 .img_content {
