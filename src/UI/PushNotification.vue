@@ -3,7 +3,7 @@
     <template v-for="(msg, inx) of state.messages" :key="inx">
       <YPushNotification
         :type="getMessageType(msg.type)"
-        :pushKey="inx"
+        :push-key="inx"
         :style="style(inx)"
         :title="msg.title"
         :timeout="state.timeout"
