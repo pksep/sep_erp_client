@@ -29,7 +29,7 @@
       >
         <table>
           <thead>
-            <tr class="fixed_table_10">
+            <tr class="fixed_table">
               <th>№ Заказа</th>
               <th>Дата создания</th>
               <th>Наименование поставщика</th>
