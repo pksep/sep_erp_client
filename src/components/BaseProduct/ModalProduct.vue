@@ -51,7 +51,7 @@
             </YButton>
           </div>
           <Specification
-            title="Спецификация Изделия"
+            title="Спецификация"
             class="short-information__specification"
             :isShortInformation="true"
             :key="state.selectedProduct.id"

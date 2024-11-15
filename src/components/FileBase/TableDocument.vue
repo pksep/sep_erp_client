@@ -5,7 +5,7 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="5%">№</th>
+            <th class="table-yui-kit__th colored" width="4%">№</th>
             <th class="table-yui-kit__th colored" width="27%">Файлы</th>
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
@@ -108,7 +108,7 @@ const checkAll = (val: boolean | null): void => {
   Object.keys(state.checked).map(key => (state.checked[key] = val));
 };
 
-const getCheckAll = (arr: boolean[]): boolean => arr.every(val => val === true);
+const getCheckAll = (arr: boolean[]): boolean => arr.every(val => val);
 
 const setDocs = (doc, val: boolean): void => {
   state.checked[doc.id] = val;
@@ -207,6 +207,11 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
   text-align: start;
 }
 
+
+table.table-yui-kit th.table-yui-kit__th:last-child {
+    padding: 0;
+}
+
 .table-document {
   display: grid;
   gap: 10px;
@@ -224,6 +229,7 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
 }
 
 .table-document__checkbox {
+  margin: 0;
   padding: 0;
 }
 </style>

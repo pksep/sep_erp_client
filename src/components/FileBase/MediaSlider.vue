@@ -2,7 +2,6 @@
   <div class="slider" v-if="state.files.length">
     <div class="slider__btn-left" @click="swapMedia('l')">
       <YIcon name="chevron-left" />
-      <!-- &#8592; -->
     </div>
     <div class="slider__picture" v-if="state.file">
       <picture v-if="state.file?.type == 'img'">
@@ -22,7 +21,6 @@
     </div>
     <div class="slider__btn-right" @click="swapMedia('r')">
       <YIcon name="chevron-right" />
-      <!-- &#8594; -->
     </div>
   </div>
 </template>
@@ -122,6 +120,7 @@ onMounted(async () => {
 .slider__picture {
   align-self: center;
   border-radius: 5.39px;
+  cursor: zoom-in;
   width: 100%;
   height: auto;
 }
