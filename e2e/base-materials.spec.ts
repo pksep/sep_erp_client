@@ -1,23 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { optionalResponse } from './utils/wait-optional-request';
+import exp from 'constants';
+import { promises } from 'dns';
 
-test.setTimeout(25000);
+test.setTimeout(20000);
 
 let searchTypeMaterial;
 let searchSubtypeMaterial;
 let searchMaterial;
 
+let resultPostTypeMaterial;
+let resultPostSubtypeMaterial;
+let resultPostMaterial;
+
+let resultGetSubtypeMaterial;
+let resultGetMaterial;
+let resultGetMaterialInclude;
+
 test.describe('Base materials', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.getByLabel('Пароль').fill('54321');
-    await page.waitForTimeout(2000);
-    await page.getByRole('button', { name: 'Войти' }).click();
-    await page.waitForTimeout(2000);
-    await page.getByRole('list').getByText('База материалов').click();
-    await expect(page).toHaveURL('/basematerial');
-    await page.waitForLoadState('domcontentloaded');
-
     searchTypeMaterial = await page
       .locator('.typeMaterial tbody')
       .filter({ hasText: 'Тип (Тип профиля заготовки)' })
@@ -29,6 +30,34 @@ test.describe('Base materials', () => {
     searchMaterial = await page
       .locator('.material tbody')
       .getByPlaceholder('Поиск по наименованиям');
+
+    resultPostTypeMaterial = page.waitForResponse(
+      '/api/material/pagination/type-material'
+    );
+    resultPostSubtypeMaterial = page.waitForResponse(
+      '/api/material/pagination/subtype-materials'
+    );
+    resultPostMaterial = page.waitForResponse(
+      '/api/material/material/pagination'
+    );
+
+    resultGetMaterial = page.waitForResponse(
+      /api\/material\/material\/get\/\d+\/true/
+    );
+    resultGetMaterialInclude = page.waitForResponse(
+      /api\/material\/material\/include/
+    );
+
+    await page.goto('/');
+    await page.getByLabel('Пароль').fill('54321');
+    await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: 'Войти' }).click();
+    await page.waitForTimeout(2000);
+    await page.getByRole('list').getByText('База материалов').click();
+    expect((await resultPostTypeMaterial).status()).toBe(201);
+    expect((await resultPostSubtypeMaterial).status()).toBe(201);
+    expect((await resultPostMaterial).status()).toBe(201);
+    await expect(page).toHaveURL('/basematerial');
   });
 
   test('PW3 Проверка отображения элементов на странице', async ({ page }) => {
@@ -325,36 +354,28 @@ test.describe('Base materials', () => {
     }
   });
 
-  test('PW9!! Создания материала', async ({ page }) => {
-    // TODO: необходимо добавить проверки по статус коду
-    // /api/material/type-material
-    // /api/material/subtype-material/all
-    // Ожидаемый статус 200
+  test.only('PW9!! Создания материала', async ({ page }) => {
+    const searchTypeMaterial = await page
+      .locator('.type tbody')
+      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
+      .getByPlaceholder('Поиск по ');
+    const searchSubtypeMaterial = await page
+      .locator('.subtypeMaterial tbody')
+      .filter({ hasText: 'Подтип (Материал заготовки)' })
+      .getByPlaceholder('Поиск по ');
 
-    // TODO2: Уведомление об успешности операции всплывает даже если мы создает одинаковые материалы.
+    await page.getByRole('button', { name: 'Создать', exact: true }).click();
 
-    // TODO3: Логическое завершение теста.
+    await page.waitForURL('http://dev.npoamotiv.ru/material/add/create/0');
 
-    await page.route('**/*', async route => {
-      const response = await route.continue();
-      if (response) {
-        console.log(
-          `Запрос к: ${route.request().url()} - Статус: ${response.status()}`
-        );
-        expect(response.status()).toBe(200);
-      } else {
-        console.log(`Запрос к: ${route.request().url()} - Ответ не получен`);
-      }
-    });
-
-    await Promise.all([
-      page.waitForURL('http://dev.npoamotiv.ru/material/add/create/0'),
-
-      await page.getByRole('button', { name: 'Создать', exact: true }).click()
-    ]);
+    expect((await resultPostTypeMaterial).status()).toBe(201);
+    expect(
+      (
+        await page.waitForResponse('/api/material/subtype-material/all')
+      ).status()
+    ).toBe(200);
 
     await page.locator('h3', { hasText: 'Создать материал' }).isVisible();
-
     const currentUrl = await page.url();
     expect(currentUrl).toBe('http://dev.npoamotiv.ru/material/add/create/0');
 
@@ -362,16 +383,9 @@ test.describe('Base materials', () => {
       .locator('textarea')
       .fill('На далекой планете, при свете костра...');
     await page.getByLabel('Выделить').check();
-
-    const searchTypeMaterial = await page.getByPlaceholder(
-      'Поиск по 33 наименованиям'
-    );
     await searchTypeMaterial.fill('Тестовый тип материала');
     await searchTypeMaterial.press('Enter');
 
-    const searchSubtypeMaterial = await page.getByPlaceholder(
-      'Поиск по 159 наименованиям'
-    );
     await searchSubtypeMaterial.fill('Тестовый подтип');
     await searchSubtypeMaterial.press('Enter');
 
@@ -379,18 +393,35 @@ test.describe('Base materials', () => {
       .getByRole('cell', { name: 'Тестовый тип материала' })
       .nth(1)
       .click();
+
     await page.getByRole('cell', { name: 'Тестовый подтип' }).nth(1).click();
+    resultGetSubtypeMaterial = page.waitForResponse(
+      /\/api\/material\/typematerialid\/\d+/
+    );
+    expect((await resultGetSubtypeMaterial).status()).toBe(200);
 
-    await page.getByRole('textbox').first().fill('Тестовый материал');
-
-    await page.waitForTimeout(1000);
-    await page.pause();
+    await page.getByRole('textbox').first().fill('Тестовый материал1');
 
     await page.getByRole('button', { name: 'Сохранить' }).click();
 
+    const [checkNameMaterial, createNewMaterial] = await Promise.all([
+      page.waitForResponse('/api/material/name/check'),
+      page.waitForResponse('/api/material/material/')
+    ]);
+
+    expect((await checkNameMaterial).status()).toBe(201);
+    expect((await createNewMaterial).status()).toBe(201);
+
     const successMessage = await page.locator('.success-message');
     await expect(successMessage).toBeVisible();
-    await expect(successMessage).toHaveText('Успешно');
+    await expect(successMessage).toHaveText('УспешноУспешно!');
+
+    expect((await resultPostTypeMaterial).status()).toBe(201);
+    expect((await resultPostSubtypeMaterial).status()).toBe(201);
+    expect((await resultPostMaterial).status()).toBe(201);
+
+    await page.waitForLoadState('domcontentloaded');
+    await page.waitForURL('http://dev.npoamotiv.ru/basematerial');
 
     const currentUrlAfter = await page.url();
     expect(currentUrlAfter).toBe('http://dev.npoamotiv.ru/basematerial');
@@ -400,11 +431,16 @@ test.describe('Base materials', () => {
     await searchTypeMaterial.fill('Тестовый тип материала');
     await searchTypeMaterial.press('Enter');
 
+    expect((await resultPostTypeMaterial).status()).toBe(201);
+
     await page
       .locator('.typeMaterial')
       .getByText('Тестовый тип материала')
       .nth(0)
       .click();
+
+    expect((await resultPostSubtypeMaterial).status()).toBe(201);
+    expect((await resultPostMaterial).status()).toBe(201);
 
     await page
       .locator('.subtypeMaterial')
@@ -412,10 +448,10 @@ test.describe('Base materials', () => {
       .nth(0)
       .click();
 
-    await page.pause();
-
     await searchSubtypeMaterial.fill('Криокапсула');
     await searchSubtypeMaterial.press('Enter');
+
+    expect((await resultPostSubtypeMaterial).status()).toBe(201);
 
     await page
       .locator('.subtypeMaterial')
@@ -423,29 +459,31 @@ test.describe('Base materials', () => {
       .nth(0)
       .click();
 
+    expect((await resultPostMaterial).status()).toBe(201);
+
+    await page.locator('.material').getByText('Жидкий азот').nth(0).click();
+
     await searchMaterial.fill('Жидкий азот');
     await searchMaterial.press('Enter');
+
+    expect((await resultPostMaterial).status()).toBe(201);
 
     await page.locator('.material').getByText('Жидкий азот').nth(0).click();
   });
 
-  test.only('PW11!! Провека работы поиска в таблицах', async ({ page }) => {
-    test.slow();
-
-    await searchMaterial.fill('Резинометаллическое кольцо М6 (USIT)');
+  test('PW11!! Провека работы поиска в таблицах', async ({ page }) => {
+    await searchMaterial.fill('"Счастливый" подопечный');
     await searchMaterial.press('Enter');
 
-    const resultGetMaterial = page.waitForResponse(
-      /api\/material\/material\/get\/\d+\/true/
-    );
-
-    const resultGetMaterialInclude = page.waitForResponse(
-      /api\/material\/material\/include/
+    await page.waitForResponse(
+      response =>
+        response.url().includes('/api/material/material/pagination') &&
+        response.status() === 201
     );
 
     await page
       .locator('.material')
-      .getByText('Резинометаллическое кольцо М6 (USIT)')
+      .getByText('"Счастливый" подопечный')
       .nth(0)
       .click();
 
