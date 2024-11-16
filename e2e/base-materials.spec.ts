@@ -368,7 +368,6 @@ test.describe('Base materials', () => {
 
     await page.waitForURL('http://dev.npoamotiv.ru/material/add/create/0');
 
-    expect((await resultPostTypeMaterial).status()).toBe(201);
     expect(
       (
         await page.waitForResponse('/api/material/subtype-material/all')
@@ -382,12 +381,15 @@ test.describe('Base materials', () => {
     await page
       .locator('textarea')
       .fill('На далекой планете, при свете костра...');
-    await page.getByLabel('Выделить').check();
     await searchTypeMaterial.fill('Тестовый тип материала');
     await searchTypeMaterial.press('Enter');
 
     await searchSubtypeMaterial.fill('Тестовый подтип');
     await searchSubtypeMaterial.press('Enter');
+
+    await page.getByLabel('Выделить').check();
+
+    expect((await resultPostTypeMaterial).status()).toBe(201);
 
     await page
       .getByRole('cell', { name: 'Тестовый тип материала' })
