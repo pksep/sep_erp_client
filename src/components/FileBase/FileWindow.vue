@@ -223,3 +223,6 @@ onMounted(async (): Promise<void> => {
   padding-right: 9px;
 }
 </style>
+
+<style>
+</style>

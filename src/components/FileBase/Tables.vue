@@ -82,11 +82,6 @@ const keySearch = str => {
 </script>
 
 <style scoped>
-div.table-yui-kit__border {
-  overflow: clip;
-  margin-bottom: 0 !important;
-}
-
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
