@@ -29,7 +29,7 @@
           Выбрать
         </button>
 
-        <input
+        <!-- <input
           type="text"
           v-model="state.nameCustomProduct"
           v-if="
@@ -39,19 +39,21 @@
           @blur="checkDesignationUniq"
           placeholder="Введите название изделия"
           style="width: 200px"
-        />
-        <label for="is_custom_product">Кастомное изделие ?:</label>
-        <input
-          :disabled="route.params.edit === 'true' && state.isCustomProduct"
-          id="is_custom_product"
-          type="checkbox"
-          @change="
-            () => {
-              state.isSwitchedProduct = true;
-            }
-          "
-          v-model="state.isCustomProduct"
-        />
+        /> -->
+        <span v-if="state.selectProductId">
+          <label for="is_custom_product">Кастомное изделие ?:</label>
+          <input
+            :disabled="route.params.edit === 'true' && state.isCustomProduct"
+            id="is_custom_product"
+            type="checkbox"
+            @change="
+              () => {
+                state.isSwitchedProduct = true;
+              }
+            "
+            v-model="state.isCustomProduct"
+          />
+        </span>
 
         <span>Количество:</span>
         <input
@@ -376,8 +378,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
-import { IzdType } from '@sep-erp-server/zod-shared';
-import { sha256 } from 'js-sha256';
+import { IzdType, openInNewTab } from '@sep-erp-server/zod-shared';
+// import { sha256 } from 'js-sha256';
 import {
   eSelectSpan,
   dateToTimestampFormat,
@@ -420,13 +422,14 @@ const state = reactive({
   keyGenerateBuyer: random(1, 999),
   documentsData: [],
 
-  date_order: dateToTimestampFormat(new Date()),
-  date_shipments: dateToTimestampFormat(new Date()),
+  date_order: dateToTimestampFormat(`${new Date()}`),
+  date_shipments: dateToTimestampFormat(`${new Date()}`),
   kol: 1,
   bron: false,
   base: '',
   buyer: 0,
   selectProduct: null,
+  selectProductId: Number(route.params.id) || null,
   description: '',
   nameCustomProduct: '',
   list_cbed_detal: [],
@@ -467,15 +470,16 @@ watch(
 watch(
   () => state.isCustomProduct,
   async val => {
-    state.kol = 1;
     if (val) {
-      state.selectProduct = null;
+      openInNewTab(`/product/edit/true/${state.selectProductId}`);
     } else {
-      if (state.isSwitchedProduct) {
-        state.list_cbed_detal = [];
-        state.list_hidden_cbed_detal = [];
-      }
+      state.selectProductId = null;
     }
+
+    state.kol = 1;
+    state.selectProduct = null;
+    state.list_cbed_detal = [];
+    state.list_hidden_cbed_detal = [];
     await nextTick();
     state.changeKol = false;
   }
@@ -553,6 +557,7 @@ const unmount_product = async product => {
   }
 
   state.kol = 1;
+  state.selectProductId = product.id;
   state.selectProduct = product;
   state.changeKol = false;
   state.loader = false;
@@ -603,28 +608,30 @@ const returnObj = () => {
   if (!buyer || !buyer.length) return 'нет';
   return buyer[0]?.name || 'нет';
 };
-const checkDesignationUniq = async () => {
-  if (state.nameCustomProduct === '-') {
-    state.idWithThisDesignation = 0;
-    return;
-  }
-  const hash = sha256(state.nameCustomProduct);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisDesignation = state.hashObjet[hash];
-  } else {
-    const result = await productStore.checkDesignationUniq(
-      state.nameCustomProduct
-    );
-    state.idWithThisDesignation = result;
-    state.hashObjet[hash] = result;
-  }
-  if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
-};
+
+// const checkDesignationUniq = async () => {
+//   if (state.nameCustomProduct === '-') {
+//     state.idWithThisDesignation = 0;
+//     return;
+//   }
+//   const hash = sha256(state.nameCustomProduct);
+//   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+//     state.idWithThisDesignation = state.hashObjet[hash];
+//   } else {
+//     const result = await productStore.checkDesignationUniq(
+//       state.nameCustomProduct
+//     );
+//     state.idWithThisDesignation = result;
+//     state.hashObjet[hash] = result;
+//   }
+//   if (
+//     state.idWithThisDesignation !== Number(route.params.id) &&
+//     state.idWithThisDesignation
+//   ) {
+//     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+//   }
+// };
+
 const printPage = () => {
   state.tablebody = true;
 };
@@ -676,7 +683,7 @@ const editVariable = async () => {
   state.description = state.getOneShipments.description;
 };
 
-const updateData = async (id = route.params.id) => {
+const updateData = async (id = Number(route.params.id)) => {
   const shipments = await shipmentsStore.fetchAllShipmentsById({
     id,
     light: true
