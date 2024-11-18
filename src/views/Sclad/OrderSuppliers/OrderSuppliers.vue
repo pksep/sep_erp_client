@@ -445,6 +445,9 @@ onMounted(async () => {
 .tooltiptext {
   margin-top: 40px;
 }
+.fixed_table_10 {
+  z-index: 2;
+}
 
 .scroll-table {
   user-select: none;
