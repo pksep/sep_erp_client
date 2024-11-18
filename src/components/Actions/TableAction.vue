@@ -750,6 +750,8 @@ defineExpose({
 .scroll-table {
   width: 80%;
   height: 80vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
 .scroll-table > table {
   width: 100%;
