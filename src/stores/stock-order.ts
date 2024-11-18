@@ -42,7 +42,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllStockOrders(result);
+      this.addAllStockOrdersPagination(result);
     },
     async fetchAllStockOrdersPagination({
       archive = false,
@@ -156,6 +156,10 @@ export const useStockOrderStore = defineStore('stock-order', {
     },
     clearStockOrders() {
       this._stockOrders = [];
+    },
+    addAllStockOrdersPagination(stockOrders) {
+      this._stockOrders = this._stockOrders.concat(stockOrders.rows);
+      this._stockOrdersCount = stockOrders.rows.length ? stockOrders.count : 0;
     },
     addAllStockOrders(stockOrders) {
       if (stockOrders?.rows) {
