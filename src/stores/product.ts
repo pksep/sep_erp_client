@@ -229,7 +229,7 @@ export const useProductStore = defineStore('product', {
      * @returns
      */
     async getAllChildrensListProduct(data) {
-      const res = await Reqi(`api/product/recursive_childrens`, {
+      const res = await Reqi(`api/product/recursive-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',

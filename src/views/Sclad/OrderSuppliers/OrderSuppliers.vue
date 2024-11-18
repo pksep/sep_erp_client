@@ -118,7 +118,7 @@
           </tr>
           <tr
             v-if="item.type === ActionObjectTypes.stock_order"
-            class="td-row"
+            :class="{ 'td-row': true, archived: item.ban }"
             @click="openWorkers(item)"
           >
             <td class="center">
@@ -451,5 +451,9 @@ onMounted(async () => {
   width: 100%;
   height: 80vh;
   overflow-y: scroll;
+}
+
+.archived {
+  background-color: rgb(255 39 39 / 62%);
 }
 </style>
