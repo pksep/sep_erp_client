@@ -70,19 +70,21 @@ div.filters {
 }
 
 button.filters__btn {
-  --text-black: #181818;
-  --grey7: #DEDEDE;
+  --color-text: #181818;
+  --base-border: #DEDEDE;
+  --active: var(--blue1)
   cursor: pointer;
   background-color: var(--white);
-  color: var(--text-black);
-  border: 1px solid var(--grey7);
+  color: var(--color-text);
+  border: 1px solid var(--base-border);
   border-radius: 15px;
   height: inherit;
+  font-size: 14px;
   padding: 8px 10px;
   &:hover,
   &.active {
-      color: var(--blue1);
-      border-color: var(--blue1);
+      color: var(--active);
+      border-color: var(--active);
   }
 }
 </style>
