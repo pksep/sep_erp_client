@@ -55,9 +55,3 @@ onMounted(async () => {
   }
 });
 </script>
-
-<style scoped>
-button {
-    height: 0;
-}
-</style>
