@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { optionalResponse } from './utils/wait-optional-request';
 import exp from 'constants';
 import { promises } from 'dns';
+import { only } from 'node:test';
 
 test.setTimeout(20000);
 
@@ -304,7 +305,7 @@ test.describe('Base materials', () => {
     });
   });
 
-  test.only('PW8!! Проверка переключения свитчера и обновления данных в таблицах', async ({
+  test('PW8!! Проверка переключения свитчера и обновления данных в таблицах', async ({
     page
   }) => {
     // TODO: Необходимо добавить проверку полученных статусов с трех запросов.
@@ -321,16 +322,11 @@ test.describe('Base materials', () => {
       'Расходные материалы',
       'Все'
     ];
+    await page.pause();
 
-    const getTableData = async (selector: string) => {
-      const rows = await page.locator(`${selector} tbody tr`);
-      const rowCount = await rows.count();
-      const data = [];
-      for (let i = 0; i < rowCount; i++) {
-        const rowData = await rows.nth(i).innerText();
-        data.push(rowData);
-      }
-      return data;
+    const getFirstRowData = async (selector: string) => {
+      const firstRow = await page.locator(`${selector} tbody tr`).first();
+      return await firstRow.innerText();
     };
 
     const tables = [
@@ -341,10 +337,12 @@ test.describe('Base materials', () => {
 
     for (const name of switcherItems) {
       await page.locator('.type-issue').getByText(name).click();
-      await page.waitForTimeout(1000);
+      expect((await resultPostTypeMaterial).status()).toBe(201);
+      expect((await resultPostSubtypeMaterial).status()).toBe(201);
+      expect((await resultPostMaterial).status()).toBe(201);
 
       const tableData = await Promise.all(
-        tables.map(table => getTableData(table.selector))
+        tables.map(table => getFirstRowData(table.selector))
       );
 
       console.log(`Данные для свитчера "${name}":`);
@@ -354,7 +352,7 @@ test.describe('Base materials', () => {
     }
   });
 
-  test('PW9!! Создания материала', async ({ page }) => {
+  test.only('PW9!! Создания материала', async ({ page }) => {
     // TODO: Разобраться почему тест провалился и ошибка на 44 строке.
     const searchTypeMaterial = await page
       .locator('.type tbody')
