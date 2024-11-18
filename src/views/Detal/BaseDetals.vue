@@ -61,16 +61,17 @@
   <YDialog
     class="detailsdb-dialog"
     :open="state.dialogOpen"
-    width="606px"
     height="260px"
     @close="state.dialogOpen = false"
   >
     <template v-for="element in createDialogElements" :key="element.text">
-      <RouterLink :to="element.href">
+      <RouterLink class="detailsdb-dialog__link" :to="element.href">
         <YCard class="detailsdb-dialog__card">
           <YIcon
-            class="detailsdb-dialog__icon"
-            :class="{ assembly: element.icon === 'base-of-assembly-units' }"
+            :class="[
+              `detailsdb-dialog__icon`,
+              { assembly: element.icon === 'base-of-assembly-units' }
+            ]"
             :name="element.icon"
             color="#77A6FF"
           />
@@ -114,7 +115,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude, ActionObjectTypes } from '@sep-erp-server/zod-shared';
-import BanDialog from '@/UI/BanDialog'
+import BanDialog from '@/UI/BanDialog';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -125,17 +126,17 @@ const router = useRouter();
 const createDialogElements = [
   {
     text: 'Изделие',
-    icon: 'baseDetail',
+    icon: 'base-detail',
     href: '/createproduct'
   },
   {
     text: 'Сборочную единицу',
-    icon: 'baseOfAssemblyUnits',
+    icon: 'base-of-assembly-units',
     href: '/cbed/create'
   },
   {
     text: 'Деталь',
-    icon: 'baseDetail',
+    icon: 'base-detail',
     href: '/detal/add'
   }
 ];
@@ -359,6 +360,10 @@ const banned = async () => {
   background: #f8f8f9;
 }
 
+:global(.dialog-yui-kit__dialog-content) {
+  gap: 20px;
+}
+
 .detailsdb__title {
   margin: 8px 0 15px;
   font-size: 18px;
@@ -380,10 +385,18 @@ const banned = async () => {
   justify-content: flex-end;
 }
 
+.detailsdb-dialog__link {
+  &:first-child {
+    margin-left: 24px;
+  }
+  &:last-child {
+    margin-right: 24px;
+  }
+}
+
 .detailsdb-dialog__card {
   width: 162px;
   height: 140px;
-  margin-right: 20px;
 }
 
 .detailsdb-dialog__icon {
@@ -391,7 +404,7 @@ const banned = async () => {
   height: 40px;
   margin-right: 5px;
   &.assembly {
-    width: 58px;
+    width: 50px;
   }
 }
 </style>

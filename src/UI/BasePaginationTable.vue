@@ -14,11 +14,15 @@
         </span>
       </span>
     </div>
-    <div :class="`base-pagination-table ${props.type}`" @scroll="e => nextTick(() => callPagination(e))" ref="scroll">
+    <div
+      :class="`base-pagination-table ${props.type}`"
+      @scroll="e => nextTick(() => callPagination(e))"
+      ref="scroll"
+    >
       <h3>{{ props.title }}</h3>
       <MiniLoader v-if="state.loader" />
       <div class="base-pagination-table__wrapper">
-        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }" >
+        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <slot name="header"></slot>
@@ -88,16 +92,15 @@ watch(
   }
 );
 
-const scroll = ref(null)
+const scroll = ref(null);
 
 const scrollToTop = (): void => {
-    if (!scroll.value) return;
-    scroll.value.scrollTop = 0
-}
-
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
 
 const clearFilters = (str: string = ''): void => {
-  scrollToTop()
+  scrollToTop();
   emit('clearAllItemsMutation');
   state.isScrolling = false;
   state.searchData = str;
@@ -117,9 +120,9 @@ const updateData = async (): Promise<void> => {
   state.loader = false;
 };
 
-const keySearch = async (str: string):Promise<void> => {
+const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
-  clearFilters(str)
+  clearFilters(str);
   await updateData();
   state.loader = false;
 };
@@ -149,15 +152,14 @@ const callPagination = (event: Event): void => {
 
 onMounted(async () => {
   state.loader = true;
-  clearFilters('')
+  clearFilters('');
   await updateData();
   state.loader = false;
 });
 
 defineExpose({
-    clearFilters
-})
-
+  clearFilters
+});
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
@@ -186,7 +188,7 @@ defineExpose({
   justify-items: center;
   background: white;
   border-radius: 10px;
-  height: 60vh;
+  height: 59vh;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
   align-content: start;
@@ -201,6 +203,7 @@ defineExpose({
 
 div.table-yui-kit__border {
   margin-top: 0;
+  height: 51.5vh;
   margin-left: 12px;
   margin-right: 6px;
   margin-bottom: 12px;

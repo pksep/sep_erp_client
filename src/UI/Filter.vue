@@ -71,20 +71,23 @@ div.filters {
 
 button.filters__btn {
   --color-text: #181818;
-  --base-border: #DEDEDE;
-  --active: var(--blue1)
+  --base-border: #dedede;
+  --active: var(--blue1);
   cursor: pointer;
   background-color: var(--white);
   color: var(--color-text);
-  border: 1px solid var(--base-border);
+  border: 1px solid;
+  border-color: var(--base-border);
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   border-radius: 15px;
+  outline: 0;
   height: inherit;
   font-size: 14px;
   padding: 8px 10px;
   &:hover,
   &.active {
-      color: var(--active);
-      border-color: var(--active);
+    color: var(--active);
+    border-color: var(--active);
   }
 }
 </style>
