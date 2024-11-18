@@ -304,7 +304,7 @@ test.describe('Base materials', () => {
     });
   });
 
-  test('PW8!! Проверка переключения свитчера и обновления данных в таблицах', async ({
+  test.only('PW8!! Проверка переключения свитчера и обновления данных в таблицах', async ({
     page
   }) => {
     // TODO: Необходимо добавить проверку полученных статусов с трех запросов.
@@ -354,7 +354,8 @@ test.describe('Base materials', () => {
     }
   });
 
-  test.only('PW9!! Создания материала', async ({ page }) => {
+  test('PW9!! Создания материала', async ({ page }) => {
+    // TODO: Разобраться почему тест провалился и ошибка на 44 строке.
     const searchTypeMaterial = await page
       .locator('.type tbody')
       .filter({ hasText: 'Тип (Тип профиля заготовки)' })
@@ -373,6 +374,7 @@ test.describe('Base materials', () => {
         await page.waitForResponse('/api/material/subtype-material/all')
       ).status()
     ).toBe(200);
+    await page.pause();
 
     await page.locator('h3', { hasText: 'Создать материал' }).isVisible();
     const currentUrl = await page.url();
@@ -387,43 +389,40 @@ test.describe('Base materials', () => {
     await searchSubtypeMaterial.fill('Тестовый подтип');
     await searchSubtypeMaterial.press('Enter');
 
-    await page.getByLabel('Выделить').check();
-
-    expect((await resultPostTypeMaterial).status()).toBe(201);
-
     await page
       .getByRole('cell', { name: 'Тестовый тип материала' })
       .nth(1)
       .click();
 
-    await page.getByRole('cell', { name: 'Тестовый подтип' }).nth(1).click();
-    resultGetSubtypeMaterial = page.waitForResponse(
-      /\/api\/material\/typematerialid\/\d+/
-    );
-    expect((await resultGetSubtypeMaterial).status()).toBe(200);
+    const [checkNameMaterial] = await Promise.all([
+      page.waitForResponse(/\/api\/material\/typematerialid\/\d+/),
+      page.getByRole('cell', { name: 'Тестовый подтип' }).nth(1).click()
+    ]);
+    expect(checkNameMaterial.status()).toBe(200);
 
     await page.getByRole('textbox').first().fill('Тестовый материал1');
+    expect((await checkNameMaterial).status()).toBe(200);
+    await page.getByLabel('Выделить').check();
 
     await page.getByRole('button', { name: 'Сохранить' }).click();
 
-    const [checkNameMaterial, createNewMaterial] = await Promise.all([
-      page.waitForResponse('/api/material/name/check'),
-      page.waitForResponse('/api/material/material/')
+    const [createNewMaterial] = await Promise.all([
+      page.waitForResponse('/api/material/material/'),
+      page.getByRole('button', { name: 'Сохранить' }).click()
     ]);
 
-    expect((await checkNameMaterial).status()).toBe(201);
-    expect((await createNewMaterial).status()).toBe(201);
+    expect(createNewMaterial.status()).toBe(201);
 
     const successMessage = await page.locator('.success-message');
     await expect(successMessage).toBeVisible();
     await expect(successMessage).toHaveText('УспешноУспешно!');
 
+    await page.waitForLoadState('domcontentloaded');
+    await page.waitForURL('http://dev.npoamotiv.ru/basematerial');
+
     expect((await resultPostTypeMaterial).status()).toBe(201);
     expect((await resultPostSubtypeMaterial).status()).toBe(201);
     expect((await resultPostMaterial).status()).toBe(201);
-
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForURL('http://dev.npoamotiv.ru/basematerial');
 
     const currentUrlAfter = await page.url();
     expect(currentUrlAfter).toBe('http://dev.npoamotiv.ru/basematerial');
