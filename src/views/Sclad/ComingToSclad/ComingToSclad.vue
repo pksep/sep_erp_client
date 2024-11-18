@@ -37,7 +37,7 @@
           </tbody>
           <tbody>
             <tr
-              class="td-row"
+              :class="{ 'td-row': true }"
               v-for="(waybill, inx) of state.getAllWaybills"
               @dblclick="
                 e =>
@@ -393,5 +393,9 @@ onMounted(() => {
 
 .tooltip:hover .tooltiptext {
   visibility: visible;
+}
+
+.archived {
+  background-color: rgba(130, 35, 35, 0.618);
 }
 </style>

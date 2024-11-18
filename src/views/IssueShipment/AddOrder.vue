@@ -466,7 +466,8 @@ watch(
 
 watch(
   () => state.isCustomProduct,
-  val => {
+  async val => {
+    state.kol = 1;
     if (val) {
       state.selectProduct = null;
     } else {
@@ -475,6 +476,8 @@ watch(
         state.list_hidden_cbed_detal = [];
       }
     }
+    await nextTick();
+    state.changeKol = false;
   }
 );
 

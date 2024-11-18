@@ -249,7 +249,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns
      */
     async getAllChildrensListCbed(data) {
-      const res = await Reqi(`api/cbed/recursive_childrens`, {
+      const res = await Reqi(`api/cbed/recursive-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
