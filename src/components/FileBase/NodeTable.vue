@@ -173,6 +173,9 @@ const setProvider = (provider, e) => {
   max-height: 68vh;
   border-radius: 5px;
   background: white;
+  &:has(.node-table__no-accessory) {
+      align-items: center;
+  }
   & .node-table__btns {
     margin-top: 0.625rem;
     justify-self: end;
@@ -268,7 +271,6 @@ summary.details-yui-kit__summary {
   list-style: none;
   background: #f9fbff;
   border-radius: 5px;
-  margin-bottom: 0.625rem;
   color: #6498ec;
   &:hover {
     cursor: pointer;

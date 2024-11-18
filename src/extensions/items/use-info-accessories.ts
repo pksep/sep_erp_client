@@ -21,7 +21,7 @@ export const useAccessories = ({ entries, functions }) => [
     name: 'Деталь',
     entries: entries.file.detals,
     tableColumns: [
-      { title: 'Артикул', data: 'designation' },
+      { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
     ],
     clickFn: (e: Event, detal: any): HTMLElement => functions.detals(parentElement(e), detal)
