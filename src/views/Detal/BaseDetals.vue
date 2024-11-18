@@ -2,7 +2,7 @@
   <main class="detailsdb">
     <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <FilterDetal @unmount="unmountFilterParams" />
+      <Filter @unmount="unmountFilterParams" />
     </div>
     <section class="detailsdb__tables">
       <TableProduct
@@ -24,7 +24,7 @@
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
-      <YButton size="small" @click="openBanDialog">
+      <YButton size="small" @click="state.dialogOpen = true">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
@@ -103,7 +103,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
-import FilterDetal from '@/components/BaseDetal/FilterDetal';
+import Filter from '@/UI/Filter';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import TableCbed from '@/components/CbEd/TableCbed';

@@ -1,10 +1,7 @@
 <template>
   <div class="filters">
-    <YButton
-      class="filters__btn"
-      :class="{ active: state.isSortedByAttention }"
-      type="secondary"
-      size="small"
+    <button
+      :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
@@ -13,12 +10,9 @@
       "
     >
       Сортировать по отметке
-    </YButton>
-    <YButton
-      class="filters__btn"
-      type="secondary"
-      size="small"
-      :class="{ active: state.isSortedByDate }"
+    </button>
+    <button
+      :class="[`filters__btn`, { active: state.isSortedByDate }]"
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
@@ -27,12 +21,9 @@
       "
     >
       Сортировать по дате создания
-    </YButton>
-    <YButton
-      class="filters__btn"
-      type="secondary"
-      size="small"
-      :class="{ active: state.isSortedByOwn }"
+    </button>
+    <button
+      :class="[`filters__btn`, { active: state.isSortedByOwn }]"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
@@ -41,16 +32,7 @@
       "
     >
       Показать мои
-    </YButton>
-    <YButton
-      class="filters__btn"
-      type="ghost"
-      size="small"
-      :disabled="!state.isClear"
-      @click="clearFilters"
-    >
-      Сбросить
-    </YButton>
+    </button>
   </div>
 </template>
 
@@ -62,8 +44,7 @@ const emits = defineEmits(['unmount']);
 const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
-  isSortedByOwn: false,
-  isClear: false
+  isSortedByOwn: false
 });
 
 watch(
@@ -79,13 +60,6 @@ watch(
   },
   { deep: true }
 );
-
-const clearFilters = () => {
-  state.isSortedByAttention = false;
-  state.isSortedByDate = false;
-  state.isSortedByOwn = false;
-  state.isClear = false;
-};
 </script>
 
 <style scoped>
@@ -95,21 +69,20 @@ div.filters {
   column-gap: 10px;
 }
 
-button.filters__btn:not(:last-child) {
-  background-color: white;
+button.filters__btn {
+  --text-black: #181818;
+  --grey7: #DEDEDE;
+  cursor: pointer;
+  background-color: var(--white);
+  color: var(--text-black);
+  border: 1px solid var(--grey7);
+  border-radius: 15px;
+  height: inherit;
+  padding: 8px 10px;
+  &:hover,
   &.active {
-    background-color: #ecf3ff;
+      color: var(--blue1);
+      border-color: var(--blue1);
   }
-}
-
-button.filters__btn:last-child {
-  &:disabled {
-    background-color: #f5f5f5;
-    color: #757d8a;
-  }
-}
-
-button.ghost-yui-kit {
-  background-color: white;
 }
 </style>
