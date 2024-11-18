@@ -3,16 +3,25 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" :is-show-detal="false" />
+    <SelectObject
+      @unmount="unmountSelectObject"
+      ref="selectObjectRef"
+      :is-show-detal="false"
+    />
 
     <div class="table_block">
       <ShipmentList
+        ref="shipmentListRef"
         :modelsInclude="[IzdType.cbed, IzdType.product]"
         @unmount_set="toSetOrders"
         @update_data="clearAllAssemble"
         @unmount_set_work="toSetOrdersAss"
       />
-      <div class="table-scroll" style="margin-left: 5px">
+      <div
+        class="scroll-table"
+        style="margin-left: 5px"
+        @scroll="callPagination"
+      >
         <table id="tablebody">
           <thead>
             <tr class="fixed_table_85">
@@ -20,7 +29,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th1')"
                   @change="thToggleShow('th1')"
                 />№
@@ -29,7 +38,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th2')"
                   @change="thToggleShow('th2')"
                 />Изображение
@@ -38,7 +47,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th3')"
                   @change="thToggleShow('th3')"
                 />Тип
@@ -47,7 +56,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')"
                 />Обозначение
@@ -56,7 +65,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th5')"
                   @change="thToggleShow('th5')"
                 />Наименование
@@ -65,7 +74,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th6')"
                   @change="thToggleShow('th6')"
                 />Заказано
@@ -74,7 +83,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th7')"
                   @change="thToggleShow('th7')"
                 />Дата план. отгрузки
@@ -83,7 +92,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')"
                 />Заказы
@@ -92,7 +101,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')"
                 />Потребность по заказам покупателя/склада
@@ -101,7 +110,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th10')"
                   @change="thToggleShow('th10')"
                 />Дефицит с уч. мин. остатка
@@ -110,7 +119,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th11')"
                   @change="thToggleShow('th11')"
                 />Кол-во на складе
@@ -119,7 +128,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th12')"
                   @change="thToggleShow('th12')"
                 />Операции
@@ -128,7 +137,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th13')"
                   @change="thToggleShow('th13')"
                 />Готовность в %
@@ -137,7 +146,7 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th14')"
                   @change="thToggleShow('th14')"
                 />Редактировать
@@ -146,14 +155,14 @@
                 <input
                   type="checkbox"
                   id="checbox_th"
-                  v-if="state.starting_print"
+                  v-if="state.startingPrint"
                   :checked="showOrHiddenTh('th15')"
                   @change="thToggleShow('th15')"
                 />
                 <unicon
                   name="check"
                   fill="royalblue"
-                  v-if="!state.seleciton_tr.length"
+                  v-if="!state.selecitonTr.length"
                   @click="selectAllObject('add')"
                 />
                 <unicon
@@ -301,8 +310,8 @@
       <div class="btn-control out-btn-control wh_70p">
         <button
           class="btn-small"
-          v-if="!state.starting_print"
-          @click="state.starting_print = true"
+          v-if="!state.startingPrint"
+          @click="state.startingPrint = true"
         >
           Выбрать столбцы для печати
         </button>
@@ -324,11 +333,7 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
+
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -338,15 +343,17 @@
     />
 
     <ModalCbed
-      :id="state.open_cbed"
+      :id="state.openCbed"
       :key="state.cbedModalKey"
-      v-if="state.open_cbed"
+      v-if="state.openCbed"
     />
+
     <ModalProduct
-      :id="state.parametrs_product"
+      :id="state.parametrsProduct"
       :key="state.productModalKey"
-      v-if="state.parametrs_product"
+      v-if="state.parametrsProduct"
     />
+
     <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :acess="state.hasAcess"
@@ -354,15 +361,17 @@
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
     />
+
     <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
-      :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
+      :text="'Перенести ' + state.selecitonTr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmountPromt"
     />
+
     <ModalOperationPath
       @unmount="unmountOperationPath"
-      :assembleId="state.assemble_props.id"
+      :assembleId="state.assembleProps.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
     />
@@ -378,7 +387,6 @@ import { showMessage } from '@/utils/';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDescription from '@/UI/ModalDescription';
@@ -387,7 +395,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { onMounted, reactive, computed, onBeforeUnmount, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
@@ -395,63 +403,57 @@ import {
   EntityTypes,
   eSelectSpan,
   IzdType,
-  moreMinusNum,
-  statusWorkings
+  moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const state = reactive({
-  assembles: [],
-  descriptionKey: null,
-  description: '',
-  itemFiles: [],
-  keyWhenModalGenerateFileOpen: random(1, 999),
+  currentPage: 0,
+  searchString: '',
   cbedIds: [],
   productIds: [],
   parentData: {
     parentType: null,
     parentId: null
   },
-  operation_stack: [],
+
+  descriptionKey: null,
+  description: '',
 
   idForSchipment: null,
   typeForShipment: null,
 
   shipmentKey: null,
-  assemblyWorkings: [],
 
   loader: false,
-
-  statusWorkings: statusWorkings,
 
   span: null,
   selectAssembly: null,
 
-  open_cbed: null,
+  openCbed: null,
   cbedModalKey: null,
 
-  parametrs_product: null,
+  parametrsProduct: null,
   productModalKey: null,
-
-  sort_type: 'all',
 
   WorkersForIzdArr: [],
   WorkersForIzdKey: 0,
   WorkersForIzdIzd: null,
 
-  seleciton_tr: [],
+  selecitonTr: [],
   promtKeys: 0,
 
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
-  assemble_props: null,
+  assembleProps: null,
 
-  hide_ths_print: ['th8', 'th9', 'th12', 'th14'],
-  starting_print: false,
+  startingPrint: false,
   getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -463,19 +465,15 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
+const shipmentListRef = ref(null);
+const selectObjectRef = ref(null);
+
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
-
-watch(
-  () => state.sort_type,
-  function (val) {
-    assembleStore.sortAssemblyType(val);
-  }
-);
 
 const unmountOperationPath = async (assemble: any): Promise<void> => {
   if (assemble?.id) {
@@ -484,21 +482,28 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
 };
 
 const unmountSelectObject = async (data: any): Promise<void> => {
-  if (!data) {
-    state.loader = true;
-    assembleStore.breackFIlterAssembl();
-    state.loader = false;
-    return;
+  state.cbedIds = [];
+  state.productIds = [];
+  assembleStore.clearAssemble();
+  clearPaginationData();
+
+  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
+    state.parentData = {
+      parentType: null,
+      parentId: null
+    };
+    await updateData();
+    return null;
   }
 
   const { select_type, obj } = data;
-
   state.loader = true;
+  shipmentListRef.value.clearFilter();
   state.parentData = {
-    parentId: obj.id,
-    parentType: select_type
+    parentType: select_type,
+    parentId: obj.id
   };
-  await filterDataByParent();
+  await updateData();
   state.loader = false;
 };
 
@@ -507,12 +512,12 @@ const unmountPromt = async (isOk: boolean): Promise<void> => {
 
   if (isOk) {
     state.loader = true;
-    for (const item of state.seleciton_tr) {
+    for (const item of state.selecitonTr) {
       await assembleStore.fetchAssemblyDelete(item.id);
     }
   }
 
-  state.seleciton_tr = [];
+  state.selecitonTr = [];
   setAllItemTr();
   state.loader = false;
 };
@@ -520,8 +525,8 @@ const unmountPromt = async (isOk: boolean): Promise<void> => {
 const selectAllObject = (actions: string): void => {
   const items_td = document.querySelectorAll('#tablebody .checkbox_block');
 
-  if (actions === 'add') state.seleciton_tr = state.getAssembles;
-  else state.seleciton_tr = [];
+  if (actions === 'add') state.selecitonTr = state.getAssembles;
+  else state.selecitonTr = [];
 
   items_td.forEach(el => {
     if (actions === 'add') el.classList.add('checkbox_block_select');
@@ -551,7 +556,20 @@ const getNeeds = (assembly: any): number => {
     : cbed.shipments_kolvo;
 };
 
-const keySearch = (str: string): void => assembleStore.sortAssemply(str);
+const keySearch = async str => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  if (state.cbedIds.length || state.productIds.length) {
+    shipmentListRef.value.clearFilter();
+  }
+
+  state.cbedIds = [];
+  state.productIds = [];
+  clearPaginationData();
+  state.searchString = str || '';
+  await updateData();
+  state.loader = false;
+};
 
 const showOperationLength = (obj: any): void =>
   obj?.tech_process?.operations?.length || 0;
@@ -571,7 +589,7 @@ const printPage = () => {
     font_size: '10pt'
   });
 
-  state.starting_print = false;
+  state.startingPrint = false;
 };
 
 const exportToExcel = async (): Promise<void> => {
@@ -594,37 +612,48 @@ const exportToExcel = async (): Promise<void> => {
 const moreMinNull = (num: number): number => moreMinusNum(num);
 
 const toSetOrders = async (shipments: any): Promise<void> => {
-  state.cbedIds = shipments.cbed_ids;
-  state.productIds = [shipments.product_id];
-  await filterDataByParent();
+  state.loader = true;
+  if (state.parentData.parentId) {
+    state.parentData = {
+      parentType: null,
+      parentId: null
+    };
+    await selectObjectRef.value.clearObject();
+  }
+
+  await clearAllAssemble({
+    cbed_ids: shipments.cbed_ids,
+    product_ids: [shipments.product_id]
+  });
+  state.loader = false;
+};
+
+const toSetOrdersAss = async (work: any): Promise<void> => {
+  state.loader = true;
+  if (state.parentData.parentId) {
+    state.parentData = {
+      parentType: null,
+      parentId: null
+    };
+    await selectObjectRef.value.clearObject();
+  }
+  await clearAllAssemble({
+    cbed_ids: work.cbed_ids,
+    product_ids: work.product_ids
+  });
+  state.loader = false;
 };
 
 const openIzd = (ass: any): boolean => {
   const id = ass.cbed.id;
   if (!id) return false;
   if (ass.type_izd === ActionObjectTypes.cbed) {
-    state.open_cbed = id;
+    state.openCbed = id;
     state.cbedModalKey = random(1, 999);
   } else {
-    state.parametrs_product = id;
+    state.parametrsProduct = id;
     state.productModalKey = random(1, 999);
   }
-};
-
-const filterDataByParent = async (): Promise<void> => {
-  state.loader = true;
-  await assembleStore.fetchAssemblyByParent({
-    parentData: state.parentData,
-    cbedIds: state.cbedIds,
-    productIds: state.productIds
-  });
-  state.loader = false;
-};
-
-const toSetOrdersAss = async (work: any): Promise<void> => {
-  state.cbedIds = work.cbed_ids;
-  state.productIds = work.product_ids;
-  await filterDataByParent();
 };
 
 const returnShipmentsDateModal = (
@@ -642,15 +671,15 @@ const returnShipmentsDateModal = (
 const selectItem = (el, obj): void => {
   el.classList.toggle('checkbox_block_select');
 
-  state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== obj);
+  state.selecitonTr = state.selecitonTr.filter(el => el.id !== obj);
 
   let find = false;
-  for (const item of state.seleciton_tr) {
+  for (const item of state.selecitonTr) {
     if (item.id === obj.id) find = true;
   }
 
-  if (find) state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== obj);
-  else if (!find || !state.seleciton_tr.length) state.seleciton_tr.push(obj);
+  if (find) state.selecitonTr = state.selecitonTr.filter(el => el.id !== obj);
+  else if (!find || !state.selecitonTr.length) state.selecitonTr.push(obj);
 };
 
 const toArchive = () => {
@@ -660,22 +689,70 @@ const toArchive = () => {
 const openOperationPath = (assemble: any): void => {
   if (!assemble?.tech_process?.operations)
     return showMessage('', 'Нет Технологической операции или операций! ', 'w');
-  state.assemble_props = assemble;
+  state.assembleProps = assemble;
   state.keyOperationPathModal = random(1, 999);
   state.showOperationPathModal = true;
 };
 
-const clearAllAssemble = async (): Promise<void> => {
+const updateData = async () => {
+  state.loader = true;
+  await assembleStore.fetchAssembleScladPagination({
+    page: state.currentPage,
+    parentData: state.parentData,
+    productIds: state.productIds,
+    cbedIds: state.cbedIds,
+    searchString: state.searchString
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.currentPage = 0;
+  state.searchString = '';
+};
+
+const clearAllAssemble = async (data?: any): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+  state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
+  state.productIds = data?.product_ids?.length ? data.product_ids : [];
+  clearPaginationData();
+  await updateData();
   state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.getAssembles.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getAssemblesCount,
+    allFilesLength: state.getAssembles.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
 };
 
 onMounted(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
-  await assembleStore.fetchAssemble();
+  clearPaginationData();
+  await updateData();
+  state.loader = false;
+});
+
+onBeforeUnmount(async () => {
+  state.loader = true;
+  assembleStore.clearAssemble();
   state.loader = false;
 });
 </script>
@@ -697,5 +774,18 @@ onMounted(async () => {
 td {
   width: 100px;
   word-break: break-all;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>
