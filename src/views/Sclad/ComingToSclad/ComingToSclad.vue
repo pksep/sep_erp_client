@@ -37,7 +37,7 @@
           </tbody>
           <tbody>
             <tr
-              class="td-row"
+              :class="{ 'td-row': true }"
               v-for="(waybill, inx) of state.getAllWaybills"
               @dblclick="
                 e =>
@@ -354,5 +354,9 @@ onMounted(() => {
 .table-scroll {
   max-height: 660px;
   overflow: auto;
+}
+
+.archived {
+  background-color: rgba(130, 35, 35, 0.618);
 }
 </style>

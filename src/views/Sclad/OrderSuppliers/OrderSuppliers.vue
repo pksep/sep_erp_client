@@ -29,7 +29,7 @@
       >
         <table>
           <thead>
-            <tr class="fixed_table_10">
+            <tr class="fixed_table">
               <th>№ Заказа</th>
               <th>Дата создания</th>
               <th>Наименование поставщика</th>
@@ -121,7 +121,10 @@
 
           <!-- Workers-->
           <tbody v-for="work of state.getStockOrders" :key="work">
-            <tr class="td-row" @click="openWorkers(work)">
+            <tr
+              :class="{ 'td-row': true, archived: work.ban }"
+              @click="openWorkers(work)"
+            >
               <td class="center">
                 {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
               </td>
@@ -433,5 +436,9 @@ onMounted(async () => {
   height: 90vh;
   max-height: 650px;
   overflow-y: scroll;
+}
+
+.archived {
+  background-color: rgb(255 39 39 / 62%);
 }
 </style>
