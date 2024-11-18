@@ -203,7 +203,7 @@ defineExpose({
 
 div.table-yui-kit__border {
   margin-top: 0;
-  height: 51.5vh;
+  min-height: 51.5vh;
   margin-left: 12px;
   margin-right: 6px;
   margin-bottom: 12px;

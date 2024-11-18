@@ -404,7 +404,7 @@ const banned = async () => {
   height: 40px;
   margin-right: 5px;
   &.assembly {
-    width: 50px;
+    width: 58.2px;
   }
 }
 </style>
