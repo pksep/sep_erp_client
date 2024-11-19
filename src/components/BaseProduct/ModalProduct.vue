@@ -12,10 +12,12 @@
               >Наименование:
             </span>
             <span>{{ state.selectedProduct.name }}</span>
+            <YCopyIcon :content="state.selectedProduct.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title">Артикул: </span>
             <span>{{ state.selectedProduct.articl }}</span>
+            <YCopyIcon :content="state.selectedProduct.articl" />
           </div>
           <h4
             v-if="state.selectedProduct.documents.length"
@@ -109,12 +111,12 @@
               Описание / Примечание
             </h4>
             <YTextarea
-              class="short-information__textarea"
+              class="initial"
               maxlength="250"
               disabled
               title="Описание"
               placeholder="Введите примечание"
-              :value="state.selectedProduct.description"
+              v-model="state.selectedProduct.description"
             />
           </div>
           <div class="short-information__btns-last">

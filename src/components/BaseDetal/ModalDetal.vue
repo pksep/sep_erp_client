@@ -15,12 +15,14 @@
               >Наименование:
             </span>
             <span>{{ state.getOneSelectDetal.name }}</span>
+            <YCopyIcon :content="state.getOneSelectDetal.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title">
               Обозначение:
             </span>
             <span> {{ state.getOneSelectDetal.designation }}</span>
+            <YCopyIcon :content="state.getOneSelectDetal.designation" />
           </div>
           <h4
             v-if="state.getOneSelectDetal.documents.length"
@@ -133,12 +135,12 @@
               Описание / Примечание
             </h4>
             <YTextarea
-              class="short-information__textarea"
+              class="initial"
               maxlength="250"
               disabled
               title="Описание"
               placeholder="Введите примечание"
-              :value="state.getOneSelectDetal.description"
+              v-model="state.getOneSelectDetal.description"
             />
           </div>
           <div class="short-information__btns-last">

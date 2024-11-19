@@ -12,6 +12,7 @@
               >Наименование:
             </span>
             <span>{{ state.selectedCbEd.name }}</span>
+            <YCopyIcon :content="state.selectedCbEd.name" />
           </div>
 
           <div class="short-information__information">
@@ -19,6 +20,7 @@
               Обозначение:
             </span>
             <span> {{ state.selectedCbEd.designation }}</span>
+            <YCopyIcon :content="state.selectedCbEd.designation" />
           </div>
           <h4
             v-if="state.selectedCbEd.documents.length"
@@ -116,12 +118,12 @@
               Описание / Примечание
             </h4>
             <YTextarea
-              class="short-information__textarea"
+              class="initial"
               maxlength="250"
               disabled
               title="Описание"
               placeholder="Введите примечание"
-              :value="state.selectedCbEd.description"
+              v-model="state.selectedCbEd.description"
             />
           </div>
           <div class="short-information__btns-last">
