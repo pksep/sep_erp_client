@@ -64,13 +64,19 @@
                   <td class="center">{{ state.shipments?.product?.name }}</td>
                   <td
                     class="center"
-                    @click="openComplectation(state.shipments.list_cbed_detal)"
+                    @click="openComplectation(state.shipments)"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       class="link_img"
                       atl="Показать"
-                      v-if="state.shipments.list_cbed_detal"
+                      v-if="
+                        organiseListToFormat({
+                          kol: state.shipments.kol,
+                          listCbed: state.shipments?.product?.listCbed,
+                          listDetal: state.shipments?.product?.listDetal
+                        }).length
+                      "
                     />
                     <p v-else>Нет комплектации</p>
                   </td>
@@ -114,10 +120,7 @@
               <tbody v-if="state.childrens && state.childrens.length">
                 <tr v-for="sh of state.childrens" :key="sh">
                   <td class="center">{{ sh?.product?.name }}</td>
-                  <td
-                    class="center"
-                    @click="openComplectation(sh.list_cbed_detal)"
-                  >
+                  <td class="center" @click="openComplectation(sh)">
                     <img
                       src="@/assets/img/link.jpg"
                       class="link_img"
@@ -206,9 +209,9 @@
         </div>
       </div>
       <ModalKomplect
-        v-if="state.parametrs_komplect"
+        v-if="state.selectShipment?.id"
         :key="state.komplect_generate_key"
-        :parametrs="state.parametrs_komplect"
+        :shipment-id="state.selectShipment?.id"
         :change_complect="props.change_complect"
       />
       <ModalAddFile
@@ -256,7 +259,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   dateToFormat,
-  dateToTimestampFormat
+  dateToTimestampFormat,
+  organiseListToFormat
 } from '@sep-erp-server/zod-shared';
 import { IModalShComlitProps } from './interfaces/interfaces';
 
@@ -303,6 +307,7 @@ const state = reactive({
   transport: '',
   childrens: [],
   lastFormData: null,
+  selectShipment: null,
   documentsData: [],
   table_document_key: random(10, 999),
   date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
@@ -368,9 +373,9 @@ const update = () => {
   state.fabric_number = state.shipments?.product?.designation;
 };
 
-const openComplectation = komplect => {
+const openComplectation = shipment => {
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = komplect;
+  state.selectShipment = shipment;
 };
 
 const selectUser = type => {

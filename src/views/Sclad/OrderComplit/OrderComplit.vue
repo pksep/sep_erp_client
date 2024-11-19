@@ -98,11 +98,12 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
+
     <ModalKomplect
-      v-if="state.parametrs_komplect"
+      v-if="state.selectShipment?.id"
       :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
-      :shipments="state.select_shipments"
+      :shipment-id="state.selectShipment?.id"
+      :shipments="state.selectShipment"
     />
     <ModalShComlitUpdate
       v-if="state.selected_complit"
@@ -135,7 +136,7 @@ const shipmentsStore = useShipmentStore();
 const state = reactive({
   showShipmentModal: false,
   shipmentKey: random(1, 999),
-  select_shipments: null,
+  selectShipment: null,
   loader: false,
   isScrolling: false,
   tr: null,
@@ -146,7 +147,6 @@ const state = reactive({
   descriptionKey: random(1, 999),
   description: '',
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   shipment_key: random(1, 999),
@@ -206,11 +206,8 @@ const setComplit = (complit, e) => {
 };
 
 const openComplectation = sh => {
-  if (!sh || !sh.list_cbed_detal) return false;
-
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = sh.list_cbed_detal;
-  state.select_shipments = sh;
+  state.selectShipment = sh[0];
 };
 
 const openComplitModal = sh_complit => {

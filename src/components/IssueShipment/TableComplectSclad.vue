@@ -162,9 +162,9 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalKomplect
-      v-if="state.parametrs_komplect"
+      v-if="state.selectShipments?.id"
       :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
+      :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
     />
     <ModalShipments
@@ -227,7 +227,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
@@ -337,10 +336,7 @@ const dateDifferenceHandle = (date1, date2) => {
 };
 
 const openComplectation = sh => {
-  if (!sh.list_cbed_detal) return false;
-
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = sh.list_cbed_detal;
   state.selectShipments = sh;
 };
 

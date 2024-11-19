@@ -98,7 +98,13 @@
               src="@/assets/img/link.jpg"
               class="link_img"
               atl="Показать"
-              v-if="shipments.list_cbed_detal"
+              v-if="
+                organiseListToFormat({
+                  kol: shipments.kol,
+                  listCbed: shipments.product?.listCbed,
+                  listDetal: shipments.product?.listDetal
+                }).length
+              "
             />
             <p v-else>Нет комплектации</p>
           </td>
@@ -208,9 +214,9 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalKomplect
-      v-if="state.parametrs_komplect"
+      v-if="state.selectShipments?.id"
       :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
+      :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
     />
     <ModalShipments
@@ -228,7 +234,8 @@ import {
   eSelectSpan,
   dateDifference,
   shipmentsNullOne,
-  dateToFormat
+  dateToFormat,
+  organiseListToFormat
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -258,7 +265,6 @@ const state = reactive({
   tr: null,
   description_show: false,
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
@@ -347,12 +353,18 @@ const dateDifferenceHandle = (date1, date2) => {
   return dateDifference(date1, date2);
 };
 
-const openComplectation = sh => {
-  if (!sh.list_cbed_detal) return false;
+const openComplectation = shipments => {
+  if (
+    !organiseListToFormat({
+      kol: shipments.kol,
+      listCbed: shipments.product?.listCbed,
+      listDetal: shipments.product?.listDetal
+    })
+  )
+    return false;
 
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = sh.list_cbed_detal;
-  state.selectShipments = sh;
+  state.selectShipments = shipments;
 };
 
 const openDocuments = async shipments => {

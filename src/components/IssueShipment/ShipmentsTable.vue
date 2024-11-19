@@ -171,9 +171,9 @@
     />
 
     <ModalKomplect
-      v-if="state.parametrs_komplect"
+      v-if="state.selectShipments"
       :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
+      :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
     />
 
@@ -232,7 +232,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
@@ -405,21 +404,7 @@ const daysToGo = (isoDateString: string) => {
 };
 
 const openComplectation = async sh => {
-  state.loader = true;
-  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
-    id: sh.id,
-    attributes: ['list_cbed_detal']
-  });
-  state.loader = false;
-  if (!list_cbed_detal)
-    return showMessage(
-      '',
-      'Не удалось получить комплектацию задачи на отгрузку',
-      'w'
-    );
-
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = list_cbed_detal;
   state.selectShipments = sh;
 };
 

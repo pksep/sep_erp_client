@@ -71,15 +71,18 @@
                   <!-- Наименование изделия -->
                   <td class="center">{{ sh.kol }}</td>
                   <!-- Кол-во -->
-                  <td
-                    class="center"
-                    @click="openComplectation(sh.list_cbed_detal)"
-                  >
+                  <td class="center" @click="openComplectation(sh)">
                     <img
                       src="@/assets/img/link.jpg"
                       class="link_img"
                       atl="Показать"
-                      v-if="sh.list_cbed_detal"
+                      v-if="
+                        organiseListToFormat({
+                          kol: sh.kol,
+                          listCbed: sh?.product?.listCbed,
+                          listDetal: sh?.product?.listDetal
+                        }).length
+                      "
                     />
                     <p v-else>Нет комплектации</p>
                   </td>
@@ -191,10 +194,9 @@
         </div>
       </div>
       <ModalKomplect
-        v-if="state.parametrs_komplect"
+        v-if="state.selectShipment"
         :key="state.komplect_generate_key"
-        :parametrs="state.parametrs_komplect"
-        :change_complect="state.change_complect"
+        :shipment-id="state.selectShipment?.id"
       />
       <ModalAddFile
         :parametrs="state.docFiles"
@@ -242,7 +244,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { differencesShipments, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  differencesShipments,
+  dateToFormat,
+  organiseListToFormat
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -261,13 +267,13 @@ const state = reactive({
   showModalFiles: false,
   isChangeFolderFile: false,
   formData: new FormData(),
-  change_complect: null,
   parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
 
   child: [],
+  selectShipment: null,
 
   number_complit: '',
   date_shipments: new Date().toLocaleDateString('ru-RU'),
@@ -352,8 +358,6 @@ const file_unmount = e => {
 
 const childrenSord = async id => {
   try {
-    state.list_cbed_detal = [];
-
     const result = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
@@ -361,8 +365,6 @@ const childrenSord = async id => {
 
     if (!result) return destroyModalF();
     shipmentsStore.setOneShipment(result);
-    if (result.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
 
     const ship_id_for_children = result.parent_id || result.id;
 
@@ -413,9 +415,9 @@ const combackComplit = async () => {
   return destroyModalF();
 };
 
-const openComplectation = komplect => {
+const openComplectation = shipment => {
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = komplect;
+  state.selectShipment = shipment;
 };
 
 const selectUser = type => {
