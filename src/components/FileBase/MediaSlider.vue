@@ -12,7 +12,6 @@ const sliderRef = ref<InstanceType<typeof YSlider> | null>(null);
 
 const changeSlide = (id: number): void => {
   const index = state.files.findIndex(e => e.id === id);
-  console.log(state.files);
   sliderRef.value?.setSlide(index);
 };
 
