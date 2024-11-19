@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 import {
   GetIncludeProductDto,
   GetOneProductDto,
@@ -185,8 +186,11 @@ export const useProductStore = defineStore('product', {
       const res = await Req(`api/product/${id}`, {
         method: 'DELETE'
       });
-      if (!res.ok) return false;
-
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
       this.deleteProductById(id);
       return result;
@@ -208,7 +212,7 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     /**
-     * 
+     *
      * @param {*} data = {
      * 	product_id: number;
         is_appended_materials?: boolean;
