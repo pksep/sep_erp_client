@@ -30,6 +30,14 @@
             v-if="state.selectedCbEd.documents.length"
             :data="state.selectedCbEd.documents"
             :key="state.selectedCbEd.documents"
+            ref="mediaSliderRef"
+          />
+          <TableDocument
+            title="Документы"
+            :documents="state.selectedCbEd.documents"
+            :key="state.selectedCbEd.id"
+            class="short-information__document"
+            :changeSlide="changeSlide"
           />
           <div class="short-information__btns">
             <YButton
@@ -103,12 +111,6 @@
               </div>
             </div>
           </div>
-          <TableDocument
-            title="Документы"
-            :documents="state.selectedCbEd.documents"
-            :key="state.selectedCbEd.id"
-            class="short-information__document"
-          />
           <div class="short-information__category">
             <h4 class="short-information__category-title">
               Описание / Примечание
@@ -157,7 +159,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { onMounted, reactive, watchEffect } from 'vue';
+import { onMounted, reactive, ref, watchEffect } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import {
@@ -192,6 +194,8 @@ const state = reactive({
   techProcessIsShow: false,
   techProcessKey: random(10, 999)
 });
+
+const mediaSliderRef = ref(null);
 
 const openInNewTabHandle = () => {
   openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
@@ -269,6 +273,10 @@ onMounted(async () => {
     state.listDetal = state.selectedCbEd.listDetal;
   if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 });
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 </script>
 
 <style scoped>

@@ -27,6 +27,14 @@
             v-if="state.selectedProduct.documents.length"
             :data="state.selectedProduct.documents"
             :key="state.selectedProduct.documents"
+            ref="mediaSliderRef"
+          />
+          <TableDocument
+            title="Документы"
+            :documents="state.selectedProduct.documents"
+            :key="state.selectedProduct.id"
+            class="short-information__document"
+            :changeSlide="changeSlide"
           />
           <div class="short-information__btns">
             <YButton
@@ -96,12 +104,6 @@
               </div>
             </div>
           </div>
-          <TableDocument
-            title="Документы"
-            :documents="state.selectedProduct.documents"
-            :key="state.selectedProduct.id"
-            class="short-information__document"
-          />
           <div class="short-information__category">
             <h4 class="short-information__category-title">
               Описание / Примечание
@@ -149,7 +151,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { onMounted, reactive, watchEffect } from 'vue';
+import { onMounted, reactive, ref, watchEffect } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import {
@@ -184,6 +186,8 @@ const state = reactive({
   techProcessKey: null,
   techProcessID: null
 });
+
+const mediaSliderRef = ref(null);
 
 const unmount_tech_process = tp => {
   if (!tp?.id) return false;
@@ -247,6 +251,10 @@ onMounted(async () => {
   if (state.selectedProduct.listCbed)
     state.listCbed = state.selectedProduct.listCbed;
 });
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 </script>
 
 <style scoped>

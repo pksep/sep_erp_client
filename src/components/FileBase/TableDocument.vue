@@ -23,6 +23,7 @@
             v-for="(doc, inx) in state.sortDocuments"
             :key="doc"
             @dblclick="openDocs()"
+            @click="() => props.changeSlide?.(doc.id)"
           >
             <td class="table-yui-kit__td">
               {{ inx + 1 }}
@@ -207,9 +208,8 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
   text-align: start;
 }
 
-
 table.table-yui-kit th.table-yui-kit__th:last-child {
-    padding: 0;
+  padding: 0;
 }
 
 .table-document {

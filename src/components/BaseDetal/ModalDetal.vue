@@ -35,6 +35,14 @@
             "
             :data="state.getOneSelectDetal.documents"
             :key="state.getOneSelectDetal.documents"
+            ref="mediaSliderRef"
+          />
+          <TableDocument
+            title="Документы"
+            :documents="state.getOneSelectDetal.documents"
+            :key="state.getOneSelectDetal.id"
+            class="short-information__document"
+            :changeSlide="changeSlide"
           />
           <div class="short-information__btns">
             <YButton
@@ -62,7 +70,6 @@
               <YIcon name="external-link" />
             </YButton>
           </div>
-
           <div class="short-information__category">
             <h4 class="short-information__category-title">Характеристики</h4>
             <div class="short-information__characteristic-border">
@@ -121,12 +128,6 @@
               </div>
             </div>
           </div>
-          <TableDocument
-            title="Документы"
-            :documents="state.getOneSelectDetal.documents"
-            :key="state.getOneSelectDetal.id"
-            class="short-information__document"
-          />
           <div class="short-information__category">
             <h4 class="short-information__category-title">
               Описание / Примечание
@@ -181,7 +182,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import {
   IzdType,
@@ -224,6 +225,8 @@ const state = reactive({
     () => detalStore.getOneSelectDetal.workpiece_characterization
   )
 });
+
+const mediaSliderRef = ref(null);
 
 const unmount_tech_process = async tp => {
   if (!tp?.id) return false;
@@ -304,6 +307,10 @@ onMounted(async () => {
 
   state.loader = false;
 });
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 </script>
 
 <style scoped>
