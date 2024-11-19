@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <h3>Комплектация заказа {{ props.shipments?.number_order }}</h3>
         <div>
-          <table>
+          <!-- <table>
             <thead>
               <tr>
                 <th>№</th>
@@ -54,8 +54,15 @@
                 </td>
               </tr>
             </tbody>
-          </table>
-
+          </table> -->
+          <TableSpetification
+            :listCbed="state.listCbed"
+            :listDetal="state.listDetal"
+            :listPokDet="state.listPokDet"
+            :materialList="state.materialList"
+            :izd="state.selectProduct"
+            :type_izd="'izd'"
+          />
           <PrintComplet
             :shipments="props.shipments"
             v-if="state.print_show"
@@ -96,6 +103,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
+import TableSpetification from '@/components/CbEd/TableSptification';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const authStore = useAuthStore();

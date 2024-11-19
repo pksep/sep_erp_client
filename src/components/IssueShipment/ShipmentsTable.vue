@@ -169,12 +169,14 @@
       v-if="state.itemFiles !== null"
       :key="state.keyWhenModalGenerateFileOpen"
     />
+
     <ModalKomplect
       v-if="state.parametrs_komplect"
       :key="state.komplect_generate_key"
       :parametrs="state.parametrs_komplect"
       :shipments="state.selectShipments"
     />
+
     <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.show_modal_shipments && state.selectShipments.id"

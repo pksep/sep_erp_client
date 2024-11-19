@@ -40,6 +40,7 @@
           placeholder="Введите название изделия"
           style="width: 200px"
         /> -->
+        <!-- {{ console.log(state.listCbed, 'hello') }} -->
         <span v-if="state.selectProductId">
           <label for="is_custom_product">Кастомное изделие ?:</label>
           <input
@@ -54,26 +55,22 @@
             v-model="state.isCustomProduct"
           />
         </span>
-
-        <span>Количество:</span>
-        <input
-          type="number"
-          min="1"
-          v-model="state.kol"
-          :disabled="state.isCustomProduct"
-        />
-        <button
-          v-if="
-            state.hasAcess &&
-            state.changeKol &&
-            (route.params?.edit !== 'true' ||
-              state.getOneShipments?.kol !== state.kol)
-          "
-          class="btn-add"
-          @click="changeKolStart"
-        >
-          Применить изменения
-        </button>
+        <span v-if="state.selectProductId">
+          <span>Количество:</span>
+          <input type="number" min="1" v-model="state.kol" />
+          <button
+            v-if="
+              state.hasAcess &&
+              state.changeKol &&
+              (route.params?.edit !== 'true' ||
+                state.getOneShipments?.kol !== state.kol)
+            "
+            class="btn-add"
+            @click="changeKolStart"
+          >
+            Применить изменения
+          </button>
+        </span>
       </p>
 
       <p class="p_flex">
@@ -109,107 +106,18 @@
     </div>
 
     <div class="table_block">
-      <div>
-        <h3>Комплектация изделия</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>№</th>
-              <th>Тип</th>
-              <th>Обозначением</th>
-              <th style="width: 400px">Наименование СБ или детали</th>
-              <th>Кол-во</th>
-            </tr>
-          </thead>
-
-          <tbody v-for="(obj, inx) of state.list_cbed_detal" :key="obj">
-            <tr
-              style="position: relative"
-              class="td-row"
-              @click="
-                e => {
-                  selectTr(inx, (e.target as HTMLElement).parentElement);
-                }
-              "
-            >
-              <td>{{ inx + 1 }}</td>
-              <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-              <td>{{ obj.obj.designation }}</td>
-              <td @dblclick="showInformIzdel(obj.obj.id, obj.type)">
-                {{ obj.obj.name }}
-              </td>
-
-              <td class="center">
-                <input
-                  type="number"
-                  :disabled="!state.isCustomProduct"
-                  :value="obj.kol"
-                  class="input_kol center"
-                  min="1"
-                  @change="
-                    e =>
-                      editKolVo(
-                        inx,
-                        (e.target as HTMLInputElement).value,
-                        state.list_cbed_detal
-                      )
-                  "
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="btn-control" v-if="state.hasAcess && state.isCustomProduct">
-          <button
-            class="btn-small btn-add"
-            v-if="state.tr"
-            @click="updateKolvo"
-          >
-            Обновить спетификацию
-          </button>
-          <button class="btn-small" @click="deleteCbEdDetal">Удалить</button>
-          <button class="btn-small" @click="addCbEdDetal">
-            Добавить СБ/деталь
-          </button>
-        </div>
-
-        <!-- Комплектация -->
-        <div class="scroll-table">
-          <div
-            class="card"
-            @click="state.showAllComplect = !state.showAllComplect"
-          >
-            {{ state.showAllComplect ? 'Закрыть' : 'Открыть' }} спетификацию
-            Задачи на отгрузку
-          </div>
-          <table v-if="state.showAllComplect">
-            <thead>
-              <tr>
-                <th>№</th>
-                <th>Тип</th>
-                <th>Обозначение</th>
-                <th style="width: 400px">Наименование СБ или детали</th>
-                <th>Кол-во</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(obj, inx) of state.list_hidden_cbed_detal"
-                :key="obj"
-                class="td-row"
-              >
-                <td>{{ inx + 1 }}</td>
-                <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-                <td>{{ obj.obj.designation }}</td>
-                <td @click="showInformIzdel(obj.obj.id, obj.type)">
-                  {{ obj.obj.name }}
-                </td>
-                <td class="center">{{ obj.kol }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="specification">
+        <h3>Комплектация</h3>
+        <TableSpetification
+          :listCbed="state.listCbed"
+          :listDetal="state.listDetal"
+          :listPokDet="state.listPokDet"
+          :materialList="state.materialList"
+          :izd="state.selectProduct"
+          :type_izd="'izd'"
+        />
       </div>
+
       <div>
         <h3>Примечание</h3>
         <textarea maxlength="250" v-model="state.description"></textarea>
@@ -303,12 +211,6 @@
       :key="state.keyProductModal"
       @unmount="unmount_product"
     />
-    <ModalBaseProductAll
-      v-if="state.showModalDetalCb"
-      :key="state.keyModalDetalCb"
-      :enum="'two'"
-      @unmount="responseDetalCb"
-    />
     <ModalProduct
       :id="state.parametrsProduct"
       :key="state.productModalKey"
@@ -370,18 +272,20 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
+// import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
+import TableSpetification from '@/components/CbEd/TableSptification';
 import { useShipmentStore } from '@/stores/shipments';
-import { IzdType, openInNewTab } from '@sep-erp-server/zod-shared';
-// import { sha256 } from 'js-sha256';
 import {
-  eSelectSpan,
+  // IzdType,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+import {
   dateToTimestampFormat,
   dateToFormat,
   sliceName
@@ -401,10 +305,15 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   hashObjet: {},
   showModalDetalCb: false,
-  keyModalDetalCb: random(1, 999),
+  // keyModalDetalCb: random(1, 999),
   isChangeFolderFile: false,
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
+
+  materialList: [],
+  listPokDet: [],
+  listDetal: [],
+  listCbed: [],
 
   loader: false,
 
@@ -432,8 +341,8 @@ const state = reactive({
   selectProductId: Number(route.params.id) || null,
   description: '',
   nameCustomProduct: '',
-  list_cbed_detal: [],
-  list_hidden_cbed_detal: [],
+  // list_cbed_detal: [],
+  // list_hidden_cbed_detal: [],
   isCustomProduct: false,
   parametrsProduct: false,
   productModalKey: random(1, 999),
@@ -473,15 +382,19 @@ watch(
     if (val) {
       openInNewTab(`/product/edit/true/${state.selectProductId}`);
     } else {
-      state.selectProductId = null;
+      // state.selectProduct = null;
+      // state.listCbed = [];
+      // state.listDetal = [];
+      // state.listPokDet = [];
+      // state.materialList = [];
     }
 
-    state.kol = 1;
-    state.selectProduct = null;
-    state.list_cbed_detal = [];
-    state.list_hidden_cbed_detal = [];
-    await nextTick();
-    state.changeKol = false;
+    // state.kol = 1;
+
+    // state.list_cbed_detal = [];
+    // state.list_hidden_cbed_detal = [];
+    // await nextTick();
+    // state.changeKol = false;
   }
 );
 
@@ -512,49 +425,56 @@ const unmount_filemodal = res => {
 const unmount_print = () => {
   state.tablebody = false;
 };
-const organiseListCbedDetal = (obj: any, type: IzdType) => {
-  return {
-    type: type,
-    obj: {
-      id: obj.id,
-      name: obj.name,
-      designation: obj.designation
-    },
-    kol: obj.quantity
-  };
-};
+
+// const organiseListCbedDetal = (obj: any, type: IzdType) => {
+//   return {
+//     type: type,
+//     obj: {
+//       id: obj.id,
+//       name: obj.name,
+//       designation: obj.designation
+//     },
+//     kol: obj.quantity
+//   };
+// };
+
 const unmount_product = async product => {
   if (!product) return 0;
-  state.isCustomProduct = false;
-  state.list_cbed_detal = [];
+  // state.isCustomProduct = false;
+  // state.list_cbed_detal = [];
   state.loader = true;
   if (route.params.edit === 'true' && state.isCustomProduct) {
     state.isSwitchedProduct = true;
   }
-  for (const listCbedItem of product.listCbed) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(listCbedItem, IzdType.cbed)
-    );
-  }
-  const cbedDetalCopy = state.list_cbed_detal.slice(0);
-  state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
-    {
-      entity: JSON.stringify(
-        cbedDetalCopy.map(cbedDetalEntity => {
-          return {
-            id: cbedDetalEntity.obj.id,
-            quantity: cbedDetalEntity.kol,
-            type: IzdType.cbed
-          };
-        })
-      )
-    }
-  );
-  for (const listDetalItem of product.listDetal) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(listDetalItem, IzdType.detal)
-    );
-  }
+  // for (const listCbedItem of product.listCbed) {
+  //   state.list_cbed_detal.push(
+  //     organiseListCbedDetal(listCbedItem, IzdType.cbed)
+  //   );
+  // }
+  // const cbedDetalCopy = state.list_cbed_detal.slice(0);
+  // state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
+  //   {
+  //     entity: JSON.stringify(
+  //       cbedDetalCopy.map(cbedDetalEntity => {
+  //         return {
+  //           id: cbedDetalEntity.obj.id,
+  //           quantity: cbedDetalEntity.kol,
+  //           type: IzdType.cbed
+  //         };
+  //       })
+  //     )
+  //   }
+  // );
+  // for (const listDetalItem of product.listDetal) {
+  //   state.list_cbed_detal.push(
+  //     organiseListCbedDetal(listDetalItem, IzdType.detal)
+  //   );
+  // }
+
+  state.listCbed = product.listCbed;
+  state.listDetal = product.listDetal;
+  state.listPokDet = product.listPokDet;
+  state.materialList = product.materialList;
 
   state.kol = 1;
   state.selectProductId = product.id;
@@ -578,21 +498,33 @@ const changeKolStart = async () => {
   state.kol = savedKol;
   await nextTick();
 
-  state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
-    return {
-      ...listCbedDetal,
-      kol: listCbedDetal.kol * state.kol
-    };
+  state.listCbed = state.listCbed.map(cbed => {
+    return { ...cbed, quantity: cbed.quantity * state.kol };
   });
+  state.listDetal = state.listDetal.map(detal => {
+    return { ...detal, quantity: detal.quantity * state.kol };
+  });
+  state.listPokDet = state.listPokDet.map(pokdet => {
+    return { ...pokdet, quantity: pokdet.quantity * state.kol };
+  });
+  state.materialList = state.materialList.map(material => {
+    return { ...material, quantity: material.quantity * state.kol };
+  });
+  // state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
+  //   return {
+  //     ...listCbedDetal,
+  //     kol: listCbedDetal.kol * state.kol
+  //   };
+  // });
 
-  state.list_hidden_cbed_detal = state.list_hidden_cbed_detal.map(
-    listCbedDetal => {
-      return {
-        ...listCbedDetal,
-        kol: listCbedDetal.kol * state.kol
-      };
-    }
-  );
+  // state.list_hidden_cbed_detal = state.list_hidden_cbed_detal.map(
+  //   listCbedDetal => {
+  //     return {
+  //       ...listCbedDetal,
+  //       kol: listCbedDetal.kol * state.kol
+  //     };
+  //   }
+  // );
 
   state.changeKol = false;
   state.loader = false;
@@ -662,6 +594,11 @@ const editVariable = async () => {
     );
     if (res) state.selectProduct = res;
 
+    state.listCbed = res.listCbed;
+    state.listDetal = res.listDetal;
+    state.listPokDet = res.listPokDet;
+    state.materialList = res.materialList;
+
     if (state.isCustomProduct && state.selectProduct) {
       const { name } = state.selectProduct;
       const chank = name?.split('№')[0];
@@ -670,16 +607,16 @@ const editVariable = async () => {
   }
   if (state.getOneShipments?.documents)
     state.documents = state.getOneShipments.documents;
-  try {
-    if (state.getOneShipments?.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(state.getOneShipments.list_cbed_detal);
-    if (state.getOneShipments?.list_hidden_cbed_detal)
-      state.list_hidden_cbed_detal = JSON.parse(
-        state.getOneShipments.list_hidden_cbed_detal
-      );
-  } catch (e) {
-    console.error(e);
-  }
+  // try {
+  //   if (state.getOneShipments?.list_cbed_detal)
+  //     state.list_cbed_detal = JSON.parse(state.getOneShipments.list_cbed_detal);
+  //   if (state.getOneShipments?.list_hidden_cbed_detal)
+  //     state.list_hidden_cbed_detal = JSON.parse(
+  //       state.getOneShipments.list_hidden_cbed_detal
+  //     );
+  // } catch (e) {
+  //   console.error(e);
+  // }
   state.description = state.getOneShipments.description;
 };
 
@@ -727,10 +664,10 @@ const addNewPositionProduct = async () => {
   router.push(`/addorder/false/${id}/${0}`);
 };
 
-const addCbEdDetal = () => {
-  state.showModalDetalCb = true;
-  state.keyModalDetalCb = random(1, 999);
-};
+// const addCbEdDetal = () => {
+//   state.showModalDetalCb = true;
+//   state.keyModalDetalCb = random(1, 999);
+// };
 
 const changeDatePicter = date => {
   state.date_order = dateToTimestampFormat(date);
@@ -749,88 +686,88 @@ const selectProduct = () => {
 /**
  * Добавляем СБ или Д
  */
-const responseDetalCb = async (res, kolvo = 1) => {
-  if (!res) return false;
-  state.loader = true;
-  let isChange = false;
+// const responseDetalCb = async (res, kolvo = 1) => {
+//   if (!res) return false;
+//   state.loader = true;
+//   let isChange = false;
 
-  state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
-    if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
-      isChange = true;
-      return {
-        ...listItem,
-        kol: listItem.kol + kolvo
-      };
-    } else {
-      return listItem;
-    }
-  });
+//   state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
+//     if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
+//       isChange = true;
+//       return {
+//         ...listItem,
+//         kol: listItem.kol + kolvo
+//       };
+//     } else {
+//       return listItem;
+//     }
+//   });
 
-  if (!isChange) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(
-        { ...res.obj, quantity: kolvo },
-        IzdType.cbed === res.type ? IzdType.cbed : IzdType.detal
-      )
-    );
-  }
-  if (res.type === IzdType.cbed) {
-    state.list_hidden_cbed_detal =
-      await shipmentsStore.fetchOrganiseChildrenList({
-        entity: JSON.stringify([
-          {
-            id: res.obj.id,
-            quantity: kolvo,
-            type: IzdType.cbed
-          }
-        ]),
-        listHidden: JSON.stringify(state.list_hidden_cbed_detal)
-      });
-  }
+//   if (!isChange) {
+//     state.list_cbed_detal.push(
+//       organiseListCbedDetal(
+//         { ...res.obj, quantity: kolvo },
+//         IzdType.cbed === res.type ? IzdType.cbed : IzdType.detal
+//       )
+//     );
+//   }
+//   if (res.type === IzdType.cbed) {
+//     state.list_hidden_cbed_detal =
+//       await shipmentsStore.fetchOrganiseChildrenList({
+//         entity: JSON.stringify([
+//           {
+//             id: res.obj.id,
+//             quantity: kolvo,
+//             type: IzdType.cbed
+//           }
+//         ]),
+//         listHidden: JSON.stringify(state.list_hidden_cbed_detal)
+//       });
+//   }
 
-  state.loader = false;
-};
+//   state.loader = false;
+// };
 
 // ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
-const editKolVo = (inx, val, arr) => {
-  if (!arr[inx].kol) return false;
+// const editKolVo = (inx, val, arr) => {
+//   if (!arr[inx].kol) return false;
 
-  const new_kol = Number(val);
-  arr[inx].kol = new_kol;
-};
+//   const new_kol = Number(val);
+//   arr[inx].kol = new_kol;
+// };
 
-const updateKolvo = async () => {
-  state.loader = true;
+// const updateKolvo = async () => {
+//   state.loader = true;
 
-  const difference_array = state.list_cbed_detal;
-  state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
-  for (const item of difference_array) {
-    await responseDetalCb(item, item.kol);
-  }
+//   const difference_array = state.list_cbed_detal;
+//   state.list_cbed_detal = [];
+//   state.list_hidden_cbed_detal = [];
+//   for (const item of difference_array) {
+//     await responseDetalCb(item, item.kol);
+//   }
 
-  state.tr = null;
-  state.loader = false;
-};
+//   state.tr = null;
+//   state.loader = false;
+// };
 
-const deleteCbEdDetal = () => {
-  if (state.select_tr_inx == null) return 0;
+// const deleteCbEdDetal = () => {
+//   if (state.select_tr_inx == null) return 0;
 
-  state.list_cbed_detal = state.list_cbed_detal.filter(
-    (_, inx) => inx != state.select_tr_inx
-  );
-  state.select_tr_inx = null;
-};
+//   state.list_cbed_detal = state.list_cbed_detal.filter(
+//     (_, inx) => inx != state.select_tr_inx
+//   );
+//   state.select_tr_inx = null;
+// };
 
-const selectTr = (inx, e) => {
-  if (state.select_tr_inx == inx && state.tr) {
-    state.tr.classList.remove('td-row-all');
-    return (state.select_tr_inx = null);
-  }
+// const selectTr = (inx, e) => {
+//   if (state.select_tr_inx == inx && state.tr) {
+//     state.tr.classList.remove('td-row-all');
+//     return (state.select_tr_inx = null);
+//   }
 
-  state.tr = eSelectSpan(state.tr, e);
-  state.select_tr_inx = inx;
-};
+//   state.tr = eSelectSpan(state.tr, e);
+//   state.select_tr_inx = inx;
+// };
 
 const saveOrder = async () => {
   if (
@@ -862,8 +799,8 @@ const saveOrder = async () => {
     buyer: state.buyer,
     is_custom_product: state.isCustomProduct,
     description: state.description,
-    list_cbed_detal: JSON.stringify(state.list_cbed_detal),
-    list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
+    // list_cbed_detal: JSON.stringify(state.list_cbed_detal),
+    // list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
     name_custom_product: state.nameCustomProduct
   };
 
@@ -927,20 +864,20 @@ const saveOrder = async () => {
   }
 };
 
-const showInformIzdel = (id, type) => {
-  if (type == 'cbed') {
-    if (id) {
-      state.parametrsCbed = id;
-      state.cbedModalKey = random(1, 999);
-    }
-  }
-  if (type == 'detal') {
-    if (id) {
-      state.parametrsDetal = id;
-      state.detalModalKey = random(1, 999);
-    }
-  }
-};
+// const showInformIzdel = (id, type) => {
+//   if (type == 'cbed') {
+//     if (id) {
+//       state.parametrsCbed = id;
+//       state.cbedModalKey = random(1, 999);
+//     }
+//   }
+//   if (type == 'detal') {
+//     if (id) {
+//       state.parametrsDetal = id;
+//       state.detalModalKey = random(1, 999);
+//     }
+//   }
+// };
 
 const openIzd = izd => {
   if (!izd || !izd.id) return false;
@@ -963,8 +900,10 @@ onMounted(async () => {
 
   await buyerStore.fetchAllBuyers(true);
 
-  state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
+  state.listCbed = [];
+  state.listDetal = [];
+  state.listPokDet = [];
+  state.materialList = [];
 
   if (edit === 'true') {
     await updateData();
@@ -1038,5 +977,11 @@ textarea {
 }
 .hover {
   text-decoration: underline;
+}
+
+.specification {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 </style>
