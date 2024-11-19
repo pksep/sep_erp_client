@@ -67,7 +67,7 @@ export const useAccessories = ({ entries, functions }) => [
     name: 'Задачи на отгрузку',
     entries: entries.file.shipments,
     tableColumns: [
-      { title: 'Номер отгрузки', data: 'number_order' },
+      { title: 'Номер заказа', data: 'number_order' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
     clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
