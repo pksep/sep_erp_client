@@ -267,7 +267,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 summary.details-yui-kit__summary {
-  padding: 18px 15px;
+  padding: 15px;
   list-style: none;
   background: #f9fbff;
   border-radius: 5px;
