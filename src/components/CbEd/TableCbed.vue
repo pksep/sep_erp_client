@@ -41,7 +41,7 @@
           <td class="table-yui-kit__td">
             {{ cb.name }}
             <span class="warning-block" v-if="cb.attention">
-              <YIcon name="alert-triangle" width="17" height="17" />
+              <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </td>
           <td class="table-yui-kit__td center">
@@ -79,6 +79,7 @@ const state = reactive({
 watch(
   () => props.filterParams,
   async () => {
+    basePaginationTable.value.clearFilters('');
     await updateDataFetch();
   },
   { deep: true }

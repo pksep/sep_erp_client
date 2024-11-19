@@ -2,7 +2,7 @@
   <main class="detailsdb">
     <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <FilterDetal @unmount="unmountFilterParams" />
+      <Filter @unmount="unmountFilterParams" />
     </div>
     <section class="detailsdb__tables">
       <TableProduct
@@ -24,7 +24,7 @@
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
-      <YButton size="small" @click="openBanDialog">
+      <YButton size="small" @click="state.dialogOpen = true">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
@@ -52,37 +52,26 @@
     </div>
   </main>
 
-  <YDialog
-    :open="state.banDialogOpen"
-    width="492px"
-    class="detailsdb-ban"
-    @close="state.banDialogOpen = false"
-  >
-    <h3 class="detailsdb-ban__title">Архив</h3>
-    <span class="detailsdb-ban__text">
-      Вы уверены, что хотите перенести в архив "{{ state.selectedItem.name }}"?
-    </span>
-    <div class="detailsdb-ban__buttons">
-      <YButton type="secondary" @click="state.banDialogOpen = false">
-        Нет
-      </YButton>
-      <YButton type="primary" @click="ban"> Да </YButton>
-    </div>
-  </YDialog>
-
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.selectedItem.name"
+    @ban="banned"
+    @cancel="val => (state.banDialogOpen = val)"
+  />
   <YDialog
     class="detailsdb-dialog"
     :open="state.dialogOpen"
-    width="606px"
     height="260px"
     @close="state.dialogOpen = false"
   >
     <template v-for="element in createDialogElements" :key="element.text">
-      <RouterLink :to="element.href">
+      <RouterLink class="detailsdb-dialog__link" :to="element.href">
         <YCard class="detailsdb-dialog__card">
           <YIcon
-            class="detailsdb-dialog__icon"
-            :class="{ assembly: element.icon === 'base-of-assembly-units' }"
+            :class="[
+              `detailsdb-dialog__icon`,
+              { assembly: element.icon === 'base-of-assembly-units' }
+            ]"
             :name="element.icon"
             color="#77A6FF"
           />
@@ -115,7 +104,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
-import FilterDetal from '@/components/BaseDetal/FilterDetal';
+import Filter from '@/UI/Filter';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import TableCbed from '@/components/CbEd/TableCbed';
@@ -126,6 +115,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude, ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import BanDialog from '@/UI/BanDialog';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -136,17 +126,17 @@ const router = useRouter();
 const createDialogElements = [
   {
     text: 'Изделие',
-    icon: 'baseDetail',
+    icon: 'base-detail',
     href: '/createproduct'
   },
   {
     text: 'Сборочную единицу',
-    icon: 'baseOfAssemblyUnits',
+    icon: 'base-of-assembly-units',
     href: '/cbed/create'
   },
   {
     text: 'Деталь',
-    icon: 'baseDetail',
+    icon: 'base-detail',
     href: '/detal/add'
   }
 ];
@@ -310,7 +300,7 @@ const edit = () => {
 };
 
 const openBanDialog = () => {
-  state.banDialogOpen = true;
+  state.banDialogOpen = !state.banDialogOpen;
   Object.entries(state.selected).map(async ([type, category]) => {
     if (category != null) {
       switch (type) {
@@ -340,8 +330,7 @@ const openBanDialog = () => {
   });
 };
 
-const ban = async () => {
-  state.banDialogOpen = !state.banDialogOpen;
+const banned = async () => {
   const type = state.selectedItem.type;
   switch (type) {
     case ActionObjectTypes.product:
@@ -354,6 +343,7 @@ const ban = async () => {
       await detalStore.deleteDetelyId(state.selectedItem.id);
       break;
   }
+  state.banDialogOpen = false;
 };
 </script>
 
@@ -368,6 +358,10 @@ const ban = async () => {
 
 :global(tr.table-yui-kit__tr.passive) {
   background: #f8f8f9;
+}
+
+:global(.dialog-yui-kit__dialog-content) {
+  gap: 20px;
 }
 
 .detailsdb__title {
@@ -391,10 +385,18 @@ const ban = async () => {
   justify-content: flex-end;
 }
 
+.detailsdb-dialog__link {
+  &:first-child {
+    margin-left: 24px;
+  }
+  &:last-child {
+    margin-right: 24px;
+  }
+}
+
 .detailsdb-dialog__card {
   width: 162px;
   height: 140px;
-  margin-right: 20px;
 }
 
 .detailsdb-dialog__icon {
@@ -402,42 +404,7 @@ const ban = async () => {
   height: 40px;
   margin-right: 5px;
   &.assembly {
-    width: 58px;
+    width: 58.2px;
   }
-}
-
-.detailsdb-ban {
-  background: var(--white) !important;
-}
-
-:global(.detailsdb-ban > .dialog-yui-kit__dialog-content) {
-  flex-direction: column;
-  gap: 20px;
-}
-
-.detailsdb-ban__buttons {
-  display: grid;
-  grid-auto-flow: column;
-  margin-top: 5px;
-  gap: 10px;
-}
-
-.detailsdb-ban__buttons .button-yui-kit {
-  display: grid;
-  justify-items: center;
-  width: 170px;
-}
-
-.detailsdb-ban__title {
-  font-weight: bold;
-  font-size: 20px;
-  margin: 0;
-}
-
-.detailsdb-ban__text {
-  color: var(--text-grey);
-  text-align: center;
-  font-weight: bold;
-  font-size: 14px;
 }
 </style>

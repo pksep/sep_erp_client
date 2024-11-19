@@ -14,19 +14,14 @@
         </span>
       </span>
     </div>
-    <div :class="`base-pagination-table ${props.type}`">
+    <div
+      :class="`base-pagination-table ${props.type}`"
+      @scroll="e => nextTick(() => callPagination(e))"
+      ref="scroll"
+    >
       <h3>{{ props.title }}</h3>
       <MiniLoader v-if="state.loader" />
-      <YScroll
-        :style="{ width: props.width, height: '55vh' }"
-        :rail-style="{
-          y: {
-            right: '4px'
-          }
-        }"
-        @scroll="e => nextTick(() => callPagination(e))"
-        ref="refScroll"
-      >
+      <div class="base-pagination-table__wrapper">
         <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
@@ -47,7 +42,7 @@
             </tbody>
           </table>
         </div>
-      </YScroll>
+      </div>
     </div>
   </div>
 </template>
@@ -65,6 +60,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   itemsLength: 0,
   isShowResponsibleFilter: true,
   totalItemsCount: 0,
+  isScrolling: false,
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => []
@@ -77,15 +73,12 @@ const state = reactive({
   loader: false
 });
 
-const refScroll = ref(null);
-
 watch(
   () => props.listDetal,
   async () => {
     state.loader = true;
-    clearFilters();
+    clearFilters('');
     await updateData();
-    refScroll.value.scrollToTop();
     state.loader = false;
   }
 );
@@ -93,20 +86,28 @@ watch(
   () => props.listCbed,
   async () => {
     state.loader = true;
-    clearFilters();
+    clearFilters('');
     await updateData();
-    refScroll.value.scrollToTop();
     state.loader = false;
   }
 );
 
-const clearFilters = () => {
+const scroll = ref(null);
+
+const scrollToTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
+
+const clearFilters = (str: string = ''): void => {
+  scrollToTop();
   emit('clearAllItemsMutation');
-  state.searchData = '';
+  state.isScrolling = false;
+  state.searchData = str;
   state.currentPage = 1;
 };
 
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
   state.loader = true;
   const payload: IUnmountPagination = {
     page: state.currentPage,
@@ -119,25 +120,22 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const keySearch = async string => {
+const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
-  emit('clearAllItemsMutation');
-  state.searchData = string.trim();
-  state.currentPage = 1;
+  clearFilters(str);
   await updateData();
-  scroll.value.scrollToTop();
   state.loader = false;
 };
 
 const paginationFetch = async () => {
   state.loader = true;
-  state.currentPage += 1;
   const res = await updateData();
+  state.currentPage += 1;
   state.loader = false;
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   state.loader = true;
   handleScroll({
     event,
@@ -154,19 +152,13 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
-  clearFilters();
-  scrollToTop();
+  clearFilters('');
   await updateData();
   state.loader = false;
 });
 
-const scrollToTop = (): void => {
-  emit('clearAllItemsMutation');
-  refScroll.value?.scrollToTop();
-}
-
 defineExpose({
-  scrollToTop
+  clearFilters
 });
 </script>
 <style scoped>
@@ -196,7 +188,7 @@ defineExpose({
   justify-items: center;
   background: white;
   border-radius: 10px;
-  height: 60vh;
+  height: 59vh;
   border: 0.5px solid #e0e0e0;
   overflow-y: auto;
   align-content: start;
@@ -211,13 +203,9 @@ defineExpose({
 
 div.table-yui-kit__border {
   margin-top: 0;
+  min-height: 51.5vh;
   margin-left: 12px;
-  margin-right: 12px;
-  margin-bottom: 12px !important;
-  overflow: clip !important;
-}
-
-:global(.ps__thumb-y) {
-  min-height: 30px;
+  margin-right: 6px;
+  margin-bottom: 12px;
 }
 </style>

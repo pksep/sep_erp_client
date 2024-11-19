@@ -83,3 +83,9 @@ export interface ISelectObjectProps {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
 }
+
+export interface IBanDialogProps {
+    dialogOpen: boolean;
+    name?: string;
+    actionWord?: string;
+}

@@ -87,6 +87,7 @@ const unAuth = () => authStore.unAuth();
   display: flex;
   gap: 10px;
 }
+
 body {
   margin: 0px;
   background-color: #f8f9fd;

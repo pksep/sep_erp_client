@@ -3,7 +3,6 @@ table.table-yui-kit {
   margin-top: 0;
   font-size: 14px;
   table-layout: fixed;
-  height: 53.2vh;
 }
 
 table.table-yui-kit td {
@@ -32,9 +31,4 @@ table.table-yui-kit th.table-yui-kit__th {
   color: #ffb833;
   margin: 0 8px;
   vertical-align: middle;
-}
-
-.ps__thumb-x,
-.ps__rail-x {
-  display: none !important;
 }

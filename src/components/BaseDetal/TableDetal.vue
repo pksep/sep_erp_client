@@ -76,8 +76,9 @@ const basePaginationTable = ref(null);
 
 watch(
   () => props.filterParams,
-  () => {
-    updateDataFetch();
+  async () => {
+    basePaginationTable.value.clearFilters('');
+    await updateDataFetch();
   },
   { deep: true }
 );
