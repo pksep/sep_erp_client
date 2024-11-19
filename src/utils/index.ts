@@ -27,7 +27,7 @@ const showMessage = (
         break;
     }
 
-    notificationStore.addUserActionNotified({
+   notificationStore.addUserActionNotified({
       title: title || messageType,
       message,
       type,
