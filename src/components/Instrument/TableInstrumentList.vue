@@ -167,19 +167,16 @@ const updateDataFetch = async (data, fn) =>
 const updateFunction = {
   type: type =>
     updateDataFetch(type, {
-      clear: () => clearTypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
     }),
   subType: subType =>
     updateDataFetch(subType, {
-      clear: () => clearSubtypeInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllSubtypeInstrumentPagination(parametrs)
     }),
   instrument: instrument =>
     updateDataFetch(instrument, {
-      clear: () => clearInstrument(),
       fetch: async parametrs =>
         await instrumentStore.fetchAllInstrumentPagination(parametrs)
     })
@@ -188,6 +185,9 @@ const updateFunction = {
 watch(
   () => state.filterParams,
   () => {
+      clearTypeInstrument()
+      clearSubtypeInstrument()
+      clearInstrument()
     updateFunction.type(state.unmountPagination.type);
     updateFunction.subType(state.unmountPagination.subType);
     updateFunction.instrument(state.unmountPagination.instrument);

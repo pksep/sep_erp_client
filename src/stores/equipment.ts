@@ -47,7 +47,7 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       this.pushAllEquipmentTypePagination(result);
     },
-    async fetchEquipmentSubypePagination(data) {
+    async fetchEquipmentSubtypePagination(data) {
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {

@@ -1,6 +1,4 @@
 export const useFilterFetch = async (data, fn, params, filterNames = ['isFilteredByAttention', 'isFilteredByDate', 'isFilteredByOwn' ]) => {
-  fn.clear();
-
   const isFilteredByAttention = filterNames[0]
   const isFilteredByDate = filterNames[1]
   const isFilteredByOwn = filterNames[2]

@@ -132,19 +132,16 @@ const updateDataFetch = async (data, fn) =>
 const updateFunction = {
   type: type =>
     updateDataFetch(type, {
-      clear: () => clearInventaryType(),
       fetch: async parametrs =>
         await inventaryStore.fetchInventaryTypePagination(parametrs)
     }),
   subType: subType =>
     updateDataFetch(subType, {
-      clear: () => clearInventarySubtype(),
       fetch: async parametrs =>
         await inventaryStore.fetchInventarySubypePagination(parametrs)
     }),
   inventary: inventary =>
     updateDataFetch(inventary, {
-      clear: () => clearInventary(),
       fetch: async parametrs =>
         await inventaryStore.fetchInventaryPagination(parametrs)
     })
@@ -153,6 +150,9 @@ const updateFunction = {
 watch(
   () => props.filterParams,
   () => {
+    clearInventaryType()
+    clearInventarySubtype()
+    clearInventary()
     for (const key of Object.keys(state.unmountPagination)) {
       if (updateFunction[key] !== undefined) {
         updateFunction[key](state.unmountPagination[key]);

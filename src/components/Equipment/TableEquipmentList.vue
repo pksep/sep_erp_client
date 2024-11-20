@@ -145,6 +145,9 @@ const unmountFilterParams = async filter => (state.filterParams = filter);
 watch(
   () => state.filterParams,
   () => {
+    clearEquipmentType()
+    clearEquipmentSubtype()
+    clearEquipment()
     updateFunction.type(state.unmountPagination.type);
     updateFunction.subType(state.unmountPagination.subType);
     updateFunction.equipment(state.unmountPagination.equipment);
@@ -158,19 +161,16 @@ const updateDataFetch = async (data, fn) =>
 const updateFunction = {
   type: type =>
     updateDataFetch(type, {
-      clear: () => clearEquipmentType(),
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentTypePagination(parametrs)
     }),
   subType: subType =>
     updateDataFetch(subType, {
-      clear: () => clearEquipmentSubtype(),
       fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentSubypePagination(parametrs)
+        await equipmentStore.fetchEquipmentSubtypePagination(parametrs)
     }),
   equipment: equipment =>
     updateDataFetch(equipment, {
-      clear: () => clearEquipment(),
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentPagination(parametrs)
     })

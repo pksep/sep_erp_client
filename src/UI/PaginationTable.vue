@@ -154,7 +154,6 @@ const clickItem = (e, item) => {
 };
 
 const clearFilters = async () => {
-  scrollToTop();
   state.loader = true;
   state.subtypeIdFromProps = null;
   state.typeIdFromProps = null;
@@ -164,6 +163,7 @@ const clearFilters = async () => {
 };
 
 const clearPaginationData = () => {
+  scrollToTop();
   state.searchString = '';
   state.page = 0;
   emit('unmount_clear_items');
@@ -246,7 +246,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 :global(table.table-yui-kit) {
-  height: 51vh;
+  min-height: 50vh;
   font-size: 14px;
 }
 

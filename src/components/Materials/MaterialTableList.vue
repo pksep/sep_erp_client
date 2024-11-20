@@ -168,20 +168,17 @@ const updateDataFetch = async (data, fn) =>
 const updateFunction = {
   type: type => {
     updateDataFetch(type, {
-      clear: () => clearTypeMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchAllTypeMaterialPagination(parametrs)
     });
   },
   subType: subType =>
     updateDataFetch(subType, {
-      clear: () => clearSubtypeMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
     }),
   material: material =>
     updateDataFetch(material, {
-      clear: () => clearMaterial(),
       fetch: async parametrs =>
         await materialStore.fetchGetAllMaterialsPagination(parametrs)
     })
@@ -190,6 +187,9 @@ const updateFunction = {
 watch(
   () => state.filterParams,
   () => {
+    clearTypeMaterial()
+    clearSubtypeMaterial()
+    clearMaterial()
     for (const key of Object.keys(state.unmountPagination)) {
       if (updateFunction[key] !== undefined) {
         updateFunction[key](state.unmountPagination[key]);
