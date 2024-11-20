@@ -191,7 +191,7 @@ const setProvider = (provider, e) => {
   max-height: 250px;
   margin: 15px;
   height: auto;
-  margin-top: 20px;
+  margin-top: 5px;
   margin-bottom: 0;
   & th {
     width: 40em;
@@ -271,6 +271,7 @@ summary.details-yui-kit__summary {
   list-style: none;
   background: #f9fbff;
   border-radius: 5px;
+  font-size: 16px;
   color: #6498ec;
   &:hover {
     cursor: pointer;
@@ -279,6 +280,10 @@ summary.details-yui-kit__summary {
   display: grid;
   justify-content: center;
   grid-template-columns: 1fr 0.1fr;
+  & svg.chevron-up, & svg.chevron-down {
+      width: 20px;
+      height: 20px;
+  }
   & svg.chevron-up {
     pointer-events: none;
     display: none;
