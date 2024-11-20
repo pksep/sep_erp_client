@@ -68,14 +68,11 @@
       <RouterLink class="detailsdb-dialog__link" :to="element.href">
         <YCard class="detailsdb-dialog__card">
           <YIcon
-            :class="[
-              `detailsdb-dialog__icon`,
-              { assembly: element.icon === 'base-of-assembly-units' }
-            ]"
+            class="detailsdb-dialog__icon"
             :name="element.icon"
             color="#77A6FF"
           />
-          {{ element.text }}
+          <span> {{ element.text }} </span>
         </YCard>
       </RouterLink>
     </template>
@@ -126,7 +123,7 @@ const router = useRouter();
 const createDialogElements = [
   {
     text: 'Изделие',
-    icon: 'base-detail',
+    icon: 'the-base-of-the-tool',
     href: '/createproduct'
   },
   {
@@ -395,16 +392,16 @@ const banned = async () => {
 }
 
 .detailsdb-dialog__card {
-  width: 162px;
-  height: 140px;
+    padding: 50px 30px !important;
+    & span {
+        max-width: 62px;
+        margin-right: 30px;
+    }
 }
 
 .detailsdb-dialog__icon {
-  width: 40px;
-  height: 40px;
+  width: 2.85rem;
+  height: 2.85rem;
   margin-right: 5px;
-  &.assembly {
-    width: 58.2px;
-  }
 }
 </style>
