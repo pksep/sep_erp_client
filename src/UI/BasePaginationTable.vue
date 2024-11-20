@@ -190,7 +190,7 @@ defineExpose({
   border-radius: 10px;
   height: 59vh;
   border: 0.5px solid #e0e0e0;
-  overflow-y: auto;
+  overflow-y: scroll;
   align-content: start;
   overflow-x: hidden;
   & h3 {
