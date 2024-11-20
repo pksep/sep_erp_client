@@ -18,10 +18,11 @@
           </div>
           <div class="editor__information-responsible">
             <span>Ответственный: </span>
+            <YBadges text="Не выбран" />
           </div>
           <div>
             <label class="label" for="attention">Выделить в поиске </label>
-            <input type="checkbox" id="attention" v-model="state.attention" />
+            <YCheckbox @change="state.attention" />
           </div>
         </div>
         <div class="editor__information-btns">
@@ -34,14 +35,11 @@
       </section>
       <section class="editor__information-description">
         <h3>Описание / Примечание</h3>
-        <textarea
+        <YTextarea
           maxlength="250"
-          class="textarea"
           v-model.trim="state.obj.description"
-          cols="30"
-          rows="10"
-        ></textarea>
-      </section>
+        />
+        </section>
     </div>
     <!--
       <div class="block title_block">
@@ -246,10 +244,8 @@
             :static="true"
             :data="state.dataMedia"
             :key="state.dataMedia.length"
-            :width="'width: 30%;'"
-            :width_main="'width: 97%;'"
           />
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <FileLoader typeGetFile="getfile" @unmount="file_unmount" />
         </div>
         <YButton @click="addFileModal">
           <template v-slot:left-icon>
