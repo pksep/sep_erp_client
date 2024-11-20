@@ -3,7 +3,6 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   GetAttributesDto,
-  OrganiseChildrenListDto,
   ShCheckDto,
   ShipmentCheckPaginationDto,
   ShipmentsCountDto,
@@ -173,24 +172,6 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
-      return result;
-    },
-
-    /**
-     * Получает массив данных сборок и возвращает рекурсивных детей этих сборок
-     */
-    async fetchOrganiseChildrenList(data: OrganiseChildrenListDto) {
-      const res = await Req(`api/shipments/childrens`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
       return result;
     },
 

@@ -29,31 +29,14 @@
           Выбрать
         </button>
 
-        <!-- <input
-          type="text"
-          v-model="state.nameCustomProduct"
-          v-if="
-            (state.isCustomProduct && route.params.edit !== 'true') ||
-            (state.isCustomProduct && state.isSwitchedProduct)
-          "
-          @blur="checkDesignationUniq"
-          placeholder="Введите название изделия"
-          style="width: 200px"
-        /> -->
-        <!-- {{ console.log(state.listCbed, 'hello') }} -->
         <span v-if="state.selectProductId">
-          <label for="is_custom_product">Кастомное изделие ?:</label>
-          <input
+          <button
             :disabled="route.params.edit === 'true' && state.isCustomProduct"
-            id="is_custom_product"
-            type="checkbox"
-            @change="
-              () => {
-                state.isSwitchedProduct = true;
-              }
-            "
-            v-model="state.isCustomProduct"
-          />
+            @click="switchCustomProduct"
+          >
+            Кастомное изделие?:
+          </button>
+          <span>{{ state.isCustomProduct ? 'Да' : 'Нет' }}</span>
         </span>
         <span v-if="state.selectProductId">
           <span>Количество:</span>
@@ -272,7 +255,6 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-// import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
@@ -281,10 +263,7 @@ import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { useShipmentStore } from '@/stores/shipments';
-import {
-  // IzdType,
-  openInNewTab
-} from '@sep-erp-server/zod-shared';
+import { openInNewTab } from '@sep-erp-server/zod-shared';
 import {
   dateToTimestampFormat,
   dateToFormat,
@@ -373,15 +352,6 @@ watch(
 );
 
 watch(
-  () => state.isCustomProduct,
-  async val => {
-    if (val) {
-      openInNewTab(`/product/edit/true/${state.selectProductId}`);
-    }
-  }
-);
-
-watch(
   () => state.getOneShipments,
   val => {
     if (!val) return false;
@@ -415,6 +385,11 @@ const unmount_product = async product => {
   if (route.params.edit === 'true' && state.isCustomProduct) {
     state.isSwitchedProduct = true;
   }
+
+  state.listCbed = product.listCbed;
+  state.listDetal = product.listDetal;
+  state.listPokDet = product.listPokDet;
+  state.materialList = product.materialList;
 
   state.kol = 1;
   state.selectProductId = product.id;
@@ -457,6 +432,14 @@ const changeKolStart = async () => {
 
 const historyAction = () => {
   state.actionModalKey = random(1, 888);
+};
+
+const switchCustomProduct = () => {
+  state.isSwitchedProduct = true;
+  state.isCustomProduct = !state.isCustomProduct;
+  if (state.isCustomProduct) {
+    openInNewTab(`/product/edit/true/${state.selectProductId}`);
+  }
 };
 
 const returnObj = () => {
@@ -662,21 +645,6 @@ const saveOrder = async () => {
     console.error(err);
   }
 };
-
-// const showInformIzdel = (id, type) => {
-//   if (type == 'cbed') {
-//     if (id) {
-//       state.parametrsCbed = id;
-//       state.cbedModalKey = random(1, 999);
-//     }
-//   }
-//   if (type == 'detal') {
-//     if (id) {
-//       state.parametrsDetal = id;
-//       state.detalModalKey = random(1, 999);
-//     }
-//   }
-// };
 
 const openIzd = izd => {
   if (!izd || !izd.id) return false;
