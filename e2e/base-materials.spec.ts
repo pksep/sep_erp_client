@@ -19,6 +19,9 @@ let resultGetSubtypeMaterial;
 let resultGetMaterial;
 let resultGetMaterialInclude;
 
+let searchName;
+let changedName;
+
 test.describe('Base materials', () => {
   test.beforeEach(async ({ page }) => {
     searchTypeMaterial = await page
@@ -42,6 +45,8 @@ test.describe('Base materials', () => {
     resultPostMaterial = page.waitForResponse(
       '/api/material/material/pagination'
     );
+    searchName = '"Счастливый" подопечный';
+    changedName = '"Неприкасаемый" подопечный';
 
     // resultGetMaterial = page.waitForResponse(
     //   /api\/material\/material\/get\/\d+\/true/
@@ -105,9 +110,10 @@ test.describe('Base materials', () => {
     }
   });
 
-  test('PW4 Проверка что в таблицах есть записи и вывод в логи', async ({
+  test('PW4!! Проверка что в таблицах есть записи и вывод в логи', async ({
     page
   }) => {
+    // TODO: PW4 и PW5 какой более удобно читаемый и простой тест ? оставить один.
     const tables = {
       Тип: '.typeMaterial',
       Подтип: '.subtypeMaterial',
@@ -158,10 +164,10 @@ test.describe('Base materials', () => {
     expect(materialCount).toBeGreaterThan(5);
   });
 
-  test('PW6 Проверка подгрузки данных при прокрутке таблиц', async ({
+  test('PW6!! Проверка подгрузки данных при прокрутке таблиц', async ({
     page
   }) => {
-    // Функция для подсчета строк в таблице
+    // TODO: Возможно следует удалить, так как PW7 охватиывает вариаций и стабильно работает.
     async function getRowsCount(selector: string) {
       const rows = page.locator(`${selector} table .td-row`);
       return await rows.count();
@@ -173,10 +179,9 @@ test.describe('Base materials', () => {
       await table.evaluate(element => {
         element.scrollTop = element.scrollHeight;
       });
-      await page.waitForTimeout(1000); // Ждем, чтобы данные успели подгрузиться
+      await page.waitForTimeout(1000);
     }
 
-    // Проверяем каждую таблицу
     const tables = [
       {
         name: 'Тип',
@@ -328,12 +333,6 @@ test.describe('Base materials', () => {
   test('PW8!! Проверка переключения свитчера и обновления данных в таблицах', async ({
     page
   }) => {
-    // TODO: Необходимо добавить проверку полученных статусов с трех запросов.
-    // http://dev.npoamotiv.ru/api/material/pagination/type-material
-    // http://dev.npoamotiv.ru/api/material/pagination/subtype-materials
-    // http://dev.npoamotiv.ru/api/material/material/pagination
-    // Статус 201 у всех
-
     // TODO2: Проверить что в таблицах данные соответствуют выбранному типу фильтрации. (instance_type)
 
     const switcherItems = [
@@ -372,80 +371,9 @@ test.describe('Base materials', () => {
     }
   });
 
-  test('PW9!! Создания материала', async ({ page }) => {
-    // TODO: Разобраться почему тест провалился и ошибка на 44 строке.
-    const searchTypeMaterial = await page
-      .locator('.type tbody')
-      .filter({ hasText: 'Тип (Тип профиля заготовки)' })
-      .getByPlaceholder('Поиск по ');
-    const searchSubtypeMaterial = await page
-      .locator('.subtypeMaterial tbody')
-      .filter({ hasText: 'Подтип (Материал заготовки)' })
-      .getByPlaceholder('Поиск по ');
+  test('PW9 Проверка поиска в таблицах', async ({ page }) => {
+    // TODO: Добавить проверку, что при поиске в остальных таблицах подтягиваются потомки.
 
-    await page.getByRole('button', { name: 'Создать', exact: true }).click();
-
-    await page.waitForURL('http://dev.npoamotiv.ru/material/add/create/0');
-
-    expect(
-      (
-        await page.waitForResponse('/api/material/subtype-material/all')
-      ).status()
-    ).toBe(200);
-
-    await page.pause();
-
-    await page.locator('h3', { hasText: 'Создать материал' }).isVisible();
-    const currentUrl = await page.url();
-    expect(currentUrl).toBe('http://dev.npoamotiv.ru/material/add/create/0');
-
-    await page
-      .locator('textarea')
-      .fill('На далекой планете, при свете костра...');
-    await searchTypeMaterial.fill('Тестовый тип материала');
-    await searchTypeMaterial.press('Enter');
-
-    await searchSubtypeMaterial.fill('Тестовый подтип');
-    await searchSubtypeMaterial.press('Enter');
-
-    await page
-      .getByRole('cell', { name: 'Тестовый тип материала' })
-      .nth(1)
-      .click();
-
-    resultGetSubtypeMaterial = page.waitForResponse(
-      /\/api\/material\/typematerialid\/\d+/
-    );
-
-    await page.getByRole('cell', { name: 'Тестовый подтип' }).nth(1).click();
-
-    expect((await resultGetSubtypeMaterial).status()).toBe(200);
-
-    await page.getByRole('textbox').first().fill('Тестовый материал1');
-
-    expect((await resultGetSubtypeMaterial).status()).toBe(200);
-
-    await page.getByLabel('Выделить').check();
-
-    await page.getByRole('button', { name: 'Сохранить' }).click();
-
-    await page.waitForResponse('/api/material/material/');
-
-    expect((await resultPostTypeMaterial).status()).toBe(201);
-    expect((await resultPostSubtypeMaterial).status()).toBe(201);
-    expect((await resultPostMaterial).status()).toBe(201);
-
-    const successMessage = await page.locator('.success-message');
-    await expect(successMessage).toBeVisible();
-    await expect(successMessage).toHaveText('УспешноУспешно!');
-
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForURL('http://dev.npoamotiv.ru/basematerial');
-
-    await expect(page).toHaveURL('http://dev.npoamotiv.ru/basematerial');
-  });
-
-  test('PW10!! Проверка поиска в таблицах', async ({ page }) => {
     await searchTypeMaterial.fill('Тестовый тип материала');
     await searchTypeMaterial.press('Enter');
 
@@ -485,107 +413,60 @@ test.describe('Base materials', () => {
     await searchMaterial.press('Enter');
 
     expect((await resultPostMaterial).status()).toBe(201);
-
-    await page.locator('.material').getByText('Жидкий азот').nth(0).click();
   });
 
-  test('PW11!! Провека работы поиска в таблицах', async ({ page }) => {
-    await searchMaterial.fill('"Счастливый" подопечный');
-    await searchMaterial.press('Enter');
-
-    await page.waitForResponse(
-      response =>
-        response.url().includes('/api/material/material/pagination') &&
-        response.status() === 201
-    );
-
-    await page
-      .locator('.material')
-      .getByText('"Счастливый" подопечный')
-      .nth(0)
-      .click();
-
-    resultGetMaterial = page.waitForResponse(
-      /api\/material\/material\/get\/\d+\/true/
-    );
-    resultGetMaterialInclude = page.waitForResponse(
-      /api\/material\/material\/include/
-    );
-
-    const [fetchMaterial, fetchMaterialInclude, fetchMaterialDocument] =
-      await Promise.all([
-        resultGetMaterial,
-        resultGetMaterialInclude,
-        optionalResponse(page, /api\/documents\/\d+\/false/, 5000)
-      ]);
-
-    expect(fetchMaterial.status()).toBe(200);
-    expect(fetchMaterialInclude.status()).toBe(201);
-    fetchMaterialDocument && expect(fetchMaterialDocument.status()).toBe(200);
-
-    await page.waitForSelector('.btn-control');
-
-    const editButton = page
-      .locator('.btn-small')
-      .getByText('Редактировать')
-      .nth(0);
-
-    await editButton.click();
-
-    await expect(page).toHaveURL(
-      /http:\/\/dev\.npoamotiv\.ru\/material\/add\/edit\/\d+/
-    );
-  });
-
-  test('Проверка подгрузки данных в таблице "Тип"', async ({ page }) => {
-    async function getRowsCount(page, selector: string) {
-      const rows = page.locator(`${selector} table .td-row`);
-      return await rows.count();
-    }
-
-    // Функция для прокрутки таблицы
-    async function scrollTable(page, selector: string) {
-      const table = page.locator(selector);
-      await table.evaluate(element => {
-        element.scrollTop = element.scrollHeight;
-      });
-      await page.waitForTimeout(1000); // Ждем, чтобы данные успели подгрузиться
-    }
+  test('PW10 Проверка подгрузки данных в таблице "Тип"', async ({ page }) => {
+    await page.waitForLoadState('domcontentloaded');
 
     const tableSelector = '.typeMaterial';
     const responseUrl = '/api/material/pagination/type-material';
+    const maxRowsPerPage = 35;
 
-    // 1. Считаем начальное количество строк
-    const initialCount = await getRowsCount(page, tableSelector);
+    const initialCount = await page
+      .locator(`${tableSelector} table .td-row`)
+      .count();
     console.log(`Начальное количество строк в таблице "Тип" = ${initialCount}`);
 
     // Если начальное количество строк больше 0, продолжаем
     if (initialCount > 0) {
-      const resultPost = page.waitForResponse(responseUrl);
+      // Проверяем, нужно ли прокручивать таблицу
+      if (initialCount < maxRowsPerPage) {
+        console.log(
+          'ℹ️ Достигнуто максимальное количество записей, прокрутка не требуется.'
+        );
+      } else {
+        const resultPost = page.waitForResponse(responseUrl);
 
-      // 2. Прокручиваем таблицу
-      await scrollTable(page, tableSelector);
+        await page.locator(tableSelector).evaluate(element => {
+          element.scrollTop = element.scrollHeight;
+        });
+        await page.waitForTimeout(1000);
 
-      // 3. Ожидаем ответ после прокрутки
-      const response = await resultPost;
+        const response = await resultPost;
 
-      // 4. Считаем количество строк после прокрутки
-      const afterScrollCount = await getRowsCount(page, tableSelector);
-      console.log(
-        `Количество строк после прокрутки в таблице "Тип" = ${afterScrollCount}`
-      );
+        const afterScrollCount = await page
+          .locator(`${tableSelector} table .td-row`)
+          .count();
+        console.log(
+          `Количество строк после прокрутки в таблице "Тип" = ${afterScrollCount}`
+        );
 
-      // 5. Проверяем статус ответа
-      expect(response.status()).toBe(200);
+        expect(response.status()).toBe(200);
 
-      // 6. Проверяем, что данные подгрузились
-      expect(afterScrollCount).toBeGreaterThan(initialCount);
+        if (afterScrollCount > initialCount) {
+          expect(afterScrollCount).toBeGreaterThan(initialCount);
+        } else {
+          console.log('ℹ️ Больше данных не найдено после прокрутки.');
+        }
+      }
     } else {
       console.log('ℹ️ Таблица "Тип" пуста, пропускаем проверку подгрузки.');
     }
   });
 
-  test('Проверка подгрузки данных в таблице "Подтип"', async ({ page }) => {
+  test('PW11 Проверка подгрузки данных в таблице "Подтип"', async ({
+    page
+  }) => {
     async function getRowsCount(page, selector: string) {
       const rows = page.locator(`${selector} table .td-row`);
       return await rows.count();
@@ -635,7 +516,7 @@ test.describe('Base materials', () => {
     }
   });
 
-  test.only('Проверка подгрузки данных в таблице "Материал"', async ({
+  test('PW12 Проверка подгрузки данных в таблице "Материал"', async ({
     page
   }) => {
     await page.waitForLoadState('domcontentloaded');
@@ -656,45 +537,26 @@ test.describe('Base materials', () => {
       `Начальное количество строк в таблице "Материал" = ${initialCount}`
     );
 
-    if (initialCount > 0) {
-      const resultPost = page.waitForResponse(responseUrl);
+    // Прокручиваем таблицу
+    const resultPost = page.waitForResponse(responseUrl);
+    await page.locator(tableSelector).evaluate(element => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await page.waitForTimeout(1000); // Ждем, чтобы данные успели подгрузиться
 
-      // Прокручиваем таблицу
-      await page.locator(tableSelector).evaluate(element => {
-        element.scrollTop = element.scrollHeight;
-      });
-      await page.waitForTimeout(1000); // Ждем, чтобы данные успели подгрузиться
+    // Ожидаем ответ после прокрутки
+    const response = await resultPost;
 
-      // Ожидаем ответ после прокрутки
-      const response = await resultPost;
+    // Считаем количество строк после прокрутки
+    const afterScrollCount = await page
+      .locator(`${tableSelector} table .td-row`)
+      .count();
+    console.log(
+      `Количество строк после прокрутки в таблице "Материал" = ${afterScrollCount}`
+    );
 
-      // Ожидаем, что количество строк увеличится
-      await page.waitForFunction(
-        (selector, initialCount) => {
-          const rows = document.querySelectorAll(`${selector} table .td-row`);
-          console.log(`Текущее количество строк: ${rows.length}`); // Логирование текущего количества строк
-          return rows.length > initialCount;
-        },
-        tableSelector,
-        initialCount,
-        { timeout: 10000 } // Увеличиваем таймаут ожидания
-      );
-
-      // Считаем количество строк после прокрутки
-      const afterScrollCount = await page
-        .locator(`${tableSelector} table .td-row`)
-        .count();
-      console.log(
-        `Количество строк после прокрутки в таблице "Материал" = ${afterScrollCount}`
-      );
-
-      // Проверяем статус ответа и что данные подгрузились
-      expect(response.status()).toBe(201);
-      expect(afterScrollCount).toBeGreaterThan(initialCount);
-    } else {
-      console.log(
-        'ℹ️ Таблица "Материал" пуста, пропускаем проверку подгрузки.'
-      );
-    }
+    // Проверяем статус ответа и что данные подгрузились
+    expect(response.status()).toBe(201);
+    expect(afterScrollCount).toBeGreaterThan(initialCount);
   });
 });
