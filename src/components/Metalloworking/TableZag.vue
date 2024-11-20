@@ -3,26 +3,26 @@
     <table class="table-yui-kit">
       <tbody>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored">Д</th>
-          <td class="table-yui-kit__td">мм</td>
+          <th class="table-yui-kit__th colored left">Д</th>
+          <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.length }}</td>
         </tr>
         <tr class="table-yui-kit__tr" v-if="props.characteristics?.width">
-          <th class="table-yui-kit__th colored">Ш</th>
-          <td class="table-yui-kit__td">мм</td>
+          <th class="table-yui-kit__th colored left">Ш</th>
+          <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.width }}</td>
         </tr>
         <tr class="table-yui-kit__tr" v-if="props.characteristics?.height">
-          <th class="table-yui-kit__th colored">В</th>
-          <td class="table-yui-kit__td">мм</td>
+          <th class="table-yui-kit__th colored left">В</th>
+          <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.height }}</td>
         </tr>
         <tr
           class="table-yui-kit__tr"
           v-if="props.characteristics?.wallThickness"
         >
-          <th class="table-yui-kit__th colored">ТС</th>
-          <td class="table-yui-kit__td">мм</td>
+          <th class="table-yui-kit__th colored left">ТС</th>
+          <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">
             {{ props.characteristics.wallThickness }}
           </td>
@@ -31,15 +31,15 @@
           class="table-yui-kit__tr"
           v-if="props.characteristics?.outsideDiameter"
         >
-          <th class="table-yui-kit__th colored">НД</th>
-          <td class="table-yui-kit__td">мм</td>
+          <th class="table-yui-kit__th colored left">НД</th>
+          <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">
             {{ props.characteristics.outsideDiameter }}
           </td>
         </tr>
         <tr class="table-yui-kit__tr" v-if="props.characteristics?.thickness">
-          <th class="table-yui-kit__th colored">Т</th>
-          <td class="table-yui-kit__td">мм</td>
+          <th class="table-yui-kit__th colored left">Т</th>
+          <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">
             {{ props.characteristics.thickness }}
           </td>
@@ -48,8 +48,8 @@
           class="table-yui-kit__tr"
           v-if="props.characteristics?.areaCrossSectional"
         >
-          <th class="table-yui-kit__th colored">ПС</th>
-          <td class="table-yui-kit__td">м.кв</td>
+          <th class="table-yui-kit__th colored left">ПС</th>
+          <td class="table-yui-kit__td left">м.кв</td>
           <td class="table-yui-kit__td">
             {{ props.characteristics.areaCrossSectional }}
           </td>
@@ -76,5 +76,9 @@ const props = withDefaults(defineProps<ITableZagProps>(), {});
 div.table-yui-kit__border {
   --margin-bottom: 0px;
   width: 100%;
+}
+
+.left {
+  text-align: left;
 }
 </style>
