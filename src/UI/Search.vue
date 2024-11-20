@@ -177,6 +177,7 @@ input[type='text']:hover::placeholder {
 
 .tb {
   position: sticky;
+  z-index: 999;
 }
 
 .tb > .finds {
