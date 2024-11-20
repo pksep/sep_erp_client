@@ -69,8 +69,21 @@
                 {{ new Date(order.date_shipments).toLocaleDateString('ru-RU') }}
               </td>
               <td>{{ order.status }}</td>
-              <td class="center tooltip" @mousemove="getDetals(order)">
-                <div class="tooltiptext">
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getDetals(event, order);
+                  }
+                "
+              >
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -98,14 +111,21 @@
                           <span v-if="pos.units_type == 5">м.куб</span>
                         </td>
                         <td class="center">{{ pos.kol }}</td>
-                        <td class="tooltip center">
+                        <td class="center">
                           {{ pos.sum }}
-                          <span class="tooltiptext"
-                            >Общая сумма:
-                            {{ Number(pos.kol) * Number(pos.sum) }}</span
-                          >
                         </td>
                         <td>{{ pos.description }}</td>
+                      </tr>
+                      <tr colspan="6">
+                        <td colspan="6">
+                          Общая сумма:
+                          {{
+                            state.detals_order[0]?.kol
+                              ? Number(state.detals_order[0].kol) *
+                                Number(state.detals_order[0].sum)
+                              : 0
+                          }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -143,9 +163,22 @@
               <!-- Дата прихода -->
               <td>В работе</td>
               <!-- Статус -->
-              <td class="center tooltip">
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getWork(event);
+                  }
+                "
+              >
                 <!-- Подробнее -->
-                <div class="tooltiptext">
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -240,6 +273,8 @@ const state = reactive({
   },
   select_nav: 1,
   isScrolling: false,
+  top: 0,
+  left: 0,
 
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -306,9 +341,18 @@ const addOrder = () => {
   state.orderParametr = null;
 };
 
-const getDetals = (order: any): void => {
-  if (order.delivery_position_list)
+const getWork = event => {
+  state.top = event.currentTarget.getBoundingClientRect().top + 40;
+  state.left = event.currentTarget.getBoundingClientRect().left;
+};
+
+const getDetals = (event, order: any): void => {
+  if (order.delivery_position_list) {
     state.detals_order = order.delivery_position_list;
+
+    state.top = event.currentTarget.getBoundingClientRect().top + 40;
+    state.left = event.currentTarget.getBoundingClientRect().left;
+  }
 };
 
 const selectOrder = (order, span: HTMLElement): void => {
@@ -427,9 +471,27 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tooltiptext {
+.tooltip {
+  position: relative;
   margin-top: 40px;
 }
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  position: fixed;
+  z-index: 999;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
 .scroll-table {
   user-select: none;
   width: 100%;

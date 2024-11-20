@@ -95,8 +95,12 @@
             >
               Отмена
             </button>
-            <button class="btn-status btn-black" @click="archeves">
-              {{ state.stockOrder?.ban ? 'Вернуть из Архива' : 'В Архив' }}
+            <button
+              v-if="!state.stockOrder?.ban"
+              class="btn-status btn-black"
+              @click="archeves"
+            >
+              В Архив
             </button>
           </div>
         </div>

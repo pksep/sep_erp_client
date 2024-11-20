@@ -416,11 +416,6 @@ const unmount_product = async product => {
     state.isSwitchedProduct = true;
   }
 
-  state.listCbed = product.listCbed;
-  state.listDetal = product.listDetal;
-  state.listPokDet = product.listPokDet;
-  state.materialList = product.materialList;
-
   state.kol = 1;
   state.selectProductId = product.id;
   state.selectProduct = product;
