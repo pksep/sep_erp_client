@@ -14,7 +14,7 @@
               />
             </span>
             <span>№ Отгрузки: </span>
-            <input type="text" v-model="state.number_complit" />
+            <input type="text" v-model="state.numberComplit" />
             <span>Транспортная компания: </span>
             <input type="text" v-model="state.transport" />
           </p>
@@ -93,16 +93,14 @@
                   <!-- Дата факт. отгрузки -->
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
-                      state.creater_user
-                        ? state.creater_user?.initial
-                        : 'Выбрать'
+                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
                     }}
                   </td>
                   <!-- ФИО сборщика -->
                   <td class="center cursor" @click="selectUser('controller')">
                     {{
-                      state.responsible_user
-                        ? state.responsible_user?.initial
+                      state.responsibleUser
+                        ? state.responsibleUser?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -195,7 +193,7 @@
       </div>
       <ModalKomplect
         v-if="state.selectShipment"
-        :key="state.komplect_generate_key"
+        :key="state.komplectGenerateKey"
         :shipment-id="state.selectShipment?.id"
       />
       <ModalAddFile
@@ -267,26 +265,24 @@ const state = reactive({
   showModalFiles: false,
   isChangeFolderFile: false,
   formData: new FormData(),
-  parametrs_komplect: null,
-  komplect_generate_key: random(1, 999),
+  komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
 
   child: [],
   selectShipment: null,
 
-  number_complit: '',
+  numberComplit: '',
   date_shipments: new Date().toLocaleDateString('ru-RU'),
   description: '',
 
-  name_check: '',
+  nameCheck: '',
 
-  responsible_user: null,
-  creater_user: null,
+  responsibleUser: null,
+  createrUser: null,
   typeOpen: '',
 
   loader: false,
-  list_cbed_detal: [],
   childrens: [],
   buyer: null,
   transport: '',
@@ -307,8 +303,8 @@ const TableShipments = defineAsyncComponent(
 const unmount_user_modal = data => {
   if (!data) return false;
 
-  if (state.typeOpen == 'executor') state.creater_user = data;
-  if (state.typeOpen == 'controller') state.responsible_user = data;
+  if (state.typeOpen == 'executor') state.createrUser = data;
+  if (state.typeOpen == 'controller') state.responsibleUser = data;
   state.typeOpen = '';
 };
 
@@ -347,12 +343,12 @@ const setDocs = data => {
 const file_unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
-  state.name_check = '';
+  state.nameCheck = '';
   state.lastFormData = state.formData;
   state.table_document_key = random(1, 999);
   for (const fd of state.formData.getAll('document')) {
     state.documentsData.push(fd);
-    state.name_check += ` ${fd.name}`;
+    state.nameCheck += ` ${fd.name}`;
   }
 };
 
@@ -390,7 +386,7 @@ const update = async () => {
   state.date_shipments = res.date_shipments;
   state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
   state.transport = res.transport;
-  state.number_complit = res.number_complit;
+  state.numberComplit = res.number_complit;
 
   state.child = res.shipments;
 
@@ -416,7 +412,7 @@ const combackComplit = async () => {
 };
 
 const openComplectation = shipment => {
-  state.komplect_generate_key = random(1, 999);
+  state.komplectGenerateKey = random(1, 999);
   state.selectShipment = shipment;
 };
 
@@ -433,11 +429,7 @@ const fetchUpdate = async () => {
 
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
-    showMessage(
-      '',
-      'Обновление произошло успешно ' + state.number_complit,
-      's'
-    );
+    showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
   else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
   return destroyModalF();

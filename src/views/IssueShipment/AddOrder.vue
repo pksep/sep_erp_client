@@ -14,9 +14,9 @@
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="dateToFormat(state.date_order)"
+          :key="dateToFormat(state.dateOrder)"
           @unmount="changeDatePicter"
-          :dateStart="dateToFormat(state.date_order)"
+          :dateStart="dateToFormat(state.dateOrder)"
         />
         <span>Выбрать изделие: </span>
         <span
@@ -76,9 +76,9 @@
       <p class="p_flex">
         <span>Дата план. отгрузки:</span>
         <DatePicterCustom
-          :key="dateToFormat(state.date_shipments)"
+          :key="dateToFormat(state.dateShipments)"
           @unmount="changeDatePicterShipments"
-          :dateStart="dateToFormat(state.date_shipments)"
+          :dateStart="dateToFormat(state.dateShipments)"
         />
         <label for="bran">Бронь:</label>
         <input id="bran" type="checkbox" v-model="state.bron" />
@@ -305,7 +305,6 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   hashObjet: {},
   showModalDetalCb: false,
-  // keyModalDetalCb: random(1, 999),
   isChangeFolderFile: false,
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -317,7 +316,6 @@ const state = reactive({
 
   loader: false,
 
-  select_tr_inx: null,
   tr: null,
   formData: new FormData(),
   documents: [],
@@ -331,8 +329,8 @@ const state = reactive({
   keyGenerateBuyer: random(1, 999),
   documentsData: [],
 
-  date_order: dateToTimestampFormat(`${new Date()}`),
-  date_shipments: dateToTimestampFormat(`${new Date()}`),
+  dateOrder: dateToTimestampFormat(`${new Date()}`),
+  dateShipments: dateToTimestampFormat(`${new Date()}`),
   kol: 1,
   bron: false,
   base: '',
@@ -341,8 +339,6 @@ const state = reactive({
   selectProductId: Number(route.params.id) || null,
   description: '',
   nameCustomProduct: '',
-  // list_cbed_detal: [],
-  // list_hidden_cbed_detal: [],
   isCustomProduct: false,
   parametrsProduct: false,
   productModalKey: random(1, 999),
@@ -381,20 +377,7 @@ watch(
   async val => {
     if (val) {
       openInNewTab(`/product/edit/true/${state.selectProductId}`);
-    } else {
-      // state.selectProduct = null;
-      // state.listCbed = [];
-      // state.listDetal = [];
-      // state.listPokDet = [];
-      // state.materialList = [];
     }
-
-    // state.kol = 1;
-
-    // state.list_cbed_detal = [];
-    // state.list_hidden_cbed_detal = [];
-    // await nextTick();
-    // state.changeKol = false;
   }
 );
 
@@ -426,50 +409,12 @@ const unmount_print = () => {
   state.tablebody = false;
 };
 
-// const organiseListCbedDetal = (obj: any, type: IzdType) => {
-//   return {
-//     type: type,
-//     obj: {
-//       id: obj.id,
-//       name: obj.name,
-//       designation: obj.designation
-//     },
-//     kol: obj.quantity
-//   };
-// };
-
 const unmount_product = async product => {
   if (!product) return 0;
-  // state.isCustomProduct = false;
-  // state.list_cbed_detal = [];
   state.loader = true;
   if (route.params.edit === 'true' && state.isCustomProduct) {
     state.isSwitchedProduct = true;
   }
-  // for (const listCbedItem of product.listCbed) {
-  //   state.list_cbed_detal.push(
-  //     organiseListCbedDetal(listCbedItem, IzdType.cbed)
-  //   );
-  // }
-  // const cbedDetalCopy = state.list_cbed_detal.slice(0);
-  // state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
-  //   {
-  //     entity: JSON.stringify(
-  //       cbedDetalCopy.map(cbedDetalEntity => {
-  //         return {
-  //           id: cbedDetalEntity.obj.id,
-  //           quantity: cbedDetalEntity.kol,
-  //           type: IzdType.cbed
-  //         };
-  //       })
-  //     )
-  //   }
-  // );
-  // for (const listDetalItem of product.listDetal) {
-  //   state.list_cbed_detal.push(
-  //     organiseListCbedDetal(listDetalItem, IzdType.detal)
-  //   );
-  // }
 
   state.listCbed = product.listCbed;
   state.listDetal = product.listDetal;
@@ -510,21 +455,6 @@ const changeKolStart = async () => {
   state.materialList = state.materialList.map(material => {
     return { ...material, quantity: material.quantity * state.kol };
   });
-  // state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
-  //   return {
-  //     ...listCbedDetal,
-  //     kol: listCbedDetal.kol * state.kol
-  //   };
-  // });
-
-  // state.list_hidden_cbed_detal = state.list_hidden_cbed_detal.map(
-  //   listCbedDetal => {
-  //     return {
-  //       ...listCbedDetal,
-  //       kol: listCbedDetal.kol * state.kol
-  //     };
-  //   }
-  // );
 
   state.changeKol = false;
   state.loader = false;
@@ -541,29 +471,6 @@ const returnObj = () => {
   return buyer[0]?.name || 'нет';
 };
 
-// const checkDesignationUniq = async () => {
-//   if (state.nameCustomProduct === '-') {
-//     state.idWithThisDesignation = 0;
-//     return;
-//   }
-//   const hash = sha256(state.nameCustomProduct);
-//   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-//     state.idWithThisDesignation = state.hashObjet[hash];
-//   } else {
-//     const result = await productStore.checkDesignationUniq(
-//       state.nameCustomProduct
-//     );
-//     state.idWithThisDesignation = result;
-//     state.hashObjet[hash] = result;
-//   }
-//   if (
-//     state.idWithThisDesignation !== Number(route.params.id) &&
-//     state.idWithThisDesignation
-//   ) {
-//     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-//   }
-// };
-
 const printPage = () => {
   state.tablebody = true;
 };
@@ -579,8 +486,8 @@ const selectBuyer = () => {
 };
 
 const editVariable = async () => {
-  state.date_order = state.getOneShipments?.date_order;
-  state.date_shipments = state.getOneShipments?.date_shipments;
+  state.dateOrder = state.getOneShipments?.date_order;
+  state.dateShipments = state.getOneShipments?.date_shipments;
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
@@ -607,16 +514,6 @@ const editVariable = async () => {
   }
   if (state.getOneShipments?.documents)
     state.documents = state.getOneShipments.documents;
-  // try {
-  //   if (state.getOneShipments?.list_cbed_detal)
-  //     state.list_cbed_detal = JSON.parse(state.getOneShipments.list_cbed_detal);
-  //   if (state.getOneShipments?.list_hidden_cbed_detal)
-  //     state.list_hidden_cbed_detal = JSON.parse(
-  //       state.getOneShipments.list_hidden_cbed_detal
-  //     );
-  // } catch (e) {
-  //   console.error(e);
-  // }
   state.description = state.getOneShipments.description;
 };
 
@@ -664,17 +561,12 @@ const addNewPositionProduct = async () => {
   router.push(`/addorder/false/${id}/${0}`);
 };
 
-// const addCbEdDetal = () => {
-//   state.showModalDetalCb = true;
-//   state.keyModalDetalCb = random(1, 999);
-// };
-
 const changeDatePicter = date => {
-  state.date_order = dateToTimestampFormat(date);
+  state.dateOrder = dateToTimestampFormat(date);
 };
 
 const changeDatePicterShipments = date => {
-  state.date_shipments = dateToTimestampFormat(date);
+  state.dateShipments = dateToTimestampFormat(date);
 };
 
 const selectProduct = () => {
@@ -682,92 +574,6 @@ const selectProduct = () => {
   state.showProduct = true;
   state.keyProductModal = random(1, 999);
 };
-
-/**
- * Добавляем СБ или Д
- */
-// const responseDetalCb = async (res, kolvo = 1) => {
-//   if (!res) return false;
-//   state.loader = true;
-//   let isChange = false;
-
-//   state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
-//     if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
-//       isChange = true;
-//       return {
-//         ...listItem,
-//         kol: listItem.kol + kolvo
-//       };
-//     } else {
-//       return listItem;
-//     }
-//   });
-
-//   if (!isChange) {
-//     state.list_cbed_detal.push(
-//       organiseListCbedDetal(
-//         { ...res.obj, quantity: kolvo },
-//         IzdType.cbed === res.type ? IzdType.cbed : IzdType.detal
-//       )
-//     );
-//   }
-//   if (res.type === IzdType.cbed) {
-//     state.list_hidden_cbed_detal =
-//       await shipmentsStore.fetchOrganiseChildrenList({
-//         entity: JSON.stringify([
-//           {
-//             id: res.obj.id,
-//             quantity: kolvo,
-//             type: IzdType.cbed
-//           }
-//         ]),
-//         listHidden: JSON.stringify(state.list_hidden_cbed_detal)
-//       });
-//   }
-
-//   state.loader = false;
-// };
-
-// ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
-// const editKolVo = (inx, val, arr) => {
-//   if (!arr[inx].kol) return false;
-
-//   const new_kol = Number(val);
-//   arr[inx].kol = new_kol;
-// };
-
-// const updateKolvo = async () => {
-//   state.loader = true;
-
-//   const difference_array = state.list_cbed_detal;
-//   state.list_cbed_detal = [];
-//   state.list_hidden_cbed_detal = [];
-//   for (const item of difference_array) {
-//     await responseDetalCb(item, item.kol);
-//   }
-
-//   state.tr = null;
-//   state.loader = false;
-// };
-
-// const deleteCbEdDetal = () => {
-//   if (state.select_tr_inx == null) return 0;
-
-//   state.list_cbed_detal = state.list_cbed_detal.filter(
-//     (_, inx) => inx != state.select_tr_inx
-//   );
-//   state.select_tr_inx = null;
-// };
-
-// const selectTr = (inx, e) => {
-//   if (state.select_tr_inx == inx && state.tr) {
-//     state.tr.classList.remove('td-row-all');
-//     return (state.select_tr_inx = null);
-//   }
-
-//   state.tr = eSelectSpan(state.tr, e);
-//   state.select_tr_inx = inx;
-// };
 
 const saveOrder = async () => {
   if (
@@ -791,16 +597,14 @@ const saveOrder = async () => {
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
   const data = {
-    date_order: state.date_order,
-    date_shipments: state.date_shipments,
+    date_order: state.dateOrder,
+    date_shipments: state.dateShipments,
     kol: state.kol,
     bron: state.bron,
     base: state.base,
     buyer: state.buyer,
     is_custom_product: state.isCustomProduct,
     description: state.description,
-    // list_cbed_detal: JSON.stringify(state.list_cbed_detal),
-    // list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
     name_custom_product: state.nameCustomProduct
   };
 

@@ -499,30 +499,6 @@ export const useShipmentStore = defineStore('shipments', {
             el.number_order.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
           );
       });
-    },
-    shComplitSearch(str) {
-      if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
-
-      this._shComplits = this._strSortComplit;
-
-      this._shComplits = this._shComplits.filter(complit => {
-        for (const way of complit.shipments) {
-          const arr_one = JSON.parse(way.list_cbed_detal);
-          const arr_two = JSON.parse(way.list_hidden_cbed_detal);
-          const arr = arr_one.concat(arr_two);
-
-          let find = false;
-          for (const inx in arr) {
-            const item = arr[inx].obj;
-            find =
-              item?.designation.slice(0, str.length).toLowerCase() ==
-                str.toLowerCase() ||
-              item.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
-
-            if (Number(inx) == arr[inx].length - 1 || find) return find;
-          }
-        }
-      });
     }
   }
 });

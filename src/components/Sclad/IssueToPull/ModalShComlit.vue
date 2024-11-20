@@ -125,7 +125,13 @@
                       src="@/assets/img/link.jpg"
                       class="link_img"
                       atl="Показать"
-                      v-if="sh.list_cbed_detal"
+                      v-if="
+                        organiseListToFormat({
+                          kol: sh.kol,
+                          listCbed: sh?.product?.listCbed,
+                          listDetal: sh?.product?.listDetal
+                        }).length
+                      "
                     />
                     <p v-else>Нет комплектации</p>
                   </td>
