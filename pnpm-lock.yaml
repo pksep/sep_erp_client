@@ -57,8 +57,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0(vue@3.5.10(typescript@5.6.2))
       sep-yui:
-        specifier: ^0.0.63
-        version: 0.0.63(storybook@8.4.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
+        specifier: ^0.0.64
+        version: 0.0.64(storybook@8.4.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
       socket.io-client:
         specifier: ^4.8.0
         version: 4.8.0
@@ -2842,8 +2842,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.0.63:
-    resolution: {integrity: sha512-fvocLdSr4zkxbF8m71APxL7jViSn81gdD86KyqwoFq8g6c3KwDl+UcjOuhZbRj3aEDcS937636UJ35toXCj3rQ==}
+  sep-yui@0.0.64:
+    resolution: {integrity: sha512-9igs2mB+fO2aaocUvoBVysNav4tTsUk3CUZx7G5d9RogRcpGrLrSqPM7Z5FeASbtMCKaRD5c3XfVu2rYX4rIyA==}
     peerDependencies:
       vue: '>=3'
 
@@ -6614,7 +6614,7 @@ snapshots:
 
   semver@7.6.3: {}
 
-  sep-yui@0.0.63(storybook@8.4.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
+  sep-yui@0.0.64(storybook@8.4.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
     dependencies:
       '@fontsource-variable/inter': 5.1.0
       '@fontsource/source-sans-pro': 5.1.0
