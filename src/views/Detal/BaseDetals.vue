@@ -1,5 +1,6 @@
 <template>
   <div>
+    <h3>База деталей</h3>
     <div class="main">
       <div class="main_table_control">
         <div>
@@ -26,7 +27,6 @@
             </p>
           </div>
         </div>
-
         <div>
           <div class="scroll-table">
             <TableCbed
@@ -79,7 +79,6 @@
         </div>
       </div>
     </div>
-
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
