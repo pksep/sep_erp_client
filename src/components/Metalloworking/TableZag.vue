@@ -78,6 +78,10 @@ div.table-yui-kit__border {
   width: 100%;
 }
 
+table.table-yui-kit th.table-yui-kit__th, table.table-yui-kit td.table-yui-kit__td {
+    font-size: 14px;
+}
+
 .left {
   text-align: left;
 }
