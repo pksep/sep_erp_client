@@ -21,173 +21,210 @@
       ]"
     />
 
-    <div
-      style="width: fit-content"
-      class="scroll-table"
-      @scroll="callPagination"
-    >
-      <table id="tablebody">
-        <thead>
-          <tr class="fixed_table_10">
-            <th>№ Заказа</th>
-            <th>Дата создания</th>
-            <th>Наименование поставщика</th>
-            <th>№ счета и Дата</th>
-            <th>Сумма, руб.</th>
-            <th>Дата прихода</th>
-            <th>Статус</th>
-            <th>Подробнее</th>
-          </tr>
-          <tr>
-            <td colspan="8">
-              <Search
-                :placeholder="'Поиск по Наименованию или Артиклу'"
-                @unmount="keySearch"
-              />
-            </td>
-          </tr>
-        </thead>
-        <tbody v-for="item of state.items" :key="item">
-          <tr
-            class="td-row"
-            v-if="state.showDev && item.type === ActionObjectTypes.deliveries"
-            @click="
-              e => selectOrder(item, (e.target as HTMLElement).parentElement)
-            "
-          >
-            <td class="center">{{ item.name }}</td>
-            <td class="center">
-              {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
-            </td>
-            <td>
-              {{ item.provider ? item.provider.name : 'Нет поставщика' }}
-            </td>
-            <td class="center">{{ item.number_check }}</td>
-            <td class="center">{{ item.count }}</td>
-            <td class="center">
-              {{ new Date(item.date_shipments).toLocaleDateString('ru-RU') }}
-            </td>
-            <td>{{ item.status }}</td>
-            <td class="center tooltip" @mousemove="getDetals(item)">
-              <div class="tooltiptext">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Обозначение</th>
-                      <th>Наименование</th>
-                      <th>ЕИ</th>
-                      <th>Кол-во</th>
-                      <th>Сумма, руб (за шт.)</th>
-                      <th>Примечание</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      v-for="pos of state.detals_order"
-                      :key="pos?.id"
-                      class="td-row"
-                    >
-                      <td class="center">{{ pos.designation }}</td>
-                      <td class="center">{{ pos.name }}</td>
-                      <td class="center">
-                        <span v-if="pos.units_type == 1">шт</span>
-                        <span v-if="pos.units_type == 2">л</span>
-                        <span v-if="pos.units_type == 3">кг</span>
-                        <span v-if="pos.units_type == 4">м</span>
-                        <span v-if="pos.units_type == 5">м.куб</span>
-                      </td>
-                      <td class="center">{{ pos.kol }}</td>
-                      <td class="tooltip center">
-                        {{ pos.sum }}
-                        <span class="tooltiptext"
-                          >Общая сумма:
-                          {{ Number(pos.kol) * Number(pos.sum) }}</span
-                        >
-                      </td>
-                      <td>{{ pos.description }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
-          <tr
-            v-if="item.type === ActionObjectTypes.stock_order"
-            :class="{ 'td-row': true, archived: item.ban }"
-            @click="openWorkers(item)"
-          >
-            <td class="center">
-              {{ item.type == 'ass' ? 'C' : 'M' }}{{ item.number_order }}
-            </td>
-            <!-- Номер заказа -->
-            <td class="center">{{ dateToFormat(item.date_order) }}</td>
-            <!-- Дата заказа -->
-            <td class="center">
-              {{ item.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
-            </td>
-            <!-- Поставщик -->
-            <td class="center">{{ dateToFormat(item.date_order) }}</td>
-            <!-- Номер счета и дата -->
-            <td class="center">-</td>
-            <!-- Сумма -->
-            <td class="center">-</td>
-            <!-- Дата прихода -->
-            <td>В работе</td>
-            <!-- Статус -->
-            <td class="center tooltip">
-              <!-- Подробнее -->
-              <div class="tooltiptext">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Обозначение</th>
-                      <th>Наименование</th>
-                      <th>Кол-во</th>
-                      <th>Примечание</th>
-                    </tr>
-                  </thead>
-                  <tbody
-                    v-for="stockOrderItem of item.items"
-                    :key="stockOrderItem"
-                  >
-                    <tr>
-                      <td>
-                        {{
-                          stockOrderItem.detal?.designation ||
-                          stockOrderItem.cbed?.designation ||
-                          stockOrderItem.product?.articl
-                        }}
-                      </td>
-                      <td>
-                        {{
-                          stockOrderItem.detal?.name ||
-                          stockOrderItem.cbed?.name ||
-                          stockOrderItem.product?.name
-                        }}
-                      </td>
-                      <td>{{ stockOrderItem.count_shipments }}</td>
-                      <td>{{ stockOrderItem.description }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="btn-control" v-if="state.hasAcess">
-      <button class="btn-small btn-add" @click="addOrder">Создать заказ</button>
+    <div style="width: fit-content">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="width: 99%; height: 550px"
+      >
+        <table>
+          <thead>
+            <tr class="fixed_table">
+              <th>№ Заказа</th>
+              <th>Дата создания</th>
+              <th>Наименование поставщика</th>
+              <th>№ счета и Дата</th>
+              <th>Сумма, руб.</th>
+              <th>Дата прихода</th>
+              <th>Статус</th>
+              <th>Подробнее</th>
+            </tr>
+            <tr>
+              <td colspan="4">
+                <Search
+                  :placeholder="'Поиск по Наименованию или Артиклу'"
+                  @unmount="keySearch"
+                />
+              </td>
+            </tr>
+          </thead>
+          <tbody v-for="order of state.getAllDeliveries" :key="order">
+            <tr
+              class="td-row"
+              v-if="state.showDev"
+              @click="
+                e => selectOrder(order, (e.target as HTMLElement).parentElement)
+              "
+            >
+              <td class="center">{{ order.name }}</td>
+              <td class="center">
+                {{ new Date(order.createdAt).toLocaleDateString('ru-RU') }}
+              </td>
+              <td>
+                {{ order.provider ? order.provider.name : 'Нет поставщика' }}
+              </td>
+              <td class="center">{{ order.number_check }}</td>
+              <td class="center">{{ order.count }}</td>
+              <td class="center">
+                {{ new Date(order.date_shipments).toLocaleDateString('ru-RU') }}
+              </td>
+              <td>{{ order.status }}</td>
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getDetals(event, order);
+                  }
+                "
+              >
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>ЕИ</th>
+                        <th>Кол-во</th>
+                        <th>Сумма, руб (за шт.)</th>
+                        <th>Примечание</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="pos of state.detals_order"
+                        :key="pos?.id"
+                        class="td-row"
+                      >
+                        <td class="center">{{ pos.designation }}</td>
+                        <td class="center">{{ pos.name }}</td>
+                        <td class="center">
+                          <span v-if="pos.units_type == 1">шт</span>
+                          <span v-if="pos.units_type == 2">л</span>
+                          <span v-if="pos.units_type == 3">кг</span>
+                          <span v-if="pos.units_type == 4">м</span>
+                          <span v-if="pos.units_type == 5">м.куб</span>
+                        </td>
+                        <td class="center">{{ pos.kol }}</td>
+                        <td class="center">
+                          {{ pos.sum }}
+                        </td>
+                        <td>{{ pos.description }}</td>
+                      </tr>
+                      <tr colspan="6">
+                        <td colspan="6">
+                          Общая сумма:
+                          {{
+                            state.detals_order[0]?.kol
+                              ? Number(state.detals_order[0].kol) *
+                                Number(state.detals_order[0].sum)
+                              : 0
+                          }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
+
+          <!-- Workers-->
+          <tbody v-for="work of state.getStockOrders" :key="work">
+            <tr
+              :class="{ 'td-row': true, archived: work.ban }"
+              @click="openWorkers(work)"
+            >
+              <td class="center">
+                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+              </td>
+              <!-- Номер заказа -->
+              <td class="center">{{ dateToFormat(work.date_order) }}</td>
+              <!-- Дата заказа -->
+              <td class="center">
+                {{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
+              </td>
+              <!-- Поставщик -->
+              <td class="center">{{ dateToFormat(work.date_order) }}</td>
+              <!-- Номер счета и дата -->
+              <td class="center">-</td>
+              <!-- Сумма -->
+              <td class="center">-</td>
+              <!-- Дата прихода -->
+              <td>В работе</td>
+              <!-- Статус -->
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getWork(event);
+                  }
+                "
+              >
+                <!-- Подробнее -->
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>Кол-во</th>
+                        <th>Примечание</th>
+                      </tr>
+                    </thead>
+                    <tbody v-for="item of work.items" :key="item">
+                      <tr>
+                        <td>
+                          {{
+                            item.detal?.designation ||
+                            item.cbed?.designation ||
+                            item.product?.articl
+                          }}
+                        </td>
+                        <td>
+                          {{
+                            item.detal?.name ||
+                            item.cbed?.name ||
+                            item.product?.name
+                          }}
+                        </td>
+                        <td>{{ item.count_shipments }}</td>
+                        <td>{{ item.description }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-small btn-add" @click="addOrder">
+          Создать заказ
+        </button>
+      </div>
     </div>
 
     <ModalAddOrder
@@ -237,6 +274,8 @@ const state = reactive({
   },
   select_nav: 1,
   isScrolling: false,
+  top: 0,
+  left: 0,
 
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -321,9 +360,18 @@ const addOrder = () => {
   state.orderParametr = null;
 };
 
-const getDetals = (order: any): void => {
-  if (order.delivery_position_list)
+const getWork = event => {
+  state.top = event.currentTarget.getBoundingClientRect().top + 40;
+  state.left = event.currentTarget.getBoundingClientRect().left;
+};
+
+const getDetals = (event, order: any): void => {
+  if (order.delivery_position_list) {
     state.detals_order = order.delivery_position_list;
+
+    state.top = event.currentTarget.getBoundingClientRect().top + 40;
+    state.left = event.currentTarget.getBoundingClientRect().left;
+  }
 };
 
 const selectOrder = (order, span: HTMLElement): void => {
@@ -442,9 +490,27 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tooltiptext {
+.tooltip {
+  position: relative;
   margin-top: 40px;
 }
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  position: fixed;
+  z-index: 999;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
 .fixed_table_10 {
   z-index: 2;
 }

@@ -843,6 +843,7 @@ td {
   max-height: 800px;
   overflow-y: auto;
 }
+
 .scroll-table {
   user-select: none;
   width: 100%;

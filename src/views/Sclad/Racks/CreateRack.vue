@@ -106,7 +106,7 @@ import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
-import { isValidNumber } from '@sep-erp-server/zod-shared';
+import { compressJson, isValidNumber } from '@sep-erp-server/zod-shared';
 
 const rackStore = useRackStore();
 const router = useRouter();
@@ -181,7 +181,7 @@ const createRack = async () => {
   state.loader = true;
   const res = await rackStore.createRack({
     is_active: true,
-    shelf: JSON.stringify(state.shelfs),
+    shelf: compressJson(JSON.stringify(state.shelfs)),
     deept: state.deept
   });
   state.loader = false;

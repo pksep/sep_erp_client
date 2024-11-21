@@ -7,9 +7,9 @@
     <div class="table_block">
       <TableComplect
         :type="IzdType.cbed"
-        :modelsInclude="[IzdType.cbed]"
-        :parentType="state.parentType"
-        @unmount_clear_selected_object="clearSelectedObject"
+        :models-include="[IzdType.cbed]"
+        :parent-type="state.parentType"
+        @unmount-clear-selected-object="clearSelectedObject"
       />
     </div>
     <Loader v-if="state.loader" />

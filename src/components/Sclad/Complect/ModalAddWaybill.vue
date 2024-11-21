@@ -905,7 +905,8 @@ import {
   moreMinusNum,
   compareShipmentWorkingDate,
   lessPlusNum,
-  ActionObjectTypes
+  ActionObjectTypes,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -937,11 +938,13 @@ import {
   dateToFormat,
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
+import { useScladStore } from '@/stores/sclad';
 
 const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
@@ -1064,32 +1067,33 @@ const unmount_operation_path = async assemble => {
   }
 };
 
-const unmount_waybill = data => {
+const getComplectEntity = async () => {
+  const typeIzd =
+    state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+      ? IzdType.cbed
+      : IzdType.product;
+
+  const data = await scladStore.fetchComplitAssembly({
+    id: state.ass.cbed_id,
+    type_izd: typeIzd
+  });
+
+  state.cbed = data.cbeds;
+  state.detal = data.detal;
+  state.materialPok = data.materialPok;
+  state.material = data.material;
+
+  state.ass.cbeds = data.cbeds;
+  state.ass.detal = data.detal;
+  state.ass.materialPok = data.materialPok;
+  state.ass.material = data.material;
+};
+
+const unmount_waybill = async data => {
   if (!data) return;
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
-  // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
-  if (type_coming === 'Сборка' || type_coming === 'Металлообработка') {
-    for (const item of selected_works) {
-      const { kol, designation, entityId } = item;
-      const parsedKol = Number(kol);
-      const findItem = [...state.cbed, ...state.detal].find(
-        item => item.id === entityId && item.designation === designation
-      );
-
-      if (findItem) {
-        if (type_coming === 'Сборка') {
-          findItem.quantity += parsedKol;
-          getOneWorks(findItem.assemble).kolvo_create += parsedKol;
-        }
-        if (type_coming === 'Металлообработка') {
-          findItem.quantity += parsedKol;
-          getOneWorks([findItem.metaloworking]).kolvo_create += parsedKol;
-        }
-        findItem.deficit = lessPlusNum(findItem.deficit + parsedKol);
-      }
-    }
-  }
+  await getComplectEntity();
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {

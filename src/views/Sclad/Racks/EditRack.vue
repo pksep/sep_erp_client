@@ -139,7 +139,7 @@ import { computed, onBeforeMount, reactive } from 'vue';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
-import { isValidNumber } from '@sep-erp-server/zod-shared';
+import { compressJson, isValidNumber } from '@sep-erp-server/zod-shared';
 import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
 
 const rackStore = useRackStore();
@@ -236,7 +236,7 @@ const updateRack = async () => {
   const res = await rackStore.updateRack({
     id: state.rackRouterId,
     is_active: true,
-    shelf: JSON.stringify(state.shelfs),
+    shelf: compressJson(JSON.stringify(state.shelfs)),
     deept: state.deept
   });
   state.loader = false;
