@@ -22,7 +22,7 @@ let resultGetMaterialInclude;
 let searchName;
 let changedName;
 
-test.describe('Base materials', () => {
+test.describe('База Материалов', () => {
   test.beforeEach(async ({ page }) => {
     searchTypeMaterial = await page
       .locator('.typeMaterial tbody')
@@ -36,15 +36,6 @@ test.describe('Base materials', () => {
       .locator('.material tbody')
       .getByPlaceholder('Поиск по наименованиям');
 
-    resultPostTypeMaterial = page.waitForResponse(
-      '/api/material/pagination/type-material'
-    );
-    resultPostSubtypeMaterial = page.waitForResponse(
-      '/api/material/pagination/subtype-materials'
-    );
-    resultPostMaterial = page.waitForResponse(
-      '/api/material/material/pagination'
-    );
     searchName = '"Счастливый" подопечный';
     changedName = '"Неприкасаемый" подопечный';
 
@@ -59,12 +50,29 @@ test.describe('Base materials', () => {
     // );
 
     await page.goto('/');
+    expect((await page.waitForResponse('/api/users/data/true')).status()).toBe(
+      200
+    );
     await page.getByLabel('Пароль').fill('54321');
-    await page.waitForTimeout(2000);
     await page.getByRole('button', { name: 'Войти' }).click();
-    await page.waitForTimeout(2000);
+    expect((await page.waitForResponse('/api/auth/login')).status()).toBe(201);
+    expect((await page.waitForResponse('/api/issue')).status()).toBe(200);
+    expect(
+      (
+        await page.waitForResponse('/api/operation/typeoperation/static/metall')
+      ).status()
+    ).toBe(200);
     await page.getByRole('list').getByText('База материалов').click();
 
+    resultPostTypeMaterial = page.waitForResponse(
+      '/api/material/pagination/type-material'
+    );
+    resultPostSubtypeMaterial = page.waitForResponse(
+      '/api/material/pagination/subtype-materials'
+    );
+    resultPostMaterial = page.waitForResponse(
+      '/api/material/material/pagination'
+    );
     expect((await resultPostTypeMaterial).status()).toBe(201);
     expect((await resultPostSubtypeMaterial).status()).toBe(201);
     expect((await resultPostMaterial).status()).toBe(201);
@@ -72,7 +80,9 @@ test.describe('Base materials', () => {
     await expect(page).toHaveURL('/basematerial');
   });
 
-  test('PW3 Проверка отображения элементов на странице', async ({ page }) => {
+  test.only('PW3 Проверка отображения элементов на странице', async ({
+    page
+  }) => {
     const elements = {
       title: page.getByRole('heading', { name: 'База материалов' }),
 

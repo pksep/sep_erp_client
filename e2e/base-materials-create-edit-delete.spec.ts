@@ -23,7 +23,8 @@ let searchName;
 let changedName;
 let inputFieldName;
 
-test.describe.serial('Base materials', () => {
+test.describe
+  .serial('База Материалов: создание, редактирование и удаление материала.', () => {
   test.beforeEach(async ({ page }) => {
     searchTypeMaterial = await page
       .locator('.typeMaterial tbody')
@@ -37,18 +38,10 @@ test.describe.serial('Base materials', () => {
       .locator('.material tbody')
       .getByPlaceholder('Поиск по наименованиям');
 
-    resultPostTypeMaterial = page.waitForResponse(
-      '/api/material/pagination/type-material'
-    );
-    resultPostSubtypeMaterial = page.waitForResponse(
-      '/api/material/pagination/subtype-materials'
-    );
-    resultPostMaterial = page.waitForResponse(
-      '/api/material/material/pagination'
-    );
+    inputFieldName = await page.getByRole('textbox').first();
+
     searchName = '"Счастливый" подопечный';
     changedName = '"Неприкасаемый" подопечный';
-    inputFieldName = await page.getByRole('textbox').first();
 
     // resultGetMaterial = page.waitForResponse(
     //   /api\/material\/material\/get\/\d+\/true/
@@ -61,12 +54,29 @@ test.describe.serial('Base materials', () => {
     // );
 
     await page.goto('/');
+    expect((await page.waitForResponse('/api/users/data/true')).status()).toBe(
+      200
+    );
     await page.getByLabel('Пароль').fill('54321');
-    await page.waitForTimeout(2000);
     await page.getByRole('button', { name: 'Войти' }).click();
-    await page.waitForTimeout(2000);
+    expect((await page.waitForResponse('/api/auth/login')).status()).toBe(201);
+    expect((await page.waitForResponse('/api/issue')).status()).toBe(200);
+    expect(
+      (
+        await page.waitForResponse('/api/operation/typeoperation/static/metall')
+      ).status()
+    ).toBe(200);
     await page.getByRole('list').getByText('База материалов').click();
 
+    resultPostTypeMaterial = page.waitForResponse(
+      '/api/material/pagination/type-material'
+    );
+    resultPostSubtypeMaterial = page.waitForResponse(
+      '/api/material/pagination/subtype-materials'
+    );
+    resultPostMaterial = page.waitForResponse(
+      '/api/material/material/pagination'
+    );
     expect((await resultPostTypeMaterial).status()).toBe(201);
     expect((await resultPostSubtypeMaterial).status()).toBe(201);
     expect((await resultPostMaterial).status()).toBe(201);
