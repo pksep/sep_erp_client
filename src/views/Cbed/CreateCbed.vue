@@ -6,15 +6,14 @@
         <div class="editor__information-top">
           <div class="editor__information-inputs">
             <span>Обозначение: </span>
-            <input
+            <YInput
               type="text"
-              @blur="checkDesignationUniq"
               v-model.trim="state.obj.designation"
             />
           </div>
           <div class="editor__information-inputs">
-            <span>Наименование: </span
-            ><input type="text" v-model.trim="state.obj.name" />
+            <span>Наименование: </span>
+            <YInput type="text" v-model.trim="state.obj.name" />
           </div>
           <div class="editor__information-responsible">
             <span>Ответственный: </span>
