@@ -37,8 +37,10 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   const new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
 
-  new_request.catch(err => {
-    showMessage('', 'Произошла ошибка при получении данных', 'e');
+  new_request.catch((err: Error) => {
+    if (err.name !== 'AbortError') {
+      showMessage('', 'Произошла ошибка при получении данных', 'e');
+    }
     console.log('fetch Error: ', err);
   });
 

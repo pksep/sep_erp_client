@@ -1,6 +1,8 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
+let abortController: AbortController | null = null;
+
 export const useFilesStore = defineStore('files', {
   state: () => ({
     _files: [],
@@ -13,17 +15,36 @@ export const useFilesStore = defineStore('files', {
   },
   actions: {
     async fetchFilesByParams(data) {
-      const res = await Req(`api/documents/param`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.updateFilesByParam(result);
+      if (abortController) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
+      try {
+        const res = await Req(`api/documents/param`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data),
+          signal
+        });
+
+        if (!res.ok) {
+          return false;
+        }
+
+        const result = await res.json();
+        this.updateFilesByParam(result);
+        abortController = null;
+
+        return true;
+      } finally {
+        abortController = null;
+      }
     },
 
     async fetchAvaChange(id) {
