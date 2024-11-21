@@ -95,6 +95,9 @@
             >
               Отмена
             </button>
+            <button class="btn-status" @click="updateStockOrder">
+              Обновить
+            </button>
             <button
               v-if="!state.stockOrder?.ban"
               class="btn-status btn-black"
@@ -135,14 +138,15 @@ import { IModalStockOrderProps } from '@/components/Sclad/interfaces/interfaces'
 
 const stockOrderStore = useStockOrderStore();
 
-const emits = defineEmits([
+const emit = defineEmits([
   'unmountDeleteStockOrder',
   'unmountUpdateTreatment',
-  'unmountDeleteTreatment'
+  'unmountDeleteTreatment',
+  'unmount'
 ]);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+  useModal(emit);
 const props = withDefaults(defineProps<IModalStockOrderProps>(), {});
 
 const state = reactive({
@@ -162,6 +166,18 @@ const state = reactive({
 
 const unmountTreatment = (treatment: any): void => {
   if (treatment && state.treatment) {
+    state.stockOrder.items = state.stockOrder.items.map(item =>
+      treatment.id === item.id
+        ? {
+            ...item,
+            description: treatment.description,
+            count_shipments: treatment.count_shipments
+          }
+        : item
+    );
+
+    stockOrderStore.changeOneStockOrder(state.stockOrder);
+
     state.treatment.count_shipments =
       treatment.count_shipments || state.treatment.count_shipments;
   }
@@ -178,7 +194,17 @@ const archiveStockOrderItem = async (stockOrderItem: any): Promise<void> => {
   if (!res) return showMessage('', 'Произошла ошибка', 'e');
 
   state.komplect = state.komplect.filter(el => el.id !== stockOrderItem.id);
-  emits('unmountDeleteTreatment', stockOrderItem.id);
+  state.stockOrder.items = state.stockOrder.items.filter(
+    item => item.id !== stockOrderItem.id
+  );
+
+  if (!state.komplect.length) {
+    stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
+  } else {
+    stockOrderStore.changeOneStockOrder(state.stockOrder);
+  }
+
+  emit('unmountDeleteTreatment', stockOrderItem.id);
   return showMessage('', 'Закакз склада перенесен в архив', 's');
 };
 
@@ -196,6 +222,17 @@ const init = (): void => {
   state.komplect = state.stockOrder.items;
 };
 
+const updateStockOrder = async () => {
+  state.loader = true;
+  await stockOrderStore.updateStockOrder({
+    id: state.stockOrder.id,
+    description: state.description
+  });
+
+  state.loader = false;
+  destroyModalF();
+};
+
 const archeves = async (): Promise<void> => {
   if (!state.stockOrder.id) return;
 
@@ -209,7 +246,7 @@ const archeves = async (): Promise<void> => {
 
   showMessage('', 'Заказ склада перенесен в архив', 's');
 
-  emits('unmountDeleteStockOrder', state.stockOrder.id);
+  emit('unmountDeleteStockOrder', state.stockOrder.id);
   destroyModalF();
 };
 
