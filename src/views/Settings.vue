@@ -156,40 +156,19 @@
         </div>
       </router-link>
     </div>
-    <h3>Отображение</h3>
-    <div v-if="!state.loader">
-      <div>
-        <h4>Темная тема</h4>
-        <div>
-          <Checkbox :default="state.blackTheme" @unmount="unmount_theme" />
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
-import Checkbox from '@/UI/Checkbox';
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
-const router = useRouter();
 const state = reactive({
   blackTheme: false,
   loader: true,
   hasRoleAcess: computed(() => authStore.hasRoleAccess)
 });
-
-const unmount_theme = event => {
-  state.blackTheme = event.changes;
-
-  event.changes
-    ? localStorage.setItem('dark-mode', 'true')
-    : localStorage.removeItem('dark-mode');
-  nextTick(() => router.go(''));
-};
 
 onMounted(() => {
   state.loader = false;

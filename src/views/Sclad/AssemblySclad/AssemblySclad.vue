@@ -3,7 +3,7 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" :is-show-detal="false" />
+    <SelectObject @unmount="unmountSelectObject" :is-show-detal="false" />
 
     <div class="table_block">
       <ShipmentList
@@ -95,7 +95,7 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')"
-                />Потребность по заказам покупателя
+                />Потребность по заказам покупателя/склада
               </th>
               <th id="th10">
                 <input
@@ -206,7 +206,9 @@
               </td>
               <td class="center" id="th3">
                 <strong>{{
-                  assemble.type_izd == 'product' ? 'Изд.' : 'СБ'
+                  assemble.type_izd === ActionObjectTypes.product
+                    ? 'Изд.'
+                    : 'СБ'
                 }}</strong>
               </td>
               <td npo-copy npo-copy-content id="th4">
@@ -241,7 +243,7 @@
               </td>
               <!-- Потребность по заказам покупателя -->
               <td class="center" id="th10">
-                {{ returnDificits(assemble?.cbed) }}
+                {{ getNeeds(assemble) }}
               </td>
               <!-- Дефицит с уч. мин. остатка -->
               <td class="center" id="th11">
@@ -356,10 +358,10 @@
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
-      @unmount="unmount_promt"
+      @unmount="unmountPromt"
     />
     <ModalOperationPath
-      @unmount="unmount_operation_path"
+      @unmount="unmountOperationPath"
       :assembleId="state.assemble_props.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
@@ -394,10 +396,10 @@ import {
   eSelectSpan,
   IzdType,
   moreMinusNum,
-  returnDificit,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -475,19 +477,20 @@ watch(
   }
 );
 
-const unmount_operation_path = async assemble => {
+const unmountOperationPath = async (assemble: any): Promise<void> => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
 
-const unmount_select_object = async data => {
+const unmountSelectObject = async (data: any): Promise<void> => {
   if (!data) {
     state.loader = true;
     assembleStore.breackFIlterAssembl();
     state.loader = false;
-    return null;
+    return;
   }
+
   const { select_type, obj } = data;
 
   state.loader = true;
@@ -499,7 +502,7 @@ const unmount_select_object = async data => {
   state.loader = false;
 };
 
-const unmount_promt = async isOk => {
+const unmountPromt = async (isOk: boolean): Promise<void> => {
   state.promtKeys = 0;
 
   if (isOk) {
@@ -514,7 +517,7 @@ const unmount_promt = async isOk => {
   state.loader = false;
 };
 
-const selectAllObject = actions => {
+const selectAllObject = (actions: string): void => {
   const items_td = document.querySelectorAll('#tablebody .checkbox_block');
 
   if (actions === 'add') state.seleciton_tr = state.getAssembles;
@@ -526,32 +529,32 @@ const selectAllObject = actions => {
   });
 };
 
-const setAllItemTr = () => {
+const setAllItemTr = (): void => {
   const items = document.getElementsByClassName('checkbox_block_select');
   for (const item of items) {
     item?.classList?.remove('checkbox_block_select');
   }
 };
 
-const OpenWorkersForIzd = ass => {
+const OpenWorkersForIzd = (ass: any): void => {
   state.WorkersForIzdArr = ass;
   state.WorkersForIzdKey = random(1, 999);
   state.WorkersForIzdIzd = ass?.cbed;
 };
 
-const returnDificits = cbed => {
+const getNeeds = (assembly: any): number => {
+  const cbed = assembly.cbed;
   if (!cbed) return 0;
-  const kol = cbed?.quantity;
-  return returnDificit(cbed, kol);
+
+  return assembly.type_izd === ActionObjectTypes.cbed
+    ? cbed.deficit_by_sclad
+    : cbed.shipments_kolvo;
 };
 
-const keySearch = str => {
-  assembleStore.sortAssemply(str);
-};
+const keySearch = (str: string): void => assembleStore.sortAssemply(str);
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
-};
+const showOperationLength = (obj: any): void =>
+  obj?.tech_process?.operations?.length || 0;
 
 const setObject = (obj, e) => {
   state.span = eSelectSpan(state.span, e);
@@ -571,7 +574,7 @@ const printPage = () => {
   state.starting_print = false;
 };
 
-const exportToExcel = async () => {
+const exportToExcel = async (): Promise<void> => {
   const blob = await assembleStore.fetchExportExcelAssembly();
   if (!blob) return showMessage('', 'Не удалось сформировать таблицу', 'e');
 
@@ -588,20 +591,18 @@ const exportToExcel = async () => {
   link.remove();
 };
 
-const moreMinNull = num => {
-  return moreMinusNum(num);
-};
+const moreMinNull = (num: number): number => moreMinusNum(num);
 
-const toSetOrders = async shipments => {
+const toSetOrders = async (shipments: any): Promise<void> => {
   state.cbedIds = shipments.cbed_ids;
   state.productIds = [shipments.product_id];
   await filterDataByParent();
 };
 
-const openIzd = ass => {
+const openIzd = (ass: any): boolean => {
   const id = ass.cbed.id;
   if (!id) return false;
-  if (ass.type_izd == 'cbed') {
+  if (ass.type_izd === ActionObjectTypes.cbed) {
     state.open_cbed = id;
     state.cbedModalKey = random(1, 999);
   } else {
@@ -610,7 +611,7 @@ const openIzd = ass => {
   }
 };
 
-const filterDataByParent = async () => {
+const filterDataByParent = async (): Promise<void> => {
   state.loader = true;
   await assembleStore.fetchAssemblyByParent({
     parentData: state.parentData,
@@ -620,13 +621,16 @@ const filterDataByParent = async () => {
   state.loader = false;
 };
 
-const toSetOrdersAss = async work => {
+const toSetOrdersAss = async (work: any): Promise<void> => {
   state.cbedIds = work.cbed_ids;
   state.productIds = work.product_ids;
   await filterDataByParent();
 };
 
-const returnShipmentsDateModal = (izd, type) => {
+const returnShipmentsDateModal = (
+  izd: any,
+  type: AssembleFilterTypeIzd
+): void => {
   state.typeForShipment =
     type === AssembleFilterTypeIzd.cbed
       ? EntityTypes.cbed
@@ -635,7 +639,7 @@ const returnShipmentsDateModal = (izd, type) => {
   state.shipmentKey = random(1, 999);
 };
 
-const selectItem = (el, obj) => {
+const selectItem = (el, obj): void => {
   el.classList.toggle('checkbox_block_select');
 
   state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== obj);
@@ -653,7 +657,7 @@ const toArchive = () => {
   state.promtKeys = random(1, 999);
 };
 
-const openOperationPath = assemble => {
+const openOperationPath = (assemble: any): void => {
   if (!assemble?.tech_process?.operations)
     return showMessage('', 'Нет Технологической операции или операций! ', 'w');
   state.assemble_props = assemble;
@@ -661,7 +665,7 @@ const openOperationPath = assemble => {
   state.showOperationPathModal = true;
 };
 
-const clearAllAssemble = async () => {
+const clearAllAssemble = async (): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
   await assembleStore.fetchAssemble();

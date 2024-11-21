@@ -312,7 +312,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { IzdType } from '@sep-erp-server/zod-shared';
@@ -521,9 +521,9 @@ const clearAllDetal = async () => {
   state.loader = false;
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   state.loader = true;
-  detalStore.reverseMidlevareDetal();
+  detalStore.resetState();
   await detalStore.fetchDeficit();
   state.loader = false;
 });
