@@ -327,7 +327,7 @@ import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
-const emit = defineEmits(['unmount_clear_selected_object']);
+const emit = defineEmits(['unmountClearSelectedObject']);
 
 const props = withDefaults(defineProps<ITableComplectProps>(), {
   type: 'all',
@@ -417,7 +417,7 @@ const toUnmountSetOrders = async shipments => {
   state.cbed_ids_workers = [];
   state.product_ids = [];
   assembleStore.clearAssemble();
-  emit('unmount_clear_selected_object');
+  emit('unmountClearSelectedObject');
   state.parentTypeFromProp = null;
   await updateAssemble();
 
@@ -441,7 +441,7 @@ const toUnmountSetOrdersAss = async work => {
   state.product_id = null;
   state.assemblesSearchString = '';
   state.assemblesCurrentPage = 1;
-  emit('unmount_clear_selected_object');
+  emit('unmountClearSelectedObject');
   assembleStore.clearAssemble();
   state.parentTypeFromProp = null;
   await updateAssemble();
@@ -498,9 +498,9 @@ const setTr = (ass, span) => {
   state.selectedAss = ass;
 };
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
-  await emit('unmount_clear_selected_object');
+  emit('unmountClearSelectedObject');
   await shipmentListRef.value.clearFilter();
   state.assemblesSearchString = str.trim();
   state.assemblesCurrentPage = 1;
@@ -510,7 +510,7 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const precentComplect = ass => {
+const precentComplect = (ass: any): string => {
   if (!ass?.collected) return 0 + '%';
 
   const result = (ass.collected / ass.kolvo_shipments) * 100;
