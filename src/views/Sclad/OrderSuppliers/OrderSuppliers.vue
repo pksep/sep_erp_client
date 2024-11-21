@@ -48,32 +48,32 @@
               </td>
             </tr>
           </thead>
-          <tbody v-for="order of state.getAllDeliveries" :key="order">
+          <tbody v-for="item of state.items" :key="item">
             <tr
               class="td-row"
-              v-if="state.showDev"
+              v-if="state.showDev && item.type === ActionObjectTypes.deliveries"
               @click="
-                e => selectOrder(order, (e.target as HTMLElement).parentElement)
+                e => selectOrder(item, (e.target as HTMLElement).parentElement)
               "
             >
-              <td class="center">{{ order.name }}</td>
+              <td class="center">{{ item.name }}</td>
               <td class="center">
-                {{ new Date(order.createdAt).toLocaleDateString('ru-RU') }}
+                {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
               </td>
               <td>
-                {{ order.provider ? order.provider.name : 'Нет поставщика' }}
+                {{ item.provider ? item.provider.name : 'Нет поставщика' }}
               </td>
-              <td class="center">{{ order.number_check }}</td>
-              <td class="center">{{ order.count }}</td>
+              <td class="center">{{ item.number_check }}</td>
+              <td class="center">{{ item.count }}</td>
               <td class="center">
-                {{ new Date(order.date_shipments).toLocaleDateString('ru-RU') }}
+                {{ new Date(item.date_shipments).toLocaleDateString('ru-RU') }}
               </td>
-              <td>{{ order.status }}</td>
+              <td>{{ item.status }}</td>
               <td
                 class="center tooltip"
                 @mousemove="
                   event => {
-                    getDetals(event, order);
+                    getDetals(event, item);
                   }
                 "
               >
@@ -137,25 +137,22 @@
                 />
               </td>
             </tr>
-          </tbody>
-
-          <!-- Workers-->
-          <tbody v-for="work of state.getStockOrders" :key="work">
             <tr
-              :class="{ 'td-row': true, archived: work.ban }"
-              @click="openWorkers(work)"
+              v-if="item.type === ActionObjectTypes.stock_order"
+              :class="{ 'td-row': true, archived: item.ban }"
+              @click="openWorkers(item)"
             >
               <td class="center">
-                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+                {{ item.type == 'ass' ? 'C' : 'M' }}{{ item.number_order }}
               </td>
               <!-- Номер заказа -->
-              <td class="center">{{ dateToFormat(work.date_order) }}</td>
+              <td class="center">{{ dateToFormat(item.date_order) }}</td>
               <!-- Дата заказа -->
               <td class="center">
-                {{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
+                {{ item.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
               </td>
               <!-- Поставщик -->
-              <td class="center">{{ dateToFormat(work.date_order) }}</td>
+              <td class="center">{{ dateToFormat(item.date_order) }}</td>
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
@@ -188,24 +185,27 @@
                         <th>Примечание</th>
                       </tr>
                     </thead>
-                    <tbody v-for="item of work.items" :key="item">
+                    <tbody
+                      v-for="stockOrderItem of item.items"
+                      :key="stockOrderItem"
+                    >
                       <tr>
                         <td>
                           {{
-                            item.detal?.designation ||
-                            item.cbed?.designation ||
-                            item.product?.articl
+                            stockOrderItem.detal?.designation ||
+                            stockOrderItem.cbed?.designation ||
+                            stockOrderItem.product?.articl
                           }}
                         </td>
                         <td>
                           {{
-                            item.detal?.name ||
-                            item.cbed?.name ||
-                            item.product?.name
+                            stockOrderItem.detal?.name ||
+                            stockOrderItem.cbed?.name ||
+                            stockOrderItem.product?.name
                           }}
                         </td>
-                        <td>{{ item.count_shipments }}</td>
-                        <td>{{ item.description }}</td>
+                        <td>{{ stockOrderItem.count_shipments }}</td>
+                        <td>{{ stockOrderItem.description }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -300,7 +300,7 @@ const state = reactive({
   getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
   getStockOrders: computed(() => stockOrderStore.getStockOrders),
-  items: computed(() => calculateItems()),
+  items: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -326,6 +326,13 @@ watch(
       await updateData();
       state.loader = false;
     }
+  }
+);
+
+watch(
+  () => [state.getAllDeliveries, state.getStockOrders],
+  async () => {
+    state.items = calculateItems();
   }
 );
 
