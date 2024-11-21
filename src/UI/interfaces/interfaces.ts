@@ -1,16 +1,3 @@
-import { ListItem } from '@sep-erp-server/zod-shared';
-
-export interface IBasePaginationTableProps {
-  type: string;
-  width?: string;
-  itemsLength?: number;
-  isShowResponsibleFilter?: boolean;
-  totalItemsCount?: number;
-  withOperationsItemsCount?: number;
-  listCbed?: ListItem[];
-  listDetal?: ListItem[];
-}
-
 export interface ICheckboxProps {
   defaultValue?: boolean;
   item?: any;

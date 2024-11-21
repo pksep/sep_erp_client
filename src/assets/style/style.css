@@ -370,7 +370,10 @@ table th {
   border: none;
 }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> redisign
 ::selection {
   background: #7c7c7c;
 }
@@ -1257,6 +1260,7 @@ textarea {
   color: rgba(136, 136, 0, 0.815);
   font-weight: bold;
 }
+<<<<<<< HEAD
 
 /* TODO: MOVE OR REMOVE THIS BLOCK */
 .select-small {
@@ -1282,9 +1286,18 @@ table {
 }
 
 .button-yui-kit {
-  height: 40px;
   border: none;
+  height: 40px;
+  font-size: 14px;
+  &.small {
+    gap: 10px !important;
+  }
 }
-/* END TODO */
 
+.table-yui-kit__td-search {
+  padding: 5px !important;
+}
 
+.button-yui-kit.small {
+  padding: 11.5px 13px;
+}

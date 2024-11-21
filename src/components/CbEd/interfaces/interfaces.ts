@@ -1,10 +1,12 @@
-type listCbedType = {
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+
+interface listCbedType {
   id: number;
   name: string;
   units: number;
   designation: string;
   quantity: number;
-};
+}
 
 export interface IModalBaseCbedProps {
   getListCbed?: boolean;
@@ -21,6 +23,7 @@ export interface ITableCbedProps {
   listCbed?: listCbedType[];
   idsToIgnore?: number[];
   width?: string;
+  filterParams?: IFilterBaseDetal;
 }
 
 export interface ITableSptificationProps {

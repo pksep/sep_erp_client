@@ -10,8 +10,8 @@
       Вы уверены, что хотите {{ state.actionWord }} "{{ props.name }}"?
     </span>
     <div class="dialog-ban__buttons">
-      <YButton type="secondary" @click="cancel"> Нет </YButton>
-      <YButton type="primary" @click="ban"> Да </YButton>
+      <YButton size="small" type="secondary" @click="cancel"> Нет </YButton>
+      <YButton size="small" type="primary" @click="ban"> Да </YButton>
     </div>
   </YDialog>
 </template>
@@ -28,7 +28,8 @@ const props = withDefaults(defineProps<IBanDialogProps>(), {
 });
 
 const state = reactive({
-  banDialogOpen: false
+  banDialogOpen: false,
+  actionWord: props.actionWord
 });
 
 watch(
