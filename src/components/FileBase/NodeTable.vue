@@ -58,7 +58,7 @@
         </template>
       </div>
     </custom-scrollbar>
-   <div class="btn-control">
+    <div class="btn-control">
       <YButton type="outline" size="small">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="uploadCloud" />

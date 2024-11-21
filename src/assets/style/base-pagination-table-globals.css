@@ -1,0 +1,34 @@
+table.table-yui-kit {
+  border: none;
+  margin-top: 0;
+  font-size: 14px;
+  table-layout: fixed;
+}
+
+table.table-yui-kit td {
+  border: initial;
+  text-align: left;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
+}
+
+table.table-yui-kit > tbody > tr.table-yui-kit__tr {
+  cursor: pointer;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+  color: #1d2433;
+  font-size: 14px;
+}
+
+.warning-block {
+  float: right;
+  color: #ffb833;
+  margin: 0 8px;
+  vertical-align: middle;
+}

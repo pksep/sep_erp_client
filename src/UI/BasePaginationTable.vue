@@ -1,86 +1,66 @@
 <template>
-  <div
-    :style="{ width: props.width }"
-    :class="`scroll-table ${props.type}`"
-    ref="scrollRef"
-  >
-    <QuickFilter
-      @attention="
-        () => {
-          state.isSortedByAttention = !state.isSortedByAttention;
-        }
-      "
-      @date_first="
-        () => {
-          state.isSortedByDate = !state.isSortedByDate;
-        }
-      "
-      @my_object="
-        () => {
-          state.isSortedByOwn = !state.isSortedByOwn;
-        }
-      "
-      :hide_filter_responsibil="props.isShowResponsibleFilter"
-    />
-    <MiniLoader v-if="state.loader" />
-    <table class="table-base-detal">
-      <thead>
-        <tr>
-          <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
-          <th style="font-size: 12px">
-            Без операций:
-            {{ props.withOperationsItemsCount }}
-          </th>
-          <th style="font-size: 12px">
-            <span
-              class="hover tooltip"
-              @click="
-                () => {
-                  state.isSortedByOperations = !state.isSortedByOperations;
-                }
-              "
-              >Сортировать
-              <span class="tooltiptext"
-                >Показать
-                {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
-              ></span
-            >
-          </th>
-        </tr>
-      </thead>
-      <tbody class="fixed_table_10">
-        <slot name="header"></slot>
-        <tr>
-          <td colspan="3">
-            <Search
-              :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
-              @unmount="keySearch"
-            />
-          </td>
-        </tr>
-      </tbody>
-      <tbody>
-        <slot name="table-body"> </slot>
-        <tr>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-      </tbody>
-    </table>
+  <div>
+    <div class="data-items">
+      <span
+        >Кол-во:
+        <span class="data-items__count">
+          {{ props.totalItemsCount }}
+        </span>
+      </span>
+      <span>
+        Без операций:
+        <span class="data-items__count">
+          {{ props.withOperationsItemsCount }}
+        </span>
+      </span>
+    </div>
+    <div
+      :class="`base-pagination-table ${props.type}`"
+      @scroll="e => nextTick(() => callPagination(e))"
+      ref="scroll"
+    >
+      <h3>{{ props.title }}</h3>
+      <MiniLoader v-if="state.loader" />
+      <div class="base-pagination-table__wrapper">
+        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
+          <table class="table-yui-kit">
+            <thead class="table-yui-kit__thead">
+              <slot name="header"></slot>
+              <tr class="table-yui-kit__tr">
+                <td class="table-yui-kit__td-search" colspan="3">
+                  <YSearch
+                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    :show-history="true"
+                    @input="keySearch"
+                  />
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <slot name="table-body"> </slot>
+              <tr class="table-yui-kit__empty"></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
+import { onMounted, reactive, watch, ref, nextTick } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
+import {
+  IBasePaginationTableProps,
+  IUnmountPagination
+} from './interfaces/base-pagination-table';
 
-const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
+const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
-  width: '470px',
+  width: '28.2vw',
   itemsLength: 0,
   isShowResponsibleFilter: true,
   totalItemsCount: 0,
+  isScrolling: false,
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => []
@@ -89,20 +69,15 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 const state = reactive({
   currentPage: 1,
   searchData: '',
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
-  isSortedByOperations: false,
   isScrolling: false,
   loader: false
 });
-const scrollRef = ref(null);
 
 watch(
   () => props.listDetal,
   async () => {
     state.loader = true;
-    clearFilters();
+    clearFilters('');
     await updateData();
     state.loader = false;
   }
@@ -111,119 +86,126 @@ watch(
   () => props.listCbed,
   async () => {
     state.loader = true;
-    clearFilters();
+    clearFilters('');
     await updateData();
     state.loader = false;
   }
 );
-watch(
-  [
-    () => state.isSortedByAttention,
-    () => state.isSortedByDate,
-    () => state.isSortedByOwn,
-    () => state.isSortedByOperations
-  ],
-  () => {
-    keySearch('');
-  }
-);
 
-const clearFilters = () => {
+const scroll = ref(null);
+
+const scrollToTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
+
+const clearFilters = (str: string = ''): void => {
+  scrollToTop();
   emit('clearAllItemsMutation');
-  state.isSortedByAttention = false;
-  state.isSortedByDate = false;
-  state.isSortedByOperations = false;
-  state.isSortedByOwn = false;
-  state.searchData = '';
+  state.isScrolling = false;
+  state.searchData = str;
   state.currentPage = 1;
 };
 
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
   state.loader = true;
-  await emit('paginationFetch', {
+  const payload: IUnmountPagination = {
     page: state.currentPage,
     searchString: state.searchData,
-    isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate,
-    isSortedByOwn: state.isSortedByOwn,
-    isSortedByOperations: state.isSortedByOperations,
     listCbed: JSON.stringify(props.listCbed),
     listDetal: JSON.stringify(props.listDetal)
-  });
+  };
+
+  await emit('unmountPagination', payload);
   state.loader = false;
 };
 
-const keySearch = async string => {
+const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
-  emit('clearAllItemsMutation');
-  state.searchData = string.trim();
-  state.currentPage = 1;
+  clearFilters(str);
   await updateData();
   state.loader = false;
 };
 
 const paginationFetch = async () => {
   state.loader = true;
-  state.currentPage += 1;
   const res = await updateData();
+  state.currentPage += 1;
   state.loader = false;
   return res;
 };
 
-const callPagination = event => {
-  if (scrollRef.value) {
-    state.loader = true;
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      filesCount: props.totalItemsCount,
-      allFilesLength: props.itemsLength,
-      state: state,
-      scrollElement: `.${props.type}`,
-      el: document
-    });
+const callPagination = (event: Event): void => {
+  state.loader = true;
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: props.totalItemsCount,
+    allFilesLength: props.itemsLength,
+    state: state,
+    scrollElement: `.${props.type}`,
+    el: document
+  });
 
-    state.loader = false;
-  }
+  state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
-  clearFilters();
+  clearFilters('');
   await updateData();
   state.loader = false;
-  scrollRef.value = document.querySelector(`.${props.type}`);
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
 });
 
-onUnmounted(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
+defineExpose({
+  clearFilters
 });
 </script>
 <style scoped>
-.table-base-detal {
-  float: left;
-  width: 100%;
+@import url('@/assets/style/base-pagination-table-globals.css');
+
+.data-items {
+  background: white;
+  display: flex;
+  gap: 30px;
+  border-radius: 5px;
+  border: 0.5px solid #e7e7e7;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  margin-top: 15px;
+  & .data-items__count {
+    color: black;
+    margin-left: 3px;
+  }
+  & span {
+    color: #757d8a;
+    font-size: 16px;
+  }
 }
 
-td {
-  height: 10px;
+.base-pagination-table {
+  display: grid;
+  justify-items: center;
+  background: white;
+  border-radius: 10px;
+  height: 59vh;
+  border: 0.5px solid #e0e0e0;
+  overflow-y: scroll;
+  align-content: start;
+  overflow-x: hidden;
+  & h3 {
+    color: #77a6ff;
+    font-weight: bold;
+    font-size: 16px;
+    margin: 15px;
+  }
 }
 
-.scroll-table {
-  height: 700px;
-  position: relative;
-}
-
-table {
-  font-size: 14px;
+div.table-yui-kit__border {
+  margin-top: 0;
+  min-height: 51.5vh;
+  margin-left: 12px;
+  margin-right: 6px;
+  margin-bottom: 12px;
 }
 </style>
