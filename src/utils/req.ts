@@ -41,7 +41,6 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     if (err.name !== 'AbortError') {
       showMessage('', 'Произошла ошибка при получении данных', 'e');
     }
-    console.log('fetch Error: ', err);
   });
 
   window.REQUEST_STATE.push(new_request);
