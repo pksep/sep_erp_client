@@ -150,9 +150,9 @@ const updateFunction = {
 watch(
   () => props.filterParams,
   () => {
-    clearInventaryType()
-    clearInventarySubtype()
-    clearInventary()
+    clearInventaryType();
+    clearInventarySubtype();
+    clearInventary();
     for (const key of Object.keys(state.unmountPagination)) {
       if (updateFunction[key] !== undefined) {
         updateFunction[key](state.unmountPagination[key]);

@@ -185,9 +185,9 @@ const updateFunction = {
 watch(
   () => state.filterParams,
   () => {
-      clearTypeInstrument()
-      clearSubtypeInstrument()
-      clearInstrument()
+    clearTypeInstrument();
+    clearSubtypeInstrument();
+    clearInstrument();
     updateFunction.type(state.unmountPagination.type);
     updateFunction.subType(state.unmountPagination.subType);
     updateFunction.instrument(state.unmountPagination.instrument);

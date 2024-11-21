@@ -303,13 +303,13 @@ export const useInstrumentStore = defineStore('instrument', {
     hideNameInstrument(id) {
       this._instrument = this._instrument.filter(inst => inst.id != id);
       // Найти родителя и удалиться из него
-      this._InstrumentType.forEach(el => {
+      this._InstrumentType.map(el => {
         el.nameInstruments = el.nameInstruments.filter(e => e.id != id);
       });
-      this._instansTInstrument.forEach(el => {
+      this._instansTInstrument.map(el => {
         el.nameInstruments = el.nameInstruments.filter(e => e.id != id);
       });
-      this._subtypeIntstrument.forEach(el => {
+      this._subtypeIntstrument.map(el => {
         el.nameInstrument = el.nameInstrument.filter(e => e.id != id);
       });
     },

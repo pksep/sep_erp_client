@@ -162,7 +162,8 @@ const clearTypeMaterial = () => {
 const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, state.filterParams, [
     'filterByAttention',
-    'filterByTime'
+    'filterByTime',
+    'filterByOwn'
   ]);
 
 const updateFunction = {
@@ -187,9 +188,9 @@ const updateFunction = {
 watch(
   () => state.filterParams,
   () => {
-    clearTypeMaterial()
-    clearSubtypeMaterial()
-    clearMaterial()
+    clearTypeMaterial();
+    clearSubtypeMaterial();
+    clearMaterial();
     for (const key of Object.keys(state.unmountPagination)) {
       if (updateFunction[key] !== undefined) {
         updateFunction[key](state.unmountPagination[key]);

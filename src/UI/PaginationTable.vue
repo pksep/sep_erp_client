@@ -13,10 +13,10 @@
             </th>
           </tr>
           <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td">
+            <td class="table-yui-kit__td table-yui-kit__td-search">
               <YSearch
                 :placeholder="`Поиск по наименованиям`"
-                @unmount="keySearch"
+                @input="keySearch"
                 :showHistory="true"
               />
             </td>
@@ -66,6 +66,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   height: 60,
   attention: false,
   isTypeTable: false,
+  isScrolling: false,
   isMainTable: false,
   hide_filter_responsibil: true,
   count: 0,
@@ -193,7 +194,7 @@ const updateData = async () => {
 
 const paginationFetch = async () => {
   state.loader = true;
-  //state.page += 1;
+  state.page += 1;
   await updateData();
   state.loader = false;
 };
@@ -214,7 +215,8 @@ const callPagination = async event => {
 
 onMounted(async () => {
   state.loader = true;
-  await clearFilters();
+  clearFilters();
+  await updateData();
   state.loader = false;
 });
 
@@ -240,19 +242,36 @@ div.table-yui-kit__border {
   margin: 12px;
   width: 26.6vw;
 }
+</style>
 
-table.table-yui-kit th.table-yui-kit__th {
-  height: 66px;
-}
-
-:global(table.table-yui-kit) {
+<style>
+table.table-yui-kit {
   min-height: 50vh;
   font-size: 14px;
 }
 
-:global(table.table-yui-kit td) {
+table.table-yui-kit td.table-yui-kit__td {
   border: initial;
   text-align: left;
   white-space: pre-wrap !important;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+  color: #1d2433;
+  font-size: 14px;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
+}
+
+.warning-block {
+  float: right;
+  color: #ffb833;
+  margin: 0 8px;
+  vertical-align: middle;
 }
 </style>

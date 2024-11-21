@@ -145,9 +145,9 @@ const unmountFilterParams = async filter => (state.filterParams = filter);
 watch(
   () => state.filterParams,
   () => {
-    clearEquipmentType()
-    clearEquipmentSubtype()
-    clearEquipment()
+    clearEquipmentType();
+    clearEquipmentSubtype();
+    clearEquipment();
     updateFunction.type(state.unmountPagination.type);
     updateFunction.subType(state.unmountPagination.subType);
     updateFunction.equipment(state.unmountPagination.equipment);

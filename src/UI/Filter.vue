@@ -72,7 +72,8 @@ div.filters {
 button.filters__btn {
   --color-text: #181818;
   --base-border: #dedede;
-  --active: var(--blue1) cursor: pointer;
+  --active: var(--blue1);
+  cursor: pointer;
   background-color: var(--white);
   color: var(--color-text);
   border: 1px solid var(--base-border);
