@@ -9,12 +9,16 @@ import { IzdType } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
+    _remains: [],
+    _remainsCount: 0,
     _revision: [],
     _revisionCount: 0
   }),
   getters: {
     getRevisions: state => state._revision,
-    getRevisionCount: state => state._revisionCount
+    getRevisionCount: state => state._revisionCount,
+    getRemains: state => state._remains,
+    getRemainsCount: state => state._remainsCount
   },
   actions: {
     async fetchComplitAssembly(data) {
@@ -51,7 +55,7 @@ export const useScladStore = defineStore('sclad', {
         body: JSON.stringify(dto)
       });
       if (!result) return null;
-
+      this.addRemaimsPagination(result);
       return result;
     },
     async putRemains(data) {
@@ -128,6 +132,14 @@ export const useScladStore = defineStore('sclad', {
     },
     clearRevision() {
       this._revision = [];
+    },
+    clearRemains() {
+      this._remains = [];
+      this._remainsCount = 0;
+    },
+    addRemaimsPagination(res) {
+      this._remains = this._remains.concat(res.rows);
+      this._remainsCount = res.rows.length ? res.count : 0;
     },
     setRevision(res) {
       this._revision = this._revision.concat(res.rows);
