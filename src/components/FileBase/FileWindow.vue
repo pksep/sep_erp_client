@@ -189,7 +189,7 @@ onMounted(async (): Promise<void> => {
   justify-items: center;
   align-items: center;
   min-width: 49.2vw;
-  overflow-y: auto;
+  overflow-y: scroll;
   overflow-x: hidden;
   border-radius: 5px;
   height: 55vh;
@@ -224,5 +224,4 @@ onMounted(async (): Promise<void> => {
 }
 </style>
 
-<style>
-</style>
+<style></style>

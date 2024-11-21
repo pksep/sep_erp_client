@@ -86,19 +86,11 @@ table.table-yui-kit {
   table-layout: fixed;
   border: none;
   width: 100%;
-  height: 53vh;
+  height: 51vh;
 }
 
 .table-yui-kit__td-left {
   text-align: left;
-}
-
-table.table-yui-kit:has(.table-yui-kit__empty) {
-  tr.table-yui-kit__tr:nth-last-child(-n + 2) {
-    td.table-yui-kit__td {
-      border-bottom: none;
-    }
-  }
 }
 
 table.table-yui-kit td.table-yui-kit__td {
@@ -108,9 +100,16 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  height: 66px;
   font-size: 14px;
   color: #1d2433;
+  padding: 13px 8px;
+  height: 66px;
+}
+
+table.table-yui-kit tbody {
+  tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -141,6 +140,5 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 .table-yui-kit__td-search {
   padding: 5px !important;
-  overflow: visible !important;
 }
 </style>

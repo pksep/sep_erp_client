@@ -98,7 +98,7 @@ table {
 
 th {
   border: 1px solid #d3d3d3;
-  padding: 6px !important;
+  padding: 6px;
 }
 
 td {

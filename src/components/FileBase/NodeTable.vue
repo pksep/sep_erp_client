@@ -174,7 +174,8 @@ const setProvider = (provider, e) => {
   border-radius: 5px;
   background: white;
   &:has(.node-table__no-accessory) {
-      align-items: center;
+    align-items: center;
+    font-size: 18px;
   }
   & .node-table__btns {
     margin-top: 0.625rem;
@@ -280,9 +281,10 @@ summary.details-yui-kit__summary {
   display: grid;
   justify-content: center;
   grid-template-columns: 1fr 0.1fr;
-  & svg.chevron-up, & svg.chevron-down {
-      width: 20px;
-      height: 20px;
+  & svg.chevron-up,
+  & svg.chevron-down {
+    width: 20px;
+    height: 20px;
   }
   & svg.chevron-up {
     pointer-events: none;
