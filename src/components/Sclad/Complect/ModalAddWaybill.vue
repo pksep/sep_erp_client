@@ -1078,12 +1078,12 @@ const getComplectEntity = async () => {
     type_izd: typeIzd
   });
 
-  state.cbed = data.cbeds;
+  state.cbed = data.cbed;
   state.detal = data.detal;
   state.materialPok = data.materialPok;
   state.material = data.material;
 
-  state.ass.cbeds = data.cbeds;
+  state.ass.cbeds = data.cbed;
   state.ass.detal = data.detal;
   state.ass.materialPok = data.materialPok;
   state.ass.material = data.material;
