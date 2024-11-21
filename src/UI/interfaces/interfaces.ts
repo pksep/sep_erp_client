@@ -50,6 +50,7 @@ export interface ILoaderProps {
 }
 
 export interface IMiniNavigationProps {
+  defaultIndex?: number;
   arrData?: any[];
   pos?: 'x' | 'y';
   default_item?: boolean;

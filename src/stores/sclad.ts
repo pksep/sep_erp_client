@@ -127,6 +127,7 @@ export const useScladStore = defineStore('sclad', {
       return res;
     },
     clearRevision() {
+      this._revisionCount = 0;
       this._revision = [];
     },
     setRevision(res) {

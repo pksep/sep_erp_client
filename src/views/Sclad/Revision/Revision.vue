@@ -12,9 +12,10 @@
       <div class="mini_navigation">
         <MiniNavigation
           @unmount="filterType"
-          :arrData="state.arrData"
+          :arr-data="state.arrData"
           :pos="'x'"
           :default_item="false"
+          :default-index="state.selectItem - 1"
         />
       </div>
       <div class="main_container">
@@ -113,7 +114,7 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
 import TableRevision from '@/components/Sclad/Revision/TableRevision';
-import { reactive, computed, onBeforeMount, ref } from 'vue';
+import { reactive, computed, ref, onBeforeMount } from 'vue';
 import { useScladStore } from '@/stores/sclad';
 import { random } from 'lodash';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -125,6 +126,9 @@ import { useCbedStore } from '@/stores/cbed';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useMaterialStore } from '@/stores/material';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
 
 const scladStore = useScladStore();
 const detalStore = useDetalStore();
@@ -135,7 +139,8 @@ const materialStore = useMaterialStore();
 const state = reactive({
   loader: false,
   arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
-  selectItem: 0,
+
+  selectItem: 1,
   sortRevision: [],
   typeObject: '',
   openCbed: null,
@@ -219,7 +224,47 @@ const filterType = async number => {
 };
 
 onBeforeMount(async () => {
-  await filterType(1);
+  let entity;
+  const entityId = Number(route.params.entityId);
+  switch (route.params.entityType) {
+    case EntityTypes.product:
+      await filterType(1);
+      entity = await productStore.getAllProductById({
+        id: entityId,
+        modelsInclude: []
+      });
+      break;
+    case EntityTypes.cbed:
+      await filterType(2);
+      entity = await cbedStore.getOneCbEdById({
+        id: entityId,
+        modelsInclude: []
+      });
+      break;
+    case EntityTypes.detal:
+      entity = await detalStore.getOneDetal({
+        id: entityId,
+        modelsInclude: []
+      });
+      await filterType(3);
+
+      break;
+    case EntityTypes.material:
+      filterType(4);
+      break;
+    default:
+      filterType(1);
+  }
+
+  if (entity) {
+    await scladStore.clearRevision();
+    await unmount_click_table({
+      item: {
+        id: entityId,
+        name: entity.name
+      }
+    });
+  }
 });
 </script>
 
