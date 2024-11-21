@@ -226,7 +226,7 @@ const paginationFunction = {
  * взаимодействуем с выбранным материалом при клике
  */
 
-const change = async (parametrs: { id: number; type: string }) => {
+const change = async (parametrs: { id: number; type: string, active: boolean }) => {
   state.loader = true;
 
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
@@ -267,9 +267,9 @@ const change = async (parametrs: { id: number; type: string }) => {
     }
   }
 
-  refTableMaterialType.value.changeTdActive(parametrs.type);
-  refTableMaterialSubType.value.changeTdActive(parametrs.type);
-  refTableMaterial.value.changeTdActive(parametrs.type);
+    refTableMaterialType.value.changeTdActive(parametrs.type);
+    refTableMaterialSubType.value.changeTdActive(parametrs.type);
+    refTableMaterial.value.changeTdActive(parametrs.type);
 
   state.loader = false;
 };
