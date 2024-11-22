@@ -512,7 +512,6 @@ const callPagination = event => {
 
 onBeforeMount(async () => {
   state.loader = true;
-
   productStore.resetState();
   await updateData();
 
