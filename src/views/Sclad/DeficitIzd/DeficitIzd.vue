@@ -40,7 +40,7 @@
         @scroll="callPagination"
       >
         <table id="defizd_table">
-          <tbody class="fixed_table_85">
+          <thead class="fixed_table_85">
             <tr>
               <th colspan="7" class="min_width-120">Изделие</th>
               <th rowspan="3" class="min_width-120">Дефицит</th>
@@ -90,11 +90,8 @@
                 />
               </td>
             </tr>
-          </tbody>
+          </thead>
           <tbody>
-            {{
-              console.log(state.allProduct)
-            }}
             <tr
               v-for="(product, inx) of state.allProduct"
               :key="product"
@@ -229,7 +226,7 @@
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
-      :izdelie="state.select_izd"
+      :izdelie="state.selectIzd"
       :type="IzdType.product"
     />
     <ModalShipmentsToIzed
@@ -240,9 +237,9 @@
       :acess="state.hasAcess"
     />
     <ModalProduct
-      :id="state.parametrs_product"
+      :id="state.parametrsProduct"
       :key="state.productModalKey"
-      v-if="state.parametrs_product"
+      v-if="state.parametrsProduct"
     />
     <ModalStartProduction
       v-if="state.parametrs"
@@ -265,7 +262,13 @@ import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
-import { EntityTypes, IzdType, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  dateToFormat,
+  enumDeficit,
+  statusWorkingsDeficit
+} from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
@@ -288,7 +291,7 @@ const state = reactive({
   parametrs: null,
   startProductionModalKey: random(1, 888),
 
-  select_izd: null,
+  selectIzd: null,
 
   loader: false,
 
@@ -296,12 +299,16 @@ const state = reactive({
   typeForShipment: null,
   toProductionArr: [],
 
-  selectEnumStatus: 'Все',
-  selectEnumDeficit: 'Все',
-  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  selectEnumStatus: statusWorkingsDeficit.all,
+  selectEnumDeficit: enumDeficit.common,
+  statusWorkings: [
+    statusWorkingsDeficit.all,
+    statusWorkingsDeficit.order,
+    statusWorkingsDeficit.notOrder
+  ],
+  enumDeficit: [enumDeficit.common, enumDeficit.customerOrders],
 
-  parametrs_product: null,
+  parametrsProduct: null,
   productModalKey: random(1, 999),
   allProduct: computed(() => productStore.allProduct),
   allProductsCount: computed(() => productStore.allProductsCount),
@@ -318,7 +325,6 @@ const state = reactive({
 watch(
   () => state.selectEnumStatus,
   async () => {
-    // productStore.changeStatusDeficitProduct(val);
     clearPaginationData();
     productStore.clearProduct();
     await updateData();
@@ -327,8 +333,10 @@ watch(
 
 watch(
   () => state.selectEnumDeficit,
-  function (val) {
-    productStore.changeKolDeficitProduct({ status: val });
+  async () => {
+    clearPaginationData();
+    productStore.clearProduct();
+    await updateData();
   }
 );
 
@@ -349,7 +357,7 @@ const keySearch = async (str: string) => {
 
 const showInformIzdel = product => {
   if (!product || !product.id) return false;
-  state.parametrs_product = product.id;
+  state.parametrsProduct = product.id;
   state.productModalKey = random(1, 999);
 };
 
@@ -375,7 +383,7 @@ const openDescription = description => {
 };
 
 const normTimeOperation = () => {
-  if (!state.select_izd)
+  if (!state.selectIzd)
     return showMessage('', 'Для начала выберите Изделие', 'w');
 
   state.showNormTimeOperation = true;
@@ -404,17 +412,17 @@ const returnShipmentsDateModal = async izd => {
 };
 
 const setIzdels = izd => {
-  state.select_izd = izd;
+  state.selectIzd = izd;
 };
 
 const alt = e => {
-  if (!state.select_izd)
+  if (!state.selectIzd)
     return showMessage(
       '',
       'Для начала выберите Изделие, иначе данные не сохранятся!',
       'w'
     );
-  state.select_izd.my_kolvo = e.innerText;
+  state.selectIzd.my_kolvo = e.innerText;
 };
 
 const toProduction = (izd, e) => {
@@ -458,7 +466,8 @@ const selectAllItem = () => {
 const updateData = async () => {
   state.loader = true;
   await productStore.fetchDeficit({
-    status: state.selectEnumStatus,
+    stautsWorking: state.selectEnumStatus,
+    statusDeficit: state.selectEnumDeficit,
     productIds: state.productIds,
     page: state.page,
     searchString: state.searchString
@@ -532,6 +541,7 @@ td {
 }
 
 .min_width-120 {
+  word-break: normal;
   width: 120px;
 }
 
