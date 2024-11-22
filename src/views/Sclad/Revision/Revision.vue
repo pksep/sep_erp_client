@@ -11,7 +11,7 @@
     <div class="main">
       <div class="mini_navigation">
         <MiniNavigation
-          @unmount="filterType"
+          @unmount="unmountMiniNavigation"
           :arr-data="state.arrData"
           :pos="'x'"
           :default_item="false"
@@ -29,6 +29,7 @@
           @unmount="unmountTable"
           @unmount_dbl_click="unmountProductTable"
           @unmount_click="unmount_click_table"
+          :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
           :type-object="EntityTypes.product"
           :total-count="state.allProductsCount"
@@ -45,6 +46,7 @@
           "
           @unmount_dbl_click="unmountCbedTable"
           @unmount_click="unmount_click_table"
+          :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
           :type-object="EntityTypes.cbed"
           :total-count="state.totalCbedCount"
@@ -61,6 +63,7 @@
             }
           "
           :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          :is-type-changed="state.isTypeChanged"
           @unmount_dbl_click="unmountDetalTable"
           :type-object="EntityTypes.detal"
           :total-count="state.allDetalCount"
@@ -76,6 +79,7 @@
               materialStore.clearMaterial();
             }
           "
+          :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="'Поиск по Наименованию'"
           :type-object="EntityTypes.material"
           :total-count="state.getMaterialCount"
@@ -139,7 +143,7 @@ const materialStore = useMaterialStore();
 const state = reactive({
   loader: false,
   arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
-
+  isTypeChanged: false,
   selectItem: 1,
   sortRevision: [],
   typeObject: '',
@@ -186,6 +190,11 @@ const unmount_click_table = async data => {
     state.selectedObjectId = data?.item?.id;
     state.selectedItemName = data?.item?.name;
   }
+};
+
+const unmountMiniNavigation = async data => {
+  state.isTypeChanged = true;
+  await filterType(data);
 };
 
 const unmountTable = async data => {

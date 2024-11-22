@@ -149,7 +149,8 @@ const authStore = useAuthStore();
 const scladStore = useScladStore();
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   totalCount: 0,
-  items: () => []
+  items: () => [],
+  isTypeChanged: true
 });
 const emit = defineEmits([
   'unmount_click',
@@ -255,7 +256,8 @@ onMounted(async () => {
   state.type_object = props.typeObject;
   if (
     route.params.entityId !== 'null' &&
-    route.params.entityType === props.typeObject
+    route.params.entityType === props.typeObject &&
+    !props.isTypeChanged
   )
     entityId = Number(route.params.entityId);
 

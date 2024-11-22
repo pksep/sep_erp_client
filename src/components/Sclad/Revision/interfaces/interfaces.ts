@@ -6,6 +6,7 @@ export interface ITableRevisionProps {
 }
 
 export interface ITableRevisionPaginationProps {
+  isTypeChanged: boolean;
   typeObject: EntityTypes;
   totalCount: number;
   items: any[];
