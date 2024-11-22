@@ -314,7 +314,16 @@
                     {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
                   </td>
                   <!-- Свободное кол-во -->
-                  <td class="center">{{ cbed.quantity }}</td>
+                  <td
+                    class="center"
+                    @click="
+                      () => {
+                        openRevisionPage(cbed.id, ActionObjectTypes.cbed);
+                      }
+                    "
+                  >
+                    {{ cbed.quantity }}
+                  </td>
                   <!-- Кол-во -->
                   <td class="center">{{ cbed.in_kit }}</td>
                   <!-- В наборах -->
@@ -504,7 +513,16 @@
                     {{ moreMinusNum(det.quantity - det.in_kit) }}
                   </td>
                   <!-- Свободное кол-во -->
-                  <td class="center">{{ det.quantity }}</td>
+                  <td
+                    class="center"
+                    @click="
+                      () => {
+                        openRevisionPage(det.id, ActionObjectTypes.detal);
+                      }
+                    "
+                  >
+                    {{ det.quantity }}
+                  </td>
                   <td class="center">{{ det.in_kit }}</td>
                   <!-- В наборах -->
                   <td class="center">{{ '-' }}</td>
@@ -628,7 +646,16 @@
                     {{ mat.deficit }}
                   </td>
                   <!-- Общий дефицит -->
-                  <td class="center">{{ mat.quantity }}</td>
+                  <td
+                    class="center"
+                    @click="
+                      () => {
+                        openRevisionPage(mat.id, ActionObjectTypes.material);
+                      }
+                    "
+                  >
+                    {{ mat.quantity }}
+                  </td>
                   <!-- Кол-во -->
 
                   <td class="center">{{ '-' }}</td>
@@ -771,6 +798,9 @@
             >
               Отменить
             </button>
+            <button class="btn-status" @click="initFetch">
+              Актуализировать
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -781,6 +811,7 @@
             >
               Создать приход
             </button>
+
             <div v-if="state.hasAcess">
               <button
                 class="btn-status btn-black"
@@ -901,13 +932,6 @@
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random, isArray } from 'lodash';
-import {
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  lessPlusNum,
-  ActionObjectTypes,
-  IzdType
-} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -933,6 +957,12 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
+  moreMinusNum,
+  compareShipmentWorkingDate,
+  lessPlusNum,
+  ActionObjectTypes,
+  IzdType,
+  openInNewTab,
   EntityTypes,
   dataFormat,
   dateToFormat,
@@ -1119,6 +1149,10 @@ const returnFirstDate = shipments => {
 const getOneWorks = working => {
   const work = working && working.length ? working[0] : null;
   return work;
+};
+
+const openRevisionPage = (entityId: number, entityType: ActionObjectTypes) => {
+  openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
 const falseStatus = () => {

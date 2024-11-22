@@ -202,7 +202,16 @@
               <!-- Общая потребность на склад -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
+              <td
+                class="center"
+                @click="
+                  () => {
+                    openRevisionPage(item.id, ActionObjectTypes.cbed);
+                  }
+                "
+              >
+                {{ item.quantity }}
+              </td>
               <!-- Кол-во -->
               <td class="center">
                 {{ getDeficit(item, ActionObjectTypes.cbed) }}
@@ -290,7 +299,16 @@
               <!-- Общая потребность на склад -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
+              <td
+                class="center"
+                @click="
+                  () => {
+                    openRevisionPage(item.id, ActionObjectTypes.detal);
+                  }
+                "
+              >
+                {{ item.quantity }}
+              </td>
               <!-- Кол-во -->
               <td class="center">
                 {{ getDeficit(item, ActionObjectTypes.detal) }}
@@ -380,7 +398,16 @@
               <!-- Общая потребность на склад -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
+              <td
+                class="center"
+                @click="
+                  () => {
+                    openRevisionPage(item.id, ActionObjectTypes.material);
+                  }
+                "
+              >
+                {{ item.quantity }}
+              </td>
               <!-- Кол-во -->
               <td class="center">
                 {{ getDeficit(item, ActionObjectTypes.material) }}
@@ -460,7 +487,16 @@
               <!-- Общая потребность на склад -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
-              <td class="center">{{ item.quantity }}</td>
+              <td
+                class="center"
+                @click="
+                  () => {
+                    openRevisionPage(item.id, ActionObjectTypes.material);
+                  }
+                "
+              >
+                {{ item.quantity }}
+              </td>
               <!-- Кол-во -->
               <td class="center">
                 {{ getDeficit(item, ActionObjectTypes.material) }}
@@ -501,6 +537,9 @@
               "
             >
               Закрыть
+            </button>
+            <button class="btn-status" @click="initFetch">
+              Актуализировать
             </button>
             <button
               class="btn-status btn-black"
@@ -586,7 +625,8 @@ import {
   precentWorksAsOperation,
   IzdType,
   ActionObjectTypes,
-  InstansMaterial
+  InstansMaterial,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -755,6 +795,10 @@ const appendCollectedCountParent = async (
   }
 
   return item;
+};
+
+const openRevisionPage = (entityId: number, entityType: ActionObjectTypes) => {
+  openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
 const pushingComplect = async () => {
