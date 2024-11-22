@@ -119,12 +119,7 @@
               v-model="state.selectedProduct.description"
             />
           </div>
-          <div class="short-information__btns-last">
-            <YButton size="small" type="outline" @click="showModalNode"
-              >Принадлежность
-            </YButton>
-            <YButton size="small" type="outline">Себестоимость</YButton>
-          </div>
+          <YButton class="short-information__btn-last" size="small" type="outline" disabled>Себестоимость</YButton>
         </section>
       </div>
     </div>
@@ -203,11 +198,6 @@ const openInNewTabHandle = () => {
 
 const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
-};
-
-const showModalNode = () => {
-  state.show_node_modal = !state.show_node_modal;
-  state.key_node_modal = random(1, 999);
 };
 
 const showTechProcess = () => {

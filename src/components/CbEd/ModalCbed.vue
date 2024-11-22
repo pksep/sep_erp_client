@@ -126,12 +126,7 @@
               v-model="state.selectedCbEd.description"
             />
           </div>
-          <div class="short-information__btns-last">
-            <YButton size="small" type="outline" @click="showModalNode"
-              >Принадлежность
-            </YButton>
-            <YButton size="small" type="outline">Себестоимость</YButton>
-          </div>
+          <YButton class="short-information__btn-last" size="small" type="outline" disabled>Себестоимость</YButton>
         </section>
       </div>
     </div>
