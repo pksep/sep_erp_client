@@ -69,7 +69,7 @@ const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
   allDetal: computed(() => detalStore.allDetal),
-  unmounPaginationData: null
+  unmountPaginationData: null
 });
 
 const basePaginationTable = ref(null);
@@ -78,19 +78,20 @@ watch(
   () => props.filterParams,
   async () => {
     basePaginationTable.value.clearFilters('');
+    state.unmountPaginationData.page = 1;
     await updateDataFetch();
   },
   { deep: true }
 );
 
 const unmountPagination = (data: IUnmountPagination): Promise<void> => {
-  state.unmounPaginationData = data;
+  state.unmountPaginationData = data;
   updateDataFetch();
 };
 
 const updateDataFetch = async (): Promise<void> => {
   const parametrs = {
-    ...state.unmounPaginationData,
+    ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
     isSortedByDate: props.filterParams.isSortedByDate,
     isSortedByOwn: props.filterParams.isSortedByOwn

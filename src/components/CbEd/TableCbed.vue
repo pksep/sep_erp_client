@@ -80,6 +80,7 @@ watch(
   () => props.filterParams,
   async () => {
     basePaginationTable.value.clearFilters('');
+    state.unmountPaginationData.page = 1;
     await updateDataFetch();
   },
   { deep: true }
