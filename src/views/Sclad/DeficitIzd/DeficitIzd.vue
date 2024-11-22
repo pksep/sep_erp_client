@@ -34,7 +34,11 @@
           @update_data="clearAllProducts"
         />
       </div>
-      <div style="margin-left: 5px">
+      <div
+        style="margin-left: 5px"
+        class="scroll-table"
+        @scroll="callPagination"
+      >
         <table id="defizd_table">
           <tbody class="fixed_table_85">
             <tr>
@@ -88,6 +92,9 @@
             </tr>
           </tbody>
           <tbody>
+            {{
+              console.log(state.allProduct)
+            }}
             <tr
               v-for="(product, inx) of state.allProduct"
               :key="product"
@@ -121,11 +128,7 @@
                 {{ product.name }}
               </td>
               <td class="center">
-                {{
-                  returnFirstDate(product?.shipments) === '-'
-                    ? returnFirstDate(product?.workings)
-                    : returnFirstDate(product?.shipments)
-                }}
+                {{ returnFirstDate(product?.assemble) }}
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(product)">
@@ -262,16 +265,17 @@ import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
-import {
-  returnShipmentsDate,
-  EntityTypes,
-  IzdType
-} from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType, dateToFormat } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
 
 const state = reactive({
+  page: 0,
+  searchString: '',
+  productIds: [],
+
   showDescriptionModal: false,
   descriptionKey: random(1, 999),
   description: '',
@@ -300,6 +304,7 @@ const state = reactive({
   parametrs_product: null,
   productModalKey: random(1, 999),
   allProduct: computed(() => productStore.allProduct),
+  allProductsCount: computed(() => productStore.allProductsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -312,8 +317,11 @@ const state = reactive({
 
 watch(
   () => state.selectEnumStatus,
-  function (val) {
-    productStore.changeStatusDeficitProduct(val);
+  async () => {
+    // productStore.changeStatusDeficitProduct(val);
+    clearPaginationData();
+    productStore.clearProduct();
+    await updateData();
   }
 );
 
@@ -332,8 +340,11 @@ const unmount_start_production = data => {
   });
 };
 
-const keySearch = v => {
-  productStore.searchProduct(String(v));
+const keySearch = async (str: string) => {
+  clearPaginationData();
+  productStore.clearProduct();
+  state.searchString = str;
+  await updateData();
 };
 
 const showInformIzdel = product => {
@@ -342,10 +353,19 @@ const showInformIzdel = product => {
   state.productModalKey = random(1, 999);
 };
 
-const toSetOrders = shipments => {
-  productStore.reverseMidlevareProduct();
-  productStore.productToShipmentsSort([shipments.product_id]);
+const toSetOrders = async shipments => {
+  clearPaginationData();
+  state.productIds = [shipments.product_id];
+  productStore.clearProduct();
+  await updateData();
   state.loader = false;
+};
+
+const toSetOrdersAss = async work => {
+  clearPaginationData();
+  productStore.clearProduct();
+  state.productIds = work.product_ids;
+  await updateData();
 };
 
 const openDescription = description => {
@@ -362,8 +382,18 @@ const normTimeOperation = () => {
   state.normTimeOperationKey = random(1, 999);
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
+const returnFirstDate = assemble => {
+  if (!assemble?.length) return '-';
+  const sortedAssemble = assemble.sort((a, b) => {
+    const firstDate = new Date(a.shipment?.date_shipments);
+    const secondDate = new Date(b.shipment?.date_shipments);
+    return firstDate.getTime() - secondDate.getTime();
+  });
+  if (sortedAssemble[0]?.shipment?.date_shipments) {
+    return dateToFormat(sortedAssemble[0]?.shipment?.date_shipments);
+  } else {
+    return '-';
+  }
 };
 
 const returnShipmentsDateModal = async izd => {
@@ -411,11 +441,6 @@ const start = () => {
   state.startProductionModalKey = random(1, 999);
 };
 
-const toSetOrdersAss = work => {
-  productStore.productToShipmentsSort(work.product_ids);
-  state.loader = false;
-};
-
 const selectAllItem = () => {
   if (state.toProductionArr.length < state.allProduct.length) {
     state.toProductionArr = state.allProduct;
@@ -430,18 +455,57 @@ const selectAllItem = () => {
   }
 };
 
+const updateData = async () => {
+  state.loader = true;
+  await productStore.fetchDeficit({
+    status: state.selectEnumStatus,
+    productIds: state.productIds,
+    page: state.page,
+    searchString: state.searchString
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
+};
+
 const clearAllProducts = async () => {
   state.loader = true;
+  clearPaginationData();
+  state.productIds = [];
   productStore.clearProduct();
-  await productStore.fetchDeficit();
+  await updateData();
   state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.allProduct.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.allProductsCount,
+    allFilesLength: state.allProduct.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
 };
 
 onBeforeMount(async () => {
   state.loader = true;
 
   productStore.resetState();
-  await productStore.fetchDeficit();
+  await updateData();
 
   state.loader = false;
 });
@@ -465,5 +529,22 @@ th {
 }
 td {
   padding: 0px;
+}
+
+.min_width-120 {
+  width: 120px;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>
