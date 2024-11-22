@@ -16,10 +16,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
-table.table-yui-kit > tbody > tr.table-yui-kit__tr {
-  cursor: pointer;
-}
-
 table.table-yui-kit th.table-yui-kit__th {
   height: 66px;
   color: #1d2433;

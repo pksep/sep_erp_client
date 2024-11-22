@@ -16,13 +16,15 @@
     </div>
     <div
       :class="`base-pagination-table ${props.type}`"
-      @scroll="e => nextTick(() => callPagination(e))"
-      ref="scroll"
     >
-      <h3>{{ props.title }}</h3>
+      <div class="base-pagination-table__heading">
+        <h3>{{ props.title }}</h3>
+      </div>
       <MiniLoader v-if="state.loader" />
       <div class="base-pagination-table__wrapper">
-        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
+        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }" @scroll="e => nextTick(() => callPagination(e))"
+      ref="scroll"
+      >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <slot name="header"></slot>
@@ -167,11 +169,11 @@ defineExpose({
 @import url('@/assets/style/base-pagination-table-globals.css');
 
 .data-items {
-  background: white;
+  --primary: var(--white);
+  background: var(--primary);
   display: flex;
   gap: 30px;
   border-radius: 5px;
-  border: 0.5px solid #e7e7e7;
   padding: 10px 15px;
   margin-bottom: 10px;
   margin-top: 15px;
@@ -190,11 +192,19 @@ defineExpose({
   justify-items: center;
   background: white;
   border-radius: 10px;
-  height: 59vh;
-  border: 0.5px solid #e0e0e0;
-  overflow-y: scroll;
+  height: calc(100vh - 36.5vh);
   align-content: start;
-  overflow-x: hidden;
+}
+
+:global(.base-pagination-table::-webkit-scrollbar-track) {
+}
+
+.base-pagination-table__heading {
+  display: grid;
+  justify-items: center;
+  background: var(--white);
+  width: 100%;
+  z-index: 1;
   & h3 {
     color: #77a6ff;
     font-weight: bold;
@@ -203,9 +213,11 @@ defineExpose({
   }
 }
 
+
 div.table-yui-kit__border {
   margin-top: 0;
-  min-height: 51.5vh;
+  height: 57.5vh;
+  overflow-y: auto;
   margin-left: 12px;
   margin-right: 6px;
   margin-bottom: 12px;

@@ -392,11 +392,11 @@ const banned = async () => {
 }
 
 .detailsdb-dialog__card {
-    padding: 50px 30px !important;
-    & span {
-        max-width: 62px;
-        margin-right: 30px;
-    }
+  padding: 50px 30px !important;
+  & span {
+    max-width: 62px;
+    margin-right: 30px;
+  }
 }
 
 .detailsdb-dialog__icon {
