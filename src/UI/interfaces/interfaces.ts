@@ -1,22 +1,3 @@
-type listItem = {
-  id: number;
-  name: string;
-  designation: string;
-  quantity: number;
-  units: number;
-};
-
-export interface IBasePaginationTableProps {
-  type: string;
-  width?: string;
-  itemsLength?: number;
-  isShowResponsibleFilter?: boolean;
-  totalItemsCount?: number;
-  withOperationsItemsCount?: number;
-  listCbed?: listItem[];
-  listDetal?: listItem[];
-}
-
 export interface ICheckboxProps {
   defaultValue?: boolean;
   item?: any;
@@ -101,4 +82,10 @@ export interface ISearchProps {
 export interface ISelectObjectProps {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
+}
+
+export interface IBanDialogProps {
+    dialogOpen: boolean;
+    name?: string;
+    actionWord?: string;
 }

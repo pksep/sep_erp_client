@@ -39,4 +39,13 @@ export interface IModalBaseDetalProps {
 export interface ITableDetalProps {
   width?: string;
   listDetal?: listDetalType[];
+  filterParams: IFilterBaseDetal;
 }
+
+export interface IFilterBaseDetal {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
+}
+
+export interface IStateFilterDetal extends IFilterBaseDetal {}
