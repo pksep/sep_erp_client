@@ -129,8 +129,8 @@ const keySearch = async (str: string): Promise<void> => {
 
 const paginationFetch = async () => {
   state.loader = true;
-  const res = await updateData();
   state.currentPage += 1;
+  const res = await updateData();
   state.loader = false;
   return res;
 };
