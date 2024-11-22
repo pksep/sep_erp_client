@@ -13,12 +13,12 @@
             <TableCbed
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
-              :listCbed="state.oneProductListCbed"
+              :list-cbed="state.oneProductListCbed"
             />
             <TableDetal
               @unmount_set_detal="setDetals"
               @unmount_db_set_detal="infoDetal"
-              :listDetal="state.oneProductListDetal"
+              :list-detal="state.oneProductListDetal"
             />
           </div>
           <div class="btn-control">

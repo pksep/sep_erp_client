@@ -93,9 +93,9 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
 const updateDataFetch = async (): Promise<void> => {
   const parametrs = {
     ...state.unmountPaginationData,
-    isSortedByAttention: props.filterParams.isSortedByAttention,
-    isSortedByDate: props.filterParams.isSortedByDate,
-    isSortedByOwn: props.filterParams.isSortedByOwn,
+    isSortedByAttention: props.filterParams?.isSortedByAttention,
+    isSortedByDate: props.filterParams?.isSortedByDate,
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
     idsToIgnore: props.idsToIgnore || []
   };
   await cbedStore.getAllCbedPagination(parametrs);
