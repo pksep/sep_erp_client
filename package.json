@@ -1,6 +1,7 @@
 {
   "name": "sep_erp_client",
   "version": "0.1.0",
+  "packageManager": "pnpm@10.0.0-alpha.2",
   "private": true,
   "scripts": {
     "serve": "vite --mode development --open",
@@ -29,7 +30,7 @@
     "pinia": "^2.2.4",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.5.0",
-    "sep-yui": "link:sep-yui",
+    "sep-yui": "github:NPO-Automotive/sep_yui#rls",
     "simplebar": "^6.2.7",
     "simplebar-vue": "^2.3.5",
     "socket.io-client": "^4.8.0",
