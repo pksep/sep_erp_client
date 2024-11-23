@@ -16,6 +16,13 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
+
+table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+    --background: var(--white);
+    background: var(--background) !important;
+}
+
+
 table.table-yui-kit th.table-yui-kit__th {
   height: 66px;
   color: #1d2433;

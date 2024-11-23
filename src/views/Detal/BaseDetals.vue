@@ -34,7 +34,6 @@
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
-
         Создать копированием
       </YButton>
       <YButton size="small" :disabled="state.isDisabled" @click="edit">
@@ -100,7 +99,7 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -194,6 +193,10 @@ const infoModalProduct = product => {
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
+
+watch(() => state.filterParams, () => {
+    state.isDisabled = true;
+})
 
 const setDetals = async ({ detal, e }) => {
   if (state.selected.detal?.id === detal.id) return;
