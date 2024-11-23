@@ -537,7 +537,11 @@
                     :class="'success_operation tooltip center'"
                   >
                     <span
-                      >{{ precentWorksAsOperation(det.metaloworking) }}%</span
+                      >{{
+                        det.metaloworking.techProcesses
+                          ? precentWorksAsOperation(det.metaloworking)
+                          : 0
+                      }}%</span
                     >
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
