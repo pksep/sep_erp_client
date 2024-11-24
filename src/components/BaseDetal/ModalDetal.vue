@@ -143,6 +143,7 @@
               v-model="state.getOneSelectDetal.description"
             />
           </div>
+          <Accessory :items="state.getOneSelectDetal" />
           <YButton
             class="short-information__btn-last"
             size="small"
@@ -194,6 +195,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import Accessory from '@/components/Accessory/Accessory.vue';
 
 const detalStore = useDetalStore();
 
