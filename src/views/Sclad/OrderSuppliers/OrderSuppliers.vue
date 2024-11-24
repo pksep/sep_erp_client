@@ -231,7 +231,6 @@
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
       @unmount="unmountOrder"
-      :order-parametr="state.orderParametr"
     />
     <ModalWorker
       :select-stock-order-id="state.selectWorkerId"
@@ -283,7 +282,6 @@ const state = reactive({
   detals_order: [],
   span: null,
   order: null,
-  orderParametr: null,
 
   loader: false,
 
@@ -341,7 +339,6 @@ const unmountOrder = async (): Promise<void> => {
   providerStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
-  state.orderParametr = null;
   state.loader = false;
 };
 
@@ -363,8 +360,6 @@ const calculateItems = (): any[] => {
 const addOrder = () => {
   state.showAddOrder = true;
   state.AddOrderKey = random(1, 999);
-
-  state.orderParametr = null;
 };
 
 const getWork = event => {
