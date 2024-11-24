@@ -143,7 +143,13 @@
               v-model="state.getOneSelectDetal.description"
             />
           </div>
-          <YButton class="short-information__btn-last" size="small" type="outline" disabled>Себестоимость</YButton>
+          <YButton
+            class="short-information__btn-last"
+            size="small"
+            type="outline"
+            disabled
+            >Себестоимость</YButton
+          >
         </section>
       </div>
     </div>

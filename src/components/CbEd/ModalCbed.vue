@@ -126,7 +126,14 @@
               v-model="state.selectedCbEd.description"
             />
           </div>
-          <YButton class="short-information__btn-last" size="small" type="outline" disabled>Себестоимость</YButton>
+          <Accessory :items="state.selectedCbEd" />
+          <YButton
+            class="short-information__btn-last"
+            size="small"
+            type="outline"
+            disabled
+            >Себестоимость</YButton
+          >
         </section>
       </div>
     </div>
@@ -166,6 +173,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import Accessory from '@/components/Accessory/Accessory.vue';
 
 const cbedStore = useCbedStore();
 

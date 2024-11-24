@@ -119,7 +119,13 @@
               v-model="state.selectedProduct.description"
             />
           </div>
-          <YButton class="short-information__btn-last" size="small" type="outline" disabled>Себестоимость</YButton>
+          <YButton
+            class="short-information__btn-last"
+            size="small"
+            type="outline"
+            disabled
+            >Себестоимость</YButton
+          >
         </section>
       </div>
     </div>
@@ -224,6 +230,8 @@ onMounted(async () => {
     id: props.id,
     modelsInclude: [ModuleInclude.document]
   });
+
+  console.log(state.selectedProduct);
 
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
