@@ -7,7 +7,7 @@
           v-for="accessory of state.infoAccessories"
           :key="accessory.name"
         >
-          <YDetails v-if="accessory.entries?.length">
+          <YAccordion v-if="accessory.entries?.length">
             <template v-slot:summary>
               {{ accessory.name }} ({{ accessory.entries?.length }})
             </template>
@@ -66,7 +66,7 @@
                 </table>
               </div>
             </div>
-          </YDetails>
+          </YAccordion>
         </template>
       </template>
       <div v-else class="node-table__no-accessory">
