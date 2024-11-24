@@ -101,17 +101,17 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct)
 });
 const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
-const setObject = async (product, e) => {
+const setObject = async (product: any, e: HTMLElement): Promise<void> => {
   state.selected = product;
   state.tr = eSelectSpan(state.tr, e);
 
-  if (!product.id) return false;
+  if (!product.id) return;
 
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
 
-const keySearch = str => {
+const keySearch = (str: string): void => {
   productStore.searchProduct(String(str));
 };
 
