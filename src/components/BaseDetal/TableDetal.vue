@@ -79,17 +79,17 @@ watch(
   async () => {
     basePaginationTable.value.clearFilters('');
     state.unmountPaginationData.page = 1;
-    await updateDataFetch();
+    await updateDataFetch(true);
   },
   { deep: true }
 );
 
-const unmountPagination = (data: IUnmountPagination): Promise<void> => {
+const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   state.unmountPaginationData = data;
-  updateDataFetch();
+  await updateDataFetch();
 };
 
-const updateDataFetch = async (): Promise<void> => {
+const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
@@ -97,7 +97,7 @@ const updateDataFetch = async (): Promise<void> => {
     isSortedByOwn: props.filterParams.isSortedByOwn
   };
 
-  await detalStore.getAllDetalPagination(parametrs);
+  await detalStore.getAllDetalPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
