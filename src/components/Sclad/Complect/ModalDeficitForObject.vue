@@ -291,7 +291,7 @@
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
                 <td
-                  class="center href"
+                  class="href center"
                   @click="
                     () => {
                       openRevisionPage(item.id, ActionObjectTypes.material);
