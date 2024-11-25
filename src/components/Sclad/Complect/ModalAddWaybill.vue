@@ -314,7 +314,16 @@
                     {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
                   </td>
                   <!-- Свободное кол-во -->
-                  <td class="center">{{ cbed.quantity }}</td>
+                  <td
+                    class="center"
+                    @click="
+                      () => {
+                        openRevisionPage(cbed.id, ActionObjectTypes.cbed);
+                      }
+                    "
+                  >
+                    {{ cbed.quantity }}
+                  </td>
                   <!-- Кол-во -->
                   <td class="center">{{ cbed.in_kit }}</td>
                   <!-- В наборах -->
@@ -348,7 +357,7 @@
                     <span>{{ cbed.assemble.precentCreated }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
+                    <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <!-- Готовность -->
                   <td class="center">
@@ -504,7 +513,16 @@
                     {{ moreMinusNum(det.quantity - det.in_kit) }}
                   </td>
                   <!-- Свободное кол-во -->
-                  <td class="center">{{ det.quantity }}</td>
+                  <td
+                    class="center"
+                    @click="
+                      () => {
+                        openRevisionPage(det.id, ActionObjectTypes.detal);
+                      }
+                    "
+                  >
+                    {{ det.quantity }}
+                  </td>
                   <td class="center">{{ det.in_kit }}</td>
                   <!-- В наборах -->
                   <td class="center">{{ '-' }}</td>
@@ -531,18 +549,14 @@
                   </td>
                   <!-- Операции -->
                   <td
-                    v-if="
-                      Number(precentWorksAsOperation(det.metaloworking)) >= 100
-                    "
+                    v-if="precentWorks(det.metaloworking) === '100%'"
                     :class="'success_operation tooltip center'"
                   >
-                    <span
-                      >{{ precentWorksAsOperation(det.metaloworking) }}%</span
-                    >
+                    <span> {{ precentWorks(det.metaloworking) }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span
-                      >{{ precentWorksAsOperation(det.metaloworking) }}%
+                    <span>
+                      {{ precentWorks(det.metaloworking) }}
                     </span>
                   </td>
                   <!-- Готовность -->
@@ -628,7 +642,16 @@
                     {{ mat.deficit }}
                   </td>
                   <!-- Общий дефицит -->
-                  <td class="center">{{ mat.quantity }}</td>
+                  <td
+                    class="center"
+                    @click="
+                      () => {
+                        openRevisionPage(mat.id, ActionObjectTypes.material);
+                      }
+                    "
+                  >
+                    {{ mat.quantity }}
+                  </td>
                   <!-- Кол-во -->
 
                   <td class="center">{{ '-' }}</td>
@@ -771,6 +794,9 @@
             >
               Отменить
             </button>
+            <button class="btn-status" @click="initFetch">
+              Актуализировать
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -781,6 +807,7 @@
             >
               Создать приход
             </button>
+
             <div v-if="state.hasAcess">
               <button
                 class="btn-status btn-black"
@@ -901,13 +928,6 @@
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random, isArray } from 'lodash';
-import {
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  lessPlusNum,
-  ActionObjectTypes,
-  IzdType
-} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -933,10 +953,15 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
+  moreMinusNum,
+  compareShipmentWorkingDate,
+  lessPlusNum,
+  ActionObjectTypes,
+  IzdType,
+  openInNewTab,
   EntityTypes,
   dataFormat,
-  dateToFormat,
-  precentWorksAsOperation
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 
@@ -1116,9 +1141,11 @@ const returnFirstDate = shipments => {
   return compareShipmentWorkingDate(shipments);
 };
 
-const getOneWorks = working => {
-  const work = working && working.length ? working[0] : null;
-  return work;
+const openRevisionPage = (
+  entityId: number,
+  entityType: ActionObjectTypes
+): void => {
+  openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
 const falseStatus = () => {
@@ -1127,7 +1154,7 @@ const falseStatus = () => {
 };
 
 const openOperationPathAssembly = cbed => {
-  const ass = getOneWorks(cbed.assemble);
+  const ass = cbed?.assemble;
   if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
   if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
 
@@ -1230,7 +1257,7 @@ const openCbed = (cbed, type_open = 'information') => {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
   } else if (cbed?.assemble.length) {
-    state.selected_assembly = cbed.assemble[0];
+    state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
     state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;
 

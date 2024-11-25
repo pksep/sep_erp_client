@@ -12,7 +12,11 @@
         class="td-row"
         v-for="(dat, inx) of props.arrData"
         :key="dat"
-        :class="!props.default_item && inx === 0 ? 'td-row td-row-all' : ''"
+        :class="
+          !props.default_item && inx === (props?.defaultIndex || 0)
+            ? 'td-row td-row-all'
+            : ''
+        "
         @click="e => clcikSpan(inx + 2, e.target)"
         >{{ dat }}</span
       >
