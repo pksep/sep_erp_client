@@ -136,6 +136,10 @@ import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useDetalStore } from '@/stores/detal';
+import { useRoute } from 'vue-router';
+import { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
+
+const route = useRoute();
 
 const detalStore = useDetalStore();
 const productStore = useProductStore();
@@ -145,7 +149,8 @@ const authStore = useAuthStore();
 const scladStore = useScladStore();
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   totalCount: 0,
-  items: () => []
+  items: () => [],
+  isTypeChanged: true
 });
 const emit = defineEmits([
   'unmount_click',
@@ -203,13 +208,17 @@ const keySearch = async str => {
   await updateData();
 };
 
-const updateData = async () => {
+const updateData = async (entityId: number = null) => {
   state.loader = true;
-  const result = await scladStore.fetchRemainsPagination({
+  const paginationData: GetRemainsDto = {
     page: state.page,
     searchString: state.searchString,
     typeObject: props.typeObject
-  });
+  };
+
+  if (entityId) paginationData.entityId = entityId;
+
+  const result = await scladStore.fetchRemainsPagination(paginationData);
 
   if (props.typeObject === EntityTypes.detal) {
     detalStore.addDetalPagination(result);
@@ -242,9 +251,17 @@ const callPagination = event => {
 };
 
 onMounted(async () => {
+  let entityId = null;
   emit('unmount_clear_data');
   state.type_object = props.typeObject;
-  await updateData();
+  if (
+    route.params.entityId !== 'null' &&
+    route.params.entityType === props.typeObject &&
+    !props.isTypeChanged
+  )
+    entityId = Number(route.params.entityId);
+
+  await updateData(entityId);
 });
 </script>
 
