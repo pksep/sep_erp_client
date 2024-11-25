@@ -463,7 +463,6 @@ watch(
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
-    state.searchString = '';
     await fetchActions();
   }
 );

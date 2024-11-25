@@ -297,7 +297,7 @@ table th {
 
 .tooltip .tooltiptext {
   visibility: hidden;
-  background-color: #464646;
+  background-color: #464646 !important;
   color: #fff;
   text-align: center;
   border-radius: 3px;

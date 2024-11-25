@@ -12,7 +12,7 @@
       <div class="mini_navigation">
         <MiniNavigation
           @unmount="filterType"
-          :arrData="state.arrData"
+          :arr-data="state.arrData"
           :pos="'x'"
           :default_item="false"
         />
@@ -27,8 +27,8 @@
           "
           @unmount="unmountTable"
           @unmount_dbl_click="unmountProductTable"
-          @unmount_click="unmount_click_table"
-          :search-string-placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
+          @unmount_click="unmountClickTable"
+          :search-string-placeholder="'Поиск по Обозначению, Наименованию и Номеру'"
           :type-object="EntityTypes.product"
           :total-count="state.allProductsCount"
           :items="state.allProduct"
@@ -44,7 +44,7 @@
           "
           @unmount_dbl_click="unmountCbedTable"
           @unmount_click="unmount_click_table"
-          :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
           :type-object="EntityTypes.cbed"
           :total-count="state.totalCbedCount"
           :items="state.allCbed"
@@ -59,7 +59,7 @@
               detalStore.clearDetal();
             }
           "
-          :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
           @unmount_dbl_click="unmountDetalTable"
           :type-object="EntityTypes.detal"
           :total-count="state.allDetalCount"
@@ -157,22 +157,22 @@ const state = reactive({
 });
 const tableRevisionRef = ref(null);
 
-const unmountDetalTable = async data => {
+const unmountDetalTable = async (data: any): Promise<void> => {
   state.parametrsDetal = data.id;
   state.detalModalKey = random(1, 999);
 };
 
-const unmountProductTable = async data => {
+const unmountProductTable = async (data: any): Promise<void> => {
   state.parametrsProduct = data.id;
   state.productModalKey = random(1, 999);
 };
 
-const unmountCbedTable = async data => {
+const unmountCbedTable = async (data: any): Promise<void> => {
   state.openCbed = data.id;
   state.cbedModalKey = random(1, 999);
 };
 
-const unmount_click_table = async data => {
+const unmountClickTable = async (data: any): Promise<void> => {
   if (state.selectedObjectId === data.item.id) {
     state.selectedObjectId = null;
     state.selectedItemName = '';
@@ -183,7 +183,7 @@ const unmount_click_table = async data => {
   }
 };
 
-const unmountTable = async data => {
+const unmountTable = async (data: any): Promise<void> => {
   const result = await scladStore.putRemains(data);
 
   if (result) {
@@ -194,8 +194,8 @@ const unmountTable = async data => {
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
-const filterType = async number => {
-  state.selectItem = number;
+const filterType = async (inx: number): Promise<void | boolean> => {
+  state.selectItem = inx;
 
   state.loader = true;
   switch (state.selectItem) {
