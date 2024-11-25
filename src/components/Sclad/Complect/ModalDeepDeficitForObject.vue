@@ -203,7 +203,7 @@
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
-                class="center"
+                class="center href"
                 @click="
                   () => {
                     openRevisionPage(item.id, ActionObjectTypes.cbed);
@@ -300,7 +300,7 @@
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
-                class="center"
+                class="center href"
                 @click="
                   () => {
                     openRevisionPage(item.id, ActionObjectTypes.detal);
@@ -399,7 +399,7 @@
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
-                class="center"
+                class="center href"
                 @click="
                   () => {
                     openRevisionPage(item.id, ActionObjectTypes.material);
@@ -488,7 +488,7 @@
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
-                class="center"
+                class="center href"
                 @click="
                   () => {
                     openRevisionPage(item.id, ActionObjectTypes.material);
