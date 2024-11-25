@@ -707,7 +707,10 @@ const pushingComplect = async (): Promise<void> => {
   }
 };
 
-const openRevisionPage = (entityId: number, entityType: ActionObjectTypes) => {
+const openRevisionPage = (
+  entityId: number,
+  entityType: ActionObjectTypes
+): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 

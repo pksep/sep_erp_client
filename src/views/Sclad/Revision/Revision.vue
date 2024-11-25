@@ -192,7 +192,7 @@ const unmountClickTable = async (data: any): Promise<void> => {
   }
 };
 
-const unmountMiniNavigation = async data => {
+const unmountMiniNavigation = async (data: number): Promise<void> => {
   state.isTypeChanged = true;
   await filterType(data);
 };

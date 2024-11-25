@@ -1151,7 +1151,10 @@ const getOneWorks = working => {
   return work;
 };
 
-const openRevisionPage = (entityId: number, entityType: ActionObjectTypes) => {
+const openRevisionPage = (
+  entityId: number,
+  entityType: ActionObjectTypes
+): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
