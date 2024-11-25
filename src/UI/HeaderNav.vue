@@ -20,8 +20,7 @@
           user: {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar:
-              'https://bogatyr.club/uploads/posts/2023-06/1686903015_bogatyr-club-p-derevo-na-fone-rassveta-instagram-45.jpg'
+            avatar: state.getAuth?.role?.avatar || '/src/assets/img/avatar.png'
           },
           languages: {
             items: ['En', 'Ru'],
