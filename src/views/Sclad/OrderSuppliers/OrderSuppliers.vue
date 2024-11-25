@@ -353,7 +353,7 @@ const calculateItems = (): any[] => {
   ].sort((a, b) => {
     const aDate = a?.date_order || a?.date_shipments;
     const bDate = b?.date_order || b?.date_shipments;
-    return new Date(aDate).getTime() - new Date(bDate).getTime();
+    return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
 };
 
