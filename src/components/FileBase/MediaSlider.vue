@@ -8,7 +8,7 @@ import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IMediaSliderProps>(), {});
-const sliderRef = ref<InstanceType<typeof YSlider> | null>(null);
+const sliderRef = ref(null);
 
 const changeSlide = (id: number): void => {
   const index = state.files.findIndex(e => e.id === id);

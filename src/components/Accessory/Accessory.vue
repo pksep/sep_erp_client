@@ -134,8 +134,8 @@ const setProvider = (provider, e) => {
 
 <style scoped>
 .accessory {
-    display: grid;
-    gap: 10px;
+  display: grid;
+  gap: 10px;
 }
 
 .accessory__tables {

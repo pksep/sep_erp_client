@@ -258,11 +258,6 @@ const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
-const showModalNode = () => {
-  state.show_node_modal = !state.show_node_modal;
-  state.key_node_modal = random(1, 999);
-};
-
 const isEmptyF = obj => {
   return isEmpty(obj);
 };

@@ -222,16 +222,6 @@ const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
-const showModalNode = () => {
-  if (!state.selectedCbEd) return false;
-  if (typeof state.selectedCbEd?.cbed == 'string') {
-    state.selectedCbEd.cbed = JSON.parse(state.selectedCbEd.cbed);
-  }
-
-  state.show_node_modal = !state.show_node_modal;
-  state.key_node_modal = random(1, 999);
-};
-
 const openDrafts = async () => {
   state.loader = true;
   const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);

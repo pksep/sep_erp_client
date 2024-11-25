@@ -83,10 +83,14 @@
               :value="state.getOneMaterial.description"
             />
           </div>
-          <div class="short-information__btns-last">
-            <YButton size="small" type="outline"> Принадлежность </YButton>
-            <YButton size="small" type="outline">Себестоимость</YButton>
-          </div>
+          <Accessory :items="state.getOneMaterial" />
+          <YButton
+            class="short-information__btn-last"
+            disabled
+            size="small"
+            type="outline"
+            >Себестоимость</YButton
+          >
           <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
@@ -114,6 +118,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
+import Accessory from '@/components/Accessory/Accessory.vue';
 import { IModalMaterialInformationProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();

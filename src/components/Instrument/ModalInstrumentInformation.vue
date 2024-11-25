@@ -80,11 +80,14 @@
               :value="state.getOneNameInstrument.description"
             />
           </div>
-
-          <div class="short-information__btns-last">
-            <YButton size="small" type="outline"> Принадлежность </YButton>
-            <YButton size="small" type="outline">Себестоимость</YButton>
-          </div>
+          <Accessory :items="state.getOneNameInstrument" />
+          <YButton
+            class="short-information__btn-last"
+            disabled
+            size="small"
+            type="outline"
+            >Себестоимость</YButton
+          >
         </section>
       </div>
     </div>
