@@ -315,7 +315,7 @@
                   </td>
                   <!-- Свободное кол-во -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(cbed.id, ActionObjectTypes.cbed);
@@ -514,7 +514,7 @@
                   </td>
                   <!-- Свободное кол-во -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(det.id, ActionObjectTypes.detal);
@@ -643,7 +643,7 @@
                   </td>
                   <!-- Общий дефицит -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(mat.id, ActionObjectTypes.material);
