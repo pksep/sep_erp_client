@@ -167,24 +167,20 @@ const state = reactive({
 const tableRevisionRef = ref(null);
 
 const unmountDetalTable = async (data: any): Promise<void> => {
-const unmountDetalTable = async (data: any): Promise<void> => {
   state.parametrsDetal = data.id;
   state.detalModalKey = random(1, 999);
 };
 
-const unmountProductTable = async (data: any): Promise<void> => {
 const unmountProductTable = async (data: any): Promise<void> => {
   state.parametrsProduct = data.id;
   state.productModalKey = random(1, 999);
 };
 
 const unmountCbedTable = async (data: any): Promise<void> => {
-const unmountCbedTable = async (data: any): Promise<void> => {
   state.openCbed = data.id;
   state.cbedModalKey = random(1, 999);
 };
 
-const unmountClickTable = async (data: any): Promise<void> => {
 const unmountClickTable = async (data: any): Promise<void> => {
   if (state.selectedObjectId === data.item.id) {
     state.selectedObjectId = null;
@@ -212,8 +208,6 @@ const unmountTable = async (data: any): Promise<void> => {
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
-const filterType = async (inx: number): Promise<void | boolean> => {
-  state.selectItem = inx;
 const filterType = async (inx: number): Promise<void | boolean> => {
   state.selectItem = inx;
 
