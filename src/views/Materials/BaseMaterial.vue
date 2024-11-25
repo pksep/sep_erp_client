@@ -3,15 +3,11 @@
     <h3 class="material-head">База материалов</h3>
     <section class="material-section">
       <MaterialTableList
-        @set-material="unmountSetMaterial"
+        @set="unmountSet"
         @click="val => (state.isDisabled = val)"
       />
       <div class="material-btns" v-if="state.hasAcess">
-        <YButton
-          size="small"
-          type="primary"
-          @click="router.push({ path: `/material/add/create/0` })"
-        >
+        <YButton size="small" type="primary" @click="create">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -32,7 +28,7 @@
           size="small"
           type="primary"
           :disabled="state.isDisabled"
-          @click="editMaterial"
+          @click="edit"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="editing" />
@@ -59,39 +55,49 @@
     :name="state.material?.name"
     @ban="banMaterial"
   />
+  <ModalAddEditMat
+      @unmount="unmount"
+      :typeObject="state.typeObject"
+      :typeMaterial="state.selectInstance"
+      v-if="state.keyModals"
+      :key="state.keyModals"
+      :instance="Number(route.params.instance)"
+      :type_open="state.typeOpenModal"
+    />
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
+import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
+import { MaterialEntitiesTypes } from '@/components/Materials/enums/enums';
 import BanDialog from '@/UI/BanDialog';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
 const state = reactive({
-  material: null,
+  selected: {
+    [MaterialEntitiesTypes.materialType]: null,
+    [MaterialEntitiesTypes.materialSubType]: null,
+    [MaterialEntitiesTypes.material]: null
+  },
   loader: false,
   banDialogOpen: false,
   isDisabled: true,
+  keyModals: 0,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 
-const unmountSetMaterial = (material): void => {
-  state.material = material;
-};
-
-const editMaterial = (): void => {
-  if (!state.material) return 0;
-  router.push({
-    path: `/material/add/edit/${state.material.id}`
-  });
+const unmountSet = (el, type): void => {
+  state.selected[type] = el;
 };
 
 const createCopy = (): void => {
@@ -99,6 +105,23 @@ const createCopy = (): void => {
   router.push({
     path: `/material/add/copy/${state.material.id}`
   });
+};
+
+const edit = (): void => {
+  Object.entries(state.selected).map(([type, item]) => {
+    switch (type) {
+      case MaterialEntitiesTypes.type:
+        state.typeOpenModal = 'edit';
+        state.typeObject = type;
+        break;
+      case MaterialEntitiesTypes.material:
+        router.push({ path: `/material/add/edit/${item.id}` });
+        break;
+      default:
+        break;
+    }
+  });
+  state.keyModals = random(1, 999);
 };
 
 const openBan = (): void => {

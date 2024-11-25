@@ -136,8 +136,8 @@ const changeTdActive = (type: MaterialEntitiesTypes) => {
 
 const activeToggle = async (e, entity, type) => {
   if (e.classList.contains('active') || e.classList.contains('passive')) {
-    e.classList.remove('active')
-    e.classList.remove('passive')
+    e.classList.remove('active');
+    e.classList.remove('passive');
     return;
   }
   selectedTdElement.value?.classList.remove('active');

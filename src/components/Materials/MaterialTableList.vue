@@ -88,7 +88,7 @@ const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   defaultInstans: 0
 });
 
-const emits = defineEmits(['setMaterial', 'unmountDbClick', 'click']);
+const emits = defineEmits(['set', 'unmountDbClick', 'click']);
 
 const refTableMaterialType = ref(null);
 const refTableMaterialSubType = ref(null);
@@ -226,16 +226,30 @@ const paginationFunction = {
  * взаимодействуем с выбранным материалом при клике
  */
 
-const change = async (parametrs: { id: number; type: string, active: boolean }) => {
+const change = async (parametrs: {
+  id: number;
+  type: string;
+  active: boolean;
+}) => {
   state.loader = true;
 
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
-    state.isDisabled = true;
+    state.isDisabled = false;
     state.selectEntities.typeId = parametrs.id;
+    emits(
+      'set',
+      state.selectEntities.typeId,
+      MaterialEntitiesTypes.materialType
+    );
   }
   if (parametrs.type === MaterialEntitiesTypes.materialSubType) {
     state.isDisabled = true;
     state.selectEntities.subTypeId = parametrs.id;
+    emits(
+      'set',
+      state.selectEntities.subTypeId,
+      MaterialEntitiesTypes.materialSubType
+    );
   }
   if (parametrs.type === MaterialEntitiesTypes.material) {
     state.selectEntities.materialId = parametrs.id;
@@ -263,13 +277,13 @@ const change = async (parametrs: { id: number; type: string, active: boolean }) 
         state.itemFiles = state.material.documents;
         state.keyWhenModalGenerateFileOpen = random(10, 999);
       }
-      emits('setMaterial', state.material);
+      emits('set', state.material, MaterialEntitiesTypes.material);
     }
   }
 
-    refTableMaterialType.value.changeTdActive(parametrs.type);
-    refTableMaterialSubType.value.changeTdActive(parametrs.type);
-    refTableMaterial.value.changeTdActive(parametrs.type);
+  refTableMaterialType.value.changeTdActive(parametrs.type);
+  refTableMaterialSubType.value.changeTdActive(parametrs.type);
+  refTableMaterial.value.changeTdActive(parametrs.type);
 
   state.loader = false;
 };
