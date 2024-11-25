@@ -348,7 +348,7 @@
                     <span>{{ cbed.assemble.precentCreated }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
+                    <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <!-- Готовность -->
                   <td class="center">
@@ -531,22 +531,14 @@
                   </td>
                   <!-- Операции -->
                   <td
-                    v-if="
-                      Number(precentWorksAsOperation(det.metaloworking)) >= 100
-                    "
+                    v-if="precentWorks(det.metaloworking) === '100%'"
                     :class="'success_operation tooltip center'"
                   >
-                    <span
-                      >{{
-                        det.metaloworking.techProcesses
-                          ? precentWorksAsOperation(det.metaloworking)
-                          : 0
-                      }}%</span
-                    >
+                    <span> {{ precentWorks(det.metaloworking) }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span
-                      >{{ precentWorksAsOperation(det.metaloworking) }}%
+                    <span>
+                      {{ precentWorks(det.metaloworking) }}
                     </span>
                   </td>
                   <!-- Готовность -->
@@ -939,8 +931,7 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
   EntityTypes,
   dataFormat,
-  dateToFormat,
-  precentWorksAsOperation
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 
