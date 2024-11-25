@@ -138,7 +138,7 @@ test.describe
     ).toBe(201);
   });
 
-  test.only('Изменение заказа', async ({ page }) => {
+  test('Изменение заказа', async ({ page }) => {
     await selectinOrder.fill(nameProduct);
     await selectinOrder.press('Enter');
 
@@ -162,5 +162,77 @@ test.describe
     ).toBe(201);
 
     expect(page).toHaveURL(/addorder\/true\/false\/\d+/);
+  });
+
+  test.only('Проверка дефицитов', async ({ page }) => {
+    await page.getByRole('list').getByText('Склад').click();
+    await page.getByText('Дефицит Продукции').click();
+
+    expect((await page.waitForResponse('/api/product/deficits')).status()).toBe(
+      201
+    );
+    expect(
+      (
+        await page.waitForResponse(
+          '/api/shipments/shipments-list/pagination/true'
+        )
+      ).status()
+    ).toBe(201);
+    expect(
+      (await page.waitForResponse('/api/stock-order/pagination/false')).status
+    ).toBe(201);
+
+    await page.getByPlaceholder('Поиск по Изделия').fill(nameProduct);
+    await page.getByPlaceholder('Поиск по Изделия').press('Enter');
+
+    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
+    await page.locator('.scroll-table tbody tr .td-row').nth(1).check();
+    // const tableCheck = await page.locator('.scroll-table tbody tr .td-row').nth(1).check();
+    // await tableCheck.check();
+
+    await page
+      .getByLabel('button', { name: 'Запустить в производство' })
+      .click();
+
+    expect(
+      (await page.waitForResponse('/api/stock-order/count/')).status()
+    ).toBe(200);
+
+    await page.getByRole('spinbutton').fill('1');
+    await page.getByRole('spinbutton').press('Enter');
+
+    await page.getByLabel('button', { name: 'В Производство' }).click();
+  });
+
+  test('Проверка запуска в производство', async ({ page }) => {
+    await page.getByRole('list').getByText('Склад').click();
+
+    await page.getByLabel('Заказ склада на Сборку').click();
+
+    expect(
+      (
+        await page.waitForResponse(
+          '/api/shipments/shipments-list/pagination/true'
+        )
+      ).status()
+    ).toBe(201);
+    expect(
+      (await page.waitForResponse('/api/stock-order/pagination/false')).status()
+    ).toBe(201);
+    expect(
+      (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
+    ).toBe(201);
+
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .fill(nameProduct);
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .press('Enter');
+    expect(
+      (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
+    ).toBe(201);
+
+    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
   });
 });
