@@ -421,6 +421,13 @@ defineExpose({
 }
 
 .tooltiptext {
+  background-color: #464646 !important;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  z-index: 999;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
   position: fixed;
   top: 100px;
 }

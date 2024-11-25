@@ -15,7 +15,7 @@ export const useMovementObjectStore = defineStore('movement_object', {
      */
     async fetchOneObjectHistory({ type, object_id }) {
       const res = await Reqi(
-        `api/movement-object/get_one/${type}/${object_id}`
+        `api/movement-object/get-one/${type}/${object_id}`
       );
       if (res) this.addMovementObjectHistory(res);
       return res;

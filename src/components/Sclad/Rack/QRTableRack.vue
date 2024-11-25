@@ -67,6 +67,7 @@
               :checked="showOrHiddenTh(`xth${yIndex}`)"
               @change="thToggleShow(`xth${yIndex}`)"
             />
+            №{{ props.items[0]?.cells?.length + 1 - yIndex }}
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">

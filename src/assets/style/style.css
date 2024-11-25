@@ -297,7 +297,7 @@ table th {
 
 .tooltip .tooltiptext {
   visibility: hidden;
-  background-color: #464646;
+  background-color: #464646 !important;
   color: #fff;
   text-align: center;
   border-radius: 3px;
@@ -731,7 +731,9 @@ textarea {
 }
 
 .fixed_table {
+  z-index: 9999;
   position: sticky;
+  z-index: 2;
   background: #b6b6b6;
   top: 0px;
 }
