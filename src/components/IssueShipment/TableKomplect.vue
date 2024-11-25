@@ -99,7 +99,7 @@
               class="link_img"
               atl="Показать"
               v-if="
-                organiseListToFormat({
+                getList({
                   kol: shipments.kol,
                   listCbed: shipments.product?.listCbed,
                   listDetal: shipments.product?.listDetal
@@ -235,7 +235,8 @@ import {
   dateDifference,
   shipmentsNullOne,
   dateToFormat,
-  organiseListToFormat
+  organiseListToFormat,
+  SPETIFICATION_FOR_OBJECT
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -351,6 +352,14 @@ const openDescription = description => {
 
 const dateDifferenceHandle = (date1, date2) => {
   return dateDifference(date1, date2);
+};
+
+const getList = (data: {
+  listDetal: SPETIFICATION_FOR_OBJECT[];
+  listCbed: SPETIFICATION_FOR_OBJECT[];
+  kol: number;
+}) => {
+  return organiseListToFormat(data);
 };
 
 const openComplectation = shipments => {

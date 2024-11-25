@@ -23,8 +23,9 @@
           v-if="state.selectProduct"
           class="select_span_href"
           @click="openIzd(state.selectProduct)"
-          >{{ sliceNameHandle(state.selectProduct.name) }}</span
         >
+          {{ sliceNameHandle(state.selectProduct.name) }}
+        </span>
         <button class="btn-small btn-add" @click="selectProduct">
           Выбрать
         </button>
@@ -666,6 +667,7 @@ onMounted(async () => {
   state.loader = true;
 
   await buyerStore.fetchAllBuyers(true);
+  state.loader = false;
 
   state.listCbed = [];
   state.listDetal = [];
@@ -677,8 +679,6 @@ onMounted(async () => {
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
   }
-
-  state.loader = false;
 });
 </script>
 
