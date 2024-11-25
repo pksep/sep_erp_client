@@ -28,9 +28,9 @@
           "
           @unmount="unmountTable"
           @unmount_dbl_click="unmountProductTable"
-          @unmount_click="unmount_click_table"
+          @unmount_click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
+          :search-string-placeholder="'Поиск по Обозначению, Наименованию и Номеру'"
           :type-object="EntityTypes.product"
           :total-count="state.allProductsCount"
           :items="state.allProduct"
@@ -45,9 +45,9 @@
             }
           "
           @unmount_dbl_click="unmountCbedTable"
-          @unmount_click="unmount_click_table"
+          @unmount_click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
           :type-object="EntityTypes.cbed"
           :total-count="state.totalCbedCount"
           :items="state.allCbed"
@@ -56,13 +56,13 @@
         <TableRevisionPagination
           v-if="state.selectItem === 3"
           @unmount="unmountTable"
-          @unmount_click="unmount_click_table"
+          @unmount_click="unmountClickTable"
           @unmount_clear_data="
             () => {
               detalStore.clearDetal();
             }
           "
-          :search-string-placeholder="'Поиск по Артиклу и Наименованию'"
+          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
           :is-type-changed="state.isTypeChanged"
           @unmount_dbl_click="unmountDetalTable"
           :type-object="EntityTypes.detal"
@@ -73,7 +73,7 @@
         <TableRevisionPagination
           v-if="state.selectItem === 4"
           @unmount="unmountTable"
-          @unmount_click="unmount_click_table"
+          @unmount_click="unmountClickTable"
           @unmount_clear_data="
             () => {
               materialStore.clearMaterial();
@@ -166,22 +166,22 @@ const state = reactive({
 });
 const tableRevisionRef = ref(null);
 
-const unmountDetalTable = async data => {
+const unmountDetalTable = async (data: any): Promise<void> => {
   state.parametrsDetal = data.id;
   state.detalModalKey = random(1, 999);
 };
 
-const unmountProductTable = async data => {
+const unmountProductTable = async (data: any): Promise<void> => {
   state.parametrsProduct = data.id;
   state.productModalKey = random(1, 999);
 };
 
-const unmountCbedTable = async data => {
+const unmountCbedTable = async (data: any): Promise<void> => {
   state.openCbed = data.id;
   state.cbedModalKey = random(1, 999);
 };
 
-const unmount_click_table = async data => {
+const unmountClickTable = async (data: any): Promise<void> => {
   if (state.selectedObjectId === data.item.id) {
     state.selectedObjectId = null;
     state.selectedItemName = '';
@@ -197,7 +197,7 @@ const unmountMiniNavigation = async data => {
   await filterType(data);
 };
 
-const unmountTable = async data => {
+const unmountTable = async (data: any): Promise<void> => {
   const result = await scladStore.putRemains(data);
 
   if (result) {
@@ -208,8 +208,8 @@ const unmountTable = async data => {
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
-const filterType = async number => {
-  state.selectItem = number;
+const filterType = async (inx: number): Promise<void | boolean> => {
+  state.selectItem = inx;
 
   state.loader = true;
   switch (state.selectItem) {
@@ -267,7 +267,7 @@ onBeforeMount(async () => {
 
   if (entity) {
     await scladStore.clearRevision();
-    await unmount_click_table({
+    await unmountClickTable({
       item: {
         id: entityId,
         name: entity.name
