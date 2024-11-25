@@ -1111,18 +1111,13 @@ const returnFirstDate = shipments => {
   return compareShipmentWorkingDate(shipments);
 };
 
-const getOneWorks = working => {
-  const work = working && working.length ? working[0] : null;
-  return work;
-};
-
 const falseStatus = () => {
   state.is_all_kompillet = false;
   return 'Не заказано';
 };
 
 const openOperationPathAssembly = cbed => {
-  const ass = getOneWorks(cbed.assemble);
+  const ass = cbed?.assemble;
   if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
   if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
 
@@ -1225,7 +1220,7 @@ const openCbed = (cbed, type_open = 'information') => {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
   } else if (cbed?.assemble.length) {
-    state.selected_assembly = cbed.assemble[0];
+    state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
     state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;
 
