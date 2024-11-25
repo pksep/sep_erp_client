@@ -34,4 +34,7 @@ table.table-yui-kit th.table-yui-kit__th {
   color: #ffb833;
   margin: 0 8px;
   vertical-align: middle;
+  &:hover {
+    color: #ffb833;
+  }
 }
