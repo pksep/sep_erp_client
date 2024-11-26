@@ -1,7 +1,7 @@
 <template>
   <div
     :class="`material-tables__table ${type}`"
-    @scroll="callPagination"
+    @scroll="e => nextTick(() => callPagination(e))"
     ref="scroll"
   >
     <div class="material-tables__table__wrapper">
@@ -46,7 +46,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, toRefs, watch } from 'vue';
+import { onMounted, reactive, ref, toRefs, watch, nextTick } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { MaterialEntitiesTypes } from './enums/enums.ts';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
@@ -197,18 +197,20 @@ const paginationFetch = async () => {
 };
 
 const callPagination = async event => {
-  state.loader = true;
-  await handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: count.value,
-    allFilesLength: items.value.length,
-    state: state,
-    scrollElement: `.${type.value}`,
-    el: document
-  });
+  if (scroll.value.scrollTop > 0) {
+    state.loader = true;
+    await handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: count.value,
+      allFilesLength: items.value.length,
+      state: state,
+      scrollElement: `.${type.value}`,
+      el: document
+    });
 
-  state.loader = false;
+    state.loader = false;
+  }
 };
 
 onMounted(async () => {

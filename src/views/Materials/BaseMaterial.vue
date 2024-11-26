@@ -56,14 +56,14 @@
     @ban="banMaterial"
   />
   <ModalAddEditMat
-      @unmount="unmount"
-      :typeObject="state.typeObject"
-      :typeMaterial="state.selectInstance"
-      v-if="state.keyModals"
-      :key="state.keyModals"
-      :instance="Number(route.params.instance)"
-      :type_open="state.typeOpenModal"
-    />
+    @unmount="unmount"
+    :typeObject="state.typeObject"
+    :typeMaterial="state.selected.material"
+    v-if="state.keyModals"
+    :key="state.keyModals"
+    :instance="Number(route.params.instance)"
+    :type_open="state.typeOpenModal"
+  />
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
@@ -74,6 +74,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import { MaterialEntitiesTypes } from '@/components/Materials/enums/enums';
+import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
 import BanDialog from '@/UI/BanDialog';
 
 const materialStore = useMaterialStore();
@@ -109,16 +110,22 @@ const createCopy = (): void => {
 
 const edit = (): void => {
   Object.entries(state.selected).map(([type, item]) => {
-    switch (type) {
-      case MaterialEntitiesTypes.type:
-        state.typeOpenModal = 'edit';
-        state.typeObject = type;
-        break;
-      case MaterialEntitiesTypes.material:
-        router.push({ path: `/material/add/edit/${item.id}` });
-        break;
-      default:
-        break;
+    if (item !== null) {
+      switch (type) {
+        case MaterialEntitiesTypes.type:
+          state.typeOpenModal = 'edit';
+          state.typeObject = type;
+          return;
+        case MaterialEntitiesTypes.subType:
+            state.typeOpenModal = 'edit';
+            state.typeObject = type;
+            return;
+        case MaterialEntitiesTypes.material:
+          router.push({ path: `/material/add/edit/${item.id}` });
+          break;
+        default:
+          break;
+      }
     }
   });
   state.keyModals = random(1, 999);
