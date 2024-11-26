@@ -213,6 +213,7 @@ defineExpose({
 div.table-yui-kit__border {
   margin-top: 0;
   height: 58vh;
+  width: 26.9vw;
   overflow-y: auto;
   margin: 12px;
   margin-top: 0;
