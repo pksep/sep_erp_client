@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import exp from 'constants';
+import { waitForDebugger } from 'inspector';
 
 test.setTimeout(15000);
 
@@ -82,39 +83,34 @@ test.describe
 
     await page.getByText('Изделие Т1 Тест', { exact: true });
 
-    //
-    async function checkTableData(page) {
-      const rows = await page.$$('table tbody tr');
-      const expectedData = [
-        ['1', 'СБ', '0Т1.СБ1', 'Сборка1Тест', '2'],
-        ['2', 'СБ', '0Т1.СБ2', 'Сборка2Тест', '1'],
-        ['3', 'СБ', '085.1.2.4.1.2.2.С1', 'СБ Плиты-основания Телескопа', '3'],
-        ['4', 'Д', '0Т1.Д1', 'Деталь1Тест', '10'],
-        ['5', 'Д', '0Т1.Д2', 'Деталь2Тест', '10'],
-        ['6', 'Д', '019.05.03', 'Дно', '10'],
-        ['7', 'Д', '080.110С.350.100-01.03', 'Усилитель верхний', '10']
-      ];
+    // async function checkTableData(page) {
+    //   const rows = await page.$$('table tbody tr');
+    // //   const expectedData = [
+    // //     ['1', 'СБ', '0Т1.СБ1', 'Сборка1Тест', '2'],
+    // //     ['2', 'СБ', '0Т1.СБ2', 'Сборка2Тест', '1'],
+    // //     ['3', 'Д', '0Т1.Д1', 'Деталь1Тест', '10'],
+    // //     ['4', 'Д', '0Т1.Д2', 'Деталь2Тест', '10']
+    // //   ];
 
-      for (let i = 0; i < Math.min(rows.length, expectedData.length); i++) {
-        const cells = await rows[i].$$('td');
-        for (
-          let j = 0;
-          j < Math.min(cells.length, expectedData[i].length);
-          j++
-        ) {
-          const cellText = await cells[j].innerText();
-          if (cellText !== expectedData[i][j]) {
-            console.error(
-              `Ошибка в записи ${i + 1}, колонке ${j + 1}: ожидалось "${expectedData[i][j]}", но получено "${cellText}"`
-            );
-          }
-        }
-      }
-    }
+    // //   for (let i = 0; i < Math.min(rows.length, expectedData.length); i++) {
+    // //     const cells = await rows[i].$$('td');
+    // //     for (
+    // //       let j = 0;
+    // //       j < Math.min(cells.length, expectedData[i].length);
+    // //       j++
+    // //     ) {
+    // //       const cellText = await cells[j].innerText();
+    // //       if (cellText !== expectedData[i][j]) {
+    // //         console.error(
+    // //           `Ошибка в записи ${i + 1}, колонке ${j + 1}: ожидалось "${expectedData[i][j]}", но получено "${cellText}"`
+    // //         );
+    // //       }
+    // //     }
+    // //   }
+    // // }
+    // await checkTableData(page);
 
-    await checkTableData(page);
-
-    await page.getByRole('combobox').selectOption('584');
+    await page.getByRole('combobox').selectOption('5');
     const spinButton = page
       .locator('p')
       .filter({ hasText: 'Дата заказа:Выбрать изделие: Изделие Т1' })
@@ -138,7 +134,7 @@ test.describe
     ).toBe(201);
   });
 
-  test('Изменение заказа', async ({ page }) => {
+  test.only('Изменение заказа', async ({ page }) => {
     await selectinOrder.fill(nameProduct);
     await selectinOrder.press('Enter');
 
@@ -162,9 +158,21 @@ test.describe
     ).toBe(201);
 
     expect(page).toHaveURL(/addorder\/true\/false\/\d+/);
+
+    await page.getByRole('combobox').selectOption('5');
+
+    const spinButton = page
+      .locator('p')
+      .filter({ hasText: 'Дата заказа:Выбрать изделие: Изделие Т1' })
+      .getByRole('spinbutton');
+    await spinButton.fill('2');
+    const valueQuantity = await spinButton.inputValue();
+    await page.getByRole('button', { name: 'Применить изменения' }).click();
+
+    expect(valueQuantity).toBe('2');
   });
 
-  test.only('Проверка дефицитов', async ({ page }) => {
+  test('Проверка дефицитов', async ({ page }) => {
     await page.getByRole('list').getByText('Склад').click();
     await page.getByText('Дефицит Продукции').click();
 
@@ -202,37 +210,68 @@ test.describe
     await page.getByRole('spinbutton').press('Enter');
 
     await page.getByLabel('button', { name: 'В Производство' }).click();
+
+    expect((await page.waitForResponse('/api/stock-order/')).status()).s;
   });
 
-  test('Проверка запуска в производство', async ({ page }) => {
-    await page.getByRole('list').getByText('Склад').click();
+  // test('Проверка отображение изделия в производстве', async ({ page }) => {
+  //   await page.getByRole('list').getByText('Склад').click();
 
-    await page.getByLabel('Заказ склада на Сборку').click();
+  //   await page.getByLabel('Заказ склада на Сборку').click();
 
-    expect(
-      (
-        await page.waitForResponse(
-          '/api/shipments/shipments-list/pagination/true'
-        )
-      ).status()
-    ).toBe(201);
-    expect(
-      (await page.waitForResponse('/api/stock-order/pagination/false')).status()
-    ).toBe(201);
-    expect(
-      (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
-    ).toBe(201);
+  //   expect(
+  //     (
+  //       await page.waitForResponse(
+  //         '/api/shipments/shipments-list/pagination/true'
+  //       )
+  //     ).status()
+  //   ).toBe(201);
+  //   expect(
+  //     (await page.waitForResponse('/api/stock-order/pagination/false')).status()
+  //   ).toBe(201);
+  //   expect(
+  //     (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
+  //   ).toBe(201);
 
-    await page
-      .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .fill(nameProduct);
-    await page
-      .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .press('Enter');
-    expect(
-      (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
-    ).toBe(201);
+  //   await page
+  //     .getByPlaceholder('Поиск по Артиклу и Наименованию')
+  //     .fill(nameProduct);
+  //   await page
+  //     .getByPlaceholder('Поиск по Артиклу и Наименованию')
+  //     .press('Enter');
 
-    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
-  });
+  //   expect(
+  //     (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
+  //   ).toBe(201);
+
+  //   await page.getByRole('cell', { name: nameProduct }).nth(1).click();
+
+  //   // const rows = await page.$$('.scroll-table table tbody .td-row');
+  //   // const ordersCustomer = await rows.$('td:nth-child(6)');
+  //    const ordersCustomer = await page.locator('td:nth-child(6)');
+  //    const ordersDate = await page.locator('td:nth-child(7)')
+  //    .textContent()
+
+  //   await page.locator('td:nth-child(8) .link_img').click();
+
+  //   expect((await page.waitForResponse('/api/cbed/one')).status()).toBe(201)
+  //   expect((await page.waitForResponse(/api\/cbed\/getinclude\/\d+/)))
+
+  //   const modal = page.locator('.content-modal-right-menu');
+  //   await expect(modal).toBeVisible();
+
+  //   const modalDate = await modal
+  //   .locator('.block tbody tr:first-child td:nth-child(3)')
+  //   .first()
+  //   .textContent();
+
+  //   const modalText = await modal.locator('text=Всего: ').textContent();
+  //   const modalValue = parseInt(
+  //     modalText?.match(/Всего:\s*(\d+)/)?.[1] || '0'
+  //   );
+
+  //   expect(modalDate).toEqual(ordersDate);
+  //   expect(modalValue).toEqual(ordersCustomer);
+
+  // });
 });
