@@ -43,8 +43,8 @@ const checkIsArrayExist = (arr: any[]): boolean =>
 <style scoped>
 .node-table {
   display: grid;
-  max-height: 68vh;
   border-radius: 5px;
+  margin-bottom: 50px;
   background: white;
   &:has(.node-table__no-accessory) {
     align-items: center;
@@ -62,7 +62,6 @@ const checkIsArrayExist = (arr: any[]): boolean =>
 .node-table__accessory {
   display: flex;
   flex-direction: column;
-  width: 34.2vw;
   padding: 0 20px 20px;
   border-radius: 5px;
   overflow: auto;

@@ -89,6 +89,12 @@ table.table-yui-kit {
   height: 51vh;
 }
 
+div.table-yui-kit__border {
+    margin: 15px;
+    height: 56vh;
+    overflow-y: auto;
+}
+
 .table-yui-kit__td-left {
   text-align: left;
 }

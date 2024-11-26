@@ -19,7 +19,6 @@
     </div>
 
     <div class="file-window__table" @scroll="callPagination" ref="scroll">
-      <div class="file-window__table-wrapper">
         <Tables
           :documents="state.filesByParams"
           search_data=""
@@ -27,7 +26,6 @@
           @db-push-file="dbPushFile"
           @key-search="keySearch"
         />
-      </div>
     </div>
 
     <Loader v-if="state.loader" />
@@ -189,11 +187,8 @@ onMounted(async (): Promise<void> => {
   display: grid;
   justify-items: center;
   align-items: center;
-  min-width: 49.2vw;
-  overflow-y: scroll;
-  overflow-x: hidden;
+  min-width: calc((100vw - 240px) / 2);
   border-radius: 5px;
-  height: 55vh;
   background-color: white;
   border-radius: 15px;
 }
@@ -218,11 +213,4 @@ onMounted(async (): Promise<void> => {
   margin-left: 15px;
   font-size: 14px;
 }
-
-.file-window__table-wrapper {
-  padding: 15px;
-  padding-right: 9px;
-}
 </style>
-
-<style></style>
