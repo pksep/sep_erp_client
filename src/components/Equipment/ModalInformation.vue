@@ -78,14 +78,6 @@
               :value="state.equipment.description"
             />
           </div>
-          <Accessory :items="state.equipment" />
-          <YButton
-            class="short-information__btn-last"
-            disabled
-            size="small"
-            type="outline"
-            >Себестоимость</YButton
-          >
         </section>
       </div>
     </div>

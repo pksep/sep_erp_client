@@ -84,13 +84,6 @@
             />
           </div>
           <Accessory :items="state.getOneMaterial" />
-          <YButton
-            class="short-information__btn-last"
-            disabled
-            size="small"
-            type="outline"
-            >Себестоимость</YButton
-          >
           <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
