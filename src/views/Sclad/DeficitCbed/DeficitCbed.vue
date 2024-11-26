@@ -34,11 +34,7 @@
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div
-        style="margin-left: 5px"
-        class="scroll-table"
-        @scroll="callPagination"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="defcb_table">
           <tbody class="fixed_table_85">
             <tr>
@@ -562,7 +558,7 @@ th {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 75vh !important;
   overflow: scroll;
 }
 

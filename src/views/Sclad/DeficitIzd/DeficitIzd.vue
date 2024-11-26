@@ -34,11 +34,7 @@
           @update_data="clearAllProducts"
         />
       </div>
-      <div
-        style="margin-left: 5px"
-        class="scroll-table"
-        @scroll="callPagination"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
@@ -547,7 +543,7 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 75vh !important;
   overflow: scroll;
 }
 
