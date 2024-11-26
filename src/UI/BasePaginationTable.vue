@@ -22,7 +22,7 @@
       </div>
       <MiniLoader v-if="state.loader" />
       <div class="base-pagination-table__wrapper">
-        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }" @scroll="e => nextTick(() => callPagination(e))"
+        <div class="table-yui-kit__border" @scroll="e => nextTick(() => callPagination(e))"
       ref="scroll"
       >
           <table class="table-yui-kit">
@@ -192,11 +192,7 @@ defineExpose({
   justify-items: center;
   background: white;
   border-radius: 10px;
-  height: calc(100vh - 36.5vh);
   align-content: start;
-}
-
-:global(.base-pagination-table::-webkit-scrollbar-track) {
 }
 
 .base-pagination-table__heading {
@@ -216,10 +212,9 @@ defineExpose({
 
 div.table-yui-kit__border {
   margin-top: 0;
-  height: 57.5vh;
+  height: 58vh;
   overflow-y: auto;
-  margin-left: 12px;
-  margin-right: 6px;
-  margin-bottom: 12px;
+  margin: 12px;
+  margin-top: 0;
 }
 </style>
