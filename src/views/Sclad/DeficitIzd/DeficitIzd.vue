@@ -203,7 +203,7 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
