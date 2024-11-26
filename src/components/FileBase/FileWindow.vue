@@ -83,7 +83,7 @@ const scroll = ref(null);
 
 const scrollToTop = (): void => {
   if (!scroll.value) return;
-  scroll.value.scrollTop = 0;
+  scroll.value.scrollTop = 1;
 };
 
 const getFilesToClick = file => {
@@ -137,7 +137,6 @@ const changeParams = async (type, val): Promise<void> => {
 
   state.loader = true;
   state.currentPage = 1;
-  state.searchData = '';
   filesStore.clearAllFiles();
 
   await fetchFiles(state.filterOptions);
@@ -149,17 +148,19 @@ const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
   filesStore.clearAllFiles();
   state.searchData = str;
-
-  await fetchFiles(state.filterOption);
+  state.currentPage = 1
+  await fetchFiles(state.filterOptions);
   state.loader = false;
 };
 
 const paginationFetch = async (): Promise<void> => {
-  state.loader = true;
-  state.currentPage++;
-  const res = await fetchFiles(state.filterOptions);
-  state.loader = false;
-  return res;
+  if (scroll.value?.scrollTop>100) {
+    state.loader = true;
+    state.currentPage++;
+    const res = await fetchFiles(state.filterOptions);
+    state.loader = false;
+    return res;
+  }
 };
 
 const callPagination = (event: Event): void => {
