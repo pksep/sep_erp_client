@@ -33,7 +33,7 @@
                   <YSearch
                     :placeholder="'Поиск по Артиклу и Наименованию'"
                     :show-history="true"
-                    @input="keySearch"
+                    v-model="state.searchData"
                   />
                 </td>
               </tr>
@@ -122,13 +122,6 @@ const updateData = async (): Promise<void> => {
   state.loader = false;
 };
 
-const keySearch = async (str: string): Promise<void> => {
-  state.loader = true;
-  clearFilters(str);
-  await updateData();
-  state.loader = false;
-};
-
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
@@ -160,6 +153,13 @@ onMounted(async () => {
   await updateData();
   state.loader = false;
 });
+
+watch(()=>state.searchData, async ()=>{
+    state.loader = true;
+    clearFilters(state.searchData);
+    await updateData();
+    state.loader = false;
+})
 
 defineExpose({
   clearFilters
