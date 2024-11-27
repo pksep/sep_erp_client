@@ -30,6 +30,7 @@
           state.isClear = state.isSortedByOwn;
         }
       "
+      :disabled="props.disableSortByOwn"
     >
       Показать мои
     </button>
@@ -38,6 +39,7 @@
 
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
+import { IFilterProps } from '@/UI/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 
@@ -45,6 +47,10 @@ const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
   isSortedByOwn: false
+});
+
+const props = withDefaults(defineProps<IFilterProps>(), {
+  disableSortByOwn: false
 });
 
 watch(
@@ -73,7 +79,6 @@ button.filters__btn {
   --color-text: #181818;
   --base-border: #dedede;
   --active: var(--blue1);
-  cursor: pointer;
   background-color: var(--white);
   color: var(--color-text);
   border: 1px solid var(--base-border);
@@ -81,10 +86,19 @@ button.filters__btn {
   height: inherit;
   font-size: 14px;
   padding: 8px 10px;
-  &:hover,
-  &.active {
-    color: var(--active);
-    border-color: var(--active);
+  &:disabled{
+    --disabled-background: #F5F5F5;
+    --disabled-color: #A6A3AD;
+    background-color: var(--disabled-background);
+    color: var(--disabled-color);
+    cursor: default;
+  }
+  &:not(:disabled){
+    &:hover,
+    &.active {
+      color: var(--active);
+      border-color: var(--active);
+    }
   }
 }
 </style>

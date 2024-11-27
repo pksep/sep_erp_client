@@ -1,5 +1,5 @@
 <template>
-  <Filter @unmount="unmountFilterParams" />
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own/>
   <div class="material-switch">
     <YSwitch
       class="material-switch__block"

@@ -108,3 +108,7 @@ export interface IBanDialogProps {
     dialogOpen: boolean;
     name?: string;
 }
+
+export interface IFilterProps {
+  disableSortByOwn?: boolean;
+}
