@@ -1,110 +1,106 @@
 <template>
-  <div>
-    <div class="main">
-      <div class="main_table_control">
-        <div>
-          <div class="scroll-table">
-            <TableProduct
-              @unmount_set_product="setProduct"
-              @unmount_db_set_product="infoModalProduct"
-            />
-          </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button class="btn-small btn-add" @click="createProduct">
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopyProduct">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editProduct">
-                Редактировать
-              </button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteProduct">В архив</button>
-            </p>
-          </div>
-        </div>
-
-        <div>
-          <div class="scroll-table">
-            <TableCbed
-              @unmount_set_cbed="setCbed"
-              @unmount_db_set_cbed="infoModalCbed"
-              :listCbed="state.oneProductListCbed"
-            />
-          </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button class="btn-small btn-add" @click="createCbed">
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopyCbed">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editCbEd">Редактировать</button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteCbed">В архив</button>
-            </p>
-          </div>
-        </div>
-        <div>
-          <TableDetal
-            @unmount_set_detal="setDetals"
-            @unmount_db_set_detal="infoDetal"
-            :listDetal="state.oneProductListDetal"
-          />
-
-          <div class="btn-control" v-if="state.hasAcess">
-            <p>
-              <button
-                class="btn-small btn-add"
-                @click="router.push('/detal/add')"
-              >
-                Создать
-              </button>
-              <button class="btn-small btn-confirm" @click="createCopy">
-                Создать копированием
-              </button>
-              <button class="btn-small" @click="editDetal">
-                Редактировать
-              </button>
-            </p>
-            <p>
-              <button class="btn-small" @click="deleteDetal">В архив</button>
-            </p>
-          </div>
-        </div>
-      </div>
+  <main class="detailsdb">
+    <div class="detailsdb__header">
+      <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
+      <Filter @unmount="unmountFilterParams" />
     </div>
+    <section class="detailsdb__tables">
+      <TableProduct
+        @unmount_set_product="setProduct"
+        @unmount_db_set_product="infoModalProduct"
+        :filter-params="state.filterParams"
+      />
+      <TableCbed
+        @unmount_set_cbed="setCbed"
+        @unmount_db_set_cbed="infoModalCbed"
+        :filter-params="state.filterParams"
+        :listCbed="state.oneProductListCbed"
+      />
+      <TableDetal
+        @unmount_set_detal="setDetals"
+        @unmount_db_set_detal="infoDetal"
+        :filter-params="state.filterParams"
+        :listDetal="state.oneProductListDetal"
+      />
+    </section>
+    <div class="detailsdb__editing" v-if="state.hasAcess">
+      <YButton size="small" @click="state.dialogOpen = true">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать
+      </YButton>
+      <YButton size="small" :disabled="state.isDisabled" @click="createCopy">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать копированием
+      </YButton>
+      <YButton size="small" :disabled="state.isDisabled" @click="edit">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+      <YButton size="small" :disabled="state.isDisabled" @click="openBanDialog">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
+    </div>
+  </main>
 
-    <ModalDetal
-      :key="state.detalModalKey"
-      v-if="state.parametrs_detal"
-      :id="state.parametrs_detal"
-    />
-    <ModalCbed
-      :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
-    />
-    <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
-      v-if="state.parametrs_product"
-    />
-    <Loader v-if="state.loader" />
-  </div>
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.selectedItem.name"
+    @ban="banned"
+    @cancel="val => (state.banDialogOpen = val)"
+  />
+  <YDialog
+    class="detailsdb-dialog"
+    :open="state.dialogOpen"
+    height="260px"
+    @close="state.dialogOpen = false"
+  >
+    <template v-for="element in createDialogElements" :key="element.text">
+      <RouterLink class="detailsdb-dialog__link" :to="element.href">
+        <YCard class="detailsdb-dialog__card">
+          <YIcon
+            class="detailsdb-dialog__icon"
+            :name="element.icon"
+            color="#77A6FF"
+          />
+          <span> {{ element.text }} </span>
+        </YCard>
+      </RouterLink>
+    </template>
+  </YDialog>
+  <ModalDetal
+    :key="state.detalModalKey"
+    v-if="state.parametrs_detal"
+    :id="state.parametrs_detal"
+  />
+  <ModalCbed
+    :id="state.parametrs_cbed"
+    :key="state.cbedModalKey"
+    v-if="state.parametrs_cbed"
+  />
+  <ModalProduct
+    :id="state.parametrs_product"
+    :key="state.productModalKey"
+    v-if="state.parametrs_product"
+  />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
+import Filter from '@/UI/Filter';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import TableCbed from '@/components/CbEd/TableCbed';
@@ -113,7 +109,9 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
+import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { ModuleInclude, ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import BanDialog from '@/UI/BanDialog';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -121,12 +119,27 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const router = useRouter();
 
+const createDialogElements = [
+  {
+    text: 'Изделие',
+    icon: 'the-base-of-the-tool',
+    href: '/createproduct'
+  },
+  {
+    text: 'Сборочную единицу',
+    icon: 'base-of-assembly-units',
+    href: '/cbed/create'
+  },
+  {
+    text: 'Деталь',
+    icon: 'base-detail',
+    href: '/detal/add'
+  }
+];
+
 const state = reactive({
-  selectedCbEd: null,
-  selecteProduct: null,
   tr_cb: null,
   tr_product: null,
-  selectedDetal: null,
   tr: null,
   detalModalKey: random(1, 999),
   cbedModalKey: random(1, 999),
@@ -134,6 +147,8 @@ const state = reactive({
   parametrs_detal: null,
   parametrs_product: null,
   productModalKey: random(1, 999),
+  dialogOpen: false,
+  banDialogOpen: false,
 
   productOperation: [],
   cbedOperation: [],
@@ -141,12 +156,31 @@ const state = reactive({
   oneProductListCbed: [],
   oneProductListDetal: [],
   loader: false,
+  isDisabled: true,
 
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
+  selected: {
+    detal: null,
+    product: null,
+    cbed: null
+  },
+  selectedItem: {
+    id: null,
+    name: null,
+    type: null
+  },
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
+
+const unmountFilterParams = async (filter: IStateFilterDetal) =>
+  (state.filterParams = filter);
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
@@ -160,31 +194,43 @@ const infoModalProduct = product => {
   state.productModalKey = random(1, 999);
 };
 
+watch(() => state.filterParams, () => {
+    state.isDisabled = true;
+})
+
 const setDetals = async ({ detal, e }) => {
-  if (state.selectedDetal?.id === detal.id) return;
+  if (state.selected.detal?.id === detal.id) return;
   const res = await detalStore.getOneDetal({
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
-  state.selectedDetal = res;
+  state.selected.detal = res;
+  state.isDisabled = false;
   detalStore.addOneSelectDetal(res);
 
-  state.tr = eSelectSpan(state.tr, e);
+  state.tr = eSelectSpan(state.tr, e, 'active');
+  if (state.tr_cb?.classList.contains('active')) {
+    state.tr_cb.classList.replace('active', 'passive');
+  }
 };
 
 const infoDetal = () => {
-  if (!state.selectedDetal) return false;
+  if (!state.selected.detal) return false;
 
   state.detalModalKey = random(1, 999);
-  state.parametrs_detal = state.selectedDetal.id;
+  state.parametrs_detal = state.selected.detal.id;
 };
 
 const setCbed = async ({ cbed, e }) => {
-  if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
+  if (state.selected.cbed !== null) {
+    state.tr_cb?.classList.remove('passive');
+  }
+  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('td-row-all');
+    e.classList.remove('active');
     state.oneProductListDetal = [];
-    return (state.selectedCbEd = null);
+    state.isDisabled = true;
+    return (state.selected.cbed = null);
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id
@@ -197,20 +243,29 @@ const setCbed = async ({ cbed, e }) => {
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
-  state.selectedCbEd = res;
+  state.selected.cbed = res;
   cbedStore.setOneCbed(res);
+  state.isDisabled = false;
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e);
+  if (state.tr_product && state.tr_product.classList.contains('active')) {
+    state.tr_product.classList.replace('active', 'passive');
+  }
+
+  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
 };
 
 const setProduct = async ({ product, e }) => {
-  if (state.selecteProduct?.id === product.id) {
+  if (state.selected.product !== null) {
+    state.tr_product.classList.remove('passive');
+  }
+  if (state.selected.product?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
+    e.classList.remove('active');
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    e.classList.remove('td-row-all');
-    state.selecteProduct = null;
+    state.selected.product = null;
+    state.isDisabled = true;
     return;
   }
 
@@ -218,101 +273,139 @@ const setProduct = async ({ product, e }) => {
     id: product.id
   });
   if (!res) return false;
-  state.selecteProduct = res;
+  state.selected.product = res;
+
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr_product = eSelectSpan(state.tr_product, e);
-};
-
-const editDetal = () => {
-  if (!state.selectedDetal) return 0;
-  router.push({ path: `/detal/edit/false/${state.selectedDetal.id}` });
+  state.isDisabled = false;
+  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
 
 const createCopy = () => {
-  if (!state.selectedDetal) return 0;
-  router.push({ path: `/detal/edit/true/${state.selectedDetal.id}` });
-};
-
-const createProduct = () => {
-  router.push('/createproduct');
-};
-
-const createCopyProduct = () => {
-  if (!state.selecteProduct) return 0;
-  router.push({
-    path: `/product/edit/true/${state.selecteProduct.id}`
+  Object.entries(state.selected).map(([type, category]) => {
+    if (category != null) {
+      router.push({ path: `/${type}/edit/true/${category.id}` });
+    }
   });
 };
 
-const editProduct = () => {
-  if (!state.selecteProduct) return 0;
-
-  router.push({
-    path: `/product/edit/false/${state.selecteProduct.id}`
+const edit = () => {
+  Object.entries(state.selected).map(([type, category]) => {
+    if (category != null) {
+      router.push({ path: `/${type}/edit/false/${category.id}` });
+    }
   });
 };
 
-const createCbed = () => {
-  router.push({ path: '/cbed/create' });
+const openBanDialog = () => {
+  state.banDialogOpen = !state.banDialogOpen;
+  Object.entries(state.selected).map(async ([type, category]) => {
+    if (category != null) {
+      switch (type) {
+        case ActionObjectTypes.product:
+          state.selectedItem = {
+            id: category.id,
+            name: category.name,
+            type: type
+          };
+          break;
+        case ActionObjectTypes.cbed:
+          state.selectedItem = {
+            id: category.id,
+            name: category.name,
+            type: type
+          };
+          break;
+        default:
+          state.selectedItem = {
+            id: category.id,
+            name: category.name,
+            type: type
+          };
+          break;
+      }
+    }
+  });
 };
 
-const createCopyCbed = () => {
-  if (!state.selectedCbEd?.id) return 0;
-
-  router.push({ path: `/cbed/edit/true/${state.selectedCbEd?.id}` });
-};
-
-const editCbEd = () => {
-  if (!state.selectedCbEd) return 0;
-  router.push({ path: `/cbed/edit/false/${state.selectedCbEd?.id}` });
-};
-
-const deleteDetal = async () => {
-  if (!state.selectedDetal) return 0;
-  await detalStore.deleteDetelyId(state.selectedDetal.id);
-};
-
-const deleteCbed = async () => {
-  if (!state.selectedCbEd) return 0;
-  await cbedStore.deleteCbedById(state.selectedCbEd.id);
-};
-
-const deleteProduct = async () => {
-  if (!state.selecteProduct) return 0;
-  await productStore.fetchDeleteProduct(state.selecteProduct.id);
+const banned = async () => {
+  const type = state.selectedItem.type;
+  switch (type) {
+    case ActionObjectTypes.product:
+      await productStore.fetchDeleteProduct(state.selectedItem.id);
+      break;
+    case ActionObjectTypes.cbed:
+      await cbedStore.deleteCbedById(state.selectedItem.id);
+      break;
+    default:
+      await detalStore.deleteDetelyId(state.selectedItem.id);
+      break;
+  }
+  state.banDialogOpen = false;
 };
 </script>
 
 <style scoped>
-.main {
-  width: fit-content;
+:global(.container) {
+  margin-left: 240px;
+}
+.detailsdb {
+  display: grid;
+  justify-content: start;
+  max-height: 60vh;
 }
 
-td {
-  height: 10px;
+:global(tr.table-yui-kit__tr.passive) {
+  background: #f8f8f9;
 }
 
-.scroll-table {
-  height: 700px;
+:global(.dialog-yui-kit__dialog-content) {
+  gap: 20px;
 }
 
-.btn-control {
-  flex-direction: column;
-  align-items: flex-end;
+.detailsdb__title {
+  margin: 8px 0 15px;
+  font-size: 18px;
 }
 
-.btn-control button {
-  margin: 2px;
+.detailsdb__tables {
+  display: grid;
+  grid-template-columns: repeat(3, 0.8fr);
+  justify-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
-table {
-  font-size: 14px;
-}
-
-.main_table_control {
+.detailsdb__editing {
   display: flex;
+  flex-direction: row;
+  column-gap: 10px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+
+.detailsdb-dialog__link {
+  &:first-child {
+    margin-left: 24px;
+  }
+  &:last-child {
+    margin-right: 24px;
+  }
+}
+
+.detailsdb-dialog__card {
+  padding: 50px 30px !important;
+  & span {
+    max-width: 62px;
+    margin-right: 30px;
+  }
+}
+
+.detailsdb-dialog__icon {
+  width: 2.85rem;
+  height: 2.85rem;
+  margin-right: 5px;
 }
 </style>

@@ -1,19 +1,23 @@
 <template>
   <div>
     <table style="width: 100%">
-      <tr>
-        <th>Файл</th>
-      </tr>
-      <tr
-        v-for="doc in props.arrFileGet"
-        :key="`${doc}`"
-        class="td-row"
-        @click="element => select(doc, element.target)"
-        @dblclick="openFiles(doc)"
-        :style="doc.ava ? 'background: orange;' : ''"
-      >
-        <td>{{ doc.name }}</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Файл</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="doc in props.arrFileGet"
+          :key="`${doc}`"
+          class="td-row"
+          @click="element => select(doc, element.target)"
+          @dblclick="openFiles(doc)"
+          :style="doc.ava ? 'background: orange;' : ''"
+        >
+          <td>{{ doc.name }}</td>
+        </tr>
+      </tbody>
     </table>
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -25,7 +29,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive } from 'vue';
 import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';

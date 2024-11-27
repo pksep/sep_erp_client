@@ -18,30 +18,36 @@
       <div class="table-main">
         <div class="scroll-table">
           <table>
-            <tr>
-              <th rowspan="2" v-if="state.activeIssue === 0">Обознчачение</th>
-              <th rowspan="2" v-if="state.activeIssue === 0">Артикул</th>
-              <th rowspan="2" v-else>Обознчачение</th>
-              <th rowspan="2">Наименование</th>
-              <th colspan="3">Расчетные значения</th>
-            </tr>
-            <tr>
-              <th>ЕИ</th>
-              <th style="width: 50px">
-                Минимальный остаток - 1 мес. потребления.
-              </th>
-              <th style="width: 50px">
-                Минимальный остаток - 3 мес. потребления.
-              </th>
-            </tr>
-            <tr v-for="tt of 44" :key="tt">
-              <td v-if="state.activeIssue === 0">...</td>
-              <td>...</td>
-              <td>...</td>
-              <td>...</td>
-              <td>...</td>
-              <td>...</td>
-            </tr>
+            <thead>
+              <tr>
+                <th rowspan="2" v-if="state.activeIssue === 0">Обознчачение</th>
+                <th rowspan="2" v-if="state.activeIssue === 0">Артикул</th>
+                <th rowspan="2" v-else>Обознчачение</th>
+                <th rowspan="2">Наименование</th>
+                <th colspan="3">Расчетные значения</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>ЕИ</th>
+                <th style="width: 50px">
+                  Минимальный остаток - 1 мес. потребления.
+                </th>
+                <th style="width: 50px">
+                  Минимальный остаток - 3 мес. потребления.
+                </th>
+              </tr>
+              <tr v-for="tt of 44" :key="tt">
+                <td v-if="state.activeIssue === 0">...</td>
+                <td>...</td>
+                <td>...</td>
+                <td>...</td>
+                <td>...</td>
+                <td>...</td>
+              </tr>
+            </tbody>
+
+            <tbody></tbody>
           </table>
         </div>
         <div class="btn-control">

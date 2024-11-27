@@ -38,7 +38,7 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import assetsFunction from '@/utils/assets';
+import { accessesFunction } from '@/utils/assets';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -86,7 +86,7 @@ const delPuth = nav => {
 onMounted(async () => {
   router.beforeEach(async (to, from, next) => {
     if (state.getRoleAccesses) {
-      const assets = await assetsFunction(
+      const assets = await accessesFunction(
         to.path,
         state.getRoleAccesses.accesses
       );

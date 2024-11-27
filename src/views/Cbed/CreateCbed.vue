@@ -280,7 +280,6 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, computed } from 'vue';
@@ -290,7 +289,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation } from '@/utils/methods';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/CbEd/ButtonSaveAndCancel';
 
 const usersStore = useUsersStore();
@@ -396,10 +395,6 @@ const unmount_material = mat => {
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
 
-const setDocs = doc => {
-  console.log(doc);
-};
-
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -421,6 +416,7 @@ const checkDesignationUniq = async () => {
 };
 
 const saveCbed = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
       '',
@@ -470,31 +466,6 @@ const saveCbed = async () => {
   }, 3000);
 };
 
-const changeSelected = () => {
-  switch (Number(state.select_model)) {
-    case 2:
-      state.showCbed = true;
-      state.generateKeyCbed = random(1, 999);
-      break;
-    case 3:
-      state.showBFM = true;
-      state.generateKeyBFM = random(1, 999);
-      break;
-    case 4:
-      state.instanMaterial = 2;
-      state.listMaterials = state.listPokDet;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-    case 5:
-      state.instanMaterial = 3;
-      state.listMaterials = state.materialList;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-  }
-  state.select_model = 1;
-};
 
 const responsCbed = res => {
   state.listCbed = res;
@@ -510,20 +481,6 @@ const addHaracteristic = () => {
 
 const addParametrs = () => {
   state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
-};
-
-const removeHaracteristic = () => {
-  if (state.selectHaracteristic) {
-    state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);
-    state.selectHaracteristic = null;
-  }
-};
-
-const removeParametrs = () => {
-  if (state.selectParametrs) {
-    state.obj.parametrs.splice(state.selectParametrs.inx, 1);
-    state.selectParametrs = null;
-  }
 };
 
 const changeHaracteristic = (val, inst, inx) => {

@@ -1,8 +1,4 @@
-export enum IzdType {
-  product = 'product',
-  cbed = 'cbed',
-  detal = 'detal'
-}
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 type listDetalType = {
   id: number;
@@ -43,4 +39,13 @@ export interface IModalBaseDetalProps {
 export interface ITableDetalProps {
   width?: string;
   listDetal?: listDetalType[];
+  filterParams: IFilterBaseDetal;
 }
+
+export interface IFilterBaseDetal {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
+}
+
+export interface IStateFilterDetal extends IFilterBaseDetal {}

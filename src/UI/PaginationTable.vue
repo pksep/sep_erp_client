@@ -19,7 +19,7 @@
               {{ props.title }}
             </th>
           </tr>
-          <tr>
+          <tr v-if="props.showSearch">
             <td>
               <Search
                 :placeholder="`Поиск по наименованиям`"
@@ -28,26 +28,28 @@
             </td>
           </tr>
         </tbody>
-        <MiniLoader v-if="state.loader" />
-        <tr
-          v-else
-          v-for="item in props.items"
-          :class="getClassForItem(item, state.activeId)"
-          :key="item"
-          @click="
-            e => {
-              clickItem(item);
-            }
-          "
-        >
-          <td>
-            {{ item.name
-            }}<span class="exclamation_item" v-if="item.attention">!</span>
-          </td>
-        </tr>
-        <tr>
-          <td>...</td>
-        </tr>
+        <tbody>
+          <MiniLoader v-if="state.loader" />
+          <tr
+            v-else
+            v-for="item in props.items"
+            :class="getClassForItem(item, state.activeId)"
+            :key="item"
+            @click="
+              e => {
+                clickItem(item);
+              }
+            "
+          >
+            <td>
+              {{ item.name
+              }}<span class="exclamation_item" v-if="item.attention">!</span>
+            </td>
+          </tr>
+          <tr>
+            <td>...</td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>
@@ -55,7 +57,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { computedClass } from '@/utils/methods';
+import { computedClass } from '@sep-erp-server/zod-shared';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([
@@ -65,6 +67,7 @@ const emit = defineEmits([
   'paginationfunction'
 ]);
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
+  showSearch: true,
   items: () => [],
   type: '',
   title: '',
@@ -83,7 +86,7 @@ const state = reactive({
   page: 0,
   loader: false,
   searchString: '',
-  isTableScrolling: false,
+  isScrolling: false,
   filterByAttention: false,
   filtereByOwn: false,
   filterByTime: false,
@@ -205,15 +208,13 @@ const updateData = async () => {
     isFilteredByOwn: state.filtereByOwn,
     isFilteredByAttention: state.filterByAttention
   };
-  if (!props.instans) {
+  if (props.instans) {
     data.instance_type = props.instans;
   }
   await emit('paginationfunction', data);
   state.loader = false;
 };
-const changeTableScroll = parametr => {
-  state.isTableScrolling = parametr;
-};
+
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
@@ -227,8 +228,7 @@ const callPagination = async event => {
     fetchFunction: paginationFetch,
     filesCount: props.count,
     allFilesLength: props.items?.length,
-    changeIsScrol: changeTableScroll,
-    isScrolling: state.isTableScrolling,
+    state: state,
     scrollElement: `.${props.type}`,
     el: document
   });

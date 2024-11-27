@@ -1,9 +1,13 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 import {
+  GetIncludeProductDto,
   GetOneProductDto,
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
+import { myQuantityForDeficit } from '@/utils/deficits';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -53,7 +57,7 @@ export const useProductStore = defineStore('product', {
      * @example {includes: ['documents'], id}
      * @returns {documents: [], id}
      */
-    async fetchIncludesProduct(data) {
+    async fetchIncludesProduct(data: GetIncludeProductDto) {
       const res = await Req(`api/product/getinclude/${data.id}/`, {
         method: 'post',
         headers: {
@@ -182,8 +186,11 @@ export const useProductStore = defineStore('product', {
       const res = await Req(`api/product/${id}`, {
         method: 'DELETE'
       });
-      if (!res.ok) return false;
-
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
       this.deleteProductById(id);
       return result;
@@ -205,7 +212,7 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     /**
-     * 
+     *
      * @param {*} data = {
      * 	product_id: number;
         is_appended_materials?: boolean;
@@ -232,7 +239,7 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    async getAllProductPagination(data) {
+    async getAllProductPagination(data, deleteOlds = false) {
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
@@ -242,14 +249,33 @@ export const useProductStore = defineStore('product', {
         body: JSON.stringify(data)
       });
 
-      this.addProductsPagination(res);
+      if(deleteOlds){
+        this.setProductsPagination(res)
+      } else {
+        this.addProductsPagination(res);
+      }
       return res;
+    },
+    /**
+     * Получаем все дефицитные позиции для Изделия
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/product/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
     },
     clearProduct() {
       this._product = [];
     },
     addProductsPagination(res) {
       this._product = this._product.concat(res.rows);
+      this._productCount = res.rows.length ? res.count : 0;
+    },
+    setProductsPagination(res) {
+      this._product = res.rows;
       this._productCount = res.rows.length ? res.count : 0;
     },
     addAllProduct(products) {
@@ -264,17 +290,17 @@ export const useProductStore = defineStore('product', {
       this._select_product = product;
     },
     deleteProductById(id) {
-      this._product = this._product.filter(prod => prod.id != id);
+      this._product = this._product.filter(product => product.id != id);
     },
     searchProduct(str) {
       if (!this._filterProduct.length) this._filterProduct = this._product;
       this._product = this._filterProduct;
       return (this._product = this._product.filter(
-        prod =>
-          prod.articl?.slice(0, str.length).toLowerCase() ==
+        product =>
+          product.articl?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase() ||
-          prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-          prod.designation?.slice(0, str.length).toLowerCase() ==
+          product.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
+          product.designation?.slice(0, str.length).toLowerCase() ==
             str.toLowerCase()
       ));
     },
@@ -300,10 +326,10 @@ export const useProductStore = defineStore('product', {
         this._middleware_state = this._product;
 
       this._product = this._middleware_state;
-      if (status == 'Все') return false;
+      if (status === 'Все') return false;
       this._product = this._product.filter(el => {
-        if (status == 'Заказано' && isShipments(el)) return el;
-        else if (status == 'Не заказано' && !isShipments(el)) return el;
+        if (status === 'Заказано' && isShipments(el)) return el;
+        else if (status === 'Не заказано' && !isShipments(el)) return el;
       });
 
       function isShipments(izd) {
@@ -318,11 +344,11 @@ export const useProductStore = defineStore('product', {
         this._middleware_state = this._product;
 
       this._product = this._middleware_state;
-      if (props.status == 'Все') return false;
+      if (props.status === 'Все') return false;
 
       this._product = this._product.filter(el => {
-        if (props.status == 'Общий' && el.deficit < 0) return el;
-        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+        if (props.status === 'Общий' && el.deficit < 0) return el;
+        if (props.status === 'По заказам покупателя' && el.shipments_kolvo > 0)
           return el;
       });
 
@@ -333,6 +359,14 @@ export const useProductStore = defineStore('product', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        product =>
+          (product.my_kolvo = myQuantityForDeficit(product, IzdType.product))
+      );
+
+      this.addAllProduct(result);
     }
   }
 });

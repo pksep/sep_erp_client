@@ -9,7 +9,6 @@ import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import FileLoader from '@/UI/DragDropFile.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
-import InformFolder from '@/UI/InformFolder.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { Calendar, DatePicker } from 'v-calendar';
@@ -22,6 +21,7 @@ import '@fontsource-variable/inter';
 
 import 'custom-vue-scrollbar/dist/style.css';
 import CustomScrollbar from 'custom-vue-scrollbar';
+import 'v-calendar/style.css';
 
 const app = createApp(App);
 const piniaStore = createPinia();
@@ -55,12 +55,10 @@ app
   .component('DatePicker', DatePicker)
   .component('FileLoader', FileLoader)
   .component('QuickFilter', QuickFilter)
-  .component('InformFolder', InformFolder)
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
   .component(CustomScrollbar.name, CustomScrollbar)
-
   // .component('Unicon', Unicon)
   .mount('#app');
 

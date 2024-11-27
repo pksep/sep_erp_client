@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { eSelectSpan } from '@/utils/methods';
+import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, ref } from 'vue';
 import { IMiniNavigationProps } from '@/UI/interfaces/interfaces';
 

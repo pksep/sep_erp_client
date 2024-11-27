@@ -1,8 +1,14 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
-import { GetOneCbedDto, GetRemainsCbedDto } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData } from '@/utils/interfaces/interfaces';
+import { showMessage } from '@/utils';
+import {
+  GetIncludeCbedDto,
+  GetOneCbedDto,
+  GetRemainsCbedDto
+} from '@/stores/dto/cbed.dto';
+import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
+import { myQuantityForDeficit } from '@/utils/deficits';
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -36,7 +42,7 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getAllCbedPagination(data) {
+    async getAllCbedPagination(data, deleteOlds = false) {
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
@@ -48,7 +54,11 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllCbedPagination(result);
+      if(deleteOlds){
+        this.setCbedPagination(result)
+      } else {
+        this.addAllCbedPagination(result);
+      }
       return result;
     },
     async getCbedRemains(data: GetRemainsCbedDto) {
@@ -124,8 +134,8 @@ export const useCbedStore = defineStore('cbed', {
      * @example {fields: 'documents', id}
      * @returns { documents: [], id }
      */
-    async getOneCbEdField(data) {
-      const res = await Req(`api/cbed/field/${data.id}`, {
+    async fetchIncludesCbed(data: GetIncludeCbedDto) {
+      const res = await Req(`api/cbed/getinclude/${data.id}/`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -169,8 +179,12 @@ export const useCbedStore = defineStore('cbed', {
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+        return false;
+      }
       this.deleteCbedByIdMutation(id);
+      showMessage('', 'Файл успешно перенесён в архив', 's');
     },
     /**
      *  Получаем тех процесс и отсортированные операции
@@ -224,7 +238,7 @@ export const useCbedStore = defineStore('cbed', {
       return await res.json();
     },
     /**
-     * 
+     *
      * @param {*} data : {
         cbed_id: number;
         is_appended_materials?: boolean;
@@ -249,6 +263,17 @@ export const useCbedStore = defineStore('cbed', {
         body: JSON.stringify(data)
       });
       return res;
+    },
+    /**
+     * Получаем все дефицитные позиции для Сборок
+     * @returns
+     */
+    async fetchDeficit() {
+      const result = await Reqi(`api/cbed/deficits`);
+      if (!result) return false;
+
+      this.addDeficit(result);
+      return true;
     },
     reverseMidlevareCbed() {
       if (!this._middleware_state.length) return false;
@@ -285,6 +310,10 @@ export const useCbedStore = defineStore('cbed', {
     addAllCbedPagination(cbed: IpaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.rows.length ? cbed.count : 0;
+    },
+    setCbedPagination(res: IpaginationReturnData) {
+      this._cbed = res.rows;
+      this._cbedCount = res.rows.length ? res.count : 0;
     },
     updateCbedMutation(cbed) {
       this._cbed = this._cbed.map(el => {
@@ -381,6 +410,13 @@ export const useCbedStore = defineStore('cbed', {
         el.in_kit = 0;
         return el;
       });
+    },
+    addDeficit(result) {
+      result.map(
+        cbed => (cbed.my_kolvo = myQuantityForDeficit(cbed, IzdType.cbed))
+      );
+
+      this.addAllCbed(result);
     }
   }
 });

@@ -6,14 +6,18 @@
         <h3>Норма времени по операциям</h3>
         <div class="block">
           <table v-if="state.operations.length">
-            <tr>
-              <th>Операция</th>
-              <th>Норма времени, ч</th>
-            </tr>
-            <tr v-for="operation of state.operations" :key="operation">
-              <td>{{ operation.full_name }}</td>
-              <td class="center">{{ oneIzdTime(operation) }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Операция</th>
+                <th>Норма времени, ч</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="operation of state.operations" :key="operation">
+                <td>{{ operation.full_name }}</td>
+                <td class="center">{{ oneIzdTime(operation) }}</td>
+              </tr>
+            </tbody>
           </table>
           <span v-else>В технологическом процессе нет операций</span>
         </div>
@@ -29,7 +33,6 @@
  * Кликнул на "Норма времени по операциям"
  */
 
-import { OperationTime } from '@/utils/operation';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useDetalStore } from '@/stores/detal';
@@ -37,6 +40,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
+import { IzdType, OperationTime } from '@sep-erp-server/zod-shared';
 
 const techProcessesStore = useTechProcess();
 const productStore = useProductStore();
@@ -61,7 +65,7 @@ const oneIzdTime = operation => {
 onMounted(async () => {
   const { type } = props;
 
-  if (type == 'cbed') {
+  if (type == IzdType.cbed) {
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       props.izdelie.id
     );
@@ -71,7 +75,7 @@ onMounted(async () => {
       props.izdelie.id
     );
     state.tp = techProcesses;
-  } else if (type == 'prod') {
+  } else if (type == IzdType.product) {
     const { techProcesses } = await productStore.getOneProductTechProcess(
       props.izdelie.id
     );

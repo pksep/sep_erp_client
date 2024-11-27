@@ -74,65 +74,69 @@
               <div>
                 <h3>Параметры</h3>
                 <table class="tables_bf">
-                  <tr>
-                    <th>Наименование</th>
-                    <th>ЕИ</th>
-                    <th>Значение</th>
-                  </tr>
-                  <tr
-                    class="tr_haracteristic td-row"
-                    v-for="(par, inx) in state.obj.parametrs"
-                    :key="par.name"
-                    @click="state.selectParametrs = { par, inx }"
-                  >
-                    <td>
-                      <input
-                        type="text"
-                        :value="par.name"
-                        class="inputs-small"
-                        @change="
-                          e =>
-                            changeParametrs(
-                              (e.target as HTMLInputElement).value,
-                              'name',
-                              inx
-                            )
-                        "
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        :value="par.ez"
-                        style="width: 50px; text-align: center"
-                        class="inputs-small small"
-                        @change="
-                          e =>
-                            changeParametrs(
-                              (e.target as HTMLInputElement).value,
-                              'ez',
-                              inx
-                            )
-                        "
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        :value="par.znach"
-                        style="width: 50px; text-align: center"
-                        class="inputs-small"
-                        @change="
-                          e =>
-                            changeParametrs(
-                              (e.target as HTMLInputElement).value,
-                              'znach',
-                              inx
-                            )
-                        "
-                      />
-                    </td>
-                  </tr>
+                  <thead>
+                    <tr>
+                      <th>Наименование</th>
+                      <th>ЕИ</th>
+                      <th>Значение</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      class="tr_haracteristic td-row"
+                      v-for="(par, inx) in state.obj.parametrs"
+                      :key="par.name"
+                      @click="state.selectParametrs = { par, inx }"
+                    >
+                      <td>
+                        <input
+                          type="text"
+                          :value="par.name"
+                          class="inputs-small"
+                          @change="
+                            e =>
+                              changeParametrs(
+                                (e.target as HTMLInputElement).value,
+                                'name',
+                                inx
+                              )
+                          "
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          :value="par.ez"
+                          style="width: 50px; text-align: center"
+                          class="inputs-small small"
+                          @change="
+                            e =>
+                              changeParametrs(
+                                (e.target as HTMLInputElement).value,
+                                'ez',
+                                inx
+                              )
+                          "
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          :value="par.znach"
+                          style="width: 50px; text-align: center"
+                          class="inputs-small"
+                          @change="
+                            e =>
+                              changeParametrs(
+                                (e.target as HTMLInputElement).value,
+                                'znach',
+                                inx
+                              )
+                          "
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
                 </table>
                 <div class="btn-control" v-if="state.hasAcess">
                   <button class="btn-add btn-small" @click="addParametrs">
@@ -203,6 +207,7 @@
             <button
               class="btn-status btn-black"
               style="height: 0px"
+              :disabled="state.loader"
               @click="saveProduct"
             >
               Сохранить
@@ -226,45 +231,50 @@
         <div>
           <h3>Характеристики</h3>
           <table class="tables_bf">
-            <tr>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Значение</th>
-            </tr>
-            <tr
-              class="tr_haracteristic td-row"
-              v-for="(har, inx) in state.obj.characteristic"
-              :key="har.name"
-              @click="state.selectHaracteristic = { har, inx }"
-            >
-              <td>
-                <input
-                  type="text"
-                  :value="har.name"
-                  class="inputs-small"
-                  @change="e => changeHaracteristic(e.target, 'name', inx)"
-                />
-              </td>
-              <td>
-                <input
-                  type="text"
-                  :value="har.ez"
-                  style="width: 50px; text-align: center"
-                  class="inputs-small small"
-                  @change="e => changeHaracteristic(e.target, 'ez', inx)"
-                />
-              </td>
-              <td>
-                <input
-                  type="text"
-                  :value="har.znach"
-                  style="width: 50px; text-align: center"
-                  class="inputs-small"
-                  @change="e => changeHaracteristic(e.target, 'znach', inx)"
-                />
-              </td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th>Значение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="tr_haracteristic td-row"
+                v-for="(har, inx) in state.obj.characteristic"
+                :key="har.name"
+                @click="state.selectHaracteristic = { har, inx }"
+              >
+                <td>
+                  <input
+                    type="text"
+                    :value="har.name"
+                    class="inputs-small"
+                    @change="e => changeHaracteristic(e.target, 'name', inx)"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    :value="har.ez"
+                    style="width: 50px; text-align: center"
+                    class="inputs-small small"
+                    @change="e => changeHaracteristic(e.target, 'ez', inx)"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    :value="har.znach"
+                    style="width: 50px; text-align: center"
+                    class="inputs-small"
+                    @change="e => changeHaracteristic(e.target, 'znach', inx)"
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
+
           <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
@@ -313,8 +323,16 @@
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
-      :type="'product'"
+      :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
+    />
+
+    <ModalShipmentsToIzedUpdated
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :id="state.id"
+      :type="EntityTypes.product"
+      @unmount="unmountUpdateSpecification"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -339,11 +357,12 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { IzdType } from '@/components/BaseDetal/interfaces/interfaces';
-import { ModuleInclude } from '@/utils/enums/common';
+import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
-import { isThisExclusionDesignation } from '@/utils/methods';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -354,6 +373,8 @@ const router = useRouter();
 
 const state = reactive({
   idWithThisDesignation: Number(route.params.id),
+  shipmentKey: null,
+  isSpecificationChanged: false,
   obj: {
     articl: '',
     name: '',
@@ -374,6 +395,9 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+  shipmentsToUpdate: [],
+  listDetalInitial: [],
+  listCbedInitial: [],
 
   listMaterials: [],
 
@@ -450,6 +474,12 @@ const unmount_tech_process = tp => {
   }
 };
 
+const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
+  state.shipmentsToUpdate = shipmentsIds?.length ? shipmentsIds : [];
+  state.isSpecificationChanged = false;
+  await saveProduct();
+};
+
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
@@ -473,8 +503,12 @@ const file_unmount = e => {
 };
 
 const unmount_material = mat => {
-  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
-  if (state.instanMaterial == 3) state.materialList = mat.materialList;
+  if (state.instanMaterial == 2) {
+    state.listPokDet = mat.materialList;
+  }
+  if (state.instanMaterial == 3) {
+    state.materialList = mat.materialList;
+  }
 };
 
 const historyAction = () => {
@@ -505,7 +539,9 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+
 const saveProduct = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3) {
     return showMessage(
       '',
@@ -513,7 +549,6 @@ const saveProduct = async () => {
       'w'
     );
   }
-
   if (
     (state.idWithThisDesignation !== Number(route.params.id) ||
       state.isEditAndCopt) &&
@@ -521,8 +556,13 @@ const saveProduct = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-  if (!state.formData) state.formData = new FormData();
+  if (route.params.copy == 'false' && state.isSpecificationChanged) {
+    state.shipmentKey = random(1, 999);
+    return;
+  }
 
+  if (!state.formData) state.formData = new FormData();
+  state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
@@ -544,6 +584,11 @@ const saveProduct = async () => {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   if (state.materialList.length)
     state.formData.append('materialList', JSON.stringify(state.materialList));
+  if (state.shipmentsToUpdate.length)
+    state.formData.append(
+      'shipmentsToUpdate',
+      JSON.stringify(state.shipmentsToUpdate)
+    );
 
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
@@ -558,8 +603,9 @@ const saveProduct = async () => {
   }
 
   setTimeout(() => {
+    state.loader = false;
     window.location.reload();
-  }, 3000);
+  }, 1000);
 };
 
 const changeSelected = () => {
@@ -589,6 +635,12 @@ const changeSelected = () => {
 };
 
 const responsDetal = detal => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      state.listDetalInitial,
+      detal
+    );
+  }
   state.listDetal = detal;
 };
 
@@ -639,7 +691,19 @@ const exit = () => {
 };
 
 const responsCbed = res => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(state.listCbedInitial, res);
+  }
   state.listCbed = res;
+};
+
+const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
+  if (firstArray.length !== secondArray.length) return false;
+  for (const currentItem of firstArray) {
+    const findItemIndex = secondArray.find(elem => elem.id === currentItem.id);
+    if (!findItemIndex) return false;
+  }
+  return true;
 };
 
 const updateForEdit = async () => {
@@ -654,6 +718,10 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectProduct.listPokDet;
   state.listDetal = state.getOneSelectProduct.listDetal;
   state.listCbed = state.getOneSelectProduct.listCbed;
+
+  state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
+  state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
+
   state.obj.designation = state.getOneSelectProduct.designation;
 
   if (route.params.copy == 'false') {

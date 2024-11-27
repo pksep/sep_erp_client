@@ -6,13 +6,13 @@
         <div class="right_info_block">
           <h3>Краткая Информация о Сборочной Единице</h3>
           <div class="block" v-if="state.selectedCbEd">
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Наименование: </strong
               ><span npo-copy npo-copy-content>{{
                 state.selectedCbEd.name
               }}</span>
             </p>
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Обозначение: </strong
               ><span npo-copy npo-copy-content>{{
                 state.selectedCbEd.designation
@@ -148,10 +148,13 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
-import { ModuleInclude } from '@/utils/enums/common';
-import { openInNewTab } from '@/utils/methods';
+import {
+  IzdType,
+  ModuleInclude,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
-import { IzdType } from '../BaseDetal/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 

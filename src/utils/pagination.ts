@@ -1,4 +1,4 @@
-import { IHandleScroll } from './interfaces/interfaces';
+import { IHandleScroll } from './types/types';
 
 /**
  * Поднимает текущее положение экрана пользователя на тот,
@@ -16,10 +16,9 @@ const scrollUp = (savedScrollTop: number, scrollElement: string, el: any) => {
  * Реализация функции бесконечной пагинации
  */
 const handleScroll = async (data: IHandleScroll) => {
-  if (data.isScrolling) return;
-  data.changeIsScrol(true);
-  const scrollBlock: any = event.target;
+  if (data.state.isScrolling) return;
 
+  const scrollBlock: any = data.event.target;
   const scrollBottom =
     scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;
   const currentScrollTop = scrollBlock.scrollTop;
@@ -27,11 +26,12 @@ const handleScroll = async (data: IHandleScroll) => {
     scrollBottom < scrollBlock.clientHeight * 0.15 &&
     data.filesCount > data.allFilesLength;
   if (shoouldFetchFiles) {
+    data.state.isScrolling = true;
     await data.fetchFunction();
     scrollUp(currentScrollTop, data.scrollElement, data.el);
-    data.changeIsScrol(false);
+    data.state.isScrolling = false;
   } else {
-    data.changeIsScrol(false);
+    data.state.isScrolling = false;
   }
 };
 

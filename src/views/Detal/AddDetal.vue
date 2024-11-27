@@ -49,31 +49,41 @@
           <div>
             <h3>Параметры детали</h3>
             <table class="tables_bf">
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
-              </tr>
-              <tr>
-                <td>
-                  Норма времени подготовительная (учитывается только один раз
-                  при изготовлении партии)
-                </td>
-                <td class="center">{{ state.obj.parametrs.preTime.ez }}</td>
-                <td class="center">{{ state.obj.parametrs.preTime.znach }}</td>
-              </tr>
-              <tr>
-                <td>Норма времени вспомогателная</td>
-                <td class="center">{{ state.obj.parametrs.helperTime.ez }}</td>
-                <td class="center">
-                  {{ state.obj.parametrs.helperTime.znach }}
-                </td>
-              </tr>
-              <tr>
-                <td>Норма времени основная</td>
-                <td class="center">{{ state.obj.parametrs.mainTime.ez }}</td>
-                <td class="center">{{ state.obj.parametrs.mainTime.znach }}</td>
-              </tr>
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Значение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Норма времени подготовительная (учитывается только один раз
+                    при изготовлении партии)
+                  </td>
+                  <td class="center">{{ state.obj.parametrs.preTime.ez }}</td>
+                  <td class="center">
+                    {{ state.obj.parametrs.preTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени вспомогателная</td>
+                  <td class="center">
+                    {{ state.obj.parametrs.helperTime.ez }}
+                  </td>
+                  <td class="center">
+                    {{ state.obj.parametrs.helperTime.znach }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Норма времени основная</td>
+                  <td class="center">{{ state.obj.parametrs.mainTime.ez }}</td>
+                  <td class="center">
+                    {{ state.obj.parametrs.mainTime.znach }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div>
@@ -164,7 +174,7 @@ import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation } from '@/utils/methods';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -299,6 +309,7 @@ const checkDesignationUniq = async () => {
   }
 };
 const saveDetal = async () => {
+  await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
       '',
@@ -342,11 +353,6 @@ const saveDetal = async () => {
 
   const res = await detalStore.createNewDetal(state.formData);
   return routeToBaseDetal(res);
-};
-
-const addPokMat = () => {
-  state.modalMaterialKey = random(10, 999);
-  state.modalMaterialIsShow = true;
 };
 
 const exit = () => {

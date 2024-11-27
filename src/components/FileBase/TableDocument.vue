@@ -1,4 +1,5 @@
 <template>
+<<<<<<< HEAD
   <div class="table-document" v-if="props.documents && props.documents.length">
     <h4 class="table-document__title">{{ props.title }}</h4>
     <div class="table-yui-kit__border">
@@ -14,10 +15,21 @@
                 size="small"
               />
             </th>
+=======
+  <div v-if="props.documents && props.documents.length">
+    <div class="scroll-table">
+      <h3>{{ props.title }}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Файл</th>
+>>>>>>> redisign
           </tr>
         </thead>
         <tbody>
           <tr
+<<<<<<< HEAD
             class="table-yui-kit__tr"
             v-for="(doc, inx) in state.sortDocuments"
             :key="doc"
@@ -37,6 +49,20 @@
                 @change="val => setDocs(doc, val)"
               />
             </td>
+=======
+            class="td-row"
+            v-for="(doc, inx) in state.sort_documents"
+            :key="doc"
+            @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
+            @dblclick="openDocs()"
+          >
+            <td class="center" :style="doc.ava ? 'background: orange;' : ''">
+              {{ inx + 1 }}
+            </td>
+            <td :style="doc.ava ? 'background: orange;' : ''">
+              {{ doc.name }}
+            </td>
+>>>>>>> redisign
           </tr>
         </tbody>
       </table>
@@ -65,7 +91,11 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
+<<<<<<< HEAD
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+=======
+import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+>>>>>>> redisign
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';

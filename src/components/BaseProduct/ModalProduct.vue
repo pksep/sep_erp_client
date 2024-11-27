@@ -6,13 +6,13 @@
         <div class="right_info_block" v-if="state.selectedProduct">
           <h3>Краткая Информация о Изделии</h3>
           <div class="block" v-if="state.selectedProduct">
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Наименование: </strong
               ><span npo-copy npo-copy-content>{{
                 state.selectedProduct.name
               }}</span>
             </p>
-            <p class="name_parg">
+            <p>
               <strong class="title_span">Артикул: </strong
               ><span npo-copy npo-copy-content>{{
                 state.selectedProduct.articl
@@ -51,7 +51,7 @@
                   v-for="har in state.selectedProduct.characteristic"
                   :key="har"
                 >
-                  <span>{{ har?.name }}({{ har?.ez }}): </span>
+                  <span npo-copy>{{ har?.name }}({{ har?.ez }}): </span>
                   <span style="font-weight: bold">{{ har?.znach }} </span>
                 </p>
               </div>
@@ -59,7 +59,7 @@
             <div v-if="state.selectedProduct.parametrs">
               <h3>Параметры</h3>
               <p v-for="par in state.selectedProduct.parametrs" :key="par">
-                <span>{{ par?.name }}({{ par?.ez }}): </span>
+                <span npo-copy>{{ par?.name }}({{ par?.ez }}): </span>
                 <span style="font-weight: bold">{{ par?.znach }} </span>
               </p>
             </div>
@@ -139,10 +139,13 @@ import TableSpetification from '@/components/Specification/TableSpecification';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
-import { ModuleInclude } from '@/utils/enums/common';
-import { openInNewTab } from '@/utils/methods';
+import {
+  IzdType,
+  ModuleInclude,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { IzdType } from '../BaseDetal/interfaces/interfaces';
 
 const productStore = useProductStore();
 
