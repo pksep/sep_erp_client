@@ -160,7 +160,7 @@ const setProvider = (provider, e) => {
 }
 
 table.table-yui-kit {
-  background: white;
+  --background: white;
   margin: 0;
   border: none;
   table-layout: fixed;
