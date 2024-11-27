@@ -40,6 +40,7 @@ app
   .use(i18n)
   .use(router)
   .use(setupCalendar, {})
+  .use(Ylibrary)
   // @ts-ignore
   .use(Unicon, {
     height: 32,
@@ -55,6 +56,7 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
+
   // .component('Unicon', Unicon)
   .mount('#app');
 
