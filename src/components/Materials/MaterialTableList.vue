@@ -15,6 +15,7 @@
       :count="state.getMaterialTypesCount"
       :subtype-material-id="state.selectEntities.subTypeId"
       :type-material-id="state.selectEntities.typeId"
+      :material-id="state.selectEntities.materialId"
       :instans="state.instansLet"
       @pagination-function="paginationFunction.type"
       :title="
@@ -32,6 +33,7 @@
       :count="state.getSubtypeMaterialsCount"
       :subtype-material-id="state.selectEntities.subTypeId"
       :type-material-id="state.selectEntities.typeId"
+      :material-id="state.selectEntities.materialId"
       :instans="state.instansLet"
       :title="
         state.instansLet != 0 && state.instansLet != 1
@@ -49,6 +51,7 @@
       :title="'Наименование (Марка / типоразмер)'"
       :subtype-material-id="state.selectEntities.subTypeId"
       :type-material-id="state.selectEntities.typeId"
+      :material-id="state.selectEntities.materialId"
       :attention="true"
       :count="state.getAllMaterialsCount"
       :hide_filter_responsibil="true"
@@ -235,7 +238,9 @@ const change = async (parametrs: {
 
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
     state.isDisabled = false;
-    state.selectEntities.typeId = parametrs.id;
+    state.selectEntities.typeId = state.selectEntities.typeId === parametrs.id && !state.selectEntities.subTypeId ? null : parametrs.id;
+    state.selectEntities.subTypeId = null;
+    state.selectEntities.materialId = null;
     emits(
       'set',
       state.selectEntities.typeId,
@@ -244,7 +249,8 @@ const change = async (parametrs: {
   }
   if (parametrs.type === MaterialEntitiesTypes.materialSubType) {
     state.isDisabled = true;
-    state.selectEntities.subTypeId = parametrs.id;
+    state.selectEntities.subTypeId = state.selectEntities.subTypeId === parametrs.id && !state.selectEntities.materialId ? null : parametrs.id;
+    state.selectEntities.materialId = null;
     emits(
       'set',
       state.selectEntities.subTypeId,
@@ -280,10 +286,6 @@ const change = async (parametrs: {
       emits('set', state.material, MaterialEntitiesTypes.material);
     }
   }
-
-  refTableMaterialType.value.changeTdActive(parametrs.type);
-  refTableMaterialSubType.value.changeTdActive(parametrs.type);
-  refTableMaterial.value.changeTdActive(parametrs.type);
 
   state.loader = false;
 };

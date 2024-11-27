@@ -32,6 +32,7 @@ export interface ITableMaterialProps {
   instans?: InstansMaterial;
   subtypeMaterialId?: number | null;
   typeMaterialId?: number | null;
+  materialId?: number | null;
 }
 
 export interface ITableNodeProps {

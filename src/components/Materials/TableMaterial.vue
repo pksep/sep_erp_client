@@ -27,9 +27,13 @@
           <tbody v-else>
             <tr
               v-for="mat in items"
-              class="table-yui-kit__tr"
               :key="mat.id"
-              @click="e => activeToggle(e.target.parentElement, mat, type)"
+              :class="[
+                'table-yui-kit__tr',
+                { active: isActiveRow(mat).value },
+                { passive: isPassiveRow(mat).value }
+              ]"
+              @click="() => handleClick(mat, type)"
             >
               <td class="table-yui-kit__td">
                 {{ mat.name }}
@@ -46,7 +50,15 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, toRefs, watch, nextTick } from 'vue';
+import {
+  onMounted,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+  nextTick,
+  computed
+} from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { MaterialEntitiesTypes } from './enums/enums.ts';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
@@ -59,6 +71,7 @@ const props = withDefaults(defineProps<ITableMaterialProps>(), {
   count: 0,
   subtypeMaterialId: null,
   typeMaterialId: null,
+  materialId: null,
   attention: false,
   hide_filter_responsibil: true,
   instans: 0
@@ -70,12 +83,7 @@ const state = reactive({
   page: 1,
   searchString: '',
   isTableScrolling: false,
-  typeMaterialIdFromProps: null,
-  activeTd: null,
-  subtypeMaterialIdFromProps: null
 });
-
-const selectedTdElement = ref<HTMLElement | null>(null);
 
 const scroll = ref<HTMLElement | null>(null);
 
@@ -86,13 +94,59 @@ const {
   count,
   instans,
   subtypeMaterialId,
-  typeMaterialId
+  typeMaterialId,
+  materialId
 } = toRefs(props);
+
+const isActiveRow = (mat: any) => {
+  return computed(() => {
+    if (
+      type.value === MaterialEntitiesTypes.materialType &&
+      !subtypeMaterialId.value
+    ) {
+      return mat.id === typeMaterialId.value;
+    }
+
+    if (
+      type.value === MaterialEntitiesTypes.materialSubType &&
+      !materialId.value
+    ) {
+      return mat.id === subtypeMaterialId.value;
+    }
+
+    if (
+      type.value === MaterialEntitiesTypes.material
+    ) {
+      return mat.id === materialId.value;
+    }
+
+    return false;
+  });
+};
+
+const isPassiveRow = (mat: any) => {
+  return computed(() => {
+    if (
+      type.value === MaterialEntitiesTypes.materialType &&
+      subtypeMaterialId.value
+    ) {
+      return mat.id === typeMaterialId.value;
+    }
+
+    if (
+      type.value === MaterialEntitiesTypes.materialSubType &&
+      materialId.value
+    ) {
+      return mat.id === subtypeMaterialId.value;
+    }
+
+    return false;
+  });
+};
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
     clearPaginationData();
-    state.activeTd = null;
     await updateData();
   }
 });
@@ -100,49 +154,24 @@ watch(instans, async (newValue, oldValue) => {
 watch(typeMaterialId, async (newValue, oldValue) => {
   if (
     newValue !== oldValue &&
-    type.value !== MaterialEntitiesTypes.materialType &&
-    newValue !== null
+    type.value !== MaterialEntitiesTypes.materialType
   ) {
-    state.typeMaterialIdFromProps = newValue;
-    state.activeTd = null;
     clearPaginationData();
     await updateData();
   }
 });
 
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
-    state.subtypeMaterialIdFromProps = newValue;
-    state.activeTd = null;
+  if (
+    newValue !== oldValue &&
+    type.value === MaterialEntitiesTypes.material
+  ) {
     clearPaginationData();
     await updateData();
   }
 });
 
-const changeTdActive = (type: MaterialEntitiesTypes) => {
-  if (selectedTdElement.value == null) return;
-  if (props.type != type) {
-    selectedTdElement.value.classList.replace('active', 'passive');
-  } else {
-    selectedTdElement.value.classList.add('active');
-  }
-  if (
-    Object.keys(MaterialEntitiesTypes).indexOf(props.type) >
-    Object.keys(MaterialEntitiesTypes).indexOf(type)
-  ) {
-    selectedTdElement.value?.classList.remove('passive');
-  }
-};
-
-const activeToggle = async (e, entity, type) => {
-  if (e.classList.contains('active') || e.classList.contains('passive')) {
-    e.classList.remove('active');
-    e.classList.remove('passive');
-    return;
-  }
-  selectedTdElement.value?.classList.remove('active');
-  selectedTdElement.value?.classList.remove('passive');
-  selectedTdElement.value = e;
+const handleClick = async (entity, type) => {
   emit('change', {
     id: entity.id,
     type
@@ -156,8 +185,6 @@ const scrollTop = (): void => {
 
 const clearFilters = async () => {
   state.loader = true;
-  state.subtypeMaterialIdFromProps = null;
-  state.typeMaterialIdFromProps = null;
   clearPaginationData();
   await updateData();
   state.loader = false;
@@ -172,7 +199,6 @@ const clearPaginationData = () => {
 
 const keySearch = async key => {
   clearPaginationData();
-  state.activeTd = null;
   state.searchString = String(key);
   await updateData();
 };
@@ -183,8 +209,8 @@ const updateData = async () => {
     page: state.page,
     instans: instans.value,
     searchString: state.searchString,
-    subtypeMaterialId: state.subtypeMaterialIdFromProps,
-    typeMaterialId: state.typeMaterialIdFromProps
+    subtypeMaterialId: props.subtypeMaterialId,
+    typeMaterialId: props.typeMaterialId
   });
   state.loader = false;
 };
@@ -219,7 +245,6 @@ onMounted(async () => {
 });
 
 defineExpose({
-  changeTdActive,
   clearFilters
 });
 </script>
@@ -246,6 +271,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   border: none;
   height: 45vh;
   table-layout: fixed;
+
   & td {
     text-align: left;
   }
