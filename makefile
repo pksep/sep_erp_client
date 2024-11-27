@@ -17,11 +17,7 @@ git:
 deploy-start:
 	rsync -a production-space/views/deploy/ dist/
 	make git
-	pnpm i @sep-erp-server/zod-shared@latest
 	pnpm install --strict-peer-dependencies --ignore-scripts
-	git add .
-	git commit -m "Publish changes"
-	git push origin $(BRANCH)
 
 deploy-end:
 	rsync -a build/ dist
