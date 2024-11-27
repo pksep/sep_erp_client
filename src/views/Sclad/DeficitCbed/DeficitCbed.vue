@@ -34,11 +34,7 @@
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div
-        style="margin-left: 5px"
-        class="scroll-table"
-        @scroll="callPagination"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="defcb_table">
           <tbody class="fixed_table_85">
             <tr>
@@ -217,7 +213,7 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -562,7 +558,8 @@ th {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  display: inline-block;
+  height: 75vh !important;
   overflow: scroll;
 }
 
