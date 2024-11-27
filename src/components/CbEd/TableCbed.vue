@@ -80,7 +80,8 @@ watch(
   () => props.filterParams,
   async () => {
     basePaginationTable.value.clearFilters('');
-    await updateDataFetch();
+    state.unmountPaginationData.page = 1;
+    await updateDataFetch(true);
   },
   { deep: true }
 );
@@ -90,7 +91,7 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   await updateDataFetch();
 };
 
-const updateDataFetch = async (): Promise<void> => {
+const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams.isSortedByAttention,
@@ -98,7 +99,7 @@ const updateDataFetch = async (): Promise<void> => {
     isSortedByOwn: props.filterParams.isSortedByOwn,
     idsToIgnore: props.idsToIgnore || []
   };
-  await cbedStore.getAllCbedPagination(parametrs);
+  await cbedStore.getAllCbedPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {

@@ -1266,3 +1266,7 @@ textarea {
 .slider-yui-kit__button {
     height: initial;
 }
+
+.icon-yui-kit > .active  {
+     color: inherit;
+}
