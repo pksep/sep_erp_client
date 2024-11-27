@@ -26,14 +26,14 @@
         </div>
         <div class="editor__information-btns">
           <template v-for="item in state.informationButtons" :key="item.text">
-            <YButton type="outline">
+            <YButton disabled type="outline">
               {{ item.text }}
             </YButton>
           </template>
         </div>
       </section>
       <section class="editor__information-description">
-        <h3>Описание / Примечание</h3>
+        <h3 class="editor__specification-headings">Описание / Примечание</h3>
         <YTextarea
           maxlength="250"
           v-model.trim="state.obj.description"
@@ -52,7 +52,7 @@
       </div>
       -->
     <section class="editor__specification">
-      <Specification :tableSpecification="tableSpecification" type-izd="cbed" />
+      <Specification :table-specification="tableSpecification" type-izd="cbed" />
       <!-- Покупные Детали -->
       <ModalBaseMaterial
         :key="state.modalMaterialKey"
@@ -71,7 +71,7 @@
       />
       <div class="editor__characteristic">
         <div>
-          <h3>Параметры</h3>
+          <h3 class="editor__specification-headings">Параметры</h3>
           <div class="table-yui-kit__border">
             <table class="table-yui-kit">
               <thead>
@@ -136,7 +136,7 @@
                     />
                   </td>
                 </tr>
-                <tr clss="table-yui-kit__tr">
+                <tr class="table-yui-kit__tr">
                   <td class="table-yui-kit__td_buttons" colspan="3">
                     <div class="characteristic__buttons">
                       <YButton type="ghost" @click="addParametrs">
@@ -153,7 +153,7 @@
           </div>
         </div>
         <div>
-          <h3>Характеристики</h3>
+          <h3 class="editor__specification-headings">Характеристики</h3>
           <div class="table-yui-kit__border">
             <table class="table-yui-kit">
               <thead>
@@ -236,17 +236,11 @@
         </div>
       </div>
       <div class="editor__specification-media">
-        <div>
-          <h3>Медиа файлы</h3>
-          <MediaSlider
-            v-if="state.dataMedia.length"
-            :static="true"
-            :data="state.dataMedia"
-            :key="state.dataMedia.length"
-          />
-          <FileLoader typeGetFile="getfile" @unmount="file_unmount" />
+        <h3 class="editor__specification-headings">Медиа файлы</h3>
+        <div class="editor__specification-media__dnd">
+          <FileLoader type-get-file="getfile" @unmount="file_unmount" />
         </div>
-        <YButton @click="addFileModal">
+        <YButton @click="addFileModal" class="editor__specification-media__btn">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -280,7 +274,6 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import MediaSlider from '@/components/FileBase/MediaSlider';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -466,7 +459,6 @@ const saveCbed = async () => {
   }, 3000);
 };
 
-
 const responsCbed = res => {
   state.listCbed = res;
 };
@@ -540,6 +532,7 @@ onMounted(async () => {
 
 .editor {
   display: grid;
+  min-height: 90vh;
   gap: 20px;
 }
 
@@ -549,9 +542,26 @@ onMounted(async () => {
   gap: 20px;
 }
 
+.editor__specification-headings {
+    margin: 0;
+    font-size: 18px;
+}
+
 .editor__specification-media {
+  display: grid;
+  align-content: start;
   padding: 15px;
+  gap: 10px;
   background: var(--white);
+}
+
+.editor__specification-media__btn {
+  justify-self: end;
+}
+.editor__specification-media__dnd {
+  height: 64px;
+  background: #F8F9FD !important;
+  border-radius: 5px;
 }
 
 .editor__left {
@@ -564,7 +574,7 @@ onMounted(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: white;
+  background: var(--white);
 }
 
 .editor__information-top {
@@ -576,11 +586,22 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 15px;
+
+  & button.button-yui-kit {
+    text-align: center;
+    justify-content: center;
+  }
 }
 
 .editor__information-inputs {
   display: grid;
   gap: 5px;
+}
+
+.editor__information-description {
+    .editor__specification-headings {
+        margin-bottom: 10px;
+    }
 }
 
 .table-yui-kit {
@@ -596,114 +617,11 @@ onMounted(async () => {
   vertical-align: middle;
 }
 
-/* OLD STYLES */
-.sle {
-  background-color: white;
+:global(.dnd-yui-kit__label) {
+  margin: 0;
 }
 
-.absolute_znach {
-  position: absolute;
-  margin-left: 90px;
-  margin-top: -21px;
-  user-select: none;
-}
-
-.control-save {
-  width: 60%;
-  position: fixed;
-  bottom: 10px;
-  background-color: white;
-}
-
-.small {
-  width: 120px;
-}
-
-.tr_haracteristic td {
-  height: 10px;
-}
-
-.td_center {
-  text-align: center;
-}
-
-.title_block {
-  width: 98%;
-  display: flex;
-  justify-content: space-between;
-}
-
-.title_block p * {
-  margin-left: 5px;
-}
-
-.title_block input[type='text'] {
-  width: 190px;
-}
-
-.title_block {
-  height: 47px;
-  display: flex;
-  align-items: center;
-}
-
-.content_left_block {
-  width: 100%;
-  display: flex;
-}
-
-.content_left_block > div {
-  margin: 10px;
-}
-
-.tables_bf th {
-  width: 100%;
-}
-
-.content_left_block_left {
-  width: 50%;
-}
-
-.content_left_block_right {
-  width: 50%;
-}
-
-.left_content {
-  width: 1050px;
-}
-
-.main_block_content {
-  display: flex;
-}
-
-textarea {
-  width: 100%;
-}
-
-.right_content {
-  padding: 10px;
-  margin-top: 20px;
-}
-
-.right_content h3 {
-  margin-left: 40px;
-}
-
-.td_link {
-  cursor: pointer;
-  user-select: none;
-  text-decoration: underline;
-  color: rgb(17, 90, 124);
-  font-size: 14px;
-  text-align: center;
-  font-weight: bold;
-}
-
-.td_link:hover {
-  color: rgb(36, 140, 189);
-}
-
-.select-small {
-  width: 110px;
+:global(.dnd-yui-kit) {
+  --background: #F8F9FD !important;
 }
 </style>
