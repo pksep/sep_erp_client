@@ -132,7 +132,6 @@ const setProvider = (provider, e) => {
 
 <style scoped>
 .accessory__tables {
-  width: 94.5%;
   overflow: hidden;
   max-height: 250px;
   margin: 15px;
@@ -148,11 +147,11 @@ const setProvider = (provider, e) => {
 }
 
 table.table-yui-kit {
-  background: white;
   margin-bottom: 0;
   border: none;
   table-layout: fixed;
   font-size: 14px;
+  --background: var(--white);
 }
 
 div.table-yui-kit__border {
