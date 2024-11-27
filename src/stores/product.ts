@@ -239,7 +239,7 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    async getAllProductPagination(data) {
+    async getAllProductPagination(data, deleteOlds = false) {
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
@@ -249,7 +249,11 @@ export const useProductStore = defineStore('product', {
         body: JSON.stringify(data)
       });
 
-      this.addProductsPagination(res);
+      if(deleteOlds){
+        this.setProductsPagination(res)
+      } else {
+        this.addProductsPagination(res);
+      }
       return res;
     },
     /**
@@ -268,6 +272,10 @@ export const useProductStore = defineStore('product', {
     },
     addProductsPagination(res) {
       this._product = this._product.concat(res.rows);
+      this._productCount = res.rows.length ? res.count : 0;
+    },
+    setProductsPagination(res) {
+      this._product = res.rows;
       this._productCount = res.rows.length ? res.count : 0;
     },
     addAllProduct(products) {

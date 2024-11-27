@@ -1269,3 +1269,7 @@ textarea {
 .button-yui-kit.small {
   padding: 11.5px 13px;
 }
+
+.icon-yui-kit > .active  {
+     color: inherit;
+}

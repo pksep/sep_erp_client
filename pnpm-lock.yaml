@@ -60,8 +60,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0(vue@3.5.10(typescript@5.6.2))
       sep-yui:
-        specifier: ^0.0.65
-        version: 0.0.65(storybook@8.4.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
+        specifier: github:NPO-Automotive/sep_yui#rls
+        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#8135e378adbdbb72177f0eaa28f7b060664a4ba9(storybook@8.4.5(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
       simplebar:
         specifier: ^6.2.7
         version: 6.2.7
@@ -646,18 +646,18 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@storybook/addon-a11y@8.4.4':
-    resolution: {integrity: sha512-xXNOG4Bw/v8rg2Zq/ZJnZSLWfpfkfnZjn0sQVLOe5JcDxavkh5o+WvQ6Tc2w/kK/ophCd7nbTotywrtdQYGNKw==}
+  '@storybook/addon-a11y@8.4.5':
+    resolution: {integrity: sha512-lqIOpWJZNR0Ur+2zUcnFAMvdOe7kYEDeXPv1TM7fwEGyzKPYoM/k5xPA2cJCrYwtydxOqqrmn1jUIw0Qdkhuhg==}
     peerDependencies:
-      storybook: ^8.4.4
+      storybook: ^8.4.5
 
-  '@storybook/addon-highlight@8.4.4':
-    resolution: {integrity: sha512-k7EUxiMe8RCasmgfa6ZKx7UG6kU9RooTYGwqY5TG5xAQOzDwKn4qom+OYkT/9/6lORhJrUe2GgQLCrq/WGpS1A==}
+  '@storybook/addon-highlight@8.4.5':
+    resolution: {integrity: sha512-sMA7v+4unaKY+5RDhow6lLncJqNX9ZLUnBIt3vzY1ntUsOYVwykAY1Hq4Ysj0luCBXjJJdJ6223ylrycnb7Ilw==}
     peerDependencies:
-      storybook: ^8.4.4
+      storybook: ^8.4.5
 
-  '@storybook/core@8.4.4':
-    resolution: {integrity: sha512-WjTmJpsHsFCd7tQ/8jFpDWjhntauXcWYYTcEZk56Pq4miyNrrXhV0S80Gxv3Uvzk0jocgtT2AKf8rQuH2UkQEg==}
+  '@storybook/core@8.4.5':
+    resolution: {integrity: sha512-aB1sQNX5nRoUAqg5u1py0MuR/VPd6c6PhECa4rW6pmr7kZcfyP4PP6UFpXuN71ypTQlkRE3Vc5PQZ3gLhE9o3g==}
     peerDependencies:
       prettier: ^2 || ^3
     peerDependenciesMeta:
@@ -842,17 +842,17 @@ packages:
   '@vueform/multiselect@2.6.10':
     resolution: {integrity: sha512-w1otA5P2F7Bg0Er9ohIsBg/Xkda/9ZzCO62PmXXmjS2mOEKWPdb/852FQbc8Gv99EYRotfxgyJ5lTC+c7YeCTA==}
 
-  '@vueuse/components@11.2.0':
-    resolution: {integrity: sha512-L9uDsTcaMvz3x1tX2RepdmvDJGIHBiSeYVXNFfHceiM3mmPY6vfRlS/XqZTpip7FdXxu0s/zSmtZCffZGTNRXQ==}
+  '@vueuse/components@11.3.0':
+    resolution: {integrity: sha512-sqaGtWPgobXvZmv3atcjW8YW0ypecFuB286OEKFXaPrLsA5b2Y+xAvHvq5V7d+VJRKt705gCK3BNBjxu3g1PdQ==}
 
-  '@vueuse/core@11.2.0':
-    resolution: {integrity: sha512-JIUwRcOqOWzcdu1dGlfW04kaJhW3EXnnjJJfLTtddJanymTL7lF1C0+dVVZ/siLfc73mWn+cGP1PE1PKPruRSA==}
+  '@vueuse/core@11.3.0':
+    resolution: {integrity: sha512-7OC4Rl1f9G8IT6rUfi9JrKiXy4bfmHhZ5x2Ceojy0jnd3mHNEvV4JaRygH362ror6/NZ+Nl+n13LPzGiPN8cKA==}
 
-  '@vueuse/metadata@11.2.0':
-    resolution: {integrity: sha512-L0ZmtRmNx+ZW95DmrgD6vn484gSpVeRbgpWevFKXwqqQxW9hnSi2Ppuh2BzMjnbv4aJRiIw8tQatXT9uOB23dQ==}
+  '@vueuse/metadata@11.3.0':
+    resolution: {integrity: sha512-pwDnDspTqtTo2HwfLw4Rp6yywuuBdYnPYDq+mO38ZYKGebCUQC/nVj/PXSiK9HX5otxLz8Fn7ECPbjiRz2CC3g==}
 
-  '@vueuse/shared@11.2.0':
-    resolution: {integrity: sha512-VxFjie0EanOudYSgMErxXfq6fo8vhr5ICI+BuE3I9FnX7ePllEsVrRQ7O6Q1TLgApeLuPKcHQxAXpP+KnlrJsg==}
+  '@vueuse/shared@11.3.0':
+    resolution: {integrity: sha512-P8gSSWQeucH5821ek2mn/ciCk+MS/zoRKqdQIM3bHq6p7GXDAJLmnRRKmF5F65sAVJIfzQlwR3aDzwCn10s8hA==}
 
   abbrev@1.1.1:
     resolution: {integrity: sha512-nne9/IiQ/hzIhY6pdDnbBtz7DjPTKrY00P/zvPSm5pOFkl6xuGrGnXn/VtTNNfNtAfZ9/1RtehkszU9qcTii0Q==}
@@ -2831,8 +2831,9 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.0.65:
-    resolution: {integrity: sha512-6pHm5XqedHsnO4qsZdTlt3rQoR8/Ax+hJerYxN6Ibut1sun44G6fyh7QYidgtovFBxOAK3vbh4orhF0ABLeojA==}
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#8135e378adbdbb72177f0eaa28f7b060664a4ba9:
+    resolution: {commit: 8135e378adbdbb72177f0eaa28f7b060664a4ba9, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
+    version: 0.0.67
     peerDependencies:
       vue: '>=3'
 
@@ -2954,8 +2955,8 @@ packages:
     resolution: {integrity: sha512-iCGQj+0l0HOdZ2AEeBADlsRC+vsnDsZsbdSiH1yNSjcfKM7fdpCMfqAL/dwF5BLiw/XhRft/Wax6zQbhq2BcjQ==}
     engines: {node: '>= 0.4'}
 
-  storybook@8.4.4:
-    resolution: {integrity: sha512-xBOq3q/MuUUg3zM0imMMaK5ziKq3TO388jsnaiemJ4Uf0ZGwcHjM8HDBCDt0s5/CfsOQ49zo1ouZ3aNlu0qsUg==}
+  storybook@8.4.5:
+    resolution: {integrity: sha512-9tfgabXnMibYp3SvoaJXXMD63Pw0SA9Hnf5v6TxysCYZs4DZ/04fAkK+9RW+K4C5JkV83qXMMlrsPj766R47fg==}
     hasBin: true
     peerDependencies:
       prettier: ^2 || ^3
@@ -3951,18 +3952,18 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@storybook/addon-a11y@8.4.4(storybook@8.4.4(prettier@3.2.4))':
+  '@storybook/addon-a11y@8.4.5(storybook@8.4.5(prettier@3.2.4))':
     dependencies:
-      '@storybook/addon-highlight': 8.4.4(storybook@8.4.4(prettier@3.2.4))
+      '@storybook/addon-highlight': 8.4.5(storybook@8.4.5(prettier@3.2.4))
       axe-core: 4.10.0
-      storybook: 8.4.4(prettier@3.2.4)
+      storybook: 8.4.5(prettier@3.2.4)
 
-  '@storybook/addon-highlight@8.4.4(storybook@8.4.4(prettier@3.2.4))':
+  '@storybook/addon-highlight@8.4.5(storybook@8.4.5(prettier@3.2.4))':
     dependencies:
       '@storybook/global': 5.0.0
-      storybook: 8.4.4(prettier@3.2.4)
+      storybook: 8.4.5(prettier@3.2.4)
 
-  '@storybook/core@8.4.4(prettier@3.2.4)':
+  '@storybook/core@8.4.5(prettier@3.2.4)':
     dependencies:
       '@storybook/csf': 0.1.11
       better-opn: 3.0.2
@@ -4224,28 +4225,28 @@ snapshots:
 
   '@vueform/multiselect@2.6.10': {}
 
-  '@vueuse/components@11.2.0(vue@3.5.10(typescript@5.6.2))':
+  '@vueuse/components@11.3.0(vue@3.5.10(typescript@5.6.2))':
     dependencies:
-      '@vueuse/core': 11.2.0(vue@3.5.10(typescript@5.6.2))
-      '@vueuse/shared': 11.2.0(vue@3.5.10(typescript@5.6.2))
+      '@vueuse/core': 11.3.0(vue@3.5.10(typescript@5.6.2))
+      '@vueuse/shared': 11.3.0(vue@3.5.10(typescript@5.6.2))
       vue-demi: 0.14.10(vue@3.5.10(typescript@5.6.2))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
 
-  '@vueuse/core@11.2.0(vue@3.5.10(typescript@5.6.2))':
+  '@vueuse/core@11.3.0(vue@3.5.10(typescript@5.6.2))':
     dependencies:
       '@types/web-bluetooth': 0.0.20
-      '@vueuse/metadata': 11.2.0
-      '@vueuse/shared': 11.2.0(vue@3.5.10(typescript@5.6.2))
+      '@vueuse/metadata': 11.3.0
+      '@vueuse/shared': 11.3.0(vue@3.5.10(typescript@5.6.2))
       vue-demi: 0.14.10(vue@3.5.10(typescript@5.6.2))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
 
-  '@vueuse/metadata@11.2.0': {}
+  '@vueuse/metadata@11.3.0': {}
 
-  '@vueuse/shared@11.2.0(vue@3.5.10(typescript@5.6.2))':
+  '@vueuse/shared@11.3.0(vue@3.5.10(typescript@5.6.2))':
     dependencies:
       vue-demi: 0.14.10(vue@3.5.10(typescript@5.6.2))
     transitivePeerDependencies:
@@ -6546,13 +6547,13 @@ snapshots:
 
   semver@7.6.3: {}
 
-  sep-yui@0.0.65(storybook@8.4.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#8135e378adbdbb72177f0eaa28f7b060664a4ba9(storybook@8.4.5(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
     dependencies:
       '@fontsource-variable/inter': 5.1.0
       '@fontsource/source-sans-pro': 5.1.0
-      '@storybook/addon-a11y': 8.4.4(storybook@8.4.4(prettier@3.2.4))
-      '@vueuse/components': 11.2.0(vue@3.5.10(typescript@5.6.2))
-      '@vueuse/core': 11.2.0(vue@3.5.10(typescript@5.6.2))
+      '@storybook/addon-a11y': 8.4.5(storybook@8.4.5(prettier@3.2.4))
+      '@vueuse/components': 11.3.0(vue@3.5.10(typescript@5.6.2))
+      '@vueuse/core': 11.3.0(vue@3.5.10(typescript@5.6.2))
       pinia: 2.2.4(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
       vue: 3.5.10(typescript@5.6.2)
       vue3-perfect-scrollbar: 2.0.0(vue@3.5.10(typescript@5.6.2))
@@ -6702,9 +6703,9 @@ snapshots:
     dependencies:
       internal-slot: 1.0.7
 
-  storybook@8.4.4(prettier@3.2.4):
+  storybook@8.4.5(prettier@3.2.4):
     dependencies:
-      '@storybook/core': 8.4.4(prettier@3.2.4)
+      '@storybook/core': 8.4.5(prettier@3.2.4)
     optionalDependencies:
       prettier: 3.2.4
     transitivePeerDependencies:

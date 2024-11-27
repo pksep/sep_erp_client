@@ -36,7 +36,8 @@ export const useDetalStore = defineStore('detal', {
   },
   actions: {
     async getAllDetalPagination(
-      data: IGetAllDetalPagination
+      data: IGetAllDetalPagination,
+      deleteOlds = false
     ): Promise<boolean> {
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
@@ -49,7 +50,11 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addDetalPagination(result);
+      if(deleteOlds){
+        this.setDetalPagination(result)
+      } else {
+        this.addDetalPagination(result);
+      }
       return result;
     },
     async checkDesignationUniq(designation: string) {
@@ -314,6 +319,10 @@ export const useDetalStore = defineStore('detal', {
     },
     addDetalPagination(res) {
       this._detal = this._detal.concat(res.rows);
+      this._detalCount = res.rows.length ? res.count : 0;
+    },
+    setDetalPagination(res) {
+      this._detal = res.rows;
       this._detalCount = res.rows.length ? res.count : 0;
     },
     getAllDetalByProduct(product) {
