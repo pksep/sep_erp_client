@@ -548,7 +548,7 @@ td {
   user-select: none;
   width: 100%;
   height: 90vh !important;
-  overflow-y: scroll;
+  overflow: scroll;
 }
 
 .fixed_table_85 {

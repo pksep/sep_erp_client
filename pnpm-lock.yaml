@@ -53,9 +53,6 @@ importers:
       qrcode.vue:
         specifier: ^3.5.0
         version: 3.6.0(vue@3.5.12(typescript@5.6.3))
-      sep-yui:
-        specifier: ^0.0.25
-        version: 0.0.25(storybook@8.4.1(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.12(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.0
         version: 4.8.1
@@ -3020,11 +3017,6 @@ packages:
     resolution: {integrity: sha512-oVekP1cKtI+CTDvHWYFUcMtsK/00wmAEfyqKfNdARm8u1wNVhSgaX7A8d4UuIlUI5e84iEwOhs7ZPYRmzU9U6A==}
     engines: {node: '>=10'}
     hasBin: true
-
-  sep-yui@0.0.25:
-    resolution: {integrity: sha512-BYCs42vVHw2HJILZZca9e3ZI61kl/uNTKVEkgxSRfQEK3woAAMOkSeOgwVXOQ8ICsj4KhcdsLk0oYP5N2sITAQ==}
-    peerDependencies:
-      vue: '>=3'
 
   serialize-svg-path@0.1.0:
     resolution: {integrity: sha512-LMZ0YVyo1xZrBGOf2PTMDYqIl5j5YhROr9jLUXROowaKdGZGmSw1mvVojiTes6Uula26MQEq18RyioiaGNRswA==}
@@ -6835,16 +6827,6 @@ snapshots:
   semver@6.3.1: {}
 
   semver@7.6.3: {}
-
-  sep-yui@0.0.25(storybook@8.4.1(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.12(typescript@5.6.3)):
-    dependencies:
-      '@storybook/addon-a11y': 8.4.1(storybook@8.4.1(prettier@3.2.4))
-      pinia: 2.2.6(typescript@5.6.3)(vue@3.5.12(typescript@5.6.3))
-      vue: 3.5.12(typescript@5.6.3)
-    transitivePeerDependencies:
-      - '@vue/composition-api'
-      - storybook
-      - typescript
 
   serialize-svg-path@0.1.0: {}
 

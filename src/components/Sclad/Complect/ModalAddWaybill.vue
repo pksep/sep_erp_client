@@ -315,7 +315,7 @@
                   </td>
                   <!-- Свободное кол-во -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(cbed.id, ActionObjectTypes.cbed);
@@ -354,7 +354,7 @@
                     v-if="cbed.assemble.precentCreated >= 100"
                     :class="'success_operation tooltip center'"
                   >
-                    <span>{{ cbed.assemble.precentCreated }}</span>
+                    <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
                     <span>{{ precentWorks(cbed.assemble) }}</span>
@@ -514,7 +514,7 @@
                   </td>
                   <!-- Свободное кол-во -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(det.id, ActionObjectTypes.detal);
@@ -643,7 +643,7 @@
                   </td>
                   <!-- Общий дефицит -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(mat.id, ActionObjectTypes.material);
@@ -884,6 +884,7 @@
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
+
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
       :key="state.keyAddWaybill"
@@ -897,6 +898,7 @@
         }
       "
     />
+
     <ModalComing
       :parent-data="{
         parentId: state.ass.cbed_id,
@@ -1256,7 +1258,7 @@ const openCbed = (cbed, type_open = 'information') => {
   if (type_open == 'information') {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
-  } else if (cbed?.assemble.length) {
+  } else if (cbed?.assemble) {
     state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
     state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;

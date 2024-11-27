@@ -27,7 +27,6 @@
     "pinia": "^2.2.4",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.5.0",
-    "sep-yui": "^0.0.25",
     "socket.io-client": "^4.8.0",
     "uuid": "^9.0.1",
     "v-calendar": "3.1.2",
