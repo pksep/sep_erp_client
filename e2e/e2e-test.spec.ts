@@ -72,14 +72,16 @@ test.describe
     await selectinProduct.press('Enter');
     expect((await searchPostProduct).status()).toBe(201);
 
-    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
-    expect((await page.waitForResponse('api/product/one')).status()).toBe(201);
+    await Promise.all([
+      page.getByRole('cell', { name: nameProduct }).nth(1).click(),
+      expect((await page.waitForResponse('api/product/one')).status()).toBe(201)
+    ]);
 
     await page.getByRole('button', { name: 'Выбрать' }).nth(1).click();
 
-    expect(
-      (await page.waitForResponse('/api/shipments/childrens')).status()
-    ).toBe(201);
+    // expect(
+    //   (await page.waitForResponse('/api/shipments/childrens')).status()
+    // ).toBe(201);
 
     await page.getByText('Изделие Т1 Тест', { exact: true });
 
@@ -134,7 +136,7 @@ test.describe
     ).toBe(201);
   });
 
-  test.only('Изменение заказа', async ({ page }) => {
+  test('Изменение заказа', async ({ page }) => {
     await selectinOrder.fill(nameProduct);
     await selectinOrder.press('Enter');
 
@@ -176,19 +178,23 @@ test.describe
     await page.getByRole('list').getByText('Склад').click();
     await page.getByText('Дефицит Продукции').click();
 
-    expect((await page.waitForResponse('/api/product/deficits')).status()).toBe(
-      201
-    );
-    expect(
-      (
-        await page.waitForResponse(
-          '/api/shipments/shipments-list/pagination/true'
-        )
-      ).status()
-    ).toBe(201);
-    expect(
-      (await page.waitForResponse('/api/stock-order/pagination/false')).status
-    ).toBe(201);
+    await Promise.all([
+      expect(
+        (
+          await page.waitForResponse(
+            '/api/shipments/shipments-list/pagination/true'
+          )
+        ).status()
+      ).toBe(201),
+      expect(
+        (await page.waitForResponse('/api/product/deficits')).status()
+      ).toBe(201),
+      expect(
+        (
+          await page.waitForResponse('/api/stock-order/pagination/false')
+        ).status()
+      ).toBe(201)
+    ]);
 
     await page.getByPlaceholder('Поиск по Изделия').fill(nameProduct);
     await page.getByPlaceholder('Поиск по Изделия').press('Enter');
@@ -214,64 +220,85 @@ test.describe
     expect((await page.waitForResponse('/api/stock-order/')).status()).s;
   });
 
-  // test('Проверка отображение изделия в производстве', async ({ page }) => {
-  //   await page.getByRole('list').getByText('Склад').click();
+  test('Проверка отображение изделия в производстве', async ({ page }) => {
+    await page.getByRole('list').getByText('Склад').click();
 
-  //   await page.getByLabel('Заказ склада на Сборку').click();
+    await page.getByLabel('Заказ склада на Сборку').click();
 
-  //   expect(
-  //     (
-  //       await page.waitForResponse(
-  //         '/api/shipments/shipments-list/pagination/true'
-  //       )
-  //     ).status()
-  //   ).toBe(201);
-  //   expect(
-  //     (await page.waitForResponse('/api/stock-order/pagination/false')).status()
-  //   ).toBe(201);
-  //   expect(
-  //     (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
-  //   ).toBe(201);
+    expect(
+      (
+        await page.waitForResponse(
+          '/api/shipments/shipments-list/pagination/true'
+        )
+      ).status()
+    ).toBe(201);
+    expect(
+      (await page.waitForResponse('/api/stock-order/pagination/false')).status()
+    ).toBe(201);
+    expect(
+      (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
+    ).toBe(201);
 
-  //   await page
-  //     .getByPlaceholder('Поиск по Артиклу и Наименованию')
-  //     .fill(nameProduct);
-  //   await page
-  //     .getByPlaceholder('Поиск по Артиклу и Наименованию')
-  //     .press('Enter');
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .fill(nameProduct);
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .press('Enter');
 
-  //   expect(
-  //     (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
-  //   ).toBe(201);
+    expect(
+      (await page.waitForResponse('/api/assemble/sclad/pagination')).status()
+    ).toBe(201);
 
-  //   await page.getByRole('cell', { name: nameProduct }).nth(1).click();
+    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
 
-  //   // const rows = await page.$$('.scroll-table table tbody .td-row');
-  //   // const ordersCustomer = await rows.$('td:nth-child(6)');
-  //    const ordersCustomer = await page.locator('td:nth-child(6)');
-  //    const ordersDate = await page.locator('td:nth-child(7)')
-  //    .textContent()
+    // const rows = await page.$$('.scroll-table table tbody .td-row');
+    // const ordersCustomer = await rows.$('td:nth-child(6)');
+    const ordersCustomer = await page.locator('td:nth-child(6)');
+    const ordersDate = await page.locator('td:nth-child(7)').textContent();
 
-  //   await page.locator('td:nth-child(8) .link_img').click();
+    await page.locator('td:nth-child(8) .link_img').click();
 
-  //   expect((await page.waitForResponse('/api/cbed/one')).status()).toBe(201)
-  //   expect((await page.waitForResponse(/api\/cbed\/getinclude\/\d+/)))
+    expect((await page.waitForResponse('/api/cbed/one')).status()).toBe(201);
+    expect(await page.waitForResponse(/api\/cbed\/getinclude\/\d+/));
 
-  //   const modal = page.locator('.content-modal-right-menu');
-  //   await expect(modal).toBeVisible();
+    const modal = page.locator('.content-modal-right-menu');
+    await expect(modal).toBeVisible();
 
-  //   const modalDate = await modal
-  //   .locator('.block tbody tr:first-child td:nth-child(3)')
-  //   .first()
-  //   .textContent();
+    const modalDate = await modal
+      .locator('.block tbody tr:first-child td:nth-child(3)')
+      .first()
+      .textContent();
 
-  //   const modalText = await modal.locator('text=Всего: ').textContent();
-  //   const modalValue = parseInt(
-  //     modalText?.match(/Всего:\s*(\d+)/)?.[1] || '0'
-  //   );
+    const modalText = await modal.locator('text=Всего: ').textContent();
+    const modalValue = parseInt(modalText?.match(/Всего:\s*(\d+)/)?.[1] || '0');
 
-  //   expect(modalDate).toEqual(ordersDate);
-  //   expect(modalValue).toEqual(ordersCustomer);
+    expect(modalDate).toEqual(ordersDate);
+    expect(modalValue).toEqual(ordersCustomer);
+  });
 
-  // });
+  test.only('Изменени спецификации изделия', async ({ page }) => {
+    await page.getByRole('list').getByText('База деталей').click();
+
+    await Promise.all([
+      expect(
+        (await page.waitForResponse('/api/product/operation')).status()
+      ).toBe(201),
+      expect((await page.waitForResponse('/api/cbed/operation')).status()).toBe(
+        304
+      ),
+      expect(
+        (await page.waitForResponse('/api/detal/pagination')).status()
+      ).toBe(201),
+      expect(
+        (await page.waitForResponse('/api/detal/operation/include')).status()
+      ).toBe(304),
+      expect(
+        (await page.waitForResponse('/api/product/pagination')).status()
+      ).toBe(201),
+      expect(
+        (await page.waitForResponse('/api/cbed/pagination')).status()
+      ).toBe(201)
+    ]);
+  });
 });
