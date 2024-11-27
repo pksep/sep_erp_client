@@ -169,6 +169,8 @@ table.table-yui-kit {
 
 div.table-yui-kit__border {
   margin-bottom: 0;
+  margin-left: 15px;
+  margin-right: 15px;
 }
 
 td.table-yui-kit__td:not(:first-child) {
