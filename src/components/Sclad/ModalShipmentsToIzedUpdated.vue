@@ -4,7 +4,7 @@
     <div :class="destroyModalLeft" @click="destroyModalF()"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3>Обновить спецификацию в Задачах на отгрузку</h3>
+        <h3>Спецификации данных задач на отгрузку будут обновлены</h3>
         <p v-if="state.izdels">
           Для
           <strong v-if="props?.type === EntityTypes.product">Изделия:</strong>
@@ -17,7 +17,6 @@
           <table v-if="state.shipmentsArr.length">
             <thead>
               <tr>
-                <th>Обновить</th>
                 <th>№ Заказа</th>
                 <th>Дата Заказа</th>
                 <th>Покупатель</th>
@@ -26,22 +25,10 @@
 
             <tbody>
               <tr
-                v-for="(shipment, index) of state.shipmentsArr"
+                v-for="shipment of state.shipmentsArr"
                 :key="shipment?.id"
                 class="td-row"
               >
-                <td>
-                  <input
-                    type="checkbox"
-                    id="checbox_th"
-                    :checked="shipment?.isChecked"
-                    @change.stop="
-                      () => {
-                        changeIsChecked(index);
-                      }
-                    "
-                  />
-                </td>
                 <td @click="openShipments(shipment.id)">
                   {{ shipment.number_order }}
                 </td>
@@ -52,9 +39,7 @@
           </table>
           <span v-else>Заказов нет </span>
         </div>
-        <div style="margin: 10px">
-          <strong>Всего: {{ state.allKolvo }}</strong>
-        </div>
+
         <div class="btn-control">
           <button class="btn-add btn-small" @click="changeSpecification">
             Изменить спецификацию
@@ -100,7 +85,6 @@ const state = reactive({
   keyModalShipments: random(1, 999),
   shipmentsId: null,
   shipmentsArr: [],
-  allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
   loader: true,
@@ -114,10 +98,6 @@ const openShipments = id => {
   state.shipmentsId = id;
 };
 
-const changeIsChecked = (index: number) => {
-  state.shipmentsArr[index].isChecked = !state.shipmentsArr[index].isChecked;
-};
-
 const closeuUpdate = () => {
   destroyModalF();
 };
@@ -125,9 +105,7 @@ const closeuUpdate = () => {
 const changeSpecification = () => {
   emit(
     'unmount',
-    state.shipmentsArr
-      .filter(shipment => shipment.isChecked)
-      .map(shipment => shipment.id)
+    state.shipmentsArr.map(shipment => shipment.id)
   );
   return destroyModalF();
 };
@@ -145,7 +123,7 @@ const computedShipments = async () => {
 
   state.shipmentsArr =
     shipments.map(shipment => {
-      return { ...shipment, isChecked: true };
+      return { ...shipment };
     }) || [];
 
   counAllKolvoIzd({ izd: state.izdels, type: props.type });

@@ -9,17 +9,21 @@ import {
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType } from '@sep-erp-server/zod-shared';
 
+const defaultState = {
+  _product: [],
+  _productCount: 0,
+  _filterProduct: [],
+  _select_product: null,
+  _middleware_state: [],
+
+  _tmpAttention: [],
+  _tmpOperation: [],
+  _tmpResponsible: []
+};
+
 export const useProductStore = defineStore('product', {
   state: () => ({
-    _product: [],
-    _productCount: 0,
-    _filterProduct: [],
-    _select_product: null,
-    _middleware_state: [],
-
-    _tmpAttention: [],
-    _tmpOperation: [],
-    _tmpResponsible: []
+    ...defaultState
   }),
   getters: {
     allProduct: state => state._product,
@@ -229,7 +233,7 @@ export const useProductStore = defineStore('product', {
      * @returns
      */
     async getAllChildrensListProduct(data) {
-      const res = await Reqi(`api/product/recursive_childrens`, {
+      const res = await Reqi(`api/product/recursive-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -256,14 +260,23 @@ export const useProductStore = defineStore('product', {
      * Получаем все дефицитные позиции для Изделия
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/product/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/product/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
       if (!result) return false;
 
       this.addDeficit(result);
-      return true;
+      return result;
     },
     clearProduct() {
+      this._productCount = 0;
       this._product = [];
     },
     addProductsPagination(res) {
@@ -353,12 +366,20 @@ export const useProductStore = defineStore('product', {
       });
     },
     addDeficit(result) {
-      result.map(
-        product =>
-          (product.my_kolvo = myQuantityForDeficit(product, IzdType.product))
-      );
+      const updatedRows = result.rows.map(product => {
+        return {
+          ...product,
+          my_kolvo: myQuantityForDeficit(product, IzdType.product)
+        };
+      });
 
-      this.addAllProduct(result);
+      this.addProductsPagination({ count: result.count, rows: updatedRows });
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

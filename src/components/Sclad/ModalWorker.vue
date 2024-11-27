@@ -1,9 +1,6 @@
 <template>
   <div class="right-menu-modal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount_working', props.select_worker_id)"
-    ></div>
+    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Заказ</h3>
@@ -11,13 +8,13 @@
           <p class="tooltip">
             <span
               >Дата заказа:
-              <span style="font-weight: bold">{{ state.date_order }}</span>
+              <span style="font-weight: bold">{{ state.dateOrder }}</span>
             </span>
           </p>
           <p class="tooltip">
             <span
               >№ Заказа:
-              <span style="font-weight: bold">{{ state.number_order }}</span>
+              <span style="font-weight: bold">{{ state.numberOrder }}</span>
             </span>
           </p>
         </div>
@@ -28,7 +25,9 @@
         <div>
           <h3>
             Комплектация ({{
-              state.worker?.type == 'metall' ? 'Металлообработки' : 'Сборки'
+              state.stockOrder?.type === 'metall'
+                ? 'Металлообработки'
+                : 'Сборки'
             }})
           </h3>
           <table>
@@ -59,7 +58,7 @@
                 class="td-row"
                 @dblclick="editWorksType(item)"
               >
-                <td class="center">{{ state.number_order + '_' + item.id }}</td>
+                <td class="center">{{ state.numberOrder + '_' + item.id }}</td>
                 <td v-if="item.detal">{{ item.detal?.designation }}</td>
                 <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
                 <td v-if="item.product">{{ item.product?.designation }}</td>
@@ -72,7 +71,10 @@
                   class="checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
                 >
-                  <p class="checkbox_block_del" @click="delPos(item)"></p>
+                  <p
+                    class="checkbox_block_del"
+                    @click="archiveStockOrderItem(item)"
+                  ></p>
                 </td>
               </tr>
             </tbody>
@@ -81,7 +83,7 @@
         <div class="container__out-btn-control">
           <div
             class="btn-control out-btn-control wh_20p"
-            v-if="props.type_open != 'read'"
+            v-if="props.typeOpen != 'read'"
           >
             <button
               class="btn-status"
@@ -93,8 +95,12 @@
             >
               Отмена
             </button>
-            <button class="btn-status btn-black" @click="archeves">
-              {{ state.worker?.ban ? 'Вернуть из Архива' : 'В Архив' }}
+            <button
+              v-if="!state.stockOrder?.ban"
+              class="btn-status btn-black"
+              @click="archeves"
+            >
+              В Архив
             </button>
           </div>
         </div>
@@ -102,10 +108,10 @@
     </div>
     <ModalEditTreatment
       v-if="state.treatment"
-      :type_treatment="state.type_treatment"
+      :type_treatment="state.typeTreatment"
       :treatment="state.treatment"
-      :key="state.treatment_key"
-      @unmount_treatment="unmount_treatment"
+      :key="state.treatmentKey"
+      @unmount_treatment="unmountTreatment"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -125,116 +131,117 @@ import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { IModalWorkerProps } from '@/components/Sclad/interfaces/interfaces';
+import { IModalStockOrderProps } from '@/components/Sclad/interfaces/interfaces';
 
 const stockOrderStore = useStockOrderStore();
 
-const emit = defineEmits([
-  'unmount_working',
+const emits = defineEmits([
+  'unmountDeleteStockOrder',
   'unmountUpdateTreatment',
   'unmountDeleteTreatment'
 ]);
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
-const props = withDefaults(defineProps<IModalWorkerProps>(), {});
+  useModal(emits);
+const props = withDefaults(defineProps<IModalStockOrderProps>(), {});
 
 const state = reactive({
-  date_order: '',
-  number_order: '',
+  dateOrder: '',
+  numberOrder: '',
   description: '',
 
   komplect: [],
-  middeware_komplect: [],
-  worker: null,
+  middewareKomplect: [],
+  stockOrder: null,
 
-  type_treatment: null,
+  typeTreatment: null,
   treatment: null,
-  treatment_key: random(1, 999),
+  treatmentKey: random(1, 999),
   loader: false
 });
 
-const unmount_treatment = treatment => {
-  emit('unmount_working', props.select_worker_id);
+const unmountTreatment = (treatment: any): void => {
   if (treatment && state.treatment) {
     state.treatment.count_shipments =
       treatment.count_shipments || state.treatment.count_shipments;
   }
 
   state.treatment = null;
-  state.type_treatment = null;
+  state.typeTreatment = null;
 };
 
-const delPos = async pos => {
-  const res = await stockOrderStore.fetchStockOrderItemDelete(pos.id);
-  if (res) {
-    state.komplect = state.komplect.filter(el => el.id !== pos.id);
-    emit('unmountDeleteTreatment', pos.id);
-    return showMessage('', 'Закакз склада перенесен в архив', 's');
-  } else showMessage('', 'Произошла ошибка', 'e');
+const archiveStockOrderItem = async (stockOrderItem: any): Promise<void> => {
+  const res = await stockOrderStore.fetchStockOrderItemDelete(
+    stockOrderItem.id
+  );
+
+  if (!res) return showMessage('', 'Произошла ошибка', 'e');
+
+  state.komplect = state.komplect.filter(el => el.id !== stockOrderItem.id);
+  emits('unmountDeleteTreatment', stockOrderItem.id);
+  return showMessage('', 'Закакз склада перенесен в архив', 's');
 };
 
-const editWorksType = work => {
-  console.log(work, 'work');
+const editWorksType = (work: any): void => {
   state.treatment = work;
-  state.type_treatment = work.type;
-  state.treatment_key = random(1, 999);
+  state.typeTreatment = work.type;
+  state.treatmentKey = random(1, 999);
 };
 
-const init = () => {
-  state.date_order = dateToFormat(state.worker.date_order);
-  state.number_order = state.worker.number_order;
-  state.description = state.worker.description;
+const init = (): void => {
+  state.dateOrder = dateToFormat(state.stockOrder.date_order);
+  state.numberOrder = state.stockOrder.number_order;
+  state.description = state.stockOrder.description;
 
-  state.komplect = state.worker.items;
+  state.komplect = state.stockOrder.items;
 };
 
-const archeves = async () => {
-  if (!state.worker.id) return false;
+const archeves = async (): Promise<void> => {
+  if (!state.stockOrder.id) return;
 
   state.loader = true;
-  const res = await stockOrderStore.fetchBannedStockOrder(state.worker.id);
+  const res = await stockOrderStore.fetchBannedStockOrder(state.stockOrder.id);
   if (!res) showMessage('', 'Произошла ошибка...', 'e');
-  if (!state.worker.ban) {
-    stockOrderStore.deleteOneStockOrder(state.worker.id);
+  if (!state.stockOrder.ban) {
+    stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
   }
   state.loader = false;
 
-  emit('unmount_working', state.worker.id);
+  showMessage('', 'Заказ склада перенесен в архив', 's');
+
+  emits('unmountDeleteStockOrder', state.stockOrder.id);
+  destroyModalF();
 };
 
-const keySearch = str => {
-  if (!str) state.komplect = state.middeware_komplect;
-  if (state.middeware_komplect.length == 0)
-    state.middeware_komplect = state.komplect;
+const keySearch = (str: string): void => {
+  if (!str) state.komplect = state.middewareKomplect;
+  if (state.middewareKomplect.length == 0)
+    state.middewareKomplect = state.komplect;
 
-  state.komplect = state.middeware_komplect.filter(work => {
-    let izd = null;
+  state.komplect = state.middewareKomplect.filter(stockOrder => {
+    const entity = stockOrder?.product || stockOrder?.cbed || stockOrder?.detal;
 
-    if (work.type == 'detal') {
-      izd = work.detal;
-    } else if (work.type == 'cbed') {
-      izd = work.cbed;
-    } else izd = work.product;
-
-    if (!izd) return false;
+    if (!entity) return false;
 
     return (
-      izd.designation.slice(0, str.length).toLowerCase() == str.toLowerCase() ||
-      izd.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
+      entity.designation.slice(0, str.length).toLowerCase() ==
+        str.toLowerCase() ||
+      entity.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
     );
   });
 };
 
 onMounted(async () => {
-  if (!props.select_worker_id) return destroyModalF();
+  if (!props.selectStockOrderId) return destroyModalF();
 
   state.loader = true;
-  const res = await stockOrderStore.fetchOneStockOrder(props.select_worker_id);
+  const stokOrder = await stockOrderStore.fetchOneStockOrder(
+    props.selectStockOrderId
+  );
   state.loader = false;
 
-  if (!res) return destroyModalF();
-  state.worker = res;
+  if (!stokOrder) return destroyModalF();
+  state.stockOrder = stokOrder;
   init();
 });
 </script>

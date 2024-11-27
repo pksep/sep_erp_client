@@ -112,7 +112,7 @@
                 </thead>
                 <tbody>
                   <tr
-                    v-for="item of state.shipments_arr"
+                    v-for="item of state.shipmentsList"
                     :key="item.id"
                     class="td-row"
                   >
@@ -163,7 +163,7 @@
                     <th colspan="5">Заказы склада</th>
                   </tr>
                   <tr
-                    v-for="item of state.sclad_arr"
+                    v-for="item of state.stockOrders"
                     :key="item.id"
                     class="td-row"
                     @click="openScladShipments(item)"
@@ -314,7 +314,16 @@
                     {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
                   </td>
                   <!-- Свободное кол-во -->
-                  <td class="center">{{ cbed.quantity }}</td>
+                  <td
+                    class="center href"
+                    @click="
+                      () => {
+                        openRevisionPage(cbed.id, ActionObjectTypes.cbed);
+                      }
+                    "
+                  >
+                    {{ cbed.quantity }}
+                  </td>
                   <!-- Кол-во -->
                   <td class="center">{{ cbed.in_kit }}</td>
                   <!-- В наборах -->
@@ -345,10 +354,10 @@
                     v-if="cbed.assemble.precentCreated >= 100"
                     :class="'success_operation tooltip center'"
                   >
-                    <span>{{ cbed.assemble.precentCreated }}</span>
+                    <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span>{{ precentWorks(getOneWorks(cbed.assemble)) }}</span>
+                    <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <!-- Готовность -->
                   <td class="center">
@@ -504,7 +513,16 @@
                     {{ moreMinusNum(det.quantity - det.in_kit) }}
                   </td>
                   <!-- Свободное кол-во -->
-                  <td class="center">{{ det.quantity }}</td>
+                  <td
+                    class="center href"
+                    @click="
+                      () => {
+                        openRevisionPage(det.id, ActionObjectTypes.detal);
+                      }
+                    "
+                  >
+                    {{ det.quantity }}
+                  </td>
                   <td class="center">{{ det.in_kit }}</td>
                   <!-- В наборах -->
                   <td class="center">{{ '-' }}</td>
@@ -531,18 +549,14 @@
                   </td>
                   <!-- Операции -->
                   <td
-                    v-if="
-                      Number(precentWorksAsOperation(det.metaloworking)) >= 100
-                    "
+                    v-if="precentWorks(det.metaloworking) === '100%'"
                     :class="'success_operation tooltip center'"
                   >
-                    <span
-                      >{{ precentWorksAsOperation(det.metaloworking) }}%</span
-                    >
+                    <span> {{ precentWorks(det.metaloworking) }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
-                    <span
-                      >{{ precentWorksAsOperation(det.metaloworking) }}%
+                    <span>
+                      {{ precentWorks(det.metaloworking) }}
                     </span>
                   </td>
                   <!-- Готовность -->
@@ -628,7 +642,16 @@
                     {{ mat.deficit }}
                   </td>
                   <!-- Общий дефицит -->
-                  <td class="center">{{ mat.quantity }}</td>
+                  <td
+                    class="center href"
+                    @click="
+                      () => {
+                        openRevisionPage(mat.id, ActionObjectTypes.material);
+                      }
+                    "
+                  >
+                    {{ mat.quantity }}
+                  </td>
                   <!-- Кол-во -->
 
                   <td class="center">{{ '-' }}</td>
@@ -771,6 +794,9 @@
             >
               Отменить
             </button>
+            <button class="btn-status" @click="initFetch">
+              Актуализировать
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -781,6 +807,7 @@
             >
               Создать приход
             </button>
+
             <div v-if="state.hasAcess">
               <button
                 class="btn-status btn-black"
@@ -853,10 +880,11 @@
       :id_shipments="state.shipments_id"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
+      :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
+
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
       :key="state.keyAddWaybill"
@@ -870,6 +898,7 @@
         }
       "
     />
+
     <ModalComing
       :parent-data="{
         parentId: state.ass.cbed_id,
@@ -901,12 +930,6 @@
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random, isArray } from 'lodash';
-import {
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  lessPlusNum,
-  IzdType
-} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -932,16 +955,23 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
+  moreMinusNum,
+  compareShipmentWorkingDate,
+  lessPlusNum,
+  ActionObjectTypes,
+  IzdType,
+  openInNewTab,
   EntityTypes,
   dataFormat,
-  dateToFormat,
-  precentWorksAsOperation
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
+import { useScladStore } from '@/stores/sclad';
 
 const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
@@ -955,7 +985,7 @@ const state = reactive({
   ass: null,
   izdels: null,
 
-  sclad_arr: [],
+  stockOrders: [],
 
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -1016,7 +1046,7 @@ const state = reactive({
   parametrs: null,
   has_shipments_ids: [],
   tr_shipments: null,
-  shipments_arr: [],
+  shipmentsList: [],
   ava_path: '',
   setToScladKits: false,
 
@@ -1026,7 +1056,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
   useShipmentsForIzd(state);
 
 watch(
@@ -1064,32 +1094,33 @@ const unmount_operation_path = async assemble => {
   }
 };
 
-const unmount_waybill = data => {
+const getComplectEntity = async () => {
+  const typeIzd =
+    state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+      ? IzdType.cbed
+      : IzdType.product;
+
+  const data = await scladStore.fetchComplitAssembly({
+    id: state.ass.cbed_id,
+    type_izd: typeIzd
+  });
+
+  state.cbed = data.cbed;
+  state.detal = data.detal;
+  state.materialPok = data.materialPok;
+  state.material = data.material;
+
+  state.ass.cbeds = data.cbed;
+  state.ass.detal = data.detal;
+  state.ass.materialPok = data.materialPok;
+  state.ass.material = data.material;
+};
+
+const unmount_waybill = async data => {
   if (!data) return;
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
-  // type_coming = 'Постащики' | 'Сборка' | 'Металлообработка'
-  if (type_coming === 'Сборка' || type_coming === 'Металлообработка') {
-    for (const item of selected_works) {
-      const { kol, designation, entityId } = item;
-      const parsedKol = Number(kol);
-      const findItem = [...state.cbed, ...state.detal].find(
-        item => item.id === entityId && item.designation === designation
-      );
-
-      if (findItem) {
-        if (type_coming === 'Сборка') {
-          findItem.quantity += parsedKol;
-          getOneWorks(findItem.assemble).kolvo_create += parsedKol;
-        }
-        if (type_coming === 'Металлообработка') {
-          findItem.quantity += parsedKol;
-          getOneWorks([findItem.metaloworking]).kolvo_create += parsedKol;
-        }
-        findItem.deficit = lessPlusNum(findItem.deficit + parsedKol);
-      }
-    }
-  }
+  await getComplectEntity();
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
@@ -1112,9 +1143,11 @@ const returnFirstDate = shipments => {
   return compareShipmentWorkingDate(shipments);
 };
 
-const getOneWorks = working => {
-  const work = working && working.length ? working[0] : null;
-  return work;
+const openRevisionPage = (
+  entityId: number,
+  entityType: ActionObjectTypes
+): void => {
+  openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
 const falseStatus = () => {
@@ -1123,7 +1156,7 @@ const falseStatus = () => {
 };
 
 const openOperationPathAssembly = cbed => {
-  const ass = getOneWorks(cbed.assemble);
+  const ass = cbed?.assemble;
   if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
   if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
 
@@ -1138,10 +1171,8 @@ const trueStatus = () => {
   return 'Заказано';
 };
 
-const openOperationPathMetall = detal => {
+const openOperationPathMetall = (detal: any): void => {
   const metal = detal.metaloworking;
-  if (!detal.metaloworking?.stock_order)
-    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
@@ -1227,8 +1258,8 @@ const openCbed = (cbed, type_open = 'information') => {
   if (type_open == 'information') {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
-  } else if (cbed?.assemble.length) {
-    state.selected_assembly = cbed.assemble[0];
+  } else if (cbed?.assemble) {
+    state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
     state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;
 
@@ -1315,8 +1346,8 @@ const initFetch = async () => {
   state.allKolvo = 0;
   state.allKolvoSclad = 0;
   state.allKolvoLeftToDo = 0;
-  state.sclad_arr = [];
-  state.shipments_arr = [];
+  state.stockOrders = [];
+  state.shipmentsList = [];
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
@@ -1327,10 +1358,14 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === IzdType.cbed)
-          item.kol = returnCountIzd(item, state.ass.cbed, IzdType.cbed);
+        if (state.ass.type_izd === ActionObjectTypes.cbed)
+          item.kol = ReturnCountIzdType(
+            item,
+            state.ass.cbed,
+            ActionObjectTypes.cbed
+          );
 
-        state.shipments_arr.push(item);
+        state.shipmentsList.push(item);
       }
     } catch (err) {
       console.error(err);

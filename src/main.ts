@@ -39,7 +39,6 @@ app
   .use(piniaStore)
   .use(i18n)
   .use(router)
-  .use(Ylibrary)
   .use(setupCalendar, {})
   // @ts-ignore
   .use(Unicon, {

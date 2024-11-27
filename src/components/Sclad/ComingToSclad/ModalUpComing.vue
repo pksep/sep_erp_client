@@ -75,27 +75,13 @@
               <tbody>
                 <tr
                   v-for="(prod, inx) of state.scladArrSelected"
-                  :key="prod"
+                  :key="inx"
                   class="td-row"
                 >
                   <td>{{ prod.designation || prod.art }}</td>
                   <td>{{ prod.name }}</td>
                   <td class="center">шт</td>
-                  <td class="center">
-                    <input
-                      type="number"
-                      @change="
-                        e =>
-                          editKol(
-                            inx,
-                            (e.target as HTMLInputElement).value,
-                            state.scladArrSelected
-                          )
-                      "
-                      min="1"
-                      :value="prod.kol"
-                    />
-                  </td>
+                  <td class="center">{{ prod.kol }}</td>
                   <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
                 </tr>
               </tbody>
@@ -137,7 +123,7 @@
       v-if="state.allProvider.length"
       :allProvider="state.allProvider"
       :getProvider="true"
-      @unmount="unmount_provider"
+      @unmount="unmountProvider"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -151,7 +137,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, toNumber } from 'lodash';
+import { random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
@@ -204,7 +190,7 @@ const unmount = e => {
   if (state.fd.get('document')) state.document = state.fd.get('document').name;
 };
 
-const unmount_provider = provider => {
+const unmountProvider = provider => {
   if (provider && provider.product) {
     state.provider = provider;
     state.product = provider.product;
@@ -227,16 +213,7 @@ const editVariable = () => {
   }
 };
 
-const returnTypePositions = type => {
-  return returnTypePosition(type)[0];
-};
-
-const editKol = (inx, val, arr) => {
-  const check = toNumber(val);
-  if (!check) return (arr[inx].kol = 1);
-
-  arr[inx].kol = toNumber(val);
-};
+const returnTypePositions = type => returnTypePosition(type)[0];
 
 onMounted(async () => {
   state.loader = true;

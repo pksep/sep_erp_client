@@ -2,6 +2,12 @@ import Req, { Reqi } from '@/utils/req';
 import { differencesShipments } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
+const defaultState = {
+  _stockOrders: [],
+  _stockOrdersCount: 0,
+  _middlewareStockOrders: []
+};
+
 /**
  * stockOrder
  * Модель в БД
@@ -10,9 +16,7 @@ import { defineStore } from 'pinia';
  */
 export const useStockOrderStore = defineStore('stock-order', {
   state: () => ({
-    _stockOrders: [],
-    _stockOrdersCount: 0,
-    _middlewareStockOrders: []
+    ...defaultState
   }),
   getters: {
     getStockOrders: state => state._stockOrders,
@@ -38,7 +42,21 @@ export const useStockOrderStore = defineStore('stock-order', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllStockOrders(result);
+      this.addAllStockOrdersPagination(result);
+    },
+    async fetchAllStockOrdersToWayPagination(data) {
+      const res = await Req(`api/stock-order/order/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.addAllStockOrdersPagination(result);
     },
     async fetchAllStockOrdersPagination({
       archive = false,
@@ -71,13 +89,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       return result;
     },
     async fetchBannedStockOrder(_id) {
-      const res = await Req(`api/stock-order/banned/${_id}`, {
+      return await Reqi(`api/stock-order/banned/${_id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      return result;
     },
     /**
      * 
@@ -111,12 +125,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       return true;
     },
     async fetchOneStockOrder(_id: number, light = false) {
-      const res = await Req(`api/stock-order/one/${light}/${_id}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.addOneStockOrder(result);
-      return result;
+      return await Reqi(`api/stock-order/one/${light}/${_id}`);
     },
     /**
      *
@@ -160,7 +169,12 @@ export const useStockOrderStore = defineStore('stock-order', {
       });
     },
     clearStockOrders() {
+      this._stockOrdersCount = 0;
       this._stockOrders = [];
+    },
+    addAllStockOrdersPagination(stockOrders) {
+      this._stockOrders = this._stockOrders.concat(stockOrders.rows);
+      this._stockOrdersCount = stockOrders.rows.length ? stockOrders.count : 0;
     },
     addAllStockOrders(stockOrders) {
       if (stockOrders?.rows) {
@@ -184,6 +198,12 @@ export const useStockOrderStore = defineStore('stock-order', {
 
     deleteOneStockOrder(_id) {
       this._stockOrders = this._stockOrders.filter(el => el.id != _id);
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

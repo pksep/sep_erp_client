@@ -1,11 +1,6 @@
-export enum typeCategoryEnum {
-  mat = 'mat',
-  tools = 'tools',
-  eq = 'eq',
-  inventary = 'inventary'
-}
+import { TypeCategoryEnum } from '@sep-erp-server/zod-shared';
 
 export interface ISelectTypeObjectProps {
   items: any[];
-  typeCategory?: typeCategoryEnum;
+  typeCategory?: TypeCategoryEnum;
 }

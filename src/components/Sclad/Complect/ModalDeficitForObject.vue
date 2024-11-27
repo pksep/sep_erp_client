@@ -118,9 +118,10 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
-                <td class="center" v-if="item?.collected">
+                <td class="center" v-if="item?.collected && item.assemble?.id">
                   <router-link
-                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                    v-if="item.assemble?.id"
+                    :to="{ path: `/complect_kit/${item.assemble?.id}` }"
                     target="_blank"
                   >
                     <strong class="href">{{ item?.collected }}</strong>
@@ -132,7 +133,16 @@
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    () => {
+                      openRevisionPage(item.id, ActionObjectTypes.cbed);
+                    }
+                  "
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
                 <td class="center">
                   {{ getDeficit(item, ActionObjectTypes.cbed) }}
@@ -201,7 +211,16 @@
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    () => {
+                      openRevisionPage(item.id, ActionObjectTypes.detal);
+                    }
+                  "
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
                 <td class="center">{{ getDeficit(item, 'detal') }}</td>
                 <!-- Дефицит -->
@@ -271,7 +290,16 @@
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="href center"
+                  @click="
+                    () => {
+                      openRevisionPage(item.id, ActionObjectTypes.material);
+                    }
+                  "
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
                 <td class="center">{{ getDeficit(item, 'mat') }}</td>
                 <!-- Дефицит -->
@@ -375,6 +403,9 @@
             >
               Закрыть
             </button>
+            <button class="btn-status" @click="initFetch">
+              Актуализировать
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -440,7 +471,11 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum, returnShipmentsDate } from '@sep-erp-server/zod-shared';
+import {
+  moreMinusNum,
+  openInNewTab,
+  returnShipmentsDate
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -532,7 +567,7 @@ const commonNeeds = ({ deficit_by_sclad }) => {
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
 
-const pushingComplect = async () => {
+const pushingComplect = async (): Promise<void> => {
   state.izdel.cbs = [];
   state.izdel.dets = [];
   state.izdel.pds = [];
@@ -670,6 +705,13 @@ const pushingComplect = async () => {
       });
     }
   }
+};
+
+const openRevisionPage = (
+  entityId: number,
+  entityType: ActionObjectTypes
+): void => {
+  openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
 const setObject = (obj, type) => {
