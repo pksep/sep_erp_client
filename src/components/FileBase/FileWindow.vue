@@ -19,13 +19,13 @@
     </div>
 
     <div class="file-window__table" @scroll="callPagination" ref="scroll">
-        <Tables
-          :documents="state.filesByParams"
-          search_data=""
-          @push-file="getFilesToClick"
-          @db-push-file="dbPushFile"
-          @key-search="keySearch"
-        />
+      <Tables
+        :documents="state.filesByParams"
+        search_data=""
+        @push-file="getFilesToClick"
+        @db-push-file="dbPushFile"
+        @key-search="keySearch"
+      />
     </div>
 
     <Loader v-if="state.loader" />
@@ -146,13 +146,13 @@ const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
   filesStore.clearAllFiles();
   state.searchData = str;
-  state.currentPage = 1
+  state.currentPage = 1;
   await fetchFiles(state.filterOptions);
   state.loader = false;
 };
 
 const paginationFetch = async (): Promise<void> => {
-  if (scroll.value?.scrollTop>100) {
+  if (scroll.value?.scrollTop > 100) {
     state.loader = true;
     state.currentPage++;
     const res = await fetchFiles(state.filterOptions);

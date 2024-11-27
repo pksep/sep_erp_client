@@ -90,9 +90,9 @@ table.table-yui-kit {
 }
 
 div.table-yui-kit__border {
-    margin: 15px;
-    height: 56vh;
-    overflow-y: auto;
+  margin: 15px;
+  height: 56vh;
+  overflow-y: auto;
 }
 
 .table-yui-kit__td-left {
