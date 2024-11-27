@@ -101,6 +101,7 @@
           >
             {{ shipments?.lvl_complectation + '%' }}
           </th>
+          <!-- Ур. комплектации -->
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
@@ -345,9 +346,11 @@ const openWaybillModal = async shipments => {
     id: productId,
     type_izd: IzdType.product
   });
+  state.loader = false;
+  if (!assembly)
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.keyAddWaybill = random(1, 999);
   state.selectedAss = assembly;
-  state.loader = false;
 };
 
 const shipmentsModal = () => {
