@@ -51,7 +51,9 @@
           <tbody v-for="item of state.items" :key="item">
             <tr
               class="td-row"
-              v-if="state.showDev && item.type === ActionObjectTypes.deliveries"
+              v-if="
+                state.showDev && item.modelType === ActionObjectTypes.deliveries
+              "
               @click="
                 e => selectOrder(item, (e.target as HTMLElement).parentElement)
               "
@@ -138,7 +140,7 @@
               </td>
             </tr>
             <tr
-              v-if="item.type === ActionObjectTypes.stock_order"
+              v-if="item.modelType === ActionObjectTypes.stock_order"
               :class="{ 'td-row': true, archived: item.ban }"
               @click="openWorkers(item)"
             >
@@ -336,6 +338,7 @@ watch(
 
 const unmountOrder = async (): Promise<void> => {
   state.loader = true;
+  clearPaginationData();
   providerStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
@@ -345,10 +348,10 @@ const unmountOrder = async (): Promise<void> => {
 const calculateItems = (): any[] => {
   return [
     ...stockOrderStore.getStockOrders.map(stockOrder => {
-      return { ...stockOrder, type: ActionObjectTypes.stock_order };
+      return { ...stockOrder, modelType: ActionObjectTypes.stock_order };
     }),
     ...providerStore.getAllDeliveries.map(delivery => {
-      return { ...delivery, type: ActionObjectTypes.deliveries };
+      return { ...delivery, modelType: ActionObjectTypes.deliveries };
     })
   ].sort((a, b) => {
     const aDate = a?.date_order || a?.date_shipments;
