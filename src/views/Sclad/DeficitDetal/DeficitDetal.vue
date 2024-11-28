@@ -33,9 +33,9 @@
             @unmount_set_work="toSetOrdersMetal"
           />
         </div>
-        <div style="width: 100%">
+        <div class="defdet_table" style="margin-left: 4px">
           <table id="defdet_table">
-            <tbody class="fixed_table_85">
+            <tbody class="fixed_table">
               <tr>
                 <th colspan="6" class="min_width-100">
                   Детали для сборок из комплектации
@@ -542,5 +542,21 @@ onBeforeMount(async () => {
 }
 th {
   font-size: 11px;
+}
+
+.min_width-120 {
+  word-break: normal;
+  width: 120px;
+}
+
+.min_width-100 {
+  width: 100px;
+  word-break: normal;
+}
+
+.defdet_table {
+  overflow: scroll;
+  width: 100%;
+  height: 75vh;
 }
 </style>

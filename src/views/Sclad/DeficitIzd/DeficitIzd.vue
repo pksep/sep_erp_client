@@ -34,7 +34,11 @@
           @update_data="clearAllProducts"
         />
       </div>
-      <div class="scroll-table" @scroll="callPagination">
+      <div
+        class="scroll-table"
+        style="margin-left: 4px"
+        @scroll="callPagination"
+      >
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
