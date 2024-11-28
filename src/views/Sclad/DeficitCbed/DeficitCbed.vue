@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="table_block">
-      <div style="width: 400px">
+      <div style="width: auto">
         <ShipmentList
           :modelsInclude="[IzdType.cbed]"
           @unmount_set="toSetOrders"

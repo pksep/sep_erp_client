@@ -25,7 +25,7 @@
         </div>
       </div>
       <div class="table_block">
-        <div style="width: 400px">
+        <div style="width: auto">
           <ShipmentList
             :modelsInclude="[IzdType.detal]"
             @unmount_set="toSetOrders"
@@ -33,7 +33,7 @@
             @unmount_set_work="toSetOrdersMetal"
           />
         </div>
-        <div style="width: 99%">
+        <div style="width: 100%">
           <table id="defdet_table">
             <tbody class="fixed_table_85">
               <tr>
@@ -533,9 +533,7 @@ onBeforeMount(async () => {
 .table_block {
   display: flex;
 }
-.table_block > div {
-  margin: 4px;
-}
+
 .block {
   padding: 5px;
 }

@@ -10,7 +10,7 @@
           <th>Заказ</th>
           <th>Артикул изделия</th>
           <th>Наименование изделия</th>
-          <th style="width: 100px; word-break: break-all" id="complect">
+          <th style="width: 100px" id="complect">
             Комплектация/особенности заказа
           </th>
           <th>Кол-во, шт.</th>
@@ -499,13 +499,15 @@ defineExpose({
 .osob * {
   margin: 0px;
 }
+
 .scroll-table {
   height: 90vh;
   max-height: 1000px;
-  overflow-y: scroll;
+  overflow: scroll;
   direction: ltr;
   width: 100%;
 }
+
 .fixed_table_85 {
   position: sticky;
   top: 0px;
