@@ -147,8 +147,9 @@ table.table-yui-kit tr.table-yui-kit__tr {
   overflow: initial !important;
 }
 
-table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
-    --background: var(--white);
-    background: var(--background) !important;
+table.table-yui-kit
+  tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+  --background: var(--white);
+  background: var(--background) !important;
 }
 </style>
