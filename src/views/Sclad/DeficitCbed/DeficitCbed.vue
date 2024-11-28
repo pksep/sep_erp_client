@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="table_block">
-      <div style="width: 400px">
+      <div style="width: auto">
         <ShipmentList
           :modelsInclude="[IzdType.cbed]"
           @unmount_set="toSetOrders"
@@ -34,7 +34,11 @@
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div class="scroll-table" @scroll="callPagination">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        style="margin-left: 4px"
+      >
         <table id="defcb_table">
           <tbody class="fixed_table_85">
             <tr>

@@ -12,7 +12,7 @@
     <div
       class="table-scroll table-scroll__listener"
       ref="scrollRef"
-      style="margin-left: 5px"
+      style="margin-left: 4px"
     >
       <table>
         <thead>
