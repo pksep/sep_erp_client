@@ -100,8 +100,6 @@ div.table-yui-kit__border {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  text-overflow: ellipsis;
-  white-space: nowrap;
   padding: 11px 8px;
 }
 
@@ -146,5 +144,11 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 .table-yui-kit__td-search {
   padding: 5px !important;
+  overflow: initial !important;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+    --background: var(--white);
+    background: var(--background) !important;
 }
 </style>

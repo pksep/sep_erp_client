@@ -185,7 +185,7 @@ table.table-yui-kit td.table-yui-kit__td {
 table.table-yui-kit th.table-yui-kit__th {
   color: black;
   font-size: 14px;
-  height: 40px;
+  padding: 11px 8px;
 }
 
 .table-yui-kit__td-left {

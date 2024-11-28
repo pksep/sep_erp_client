@@ -67,6 +67,7 @@ const checkIsArrayExist = (arr: any[]): boolean =>
   overflow: auto;
   & :global(h3.accessory__headings) {
     align-self: center;
+    color: #181818;
     margin-top: 15px;
     font-size: 20px;
     margin-bottom: 15px;
