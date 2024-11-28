@@ -15,9 +15,9 @@ test.describe('Проверка заказов склада на сборку', 
   test('Сверка количества заказов покупателей', async ({ page }) => {
     test.setTimeout(180000);
     await page.waitForTimeout(2000);
-    await page.waitForSelector('.table-scroll table tbody .td-row');
+    await page.waitForSelector('.scroll-table table tbody .td-row');
 
-    const table = page.locator('.table-scroll table tbody .td-row');
+    const table = page.locator('.scroll-table table tbody .td-row');
     await table.first().waitFor();
     const rowCount = await table.count();
 

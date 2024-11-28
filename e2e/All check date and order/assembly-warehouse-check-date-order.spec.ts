@@ -19,7 +19,7 @@ test('Сборка склад: Проверяем даты отгрузки ср
   await page.waitForTimeout(2000);
 
   const checkTableRows = async (lastCheckedIndex: number) => {
-    const rows = await page.$$('.table-scroll table tbody .td-row');
+    const rows = await page.$$('.scroll-table table tbody .td-row');
     let newRowsFound = false;
 
     for (let index = lastCheckedIndex; index < rows.length; index++) {
@@ -105,7 +105,7 @@ test('Сборка склад: Проверяем даты отгрузки ср
       await checkTableRows(lastCheckedIndex);
 
     // Прокручиваем таблицу вниз
-    const tableScroll = await page.locator('.table-scroll');
+    const tableScroll = await page.locator('.scroll-table');
     await tableScroll.evaluate(element => {
       element.scrollTop = element.scrollHeight; // Прокрутка до конца таблицы
     });
