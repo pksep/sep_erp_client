@@ -520,6 +520,10 @@ textarea {
   width: 99%;
 }
 
+textarea.input-yui-kit__input {
+    height: initial;
+}
+
 /* Button 3 */
 .button-3 .knobs:before {
   content: '';
@@ -1273,3 +1277,11 @@ textarea {
 .icon-yui-kit > .active  {
      color: inherit;
 }
+
+input.input-yui-kit {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+}
+
+

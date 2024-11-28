@@ -5,6 +5,7 @@
       <YButton
         v-if="props.typeIzd"
         class="specification__btns-full"
+        disabled
         size="small"
         type="outline"
         @click="openModalComplect"

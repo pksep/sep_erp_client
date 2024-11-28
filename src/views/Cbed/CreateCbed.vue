@@ -8,20 +8,25 @@
             <span>Обозначение: </span>
             <YInput
               type="text"
+              class="initial editor__information-input"
               v-model.trim="state.obj.designation"
             />
           </div>
           <div class="editor__information-inputs">
             <span>Наименование: </span>
-            <YInput type="text" v-model.trim="state.obj.name" />
+            <YInput
+            class="initial editor__information-input"
+            type="text" v-model.trim="state.obj.name" />
           </div>
+          <div class="editor__information-search__block">
           <div class="editor__information-responsible">
-            <span>Ответственный: </span>
+            <span>Ответственный </span>
             <YBadges text="Не выбран" />
           </div>
-          <div>
-            <label class="label" for="attention">Выделить в поиске </label>
+          <div class="editor__information-attention">
+            <label class="editor__information-attention__label" for="attention">Выделить в поиске </label>
             <YCheckbox @change="state.attention" />
+          </div>
           </div>
         </div>
         <div class="editor__information-btns">
@@ -35,6 +40,7 @@
       <section class="editor__information-description">
         <h3 class="editor__specification-headings">Описание / Примечание</h3>
         <YTextarea
+          class="initial editor__specification-textarea"
           maxlength="250"
           v-model.trim="state.obj.description"
         />
@@ -70,7 +76,7 @@
         :listDetal="state.listDetal"
       />
       <div class="editor__characteristic">
-        <div>
+        <div class="editor__specification-characteristic__table">
           <h3 class="editor__specification-headings">Параметры</h3>
           <div class="table-yui-kit__border">
             <table class="table-yui-kit">
@@ -152,7 +158,7 @@
             </table>
           </div>
         </div>
-        <div>
+        <div class="editor__specification-characteristic__table">
           <h3 class="editor__specification-headings">Характеристики</h3>
           <div class="table-yui-kit__border">
             <table class="table-yui-kit">
@@ -523,6 +529,9 @@ onMounted(async () => {
 .editor__characteristic {
   background: var(--white);
   padding: 15px;
+  display: grid;
+  align-content: start;
+  gap: 15px;
 }
 
 .characteristic__buttons {
@@ -564,6 +573,12 @@ onMounted(async () => {
   border-radius: 5px;
 }
 
+.editor__specification-characteristic__table {
+    & h3 {
+        margin-bottom: 15px;
+    }
+}
+
 .editor__left {
   display: grid;
   grid-template-columns: 1fr 0.5fr;
@@ -593,6 +608,21 @@ onMounted(async () => {
   }
 }
 
+.editor__information-attention {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-self: center;
+    gap: 10px;
+    grid-area: b;
+}
+
+.editor__information-attention__label {
+    font-size: 16px;
+    color: var(--text-black);
+    margin: 0;
+    font-weight: normal;
+}
+
 .editor__information-inputs {
   display: grid;
   gap: 5px;
@@ -615,6 +645,35 @@ onMounted(async () => {
   border: none;
   text-align: center;
   vertical-align: middle;
+}
+
+.editor__information-responsible {
+    display: grid;
+    grid-auto-flow: column;
+    column-gap: 5px;
+    align-content: center;
+    color: var(--text-grey);
+    border: 1px solid var(--border-grey);
+    padding: 8.5px 15px;
+    border-radius: 10px;
+    grid-area: a;
+}
+
+.editor__information-search__block {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 20px;
+    grid-template-areas:
+        "c c"
+        "a b";
+}
+
+.editor__information-input {
+   --background: #F8F9FD !important;
+}
+
+.editor__information-description {
+    display: grid;
 }
 
 :global(.dnd-yui-kit__label) {
