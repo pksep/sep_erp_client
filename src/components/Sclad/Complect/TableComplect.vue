@@ -9,11 +9,7 @@
       ref="shipmentListRef"
     />
 
-    <div
-      class="table-scroll table-scroll__listener"
-      ref="scrollRef"
-      style="margin-left: 5px"
-    >
+    <div class="table-scroll table-scroll__listener" ref="scrollRef">
       <table>
         <thead>
           <tr class="fixed_table_85">
