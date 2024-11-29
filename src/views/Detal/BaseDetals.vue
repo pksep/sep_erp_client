@@ -194,9 +194,21 @@ const infoModalProduct = product => {
   state.productModalKey = random(1, 999);
 };
 
-watch(() => state.filterParams, () => {
+watch(
+  () => state.filterParams,
+  () => {
+    state.selected = {
+      detal: null,
+      cbed: null,
+      product: null
+    };
+    state.oneProductListCbed = [];
+    state.oneProductListDetal = [];
+    cbedStore.clearFilterCbedByProduct();
+    detalStore.clearFilterDetalByProduct();
     state.isDisabled = true;
-})
+  }
+);
 
 const setDetals = async ({ detal, e }) => {
   if (state.selected.detal?.id === detal.id) return;

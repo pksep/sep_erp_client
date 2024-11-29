@@ -28,6 +28,8 @@ table.table-yui-kit th.table-yui-kit__th {
   height: 66px;
   color: #1d2433;
   font-size: 14px;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 .warning-block {

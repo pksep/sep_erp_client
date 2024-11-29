@@ -14,17 +14,17 @@
         </span>
       </span>
     </div>
-    <div
-      :class="`base-pagination-table ${props.type}`"
-    >
+    <div :class="`base-pagination-table ${props.type}`">
       <div class="base-pagination-table__heading">
         <h3>{{ props.title }}</h3>
       </div>
       <MiniLoader v-if="state.loader" />
       <div class="base-pagination-table__wrapper">
-        <div class="table-yui-kit__border" @scroll="e => nextTick(() => callPagination(e))"
-      ref="scroll"
-      >
+        <div
+          class="table-yui-kit__border"
+          @scroll="e => nextTick(() => callPagination(e))"
+          ref="scroll"
+        >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <slot name="header"></slot>
@@ -154,12 +154,15 @@ onMounted(async () => {
   state.loader = false;
 });
 
-watch(()=>state.searchData, async ()=>{
+watch(
+  () => state.searchData,
+  async () => {
     state.loader = true;
     clearFilters(state.searchData);
     await updateData();
     state.loader = false;
-})
+  }
+);
 
 defineExpose({
   clearFilters
@@ -208,7 +211,6 @@ defineExpose({
     margin: 15px;
   }
 }
-
 
 div.table-yui-kit__border {
   margin-top: 0;
