@@ -179,9 +179,11 @@
           >
             Добавить новое изделие к заказу
           </button>
+
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            v-if="!state.changeKol"
             @click="saveOrder"
           >
             Сохранить Заказ
@@ -494,6 +496,9 @@ const editVariable = async () => {
   if (state.getOneShipments?.documents)
     state.documents = state.getOneShipments.documents;
   state.description = state.getOneShipments.description;
+
+  await nextTick();
+  state.changeKol = false;
 };
 
 const updateData = async (id = Number(route.params.id)) => {
