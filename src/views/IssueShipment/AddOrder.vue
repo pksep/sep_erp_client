@@ -32,6 +32,7 @@
 
         <span v-if="state.selectProductId">
           <button
+            class="btn-small"
             :disabled="route.params.edit === 'true' && state.isCustomProduct"
             @click="switchCustomProduct"
           >
@@ -179,9 +180,11 @@
           >
             Добавить новое изделие к заказу
           </button>
+
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            v-if="!state.changeKol"
             @click="saveOrder"
           >
             Сохранить Заказ
@@ -316,7 +319,7 @@ const state = reactive({
   base: '',
   buyer: 0,
   selectProduct: null,
-  selectProductId: Number(route.params.id) || null,
+  selectProductId: null,
   description: '',
   nameCustomProduct: '',
   isCustomProduct: false,
@@ -387,6 +390,8 @@ const unmount_product = async product => {
     state.isSwitchedProduct = true;
   }
 
+  state.isCustomProduct = product.is_custom;
+
   state.listCbed = product.listCbed;
   state.listDetal = product.listDetal;
   state.listPokDet = product.listPokDet;
@@ -438,8 +443,11 @@ const historyAction = () => {
 const switchCustomProduct = () => {
   state.isSwitchedProduct = true;
   state.isCustomProduct = !state.isCustomProduct;
+
   if (state.isCustomProduct) {
-    openInNewTab(`/product/edit/true/${state.selectProductId}`);
+    state.selectProductId
+      ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
+      : openInNewTab(`/createproduct`);
   }
 };
 
@@ -494,6 +502,9 @@ const editVariable = async () => {
   if (state.getOneShipments?.documents)
     state.documents = state.getOneShipments.documents;
   state.description = state.getOneShipments.description;
+
+  await nextTick();
+  state.changeKol = false;
 };
 
 const updateData = async (id = Number(route.params.id)) => {

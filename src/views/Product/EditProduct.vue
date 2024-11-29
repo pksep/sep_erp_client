@@ -721,8 +721,10 @@ const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
 };
 
 const updateForEdit = async () => {
+  state.customProduct = state.getOneSelectProduct.is_custom;
   state.attention = state.getOneSelectProduct.attention;
   state.obj.name = state.getOneSelectProduct.name;
+  state.obj.name = state.obj.name.replace(/^КИ/, '').trim();
   state.obj.articl = state.getOneSelectProduct.articl;
   state.obj.responsible = state.getOneSelectProduct.responsibleId || null;
   state.obj.description = state.getOneSelectProduct.description;
