@@ -7,6 +7,7 @@ import {
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
 
 const defaultState = {
   _product: [],
@@ -49,9 +50,11 @@ export const useProductStore = defineStore('product', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok)
+        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
 
       const result = await res.json();
+
       return result;
     },
     /**
@@ -182,6 +185,10 @@ export const useProductStore = defineStore('product', {
 
       if (!res.ok) return false;
       const result = await res.json();
+
+      if (!result?.id)
+        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
+
       this.updateProductMutation(result);
       return result;
     },

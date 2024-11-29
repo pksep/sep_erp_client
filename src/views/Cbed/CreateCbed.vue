@@ -465,6 +465,14 @@ const saveCbed = async () => {
   showMessage('', 'Сборочная единица усешно создана', 's');
 
   const res = await cbedStore.createNewCbEd(state.formData);
+
+  if (!res?.id)
+    return showMessage(
+      '',
+      'Произошла ошибка при создании сборочной единицы...',
+      'e'
+    );
+
   setTimeout(() => {
     router.push({
       path: `/cbed/edit/false/${res.id}`
