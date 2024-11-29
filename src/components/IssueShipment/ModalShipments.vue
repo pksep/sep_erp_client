@@ -31,9 +31,15 @@
                   :no_set="true"
                   :is_search="false"
                 />
-                <ComplectIzd
+
+                <TableSpetification
                   v-if="state.print_click"
-                  :list_cbed_detal="state.list_cbed_detal"
+                  :listCbed="state.listCbed"
+                  :listDetal="state.listDetal"
+                  :listPokDet="state.listPokDet"
+                  :materialList="state.materialList"
+                  :izd="state.selectProduct"
+                  :type_izd="'izd'"
                 />
               </div>
 
@@ -52,9 +58,15 @@
                     :is_search="false"
                   />
                 </div>
-                <ComplectIzd
+
+                <TableSpetification
                   v-if="state.print_click"
-                  :list_cbed_detal="state.list_cbed_detal"
+                  :listCbed="state.listCbed"
+                  :listDetal="state.listDetal"
+                  :listPokDet="state.listPokDet"
+                  :materialList="state.materialList"
+                  :izd="state.selectProduct"
+                  :type_izd="'izd'"
                 />
               </div>
             </div>
@@ -74,7 +86,7 @@
                 </thead>
                 <tbody>
                   <tr
-                    v-for="(obj, inx) of state.list_cbed_detal"
+                    v-for="(obj, inx) of state.specificationList"
                     :key="obj"
                     class="td-row"
                     @click="
@@ -83,14 +95,14 @@
                     "
                   >
                     <td class="center">{{ inx + 1 }}</td>
-                    <td>{{ obj.obj?.designation }}</td>
-                    <td @click="showInformIzdel(obj.obj?.id, obj?.type)">
-                      {{ obj.obj?.name }}
+                    <td>{{ obj?.designation }}</td>
+                    <td @click="showInformIzdel(obj?.id, obj?.type)">
+                      {{ obj?.name }}
                     </td>
                     <td class="center">
                       <input
                         type="text"
-                        :value="obj.kol"
+                        :value="obj.quantity"
                         class="input_kol center"
                         disabled
                       />
@@ -223,8 +235,12 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ShComplit from '@/components/IssueShipment/ShComplit';
-import ComplectIzd from '@/components/IssueShipment/ComplectIzd';
-import { differencesShipments, eSelectSpan } from '@sep-erp-server/zod-shared';
+import TableSpetification from '@/components/CbEd/TableSptification';
+import {
+  ActionObjectTypes,
+  differencesShipments,
+  eSelectSpan
+} from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
@@ -275,10 +291,16 @@ const state = reactive({
   fileModalKey: random(1, 999),
   selectedBaseProvesses: false,
 
+  listCbed: [],
+  listDetal: [],
+  materialList: [],
+  listPokDet: [],
+  selectProduct: null,
+
   loader: false,
   selected_sh: [],
   print_click: false,
-  list_cbed_detal: [],
+  specificationList: [],
   childrens: [],
   buyer: null,
   action_modal_key: null,
@@ -325,17 +347,39 @@ const unmount_sh_complit_handle = async is_true => {
 
 const childrenSord = async id => {
   try {
-    state.list_cbed_detal = [];
+    state.specificationList = [];
 
-    const result = await shipmentsStore.fetchAllShipmentsById({
+    const result: any = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
 
     if (!result) return destroyModalF();
     shipmentsStore.setOneShipment(result);
-    if (result.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
+
+    state.selectProduct = result.product;
+    state.listCbed = state.selectProduct.listCbed;
+    state.listDetal = state.selectProduct.listDetal;
+    state.listPokDet = state.selectProduct.listPokDet;
+    state.materialList = state.selectProduct.materialList;
+
+    state.specificationList = state.listCbed
+      .map(cbed => {
+        return {
+          ...cbed,
+          quantity: cbed.quantity * result.kol,
+          type: ActionObjectTypes.cbed
+        };
+      })
+      .concat(
+        state.listDetal.map(detal => {
+          return {
+            ...detal,
+            quantity: detal.quantity * result.kol,
+            type: ActionObjectTypes.detal
+          };
+        })
+      );
 
     const ship_id_for_children = result.parent_id || result.id;
 
@@ -388,13 +432,13 @@ const selectTr = (inx, e) => {
 };
 
 const showInformIzdel = (id, type) => {
-  if (type == 'cbed') {
+  if (type == ActionObjectTypes.cbed) {
     if (id) {
       state.parametrs_cbed = id;
       state.cbedModalKey = random(1, 999);
     }
   }
-  if (type == 'detal') {
+  if (type == ActionObjectTypes.detal) {
     if (id) {
       state.parametrs_detal = id;
       state.detalModalKey = random(1, 999);
