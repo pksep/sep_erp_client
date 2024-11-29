@@ -25,19 +25,6 @@
           >
             Медиа файлы
           </h4>
-          <MediaSlider
-            v-if="state.selectedProduct.documents.length"
-            :data="state.selectedProduct.documents"
-            :key="state.selectedProduct.documents"
-            ref="mediaSliderRef"
-          />
-          <TableDocument
-            title="Документы"
-            :documents="state.selectedProduct.documents"
-            :key="state.selectedProduct.id"
-            class="short-information__document"
-            :changeSlide="changeSlide"
-          />
           <div class="short-information__btns">
             <YButton
               v-if="state.selectedProduct"
@@ -60,7 +47,20 @@
               <YIcon name="external-link" />
             </YButton>
           </div>
-          <Specification
+          <MediaSlider
+            v-if="state.selectedProduct.documents.length"
+            :data="state.selectedProduct.documents"
+            :key="state.selectedProduct.documents"
+            ref="mediaSliderRef"
+          />
+          <TableDocument
+            title=""
+            :documents="state.selectedProduct.documents"
+            :key="state.selectedProduct.id"
+            class="short-information__document"
+            :changeSlide="changeSlide"
+          />
+         <Specification
             title="Спецификация"
             class="short-information__specification"
             :isShortInformation="true"
@@ -115,7 +115,7 @@
               maxlength="250"
               disabled
               title="Описание"
-              placeholder="Введите примечание"
+              placeholder="Отсутствует"
               v-model="state.selectedProduct.description"
             />
           </div>

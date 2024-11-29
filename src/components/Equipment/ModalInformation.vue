@@ -34,11 +34,6 @@
           >
             Медиа файлы
           </h4>
-          <MediaSlider
-            v-if="state.equipment.documents.length"
-            :data="state.equipment.documents"
-            :key="state.equipment.documents"
-          />
           <div class="short-information__btns">
             <YButton
               v-if="state.equipment"
@@ -52,8 +47,13 @@
               Полная информация
             </YButton>
           </div>
+          <MediaSlider
+            v-if="state.equipment.documents.length"
+            :data="state.equipment.documents"
+            :key="state.equipment.documents"
+          />
           <TableDocument
-            title="Документы"
+            title=""
             :documents="state.equipment.documents"
             :key="state.equipment.id"
             class="short-information__document"

@@ -38,9 +38,7 @@
             </td>
             <td class="table-yui-kit__td">
               <template v-for="(unit, index) in units" :key="unit">
-                <span v-if="column.units === index">
-                  {{ unit[column.units] }}</span
-                >
+                <span v-if="column.units - 1 === index"> {{ unit }} </span>
               </template>
             </td>
             <td class="table-yui-kit__td table-yui-kit__td-center">

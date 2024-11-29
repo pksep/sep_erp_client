@@ -30,23 +30,7 @@
           >
             Медиа файлы
           </h4>
-          <MediaSlider
-            v-if="
-              state.getOneSelectDetal.documents &&
-              state.getOneSelectDetal.documents.length
-            "
-            :data="state.getOneSelectDetal.documents"
-            :key="state.getOneSelectDetal.documents"
-            ref="mediaSliderRef"
-          />
-          <TableDocument
-            title="Документы"
-            :documents="state.getOneSelectDetal.documents"
-            :key="state.getOneSelectDetal.id"
-            class="short-information__document"
-            :changeSlide="changeSlide"
-          />
-          <div class="short-information__btns">
+            <div class="short-information__btns">
             <YButton
               v-if="state.getOneSelectDetal"
               type="outline"
@@ -72,7 +56,24 @@
               <YIcon name="external-link" />
             </YButton>
           </div>
-          <div class="short-information__category">
+
+          <MediaSlider
+            v-if="
+              state.getOneSelectDetal.documents &&
+              state.getOneSelectDetal.documents.length
+            "
+            :data="state.getOneSelectDetal.documents"
+            :key="state.getOneSelectDetal.documents"
+            ref="mediaSliderRef"
+          />
+          <TableDocument
+            title=""
+            :documents="state.getOneSelectDetal.documents"
+            :key="state.getOneSelectDetal.id"
+            class="short-information__document"
+            :changeSlide="changeSlide"
+          />
+                    <div class="short-information__category">
             <h4 class="short-information__category-title">Характеристики</h4>
             <div class="short-information__characteristic-border">
               <div

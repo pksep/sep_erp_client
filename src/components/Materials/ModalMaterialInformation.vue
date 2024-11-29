@@ -37,11 +37,6 @@
           >
             Медиа файлы
           </h4>
-          <MediaSlider
-            v-if="state.getOneMaterial.documents?.length"
-            :data="state.getOneMaterial?.documents"
-            :key="state.getOneMaterial?.documents"
-          />
           <div class="short-information__btns">
             <YButton
               v-if="state.getOneMaterial"
@@ -55,8 +50,13 @@
               Полная информация
             </YButton>
           </div>
-          <TableDocument
-            title="Документы"
+          <MediaSlider
+            v-if="state.getOneMaterial.documents?.length"
+            :data="state.getOneMaterial?.documents"
+            :key="state.getOneMaterial?.documents"
+          />
+         <TableDocument
+            title=""
             :documents="state.getOneMaterial.documents"
             :key="state.getOneMaterial.id"
             class="short-information__document"

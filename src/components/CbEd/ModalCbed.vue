@@ -28,19 +28,6 @@
           >
             Медиа файлы
           </h4>
-          <MediaSlider
-            v-if="state.selectedCbEd.documents.length"
-            :data="state.selectedCbEd.documents"
-            :key="state.selectedCbEd.documents"
-            ref="mediaSliderRef"
-          />
-          <TableDocument
-            title="Документы"
-            :documents="state.selectedCbEd.documents"
-            :key="state.selectedCbEd.id"
-            class="short-information__document"
-            :changeSlide="changeSlide"
-          />
           <div class="short-information__btns">
             <YButton
               v-if="state.selectedCbEd"
@@ -67,6 +54,19 @@
               <YIcon name="external-link" />
             </YButton>
           </div>
+          <MediaSlider
+            v-if="state.selectedCbEd.documents.length"
+            :data="state.selectedCbEd.documents"
+            :key="state.selectedCbEd.documents"
+            ref="mediaSliderRef"
+          />
+          <TableDocument
+            title=""
+            :documents="state.selectedCbEd.documents"
+            :key="state.selectedCbEd.id"
+            class="short-information__document"
+            :changeSlide="changeSlide"
+          />
           <Specification
             title="Спецификация"
             class="short-information__specification"
