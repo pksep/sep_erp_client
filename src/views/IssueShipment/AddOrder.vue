@@ -32,6 +32,7 @@
 
         <span v-if="state.selectProductId">
           <button
+            class="btn-small"
             :disabled="route.params.edit === 'true' && state.isCustomProduct"
             @click="switchCustomProduct"
           >
@@ -318,7 +319,7 @@ const state = reactive({
   base: '',
   buyer: 0,
   selectProduct: null,
-  selectProductId: Number(route.params.id) || null,
+  selectProductId: null,
   description: '',
   nameCustomProduct: '',
   isCustomProduct: false,
@@ -389,6 +390,8 @@ const unmount_product = async product => {
     state.isSwitchedProduct = true;
   }
 
+  state.isCustomProduct = product.is_custom;
+
   state.listCbed = product.listCbed;
   state.listDetal = product.listDetal;
   state.listPokDet = product.listPokDet;
@@ -440,8 +443,11 @@ const historyAction = () => {
 const switchCustomProduct = () => {
   state.isSwitchedProduct = true;
   state.isCustomProduct = !state.isCustomProduct;
+
   if (state.isCustomProduct) {
-    openInNewTab(`/product/edit/true/${state.selectProductId}`);
+    state.selectProductId
+      ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
+      : openInNewTab(`/createproduct`);
   }
 };
 
