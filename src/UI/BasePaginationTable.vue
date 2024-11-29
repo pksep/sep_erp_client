@@ -212,6 +212,7 @@ defineExpose({
   }
 }
 
+
 div.table-yui-kit__border {
   margin-top: 0;
   height: 58vh;
