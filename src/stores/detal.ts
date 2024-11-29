@@ -5,6 +5,7 @@ import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import { IzdType, sortState } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import { showMessage } from '@/utils';
 
 const defaultState = {
   _detal: [],
@@ -122,6 +123,9 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
+      if (!result?.id)
+        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
+
       return result;
     },
     async deleteDetelyId(id) {
@@ -136,9 +140,11 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok)
+        return showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
       const result = await res.json();
+
       this.fetchUpdateDetalMutation(result);
       return result;
     },
