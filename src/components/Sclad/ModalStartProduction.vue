@@ -203,7 +203,9 @@ onMounted(async () => {
 
   state.komplect = props.parametrs.izd;
   for (const item of state.komplect) {
-    if (!item.my_kolvo || item.my_kolvo < 1) item.my_kolvo = item.min_remaining;
+    if (!item.my_kolvo || item.my_kolvo < 1) {
+      item.my_kolvo = item.min_remaining * 3;
+    }
   }
   const count =
     (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();

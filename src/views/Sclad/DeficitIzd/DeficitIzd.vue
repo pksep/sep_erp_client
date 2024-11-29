@@ -164,6 +164,7 @@
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
+              <!-- свое кол-во -->
               <td class="center min_width-100"></td>
               <!-- Общая норма времени -->
               <td class="center min_width-100">
