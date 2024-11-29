@@ -7,7 +7,8 @@ export const useAccessories = ({ entries, functions }) => [
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
-    ]
+    ],
+    clickFn: (e: Event, product: any): HTMLElement => functions.products(parentElement(e), product)
   },
   {
     name: 'Сборочная единица',
@@ -15,7 +16,8 @@ export const useAccessories = ({ entries, functions }) => [
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
-    ]
+    ],
+    clickFn: (e: Event, cbed: any): HTMLElement => functions.cbeds(parentElement(e), cbed)
   },
   {
     name: 'Деталь',
