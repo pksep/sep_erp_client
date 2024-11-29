@@ -3,9 +3,9 @@
     <table class="table-yui-kit">
       <tbody>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored left">Д</th>
-          <td class="table-yui-kit__td left">мм</td>
-          <td class="table-yui-kit__td">{{ props.characteristics.length }}</td>
+          <th class="table-yui-kit__th colored left" width="20%">Д</th>
+          <td class="table-yui-kit__td left" width="20%">мм</td>
+          <td class="table-yui-kit__td" width="60%">{{ props.characteristics.length }}</td>
         </tr>
         <tr class="table-yui-kit__tr" v-if="props.characteristics?.width">
           <th class="table-yui-kit__th colored left">Ш</th>
