@@ -187,8 +187,12 @@ export const useProductStore = defineStore('product', {
         method: 'DELETE'
       });
       if (!res.ok) {
-         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-          return false;
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
       }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
@@ -249,8 +253,8 @@ export const useProductStore = defineStore('product', {
         body: JSON.stringify(data)
       });
 
-      if(deleteOlds){
-        this.setProductsPagination(res)
+      if (deleteOlds) {
+        this.setProductsPagination(res);
       } else {
         this.addProductsPagination(res);
       }

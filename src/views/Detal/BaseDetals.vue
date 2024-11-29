@@ -194,9 +194,12 @@ const infoModalProduct = product => {
   state.productModalKey = random(1, 999);
 };
 
-watch(() => state.filterParams, () => {
+watch(
+  () => state.filterParams,
+  () => {
     state.isDisabled = true;
-})
+  }
+);
 
 const setDetals = async ({ detal, e }) => {
   if (state.selected.detal?.id === detal.id) return;

@@ -32,7 +32,6 @@ export const useNotificationsStore = defineStore('notifications', {
       }, this._timeout);
     },
 
-
     removeUserActionNotified(_id) {
       this._userActionNotified = this._userActionNotified.filter(
         item => item.id !== _id

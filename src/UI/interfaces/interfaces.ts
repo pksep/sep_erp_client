@@ -85,7 +85,7 @@ export interface ISelectObjectProps {
 }
 
 export interface IBanDialogProps {
-    dialogOpen: boolean;
-    name?: string;
-    actionWord?: string;
+  dialogOpen: boolean;
+  name?: string;
+  actionWord?: string;
 }

@@ -54,8 +54,8 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if(deleteOlds){
-        this.setCbedPagination(result)
+      if (deleteOlds) {
+        this.setCbedPagination(result);
       } else {
         this.addAllCbedPagination(result);
       }
@@ -180,7 +180,11 @@ export const useCbedStore = defineStore('cbed', {
         method: 'delete'
       });
       if (!res.ok) {
-         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
         return false;
       }
       this.deleteCbedByIdMutation(id);

@@ -175,7 +175,7 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 .specification {
   --margin: 15px 15px 0;
   display: grid;
-  justify-content: start;
+  place-content: start;
   border-radius: 5px;
   background: var(--white);
   gap: 15px;

@@ -50,8 +50,8 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if(deleteOlds){
-        this.setDetalPagination(result)
+      if (deleteOlds) {
+        this.setDetalPagination(result);
       } else {
         this.addDetalPagination(result);
       }
@@ -144,8 +144,12 @@ export const useDetalStore = defineStore('detal', {
         method: 'delete'
       });
       if (!res.ok) {
-         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-          return false;
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
       }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();

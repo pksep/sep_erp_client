@@ -15,18 +15,24 @@
           <div class="editor__information-inputs">
             <span>Наименование: </span>
             <YInput
-            class="initial editor__information-input"
-            type="text" v-model.trim="state.obj.name" />
+              class="initial editor__information-input"
+              type="text"
+              v-model.trim="state.obj.name"
+            />
           </div>
           <div class="editor__information-search__block">
-          <div class="editor__information-responsible">
-            <span>Ответственный </span>
-            <YBadges text="Не выбран" />
-          </div>
-          <div class="editor__information-attention">
-            <label class="editor__information-attention__label" for="attention">Выделить в поиске </label>
-            <YCheckbox @change="state.attention" />
-          </div>
+            <div class="editor__information-responsible">
+              <span>Ответственный </span>
+              <YBadges text="Не выбран" />
+            </div>
+            <div class="editor__information-attention">
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Выделить в поиске
+              </label>
+              <YCheckbox @change="state.attention" />
+            </div>
           </div>
         </div>
         <div class="editor__information-btns">
@@ -44,7 +50,7 @@
           maxlength="250"
           v-model.trim="state.obj.description"
         />
-        </section>
+      </section>
     </div>
     <!--
       <div class="block title_block">
@@ -58,7 +64,10 @@
       </div>
       -->
     <section class="editor__specification">
-      <Specification :table-specification="tableSpecification" type-izd="cbed" />
+      <Specification
+        :table-specification="tableSpecification"
+        type-izd="cbed"
+      />
       <!-- Покупные Детали -->
       <ModalBaseMaterial
         :key="state.modalMaterialKey"
@@ -164,9 +173,10 @@
             <table class="table-yui-kit">
               <thead>
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored">Наименование</th>
-                  <th class="table-yui-kit__th colored">ЕИ</th>
-                  <th class="table-yui-kit__th colored">Значение</th>
+                  <th class="table-yui-kit__th colored" width="25%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="25%">ЕИ</th>
+                  <th class="table-yui-kit__th colored" width="30%">Значение</th>
+                  <th class="table-yui-kit__th colored" width="15%"></th>
                 </tr>
               </thead>
               <tbody>
@@ -177,10 +187,10 @@
                   @click="state.selectHaracteristic = { har, inx }"
                 >
                   <td class="table-yui-kit__td">
-                    <input
+                    <YInput
                       type="text"
                       :value="har.name"
-                      class="inputs-small"
+                      class="initial"
                       @change="
                         e =>
                           changeHaracteristic(
@@ -192,11 +202,10 @@
                     />
                   </td>
                   <td class="table-yui-kit__td">
-                    <input
+                    <YInput
                       type="text"
                       :value="har.ez"
-                      style="width: 50px; text-align: center"
-                      class="inputs-small small"
+                      class="initial"
                       @change="
                         e =>
                           changeHaracteristic(
@@ -208,11 +217,10 @@
                     />
                   </td>
                   <td class="table-yui-kit__td">
-                    <input
+                    <YInputNumber
                       type="text"
                       :value="har.znach"
-                      style="width: 50px; text-align: center"
-                      class="inputs-small"
+                      class="initial"
                       @change="
                         e =>
                           changeHaracteristic(
@@ -223,9 +231,12 @@
                       "
                     />
                   </td>
+                  <td class="table-yui-kit__td">
+                    <YIcon name="delete-small" color="var(--red5)" />
+                  </td>
                 </tr>
                 <tr class="table-yui-kit__tr">
-                  <td class="table-yui-kit__td_buttons" colspan="3">
+                  <td class="table-yui-kit__td_buttons" colspan="4">
                     <div class="characteristic__buttons">
                       <YButton type="ghost" @click="addHaracteristic">
                         <template v-slot:left-icon>
@@ -541,7 +552,7 @@ onMounted(async () => {
 
 .editor {
   display: grid;
-  min-height: 90vh;
+  align-content: start;
   gap: 20px;
 }
 
@@ -549,11 +560,12 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+  height: 49.5vh;
 }
 
 .editor__specification-headings {
-    margin: 0;
-    font-size: 18px;
+  margin: 0;
+  font-size: 18px;
 }
 
 .editor__specification-media {
@@ -569,20 +581,21 @@ onMounted(async () => {
 }
 .editor__specification-media__dnd {
   height: 64px;
-  background: #F8F9FD !important;
+  background: #f8f9fd !important;
   border-radius: 5px;
 }
 
 .editor__specification-characteristic__table {
-    & h3 {
-        margin-bottom: 15px;
-    }
+  & h3 {
+    margin-bottom: 15px;
+  }
 }
 
 .editor__left {
   display: grid;
   grid-template-columns: 1fr 0.5fr;
   column-gap: 20px;
+  min-height: 15vh;
 }
 
 .editor__information {
@@ -609,18 +622,18 @@ onMounted(async () => {
 }
 
 .editor__information-attention {
-    display: inline-grid;
-    grid-auto-flow: column;
-    align-self: center;
-    gap: 10px;
-    grid-area: b;
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-self: center;
+  gap: 10px;
+  grid-area: b;
 }
 
 .editor__information-attention__label {
-    font-size: 16px;
-    color: var(--text-black);
-    margin: 0;
-    font-weight: normal;
+  font-size: 16px;
+  color: var(--text-black);
+  margin: 0;
+  font-weight: normal;
 }
 
 .editor__information-inputs {
@@ -629,16 +642,23 @@ onMounted(async () => {
 }
 
 .editor__information-description {
-    .editor__specification-headings {
-        margin-bottom: 10px;
-    }
+  .editor__specification-headings {
+    margin-bottom: 10px;
+  }
 }
 
 .table-yui-kit {
   margin: 0;
   border: none;
   font-size: 14px;
+  table-layout: fixed;
   width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .table-yui-kit__td_buttons {
@@ -648,32 +668,39 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-    display: grid;
-    grid-auto-flow: column;
-    column-gap: 5px;
-    align-content: center;
-    color: var(--text-grey);
-    border: 1px solid var(--border-grey);
-    padding: 8.5px 15px;
-    border-radius: 10px;
-    grid-area: a;
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: 5px;
+  align-content: center;
+  color: var(--text-grey);
+  border: 1px solid var(--border-grey);
+  padding: 8.5px 15px;
+  border-radius: 10px;
+  grid-area: a;
 }
 
 .editor__information-search__block {
-    display: grid;
-    grid-auto-flow: column;
-    gap: 20px;
-    grid-template-areas:
-        "c c"
-        "a b";
+  display: grid;
+  grid-auto-flow: column;
+  gap: 20px;
+  grid-template-areas:
+    'c c'
+    'a b';
 }
 
 .editor__information-input {
-   --background: #F8F9FD !important;
+  --background: #f8f9fd !important;
+}
+
+.editor__headings {
+  margin: 0;
+  margin-top: 10px;
+  margin-bottom: -5px;
+  font-size: 18px;
 }
 
 .editor__information-description {
-    display: grid;
+  display: grid;
 }
 
 :global(.dnd-yui-kit__label) {
@@ -681,6 +708,6 @@ onMounted(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #F8F9FD !important;
+  --background: #f8f9fd !important;
 }
 </style>
