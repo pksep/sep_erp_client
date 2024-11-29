@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="table_block">
-      <div style="width: 400px">
+      <div style="width: auto">
         <ShipmentList
           :modelsInclude="[IzdType.product]"
           @unmount_set="toSetOrders"
@@ -35,8 +35,8 @@
         />
       </div>
       <div
-        style="margin-left: 5px"
         class="scroll-table"
+        style="margin-left: 4px"
         @scroll="callPagination"
       >
         <table id="defizd_table">
@@ -207,7 +207,7 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -547,7 +547,7 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 75vh !important;
   overflow: scroll;
 }
 

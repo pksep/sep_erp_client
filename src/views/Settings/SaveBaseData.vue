@@ -52,7 +52,16 @@
                 {{ new Date(state.select_db.date).toLocaleString('ru-RU') }}
               </span>
             </div>
+
             <div>
+              <label for="is_update_db" class="is_update_db_span">
+                <span>Актуализировать базы</span>
+                <input
+                  v-model="state.isUpdateDb"
+                  id="is_update_db"
+                  type="checkbox"
+                />
+              </label>
               <div @click="loadDb">Запустить</div>
               <div class="delete" @click="dropDB">Уничтожить</div>
             </div>
@@ -95,6 +104,7 @@ const state = reactive({
   select_db: null,
   loader: false,
   inaction: 0,
+  isUpdateDb: true,
 
   tr: null,
 
@@ -136,7 +146,7 @@ const setDB = (db, e) => {
 const loadDb = async () => {
   if (!state.select_db) return false;
   state.loader = true;
-  await settingsStore.fetchLoadDb(state.select_db.name);
+  await settingsStore.fetchLoadDb(state.select_db.name, state.isUpdateDb);
   state.loader = false;
 
   showMessage('', 'Резервная копия успешно загружена', 's');
@@ -285,5 +295,12 @@ tr {
 }
 .timing {
   margin-top: 20px;
+}
+
+.is_update_db_span {
+  display: flex;
+  color: black;
+  align-items: center;
+  font-size: 15px;
 }
 </style>

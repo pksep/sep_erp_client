@@ -3,7 +3,7 @@
     <div class="center qr_table" :id="`qr_table`">
       <div class="first_line" v-if="!state.isStartedPrint">
         <div
-          v-for="xIndex in state.oneRack.shelf[0]?.cells?.length + 1"
+          v-for="xIndex in props.items[0]?.cells?.length + 1"
           :key="`${xIndex}-x`"
           :id="`yth${xIndex}`"
           :class="{
@@ -34,7 +34,7 @@
         </div>
       </div>
       <div
-        v-for="yIndex in state.oneRack.shelf?.length"
+        v-for="yIndex in props.items?.length"
         :key="`${yIndex}-y`"
         :id="`xth${yIndex}`"
         :style="{
@@ -46,7 +46,7 @@
         }"
       >
         <div
-          v-for="xIndex in state.oneRack.shelf[0]?.cells?.length + 1"
+          v-for="xIndex in props.items[0]?.cells?.length + 1"
           :key="`${xIndex}-x`"
           :id="`yth${xIndex}`"
           :class="{
@@ -66,12 +66,12 @@
               :checked="showOrHiddenTh(`xth${yIndex}`)"
               @change="thToggleShow(`xth${yIndex}`)"
             />
-            №{{ state.oneRack.shelf?.length + 1 - yIndex }}
+            №{{ props.items?.length + 1 - yIndex }}
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">
             <qrcode-vue
-              :value="`/cell/${props.rackRouterId}/${state.oneRack.shelf.length - (yIndex - 1)}/${xIndex - 1}`"
+              :value="`/cell/${props.rackRouterId}/${props.items.length - (yIndex - 1)}/${xIndex - 1}`"
               :size="100"
               level="H"
               v-if="state.isStartedPrint"
@@ -100,21 +100,18 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, reactive } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { IQRTableRackProps } from './interfaces/interfaces';
 import { usePrintTable } from '@/extensions/use-print-table';
 import print from 'print-js';
 import QrcodeVue from 'qrcode.vue';
-import { useRackStore } from '@/stores/rack';
 
 const props = withDefaults(defineProps<IQRTableRackProps>(), {});
 const emit = defineEmits(['unmount']);
-const rackStore = useRackStore();
 
 const state = reactive({
   loader: false,
-  isStartedPrint: false,
-  oneRack: computed(() => rackStore.oneRack)
+  isStartedPrint: false
 });
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([]);
@@ -122,7 +119,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([]);
 const generateCellsNames = (xIndex: number, yIndex: number): string => {
   return `${
     props.rackRouterId >= 10 ? props.rackRouterId : `0${props.rackRouterId}`
-  }-П${state.oneRack.shelf.length - (yIndex - 1)}-${
+  }-П${props.items.length - (yIndex - 1)}-${
     xIndex - 1 >= 10 ? xIndex - 1 : `0${xIndex - 1}`
   }`;
 };
