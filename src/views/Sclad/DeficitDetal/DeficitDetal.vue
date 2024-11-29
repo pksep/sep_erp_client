@@ -25,7 +25,7 @@
         </div>
       </div>
       <div class="table_block">
-        <div style="width: 400px">
+        <div style="width: auto">
           <ShipmentList
             :modelsInclude="[IzdType.detal]"
             @unmount_set="toSetOrders"
@@ -33,9 +33,9 @@
             @unmount_set_work="toSetOrdersMetal"
           />
         </div>
-        <div style="width: 99%">
+        <div class="defdet_table" style="margin-left: 4px">
           <table id="defdet_table">
-            <tbody class="fixed_table_85">
+            <tbody class="fixed_table">
               <tr>
                 <th colspan="6" class="min_width-100">
                   Детали для сборок из комплектации
@@ -533,9 +533,7 @@ onBeforeMount(async () => {
 .table_block {
   display: flex;
 }
-.table_block > div {
-  margin: 4px;
-}
+
 .block {
   padding: 5px;
 }
@@ -544,5 +542,21 @@ onBeforeMount(async () => {
 }
 th {
   font-size: 11px;
+}
+
+.min_width-120 {
+  word-break: normal;
+  width: 120px;
+}
+
+.min_width-100 {
+  width: 100px;
+  word-break: normal;
+}
+
+.defdet_table {
+  overflow: scroll;
+  width: 100%;
+  height: 75vh;
 }
 </style>
