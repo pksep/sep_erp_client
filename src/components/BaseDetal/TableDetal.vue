@@ -44,9 +44,6 @@
               <YIcon name="alert-triangle" width="17" height="17" />
             </span>
           </td>
-          <td class="table-yui-kit__td center">
-            {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}
-          </td>
         </tr>
       </template>
     </BasePaginationTable>

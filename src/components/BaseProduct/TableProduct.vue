@@ -14,9 +14,9 @@
     >
       <template v-slot:header>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="40%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="40%">Артикул</th>
-          <th class="table-yui-kit__th colored" width="95%">Наименование</th>
+          <th class="table-yui-kit__th colored" width="20%">Обозначение</th>
+          <th class="table-yui-kit__th colored" width="20%">Артикул</th>
+          <th class="table-yui-kit__th colored" width="60%">Наименование</th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -60,7 +60,6 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 const productStore = useProductStore();
 
 const props = withDefaults(defineProps<ITableProductProps>(), {
-  width: '545px'
 });
 
 const basePaginationTable = ref(null);
