@@ -204,9 +204,7 @@ onMounted(async () => {
   state.komplect = props.parametrs.izd;
   for (const item of state.komplect) {
     if (!item.my_kolvo || item.my_kolvo < 1) {
-      // item.my_kolvo =
-      //   item.production_ordered + item.quantity - item.shipments_kolvo;
-      item.my_kolvo = item.min_remaining;
+      item.my_kolvo = item.min_remaining * 3;
     }
   }
   const count =
