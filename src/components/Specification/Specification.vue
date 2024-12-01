@@ -53,17 +53,39 @@
         </template>
       </div>
     </YDialog>
+    <ModalBaseCbed
+      v-if="state.show.createCbed"
+      :key="state.parametrs.createCbedKey"
+      @respons-cbed="responsCbed"
+      :get-list-cbed="true"
+      :list-cbed="state.listCbed"
+    />
+    <ModalBaseDetal
+      v-if="state.show.createDetal"
+      :key="state.parametrs.createMaterial"
+      @respons-detal="responsDetal"
+      :get-list-detal="true"
+      :list-detal="state.listDetal"
+    />
+    <ModalBaseMaterial
+      :key="state.parametrs.createMaterial"
+      v-if="state.show.createMaterial"
+      @unmount_material="unmountMaterial"
+      :instan-material="state.instanMaterial"
+      :get-one-material="false"
+      :all-material="state.listMaterials"
+    />
+    <ModalCbed
+      v-if="state.parametrs.cbedId"
+      :key="state.parametrs.cbedKey"
+      :id="state.parametrs.cbedId"
+    />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
       :key="state.keyComplectModal"
       :parametrs="{ type: props.typeIzd, obj: props.izd }"
     />
-    <ModalCbed
-      :id="state.parametrs.cbedId"
-      :key="state.parametrs.cbedKey"
-      v-if="state.parametrs.cbedId"
-    />
-    <ModalDetal
+   <ModalDetal
       :key="state.parametrs.detalKey"
       v-if="state.parametrs.detalId"
       :id="state.parametrs.detalId"
@@ -78,19 +100,18 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, reactive, watchEffect, defineAsyncComponent } from 'vue';
+import { ref, reactive, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalCbed from '@/components/CbEd/ModalCbed'
+import ModalDetal from '@/components/BaseDetal/ModalDetal'
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal'
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed'
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial'
+
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 
-const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
-);
-
-const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
-);
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -105,58 +126,108 @@ const state = reactive({
   showComplectModal: false,
   tableSpecification: [],
   keyComplectModal: 0,
+  listDetal: [],
+  listCbed: [],
+  listMaterials: [],
   parametrs: {
     materialId: null,
     materialKey: random(1, 999),
+    createMaterialKey: random(1, 999),
     detalId: null,
+    createDetalKey: random(1, 999),
     detalKey: random(1, 999),
     cbedId: null,
-    cbedKey: random(1, 999)
+    cbedKey: random(1, 999),
+    createCbedKey: random(1, 999)
+  },
+  show: {
+    createDetal: false,
+    createCbed: false,
+    createMaterial: false
   },
   specificationDialogElements: [
     {
       text: 'Сборочную единицу',
       icon: 'baseOfAssemblyUnits',
       modal: refTableSpecification.value?.cbed(),
-      clickFn: id => openCbed(id)
-    },
+      clickFn: () => createCbed()
+      },
     {
       text: 'Деталь',
       icon: 'baseDetail',
       modal: refTableSpecification.value?.detal(),
-      clickFn: id => openDetal(id)
+      clickFn: () => createDetal()
     },
     {
       text: 'Cтандартную или покупную деталь',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
-      clickFn: () => openModalComplect
+      clickFn: () => createMaterial(2)
     },
     {
       text: 'Расходный материал',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
-      clickFn: id => openMaterial(id)
+      clickFn: () => createMaterial(3)
     }
   ]
 });
 
-const openModalComplect = () => {
+const createCbed = (): void => {
+    state.show.createCbed = true
+    state.parametrs.createCbedKey = random(1, 999);
+    state.specificationDialog = false
+}
+
+const createDetal = (): void => {
+    state.show.createDetal = true
+    state.parametrs.createDetalKey = random(1, 999);
+    state.specificationDialog = false
+}
+
+
+const createMaterial = (id: number): void => {
+    if (id == 3) {
+        state.listMaterials = state.listPokDet;
+    } else {
+        state.listMaterials = state.materialList;
+    }
+    state.instanMaterial = id;
+    state.parametrs.createMaterial = random(10, 999);
+    state.show.createMaterial = true;
+    state.specificationDialog = false
+}
+
+
+const responsCbed = (res): void => {
+  state.listCbed = res;
+};
+
+const responsDetal = (detal): void => {
+  state.listDetal = detal;
+};
+
+const unmountMaterial = mat => {
+  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
+  if (state.instanMaterial == 3) state.materialList = mat.materialList;
+};
+
+const openModalComplect = (): void => {
   state.showComplectModal = true;
   state.keyComplectModal = random(1, 999);
 };
 
-const openMaterial = id => {
-  state.parametrs.materialKey = random(1, 999);
+const openMaterial = (id: number): void => {
   state.parametrs.materialId = id;
+  state.parametrs.materialKey = random(1, 999);
 };
 
-const openCbed = id => {
-  state.parametrs.cbedKey = random(1, 999);
-  state.parametrs.cbedId = id;
+const openCbed = (id: number): void => {
+    state.parametrs.cbedId = id;
+    state.parametrs.cbedKey = random(1, 999);
 };
 
-const openDetal = id => {
+const openDetal = (id: number): void => {
   state.parametrs.detalId = id;
   state.parametrs.detalKey = random(1, 999);
 };
