@@ -91,7 +91,7 @@
                     <tr
                       class="tr_haracteristic td-row"
                       v-for="(par, inx) in state.obj.parametrs"
-                      :key="par.name"
+                      :key="inx"
                       @click="state.selectParametrs = { par, inx }"
                     >
                       <td>
@@ -224,7 +224,7 @@
               <tr
                 class="tr_haracteristic td-row"
                 v-for="(har, inx) in state.obj.characteristic"
-                :key="har.name"
+                :key="inx"
                 @click="state.selectCharacteristic = { har, inx }"
               >
                 <td>
