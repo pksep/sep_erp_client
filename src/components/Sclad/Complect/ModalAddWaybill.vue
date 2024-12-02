@@ -1117,10 +1117,17 @@ const getComplectEntity = async () => {
 };
 
 const unmount_waybill = async data => {
+  console.log('unmount_waybill', data);
   if (!data) return;
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
-  await getComplectEntity();
+  // Необходима пауза, так как на сервере не успевают обновиться дефициты
+  state.loader = true;
+  await setTimeout(async () => {
+    showMessage('', 'Обновление данных', 's');
+    await getComplectEntity();
+  }, 2000);
+  state.loader = false;
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
