@@ -478,7 +478,7 @@ const saveProduct = async () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage('', 'Сборочная единица усешно создана.', 's');
+  showMessage('', 'Изделие успешно создано.', 's');
 
   const res = await productStore.createNewProduct(state.formData);
 

@@ -137,7 +137,7 @@
                   {{ detal.name }}
                 </td>
                 <td class="center">
-                  {{ returnFirstDate(detal.metaloworking) }}
+                  {{ returnFirstDate(detal.shipments) }}
                 </td>
                 <td class="center" @click="returnShipmentsDateModal(detal)">
                   <img
@@ -358,13 +358,17 @@ const state = reactive({
   typeForShipment: null,
 
   selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.common,
+  selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
     statusWorkingsDeficit.all,
     statusWorkingsDeficit.order,
     statusWorkingsDeficit.notOrder
   ],
-  enumDeficit: [enumDeficit.common, enumDeficit.customerOrders],
+  enumDeficit: [
+    enumDeficit.all,
+    enumDeficit.common,
+    enumDeficit.customerOrders
+  ],
 
   techProcessKey: random(1, 999),
   techProcessID: null,
@@ -474,15 +478,15 @@ const selectAllItem = () => {
   }
 };
 
-const returnFirstDate = metallworkings => {
-  if (!metallworkings?.length) return '-';
-  const sortedMetallworkings = metallworkings.sort((a, b) => {
-    const firstDate = new Date(a.shipment?.date_shipments);
-    const secondDate = new Date(b.shipment?.date_shipments);
+const returnFirstDate = shipments => {
+  if (!shipments?.length) return '-';
+  const sortedShipments = shipments.sort((a, b) => {
+    const firstDate = new Date(a?.date_shipments);
+    const secondDate = new Date(b?.date_shipments);
     return firstDate.getTime() - secondDate.getTime();
   });
-  if (sortedMetallworkings[0]?.shipment?.date_shipments) {
-    return dateToFormat(sortedMetallworkings[0]?.shipment?.date_shipments);
+  if (sortedShipments[0]?.date_shipments) {
+    return dateToFormat(sortedShipments[0]?.date_shipments);
   } else {
     return '-';
   }
