@@ -3,6 +3,18 @@ import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import { showMessage } from '@/utils';
+
+export interface IGetAllDetalPagination {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
+  listCbed: string;
+  listDetal: string;
+  page: number;
+  searchString: string;
+}
+
 import { IzdType, sortState } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 
@@ -23,7 +35,10 @@ export const useDetalStore = defineStore('detal', {
     allDetalCount: state => state._detalCount
   },
   actions: {
-    async getAllDetalPagination(data) {
+    async getAllDetalPagination(
+      data: IGetAllDetalPagination,
+      deleteOlds = false
+    ): Promise<boolean> {
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {
@@ -35,7 +50,11 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addDetalPagination(result);
+      if(deleteOlds){
+        this.setDetalPagination(result)
+      } else {
+        this.addDetalPagination(result);
+      }
       return result;
     },
     async checkDesignationUniq(designation: string) {
@@ -124,8 +143,14 @@ export const useDetalStore = defineStore('detal', {
       const res = await Req(`api/detal/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+          return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      const result = await res.json();
       this.deleteDetalById(id);
+      return result;
     },
     async fetchUpdateDetal(data) {
       const res = await Req(`api/detal/update`, {
@@ -294,6 +319,10 @@ export const useDetalStore = defineStore('detal', {
     },
     addDetalPagination(res) {
       this._detal = this._detal.concat(res.rows);
+      this._detalCount = res.rows.length ? res.count : 0;
+    },
+    setDetalPagination(res) {
+      this._detal = res.rows;
       this._detalCount = res.rows.length ? res.count : 0;
     },
     getAllDetalByProduct(product) {

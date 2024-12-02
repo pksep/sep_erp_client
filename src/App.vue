@@ -19,7 +19,6 @@
             <Loader />
           </template>
         </Suspense>
-        <Chat />
       </div>
     </div>
     <div v-if="!state.renderApplication">
@@ -31,7 +30,6 @@
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav';
-import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive, ref, watch } from 'vue';
@@ -87,6 +85,7 @@ const unAuth = () => authStore.unAuth();
   display: flex;
   gap: 10px;
 }
+
 body {
   margin: 0px;
   background-color: #f8f9fd;

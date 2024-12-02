@@ -1,3 +1,5 @@
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+
 export interface IModalBaseProductAllProps {
   enum: string;
   selectIsMany?: boolean;
@@ -24,4 +26,7 @@ export interface IModalProductListProps {
 
 export interface ITableProductProps {
   width?: string;
+  filterParams?: IStateFilterProduct;
 }
+
+export interface IStateFilterProduct extends IFilterBaseDetal {}

@@ -1267,13 +1267,10 @@ textarea {
   padding: 5px !important;
 }
 
-table.table-yui-kit {
-    border: none;
-    width: initial;
-    table-layout: fixed;
-    margin-top: 0;
-}
-
 .button-yui-kit.small {
   padding: 11.5px 13px;
+}
+
+.icon-yui-kit > .active  {
+     color: inherit;
 }

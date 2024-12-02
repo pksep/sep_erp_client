@@ -79,28 +79,23 @@ button.filters__btn {
   --color-text: #181818;
   --base-border: #dedede;
   --active: var(--blue1);
+  cursor: pointer;
   background-color: var(--white);
   color: var(--color-text);
-  border: 1px solid var(--base-border);
+  border: 1px solid;
+  border-color: var(--base-border);
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   border-radius: 15px;
+  outline: 0;
   height: inherit;
   font-size: 14px;
   padding: 8px 10px;
-  &:disabled {
-    --disabled-background: var(--grey1);
-    --disabled-color: #a6a3ad;
-    background-color: var(--disabled-background);
-    color: var(--disabled-color);
-    cursor: default;
+  &:hover {
+    border-color: var(--active);
   }
-  &:not(:disabled) {
-    &:hover {
-      border-color: var(--active);
-    }
-    &.active {
-      color: var(--active);
-      border-color: var(--active);
-    }
+  &.active {
+    color: var(--active);
+    border-color: var(--active);
   }
 }
 </style>

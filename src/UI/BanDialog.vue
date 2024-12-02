@@ -7,13 +7,11 @@
   >
     <h3 class="dialog-ban__title">Архив</h3>
     <span class="dialog-ban__text">
-      Вы уверены, что хотите перенести в архив "{{ props.name }}"?
+      Вы уверены, что хотите {{ state.actionWord }} "{{ props.name }}"?
     </span>
     <div class="dialog-ban__buttons">
-      <YButton type="secondary" @click="state.banDialogOpen = false">
-        Нет
-      </YButton>
-      <YButton type="primary" @click="ban"> Да </YButton>
+      <YButton size="small" type="secondary" @click="cancel"> Нет </YButton>
+      <YButton size="small" type="primary" @click="ban"> Да </YButton>
     </div>
   </YDialog>
 </template>
@@ -22,14 +20,16 @@
 import { reactive, watch } from 'vue';
 import type { IBanDialogProps } from './interfaces/interfaces';
 
-const emits = defineEmits(['ban']);
+const emits = defineEmits(['ban', 'cancel']);
 
 const props = withDefaults(defineProps<IBanDialogProps>(), {
-  dialogOpen: false
+  dialogOpen: false,
+  actionWord: 'перенести в архив'
 });
 
 const state = reactive({
-  banDialogOpen: false
+  banDialogOpen: false,
+  actionWord: props.actionWord
 });
 
 watch(
@@ -38,6 +38,18 @@ watch(
     state.banDialogOpen = props.dialogOpen;
   }
 );
+
+watch(
+  () => props.actionWord,
+  () => {
+    state.actionWord = props.actionWord;
+  }
+);
+
+const cancel = (): void => {
+  state.banDialogOpen = false;
+  emits('cancel', state.banDialogOpen);
+};
 
 const ban = (): void => {
   emits('ban');

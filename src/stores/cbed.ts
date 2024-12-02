@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
+import { showMessage } from '@/utils';
 import {
   GetIncludeCbedDto,
   GetOneCbedDto,
@@ -41,7 +42,7 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getAllCbedPagination(data) {
+    async getAllCbedPagination(data, deleteOlds = false) {
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
@@ -53,7 +54,11 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllCbedPagination(result);
+      if(deleteOlds){
+        this.setCbedPagination(result)
+      } else {
+        this.addAllCbedPagination(result);
+      }
       return result;
     },
     async getCbedRemains(data: GetRemainsCbedDto) {
@@ -174,8 +179,12 @@ export const useCbedStore = defineStore('cbed', {
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+        return false;
+      }
       this.deleteCbedByIdMutation(id);
+      showMessage('', 'Файл успешно перенесён в архив', 's');
     },
     /**
      *  Получаем тех процесс и отсортированные операции
@@ -229,7 +238,7 @@ export const useCbedStore = defineStore('cbed', {
       return await res.json();
     },
     /**
-     * 
+     *
      * @param {*} data : {
         cbed_id: number;
         is_appended_materials?: boolean;
@@ -301,6 +310,10 @@ export const useCbedStore = defineStore('cbed', {
     addAllCbedPagination(cbed: IpaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.rows.length ? cbed.count : 0;
+    },
+    setCbedPagination(res: IpaginationReturnData) {
+      this._cbed = res.rows;
+      this._cbedCount = res.rows.length ? res.count : 0;
     },
     updateCbedMutation(cbed) {
       this._cbed = this._cbed.map(el => {
