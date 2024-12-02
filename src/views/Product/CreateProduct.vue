@@ -95,48 +95,24 @@
                       <td>
                         <input
                           type="text"
-                          :value="par.name"
                           class="inputs-small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'name',
-                                inx
-                              )
-                          "
+                          v-model="state.obj.parametrs[inx]['name']"
                         />
                       </td>
                       <td>
                         <input
                           type="text"
-                          :value="par.ez"
                           style="width: 50px; text-align: center"
                           class="inputs-small small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'ez',
-                                inx
-                              )
-                          "
+                          v-model="state.obj.parametrs[inx]['ez']"
                         />
                       </td>
                       <td>
                         <input
                           type="text"
-                          :value="par.znach"
                           style="width: 50px; text-align: center"
                           class="inputs-small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'znach',
-                                inx
-                              )
-                          "
+                          v-model="state.obj.parametrs[inx]['znach']"
                         />
                       </td>
                     </tr>
@@ -230,53 +206,29 @@
                 class="tr_haracteristic td-row"
                 v-for="(har, inx) in state.obj.characteristic"
                 :key="inx"
-                @click="state.selectHaracteristic = { har, inx }"
+                @click="state.selectCharacteristic = { har, inx }"
               >
                 <td>
                   <input
                     type="text"
-                    :value="har.name"
                     class="inputs-small"
-                    @change="
-                      e =>
-                        changeHaracteristic(
-                          (e.target as HTMLInputElement).value,
-                          'name',
-                          inx
-                        )
-                    "
+                    v-model="state.obj.characteristic[inx]['name']"
                   />
                 </td>
                 <td>
                   <input
                     type="text"
-                    :value="har.ez"
                     style="width: 50px; text-align: center"
                     class="inputs-small small"
-                    @change="
-                      e =>
-                        changeHaracteristic(
-                          (e.target as HTMLInputElement).value,
-                          'ez',
-                          inx
-                        )
-                    "
+                    v-model="state.obj.characteristic[inx]['ez']"
                   />
                 </td>
                 <td>
                   <input
                     type="text"
-                    :value="har.znach"
                     style="width: 50px; text-align: center"
                     class="inputs-small"
-                    @change="
-                      e =>
-                        changeHaracteristic(
-                          (e.target as HTMLInputElement).value,
-                          'znach',
-                          inx
-                        )
-                    "
+                    v-model="state.obj.characteristic[inx]['znach']"
                   />
                 </td>
               </tr>
@@ -362,7 +314,7 @@ const state = reactive({
 
   listMaterials: [],
 
-  selectHaracteristic: null,
+  selectCharacteristic: null,
   selectParametrs: null,
   instanMaterial: null,
   variableDensity: 0,
@@ -531,10 +483,10 @@ const addParametrs = () => {
 };
 
 const removeHaracteristic = () => {
-  if (state.selectHaracteristic.inx < 2) return false;
-  if (state.selectHaracteristic) {
-    state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);
-    state.selectHaracteristic = null;
+  if (state.selectCharacteristic.inx < 2) return false;
+  if (state.selectCharacteristic) {
+    state.obj.characteristic.splice(state.selectCharacteristic.inx, 1);
+    state.selectCharacteristic = null;
   }
 };
 
@@ -543,18 +495,6 @@ const removeParametrs = () => {
     state.obj.parametrs.splice(state.selectParametrs.inx, 1);
     state.selectParametrs = null;
   }
-};
-
-const changeHaracteristic = (val, inst, inx) => {
-  if (inst == 'name') state.obj.characteristic[inx].name = val;
-  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
-  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
-};
-
-const changeParametrs = (val, inst, inx) => {
-  if (inst == 'name') state.obj.parametrs[inx].name = val;
-  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
-  if (inst == 'znach') state.obj.parametrs[inx].znach = val;
 };
 
 const exit = () => {

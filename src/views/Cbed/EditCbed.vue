@@ -38,7 +38,7 @@
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
+              @unmount_material="unmountMaterial"
               :instanMaterial="state.instanMaterial"
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
@@ -89,7 +89,7 @@
           <div>
             <h3>Документы</h3>
             <div style="height: 50px">
-              <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+              <FileLoader :typeGetFile="'getfile'" @unmount="unmountFile" />
             </div>
             <div
               class="btn-control"
@@ -117,7 +117,7 @@
             :key="state.techProcessKey"
             :entity-type="IzdType.cbed"
             :entity-id="state.id"
-            @unmount="unmount_tech_process"
+            @unmount="unmountTechProcess"
             :techProcessID="state.techProcesses?.id"
           />
           <h3 class="link_h3">Себестоимость</h3>
@@ -171,48 +171,24 @@
               <td>
                 <input
                   type="text"
-                  :value="par.name"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeParametrs(
-                        (e.target as HTMLInputElement).value,
-                        'name',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.parametrs[inx]['name']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="par.ez"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
-                  @change="
-                    e =>
-                      changeParametrs(
-                        (e.target as HTMLInputElement).value,
-                        'ez',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.parametrs[inx]['ez']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="par.znach"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeParametrs(
-                        (e.target as HTMLInputElement).value,
-                        'znach',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.parametrs[inx]['znach']"
                 />
               </td>
             </tr>
@@ -245,48 +221,24 @@
               <td>
                 <input
                   type="text"
-                  :value="har.name"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeHaracteristic(
-                        (e.target as HTMLInputElement).value,
-                        'name',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.characteristic[inx]['name']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="har.ez"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
-                  @change="
-                    e =>
-                      changeHaracteristic(
-                        (e.target as HTMLInputElement).value,
-                        'ez',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.characteristic[inx]['ez']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="har.znach"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeHaracteristic(
-                        (e.target as HTMLInputElement).value,
-                        'znach',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.characteristic[inx]['znach']"
                 />
               </td>
             </tr>
@@ -330,7 +282,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFilemodal"
       :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
@@ -435,14 +387,14 @@ watch(
   }
 );
 
-const unmount_filemodal = res => {
+const unmountFilemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const unmount_tech_process = tp => {
+const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
   state.techProcesses = tp;
@@ -460,7 +412,7 @@ const unmount_tech_process = tp => {
   }
 };
 
-const file_unmount = e => {
+const unmountFile = e => {
   if (!e) return 0;
   state.formData = e.formData;
 
@@ -475,7 +427,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
@@ -623,18 +575,6 @@ const removeParametrs = () => {
     state.obj.parametrs.splice(state.selectParametrs.inx, 1);
     state.selectParametrs = null;
   }
-};
-
-const changeHaracteristic = (val, inst, inx) => {
-  if (inst == 'name') state.obj.characteristic[inx].name = val;
-  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
-  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
-};
-
-const changeParametrs = (val, inst, inx) => {
-  if (inst == 'name') state.obj.parametrs[inx].name = val;
-  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
-  if (inst == 'znach') state.obj.parametrs[inx].znach = val;
 };
 
 const showTechProcess = () => {
