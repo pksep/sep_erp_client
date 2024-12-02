@@ -8,7 +8,7 @@
           v-if="!isEmptyF(state.getOneSelectDetal)"
         >
           <h3 class="short-information__headings">
-            Краткая Информация о детали
+            Краткая информация о детали
           </h3>
           <div class="short-information__information">
             <span class="short-information__information-title"

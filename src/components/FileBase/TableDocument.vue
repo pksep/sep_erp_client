@@ -1,6 +1,6 @@
 <template>
   <div class="table-document" v-if="props.documents && props.documents.length">
-    <h4 class="table-document__title">{{ props.title }}</h4>
+    <h4 class="table-document__title" v-if="props.title">{{ props.title }}</h4>
     <div class="table-yui-kit__border">
       <table class="table-yui-kit">
         <thead>
@@ -191,7 +191,6 @@ onMounted(async () => {
 <style scoped>
 div.table-yui-kit__border {
   margin-bottom: 0px;
-  width: 31.5vw;
   overflow-x: hidden;
 }
 table.table-yui-kit {

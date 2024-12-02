@@ -8,7 +8,7 @@
           v-if="state.inventary && state.inventary.name"
         >
           <h3 class="short-information__headings">
-            Краткая Информация о технике и инвентаре
+            Краткая информация о технике и инвентаре
           </h3>
           <div class="short-information__information">
             <span class="short-information__information-title">

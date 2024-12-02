@@ -172,22 +172,18 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 <style scoped>
 .specification {
-  --padding-left: 15px;
-  --padding-right: 0px;
-  --margin: 15px 0 0;
   display: grid;
   justify-content: start;
   border-radius: 5px;
   background: var(--white);
-  padding-left: var(--padding-left);
-  padding-right: var(--padding-right);
+  padding-left: var(--padding-left, 15px);
+  padding-right: var(--padding-right, 0px);
   gap: 15px;
 }
 
 .specification__heading {
   font-size: 18px;
-  margin: 0;
-  margin: var(--margin);
+  margin: var(--margin, 15px 0 0);
 }
 
 .specification__btns {

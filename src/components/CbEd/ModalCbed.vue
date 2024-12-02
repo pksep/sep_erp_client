@@ -5,7 +5,7 @@
       <div :style="hiddens">
         <section class="short-information" v-if="state.selectedCbEd">
           <h3 class="short-information__headings">
-            Краткая Информация о Сборочной Единице
+            Краткая информация о Cборочной единице
           </h3>
           <div class="short-information__information">
             <span class="short-information__information-title"

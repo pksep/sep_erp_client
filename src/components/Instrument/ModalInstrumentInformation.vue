@@ -8,7 +8,7 @@
           v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
         >
           <h3 class="short-information__headings">
-            Краткая Информация об инструменте или оснастки
+            Краткая информация об инструменте или оснастке
           </h3>
           <div class="short-information__information">
             <span class="short-information__information-title">
@@ -80,14 +80,6 @@
               :value="state.getOneNameInstrument.description"
             />
           </div>
-          <Accessory :items="state.getOneNameInstrument" />
-          <YButton
-            class="short-information__btn-last"
-            disabled
-            size="small"
-            type="outline"
-            >Себестоимость</YButton
-          >
         </section>
       </div>
     </div>

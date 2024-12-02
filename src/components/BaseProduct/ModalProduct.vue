@@ -51,10 +51,10 @@
             v-if="state.selectedProduct.documents.length"
             :data="state.selectedProduct.documents"
             :key="state.selectedProduct.documents"
+            class="short-information__slider"
             ref="mediaSliderRef"
           />
           <TableDocument
-            title=""
             :documents="state.selectedProduct.documents"
             :key="state.selectedProduct.id"
             class="short-information__document"
