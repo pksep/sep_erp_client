@@ -82,7 +82,7 @@ const state = reactive({
   loader: false,
   page: 1,
   searchString: '',
-  isTableScrolling: false,
+  isTableScrolling: false
 });
 
 const scroll = ref<HTMLElement | null>(null);
@@ -98,7 +98,7 @@ const {
   materialId
 } = toRefs(props);
 
-const isActiveRow = (mat: any) => {
+const isActiveRow = (mat: any): boolean => {
   return computed(() => {
     if (
       type.value === MaterialEntitiesTypes.materialType &&
@@ -114,9 +114,7 @@ const isActiveRow = (mat: any) => {
       return mat.id === subtypeMaterialId.value;
     }
 
-    if (
-      type.value === MaterialEntitiesTypes.material
-    ) {
+    if (type.value === MaterialEntitiesTypes.material) {
       return mat.id === materialId.value;
     }
 
@@ -162,10 +160,7 @@ watch(typeMaterialId, async (newValue, oldValue) => {
 });
 
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (
-    newValue !== oldValue &&
-    type.value === MaterialEntitiesTypes.material
-  ) {
+  if (newValue !== oldValue && type.value === MaterialEntitiesTypes.material) {
     clearPaginationData();
     await updateData();
   }

@@ -1,5 +1,5 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own/>
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
   <div class="material-switch">
     <YSwitch
       class="material-switch__block"
@@ -238,7 +238,11 @@ const change = async (parametrs: {
 
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
     state.isDisabled = false;
-    state.selectEntities.typeId = state.selectEntities.typeId === parametrs.id && !state.selectEntities.subTypeId ? null : parametrs.id;
+    state.selectEntities.typeId =
+      state.selectEntities.typeId === parametrs.id &&
+      !state.selectEntities.subTypeId
+        ? null
+        : parametrs.id;
     state.selectEntities.subTypeId = null;
     state.selectEntities.materialId = null;
     emits(
@@ -249,7 +253,11 @@ const change = async (parametrs: {
   }
   if (parametrs.type === MaterialEntitiesTypes.materialSubType) {
     state.isDisabled = true;
-    state.selectEntities.subTypeId = state.selectEntities.subTypeId === parametrs.id && !state.selectEntities.materialId ? null : parametrs.id;
+    state.selectEntities.subTypeId =
+      state.selectEntities.subTypeId === parametrs.id &&
+      !state.selectEntities.materialId
+        ? null
+        : parametrs.id;
     state.selectEntities.materialId = null;
     emits(
       'set',

@@ -87,7 +87,9 @@ export interface IPaginationTableProps {
   count?: number;
   instans?: number;
   subTypeId?: number | null;
+  baseId?: number | null;
   typeId?: number | null;
+  enityTypes?: any;
 }
 
 export interface IQuickFilterProps {

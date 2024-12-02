@@ -117,9 +117,9 @@ const edit = (): void => {
           state.typeObject = type;
           return;
         case MaterialEntitiesTypes.subType:
-            state.typeOpenModal = 'edit';
-            state.typeObject = type;
-            return;
+          state.typeOpenModal = 'edit';
+          state.typeObject = type;
+          return;
         case MaterialEntitiesTypes.material:
           router.push({ path: `/material/add/edit/${item.id}` });
           break;

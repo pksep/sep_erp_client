@@ -26,13 +26,14 @@
         <tbody v-else>
           <tr
             v-for="item in props.items"
-            :class="`table-yui-kit__tr ${item?.ban ? 'ban' : ''}`"
+            :class="[
+              'table-yui-kit__tr',
+              { active: isActiveRow(mat, props.entityTypes).value },
+              { passive: isPassiveRow(mat).value },
+              { ban: item?.ban }
+            ]"
             :key="item"
-            @click="
-              e => {
-                clickItem(e.target.parentElement, item);
-              }
-            "
+            @click="() => handleClick(mat, type)"
           >
             <td class="table-yui-kit__td">
               {{ item.name }}
@@ -48,7 +49,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, computed, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 
@@ -83,12 +84,9 @@ const state = reactive({
   filterByAttention: false,
   filtereByOwn: false,
   filterByTime: false,
-  activeId: null,
   typeIdFromProps: null,
   subtypeIdFromProps: null
 });
-
-const selectedTdElement = ref<HTMLElement | null>(null);
 
 const scrollToTop = (): void => {
   if (!scroll.value) return;
@@ -100,7 +98,6 @@ watch(
   async (newValue, oldValue) => {
     if (newValue !== oldValue) {
       clearPaginationData();
-      state.activeId = null;
       await updateData();
     }
   }
@@ -111,7 +108,6 @@ watch(
     if (newValue !== oldValue && !props.isTypeTable && newValue !== null) {
       state.typeIdFromProps = newValue;
       state.subtypeIdFromProps = null;
-      state.activeId = null;
       clearPaginationData();
       await updateData();
     }
@@ -122,32 +118,50 @@ watch(
   async (newValue, oldValue) => {
     if (newValue !== oldValue && props.isMainTable && newValue !== null) {
       state.subtypeIdFromProps = newValue;
-      state.activeId = null;
       clearPaginationData();
       await updateData();
     }
   }
 );
 
-const changeTdActive = (type, entities) => {
-  if (selectedTdElement.value == null) return;
-  if (props.type != type) {
-    selectedTdElement.value.classList.replace('active', 'passive');
-  } else {
-    selectedTdElement.value.classList.add('active');
-  }
-  if (
-    Object.keys(entities).indexOf(props.type) >
-    Object.keys(entities).indexOf(type)
-  ) {
-    selectedTdElement.value?.classList.remove('passive');
-  }
+const isActiveRow = (mat: any, entityTypes) => {
+  return computed(() => {
+    Object.values(entityTypes).map(entity => {
+      if (props.type === entity) {
+        if (!state.subTypeId) {
+          return mat.id === state.typeId;
+        } else if (!state.baseId) {
+          return mat.id === state.subtypeId;
+        } else {
+          return mat.id === state.baseId;
+        }
+      }
+    });
+    return false;
+  });
 };
 
+/*
+const isPassiveRow = (mat: any) => {
+  return computed(() => {
+    if (
+      type.value === MaterialEntitiesTypes.materialType &&
+      subtypeMaterialId.value
+    ) {
+      return mat.id === typeMaterialId.value;
+    }
+    if (
+      type.value === MaterialEntitiesTypes.materialSubType &&
+      materialId.value
+    ) {
+      return mat.id === subtypeMaterialId.value;
+    }
+    return false;
+  });
+};
+*/
+
 const clickItem = (e, item) => {
-  selectedTdElement.value?.classList.remove('active');
-  selectedTdElement.value?.classList.remove('passive');
-  selectedTdElement.value = e;
   emit('change', {
     id: item.id,
     type: props.type
@@ -156,8 +170,6 @@ const clickItem = (e, item) => {
 
 const clearFilters = async () => {
   state.loader = true;
-  state.subtypeIdFromProps = null;
-  state.typeIdFromProps = null;
   clearPaginationData();
   await updateData();
   state.loader = false;
@@ -172,7 +184,6 @@ const clearPaginationData = () => {
 
 const keySearch = async key => {
   clearPaginationData();
-  state.activeId = null;
   state.searchString = String(key);
   await updateData();
 };
@@ -221,8 +232,7 @@ onMounted(async () => {
 });
 
 defineExpose({
-  clearFilters,
-  changeTdActive
+  clearFilters
 });
 </script>
 

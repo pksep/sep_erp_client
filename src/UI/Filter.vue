@@ -86,15 +86,17 @@ button.filters__btn {
   height: inherit;
   font-size: 14px;
   padding: 8px 10px;
-  &:disabled{
-    --disabled-background: #F5F5F5;
-    --disabled-color: #A6A3AD;
+  &:disabled {
+    --disabled-background: var(--grey1);
+    --disabled-color: #a6a3ad;
     background-color: var(--disabled-background);
     color: var(--disabled-color);
     cursor: default;
   }
-  &:not(:disabled){
-    &:hover,
+  &:not(:disabled) {
+    &:hover {
+      border-color: var(--active);
+    }
     &.active {
       color: var(--active);
       border-color: var(--active);

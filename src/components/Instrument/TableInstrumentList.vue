@@ -12,11 +12,13 @@
       ref="typeInstrumentRef"
       :items="state.allTypeInstrument"
       :count="state.allTypeInstrumentCount"
-      :subTypeId="state.selectEntities.subTypeId"
-      :typeId="state.selectEntities.typeId"
+      :type-id="state.selectEntities.typeId"
+      :base-id="state.selectEntities.instrumentId"
       :instans="state.instanceType"
       title="Тип (инструмента или оснастки)"
       :type="InstrumentEntitiesTypes.instrumentType"
+      :entityTypes="InstrumentEntitiesTypes"
+      :sub-type-id="state.selectEntities.subTypeId"
       :isTypeTable="true"
       :store="instrumentStore"
       @pagination-function="paginationFunction.type"
@@ -27,8 +29,10 @@
       ref="subtypeInstrumentRef"
       :items="state.allSubtypeInstrument"
       :count="state.allSubtypeInstrumentCount"
+      :entityTypes="InstrumentEntitiesTypes"
       :subTypeId="state.selectEntities.subTypeId"
       :typeId="state.selectEntities.typeId"
+      :base-id="state.selectEntities.instrumentId"
       :instans="state.instanceType"
       title="Подтип"
       :type="InstrumentEntitiesTypes.instrumentSubType"
@@ -43,6 +47,7 @@
       :items="state.allInstruments"
       :count="state.allInstrumentCount"
       :subTypeId="state.selectEntities.subTypeId"
+      :entityTypes="InstrumentEntitiesTypes"
       :typeId="state.selectEntities.typeId"
       :instans="state.instanceType"
       :isMainTable="true"
@@ -119,11 +124,23 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   state.isDisabled = !state.isDisabled;
   if (parametrs.type === InstrumentEntitiesTypes.instrumentType) {
     state.selectEntities.typeId = parametrs.id;
+    state.selectEntities.subTypeId = null;
+    state.selectEntities.instrumentId = null;
     state.isDisabled = false;
+    emits(
+      'set',
+      state.selectEntities.typeId,
+      InstrumentEntitiesTypes.instrumentType
+    );
   }
 
   if (parametrs.type === InstrumentEntitiesTypes.instrumentSubType) {
-    state.selectEntities.subTypeId = parametrs.id;
+    state.selectEntities.subTypeId =
+      state.selectEntities.subTypeId === parametrs.id &&
+      !state.selectEntities.materialId
+        ? null
+        : parametrs.id;
+    state.selectEntities.materialId = null;
     state.isDisabled = false;
   }
 
@@ -135,15 +152,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.loader = false;
   }
 
-  typeInstrumentRef.value.changeTdActive(
-    parametrs.type,
-    InstrumentEntitiesTypes
-  );
-  subtypeInstrumentRef.value.changeTdActive(
-    parametrs.type,
-    InstrumentEntitiesTypes
-  );
-  instrumentRef.value.changeTdActive(parametrs.type, InstrumentEntitiesTypes);
   state.loader = false;
 };
 
