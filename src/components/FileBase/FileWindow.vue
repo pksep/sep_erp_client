@@ -18,13 +18,16 @@
       />
     </div>
 
-    <div class="file-window__table" @scroll="callPagination" ref="scroll">
+    <div class="file-window__table-wrapper">
       <Tables
+        ref="refScroll"
+        class="file-window__table"
         :documents="state.filesByParams"
         search_data=""
         @push-file="getFilesToClick"
         @db-push-file="dbPushFile"
         @key-search="keySearch"
+        @scroll="e => nextTick(() => callPagination(e))"
       />
     </div>
 
@@ -34,7 +37,7 @@
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, nextTick } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import {
   filterOptions,
@@ -77,11 +80,11 @@ const state = reactive({
 });
 
 const allFilesLink = ref();
-const scroll = ref(null);
+const refScroll = ref(null);
 
 const scrollToTop = (): void => {
   if (!scroll.value) return;
-  scroll.value.scrollTop = 1;
+  refScroll.value.scrollTop = 1;
 };
 
 const getFilesToClick = file => {
@@ -151,26 +154,28 @@ const keySearch = async (str: string): Promise<void> => {
   state.loader = false;
 };
 
-const paginationFetch = async (): Promise<void> => {
-  if (scroll.value?.scrollTop > 100) {
-    state.loader = true;
-    state.currentPage++;
-    const res = await fetchFiles(state.filterOptions);
-    state.loader = false;
-    return res;
-  }
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage++;
+  const res = await fetchFiles(state.filterOptions);
+  state.loader = false;
+  return res;
 };
 
 const callPagination = (event: Event): void => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.filesByParamsCount,
-    allFilesLength: state.filesByParams.length,
-    state: state,
-    scrollElement: '.file-window__table',
-    el: document
-  });
+  if (refScroll.value.scrollTop > 0) {
+    state.loader = true;
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: state.filesByParamsCount,
+      allFilesLength: state.filesByParams.length,
+      state: state,
+      scrollElement: '.file-window__table',
+      el: document
+    });
+    state.loader = false;
+  }
 };
 
 onMounted(async (): Promise<void> => {
@@ -183,7 +188,7 @@ onMounted(async (): Promise<void> => {
 </script>
 
 <style scoped>
-.file-window__table {
+.file-window__table-wrapper {
   display: grid;
   justify-items: center;
   align-items: center;

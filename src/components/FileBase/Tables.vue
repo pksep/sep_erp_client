@@ -86,7 +86,6 @@ table.table-yui-kit {
   table-layout: fixed;
   border: none;
   width: 100%;
-  height: 51vh;
 }
 
 div.table-yui-kit__border {
