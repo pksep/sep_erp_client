@@ -33,7 +33,6 @@
           </div>
         </div>
       </div>
-
       <div
         v-for="yIndex in props.items?.length"
         :key="`${yIndex}-y`"
@@ -67,7 +66,7 @@
               :checked="showOrHiddenTh(`xth${yIndex}`)"
               @change="thToggleShow(`xth${yIndex}`)"
             />
-            №{{ props.items[0]?.cells?.length + 1 - yIndex }}
+            №{{ props.items?.length + 1 - yIndex }}
           </div>
 
           <div class="qr_block" v-show="xIndex !== 1">

@@ -223,6 +223,7 @@
                       Потребность для текущей комплектации
                     </p>
                   </th>
+                  <th rowspan="2">Скомплектованные наборы</th>
                   <th rowspan="2">Дефицит по комплектации</th>
                   <th rowspan="2">Общая потребность на склад</th>
                   <th rowspan="2">Общий дефицит</th>
@@ -286,6 +287,17 @@
                   <td class="center">{{ cbed.kolForIzd * state.me_kolvo }}</td>
                   <!-- Потребность -->
                   <td class="center">
+                    <router-link
+                      :to="{ path: `/complect_kit/${cbed.assemble.id}` }"
+                      target="_blank"
+                    >
+                      <span class="href">
+                        {{ cbed?.assemble?.collected || 0 }}
+                      </span>
+                    </router-link>
+                  </td>
+                  <!-- Скомплектованные наборы -->
+                  <td class="center">
                     {{
                       returnDeficit(
                         cbed.kolForIzd * state.me_kolvo,
@@ -315,7 +327,7 @@
                   </td>
                   <!-- Свободное кол-во -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(cbed.id, ActionObjectTypes.cbed);
@@ -354,7 +366,7 @@
                     v-if="cbed.assemble.precentCreated >= 100"
                     :class="'success_operation tooltip center'"
                   >
-                    <span>{{ cbed.assemble.precentCreated }}</span>
+                    <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <td v-else :class="'work_operation tooltip center'">
                     <span>{{ precentWorks(cbed.assemble) }}</span>
@@ -514,7 +526,7 @@
                   </td>
                   <!-- Свободное кол-во -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(det.id, ActionObjectTypes.detal);
@@ -643,7 +655,7 @@
                   </td>
                   <!-- Общий дефицит -->
                   <td
-                    class="center"
+                    class="center href"
                     @click="
                       () => {
                         openRevisionPage(mat.id, ActionObjectTypes.material);
@@ -834,14 +846,14 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalOperationPathMetaloworking
-      @unmount="unmount_operation_path_metal"
-      :metaloworkingId="state.metal_props.id"
-      v-if="state.metal_props"
+      @unmount="unmountOperationPathMo"
+      :metaloworkingId="state.metalProps.id"
+      v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
     />
 
     <ModalOperationPath
-      @unmount="unmount_operation_path"
+      @unmount="unmountOperationPath"
       :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
@@ -884,6 +896,7 @@
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
+
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
       :key="state.keyAddWaybill"
@@ -897,6 +910,7 @@
         }
       "
     />
+
     <ModalComing
       :parent-data="{
         parentId: state.ass.cbed_id,
@@ -906,7 +920,7 @@
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
-      @unmount="unmount_waybill"
+      @unmount="unmountWaybill"
     />
     <ModalNeedShipmentsToSclad
       :id="state.select_izd?.id"
@@ -997,7 +1011,7 @@ const state = reactive({
 
   detalKolIzd: [],
 
-  metal_props: null,
+  metalProps: null,
   assembly_props: null,
   keyOperationPathMetall: random(1, 999),
   keyOperationPathAssembly: random(1, 999),
@@ -1081,12 +1095,13 @@ watch(
   }
 );
 
-const unmount_operation_path_metal = async metall => {
+const unmountOperationPathMo = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
   }
 };
-const unmount_operation_path = async assemble => {
+
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -1114,11 +1129,17 @@ const getComplectEntity = async () => {
   state.ass.material = data.material;
 };
 
-const unmount_waybill = async data => {
+const unmountWaybill = async data => {
   if (!data) return;
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
-  await getComplectEntity();
+  // Необходима пауза, так как на сервере не успевают обновиться дефициты
+  state.loader = true;
+  await setTimeout(async () => {
+    showMessage('', 'Обновление данных', 's');
+    await getComplectEntity();
+  }, 2000);
+  state.loader = false;
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
@@ -1178,7 +1199,7 @@ const openOperationPathMetall = (detal: any): void => {
   if (!metal?.tech_process?.operations)
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
-  state.metal_props = metal;
+  state.metalProps = metal;
   state.keyOperationPathMetall = random(1, 999);
 };
 
@@ -1256,7 +1277,7 @@ const openCbed = (cbed, type_open = 'information') => {
   if (type_open == 'information') {
     state.parametrs_cbed = cbed.id;
     state.cbedModalKey = random(1, 999);
-  } else if (cbed?.assemble.length) {
+  } else if (cbed?.assemble) {
     state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
     state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;

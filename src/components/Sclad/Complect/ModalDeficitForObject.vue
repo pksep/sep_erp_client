@@ -26,9 +26,11 @@
                   <th class="th_black">Обозначение сборки</th>
                   <th class="th_black">Наименование сборки</th>
                   <th class="th_black">Дата отгрузки</th>
+                  <th class="th_black">Заказано</th>
+                  <th class="th_black">Собрано наборов</th>
                   <th class="th_black">
                     Необходимое кол-во <br />
-                    (с учетом)
+                    наборов
                   </th>
                 </tr>
               </thead>
@@ -57,6 +59,24 @@
                     }}
                   </td>
                   <td class="center">
+                    {{
+                      moreMinusNum(
+                        state.assembly?.kolvo_shipments -
+                          state.assembly?.kolvo_create
+                      )
+                    }}
+                  </td>
+                  <td class="center">
+                    <router-link
+                      :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                      target="_blank"
+                    >
+                      <strong class="href">{{
+                        state.assembly?.collected
+                      }}</strong>
+                    </router-link>
+                  </td>
+                  <td class="center">
                     {{ leftToDoIzd() }}
                   </td>
                 </tr>
@@ -71,12 +91,14 @@
               <tr class="fixed_table">
                 <th class="th_black" rowspan="2">Обозначение</th>
                 <th class="th_black" rowspan="2">Наименование</th>
-                <th class="th_black" rowspan="2">Ед.</th>
+                <th class="th_black" rowspan="2">ЕИ</th>
                 <th class="th_black" rowspan="2">Кол-во на ед.</th>
                 <th class="th_black" rowspan="2">Потребность</th>
-                <th class="th_black" rowspan="2">Собрано наборов родителя</th>
+                <th class="th_black" rowspan="2">Дефицит по Родителю</th>
                 <th class="th_black" rowspan="2">Общая потребность на склад</th>
-                <th class="th_black" colspan="5">На складе</th>
+                <th class="th_black" rowspan="2">Общий дефицит</th>
+
+                <th class="th_black" colspan="4">На складе</th>
                 <th class="th_black" rowspan="2">Статус</th>
                 <th class="th_black" rowspan="2">Заказано на производстве</th>
                 <th class="th_black" rowspan="2">Операции</th>
@@ -85,12 +107,11 @@
               <tr>
                 <th>Свободное кол-во</th>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
               </tr>
               <tr v-if="state.izdel.cbs.length">
-                <td colspan="15" class="center">
+                <td colspan="16" class="center">
                   <h3>Сборки</h3>
                 </td>
               </tr>
@@ -118,23 +139,18 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
-                <td class="center" v-if="item?.collected && item.assemble?.id">
-                  <router-link
-                    v-if="item.assemble?.id"
-                    :to="{ path: `/complect_kit/${item.assemble?.id}` }"
-                    target="_blank"
-                  >
-                    <strong class="href">{{ item?.collected }}</strong>
-                  </router-link>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.cbed) }}
                 </td>
-                <th class="center" v-else>{{ item?.collected }}</th>
-                <!-- Собрано наборов родителя -->
+                <!-- Дефицит по Родителю -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
+                <td class="center">{{ item.deficit }}</td>
+                <!-- Общий дефицит -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
                 <td
-                  class="center"
+                  class="center href"
                   @click="
                     () => {
                       openRevisionPage(item.id, ActionObjectTypes.cbed);
@@ -144,10 +160,6 @@
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.cbed) }}
-                </td>
-                <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
                 <td class="center">-</td>
@@ -179,10 +191,11 @@
               </tr>
 
               <tr v-if="state.izdel.dets.length">
-                <td colspan="15" class="center">
+                <td colspan="16" class="center">
                   <h3>Детали</h3>
                 </td>
               </tr>
+
               <tr
                 v-for="item of state.izdel.dets"
                 :key="item?.id"
@@ -197,22 +210,19 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
-                <td class="center" v-if="item?.collected">
-                  <router-link
-                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                    target="_blank"
-                  >
-                    <strong class="href">{{ item?.collected }}</strong>
-                  </router-link>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.detal) }}
                 </td>
-                <th class="center" v-else>{{ item?.collected }}</th>
-                <!-- Собрано наборов родителя -->
+                <!-- Дефицит по Родителю -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
+                <td class="center">{{ item.deficit }}</td>
+                <!-- Общий дефицит -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
+
                 <td
-                  class="center"
+                  class="center href"
                   @click="
                     () => {
                       openRevisionPage(item.id, ActionObjectTypes.detal);
@@ -222,8 +232,6 @@
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">{{ getDeficit(item, 'detal') }}</td>
-                <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
                 <td class="center">-</td>
@@ -251,8 +259,9 @@
                 <td class="center">{{ getPrecentDone(item, 'detal') }}</td>
                 <!-- % Готовности -->
               </tr>
+
               <tr v-if="state.izdel.pds.length">
-                <td colspan="15" class="center">
+                <td colspan="16" class="center">
                   <h3>Покупные Детали</h3>
                 </td>
               </tr>
@@ -276,22 +285,18 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
-                <td class="center" v-if="item?.collected">
-                  <router-link
-                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                    target="_blank"
-                  >
-                    <strong class="href">{{ item?.collected }}</strong>
-                  </router-link>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
-                <th class="center" v-else>{{ item?.collected }}</th>
-                <!-- Собрано наборов родителя -->
+                <!-- Дефицит по Родителю -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
+                <td class="center">{{ item.deficit }}</td>
+                <!-- Общий дефицит -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
                 <td
-                  class="center"
+                  class="href center"
                   @click="
                     () => {
                       openRevisionPage(item.id, ActionObjectTypes.material);
@@ -324,10 +329,11 @@
               </tr>
 
               <tr v-if="state.izdel.mats.length">
-                <td colspan="15" class="center">
+                <td colspan="16" class="center">
                   <h3>Материалы</h3>
                 </td>
               </tr>
+
               <tr
                 v-for="item of state.izdel.mats"
                 :key="item?.id"
@@ -348,18 +354,14 @@
                 <!-- Кол-во на ед. -->
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
-                <td class="center" v-if="item?.collected">
-                  <router-link
-                    :to="{ path: `/complect_kit/${state.assembly.id}` }"
-                    target="_blank"
-                  >
-                    <strong class="href">{{ item?.collected }}</strong>
-                  </router-link>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
-                <th class="center" v-else>{{ item?.collected }}</th>
-                <!-- Собрано наборов родителя -->
+                <!-- Дефицит по Родителю -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
+                <td class="center">{{ item.deficit }}</td>
+                <!-- Общий дефицит -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
                 <td class="center">{{ item.quantity }}</td>
@@ -415,13 +417,13 @@
     </div>
 
     <ModalDetal
-      v-if="state.parametrs_detal"
-      :id="state.parametrs_detal"
+      v-if="state.parametrsDetal"
+      :id="state.parametrsDetal"
       :key="state.detalModalKey"
     />
     <ModalCbed
-      v-if="state.parametrs_cbed"
-      :id="state.parametrs_cbed"
+      v-if="state.parametrsCbed"
+      :id="state.parametrsCbed"
       :key="state.cbedModalKey"
     />
     <ModalDeficitForObject
@@ -451,16 +453,16 @@
       :key="state.keyDeepDeficitForObject"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmount_operation_path_metal"
-      :metaloworkingId="state.metal_props.id"
-      v-if="state.metal_props"
+      @unmount="unmountOperationPathMetal"
+      :metaloworkingId="state.metalProps.id"
+      v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
     />
 
     <ModalOperationPath
-      @unmount="unmount_operation_path"
-      :assembleId="state.assembly_props.id"
-      v-if="state.assembly_props"
+      @unmount="unmountOperationPath"
+      :assembleId="state.assemblyProps.id"
+      v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
     />
     <Loader v-if="state.loader" />
@@ -471,11 +473,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import {
-  moreMinusNum,
-  openInNewTab,
-  returnShipmentsDate
-} from '@sep-erp-server/zod-shared';
+import { openInNewTab, returnShipmentsDate } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -495,7 +493,7 @@ import { useScladStore } from '@/stores/sclad';
 import { useAssembleStore } from '@/stores/assemble';
 import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, moreMinusNum } from '@sep-erp-server/zod-shared';
 import {
   ActionObjectTypes,
   lessPlusNum,
@@ -524,9 +522,9 @@ const state = reactive({
   loader: true,
   prevIzdArray: [],
 
-  parametrs_detal: null,
+  parametrsDetal: null,
   detalModalKey: null,
-  parametrs_cbed: null,
+  parametrsCbed: null,
   cbedModalKey: null,
 
   selectAssemblyId: null,
@@ -534,8 +532,8 @@ const state = reactive({
   keyDefKomplectObjectChild: null,
   keyDeepDeficitForObject: null,
 
-  assembly_props: null,
-  metal_props: null,
+  assemblyProps: null,
+  metalProps: null,
   keyOperationPathMetall: null,
   keyOperationPathAssembly: null,
 
@@ -550,19 +548,19 @@ const state = reactive({
   })
 });
 
-const unmount_operation_path = async assemble => {
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
 
-const unmount_operation_path_metal = async metall => {
+const unmountOperationPathMetal = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
   }
 };
 
-const commonNeeds = ({ deficit_by_sclad }) => {
+const commonNeeds = ({ deficit_by_sclad }): number => {
   if (deficit_by_sclad === undefined) return 0;
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
@@ -718,11 +716,11 @@ const setObject = (obj, type) => {
   if (!obj.id) return;
 
   if (type === IzdType.detal) {
-    state.parametrs_detal = obj?.id;
+    state.parametrsDetal = obj?.id;
     state.detalModalKey = random(1, 999);
   }
   if (type === IzdType.cbed) {
-    state.parametrs_cbed = obj?.id;
+    state.parametrsCbed = obj?.id;
     state.cbedModalKey = random(1, 999);
   }
 };
@@ -734,9 +732,11 @@ const returnFirstDate = (shipments, znach_return = 1) => {
 /**
  * Отображает сколько осталось собрать с учетом уже собранных наборов
  */
-const leftToDoIzd = () => {
+const leftToDoIzd = (): number => {
   const leftToDesignation =
-    state.assembly?.kolvo_shipments - state.assembly?.collected;
+    state.assembly?.kolvo_shipments -
+    state.assembly?.kolvo_create -
+    state.assembly?.collected;
   return moreMinusNum(leftToDesignation);
 };
 
@@ -744,9 +744,9 @@ const freeQuantity = ({ quantity, in_kit }) => {
   return moreMinusNum(quantity - in_kit);
 };
 
-const falseStatus = () => 'Не заказано';
+const falseStatus = (): string => 'Не заказано';
 
-const trueStatus = () => 'Заказано';
+const trueStatus = (): string => 'Заказано';
 
 const morePlusNums = (nums: number) => lessPlusNum(nums);
 
@@ -817,7 +817,7 @@ const needs = item => {
   return commonNeedsResult < needToParent ? commonNeedsResult : needToParent;
 };
 
-const getDeficit = (item, type) => {
+const getDeficit = (item: any, type: ActionObjectTypes): number => {
   let part_count = freeQuantity(item) + (item?.collected || 0);
   if (type !== ActionObjectTypes.cbed)
     part_count = part_count * item.count_to_obj;
@@ -833,7 +833,7 @@ const openOperationPathAssembly = async cbed => {
   if (assemble?.cbed?.techProcesses)
     assemble.tech_process = assemble.cbed.techProcesses;
 
-  state.assembly_props = assemble;
+  state.assemblyProps = assemble;
   state.keyOperationPathAssembly = random(1, 999);
 };
 
@@ -845,7 +845,7 @@ const openOperationPathMetall = async detal => {
   if (metaloworking?.detal?.techProcesses)
     metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-  state.metal_props = metaloworking;
+  state.metalProps = metaloworking;
   state.keyOperationPathMetall = random(1, 999);
 };
 

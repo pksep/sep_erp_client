@@ -10,7 +10,7 @@
           <th>Заказ</th>
           <th>Артикул изделия</th>
           <th>Наименование изделия</th>
-          <th style="width: 100px; word-break: break-all" id="complect">
+          <th style="width: 100px" id="complect">
             Комплектация/особенности заказа
           </th>
           <th>Кол-во, шт.</th>
@@ -101,6 +101,7 @@
           >
             {{ shipments?.lvl_complectation + '%' }}
           </th>
+          <!-- Ур. комплектации -->
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
@@ -345,9 +346,11 @@ const openWaybillModal = async shipments => {
     id: productId,
     type_izd: IzdType.product
   });
+  state.loader = false;
+  if (!assembly)
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.keyAddWaybill = random(1, 999);
   state.selectedAss = assembly;
-  state.loader = false;
 };
 
 const shipmentsModal = () => {
@@ -486,13 +489,15 @@ defineExpose({
 .osob * {
   margin: 0px;
 }
+
 .scroll-table {
   height: 90vh;
   max-height: 1000px;
-  overflow-y: scroll;
+  overflow: scroll;
   direction: ltr;
   width: 100%;
 }
+
 .fixed_table_85 {
   position: sticky;
   top: 0px;
