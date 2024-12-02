@@ -223,6 +223,7 @@
                       Потребность для текущей комплектации
                     </p>
                   </th>
+                  <th rowspan="2">Скомплектованные наборы</th>
                   <th rowspan="2">Дефицит по комплектации</th>
                   <th rowspan="2">Общая потребность на склад</th>
                   <th rowspan="2">Общий дефицит</th>
@@ -285,6 +286,17 @@
                   <td class="center">{{ cbed.kolForIzd }}</td>
                   <td class="center">{{ cbed.kolForIzd * state.me_kolvo }}</td>
                   <!-- Потребность -->
+                  <td class="center">
+                    <router-link
+                      :to="{ path: `/complect_kit/${cbed.assemble.id}` }"
+                      target="_blank"
+                    >
+                      <span class="href">
+                        {{ cbed?.assemble?.collected || 0 }}
+                      </span>
+                    </router-link>
+                  </td>
+                  <!-- Скомплектованные наборы -->
                   <td class="center">
                     {{
                       returnDeficit(
