@@ -14,9 +14,9 @@
     >
       <template v-slot:header>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="20%">Обозначение</th>
+          <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
           <th class="table-yui-kit__th colored" width="20%">Артикул</th>
-          <th class="table-yui-kit__th colored" width="60%">Наименование</th>
+          <th class="table-yui-kit__th colored" width="55%">Наименование</th>
         </tr>
       </template>
       <template v-slot:table-body>
