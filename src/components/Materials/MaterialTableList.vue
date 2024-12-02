@@ -79,8 +79,8 @@
       />
     </div>
     <ModalMaterialInformation
-      v-if="state.material"
-      :id="state.material.id"
+      v-if="state.showModal"
+      :id="Number(state.material.id)"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <Loader v-if="state.loader" />
@@ -94,7 +94,6 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
-import { showMessage } from '@/utils/';
 
 const materialStore = useMaterialStore();
 
@@ -106,6 +105,7 @@ const emit = defineEmits(['set_material', 'unmount_db_click']);
 const state = reactive({
   instansLet: props.defaultInstans,
   loader: false,
+  showModal: false,
   material: null,
   itemFiles: null,
   subtypeMaterialId: null,
@@ -165,6 +165,7 @@ const clearTypeMaterial = () => {
  */
 const clickMat = async (mat, type) => {
   state.loader = true;
+  state.showModal = true
 
   if (type === 'typeMaterial') {
     if (state.typeMaterialId === mat.id) {
@@ -212,10 +213,8 @@ const clickMat = async (mat, type) => {
 
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
-        state.keyWhenModalGenerateFileOpen = random(10, 999);
-      } else {
-        showMessage('', 'Нет документов', 'w');
       }
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
       emit('set_material', state.material);
     }
   }

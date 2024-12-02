@@ -1,5 +1,5 @@
 <template>
-  <YSlider v-if="state.files.length" :items="state.files" ref="sliderRef" />
+  <YSlider v-if="state.show" :items="state.files" ref="sliderRef" />
 </template>
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -8,20 +8,18 @@ import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IMediaSliderProps>(), {});
+
+const state = reactive({
+  files: [],
+  show: false
+});
+
 const sliderRef = ref(null);
 
 const changeSlide = (id: number): void => {
   const index = state.files.findIndex(e => e.id === id);
   sliderRef.value?.setSlide(index);
 };
-
-defineExpose({
-  changeSlide
-});
-
-const state = reactive({
-  files: []
-});
 
 onMounted(async () => {
   if (!props.data) return 0;
@@ -61,5 +59,10 @@ onMounted(async () => {
     });
     state.files.unshift(findItem);
   }
+  state.show = true
+});
+
+defineExpose({
+  changeSlide
 });
 </script>

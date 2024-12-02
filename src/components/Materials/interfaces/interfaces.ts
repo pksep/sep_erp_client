@@ -18,7 +18,7 @@ export interface IModalBaseMaterialProps {
 }
 
 export interface IModalMaterialInformationProps {
-  id: string;
+  id: number;
 }
 
 export interface ITableMaterialProps {

@@ -35,14 +35,12 @@
             <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
           </div>
           <h4
-            v-if="state.getOneMaterial.documents?.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
           </h4>
-          <div class="short-information__btns">
+            <div class="short-information__btns" v-if="state.getOneMaterial">
             <YButton
-              v-if="state.getOneMaterial"
               @click="
                 router.push({
                   path: `/material/add/edit/${state.getOneMaterial.id}`
@@ -54,19 +52,16 @@
             </YButton>
           </div>
           <MediaSlider
-            v-if="state.getOneMaterial.documents?.length"
-            :data="state.getOneMaterial?.documents"
-            :key="state.getOneMaterial?.documents"
+            :data="state.getOneMaterial.documents || []"
           />
           <TableDocument
-            title=""
+            v-if="state.getOneMaterial.documents?.length"
             :documents="state.getOneMaterial.documents"
-            :key="state.getOneMaterial.id"
             class="short-information__document"
           />
           <div
             class="short-information__category"
-            v-if="state.getOneMaterial?.providers?.length"
+            v-if="state.getOneMaterial.providers?.length"
           >
             <h4 class="short-information__category-title">Поставищики</h4>
             <GeneralTableProvider
