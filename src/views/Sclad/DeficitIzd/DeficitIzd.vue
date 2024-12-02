@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="table_block">
-      <div style="width: 400px">
+      <div style="width: auto">
         <ShipmentList
           :modelsInclude="[IzdType.product]"
           @unmount_set="toSetOrders"
@@ -34,7 +34,11 @@
           @update_data="clearAllProducts"
         />
       </div>
-      <div class="scroll-table" @scroll="callPagination">
+      <div
+        class="scroll-table"
+        style="margin-left: 4px"
+        @scroll="callPagination"
+      >
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
@@ -160,6 +164,7 @@
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
+              <!-- свое кол-во -->
               <td class="center min_width-100"></td>
               <!-- Общая норма времени -->
               <td class="center min_width-100">

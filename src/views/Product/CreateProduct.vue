@@ -482,6 +482,9 @@ const saveProduct = async () => {
 
   const res = await productStore.createNewProduct(state.formData);
 
+  if (!res?.id)
+    return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
+
   setTimeout(() => {
     router.push({
       path: `/product/edit/false/${res.id}`

@@ -8,6 +8,7 @@ import {
 } from '@/stores/dto/cbed.dto';
 import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import { showMessage } from '@/utils';
 
 const defaultState = {
   _cbed: [],
@@ -40,9 +41,15 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok)
+        return showMessage(
+          '',
+          'Произошла ошибка при создании сборочной единицы...',
+          'e'
+        );
 
       const result = await res.json();
+
       return result;
     },
     async getAllCbedPagination(data) {
@@ -171,6 +178,13 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
+      if (!result?.id)
+        return showMessage(
+          '',
+          'Произошла ошибка при создании сборочной единицы...',
+          'e'
+        );
+
       this.updateCbedMutation(result);
       return result;
     },
@@ -414,7 +428,7 @@ export const useCbedStore = defineStore('cbed', {
       const updatedRows = result.rows.map(cbed => {
         return {
           ...cbed,
-          my_kolvo: myQuantityForDeficit(cbed, IzdType.product)
+          my_kolvo: myQuantityForDeficit(cbed, IzdType.cbed)
         };
       });
 

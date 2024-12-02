@@ -3,7 +3,6 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   GetAttributesDto,
-  OrganiseChildrenListDto,
   ShCheckDto,
   ShipmentCheckPaginationDto,
   ShipmentsCountDto,
@@ -173,24 +172,6 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
-      return result;
-    },
-
-    /**
-     * Получает массив данных сборок и возвращает рекурсивных детей этих сборок
-     */
-    async fetchOrganiseChildrenList(data: OrganiseChildrenListDto) {
-      const res = await Req(`api/shipments/childrens`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
       return result;
     },
 
@@ -498,30 +479,6 @@ export const useShipmentStore = defineStore('shipments', {
               str.toLowerCase() ||
             el.number_order.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
           );
-      });
-    },
-    shComplitSearch(str) {
-      if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
-
-      this._shComplits = this._strSortComplit;
-
-      this._shComplits = this._shComplits.filter(complit => {
-        for (const way of complit.shipments) {
-          const arr_one = JSON.parse(way.list_cbed_detal);
-          const arr_two = JSON.parse(way.list_hidden_cbed_detal);
-          const arr = arr_one.concat(arr_two);
-
-          let find = false;
-          for (const inx in arr) {
-            const item = arr[inx].obj;
-            find =
-              item?.designation.slice(0, str.length).toLowerCase() ==
-                str.toLowerCase() ||
-              item.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
-
-            if (Number(inx) == arr[inx].length - 1 || find) return find;
-          }
-        }
       });
     }
   }

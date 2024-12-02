@@ -25,7 +25,7 @@
         </div>
       </div>
       <div class="table_block">
-        <div style="width: 400px">
+        <div style="width: auto">
           <ShipmentList
             :modelsInclude="[IzdType.detal]"
             @unmount_set="toSetOrders"
@@ -33,9 +33,13 @@
             @unmount_set_work="toSetOrdersMetal"
           />
         </div>
-        <div style="width: 99%">
+        <div
+          class="scroll-table"
+          @scroll="callPagination"
+          style="margin-left: 4px"
+        >
           <table id="defdet_table">
-            <tbody class="fixed_table_85">
+            <tbody class="fixed_table">
               <tr>
                 <th colspan="6" class="min_width-100">
                   Детали для сборок из комплектации
@@ -133,11 +137,7 @@
                   {{ detal.name }}
                 </td>
                 <td class="center">
-                  {{
-                    detal.shipments[0]?.date_shipments
-                      ? dateToFormat(detal.shipments[0]?.date_shipments)
-                      : '-'
-                  }}
+                  {{ returnFirstDate(detal.metaloworking) }}
                 </td>
                 <td class="center" @click="returnShipmentsDateModal(detal)">
                   <img
@@ -315,17 +315,25 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import {
+  enumDeficit,
+  IzdType,
+  statusWorkingsDeficit
+} from '@sep-erp-server/zod-shared';
 import {
   dateToFormat,
   EntityTypes,
   lessPlusNum
 } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const state = reactive({
+  page: 0,
+  searchString: '',
+  detalIds: [],
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
 
@@ -349,16 +357,21 @@ const state = reactive({
   idForSchipment: null,
   typeForShipment: null,
 
-  selectEnumStatus: 'Все',
-  selectEnumDeficit: 'Все',
-  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  selectEnumStatus: statusWorkingsDeficit.all,
+  selectEnumDeficit: enumDeficit.common,
+  statusWorkings: [
+    statusWorkingsDeficit.all,
+    statusWorkingsDeficit.order,
+    statusWorkingsDeficit.notOrder
+  ],
+  enumDeficit: [enumDeficit.common, enumDeficit.customerOrders],
 
   techProcessKey: random(1, 999),
   techProcessID: null,
 
   shipmentKey: null,
   modal_need_ship_key: null,
+  allDetalCount: computed(() => detalStore.allDetalCount),
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
@@ -367,15 +380,19 @@ const state = reactive({
 
 watch(
   () => state.selectEnumStatus,
-  function (val) {
-    detalStore.changeStatusDeficitDetal(val);
+  async () => {
+    clearPaginationData();
+    detalStore.clearDetal();
+    await updateData();
   }
 );
 
 watch(
   () => state.selectEnumDeficit,
-  function (val) {
-    detalStore.changeDeficitDetal({ status: val });
+  async () => {
+    clearPaginationData();
+    detalStore.clearDetal();
+    await updateData();
   }
 );
 
@@ -399,20 +416,12 @@ const returnMinPlus = num => {
   return lessPlusNum(num);
 };
 
-const toSetOrders = shipments => {
-  detalStore.reverseMidlevareDetal();
-  detalStore.detalToShipmentsSort(shipments.detal_ids);
+const keySearch = async (str: string) => {
+  clearPaginationData();
+  detalStore.clearDetal();
+  state.searchString = str;
+  await updateData();
 };
-
-const toSetOrdersMetal = work => {
-  detalStore.reverseMidlevareDetal();
-  detalStore.detalToShipmentsSort(work.detal_ids);
-};
-
-const keySearch = v => {
-  detalStore.filterDetalToDesignation(String(v));
-};
-
 const unmount_tech_process = () => {
   state.techProcessID = null;
 };
@@ -465,6 +474,20 @@ const selectAllItem = () => {
   }
 };
 
+const returnFirstDate = metallworkings => {
+  if (!metallworkings?.length) return '-';
+  const sortedMetallworkings = metallworkings.sort((a, b) => {
+    const firstDate = new Date(a.shipment?.date_shipments);
+    const secondDate = new Date(b.shipment?.date_shipments);
+    return firstDate.getTime() - secondDate.getTime();
+  });
+  if (sortedMetallworkings[0]?.shipment?.date_shipments) {
+    return dateToFormat(sortedMetallworkings[0]?.shipment?.date_shipments);
+  } else {
+    return '-';
+  }
+};
+
 const getTimming = (param, kol = 1) => {
   if (!param) return 0;
   try {
@@ -514,17 +537,73 @@ const openNeedsShipmentsToSclad = izd => {
   state.modal_need_ship_key = random(1, 999);
 };
 
+const toSetOrders = async shipments => {
+  clearPaginationData();
+  state.detalIds = shipments.detal_ids;
+  detalStore.clearDetal();
+  await updateData();
+  state.loader = false;
+};
+
+const toSetOrdersMetal = async work => {
+  clearPaginationData();
+  detalStore.clearDetal();
+  state.detalIds = work.detal_ids;
+  await updateData();
+};
+
+const updateData = async () => {
+  state.loader = true;
+  await detalStore.fetchDeficit({
+    stautsWorking: state.selectEnumStatus,
+    statusDeficit: state.selectEnumDeficit,
+    detalIds: state.detalIds,
+    page: state.page,
+    searchString: state.searchString
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
+};
+
 const clearAllDetal = async () => {
   state.loader = true;
+  clearPaginationData();
+  state.detalIds = [];
   detalStore.clearDetal();
-  await detalStore.fetchDeficit();
+  await updateData();
   state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.allDetal.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.allDetalCount,
+    allFilesLength: state.allDetal.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
 };
 
 onBeforeMount(async () => {
   state.loader = true;
   detalStore.resetState();
-  await detalStore.fetchDeficit();
+  await updateData();
+
   state.loader = false;
 });
 </script>
@@ -533,9 +612,7 @@ onBeforeMount(async () => {
 .table_block {
   display: flex;
 }
-.table_block > div {
-  margin: 4px;
-}
+
 .block {
   padding: 5px;
 }
@@ -544,5 +621,34 @@ onBeforeMount(async () => {
 }
 th {
   font-size: 11px;
+}
+
+.min_width-120 {
+  word-break: normal;
+  width: 120px;
+}
+
+.min_width-100 {
+  width: 100px;
+  word-break: normal;
+}
+
+.defdet_table {
+  overflow: scroll;
+  width: 100%;
+  height: 75vh;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  display: inline-block;
+  height: 75vh !important;
+  overflow: scroll;
+}
+
+.min_width-120 {
+  word-break: normal;
+  width: 120px;
 }
 </style>

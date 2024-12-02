@@ -28,6 +28,10 @@
         <label class="label" for="attention">Выделить</label>
         <input type="checkbox" id="attention" v-model="state.attention" />
       </p>
+      <p>
+        <label class="label" for="is_custom">Кастомное изделие</label>
+        <input type="checkbox" id="is_custom" v-model="state.customProduct" />
+      </p>
     </div>
     <div class="content_block">
       <div class="left_content">
@@ -376,6 +380,7 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   shipmentKey: null,
   isSpecificationChanged: false,
+  customProduct: false,
   obj: {
     articl: '',
     name: '',
@@ -442,6 +447,17 @@ const state = reactive({
 });
 
 watch(
+  () => state.customProduct,
+  val => {
+    if (val) {
+      state.obj.name = `КИ ${state.obj.name}`;
+    } else {
+      state.obj.name = state.obj.name.replace(/^КИ/, '').trim();
+    }
+  }
+);
+
+watch(
   () => state.documentsData.length,
   function () {
     state.table_document_key = random(1, 999);
@@ -506,6 +522,7 @@ const unmount_material = mat => {
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
+
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation, true)) {
     state.idWithThisDesignation = 0;
@@ -567,6 +584,7 @@ const saveProduct = async () => {
   );
   state.formData.append('designation', state.obj.designation);
   state.formData.append('attention', state.attention);
+  state.formData.append('is_custom', state.customProduct);
 
   if (state.listDetal.length)
     state.formData.append('listDetal', JSON.stringify(state.listDetal));
@@ -589,15 +607,19 @@ const saveProduct = async () => {
     state.formData.append('id', state.id);
     showMessage('', 'Изделие успешно обновлена.', 's');
     await productStore.updateProduct(state.formData);
+    setTimeout(() => {
+      state.loader = false;
+      window.location.reload();
+    }, 1000);
   } else {
     showMessage('', 'Изделие успешно создано.', 's');
-    productStore.createNewProduct(state.formData);
+    const newProduct = await productStore.createNewProduct(state.formData);
+    setTimeout(async () => {
+      state.loader = false;
+      await router.push(`/product/edit/false/${newProduct.id}`);
+      window.location.reload();
+    }, 1000);
   }
-
-  setTimeout(() => {
-    state.loader = false;
-    window.location.reload();
-  }, 1000);
 };
 
 const changeSelected = () => {
@@ -699,8 +721,10 @@ const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
 };
 
 const updateForEdit = async () => {
+  state.customProduct = state.getOneSelectProduct.is_custom;
   state.attention = state.getOneSelectProduct.attention;
   state.obj.name = state.getOneSelectProduct.name;
+  state.obj.name = state.obj.name.replace(/^КИ/, '').trim();
   state.obj.articl = state.getOneSelectProduct.articl;
   state.obj.responsible = state.getOneSelectProduct.responsibleId || null;
   state.obj.description = state.getOneSelectProduct.description;
