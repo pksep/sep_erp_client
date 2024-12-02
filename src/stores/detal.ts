@@ -238,14 +238,22 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/detal/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/detal/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!result) return false;
 
       this.addDeficit(result);
       return true;
     },
     clearDetal() {
+      this._detalCount = 0;
       this._detal = [];
     },
     reverseMidlevareDetal() {
@@ -422,11 +430,14 @@ export const useDetalStore = defineStore('detal', {
       });
     },
     addDeficit(result) {
-      result.map(
-        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
-      );
+      const updatedRows = result.rows.map(detal => {
+        return {
+          ...detal,
+          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
+        };
+      });
 
-      this.setDetalMutation(result);
+      this.addDetalPagination({ count: result.count, rows: updatedRows });
     },
     /**
      * Очищаем польностью стор

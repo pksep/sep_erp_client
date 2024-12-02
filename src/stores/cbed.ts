@@ -428,7 +428,7 @@ export const useCbedStore = defineStore('cbed', {
       const updatedRows = result.rows.map(cbed => {
         return {
           ...cbed,
-          my_kolvo: myQuantityForDeficit(cbed, IzdType.product)
+          my_kolvo: myQuantityForDeficit(cbed, IzdType.cbed)
         };
       });
 
