@@ -20,14 +20,14 @@
 
     <div class="file-window__table-wrapper">
       <Tables
-        ref="refScroll"
+        ref="refTable"
         class="file-window__table"
         :documents="state.filesByParams"
         search_data=""
         @push-file="getFilesToClick"
         @db-push-file="dbPushFile"
         @key-search="keySearch"
-        @scroll="e => nextTick(() => callPagination(e))"
+        @pagination="callPagination"
       />
     </div>
 
@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, ref, nextTick } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import {
   filterOptions,
@@ -80,12 +80,8 @@ const state = reactive({
 });
 
 const allFilesLink = ref();
-const refScroll = ref(null);
 
-const scrollToTop = (): void => {
-  if (!scroll.value) return;
-  refScroll.value.scrollTop = 1;
-};
+const refTable = ref(null);
 
 const getFilesToClick = file => {
   emits('getFilesToClick', file);
@@ -96,7 +92,7 @@ const dbPushFile = file => {
 };
 
 const fetchFiles = async (filterOptions: filterOptions) => {
-  filesStore.fetchFilesByParams({
+  await filesStore.fetchFilesByParams({
     searchString: state.searchData,
     page: state.currentPage,
     filterOptions
@@ -114,7 +110,7 @@ const getCategory = (index: number): FileCategory | null => {
 };
 
 const changeParams = async (type, val): Promise<void> => {
-  scrollToTop();
+  refTable.value.scrollToTop();
   if (type === 'typeFile') {
     if (state.filterOptions.category === FileCategory.nonType) {
       state.defaultCategory = state.category[0];
@@ -163,19 +159,17 @@ const paginationFetch = async () => {
 };
 
 const callPagination = (event: Event): void => {
-  if (refScroll.value.scrollTop > 0) {
-    state.loader = true;
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      filesCount: state.filesByParamsCount,
-      allFilesLength: state.filesByParams.length,
-      state: state,
-      scrollElement: '.file-window__table',
-      el: document
-    });
-    state.loader = false;
-  }
+  state.loader = true;
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.filesByParamsCount,
+    allFilesLength: state.filesByParams.length,
+    state: state,
+    scrollElement: '.file-window__table',
+    el: document
+  });
+  state.loader = false;
 };
 
 onMounted(async (): Promise<void> => {

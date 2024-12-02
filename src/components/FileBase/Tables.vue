@@ -1,5 +1,9 @@
 <template>
-  <div class="table-yui-kit__border">
+  <div
+    class="table-yui-kit__border"
+    ref="refTable"
+    @scroll="e => nextTick(() => callPagination(e))"
+  >
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
@@ -52,15 +56,17 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { reactive, ref, nextTick } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
-const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch']);
+const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch', 'pagination']);
 
 const state = reactive({
   td: null
 });
+
+const refTable = ref(null);
 
 const getDateRevers = date => {
   return getReversDate(date).date;
@@ -79,6 +85,26 @@ const dbEvent = file => {
 const keySearch = str => {
   emit('keySearch', String(str));
 };
+
+const getScrollValue = () => {
+  if (!refTable.value) return;
+  return refTable.value.scrollTop;
+};
+
+const callPagination = (event: Event): void => {
+  if (getScrollValue() > 100) {
+    emit('pagination', event);
+  }
+};
+
+const scrollToTop = (): void => {
+  if (!refTable.value) return;
+  refTable.value.scrollTop = 1;
+};
+
+defineExpose({
+  scrollToTop
+});
 </script>
 
 <style scoped>
@@ -91,7 +117,7 @@ table.table-yui-kit {
 div.table-yui-kit__border {
   margin: 15px;
   height: 56vh;
-  overflow-y: auto;
+  overflow-y: scroll;
 }
 
 .table-yui-kit__td-left {
