@@ -3,8 +3,8 @@
     <table class="table-yui-kit">
       <tbody>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored left" width="20%">Д</th>
-          <td class="table-yui-kit__td left" width="20%">мм</td>
+          <th class="table-yui-kit__th colored left" width="30%">Д</th>
+          <td class="table-yui-kit__td left" width="30%">мм</td>
           <td class="table-yui-kit__td" width="60%">
             {{ props.characteristics.length }}
           </td>
@@ -68,21 +68,22 @@ const props = withDefaults(defineProps<ITableZagProps>(), {});
 </script>
 
 <style scoped>
-.table-yui-kit {
+table.table-yui-kit {
   border: initial;
   margin: 0;
   table-layout: fixed;
   font-size: 14px;
+  width: 100%;
 }
 
 div.table-yui-kit__border {
-  --margin-bottom: 0px;
   width: 100%;
 }
 
 table.table-yui-kit th.table-yui-kit__th,
 table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
+  padding: 6.5px 8px;
 }
 
 .left {

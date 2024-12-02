@@ -15,18 +15,21 @@
               Наименование:
             </span>
             <span>{{ state.equipment.name }}</span>
+            <YCopyIcon :content="state.equipment.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title"> Тип: </span>
             <span>
               {{ state.equipment.equipmentType.name }}
             </span>
+            <YCopyIcon :content="state.equipment.equipmentType.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title"> Подтип: </span>
             <span>
               {{ state.equipment.equipmentPType.name }}
             </span>
+            <YCopyIcon :content="state.equipment.equipmentPType.name" />
           </div>
           <h4
             v-if="state.equipment.documents.length"
@@ -70,7 +73,7 @@
               Описание / Примечание
             </h4>
             <YTextarea
-              class="short-information__textarea"
+              class="initial short-information__textarea"
               maxlength="250"
               disabled
               title="Описание"

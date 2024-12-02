@@ -3,8 +3,8 @@
     <table class="table-yui-kit">
       <thead>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored">ИНН</th>
-          <th class="table-yui-kit__th colored">Наименование</th>
+          <th class="table-yui-kit__th colored" width="35%">ИНН</th>
+          <th class="table-yui-kit__th colored" height="65%">Наименование</th>
         </tr>
       </thead>
       <tbody>
@@ -32,13 +32,13 @@ const props = withDefaults(defineProps<IGeneralTableProviderProps>(), {});
 <style scoped>
 div.table-yui-kit__border {
   margin-bottom: 0px;
-  width: 31.5vw;
   overflow-x: hidden;
 }
 table.table-yui-kit {
   border: none;
   margin-top: 0;
   font-size: 14px;
+  width: 100%;
   table-layout: fixed;
 }
 

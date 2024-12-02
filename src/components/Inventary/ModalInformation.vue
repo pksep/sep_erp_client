@@ -14,18 +14,21 @@
             <span class="short-information__information-title">
               Наименование: </span
             ><span>{{ state.inventary.name }}</span>
+            <YCopyIcon :content="state.inventary.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title"> Тип: </span>
             <span>
               {{ state.inventary.parent_type.name }}
             </span>
+            <YCopyIcon :content="state.inventary.parent_type.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title"> Подтип: </span>
             <span>
               {{ state.inventary.parent_pt.name }}
             </span>
+            <YCopyIcon :content="state.inventary.parent_pt.name" />
           </div>
 
           <h4
@@ -71,7 +74,7 @@
               Описание / Примечание
             </h4>
             <YTextarea
-              class="short-information__textarea"
+              class="initial short-information__textarea"
               maxlength="250"
               disabled
               title="Описание"

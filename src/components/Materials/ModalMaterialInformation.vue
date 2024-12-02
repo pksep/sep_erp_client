@@ -17,6 +17,7 @@
             <span>
               {{ state.getOneMaterial.name }}
             </span>
+            <YCopyIcon :content="state.getOneMaterial.name" />
           </div>
 
           <div class="short-information__information">
@@ -24,12 +25,14 @@
             <span>
               {{ state.getOneMaterial.typeMaterial.name }}
             </span>
+            <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
           </div>
           <div class="short-information__information">
             <span class="short-information__information-title"> Подтип: </span>
             <span>
               {{ state.getOneMaterial.subtypeMaterial.name }}
             </span>
+            <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
           </div>
           <h4
             v-if="state.getOneMaterial.documents?.length"
@@ -75,12 +78,12 @@
               Описание / Примечание
             </h4>
             <YTextarea
-              class="short-information__textarea"
+              class="initial short-information__textarea"
               maxlength="250"
               disabled
               title="Описание"
               placeholder="Отсутствует"
-              :value="state.getOneMaterial.description"
+              v-model="state.getOneMaterial.description"
             />
           </div>
           <Accessory :items="state.getOneMaterial" />
