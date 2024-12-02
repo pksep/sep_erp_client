@@ -41,7 +41,7 @@
       @clickItem="clickItem"
     />
     <ModalInformation
-      v-if="state.getOneInventary"
+      v-if="state.showModal"
       :id="state.getOneInventary.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
@@ -62,6 +62,7 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  showModal: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
@@ -80,6 +81,7 @@ const typeInventarRef = ref(null);
 const clickItem = async (inventary, type) => {
   state.loader = true;
 
+  state.showModal = true;
   if (type === 'typeInventary') {
     if (state.typeId === inventary.id) {
       state.typeId = null;

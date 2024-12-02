@@ -60,7 +60,7 @@
             class="short-information__document"
             :changeSlide="changeSlide"
           />
-         <Specification
+          <Specification
             title="Спецификация"
             class="short-information__specification"
             :isShortInformation="true"

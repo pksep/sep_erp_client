@@ -54,7 +54,7 @@
     />
 
     <ModalInstrumentInformation
-      v-if="state.getOneNameInstrument"
+      v-if="state.showInstrument"
       :id="state.getOneNameInstrument.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
@@ -74,6 +74,7 @@ const instrumentStore = useInstrumentStore();
 const state = reactive({
   span: null,
   loader: false,
+  showInstrument: false,
   typeId: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
   subTypeId: null,
@@ -98,6 +99,7 @@ const allRefs = ref(null);
 const clickItem = async (instrument, type) => {
   state.loader = true;
 
+  state.showInstrument = true;
   if (type === 'typeInstrument') {
     if (state.typeId === instrument.id) {
       state.typeId = null;

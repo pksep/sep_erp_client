@@ -122,7 +122,7 @@
               maxlength="250"
               disabled
               title="Описание"
-              placeholder="Введите примечание"
+              placeholder="Отсутствует"
               v-model="state.selectedCbEd.description"
             />
           </div>

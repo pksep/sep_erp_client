@@ -30,7 +30,7 @@
           >
             Медиа файлы
           </h4>
-            <div class="short-information__btns">
+          <div class="short-information__btns">
             <YButton
               v-if="state.getOneSelectDetal"
               type="outline"
@@ -73,7 +73,7 @@
             class="short-information__document"
             :changeSlide="changeSlide"
           />
-                    <div class="short-information__category">
+          <div class="short-information__category">
             <h4 class="short-information__category-title">Характеристики</h4>
             <div class="short-information__characteristic-border">
               <div
@@ -140,7 +140,7 @@
               maxlength="250"
               disabled
               title="Описание"
-              placeholder="Введите примечание"
+              placeholder="Отсутствует"
               v-model="state.getOneSelectDetal.description"
             />
           </div>

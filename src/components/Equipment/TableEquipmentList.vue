@@ -41,7 +41,7 @@
       @clickItem="clickItem"
     />
     <ModalInformation
-      v-if="state.equipment"
+      v-if="state.showModal"
       :id="state.equipment.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
@@ -62,6 +62,7 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  showModal: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
@@ -80,6 +81,7 @@ const typeEquipmentRef = ref(null);
 const clickItem = async (equipment, type) => {
   state.loader = true;
 
+  state.showModal = true;
   if (type === 'typeEquipment') {
     if (state.typeId === equipment.id) {
       state.typeId = null;

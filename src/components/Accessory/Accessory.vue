@@ -114,7 +114,7 @@ const state = reactive({
     cbed: null,
     eq: null,
     provider: null
-   },
+  },
   infoAccessories: useAccessories({
     entries: props.items,
     functions: {
@@ -154,13 +154,13 @@ const setProducts = (product, e) => {
   setTr(e);
   state.parametrs.product = product.id;
   state.modalKey.product = random(1, 999);
-}
+};
 
 const setCbeds = (cbed, e) => {
   setTr(e);
   state.parametrs.cbed = cbed.id;
   state.modalKey.cbed = random(1, 999);
-}
+};
 </script>
 
 <style scoped>

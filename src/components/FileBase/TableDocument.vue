@@ -73,7 +73,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
 import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
-import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums'
+import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
@@ -113,7 +113,8 @@ const checkAll = (val: boolean | null): void => {
 
 const getCheckAll = (arr: boolean[]): boolean => arr.every(val => val);
 
-const checkExtenstion = (name: string): boolean => (!(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum));
+const checkExtenstion = (name: string): boolean =>
+  !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
 
 const setDocs = (doc, val: boolean): void => {
   state.checked[doc.id] = val;
@@ -178,7 +179,7 @@ onMounted(async () => {
 
   for (const doc of props.documents) {
     if (!checkExtenstion(doc.name)) {
-        state.checked[doc.id] = false;
+      state.checked[doc.id] = false;
     }
     if (doc.name.indexOf('_archive_v', 1) !== -1)
       state.arhiveDocuments.push(doc);

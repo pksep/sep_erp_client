@@ -55,7 +55,7 @@
             :data="state.getOneMaterial?.documents"
             :key="state.getOneMaterial?.documents"
           />
-         <TableDocument
+          <TableDocument
             title=""
             :documents="state.getOneMaterial.documents"
             :key="state.getOneMaterial.id"
@@ -79,7 +79,7 @@
               maxlength="250"
               disabled
               title="Описание"
-              placeholder="Введите примечание"
+              placeholder="Отсутствует"
               :value="state.getOneMaterial.description"
             />
           </div>

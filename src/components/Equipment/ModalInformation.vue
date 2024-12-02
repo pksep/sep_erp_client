@@ -74,7 +74,7 @@
               maxlength="250"
               disabled
               title="Описание"
-              placeholder="Введите примечание"
+              placeholder="Отсутсвует"
               :value="state.equipment.description"
             />
           </div>

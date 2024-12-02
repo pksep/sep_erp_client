@@ -76,7 +76,7 @@
               maxlength="250"
               disabled
               title="Описание"
-              placeholder="Введите примечание"
+              placeholder="Отсутствует"
               :value="state.getOneNameInstrument.description"
             />
           </div>
