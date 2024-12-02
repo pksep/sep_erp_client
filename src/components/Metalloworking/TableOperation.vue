@@ -504,7 +504,7 @@
       :tOperationId="state.metalTOperationId"
       :key="state.markKey"
       :typeIzd="ProductionOperationType.metalworking"
-      @unmount="unmount_marks"
+      @unmount="unmountMarks"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -526,8 +526,8 @@
       :id="state.parametrs_detal"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmount_operation_path_metal"
-      :metaloworkingId="state.metaloworking_props.id"
+      @unmount="unmountOperationPathMetal"
+      :metaloworkingId="state.metaloworkingProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -625,7 +625,7 @@ const state = reactive({
   selectDetal: null,
 
   keyOperationPathModal: null,
-  metaloworking_props: null,
+  metaloworkingProps: null,
 
   isScrolling: false,
   currentPage: 0,
@@ -675,13 +675,13 @@ watch(
     state.loader = false;
   }
 );
-const unmount_operation_path_metal = async metall => {
+const unmountOperationPathMetal = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
   }
 };
 
-const unmount_marks = res => {
+const unmountMarks = res => {
   if (res == 'closed') return false;
   if (!res)
     return showMessage('', 'Произошла ошибка при обработки запроса', 'e');
@@ -883,7 +883,7 @@ const openOperationPath = metalowork => {
   if (!metalowork.tech_process || !metalowork.tech_process.operations)
     return showMessage('', 'Нет Технологической операции!', 'w');
 
-  state.metaloworking_props = metalowork;
+  state.metaloworkingProps = metalowork;
   state.keyOperationPathModal = random(1, 999);
 };
 

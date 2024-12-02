@@ -846,14 +846,14 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalOperationPathMetaloworking
-      @unmount="unmount_operation_path_metal"
-      :metaloworkingId="state.metal_props.id"
-      v-if="state.metal_props"
+      @unmount="unmountOperationPathMo"
+      :metaloworkingId="state.metalProps.id"
+      v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
     />
 
     <ModalOperationPath
-      @unmount="unmount_operation_path"
+      @unmount="unmountOperationPath"
       :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
@@ -920,7 +920,7 @@
       :key="state.key_coming"
       v-if="state.key_coming"
       :parametrs="state.parametrs"
-      @unmount="unmount_waybill"
+      @unmount="unmountWaybill"
     />
     <ModalNeedShipmentsToSclad
       :id="state.select_izd?.id"
@@ -1011,7 +1011,7 @@ const state = reactive({
 
   detalKolIzd: [],
 
-  metal_props: null,
+  metalProps: null,
   assembly_props: null,
   keyOperationPathMetall: random(1, 999),
   keyOperationPathAssembly: random(1, 999),
@@ -1095,12 +1095,13 @@ watch(
   }
 );
 
-const unmount_operation_path_metal = async metall => {
+const unmountOperationPathMo = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
   }
 };
-const unmount_operation_path = async assemble => {
+
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -1128,8 +1129,7 @@ const getComplectEntity = async () => {
   state.ass.material = data.material;
 };
 
-const unmount_waybill = async data => {
-  console.log('unmount_waybill', data);
+const unmountWaybill = async data => {
   if (!data) return;
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
@@ -1199,7 +1199,7 @@ const openOperationPathMetall = (detal: any): void => {
   if (!metal?.tech_process?.operations)
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
-  state.metal_props = metal;
+  state.metalProps = metal;
   state.keyOperationPathMetall = random(1, 999);
 };
 
