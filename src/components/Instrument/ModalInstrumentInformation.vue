@@ -50,9 +50,7 @@
               Полная Информация
             </YButton>
           </div>
-          <MediaSlider
-            :data="state.getOneNameInstrument.documents"
-          />
+          <MediaSlider :data="state.getOneNameInstrument.documents" />
           <TableDocument
             :documents="state.getOneNameInstrument.documents"
             class="short-information__document"
@@ -115,7 +113,10 @@ const state = reactive({
 onMounted(async () => {
   if (!props.id) return destroyModalF();
   await instrumentStore.fetchOneNameInstrument(props.id);
-  state.getOneNameInstrument.documents = state.getOneNameInstrument.documents.length ? state.getOneNameInstrument.documents : [];
+  state.getOneNameInstrument.documents = state.getOneNameInstrument.documents
+    .length
+    ? state.getOneNameInstrument.documents
+    : [];
 });
 </script>
 <style scoped>

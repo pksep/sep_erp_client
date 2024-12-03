@@ -126,10 +126,10 @@ const clickItem = async (instrument, type) => {
 
   if (type === 'instrument') {
     if (state.getOneNameInstrument?.id !== instrument.id) {
-      state.getOneNameInstrument = instrument
+      state.getOneNameInstrument = instrument;
 
       const data = await instrumentStore.fetchOneNameInstrument(instrument.id);
-      state.getOneNameInstrument = data
+      state.getOneNameInstrument = data;
 
       state.keyWhenModalGenerateFileOpen = random(10, 999);
     }
@@ -159,7 +159,7 @@ const instansTools = (tools, span) => {
 
 onMounted(async () => {
   state.loader = true;
-  clearInstrument()
+  clearInstrument();
   state.loader = false;
 });
 </script>
