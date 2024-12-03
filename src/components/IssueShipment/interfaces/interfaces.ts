@@ -1,25 +1,10 @@
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { IzdType, statusShipment } from '@sep-erp-server/zod-shared';
 
-type SHIPMENTS_LIST_SPETIFICATION_CBED = {
-  type: IzdType.cbed | IzdType.detal;
-  obj: {
-    id: number;
-    name: string;
-    designation: string;
-  };
-  kol: number;
-};
-
 export type modelsInclude = IzdType.cbed | IzdType.product | IzdType.detal;
 
-export interface IComplectIzdProps {
-  show?: boolean;
-  list_cbed_detal?: SHIPMENTS_LIST_SPETIFICATION_CBED[];
-}
-
 export interface IModalKomplectProps {
-  parametrs: any;
+  shipmentId: number;
   change_complect?: any;
   is_change_komplit?: boolean;
   shipments?: any;

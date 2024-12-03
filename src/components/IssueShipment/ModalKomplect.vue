@@ -4,7 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Комплектация заказа {{ props.shipments?.number_order }}</h3>
-        <div>
+        <div v-if="state.komplect.length">
           <table>
             <thead>
               <tr>
@@ -35,11 +35,11 @@
                     ></p>
                   </div>
                 </td>
-                <td style="width: 10%" @click="openModal(izd.obj.id, izd.type)">
-                  {{ izd.obj.designation }}
+                <td style="width: 10%" @click="openModal(izd.id, izd.type)">
+                  {{ izd.designation }}
                 </td>
-                <td style="width: 99%" @click="openModal(izd.obj.id, izd.type)">
-                  {{ izd.obj.name }}
+                <td style="width: 99%" @click="openModal(izd.id, izd.type)">
+                  {{ izd.name }}
                 </td>
                 <td class="center">
                   <input
@@ -47,10 +47,10 @@
                     type="number"
                     style="width: 35px"
                     @change="e => changeKolIzd(inx, e.target)"
-                    v-model="izd.kol"
+                    v-model="izd.quantity"
                     min="1"
                   />
-                  <span v-else>{{ izd.kol }}</span>
+                  <span v-else>{{ izd.quantity }}</span>
                 </td>
               </tr>
             </tbody>
@@ -67,6 +67,7 @@
             </button>
           </div>
         </div>
+        <strong v-else>Комплектация отсутствует</strong>
       </div>
     </div>
     <ModalDetal
@@ -97,8 +98,12 @@ import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { useShipmentStore } from '@/stores/shipments';
+import { organiseListToFormat } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
+const shipmentStore = useShipmentStore();
+
 const emit = defineEmits([]);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
@@ -151,13 +156,19 @@ const changeKolIzd = (inx, el) => {
 };
 
 onMounted(async () => {
-  if (!props.parametrs) return destroyModalF();
-  const complect = props.parametrs;
+  const result: any = await shipmentStore.fetchAllShipmentsById({
+    id: props.shipmentId,
+    light: true
+  });
 
   if (props.change_complect) return (state.komplect = props.change_complect);
 
   try {
-    state.komplect = JSON.parse(complect);
+    state.komplect = organiseListToFormat({
+      kol: result.kol,
+      listCbed: result.product.listCbed,
+      listDetal: result.product.listDetal
+    });
   } catch (e) {
     console.error(e);
     return destroyModalF();

@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="table_block">
-      <div style="width: 400px">
+      <div style="width: auto">
         <ShipmentList
           :modelsInclude="[IzdType.product]"
           @unmount_set="toSetOrders"
@@ -34,7 +34,11 @@
           @update_data="clearAllProducts"
         />
       </div>
-      <div class="scroll-table" @scroll="callPagination">
+      <div
+        class="scroll-table"
+        style="margin-left: 4px"
+        @scroll="callPagination"
+      >
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
@@ -121,7 +125,7 @@
                 {{ product.name }}
               </td>
               <td class="center">
-                {{ returnFirstDate(product?.assemble) }}
+                {{ returnFirstDate(product?.shipments) }}
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(product)">
@@ -160,6 +164,7 @@
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
+              <!-- свое кол-во -->
               <td class="center min_width-100"></td>
               <!-- Общая норма времени -->
               <td class="center min_width-100">
@@ -296,13 +301,17 @@ const state = reactive({
   toProductionArr: [],
 
   selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.common,
+  selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
     statusWorkingsDeficit.all,
     statusWorkingsDeficit.order,
     statusWorkingsDeficit.notOrder
   ],
-  enumDeficit: [enumDeficit.common, enumDeficit.customerOrders],
+  enumDeficit: [
+    enumDeficit.all,
+    enumDeficit.common,
+    enumDeficit.customerOrders
+  ],
 
   parametrsProduct: null,
   productModalKey: random(1, 999),
@@ -386,15 +395,15 @@ const normTimeOperation = () => {
   state.normTimeOperationKey = random(1, 999);
 };
 
-const returnFirstDate = assemble => {
-  if (!assemble?.length) return '-';
-  const sortedAssemble = assemble.sort((a, b) => {
-    const firstDate = new Date(a.shipment?.date_shipments);
-    const secondDate = new Date(b.shipment?.date_shipments);
+const returnFirstDate = shipments => {
+  if (!shipments?.length) return '-';
+  const sortedShipments = shipments.sort((a, b) => {
+    const firstDate = new Date(a?.date_shipments);
+    const secondDate = new Date(b?.date_shipments);
     return firstDate.getTime() - secondDate.getTime();
   });
-  if (sortedAssemble[0]?.shipment?.date_shipments) {
-    return dateToFormat(sortedAssemble[0]?.shipment?.date_shipments);
+  if (sortedShipments[0]?.date_shipments) {
+    return dateToFormat(sortedShipments[0]?.date_shipments);
   } else {
     return '-';
   }
@@ -543,6 +552,7 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
+  height: 75vh !important;
   height: 75vh !important;
   overflow: scroll;
 }

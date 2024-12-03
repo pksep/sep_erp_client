@@ -28,6 +28,10 @@
         <label class="label" for="attention">Выделить</label>
         <input type="checkbox" id="attention" v-model="state.attention" />
       </p>
+      <p>
+        <label class="label" for="is_custom">Кастомное изделие</label>
+        <input type="checkbox" id="is_custom" v-model="state.customProduct" />
+      </p>
     </div>
     <div class="content_block">
       <div class="left_content">
@@ -46,7 +50,7 @@
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
                 v-if="state.modalMaterialIsShow"
-                @unmount_material="unmount_material"
+                @unmount_material="unmountMaterial"
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
@@ -87,54 +91,30 @@
                     <tr
                       class="tr_haracteristic td-row"
                       v-for="(par, inx) in state.obj.parametrs"
-                      :key="par.name"
+                      :key="inx"
                       @click="state.selectParametrs = { par, inx }"
                     >
                       <td>
                         <input
                           type="text"
-                          :value="par.name"
                           class="inputs-small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'name',
-                                inx
-                              )
-                          "
+                          v-model="state.obj.parametrs[inx]['name']"
                         />
                       </td>
                       <td>
                         <input
                           type="text"
-                          :value="par.ez"
                           style="width: 50px; text-align: center"
                           class="inputs-small small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'ez',
-                                inx
-                              )
-                          "
+                          v-model="state.obj.parametrs[inx]['ez']"
                         />
                       </td>
                       <td>
                         <input
                           type="text"
-                          :value="par.znach"
                           style="width: 50px; text-align: center"
                           class="inputs-small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'znach',
-                                inx
-                              )
-                          "
+                          v-model="state.obj.parametrs[inx]['znach']"
                         />
                       </td>
                     </tr>
@@ -173,7 +153,7 @@
             <div>
               <h3>Документы</h3>
               <div style="height: 50px">
-                <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+                <FileLoader :typeGetFile="'getfile'" @unmount="unmountFile" />
               </div>
               <div class="btn-control" style="margin-top: 20px">
                 <button class="btn-small" @click="addFileModal">
@@ -244,33 +224,30 @@
               <tr
                 class="tr_haracteristic td-row"
                 v-for="(har, inx) in state.obj.characteristic"
-                :key="har.name"
-                @click="state.selectHaracteristic = { har, inx }"
+                :key="inx"
+                @click="state.selectCharacteristic = { har, inx }"
               >
                 <td>
                   <input
                     type="text"
-                    :value="har.name"
                     class="inputs-small"
-                    @change="e => changeHaracteristic(e.target, 'name', inx)"
+                    v-model="state.obj.characteristic[inx]['name']"
                   />
                 </td>
                 <td>
                   <input
                     type="text"
-                    :value="har.ez"
                     style="width: 50px; text-align: center"
                     class="inputs-small small"
-                    @change="e => changeHaracteristic(e.target, 'ez', inx)"
+                    v-model="state.obj.characteristic[inx]['ez']"
                   />
                 </td>
                 <td>
                   <input
                     type="text"
-                    :value="har.znach"
                     style="width: 50px; text-align: center"
                     class="inputs-small"
-                    @change="e => changeHaracteristic(e.target, 'znach', inx)"
+                    v-model="state.obj.characteristic[inx]['znach']"
                   />
                 </td>
               </tr>
@@ -278,10 +255,10 @@
           </table>
 
           <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-add btn-small" @click="addHaracteristic">
+            <button class="btn-add btn-small" @click="addCharacteristic">
               Добавить
             </button>
-            <button class="btn-small" @click="removeHaracteristic">
+            <button class="btn-small" @click="removeCharacteristic">
               Удалить
             </button>
           </div>
@@ -309,7 +286,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFilemodal"
       :search="state.obj.articl"
     />
     <ModalTechProcess
@@ -318,7 +295,7 @@
       :entity-type="IzdType.product"
       :entity-id="state.getOneSelectProduct.id"
       :documents="state.documentsData"
-      @unmount="unmount_tech_process"
+      @unmount="unmountTechProcess"
       :techProcessID="state.techProcesses?.id"
     />
     <ModalHistoryAction
@@ -376,6 +353,7 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   shipmentKey: null,
   isSpecificationChanged: false,
+  customProduct: false,
   obj: {
     articl: '',
     name: '',
@@ -402,7 +380,7 @@ const state = reactive({
 
   listMaterials: [],
 
-  selectHaracteristic: null,
+  selectCharacteristic: null,
   selectParametrs: null,
 
   techProcessKey: null,
@@ -442,13 +420,24 @@ const state = reactive({
 });
 
 watch(
+  () => state.customProduct,
+  val => {
+    if (val) {
+      state.obj.name = `КИ ${state.obj.name}`;
+    } else {
+      state.obj.name = state.obj.name.replace(/^КИ/, '').trim();
+    }
+  }
+);
+
+watch(
   () => state.documentsData.length,
   function () {
     state.table_document_key = random(1, 999);
   }
 );
 
-const unmount_tech_process = tp => {
+const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
   state.techProcesses = tp;
@@ -472,14 +461,14 @@ const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
   await saveProduct();
 };
 
-const unmount_filemodal = res => {
+const unmountFilemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const file_unmount = e => {
+const unmountFile = e => {
   if (!e) return 0;
   state.formData = e.formData;
 
@@ -494,7 +483,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) {
     state.listPokDet = mat.materialList;
   }
@@ -506,6 +495,7 @@ const unmount_material = mat => {
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
+
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation, true)) {
     state.idWithThisDesignation = 0;
@@ -567,6 +557,7 @@ const saveProduct = async () => {
   );
   state.formData.append('designation', state.obj.designation);
   state.formData.append('attention', state.attention);
+  state.formData.append('is_custom', state.customProduct);
 
   if (state.listDetal.length)
     state.formData.append('listDetal', JSON.stringify(state.listDetal));
@@ -589,15 +580,19 @@ const saveProduct = async () => {
     state.formData.append('id', state.id);
     showMessage('', 'Изделие успешно обновлена.', 's');
     await productStore.updateProduct(state.formData);
+    setTimeout(() => {
+      state.loader = false;
+      window.location.reload();
+    }, 1000);
   } else {
     showMessage('', 'Изделие успешно создано.', 's');
-    productStore.createNewProduct(state.formData);
+    const newProduct = await productStore.createNewProduct(state.formData);
+    setTimeout(async () => {
+      state.loader = false;
+      await router.push(`/product/edit/false/${newProduct.id}`);
+      window.location.reload();
+    }, 1000);
   }
-
-  setTimeout(() => {
-    state.loader = false;
-    window.location.reload();
-  }, 1000);
 };
 
 const changeSelected = () => {
@@ -636,7 +631,7 @@ const responsDetal = detal => {
   state.listDetal = detal;
 };
 
-const addHaracteristic = () => {
+const addCharacteristic = () => {
   if (!state.obj.characteristic) state.obj.characteristic = [];
   state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
 };
@@ -645,12 +640,12 @@ const addParametrs = () => {
   state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
-const removeHaracteristic = () => {
-  if (state.selectHaracteristic?.inx < 2 || !state.selectHaracteristic?.inx)
+const removeCharacteristic = () => {
+  if (state.selectCharacteristic?.inx < 2 || !state.selectCharacteristic?.inx)
     return false;
-  if (state.selectHaracteristic) {
-    state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);
-    state.selectHaracteristic = null;
+  if (state.selectCharacteristic) {
+    state.obj.characteristic.splice(state.selectCharacteristic.inx, 1);
+    state.selectCharacteristic = null;
   }
 };
 
@@ -659,18 +654,6 @@ const removeParametrs = () => {
     state.obj.parametrs.splice(state.selectParametrs.inx, 1);
     state.selectParametrs = null;
   }
-};
-
-const changeHaracteristic = (val, inst, inx) => {
-  if (inst == 'name') state.obj.characteristic[inx].name = val;
-  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
-  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
-};
-
-const changeParametrs = (val, inst, inx) => {
-  if (inst == 'name') state.obj.parametrs[inx].name = val;
-  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
-  if (inst == 'znach') state.obj.parametrs[inx].znach = val;
 };
 
 const showTechProcess = () => (state.techProcessKey = random(1, 999));
@@ -699,8 +682,10 @@ const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
 };
 
 const updateForEdit = async () => {
+  state.customProduct = state.getOneSelectProduct.is_custom;
   state.attention = state.getOneSelectProduct.attention;
   state.obj.name = state.getOneSelectProduct.name;
+  state.obj.name = state.obj.name.replace(/^КИ/, '').trim();
   state.obj.articl = state.getOneSelectProduct.articl;
   state.obj.responsible = state.getOneSelectProduct.responsibleId || null;
   state.obj.description = state.getOneSelectProduct.description;
