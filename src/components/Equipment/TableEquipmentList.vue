@@ -2,55 +2,56 @@
   <Filter @unmount="unmountFilterParams" />
   <section class="equipment__section">
     <PaginationTable
-      ref="typeEquipmentRef"
+      :type="PaginationTableTypes.type"
       :items="state.allEquipmentType"
       :count="state.allEquipmentTypeCount"
-      :subTypeId="state.selectEntities.subTypeId"
-      :typeId="state.selectEntities.typeId"
-      title="Тип"
-      :isTypeTable="true"
-      :type="EquipmentEntitiesTypes.equipmentType"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
       @pagination-function="paginationFunction.type"
-      @unmount_clear_items="clearEquipmentType"
-      @change="clickItem"
-    />
-    <PaginationTable
-      ref="subtypeEquipmentRef"
-      :items="state.allEquipmentSubtype"
-      :count="state.allEquipmentSubtypeCount"
-      :subTypeId="state.selectEntities.subTypeId"
-      :typeId="state.selectEntities.typeId"
-      title="Подтип"
-      :type="EquipmentEntitiesTypes.equipmentSubType"
-      @pagination-function="paginationFunction.subType"
-      @unmount_clear_items="clearEquipmentSubtype"
+      title="Тип (инструмента или оснастки)"
+      @unmount-clear-items="clearEquipmentType"
       @change="clickItem"
     />
 
     <PaginationTable
-      ref="equipmentRef"
-      :attention="true"
+      :type="PaginationTableTypes.subtype"
+      :items="state.allEquipmentSubtype"
+      :count="state.allEquipmentSubtypeCount"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
+      @pagination-function="paginationFunction.subType"
+      title="Подтип"
+      @unmount-clear-items="clearEquipmentSubtype"
+      @change="clickItem"
+    />
+
+    <PaginationTable
+      :type="PaginationTableTypes.item"
       :items="state.allEquipment"
       :count="state.allEquipmentCount"
-      :subTypeId="state.selectEntities.subTypeId"
-      :typeId="state.selectEntities.typeId"
-      :isMainTable="true"
-      title="Наименование (Марка / типоразмер)"
-      :type="EquipmentEntitiesTypes.equipment"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
       @pagination-function="paginationFunction.equipment"
-      @unmount_clear_items="clearEquipment"
+      title="Наименование (Марка / типоразмер)"
+      @unmount-clear-items="clearEquipment"
       @change="clickItem"
     />
     <Loader v-if="state.loader" />
   </section>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import { EquipmentEntitiesTypes } from './enums/enums.ts';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const equipmentStore = useEquipmentStore();
 const emits = defineEmits(['click']);
@@ -82,13 +83,9 @@ const state = reactive({
   selectEntities: {
     typeId: null,
     subTypeId: null,
-    entityId: null
+    itemId: null
   }
 });
-
-const equipmentRef = ref(null);
-const subtypeEquipmentRef = ref(null);
-const typeEquipmentRef = ref(null);
 
 watch(
   () => state.isDisabled,
@@ -102,18 +99,18 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
 
   state.isDisabled = !state.isDisabled;
 
-  if (parametrs.type === EquipmentEntitiesTypes.equipmentType) {
-    state.selectEntities.typeId = parametrs.id;
+  if (parametrs.type === PaginationTableTypes.type) {
+    state.selectEntities.typeId = state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === EquipmentEntitiesTypes.equipmentSubType) {
-    state.selectEntities.subTypeId = parametrs.id;
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    state.selectEntities.subTypeId = state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === EquipmentEntitiesTypes.equipment) {
-    state.selectEntities.entityId = parametrs.id;
+  if (parametrs.type === PaginationTableTypes.item) {
+    state.selectEntities.itemId = parametrs.id;
     state.isDisabled = false;
     if (state.equipment?.id !== parametrs.id) {
       await equipmentStore.fetchOneEquipment(parametrs.id);
@@ -121,12 +118,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.loader = false;
   }
 
-  typeEquipmentRef.value.changeTdActive(parametrs.type, EquipmentEntitiesTypes);
-  subtypeEquipmentRef.value.changeTdActive(
-    parametrs.type,
-    EquipmentEntitiesTypes
-  );
-  equipmentRef.value.changeTdActive(parametrs.type, EquipmentEntitiesTypes);
   state.loader = false;
 };
 
