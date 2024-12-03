@@ -1,4 +1,4 @@
-import { AssembleStatus } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, AssembleStatus } from '@sep-erp-server/zod-shared';
 
 export interface IComplectationTableProps {
   izdel: any;
@@ -21,4 +21,9 @@ export interface ITableOperationBodyProps {
   type_operation_id: string;
   name_operaiton: string;
   setResponsibleUsers?: boolean;
+}
+
+export interface IAssemblyKitByParent {
+  entityId: number;
+  entityType: ActionObjectTypes;
 }

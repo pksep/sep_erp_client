@@ -9,6 +9,7 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
+  ActionObjectTypes,
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
@@ -340,6 +341,13 @@ export const useAssembleStore = defineStore('assemble', {
     async countValueKitByObj({ izd_id, izd_type }) {
       const result = await Reqi(
         `api/assemble/count_value_by_obj/${izd_id}/${izd_type}`
+      );
+
+      return result;
+    },
+    async getKitsByParents(entityId: number, entityType: ActionObjectTypes) {
+      const result = await Reqi(
+        `api/assemble/kits-by-parents/${entityId}/${entityType}`
       );
 
       return result;
