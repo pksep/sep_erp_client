@@ -209,6 +209,7 @@
         </table>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -552,6 +553,7 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
+  height: 75vh !important;
   height: 75vh !important;
   overflow: scroll;
 }
