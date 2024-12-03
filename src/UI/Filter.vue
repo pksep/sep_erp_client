@@ -84,7 +84,9 @@ button.filters__btn {
   height: inherit;
   font-size: 14px;
   padding: 8px 10px;
-  &:hover,
+  &:hover {
+    border-color: var(--active);
+  }
   &.active {
     color: var(--active);
     border-color: var(--active);

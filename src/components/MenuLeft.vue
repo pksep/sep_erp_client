@@ -3,161 +3,18 @@
     <YScroll :style="{ width: '230px', height: '90vh' }">
       <ul class="menu__list">
         <li
-          v-if="state.hasAcess('baseProduct', 'read')"
-          class="menu__list-item active"
-          @click="e => toRouter('/', e.target)"
+          v-for="item in menuItems.filter(
+            obj => !obj.accessKey || state.hasAccess(obj.accessKey, 'read')
+          )"
+          :key="item.path"
+          :class="[
+            'menu__list-item',
+            { active: state.activePath === item.path }
+          ]"
+          @click="() => toRouter(item.path)"
         >
-          <YIcon class="menu__list-icon" name="main-page" />
-          <span class="text-item"> {{ $tt('leftMenu.generalPage') }} </span>
-        </li>
-        <li
-          v-if="state.hasAcess('workResult', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/resultwork', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="chart-line" />
-          <span class="text-item">{{ $tt('leftMenu.results') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('library', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/library', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="book-open" />
-          <span class="text-item">{{ $tt('leftMenu.library') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('issue', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/issues', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="document" />
-          <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseDetal', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/basedetals', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="base-detail" />
-          <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseMaterial', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/basematerial', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="the-database-of-materials" />
-          <span class="text-item">{{ $tt('leftMenu.material') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseTools', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/basetools', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="the-base-of-the-tool" />
-          <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseEquipment', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/baseequipment', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="equipment-base" />
-          <span class="text-item">{{ $tt('leftMenu.base') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseTech', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/inventary', e.target)"
-        >
-          <YIcon
-            class="menu__list-icon"
-            name="base-of-equipment-and-inventory"
-          />
-          <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseProvider', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/baseprovider', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="supplier-database" />
-          <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseBuyer', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/basebuyer', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="users-group" />
-          <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('baseFile', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/filebase', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="file-database" />
-          <span class="text-item">{{ $tt('leftMenu.file') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('issueShipments', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/issueshipment', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="shipping-tasks" />
-          <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('sclad', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/sclad', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="warehouse" />
-          <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
-        </li>
-        <li
-          class="menu__list-item"
-          @click="e => toRouter('/production', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="production" />
-          <span class="text-item">{{ $tt('leftMenu.production') }}</span>
-        </li>
-        <li v-if="state.hasAcess('brak', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name="marriage" />
-          <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
-        </li>
-        <li v-if="state.hasAcess('trash', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name="wastes" />
-          <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
-        </li>
-        <li v-if="state.hasAcess('writeOff', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name="write-downs" />
-          <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
-        </li>
-        <li v-if="state.hasAcess('raport', 'read')" class="menu__list-item">
-          <YIcon class="menu__list-icon" name="reports" />
-          <span class="text-item">{{ $tt('leftMenu.reports') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('complaint', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/layot', e.target)"
-        >
-          <YIcon class="menu__list-icon" name="the-complaint" />
-          <span>{{ $tt('leftMenu.reclamation') }}</span>
-        </li>
-        <li
-          v-if="state.hasAcess('archive', 'read')"
-          class="menu__list-item"
-          @click="e => toRouter('/archive', e.target)"
-        >
-          <YIcon
-            class="menu__list-icon menu__list-icon--fix-position"
-            name="archive"
-          />
-          <span class="menu__list-text">{{ $tt('leftMenu.archive') }}</span>
+          <YIcon :class="['menu__list-icon']" :name="item.icon" />
+          <span class="text-item">{{ $tt(item.label) }}</span>
         </li>
       </ul>
     </YScroll>
@@ -166,29 +23,128 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { computed, reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, reactive, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+
 const storeAuth = useAuthStore();
 const router = useRouter();
-const state = reactive({
-  hasAcess: computed(() => storeAuth.hasRoleAccess),
-  select_li: null
-});
-const handleClick = (element: Element) => {
-  const activeElement = document.querySelector('.menu__list-item.active');
-  if (activeElement) {
-    activeElement.classList.remove('active');
+const route = useRoute();
+
+watch(
+  () => route.path,
+  (newPath: string) => {
+    state.activePath = newPath;
   }
-  element.classList.add('active');
-};
+);
 
-const toRouter = (path, element) => {
-  const el = element.closest('.menu__list-item');
-  state.select_li = eSelectSpan(state.select_li, el, 'li_hover_select');
+const state = reactive({
+  hasAccess: computed(() => storeAuth.hasRoleAccess),
+  activePath: route.path
+});
+
+const menuItems = [
+  {
+    path: '/',
+    icon: 'mainPage',
+    label: 'leftMenu.generalPage',
+    accessKey: 'baseProduct'
+  },
+  {
+    path: '/resultwork',
+    icon: 'chartLine',
+    label: 'leftMenu.results',
+    accessKey: 'workResult'
+  },
+  {
+    path: '/library',
+    icon: 'bookOpen',
+    label: 'leftMenu.library',
+    accessKey: 'library'
+  },
+  {
+    path: '/issues',
+    icon: 'document',
+    label: 'leftMenu.tasks',
+    accessKey: 'issue'
+  },
+  {
+    path: '/basedetals',
+    icon: 'baseDetail',
+    label: 'leftMenu.partsDatabase',
+    accessKey: 'baseDetal'
+  },
+  {
+    path: '/basematerial',
+    icon: 'theDatabaseOfMaterials',
+    label: 'leftMenu.material',
+    accessKey: 'baseMaterial'
+  },
+  {
+    path: '/basetools',
+    icon: 'theBaseOfTheTool',
+    label: 'leftMenu.equipment',
+    accessKey: 'baseTools'
+  },
+  {
+    path: '/baseequipment',
+    icon: 'equipmentBase',
+    label: 'leftMenu.base',
+    accessKey: 'baseEquipment'
+  },
+  {
+    path: '/inventary',
+    icon: 'baseOfEquipmentAndInventory',
+    label: 'leftMenu.machinery',
+    accessKey: 'baseTech'
+  },
+  {
+    path: '/baseprovider',
+    icon: 'supplierDatabase',
+    label: 'leftMenu.supplier',
+    accessKey: 'baseProvider'
+  },
+  {
+    path: '/basebuyer',
+    icon: 'usersGroup',
+    label: 'leftMenu.buyer',
+    accessKey: 'baseBuyer'
+  },
+  {
+    path: '/filebase',
+    icon: 'fileDatabase',
+    label: 'leftMenu.file',
+    accessKey: 'baseFile'
+  },
+  {
+    path: '/issueshipment',
+    icon: 'shippingTasks',
+    label: 'leftMenu.issueShipments',
+    accessKey: 'issueShipments'
+  },
+  {
+    path: '/sclad',
+    icon: 'warehouse',
+    label: 'leftMenu.warehouse',
+    accessKey: 'sclad'
+  },
+  { path: '/production', icon: 'production', label: 'leftMenu.production' },
+  {
+    path: '/layot',
+    icon: 'theComplaint',
+    label: 'leftMenu.reclamation',
+    accessKey: 'complaint'
+  },
+  {
+    path: '/archive',
+    icon: 'archive',
+    label: 'leftMenu.archive',
+    accessKey: 'archive'
+  }
+];
+
+const toRouter = path => {
+  state.activePath = path;
   router.push(path);
-
-  handleClick(element);
 };
 </script>
 
@@ -206,7 +162,7 @@ const toRouter = (path, element) => {
 }
 ul {
   margin: 0;
-  padding-left: 5px;
+  padding-left: 8px;
 }
 
 .menu,
@@ -233,6 +189,8 @@ ul {
   background-color: #fff;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
+  padding-top: 14px;
+  transform: translateY(-1px);
 }
 .menu::-webkit-scrollbar {
   display: none; /* Скрывает скроллбар в Chrome, Safari и Opera */
@@ -245,7 +203,7 @@ ul {
 .menu__list-item.active::before {
   content: '';
   position: absolute;
-  left: -5px;
+  left: -8px;
   height: 100%;
   width: 3px;
   border-radius: 0 5px 5px 0;
@@ -290,7 +248,7 @@ ul {
 .menu__list-item:hover::before {
   content: '';
   position: absolute;
-  left: -5px;
+  left: -8px;
   height: 100%;
   width: 3px;
   border-radius: 0 5px 5px 0;
@@ -331,5 +289,13 @@ ul {
 .menu:hover .menu__scroll {
   opacity: 1;
   visibility: visible;
+}
+.scrollbar__thumbPlaceholder--vertical {
+  width: 4px !important;
+  right: -5px !important;
+}
+
+.menu-yui-kit .switch-yui-kit-item {
+  width: 100% !important;
 }
 </style>

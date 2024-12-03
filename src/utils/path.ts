@@ -1,4 +1,5 @@
-const PATH_TO_SERVER = `${import.meta.env.VITE_PATH_TO_SERVER}/`
+const PATH_TO_SERVER = `${import.meta.env.VITE_PATH_TO_SERVER}/`;
+
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
 const PATH_TO_FILE_CDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
 const PATH_TO_SOLIDWORKS = `${import.meta.env.VITE_PATH_TO_SOLIDWORKS}`;

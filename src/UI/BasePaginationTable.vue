@@ -16,13 +16,15 @@
     </div>
     <div
       :class="`base-pagination-table ${props.type}`"
-      @scroll="e => nextTick(() => callPagination(e))"
-      ref="scroll"
     >
-      <h3>{{ props.title }}</h3>
+      <div class="base-pagination-table__heading">
+        <h3>{{ props.title }}</h3>
+      </div>
       <MiniLoader v-if="state.loader" />
       <div class="base-pagination-table__wrapper">
-        <div class="table-yui-kit__border" :style="{ width: '26.9vw' }">
+        <div class="table-yui-kit__border" @scroll="e => nextTick(() => callPagination(e))"
+      ref="scroll"
+      >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
               <slot name="header"></slot>
@@ -31,7 +33,7 @@
                   <YSearch
                     :placeholder="'Поиск по Артиклу и Наименованию'"
                     :show-history="true"
-                    @input="keySearch"
+                    v-model="state.searchData"
                   />
                 </td>
               </tr>
@@ -120,34 +122,29 @@ const updateData = async (): Promise<void> => {
   state.loader = false;
 };
 
-const keySearch = async (str: string): Promise<void> => {
-  state.loader = true;
-  clearFilters(str);
-  await updateData();
-  state.loader = false;
-};
-
 const paginationFetch = async () => {
   state.loader = true;
-  const res = await updateData();
   state.currentPage += 1;
+  const res = await updateData();
   state.loader = false;
   return res;
 };
 
 const callPagination = (event: Event): void => {
-  state.loader = true;
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: props.totalItemsCount,
-    allFilesLength: props.itemsLength,
-    state: state,
-    scrollElement: `.${props.type}`,
-    el: document
-  });
+  if (scroll.value.scrollTop > 0) {
+    state.loader = true;
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: props.totalItemsCount,
+      allFilesLength: props.itemsLength,
+      state: state,
+      scrollElement: `.${props.type}`,
+      el: document
+    });
 
-  state.loader = false;
+    state.loader = false;
+  }
 };
 
 onMounted(async () => {
@@ -157,6 +154,13 @@ onMounted(async () => {
   state.loader = false;
 });
 
+watch(()=>state.searchData, async ()=>{
+    state.loader = true;
+    clearFilters(state.searchData);
+    await updateData();
+    state.loader = false;
+})
+
 defineExpose({
   clearFilters
 });
@@ -165,11 +169,11 @@ defineExpose({
 @import url('@/assets/style/base-pagination-table-globals.css');
 
 .data-items {
-  background: white;
+  --primary: var(--white);
+  background: var(--primary);
   display: flex;
   gap: 30px;
   border-radius: 5px;
-  border: 0.5px solid #e7e7e7;
   padding: 10px 15px;
   margin-bottom: 10px;
   margin-top: 15px;
@@ -188,11 +192,15 @@ defineExpose({
   justify-items: center;
   background: white;
   border-radius: 10px;
-  height: 59vh;
-  border: 0.5px solid #e0e0e0;
-  overflow-y: scroll;
   align-content: start;
-  overflow-x: hidden;
+}
+
+.base-pagination-table__heading {
+  display: grid;
+  justify-items: center;
+  background: var(--white);
+  width: 100%;
+  z-index: 1;
   & h3 {
     color: #77a6ff;
     font-weight: bold;
@@ -201,11 +209,13 @@ defineExpose({
   }
 }
 
+
 div.table-yui-kit__border {
   margin-top: 0;
-  min-height: 51.5vh;
-  margin-left: 12px;
-  margin-right: 6px;
-  margin-bottom: 12px;
+  height: 58vh;
+  width: 26.9vw;
+  overflow-y: auto;
+  margin: 12px;
+  margin-top: 0;
 }
 </style>
