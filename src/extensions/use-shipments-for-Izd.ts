@@ -16,14 +16,26 @@ const shipmentForIzd = state => {
 
     try {
       let count = 0;
-      const list = item.list_cbed_detal ? JSON.parse(item.list_cbed_detal) : [];
-      const listTwo = item.list_hidden_cbed_detal
-        ? JSON.parse(item.list_hidden_cbed_detal)
-        : [];
+      const list = item.product.listCbed.map(cbed => {
+        return {
+          ...cbed,
+          type: ActionObjectTypes.cbed,
+          quantity: cbed.quantity * item.kol
+        };
+      });
+
+      const listTwo = item.product.listDetal.map(detal => {
+        return {
+          ...detal,
+          type: ActionObjectTypes.detal,
+          quantity: detal.quantity * item.kol
+        };
+      });
+
       const arr = [].concat(list, listTwo);
 
       for (const obj of arr) {
-        if (obj.type == type && obj.obj.id == izd.id)
+        if (obj.type == type && obj.id == izd.id)
           count += Number(obj.kol || obj.quantity);
       }
       return count;

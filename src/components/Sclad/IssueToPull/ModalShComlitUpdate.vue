@@ -14,7 +14,7 @@
               />
             </span>
             <span>№ Отгрузки: </span>
-            <input type="text" v-model="state.number_complit" />
+            <input type="text" v-model="state.numberComplit" />
             <span>Транспортная компания: </span>
             <input type="text" v-model="state.transport" />
           </p>
@@ -71,15 +71,18 @@
                   <!-- Наименование изделия -->
                   <td class="center">{{ sh.kol }}</td>
                   <!-- Кол-во -->
-                  <td
-                    class="center"
-                    @click="openComplectation(sh.list_cbed_detal)"
-                  >
+                  <td class="center" @click="openComplectation(sh)">
                     <img
                       src="@/assets/img/link.jpg"
                       class="link_img"
                       atl="Показать"
-                      v-if="sh.list_cbed_detal"
+                      v-if="
+                        organiseListToFormat({
+                          kol: sh.kol,
+                          listCbed: sh?.product?.listCbed,
+                          listDetal: sh?.product?.listDetal
+                        }).length
+                      "
                     />
                     <p v-else>Нет комплектации</p>
                   </td>
@@ -90,16 +93,14 @@
                   <!-- Дата факт. отгрузки -->
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
-                      state.creater_user
-                        ? state.creater_user?.initial
-                        : 'Выбрать'
+                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
                     }}
                   </td>
                   <!-- ФИО сборщика -->
                   <td class="center cursor" @click="selectUser('controller')">
                     {{
-                      state.responsible_user
-                        ? state.responsible_user?.initial
+                      state.responsibleUser
+                        ? state.responsibleUser?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -191,10 +192,9 @@
         </div>
       </div>
       <ModalKomplect
-        v-if="state.parametrs_komplect"
-        :key="state.komplect_generate_key"
-        :parametrs="state.parametrs_komplect"
-        :change_complect="state.change_complect"
+        v-if="state.selectShipment"
+        :key="state.komplectGenerateKey"
+        :shipment-id="state.selectShipment?.id"
       />
       <ModalAddFile
         :parametrs="state.docFiles"
@@ -242,7 +242,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { differencesShipments, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  differencesShipments,
+  dateToFormat,
+  organiseListToFormat
+} from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -261,26 +265,24 @@ const state = reactive({
   showModalFiles: false,
   isChangeFolderFile: false,
   formData: new FormData(),
-  change_complect: null,
-  parametrs_komplect: null,
-  komplect_generate_key: random(1, 999),
+  komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
 
   child: [],
+  selectShipment: null,
 
-  number_complit: '',
+  numberComplit: '',
   date_shipments: new Date().toLocaleDateString('ru-RU'),
   description: '',
 
-  name_check: '',
+  nameCheck: '',
 
-  responsible_user: null,
-  creater_user: null,
+  responsibleUser: null,
+  createrUser: null,
   typeOpen: '',
 
   loader: false,
-  list_cbed_detal: [],
   childrens: [],
   buyer: null,
   transport: '',
@@ -301,8 +303,8 @@ const TableShipments = defineAsyncComponent(
 const unmount_user_modal = data => {
   if (!data) return false;
 
-  if (state.typeOpen == 'executor') state.creater_user = data;
-  if (state.typeOpen == 'controller') state.responsible_user = data;
+  if (state.typeOpen == 'executor') state.createrUser = data;
+  if (state.typeOpen == 'controller') state.responsibleUser = data;
   state.typeOpen = '';
 };
 
@@ -341,19 +343,17 @@ const setDocs = data => {
 const file_unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
-  state.name_check = '';
+  state.nameCheck = '';
   state.lastFormData = state.formData;
   state.table_document_key = random(1, 999);
   for (const fd of state.formData.getAll('document')) {
     state.documentsData.push(fd);
-    state.name_check += ` ${fd.name}`;
+    state.nameCheck += ` ${fd.name}`;
   }
 };
 
 const childrenSord = async id => {
   try {
-    state.list_cbed_detal = [];
-
     const result = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
@@ -361,8 +361,6 @@ const childrenSord = async id => {
 
     if (!result) return destroyModalF();
     shipmentsStore.setOneShipment(result);
-    if (result.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
 
     const ship_id_for_children = result.parent_id || result.id;
 
@@ -388,7 +386,7 @@ const update = async () => {
   state.date_shipments = res.date_shipments;
   state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
   state.transport = res.transport;
-  state.number_complit = res.number_complit;
+  state.numberComplit = res.number_complit;
 
   state.child = res.shipments;
 
@@ -413,9 +411,9 @@ const combackComplit = async () => {
   return destroyModalF();
 };
 
-const openComplectation = komplect => {
-  state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = komplect;
+const openComplectation = shipment => {
+  state.komplectGenerateKey = random(1, 999);
+  state.selectShipment = shipment;
 };
 
 const selectUser = type => {
@@ -431,11 +429,7 @@ const fetchUpdate = async () => {
 
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
-    showMessage(
-      '',
-      'Обновление произошло успешно ' + state.number_complit,
-      's'
-    );
+    showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
   else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
   return destroyModalF();

@@ -10,7 +10,7 @@
           <th>Заказ</th>
           <th>Артикул изделия</th>
           <th>Наименование изделия</th>
-          <th style="width: 100px; word-break: break-all" id="complect">
+          <th style="width: 100px" id="complect">
             Комплектация/особенности заказа
           </th>
           <th>Кол-во, шт.</th>
@@ -101,6 +101,7 @@
           >
             {{ shipments?.lvl_complectation + '%' }}
           </th>
+          <!-- Ур. комплектации -->
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
@@ -169,12 +170,14 @@
       v-if="state.itemFiles !== null"
       :key="state.keyWhenModalGenerateFileOpen"
     />
+
     <ModalKomplect
-      v-if="state.parametrs_komplect"
+      v-if="state.selectShipments"
       :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
+      :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
     />
+
     <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.show_modal_shipments && state.selectShipments.id"
@@ -230,7 +233,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
@@ -344,9 +346,11 @@ const openWaybillModal = async shipments => {
     id: productId,
     type_izd: IzdType.product
   });
+  state.loader = false;
+  if (!assembly)
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.keyAddWaybill = random(1, 999);
   state.selectedAss = assembly;
-  state.loader = false;
 };
 
 const shipmentsModal = () => {
@@ -403,21 +407,7 @@ const daysToGo = (isoDateString: string) => {
 };
 
 const openComplectation = async sh => {
-  state.loader = true;
-  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
-    id: sh.id,
-    attributes: ['list_cbed_detal']
-  });
-  state.loader = false;
-  if (!list_cbed_detal)
-    return showMessage(
-      '',
-      'Не удалось получить комплектацию задачи на отгрузку',
-      'w'
-    );
-
   state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = list_cbed_detal;
   state.selectShipments = sh;
 };
 
@@ -499,13 +489,15 @@ defineExpose({
 .osob * {
   margin: 0px;
 }
+
 .scroll-table {
   height: 90vh;
   max-height: 1000px;
-  overflow-y: scroll;
+  overflow: scroll;
   direction: ltr;
   width: 100%;
 }
+
 .fixed_table_85 {
   position: sticky;
   top: 0px;

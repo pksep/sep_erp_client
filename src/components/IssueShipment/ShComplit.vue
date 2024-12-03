@@ -80,12 +80,7 @@
         </button>
       </div>
     </div>
-    <ModalKomplect
-      v-if="state.parametrs_komplect"
-      :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
-      :change_complect="state.change_complect"
-    />
+
     <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
@@ -99,7 +94,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -118,7 +112,6 @@ const state = reactive({
   isChangeFolderFile: false,
   formData: new FormData(),
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),

@@ -5,6 +5,7 @@ import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import { IzdType, sortState } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import { showMessage } from '@/utils';
 
 const defaultState = {
   _detal: [],
@@ -122,6 +123,9 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
+      if (!result?.id)
+        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
+
       return result;
     },
     async deleteDetelyId(id) {
@@ -136,9 +140,11 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok)
+        return showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
       const result = await res.json();
+
       this.fetchUpdateDetalMutation(result);
       return result;
     },
@@ -232,14 +238,22 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/detal/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/detal/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!result) return false;
 
       this.addDeficit(result);
       return true;
     },
     clearDetal() {
+      this._detalCount = 0;
       this._detal = [];
     },
     reverseMidlevareDetal() {
@@ -416,11 +430,14 @@ export const useDetalStore = defineStore('detal', {
       });
     },
     addDeficit(result) {
-      result.map(
-        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
-      );
+      const updatedRows = result.rows.map(detal => {
+        return {
+          ...detal,
+          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
+        };
+      });
 
-      this.setDetalMutation(result);
+      this.addDetalPagination({ count: result.count, rows: updatedRows });
     },
     /**
      * Очищаем польностью стор

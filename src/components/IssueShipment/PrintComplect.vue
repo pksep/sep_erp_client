@@ -100,11 +100,11 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(ko, inx) of state.list_cbed_detal" :key="inx">
+        <tr v-for="(ko, inx) of state.specificationList" :key="inx">
           <td class="center">{{ inx + 1 }}</td>
-          <td class="center">{{ ko.obj.designation }}</td>
-          <td class="center">{{ ko.obj.name }}</td>
-          <td class="center">{{ ko.kol }}</td>
+          <td class="center">{{ ko.designation }}</td>
+          <td class="center">{{ ko.name }}</td>
+          <td class="center">{{ ko.quantity }}</td>
         </tr>
       </tbody>
     </table>
@@ -117,6 +117,12 @@
 </template>
 
 <script setup lang="ts">
+/**
+ * [TemplateDiscovery]:
+ * /addorder/true/false/:id Добавить заказ
+ * [DiscoveryConditions]:
+ * Кликнул на кнопку "Печать"
+ */
 import { random } from 'lodash';
 import print from 'print-js';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
@@ -131,7 +137,8 @@ import {
   sliceName,
   differencesShipments,
   shipmentsNullOne,
-  dateToFormat
+  dateToFormat,
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
@@ -148,7 +155,7 @@ const state = reactive({
   productModalKey: random(1, 999),
   is_not_product: false,
   select_product: null,
-  list_cbed_detal: [],
+  specificationList: [],
   childrens: [],
   buyer: null,
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
@@ -199,17 +206,33 @@ const printInit = () => {
 };
 const childrenSord = async id => {
   try {
-    state.list_cbed_detal = [];
+    state.specificationList = [];
 
-    const result = await shipmentsStore.fetchAllShipmentsById({
+    const result: any = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
 
     if (!result) return destroyModalF();
     shipmentsStore.setOneShipment(result);
-    if (result.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
+
+    state.specificationList = result.product.listCbed
+      .map(cbed => {
+        return {
+          ...cbed,
+          quantity: cbed.quantity * result.kol,
+          type: ActionObjectTypes.cbed
+        };
+      })
+      .concat(
+        result.product.listCbed.map(detal => {
+          return {
+            ...detal,
+            quantity: detal.quantity * result.kol,
+            type: ActionObjectTypes.detal
+          };
+        })
+      );
 
     const ship_id_for_children = result.parent_id || result.id;
 

@@ -38,7 +38,7 @@
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
+              @unmount_material="unmountMaterial"
               :instanMaterial="state.instanMaterial"
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
@@ -98,7 +98,7 @@
               :key="state.documentsData.length"
             />
             <div style="height: 50px">
-              <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+              <FileLoader :typeGetFile="'getfile'" @unmount="unmountFile" />
             </div>
           </div>
           <div class="btn-control" style="margin-top: 20px">
@@ -140,54 +140,30 @@
             <tr
               class="tr_haracteristic td-row"
               v-for="(par, inx) in state.obj.parametrs"
-              :key="par.name + inx"
+              :key="inx"
               @click="state.selectParametrs = { par, inx }"
             >
               <td>
                 <input
                   type="text"
-                  :value="par.name"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeParametrs(
-                        (e.target as HTMLInputElement).value,
-                        'name',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.parametrs[inx]['name']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="par.ez"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
-                  @change="
-                    e =>
-                      changeParametrs(
-                        (e.target as HTMLInputElement).value,
-                        'ez',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.parametrs[inx]['ez']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="par.znach"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeParametrs(
-                        (e.target as HTMLInputElement).value,
-                        'znach',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.parametrs[inx]['znach']"
                 />
               </td>
             </tr>
@@ -214,54 +190,30 @@
             <tr
               class="tr_haracteristic td-row"
               v-for="(har, inx) in state.obj.characteristic"
-              :key="har.name + inx"
+              :key="inx"
               @click="state.selectHaracteristic = { har, inx }"
             >
               <td>
                 <input
                   type="text"
-                  :value="har.name"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeHaracteristic(
-                        (e.target as HTMLInputElement).value,
-                        'name',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.characteristic[inx]['name']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="har.ez"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
-                  @change="
-                    e =>
-                      changeHaracteristic(
-                        (e.target as HTMLInputElement).value,
-                        'ez',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.characteristic[inx]['ez']"
                 />
               </td>
               <td>
                 <input
                   type="text"
-                  :value="har.znach"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
-                  @change="
-                    e =>
-                      changeHaracteristic(
-                        (e.target as HTMLInputElement).value,
-                        'znach',
-                        inx
-                      )
-                  "
+                  v-model="state.obj.characteristic[inx]['znach']"
                 />
               </td>
             </tr>
@@ -289,7 +241,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFilemodal"
       :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
@@ -371,14 +323,14 @@ const state = reactive({
   instanMaterial: 1
 });
 
-const unmount_filemodal = res => {
+const unmountFilemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const file_unmount = e => {
+const unmountFile = e => {
   if (!e) return 0;
   state.formData = e.formData;
   for (const file of state.formData.getAll('document')) {
@@ -392,7 +344,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
@@ -465,6 +417,14 @@ const saveCbed = async () => {
   showMessage('', 'Сборочная единица усешно создана', 's');
 
   const res = await cbedStore.createNewCbEd(state.formData);
+
+  if (!res?.id)
+    return showMessage(
+      '',
+      'Произошла ошибка при создании сборочной единицы...',
+      'e'
+    );
+
   setTimeout(() => {
     router.push({
       path: `/cbed/edit/false/${res.id}`
@@ -525,20 +485,6 @@ const removeParametrs = () => {
   if (state.selectParametrs) {
     state.obj.parametrs.splice(state.selectParametrs.inx, 1);
     state.selectParametrs = null;
-  }
-};
-
-const changeHaracteristic = (val, inst, inx) => {
-  if (inst == 'name') state.obj.characteristic[inx].name = val;
-  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
-  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
-};
-
-const changeParametrs = (val, inst, inx) => {
-  if (inst == 'name') state.obj.parametrs[inx].name = val;
-  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
-  if (inst == 'znach') {
-    state.obj.parametrs[inx].znach = val;
   }
 };
 
