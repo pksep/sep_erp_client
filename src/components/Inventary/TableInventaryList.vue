@@ -1,43 +1,42 @@
 <template>
   <section class="inventary__section">
     <PaginationTable
-      ref="typeInventaryRef"
+      :type="PaginationTableTypes.type"
       :items="state.getTypeInventary"
       :count="state.getTypeInventaryCount"
-      :subTypeId="state.selectEntities.subType"
-      :typeId="state.selectEntities.typeId"
-      title="Тип"
-      :isTypeTable="true"
-      :type="InventaryEntitiesTypes.inventaryType"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
       @pagination-function="paginationFunction.type"
-      @unmount_clear_items="clearInventaryType"
+      title="Тип (инструмента или оснастки)"
+      @unmount-clear-items="clearInventaryType"
       @change="clickItem"
     />
     <PaginationTable
-      ref="subtypeInventaryRef"
+      :type="PaginationTableTypes.subtype"
       :items="state.getSubtypeInventary"
       :count="state.getSubtypeInventaryCount"
-      :subTypeId="state.selectEntities.subType"
-      :typeId="state.selectEntities.typeId"
-      title="Подтип"
-      :type="InventaryEntitiesTypes.inventarySubType"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
       @pagination-function="paginationFunction.subType"
-      @unmount_clear_items="clearInventarySubtype"
+      title="Подтип"
+      @unmount-clear-items="clearInventarySubtype"
       @change="clickItem"
     />
-
     <PaginationTable
-      :attention="true"
-      ref="inventaryRef"
+      :type="PaginationTableTypes.item"
       :items="state.getInventary"
       :count="state.getInventaryCount"
-      :subTypeId="state.selectEntities.subType"
-      :typeId="state.selectEntities.typeId"
-      :isMainTable="true"
-      title="Наименование (Марка / типоразмер)"
-      :type="InventaryEntitiesTypes.inventary"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
       @pagination-function="paginationFunction.inventary"
-      @unmount_clear_items="clearInventary"
+      title="Наименование (Марка / типоразмер)"
+      @unmount-clear-items="clearInventary"
       @change="clickItem"
     />
 
@@ -45,12 +44,12 @@
   </section>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch, onMounted } from 'vue';
+import { computed, reactive, watch, onMounted } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
-import { InventaryEntitiesTypes } from './enums/enums.ts';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import type { IInventaryProps } from './interfaces/interfaces.ts';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const props = defineProps<IInventaryProps>();
 const inventaryStore = useInventaryStore();
@@ -69,6 +68,11 @@ const state = reactive({
   getInventaryCount: computed(() => inventaryStore.getInventaryCount),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
   isDisabled: true,
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
   unmountPagination: {
     type: null,
     subType: null,
@@ -77,41 +81,30 @@ const state = reactive({
   selectEntities: {
     typeId: null,
     subTypeId: null,
-    entityId: null
+    itemId: null
   }
 });
-
-const inventaryRef = ref(null);
-const subtypeInventaryRef = ref(null);
-const typeInventaryRef = ref(null);
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
   state.isDisabled = !state.isDisabled;
-  if (parametrs.type === InventaryEntitiesTypes.inventaryType) {
+  if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.typeId = parametrs.id;
     state.isDisabled = false;
   }
-  if (parametrs.type === InventaryEntitiesTypes.inventarySubType) {
+  if (parametrs.type === PaginationTableTypes.subtype) {
     state.selectEntities.subTypeId = parametrs.id;
     state.isDisabled = false;
   }
 
-  if (parametrs.type === InventaryEntitiesTypes.inventary) {
-    state.selectEntities.entityId = parametrs.id;
+  if (parametrs.type === PaginationTableTypes.item) {
+    state.selectEntities.itemId = parametrs.id;
     state.isDisabled = false;
     if (state.getOneInventary?.id !== parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
     state.loader = false;
   }
-
-  typeInventaryRef.value.changeTdActive(parametrs.type, InventaryEntitiesTypes);
-  subtypeInventaryRef.value.changeTdActive(
-    parametrs.type,
-    InventaryEntitiesTypes
-  );
-  inventaryRef.value.changeTdActive(parametrs.type, InventaryEntitiesTypes);
 
   state.loader = false;
 };

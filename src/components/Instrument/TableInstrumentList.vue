@@ -56,7 +56,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
