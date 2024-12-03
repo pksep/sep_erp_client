@@ -94,7 +94,7 @@
                 <th class="th_black" rowspan="2">ЕИ</th>
                 <th class="th_black" rowspan="2">Кол-во на ед.</th>
                 <th class="th_black" rowspan="2">Потребность</th>
-                <th class="th_black" rowspan="2">Дефицит по Родителю</th>
+                <th class="th_black" rowspan="2">Дефицит по Комплектации</th>
                 <th class="th_black" rowspan="2">Общая потребность на склад</th>
                 <th class="th_black" rowspan="2">Общий дефицит</th>
 
@@ -142,7 +142,7 @@
                 <td class="center">
                   {{ getDeficit(item, ActionObjectTypes.cbed) }}
                 </td>
-                <!-- Дефицит по Родителю -->
+                <!-- Дефицит по Комплектации -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
@@ -160,7 +160,12 @@
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">{{ item?.in_kit }}</td>
+                <td
+                  class="center"
+                  @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
+                >
+                  <span class="href"> {{ item?.in_kit }}</span>
+                </td>
                 <!-- В наборах -->
                 <td class="center">-</td>
                 <td
@@ -213,7 +218,7 @@
                 <td class="center">
                   {{ getDeficit(item, ActionObjectTypes.detal) }}
                 </td>
-                <!-- Дефицит по Родителю -->
+                <!-- Дефицит по Комплектации -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
@@ -232,7 +237,12 @@
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">{{ item?.in_kit }}</td>
+                <td
+                  class="center"
+                  @click="openKitsModal(item.id, ActionObjectTypes.detal)"
+                >
+                  <span class="href"> {{ item?.in_kit }}</span>
+                </td>
                 <!-- В наборах -->
                 <td class="center">-</td>
                 <td
@@ -288,7 +298,7 @@
                 <td class="center">
                   {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
-                <!-- Дефицит по Родителю -->
+                <!-- Дефицит по Комплектации -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
@@ -357,7 +367,7 @@
                 <td class="center">
                   {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
-                <!-- Дефицит по Родителю -->
+                <!-- Дефицит по Комплектации -->
                 <td class="center">{{ commonNeeds(item) }}</td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
@@ -427,14 +437,14 @@
       :key="state.cbedModalKey"
     />
     <ModalDeficitForObject
-      :assemblyIdProps="state.selectAssemblyId"
+      :assembly-id-props="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
       :prev-izd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
     />
 
     <ModalDeficitForObjectChild
-      :assemblyIdProps="state.selectAssemblyId"
+      :assembly-id-props="state.selectAssemblyId"
       :key="state.keyDefKomplectObjectChild"
       v-if="
         state.selectAssemblyId && state.keyDefKomplectObjectChild && state.izdel
@@ -454,16 +464,23 @@
     />
     <ModalOperationPathMetaloworking
       @unmount="unmountOperationPathMetal"
-      :metaloworkingId="state.metalProps.id"
+      :metaloworking-id="state.metalProps.id"
       v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
     />
 
     <ModalOperationPath
       @unmount="unmountOperationPath"
-      :assembleId="state.assemblyProps.id"
+      :assemble-id="state.assemblyProps.id"
       v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
+    />
+
+    <AssemblyKitByParent
+      :entity-id="state.entityKitsModalId"
+      :entity-type="state.entityKitsModalType"
+      v-if="state.entityKitsModalId && state.entityKitsModalId"
+      :key="state.kitsModalKey"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -500,6 +517,7 @@ import {
   copyObject,
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
+import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -545,7 +563,11 @@ const state = reactive({
     if (!state.assembly?.cbed?.ava_path) return false;
     const result = PATH_TO_FILE_CDN + state.assembly?.cbed?.ava_path;
     return result;
-  })
+  }),
+
+  entityKitsModalId: null,
+  entityKitsModalType: null,
+  kitsModalKey: null
 });
 
 const unmountOperationPath = async assemble => {
@@ -725,9 +747,8 @@ const setObject = (obj, type) => {
   }
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
-};
+const returnFirstDate = (shipments): string =>
+  returnShipmentsDate(shipments, 1);
 
 /**
  * Отображает сколько осталось собрать с учетом уже собранных наборов
@@ -858,6 +879,12 @@ const getPrecentDone = (item, type) => {
   if (!sclad_issue) return `0%`;
 
   return precentWorksAsOperation(sclad_issue);
+};
+
+const openKitsModal = (entityId: number, type: ActionObjectTypes) => {
+  state.entityKitsModalId = entityId;
+  state.entityKitsModalType = type;
+  state.kitsModalKey = random(1, 999);
 };
 
 const initFetch = async () => {
