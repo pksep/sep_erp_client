@@ -223,7 +223,7 @@ const setDetals = async ({ detal, e }) => {
   state.tr = eSelectSpan(state.tr, e, 'active');
   if (state.tr_cb?.classList.contains('active')) {
     state.tr_cb.classList.replace('active', 'passive');
-    state.selected.cbed.passive = true
+    state.selected.cbed.passive = true;
   }
 };
 
@@ -299,7 +299,7 @@ const setProduct = async ({ product, e }) => {
 
 const createCopy = () => {
   Object.entries(state.selected).map(([type, category]) => {
-    if (category != null) {
+    if (category != null && !category?.passive) {
       router.push({ path: `/${type}/edit/true/${category.id}` });
     }
   });
@@ -307,7 +307,7 @@ const createCopy = () => {
 
 const edit = () => {
   Object.entries(state.selected).map(([type, category]) => {
-    if (category != null) {
+    if (category != null && !category?.passive) {
       router.push({ path: `/${type}/edit/false/${category.id}` });
     }
   });
