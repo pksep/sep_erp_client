@@ -59,7 +59,7 @@ onMounted(async () => {
     });
     state.files.unshift(findItem);
   }
-  state.show = true
+  state.show = true;
 });
 
 defineExpose({

@@ -33,7 +33,6 @@
             <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
           </div>
           <h4
-            v-if="state.getOneNameInstrument?.documents.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
@@ -52,14 +51,10 @@
             </YButton>
           </div>
           <MediaSlider
-            v-if="state.getOneNameInstrument.documents.length"
             :data="state.getOneNameInstrument.documents"
-            :key="state.getOneNameInstrument.documents"
           />
           <TableDocument
-            title=""
             :documents="state.getOneNameInstrument.documents"
-            :key="state.getOneNameInstrument.id"
             class="short-information__document"
           />
           <div
@@ -120,6 +115,7 @@ const state = reactive({
 onMounted(async () => {
   if (!props.id) return destroyModalF();
   await instrumentStore.fetchOneNameInstrument(props.id);
+  state.getOneNameInstrument.documents = state.getOneNameInstrument.documents.length ? state.getOneNameInstrument.documents : [];
 });
 </script>
 <style scoped>

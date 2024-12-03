@@ -39,7 +39,7 @@
           >
             Медиа файлы
           </h4>
-            <div class="short-information__btns" v-if="state.getOneMaterial">
+          <div class="short-information__btns" v-if="state.getOneMaterial">
             <YButton
               @click="
                 router.push({
@@ -51,9 +51,7 @@
               Полная информация
             </YButton>
           </div>
-          <MediaSlider
-            :data="state.getOneMaterial.documents || []"
-          />
+          <MediaSlider :data="state.getOneMaterial.documents || []" />
           <TableDocument
             v-if="state.getOneMaterial.documents?.length"
             :documents="state.getOneMaterial.documents"

@@ -64,7 +64,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, onMounted } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation';
 import PaginationTable from '@/UI/PaginationTable';
@@ -126,8 +126,12 @@ const clickItem = async (instrument, type) => {
 
   if (type === 'instrument') {
     if (state.getOneNameInstrument?.id !== instrument.id) {
+      state.getOneNameInstrument = instrument
+
+      const data = await instrumentStore.fetchOneNameInstrument(instrument.id);
+      state.getOneNameInstrument = data
+
       state.keyWhenModalGenerateFileOpen = random(10, 999);
-      await instrumentStore.fetchOneNameInstrument(instrument.id);
     }
     state.loader = false;
   }
@@ -152,6 +156,12 @@ const instansTools = (tools, span) => {
   state.span = span;
   state.instanceType = tools;
 };
+
+onMounted(async () => {
+  state.loader = true;
+  clearInstrument()
+  state.loader = false;
+});
 </script>
 
 <style scoped>
