@@ -514,10 +514,10 @@ const updateData = async (id = Number(route.params.id)) => {
   shipmentsStore.setOneShipment(shipments);
   editVariable();
 
-  const ship_id_for_children = shipments.parent_id || shipments.id;
+  const shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: ship_id_for_children,
+    id: shipIdForChildren,
     includes: ['childrens']
   });
   if (childrens)
