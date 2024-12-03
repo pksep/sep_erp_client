@@ -313,7 +313,7 @@ export const useCbedStore = defineStore('cbed', {
     },
     setCbedPagination(res: IpaginationReturnData) {
       this._cbed = res.rows;
-      this._cbedCount = res.rows.length ? res.count : 0;
+      this._cbedCount = res.count;
     },
     updateCbedMutation(cbed) {
       this._cbed = this._cbed.map(el => {

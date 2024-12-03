@@ -272,11 +272,11 @@ export const useProductStore = defineStore('product', {
     },
     addProductsPagination(res) {
       this._product = this._product.concat(res.rows);
-      this._productCount = res.rows.length ? res.count : 0;
+      this._productCount = res.count;
     },
     setProductsPagination(res) {
       this._product = res.rows;
-      this._productCount = res.rows.length ? res.count : 0;
+      this._productCount = res.count;
     },
     addAllProduct(products) {
       this._product = products;

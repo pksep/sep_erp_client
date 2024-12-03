@@ -319,11 +319,11 @@ export const useDetalStore = defineStore('detal', {
     },
     addDetalPagination(res) {
       this._detal = this._detal.concat(res.rows);
-      this._detalCount = res.rows.length ? res.count : 0;
+      this._detalCount = res.count;
     },
     setDetalPagination(res) {
       this._detal = res.rows;
-      this._detalCount = res.rows.length ? res.count : 0;
+      this._detalCount = res.count;
     },
     getAllDetalByProduct(product) {
       if (!this._middleware_detals.length)
