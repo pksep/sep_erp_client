@@ -126,7 +126,7 @@
                 {{ cbed.name }}
               </td>
               <td class="center">
-                {{ returnFirstDate(cbed?.assemble) }}
+                {{ returnFirstDate(cbed?.shipments) }}
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(cbed)">
@@ -322,13 +322,17 @@ const state = reactive({
   typeForShipment: null,
 
   selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.common,
+  selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
     statusWorkingsDeficit.all,
     statusWorkingsDeficit.order,
     statusWorkingsDeficit.notOrder
   ],
-  enumDeficit: [enumDeficit.common, enumDeficit.customerOrders],
+  enumDeficit: [
+    enumDeficit.all,
+    enumDeficit.common,
+    enumDeficit.customerOrders
+  ],
 
   modalNeedShipKey: null,
   totalCbedCount: computed(() => cbedStore.totalCbedCount),
@@ -363,15 +367,15 @@ const unmount_start_production = data => {
   });
 };
 
-const returnFirstDate = assemble => {
-  if (!assemble?.length) return '-';
-  const sortedAssemble = assemble.sort((a, b) => {
-    const firstDate = new Date(a.shipment?.date_shipments);
-    const secondDate = new Date(b.shipment?.date_shipments);
+const returnFirstDate = shipments => {
+  if (!shipments?.length) return '-';
+  const sortedShipments = shipments.sort((a, b) => {
+    const firstDate = new Date(a?.date_shipments);
+    const secondDate = new Date(b?.date_shipments);
     return firstDate.getTime() - secondDate.getTime();
   });
-  if (sortedAssemble[0]?.shipment?.date_shipments) {
-    return dateToFormat(sortedAssemble[0]?.shipment?.date_shipments);
+  if (sortedShipments[0]?.date_shipments) {
+    return dateToFormat(sortedShipments[0]?.date_shipments);
   } else {
     return '-';
   }
@@ -562,6 +566,8 @@ th {
 .scroll-table {
   user-select: none;
   width: 100%;
+  display: inline-block;
+  height: 75vh !important;
   display: inline-block;
   height: 75vh !important;
   overflow: scroll;

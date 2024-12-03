@@ -3,7 +3,7 @@
     <div>
       <div @scroll="callPagination" class="table-scroll">
         <table>
-          <tbody class="fixed_table_10">
+          <tbody class="fixed_table">
             <tr>
               <th
                 style="cursor: pointer"
@@ -107,7 +107,7 @@
                       ? StatusWorkingsEnum.process
                       : prod?.status,
                     precentWorksAsOperation(prod)
-                  ) + ' tooltip center'
+                  ) + ' center'
                 "
               >
                 {{ precentWorksAsOperation(prod) }}%

@@ -43,7 +43,16 @@
                   type="number"
                   :max="item.kolvo_collected - item.quantity_received"
                   :min="1"
-                  v-model="item.count_to_received"
+                  :value="item.count_to_received"
+                  @input="
+                    event => {
+                      changeCountToReceived(
+                        event,
+                        item.kolvo_collected - item.quantity_received,
+                        item
+                      );
+                    }
+                  "
                 />
               </td>
             </tr>
@@ -130,6 +139,15 @@ const maxSelectReceived = () => {
 
 const isDisabled = kit => {
   return state.selectKits.find(el => el.id === kit.id) ? false : true;
+};
+
+const changeCountToReceived = (event, maxKolvo, item) => {
+  const newVal = Number(event.target.value);
+  if (maxKolvo < newVal) {
+    event.target.value = maxKolvo;
+  } else {
+    item.count_to_received = newVal;
+  }
 };
 
 onMounted(async () => {
