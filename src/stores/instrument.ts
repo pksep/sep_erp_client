@@ -98,6 +98,9 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstrumentsType();
     },
     async fetchAllTypeInstrumentPagination(data) {
+      data.instance_type = data.instans || 0
+      delete data.instans;
+      data.page--;
       const res = await Reqi(`api/instrument/type/pagination`, {
         method: 'post',
         headers: {
@@ -110,6 +113,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.pushAllTypeInstrumentPagination(res);
     },
     async fetchAllSubtypeInstrumentPagination(data) {
+      data.page--;
       const res = await Reqi(`api/instrument/subtype/pagination`, {
         method: 'post',
         headers: {
@@ -121,6 +125,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.pushAllSubtypeInstrumentPagination(res);
     },
     async fetchAllInstrumentPagination(data) {
+      data.page--;
       const res = await Reqi(`api/instrument/instrument/pagination`, {
         method: 'post',
         headers: {
@@ -227,8 +232,8 @@ export const useInstrumentStore = defineStore('instrument', {
         method: 'delete'
       });
       if (!res.ok) {
-          showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-          return false
+        showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
+        return false
       };
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.hideNameInstrument(id);
