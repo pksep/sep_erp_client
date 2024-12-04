@@ -27,8 +27,6 @@ test('test', async ({ page }) => {
     timeout: 2000
   });
 
-  console.log('responseAuth: ', await responseAuth.json());
-
   await page.waitForTimeout(2000);
 
   await page.locator('li').filter({ hasText: 'Склад' }).click();
