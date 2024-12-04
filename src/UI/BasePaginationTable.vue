@@ -2,7 +2,7 @@
   <div class="base-pagination-table-component">
     <div class="data-items">
       <span
-      >Кол-во:
+        >Кол-во:
         <span class="data-items__count">
           {{ props.totalItemsCount }}
         </span>
@@ -20,26 +20,25 @@
       </div>
       <MiniLoader v-if="state.loader" />
       <div class="base-pagination-table__wrapper">
-        <div
-          class="table-yui-kit__border"
-          @scroll="e => nextTick(() => callPagination(e))"
-          ref="scroll"
-        >
+        <div class="table-yui-kit__border">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
-            <slot name="header"></slot>
-            <tr class="table-yui-kit__tr">
-              <td class="table-yui-kit__td-search" colspan="3">
-                <YSearch
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
-                  :show-history="true"
-                  v-model="state.searchData"
-                />
-              </td>
-            </tr>
+              <slot name="header"></slot>
+              <tr class="table-yui-kit__tr">
+                <td class="table-yui-kit__td-search" colspan="3">
+                  <YSearch
+                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    :show-history="true"
+                    v-model="state.searchData"
+                  />
+                </td>
+              </tr>
             </thead>
-            <tbody>
-            <slot name="table-body"></slot>
+            <tbody
+              @scroll="e => nextTick(() => callPagination(e))"
+              ref="scroll"
+            >
+              <slot name="table-body"></slot>
             </tbody>
           </table>
         </div>
@@ -221,7 +220,9 @@ defineExpose({
     overflow: visible;
     box-sizing: content-box;
 
-    & td:last-child, & th:last-child, & td.table-yui-kit__td-search{
+    & td:last-child,
+    & th:last-child,
+    & td.table-yui-kit__td-search {
       border-right: none !important;
     }
 
@@ -229,17 +230,19 @@ defineExpose({
       display: block;
       width: calc(26.9vw + 10px);
       height: calc(58vh - 120px);
-      overflow-y: auto;
-      margin-bottom: 10px;
+      overflow-y: hidden;
+
+      &:hover {
+        overflow-y: auto;
+      }
 
       & tr {
         display: table;
         width: 26.9vw;
         table-layout: fixed;
 
-        &:last-child{
+        &:last-child {
           border-right: 0;
-          border-bottom: 0.5px solid #E0E0E0;
         }
       }
     }
