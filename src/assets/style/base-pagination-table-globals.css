@@ -11,10 +11,39 @@ table.table-yui-kit td {
   text-align: left;
 }
 
+
+table.table-yui-kit {
+    & th.table-yui-kit__th:last-child, td.table-yui-kit__td:last-child {
+        border-right: none;
+    }
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+      display: block;
+      width: calc(26.9vw + 10px);
+      height: calc(58vh - 120px);
+      overflow-y: hidden;
+
+      &:hover {
+        overflow-y: auto;
+      }
+
+      & tr.table-yui-kit__tr {
+        display: table;
+        width: 26.9vw;
+        table-layout: fixed;
+
+        &:last-child {
+           & td.table-yui-kit__td {
+                border-bottom: 0.5px solid #e0e0e0;
+            }
+        }
+      }
+    }
+
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid #e0e0e0;
-    border-right: 0.5px solid #e0e0e0;
   }
 }
 
