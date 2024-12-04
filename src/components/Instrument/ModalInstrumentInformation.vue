@@ -50,8 +50,9 @@
               Полная Информация
             </YButton>
           </div>
-          <MediaSlider :data="state.getOneNameInstrument.documents" />
+          <MediaSlider :data="state.getOneNameInstrument.documents || []" />
           <TableDocument
+            v-if="state.getOneNameInstrument?.documents?.length"
             :documents="state.getOneNameInstrument.documents"
             class="short-information__document"
           />

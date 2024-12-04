@@ -32,7 +32,6 @@
             <YCopyIcon :content="state.equipment.equipmentPType.name" />
           </div>
           <h4
-            v-if="state.equipment.documents.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
@@ -51,14 +50,11 @@
             </YButton>
           </div>
           <MediaSlider
-            v-if="state.equipment.documents.length"
-            :data="state.equipment.documents"
-            :key="state.equipment.documents"
+            :data="state.equipment.documents || []"
           />
           <TableDocument
-            title=""
+            v-if="state.equipment.documents?.length"
             :documents="state.equipment.documents"
-            :key="state.equipment.id"
             class="short-information__document"
           />
           <div
@@ -100,6 +96,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useEquipmentStore } from '@/stores/equipment';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
 
 const equipmentStore = useEquipmentStore();

@@ -42,7 +42,7 @@
     />
     <ModalInformation
       v-if="state.showModal"
-      :id="state.getOneInventary.id"
+      :id="state.getOneInventary?.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
 
@@ -107,8 +107,8 @@ const clickItem = async (inventary, type) => {
 
   if (type === 'inventary') {
     if (state.getOneInventary?.id !== inventary.id) {
-      state.keyWhenModalGenerateFileOpen = random(10, 999);
       await inventaryStore.fetchOneInventary(inventary.id);
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
     }
     state.loader = false;
   }

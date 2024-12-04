@@ -32,7 +32,6 @@
           </div>
 
           <h4
-            v-if="state.inventary?.documents.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
@@ -51,19 +50,15 @@
             </YButton>
           </div>
           <MediaSlider
-            v-if="state.inventary.documents.length"
             :data="state.inventary.documents"
-            :key="state.inventary.documents"
           />
           <TableDocument
-            title=""
             :documents="state.inventary.documents"
-            :key="state.inventary.id"
             class="short-information__document"
           />
           <div
             class="short-information__category"
-            v-if="state.getOneNameInstrument?.providers?.length"
+            v-if="state.inventary?.providers?.length"
           >
             <h4 class="short-information__category-title">Поставищики</h4>
             <GeneralTableProvider :allProvider="state.inventary.providers" />

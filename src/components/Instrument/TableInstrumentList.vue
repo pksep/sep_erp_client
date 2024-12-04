@@ -55,7 +55,7 @@
 
     <ModalInstrumentInformation
       v-if="state.showInstrument"
-      :id="state.getOneNameInstrument.id"
+      :id="state.getOneNameInstrument?.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
 
@@ -126,11 +126,7 @@ const clickItem = async (instrument, type) => {
 
   if (type === 'instrument') {
     if (state.getOneNameInstrument?.id !== instrument.id) {
-      state.getOneNameInstrument = instrument;
-
-      const data = await instrumentStore.fetchOneNameInstrument(instrument.id);
-      state.getOneNameInstrument = data;
-
+      await instrumentStore.fetchOneNameInstrument(instrument.id);
       state.keyWhenModalGenerateFileOpen = random(10, 999);
     }
     state.loader = false;

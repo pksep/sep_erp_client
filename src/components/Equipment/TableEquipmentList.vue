@@ -42,7 +42,7 @@
     />
     <ModalInformation
       v-if="state.showModal"
-      :id="state.equipment.id"
+      :id="state.equipment?.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
 
@@ -107,8 +107,8 @@ const clickItem = async (equipment, type) => {
 
   if (type === 'equipment') {
     if (state.equipment?.id !== equipment.id) {
-      state.keyWhenModalGenerateFileOpen = random(10, 999);
       await equipmentStore.fetchOneEquipment(equipment.id);
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
     }
     state.loader = false;
   }
