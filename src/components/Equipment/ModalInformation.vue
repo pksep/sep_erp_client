@@ -49,9 +49,7 @@
               Полная информация
             </YButton>
           </div>
-          <MediaSlider
-            :data="state.equipment.documents || []"
-          />
+          <MediaSlider :data="state.equipment.documents || []" />
           <TableDocument
             v-if="state.equipment.documents?.length"
             :documents="state.equipment.documents"
