@@ -50,7 +50,7 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if(deleteOlds){
+      if(deleteOlds || data.page === 1){
         this.setDetalPagination(result)
       } else {
         this.addDetalPagination(result);

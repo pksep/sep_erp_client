@@ -249,7 +249,7 @@ export const useProductStore = defineStore('product', {
         body: JSON.stringify(data)
       });
 
-      if(deleteOlds){
+      if(deleteOlds || data.page === 1){
         this.setProductsPagination(res)
       } else {
         this.addProductsPagination(res);

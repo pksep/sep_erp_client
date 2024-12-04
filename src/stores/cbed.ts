@@ -54,7 +54,7 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if(deleteOlds){
+      if(deleteOlds || data.page === 1){
         this.setCbedPagination(result)
       } else {
         this.addAllCbedPagination(result);

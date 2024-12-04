@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <div class="base-pagination-table-component">
     <div class="data-items">
       <span
-        >Кол-во:
+      >Кол-во:
         <span class="data-items__count">
           {{ props.totalItemsCount }}
         </span>
@@ -27,20 +27,20 @@
         >
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead">
-              <slot name="header"></slot>
-              <tr class="table-yui-kit__tr">
-                <td class="table-yui-kit__td-search" colspan="3">
-                  <YSearch
-                    :placeholder="'Поиск по Артиклу и Наименованию'"
-                    :show-history="true"
-                    v-model="state.searchData"
-                  />
-                </td>
-              </tr>
+            <slot name="header"></slot>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td-search" colspan="3">
+                <YSearch
+                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :show-history="true"
+                  v-model="state.searchData"
+                />
+              </td>
+            </tr>
             </thead>
             <tbody>
-              <slot name="table-body"> </slot>
-              <tr class="table-yui-kit__empty"></tr>
+            <slot name="table-body"></slot>
+<!--            <tr class="table-yui-kit__empty"></tr>-->
             </tbody>
           </table>
         </div>
@@ -168,56 +168,82 @@ defineExpose({
   clearFilters
 });
 </script>
-<style scoped>
+<style>
 @import url('@/assets/style/base-pagination-table-globals.css');
 
-.data-items {
-  --primary: var(--white);
-  background: var(--primary);
-  display: flex;
-  gap: 30px;
-  border-radius: 5px;
-  padding: 10px 15px;
-  margin-bottom: 10px;
-  margin-top: 15px;
-  & .data-items__count {
-    color: black;
-    margin-left: 3px;
-  }
-  & span {
-    color: #757d8a;
-    font-size: 16px;
-  }
-}
+.base-pagination-table-component {
+  & .data-items {
+    --primary: var(--white);
+    background: var(--primary);
+    display: flex;
+    gap: 30px;
+    border-radius: 5px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    margin-top: 15px;
 
-.base-pagination-table {
-  display: grid;
-  justify-items: center;
-  background: white;
-  border-radius: 10px;
-  align-content: start;
-}
+    & .data-items__count {
+      color: black;
+      margin-left: 3px;
+    }
 
-.base-pagination-table__heading {
-  display: grid;
-  justify-items: center;
-  background: var(--white);
-  width: 100%;
-  z-index: 1;
-  & h3 {
-    color: #77a6ff;
-    font-weight: bold;
-    font-size: 16px;
-    margin: 15px;
+    & span {
+      color: #757d8a;
+      font-size: 16px;
+    }
   }
-}
 
-div.table-yui-kit__border {
-  margin-top: 0;
-  height: 58vh;
-  width: 26.9vw;
-  overflow-y: scroll;
-  margin: 12px;
-  margin-top: 0;
+  & .base-pagination-table {
+    display: grid;
+    justify-items: center;
+    background: white;
+    border-radius: 10px;
+    align-content: start;
+  }
+
+  & .base-pagination-table__heading {
+    display: grid;
+    justify-items: center;
+    background: var(--white);
+    width: 100%;
+    z-index: 1;
+
+    & h3 {
+      color: #77a6ff;
+      font-weight: bold;
+      font-size: 16px;
+      margin: 15px;
+    }
+  }
+
+  & div.table-yui-kit__border {
+    width: 26.9vw;
+    margin: 0 12px 12px 12px;
+    overflow: visible;
+    box-sizing: content-box;
+
+    & td:last-child, & th:last-child, & td.table-yui-kit__td-search{
+      border-right: none !important;
+    }
+
+    & tbody {
+      display: block;
+      width: calc(26.9vw + 10px);
+      height: calc(58vh - 120px);
+      overflow-y: auto;
+      margin-bottom: 10px;
+
+      & tr {
+        display: table;
+        width: 26.9vw;
+        table-layout: fixed;
+
+        &:last-child{
+          border-right: 0;
+          border-bottom: 0.5px solid #E0E0E0;
+        }
+      }
+    }
+  }
 }
 </style>

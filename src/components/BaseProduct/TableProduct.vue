@@ -37,9 +37,11 @@
             }
           "
         >
-          <td class="table-yui-kit__td">{{ product.designation }}</td>
-          <td class="table-yui-kit__td">{{ product.articl }}</td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" width="25%">
+            {{ product.designation }}
+          </td>
+          <td class="table-yui-kit__td" width="20%">{{ product.articl }}</td>
+          <td class="table-yui-kit__td" width="55%">
             {{ product.name }}
             <span class="warning-block" v-if="product.attention">
               <YIcon name="alert-triangle" width="20" height="20" />
