@@ -27,5 +27,5 @@ export interface ITableCbedProps {
 }
 
 export interface IButtonSaveAndCancelProps {
-  path: string;
+  exitPath: string;
 }

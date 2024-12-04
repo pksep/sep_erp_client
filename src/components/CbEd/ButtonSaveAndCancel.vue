@@ -16,14 +16,14 @@ const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
 
-const emits = defineEmits(['click']);
+const emits = defineEmits(['save']);
 
 const exit = () => {
-  router.push(props.path);
+  router.push(props.exitPath);
   navigationStore.delitPathNavigate(route.path);
 };
 
-const saveCbed = () => emits('click');
+const saveCbed = () => emits('save');
 </script>
 
 <style>

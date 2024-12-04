@@ -7,17 +7,15 @@
           <div class="editor__information-inputs">
             <span>Обозначение: </span>
             <YInput
-              type="text"
               class="initial editor__information-input"
-              v-model.trim="state.obj.designation"
+              v-model="state.obj.designation"
             />
           </div>
           <div class="editor__information-inputs">
             <span>Наименование: </span>
             <YInput
               class="initial editor__information-input"
-              type="text"
-              v-model.trim="state.obj.name"
+              v-model="state.obj.name"
             />
           </div>
           <div class="editor__information-search__block">
@@ -85,6 +83,7 @@
         :listDetal="state.listDetal"
       />
       <div class="editor__characteristic">
+        <!--
         <div class="editor__specification-characteristic__table">
           <h3 class="editor__specification-headings">Параметры</h3>
           <div class="table-yui-kit__border">
@@ -188,51 +187,26 @@
                 >
                   <td class="table-yui-kit__td">
                     <YInput
-                      type="text"
-                      :value="har.name"
                       class="initial"
-                      @change="
-                        e =>
-                          changeHaracteristic(
-                            (e.target as HTMLInputElement).value,
-                            'name',
-                            inx
-                          )
-                      "
+                      v-model="har.name"
                     />
                   </td>
                   <td class="table-yui-kit__td">
                     <YInput
-                      type="text"
-                      :value="har.ez"
                       class="initial"
-                      @change="
-                        e =>
-                          changeHaracteristic(
-                            (e.target as HTMLInputElement).value,
-                            'ez',
-                            inx
-                          )
-                      "
+                      v-model="har.ez"
                     />
                   </td>
                   <td class="table-yui-kit__td">
                     <YInputNumber
-                      type="text"
-                      :value="har.znach"
                       class="initial"
-                      @change="
-                        e =>
-                          changeHaracteristic(
-                            (e.target as HTMLInputElement).value,
-                            'znach',
-                            inx
-                          )
-                      "
+                      @input="har.znach"
                     />
                   </td>
                   <td class="table-yui-kit__td">
-                    <YIcon name="delete-small" color="var(--red5)" />
+                    <YButton type="ghost" @click="removeCharacteristic(inx)">
+                        <YIcon name="delete-small" color="var(--red5)" />
+                    </YButton>
                   </td>
                 </tr>
                 <tr class="table-yui-kit__tr">
@@ -265,7 +239,7 @@
         </YButton>
       </div>
     </section>
-    <ButtonSaveAndCancel @click="saveCbed" />
+    <ButtonSaveAndCancel @save="saveCbed" exit-path="/basedetals" />
     <ModalBaseCbed
       v-if="state.showCbed"
       :key="state.generateKeyCbed"
@@ -466,7 +440,7 @@ const saveCbed = async () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage('', 'Сборочная единица усешно создана', 's');
+  showMessage('', 'Сборочная единица успешно создана', 's');
 
   const res = await cbedStore.createNewCbEd(state.formData);
   setTimeout(() => {
@@ -492,11 +466,9 @@ const addParametrs = () => {
   state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
-const changeHaracteristic = (val, inst, inx) => {
-  if (inst == 'name') state.obj.characteristic[inx].name = val;
-  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
-  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
-};
+const removeCharacteristic = (inx): void => {
+    state.obj.characteristic.splice(inx, 1)
+}
 
 const changeParametrs = (val, inst, inx) => {
   if (inst == 'name') state.obj.parametrs[inx].name = val;
@@ -701,6 +673,10 @@ table.table-yui-kit th.table-yui-kit__th {
 
 .editor__information-description {
   display: grid;
+}
+
+button {
+    padding: inherit;
 }
 
 :global(.dnd-yui-kit__label) {
