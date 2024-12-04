@@ -622,8 +622,7 @@ const addFileModal = () => {
 
 const showModalNode = () => {
   if (!state.getOneSelectCbEd) return false;
-  if (typeof state.getOneSelectCbEd.cbed == 'string')
-    state.getOneSelectCbEd.cbed = JSON.parse(state.getOneSelectCbEd.cbed);
+
   state.selectedCbedNode = Object.assign({}, state.getOneSelectCbEd);
   state.show_node_modal = !state.show_node_modal;
   state.key_node_modal = random(1, 999);
