@@ -40,7 +40,6 @@
             </thead>
             <tbody>
             <slot name="table-body"></slot>
-<!--            <tr class="table-yui-kit__empty"></tr>-->
             </tbody>
           </table>
         </div>
