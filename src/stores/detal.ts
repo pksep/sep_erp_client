@@ -5,6 +5,8 @@ import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import { showMessage } from '@/utils';
 
+let abortController: AbortController | null = null;
+
 export interface IGetAllDetalPagination {
   isSortedByAttention: boolean;
   isSortedByDate: boolean;
@@ -39,13 +41,21 @@ export const useDetalStore = defineStore('detal', {
       data: IGetAllDetalPagination,
       deleteOlds = false
     ): Promise<boolean> {
+      if (abortController && data.page === 1) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
       if (!res.ok) return false;
 
@@ -55,6 +65,7 @@ export const useDetalStore = defineStore('detal', {
       } else {
         this.addDetalPagination(result);
       }
+      abortController = null;
       return result;
     },
     async checkDesignationUniq(designation: string) {

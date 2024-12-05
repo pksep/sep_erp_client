@@ -10,6 +10,8 @@ import {
 import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 
+let abortController: AbortController | null = null;
+
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
     _cbed: [],
@@ -43,13 +45,20 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getAllCbedPagination(data, deleteOlds = false) {
+      if (abortController && data.page === 1) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
       if (!res.ok) return false;
 
@@ -59,6 +68,7 @@ export const useCbedStore = defineStore('cbed', {
       } else {
         this.addAllCbedPagination(result);
       }
+      abortController = null;
       return result;
     },
     async getCbedRemains(data: GetRemainsCbedDto) {
