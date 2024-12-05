@@ -37,15 +37,12 @@
             }
           "
         >
-          <td class="table-yui-kit__td">{{ cb.designation }}</td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" width="36%">{{ cb.designation }}</td>
+          <td class="table-yui-kit__td" width="66%">
             {{ cb.name }}
             <span class="warning-block" v-if="cb.attention">
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
-          </td>
-          <td class="table-yui-kit__td center">
-            {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
           </td>
         </tr>
       </template>
