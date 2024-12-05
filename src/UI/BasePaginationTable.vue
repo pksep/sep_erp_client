@@ -26,7 +26,7 @@
             <tr class="table-yui-kit__tr">
               <td class="table-yui-kit__td-search" colspan="3">
                 <YSearch
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="props.placeholder"
                   :show-history="true"
                   v-model="state.searchData"
                 />
@@ -62,7 +62,8 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   isScrolling: false,
   withOperationsItemsCount: 0,
   listCbed: () => [],
-  listDetal: () => []
+  listDetal: () => [],
+  placeholder: 'Поиск по Артиклу и Наименованию'
 });
 
 const state = reactive({

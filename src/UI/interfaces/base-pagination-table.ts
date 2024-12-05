@@ -23,4 +23,5 @@ export interface IBasePaginationTableProps {
   withOperationsItemsCount?: number;
   listCbed?: listItem[];
   listDetal?: listItem[];
+  placeholder?: string;
 }
