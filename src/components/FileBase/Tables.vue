@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="table-yui-kit__border table-yui-kit-with-scroll"
-  >
+  <div class="table-yui-kit__border table-yui-kit-with-scroll">
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
@@ -23,10 +21,11 @@
         </tr>
       </thead>
 
-      <tbody class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll"
-    ref="refTable"
-    @scroll="e => nextTick(() => callPagination(e))"
-          >
+      <tbody
+        class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll"
+        ref="refTable"
+        @scroll="e => nextTick(() => callPagination(e))"
+      >
         <tr
           v-for="(file, inx) in props.documents"
           :key="file"
