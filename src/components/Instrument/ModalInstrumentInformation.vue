@@ -51,8 +51,9 @@
             </YButton>
           </div>
           <MediaSlider
-           class="short-information__slider"
-          :data="state.getOneNameInstrument.documents || []" />
+            class="short-information__slider"
+            :data="state.getOneNameInstrument.documents || []"
+          />
           <TableDocument
             v-if="state.getOneNameInstrument?.documents?.length"
             class="short-information__document"

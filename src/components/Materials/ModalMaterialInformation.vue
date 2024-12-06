@@ -52,8 +52,9 @@
             </YButton>
           </div>
           <MediaSlider
-           class="short-information__slider"
-          :data="state.getOneMaterial.documents || []" />
+            class="short-information__slider"
+            :data="state.getOneMaterial.documents || []"
+          />
           <TableDocument
             v-if="state.getOneMaterial.documents?.length"
             :documents="state.getOneMaterial.documents"
@@ -131,10 +132,10 @@ const state = reactive({
 });
 
 watchEffect(() => {
-  const { providers, ...notProviers } = state.getOneMaterial
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { _, ...notProviers } = state.getOneMaterial;
   state.getAccessoryFields = notProviers;
-})
-
+});
 
 onMounted(async () => {
   if (!props.id) return destroyModalF();

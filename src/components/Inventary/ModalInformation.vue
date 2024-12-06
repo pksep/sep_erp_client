@@ -50,8 +50,9 @@
             </YButton>
           </div>
           <MediaSlider
-           class="short-information__slider"
-          :data="state.inventary.documents" />
+            class="short-information__slider"
+            :data="state.inventary.documents"
+          />
           <TableDocument
             :documents="state.inventary.documents"
             class="short-information__document"

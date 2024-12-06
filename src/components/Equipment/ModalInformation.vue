@@ -50,8 +50,9 @@
             </YButton>
           </div>
           <MediaSlider
-           class="short-information__slider"
-          :data="state.equipment.documents || []" />
+            class="short-information__slider"
+            :data="state.equipment.documents || []"
+          />
           <TableDocument
             v-if="state.equipment.documents?.length"
             :documents="state.equipment.documents"
