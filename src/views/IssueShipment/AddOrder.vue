@@ -30,15 +30,13 @@
           Выбрать
         </button>
 
-        <span v-if="state.selectProductId && route.params.edit !== 'true'">
-          <button
-            class="btn-small"
-            :disabled="route.params.edit === 'true' && state.isCustomProduct"
-            @click="switchCustomProduct"
-          >
-            Кастомное изделие?:
+        <span v-if="state.selectProductId">
+          <button class="btn-small" @click="switchCustomProduct">
+            Создать КИ копированием
           </button>
-          <span>{{ state.isCustomProduct ? 'Да' : 'Нет' }}</span>
+          <span>
+            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}</span
+          >
         </span>
         <span v-if="state.selectProductId">
           <span>Количество:</span>
@@ -442,13 +440,10 @@ const historyAction = () => {
 
 const switchCustomProduct = () => {
   state.isSwitchedProduct = true;
-  state.isCustomProduct = !state.isCustomProduct;
 
-  if (state.isCustomProduct) {
-    state.selectProductId
-      ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
-      : openInNewTab(`/createproduct`);
-  }
+  state.selectProductId
+    ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
+    : openInNewTab(`/createproduct`);
 };
 
 const returnObj = () => {
@@ -529,10 +524,10 @@ const updateData = async (id = Number(route.params.id)) => {
 
   state.selectProductId = shipments.productId;
 
-  const ship_id_for_children = shipments.parent_id || shipments.id;
+  const shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: ship_id_for_children,
+    id: shipIdForChildren,
     includes: ['childrens']
   });
   if (childrens)

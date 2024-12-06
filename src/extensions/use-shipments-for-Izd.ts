@@ -94,6 +94,10 @@ const shipmentForIzd = state => {
   };
 
   const recalculateScladOrders = (stockOrders: any[] = []): void => {
+    state.allKolvoSclad = 0;
+    state.allKolvoLeftToDo = 0;
+    state.stockOrders = [];
+
     for (const stockOrder of stockOrders) {
       if (stockOrder?.stock_order?.ban || stockOrder.ban) continue;
 

@@ -201,11 +201,12 @@ const archeves = async (): Promise<void> => {
 
   state.loader = true;
   const res = await stockOrderStore.fetchBannedStockOrder(state.stockOrder.id);
+  state.loader = false;
+
   if (!res) showMessage('', 'Произошла ошибка...', 'e');
   if (!state.stockOrder.ban) {
     stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
   }
-  state.loader = false;
 
   showMessage('', 'Заказ склада перенесен в архив', 's');
 

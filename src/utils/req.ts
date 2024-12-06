@@ -1,5 +1,6 @@
 import { showMessage } from '@/utils/';
 import PATH_TO_SERVER from '@/utils/path';
+import { decompressJson } from '@sep-erp-server/zod-shared';
 
 export interface IReqOptions extends RequestInit {
   query?: any;
@@ -35,15 +36,15 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     delete options.query;
   }
 
-  const new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
+  const newRequest = fetch(`${PATH_TO_SERVER}${path}`, options);
 
-  new_request.catch(err => {
+  newRequest.catch(err => {
     showMessage('', 'Произошла ошибка при получении данных', 'e');
     console.log('fetch Error: ', err);
   });
 
-  window.REQUEST_STATE.push(new_request);
-  const result = await new_request;
+  window.REQUEST_STATE.push(newRequest);
+  const result = await newRequest;
   if (!result.ok && result.statusText == 'Unauthorized') {
     console.log("!result.ok && result.statusText == 'Unauthorized'");
     localStorage.removeItem('auth');
@@ -52,7 +53,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     return result;
   }
 
-  setTimeout(() => window.watchRequest(new_request), 1000);
+  setTimeout(() => window.watchRequest(newRequest), 1000);
 
   return result;
 }
@@ -69,11 +70,18 @@ export async function Reqi(path: string, options: IReqOptions = {}) {
 
   const contentLength = res.headers.get('Content-Length');
   const guard = contentLength === '0' || !contentLength || res.status === 204;
-
+  const encoding = res.headers.get('Content-Encoding');
   if (guard) return null;
 
   if (!res.bodyUsed) {
     try {
+      if (encoding === 'lz-string') {
+        const compressedData = await res.text();
+        const decompressedData = decompressJson(compressedData);
+        const parsedData = JSON.parse(decompressedData);
+        return parsedData;
+      }
+
       const result = await res.json();
       return result;
     } catch (err) {
