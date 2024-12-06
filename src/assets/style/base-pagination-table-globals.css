@@ -39,17 +39,6 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
             }
         }
       }
-    }
-
-table.table-yui-kit.table-file {
-  tbody {
-    width: 652px;
-    margin-bottom: 15px;
-
-    & tr.table-yui-kit__tr {
-      width: 642px;
-    }
-  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
