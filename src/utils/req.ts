@@ -25,9 +25,9 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   options.headers = options.headers
     ? new Headers({
-        ...options.headers,
-        ...authHeader
-      })
+      ...options.headers,
+      ...authHeader
+    })
     : new Headers(authHeader);
 
   if (options.query) {

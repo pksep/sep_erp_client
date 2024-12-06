@@ -382,10 +382,6 @@ table th {
   background: #7c7c7c;
 }
 
-.active {
-  color: rgb(12, 64, 221);
-}
-
 .type-issue {
   user-select: none;
 }

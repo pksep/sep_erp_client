@@ -20,6 +20,7 @@ const defaultState = {
   _tmpOperation: [],
   _tmpResponsible: []
 };
+let abortController: AbortController | null = null;
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -191,8 +192,12 @@ export const useProductStore = defineStore('product', {
         method: 'DELETE'
       });
       if (!res.ok) {
-         showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-          return false;
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
       }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
@@ -244,20 +249,28 @@ export const useProductStore = defineStore('product', {
       return res;
     },
     async getAllProductPagination(data, deleteOlds = false) {
+      if (abortController && data.page === 1) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
 
-      if(deleteOlds){
-        this.setProductsPagination(res)
+      if (deleteOlds || data.page === 1) {
+        this.setProductsPagination(res);
       } else {
         this.addProductsPagination(res);
       }
+      abortController = null;
       return res;
     },
     /**
@@ -276,11 +289,11 @@ export const useProductStore = defineStore('product', {
     },
     addProductsPagination(res) {
       this._product = this._product.concat(res.rows);
-      this._productCount = res.rows.length ? res.count : 0;
+      this._productCount = res.count;
     },
     setProductsPagination(res) {
       this._product = res.rows;
-      this._productCount = res.rows.length ? res.count : 0;
+      this._productCount = res.count;
     },
     addAllProduct(products) {
       this._product = products;
