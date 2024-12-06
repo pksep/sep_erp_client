@@ -1,6 +1,6 @@
 <template>
   <div class="table-yui-kit__border table-yui-kit-with-scroll">
-    <table class="table-yui-kit table-file">
+    <table ref="tableRef" class="table-yui-kit">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="10%">№</th>
@@ -23,7 +23,7 @@
 
       <tbody
         class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll"
-        ref="refTable"
+        ref="tbodyRef"
         @scroll="e => nextTick(() => callPagination(e))"
       >
         <tr
@@ -56,7 +56,7 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';
-import { reactive, ref, nextTick } from 'vue';
+import { reactive, ref, nextTick, onMounted, watch, onUnmounted } from 'vue';
 import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
@@ -102,12 +102,58 @@ const scrollToTop = (): void => {
   refTable.value.scrollTop = 1;
 };
 
+const tableRef = ref<HTMLTableElement | null>(null);
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+
+const windowWidth = ref(window.innerWidth);
+const windowHeight = ref(window.innerHeight);
+
+const handleResize = () => {
+  windowWidth.value = window.innerWidth;
+  windowHeight.value = window.innerHeight;
+
+  nextTick(() => adjustWidths());
+};
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+});
+
+const adjustWidths = () => {
+  if (!tableRef.value || !tbodyRef.value) return;
+
+  const tableWidth = tableRef.value.offsetWidth;
+
+  tbodyRef.value.style.width = `${tableWidth + 10}px`;
+
+  tbodyRef.value.querySelectorAll('tr').forEach(tr => {
+    (tr as HTMLElement).style.width = `${tableWidth}px`;
+  });
+};
+
+onMounted(() => {
+  adjustWidths();
+});
+
+watch(
+  () => props.documents,
+  () => {
+    nextTick(() => adjustWidths());
+  },
+);
+
 defineExpose({
   scrollToTop
 });
 </script>
 
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
@@ -116,10 +162,9 @@ table.table-yui-kit {
 
 div.table-yui-kit__border {
   margin: 15px;
+  box-sizing: content-box;
   overflow-x: unset;
-  --width: calc(var(--tr-width) + 12px);
-  --height: calc(58vh - 120px);
-  --tr-width: 46.6vw;
+  border-radius: 0;
 }
 
 table.table-yui-kit td.table-yui-kit__td {
@@ -134,8 +179,6 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit tbody {
-  margin-bottom: 15px;
-  margin-top: 0;
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
     border-bottom: 0.5px solid #e0e0e0;
   }
