@@ -196,7 +196,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       this._stockOrders.push(stockOrder);
     },
 
-    deleteOneStockOrder(_id) {
+    deleteOneStockOrder(_id: number): void {
       this._stockOrders = this._stockOrders.filter(el => el.id != _id);
     },
     /**
