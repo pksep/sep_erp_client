@@ -12,7 +12,8 @@
             />
 
             <TableCbed
-              :idsToIgnore="state.idsToIgnore"
+              :relative-id="state.relativeId"
+              :ids-to-ignore="state.idsToIgnore"
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
@@ -145,6 +146,7 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
 });
 
 const state = reactive({
+  relativeId: null,
   selectedCbed: null,
   tr: null,
   tr_cb: null,
@@ -250,7 +252,8 @@ const delCbed = id => {
 };
 
 onBeforeMount(async () => {
-  state.idsToIgnore = [Number(props?.relativeCbedId)]
+  state.relativeId = Number(props?.relativeCbedId);
+  state.idsToIgnore = []
     .concat(props.listCbed.map(currentCbed => currentCbed.id))
     .filter(Boolean);
 
