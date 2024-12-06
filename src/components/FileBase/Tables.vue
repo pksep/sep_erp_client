@@ -66,7 +66,8 @@ const state = reactive({
   td: null
 });
 
-const refTable = ref(null);
+const tableRef = ref<HTMLTableElement | null>(null);
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const getDateRevers = date => {
   return getReversDate(date).date;
@@ -87,8 +88,8 @@ const keySearch = str => {
 };
 
 const getScrollValue = () => {
-  if (!refTable.value) return;
-  return refTable.value.scrollTop;
+  if (!tbodyRef.value) return;
+  return tbodyRef.value.scrollTop;
 };
 
 const callPagination = (event: Event): void => {
@@ -98,12 +99,9 @@ const callPagination = (event: Event): void => {
 };
 
 const scrollToTop = (): void => {
-  if (!refTable.value) return;
-  refTable.value.scrollTop = 1;
+  if (!tbodyRef.value) return;
+  tbodyRef.value.scrollTop = 1;
 };
-
-const tableRef = ref<HTMLTableElement | null>(null);
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const windowWidth = ref(window.innerWidth);
 const windowHeight = ref(window.innerHeight);
@@ -143,7 +141,7 @@ watch(
   () => props.documents,
   () => {
     nextTick(() => adjustWidths());
-  },
+  }
 );
 
 defineExpose({
@@ -164,7 +162,7 @@ div.table-yui-kit__border {
   margin: 15px;
   box-sizing: content-box;
   overflow-x: unset;
-  border-radius: 0;
+  margin-bottom: 15px;
 }
 
 table.table-yui-kit td.table-yui-kit__td {
