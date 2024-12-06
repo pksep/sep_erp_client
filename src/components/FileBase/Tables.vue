@@ -1,6 +1,6 @@
 <template>
   <div class="table-yui-kit__border table-yui-kit-with-scroll">
-    <table class="table-yui-kit">
+    <table class="table-yui-kit table-file">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="10%">№</th>
@@ -37,15 +37,15 @@
             ava: file.ava
           }"
         >
-          <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-          <td class="table-yui-kit__td">{{ file.type }}</td>
-          <td class="table-yui-kit__td table-yui-kit__td-left">
+          <td width="10%" class="table-yui-kit__td">{{ inx + 1 }}</td>
+          <td width="15%" class="table-yui-kit__td">{{ file.type }}</td>
+          <td width="50%" class="table-yui-kit__td table-yui-kit__td-left">
             {{ file.name }}
           </td>
-          <td class="table-yui-kit__td">
+          <td width="15%" class="table-yui-kit__td">
             {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
           </td>
-          <td class="table-yui-kit__td table-yui-kit__td-left">
+          <td width="20%" class="table-yui-kit__td table-yui-kit__td-left">
             {{ file.description }}
           </td>
         </tr>
@@ -108,6 +108,8 @@ defineExpose({
 </script>
 
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
@@ -116,14 +118,9 @@ table.table-yui-kit {
 
 div.table-yui-kit__border {
   margin: 15px;
-  --tr-width: 100%;
-  --width: calc(42vw + 17px);
-  --height: calc(56vh -120px);
   box-sizing: content-box;
-}
-
-.table-yui-kit__td-left {
-  text-align: left;
+  overflow-x: unset;
+  border-radius: 0;
 }
 
 table.table-yui-kit td.table-yui-kit__td {
