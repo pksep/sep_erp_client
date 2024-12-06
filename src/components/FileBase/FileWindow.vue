@@ -196,6 +196,7 @@ onMounted(async (): Promise<void> => {
   gap: 6px;
   height: 36px;
   font-size: 14px;
+  width: 305px !important;
 }
 
 :global(.switch-yui-kit-item) {
