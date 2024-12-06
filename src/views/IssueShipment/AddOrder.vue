@@ -483,10 +483,18 @@ const editVariable = async () => {
     );
     if (res) state.selectProduct = res;
 
-    state.listCbed = res.listCbed;
-    state.listDetal = res.listDetal;
-    state.listPokDet = res.listPokDet;
-    state.materialList = res.materialList;
+    state.listCbed = res.listCbed.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.listDetal = res.listDetal.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.listPokDet = res.listPokDet.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.materialList = res.materialList.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
 
     if (state.isCustomProduct && state.selectProduct) {
       const { name } = state.selectProduct;
@@ -513,6 +521,8 @@ const updateData = async (id = Number(route.params.id)) => {
   }
   shipmentsStore.setOneShipment(shipments);
   editVariable();
+
+  state.selectProductId = shipments.productId;
 
   const shipIdForChildren = shipments.parent_id || shipments.id;
 
