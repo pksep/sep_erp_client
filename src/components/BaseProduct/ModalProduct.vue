@@ -20,7 +20,6 @@
             <YCopyIcon :content="state.selectedProduct.articl" />
           </div>
           <h4
-            v-if="state.selectedProduct.documents.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
@@ -48,15 +47,12 @@
             </YButton>
           </div>
           <MediaSlider
-            v-if="state.selectedProduct.documents.length"
-            :data="state.selectedProduct.documents"
-            :key="state.selectedProduct.documents"
+            :data="state.selectedProduct.documents || []"
             class="short-information__slider"
             ref="mediaSliderRef"
           />
           <TableDocument
             :documents="state.selectedProduct.documents"
-            :key="state.selectedProduct.id"
             class="short-information__document"
             :changeSlide="changeSlide"
           />

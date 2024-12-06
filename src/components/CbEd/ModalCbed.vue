@@ -23,7 +23,6 @@
             <YCopyIcon :content="state.selectedCbEd.designation" />
           </div>
           <h4
-            v-if="state.selectedCbEd.documents.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
@@ -55,9 +54,7 @@
             </YButton>
           </div>
           <MediaSlider
-            v-if="state.selectedCbEd.documents.length"
-            :data="state.selectedCbEd.documents"
-            :key="state.selectedCbEd.documents"
+            :data="state.selectedCbEd.documents || []"
             ref="mediaSliderRef"
           />
           <TableDocument

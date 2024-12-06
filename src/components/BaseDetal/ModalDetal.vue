@@ -25,7 +25,6 @@
             <YCopyIcon :content="state.getOneSelectDetal.designation" />
           </div>
           <h4
-            v-if="state.getOneSelectDetal.documents.length"
             class="short-information__category-title short-information__media"
           >
             Медиа файлы
@@ -58,18 +57,11 @@
           </div>
 
           <MediaSlider
-            v-if="
-              state.getOneSelectDetal.documents &&
-              state.getOneSelectDetal.documents.length
-            "
-            :data="state.getOneSelectDetal.documents"
-            :key="state.getOneSelectDetal.documents"
+            :data="state.getOneSelectDetal.documents || []"
             ref="mediaSliderRef"
           />
           <TableDocument
-            title=""
             :documents="state.getOneSelectDetal.documents"
-            :key="state.getOneSelectDetal.id"
             class="short-information__document"
             :changeSlide="changeSlide"
           />
