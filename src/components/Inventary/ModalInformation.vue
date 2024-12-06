@@ -49,7 +49,9 @@
               Полная Информация
             </YButton>
           </div>
-          <MediaSlider :data="state.inventary.documents" />
+          <MediaSlider
+           class="short-information__slider"
+          :data="state.inventary.documents" />
           <TableDocument
             :documents="state.inventary.documents"
             class="short-information__document"

@@ -246,7 +246,7 @@ const unmount_tech_process = async tp => {
   if (!tp.id || !tp.opers.length) return false;
   tp.opers.forEach(op => {
     state.generateTime =
-      Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime);
+      (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime)).toPrecision(4);
   });
 };
 
@@ -296,10 +296,10 @@ onMounted(async () => {
     if (element.id == state.getOneSelectDetal.mat_zag) state.mat_zag = element;
   });
   const prs = state.getOneSelectDetal.parametrs;
-  state.generateTime =
+  state.generateTime = (
     Number(prs.preTime.znach) +
     Number(prs.helperTime.znach) +
-    Number(prs.mainTime.znach);
+    Number(prs.mainTime.znach)).toPrecision(4);
 
   state.loader = true;
 

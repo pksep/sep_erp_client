@@ -51,7 +51,9 @@
               Полная информация
             </YButton>
           </div>
-          <MediaSlider :data="state.getOneMaterial.documents || []" />
+          <MediaSlider
+           class="short-information__slider"
+          :data="state.getOneMaterial.documents || []" />
           <TableDocument
             v-if="state.getOneMaterial.documents?.length"
             :documents="state.getOneMaterial.documents"
@@ -79,7 +81,7 @@
               v-model="state.getOneMaterial.description"
             />
           </div>
-          <Accessory :items="state.getOneMaterial" />
+          <Accessory :items="state.getAccessoryFields" />
           <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
@@ -103,7 +105,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watchEffect } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
@@ -124,8 +126,15 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  getOneMaterial: computed(() => materialStore.getOneMaterial)
+  getOneMaterial: computed(() => materialStore.getOneMaterial),
+  getAccessoryFields: null
 });
+
+watchEffect(() => {
+  const { providers, ...notProviers } = state.getOneMaterial
+  state.getAccessoryFields = notProviers;
+})
+
 
 onMounted(async () => {
   if (!props.id) return destroyModalF();
