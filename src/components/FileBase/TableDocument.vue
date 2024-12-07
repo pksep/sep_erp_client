@@ -99,7 +99,6 @@ watch(
   }
 );
 
-
 const unmountAva = doc => {
   state.sortDocuments = state.sortDocuments.map(el => {
     if (el.id == doc.id) el.ava = doc.ava;
@@ -112,7 +111,8 @@ const checkAll = (val: boolean | null): void => {
   Object.keys(state.checked).map(key => (state.checked[key] = val));
 };
 
-const getCheckAll = (arr: boolean[]): boolean => arr.length > 0 && arr.every(val => val);
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
 
 const checkExtenstion = (name: string): boolean =>
   !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);

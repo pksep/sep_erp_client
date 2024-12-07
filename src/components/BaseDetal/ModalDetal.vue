@@ -1,153 +1,142 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <section
-          class="short-information"
-          v-if="!isEmptyF(state.getOneSelectDetal)"
+  <YModal
+    :open="state.openModal"
+    @close="emits('unmount')"
+    class="short-information__modal"
+  >
+    <section
+      class="short-information"
+      v-if="!isEmptyF(state.getOneSelectDetal)"
+    >
+      <h3 class="short-information__headings">Краткая информация о детали</h3>
+      <div class="short-information__information">
+        <span class="short-information__information-title">Наименование: </span>
+        <span>{{ state.getOneSelectDetal.name }}</span>
+        <YCopyIcon :content="state.getOneSelectDetal.name" />
+      </div>
+      <div class="short-information__information">
+        <span class="short-information__information-title"> Обозначение: </span>
+        <span> {{ state.getOneSelectDetal.designation }}</span>
+        <YCopyIcon :content="state.getOneSelectDetal.designation" />
+      </div>
+      <h4 class="short-information__category-title short-information__media">
+        Медиа файлы
+      </h4>
+      <div class="short-information__btns">
+        <YButton
+          v-if="state.getOneSelectDetal"
+          type="outline"
+          @click="openInNewTabHandle"
         >
-          <h3 class="short-information__headings">
-            Краткая информация о детали
-          </h3>
-          <div class="short-information__information">
-            <span class="short-information__information-title"
-              >Наименование:
-            </span>
-            <span>{{ state.getOneSelectDetal.name }}</span>
-            <YCopyIcon :content="state.getOneSelectDetal.name" />
-          </div>
-          <div class="short-information__information">
-            <span class="short-information__information-title">
-              Обозначение:
-            </span>
-            <span> {{ state.getOneSelectDetal.designation }}</span>
-            <YCopyIcon :content="state.getOneSelectDetal.designation" />
-          </div>
-          <h4
-            class="short-information__category-title short-information__media"
-          >
-            Медиа файлы
-          </h4>
-          <div class="short-information__btns">
-            <YButton
-              v-if="state.getOneSelectDetal"
-              type="outline"
-              @click="openInNewTabHandle"
-            >
-              Полная информация
-            </YButton>
-            <YButton
-              @click="showTechProcess"
-              type="outline"
-              v-if="state.getOneSelectDetal?.techProcesses"
-            >
-              Технологический процесс
-            </YButton>
-            <YButton v-else type="outline" @click="createTechProcess">
-              Добавить технологический процесс
-            </YButton>
-            <YButton
-              type="outline"
-              class="short-information__btns-icon"
-              @click="open3dGNodes"
-            >
-              <YIcon name="external-link" />
-            </YButton>
-          </div>
+          Полная информация
+        </YButton>
+        <YButton
+          @click="showTechProcess"
+          type="outline"
+          v-if="state.getOneSelectDetal?.techProcesses"
+        >
+          Технологический процесс
+        </YButton>
+        <YButton v-else type="outline" @click="createTechProcess">
+          Добавить технологический процесс
+        </YButton>
+        <YButton
+          type="outline"
+          class="short-information__btns-icon"
+          @click="open3dGNodes"
+        >
+          <YIcon name="external-link" />
+        </YButton>
+      </div>
 
-          <MediaSlider
-            :data="state.getOneSelectDetal.documents || []"
-            ref="mediaSliderRef"
-          />
-          <TableDocument
-            :documents="state.getOneSelectDetal.documents"
-            class="short-information__document"
-            :changeSlide="changeSlide"
-          />
-          <div class="short-information__category">
-            <h4 class="short-information__category-title">Характеристики</h4>
-            <div class="short-information__characteristic-border">
-              <div
-                class="short-information__characteristic short-information__characteristic_har"
-              >
-                <span class="short-information__characteristic-title"
-                  >Масса(кг):</span
-                >
-                <span class="short-information__characteristic-items">
-                  {{ state.getOneSelectDetal.characteristic[0].znach }}
-                </span>
-              </div>
-              <div
-                class="short-information__characteristic short-information__characteristic_har"
-              >
-                <span class="short-information__characteristic-title">
-                  Материал:
-                </span>
-                <span class="short-information__characteristic-items">
-                  {{ state.mat_zag ? state.mat_zag.name : '' }}
-                </span>
-              </div>
-              <div
-                class="short-information__characteristic short-information__characteristic_har"
-              >
-                <span class="short-information__characteristic-title">
-                  Масса заготовки(кг):</span
-                >
-                <span class="short-information__characteristic-items">
-                  {{ state.getCharacteristics.mass }}
-                </span>
-              </div>
-              <div
-                class="short-information__characteristic short-information__characteristic_har"
-                v-if="state.getCharacteristics"
-              >
-                <div
-                  class="short-information__characteristic-title short-information__characteristic-title_table"
-                >
-                  Характеристики заготовки:
-                </div>
-                <div class="short-information__characteristic-table">
-                  <TableZag :characteristics="state.getCharacteristics" />
-                </div>
-              </div>
-              <div
-                class="short-information__characteristic short-information__characteristic_har"
-              >
-                <span class="short-information__characteristic-title">
-                  Норма времени изготовления общая(н.ч.):</span
-                >
-                <span class="short-information__characteristic-items">
-                  {{ state.generateTime }}</span
-                >
-              </div>
+      <MediaSlider
+        :data="state.getOneSelectDetal.documents || []"
+        ref="mediaSliderRef"
+      />
+      <TableDocument
+        :documents="state.getOneSelectDetal.documents"
+        class="short-information__document"
+        :changeSlide="changeSlide"
+      />
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Характеристики</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+          >
+            <span class="short-information__characteristic-title"
+              >Масса(кг):</span
+            >
+            <span class="short-information__characteristic-items">
+              {{ state.getOneSelectDetal.characteristic[0].znach }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+          >
+            <span class="short-information__characteristic-title">
+              Материал:
+            </span>
+            <span class="short-information__characteristic-items">
+              {{ state.mat_zag ? state.mat_zag.name : '' }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+          >
+            <span class="short-information__characteristic-title">
+              Масса заготовки(кг):</span
+            >
+            <span class="short-information__characteristic-items">
+              {{ state.getCharacteristics.mass }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+            v-if="state.getCharacteristics"
+          >
+            <div
+              class="short-information__characteristic-title short-information__characteristic-title_table"
+            >
+              Характеристики заготовки:
+            </div>
+            <div class="short-information__characteristic-table">
+              <TableZag :characteristics="state.getCharacteristics" />
             </div>
           </div>
-          <div class="short-information__category">
-            <h4 class="short-information__category-title">
-              Описание / Примечание
-            </h4>
-            <YTextarea
-              class="initial"
-              maxlength="250"
-              disabled
-              title="Описание"
-              placeholder="Отсутствует"
-              v-model="state.getOneSelectDetal.description"
-            />
-          </div>
-          <Accessory :items="state.getOneSelectDetal" />
-          <YButton
-            class="short-information__btn-last"
-            size="small"
-            type="outline"
-            disabled
-            >Себестоимость</YButton
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
           >
-        </section>
+            <span class="short-information__characteristic-title">
+              Норма времени изготовления общая(н.ч.):</span
+            >
+            <span class="short-information__characteristic-items">
+              {{ state.generateTime }}</span
+            >
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Описание / Примечание</h4>
+        <YTextarea
+          class="initial"
+          maxlength="250"
+          disabled
+          title="Описание"
+          placeholder="Отсутствует"
+          v-model="state.getOneSelectDetal.description"
+        />
+      </div>
+      <Accessory :items="state.getOneSelectDetal" />
+      <YButton
+        class="short-information__btn-last"
+        size="small"
+        type="outline"
+        disabled
+        >Себестоимость</YButton
+      >
+    </section>
+  </YModal>
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
@@ -180,7 +169,6 @@ import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import {
   IzdType,
   ModuleInclude,
@@ -192,15 +180,14 @@ import Accessory from '@/components/Accessory/Accessory.vue';
 
 const detalStore = useDetalStore();
 
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalDetalProps>(), {});
 
 const state = reactive({
   inputs: '',
   itemFiles: null,
   showProviders: false,
+  openModal: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   mat_zag: null,
@@ -272,7 +259,7 @@ const setDetal = async _id => {
       ModuleInclude.product
     ]
   });
-  if (isEmpty(getDetal)) return destroyModalF();
+  if (isEmpty(getDetal)) return (state.openModal = false);
   detalStore.addOneSelectDetal(getDetal);
 
   state.loader = false;
@@ -284,7 +271,12 @@ const showTechProcess = () => {
 };
 
 onMounted(async () => {
-  if (!props.id) return destroyModalF();
+  if (!props.id) {
+    return (state.openModal = false);
+  }
+
+  state.openModal = true;
+
   await setDetal(props.id);
 
   state.getOneSelectDetal.materials.forEach(element => {

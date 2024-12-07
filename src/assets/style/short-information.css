@@ -2,8 +2,13 @@
   display: grid;
   padding: 30px;
   gap: 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
+}
+
+.short-information__modal {
+    width: 35vw;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .short-information__headings {

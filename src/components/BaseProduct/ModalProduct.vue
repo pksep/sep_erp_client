@@ -1,131 +1,122 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <section class="short-information" v-if="state.selectedProduct">
-          <h3 class="short-information__headings">
-            Краткая информация о изделии
-          </h3>
-          <div class="short-information__information">
-            <span class="short-information__information-title"
-              >Наименование:
-            </span>
-            <span>{{ state.selectedProduct.name }}</span>
-            <YCopyIcon :content="state.selectedProduct.name" />
-          </div>
-          <div class="short-information__information">
-            <span class="short-information__information-title">Артикул: </span>
-            <span>{{ state.selectedProduct.articl }}</span>
-            <YCopyIcon :content="state.selectedProduct.articl" />
-          </div>
-          <h4
-            class="short-information__category-title short-information__media"
-          >
-            Медиа файлы
-          </h4>
-          <div class="short-information__btns">
-            <YButton
-              v-if="state.selectedProduct"
-              type="outline"
-              @click="openInNewTabHandle"
-            >
-              Полная информация
-            </YButton>
-            <YButton
-              @click="showTechProcess"
-              type="outline"
-              v-if="state.selectedProduct?.techProcesses"
-            >
-              Технологический процесс
-            </YButton>
-            <YButton v-else type="outline" @click="createTechProcess">
-              Добавить технологический процесс
-            </YButton>
-            <YButton type="outline" class="short-information__btns-icon">
-              <YIcon name="external-link" />
-            </YButton>
-          </div>
-          <MediaSlider
-            :data="state.selectedProduct.documents || []"
-            class="short-information__slider"
-            ref="mediaSliderRef"
-          />
-          <TableDocument
-            :documents="state.selectedProduct.documents"
-            class="short-information__document"
-            :changeSlide="changeSlide"
-          />
-          <Specification
-            title="Спецификация"
-            class="short-information__specification"
-            :isShortInformation="true"
-            :key="state.selectedProduct.id"
-            :tableSpecification="state.tableSpecification"
-            :izd="state.selectedProduct"
-            type-izd="izd"
-          />
-          <div class="short-information__category">
-            <h4 class="short-information__category-title">Характеристики</h4>
-            <div class="short-information__characteristic-border">
-              <div
-                class="short-information__characteristic short-information__characteristic_har"
-                v-for="har in state.selectedProduct.characteristic"
-                :key="har"
-              >
-                <span class="short-information__characteristic-title">
-                  {{ har?.name }}
-                </span>
-                <span class="short-information__characteristic-items"
-                  >{{ har?.znach }}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div
-            v-if="state.selectedProduct.parametrs"
-            class="short-information__category"
-          >
-            <h4 class="short-information__category-title">Параметры</h4>
-            <div class="short-information__characteristic-border">
-              <div
-                class="short-information__characteristic"
-                v-for="par in state.selectedProduct.parametrs"
-                :key="par"
-              >
-                <span class="short-information__characteristic-title"
-                  >{{ par?.name }}({{ par?.ez }}):
-                </span>
-                <span class="short-information__characteristic-items"
-                  >{{ par?.znach }}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div class="short-information__category">
-            <h4 class="short-information__category-title">
-              Описание / Примечание
-            </h4>
-            <YTextarea
-              class="initial"
-              maxlength="250"
-              disabled
-              title="Описание"
-              placeholder="Отсутствует"
-              v-model="state.selectedProduct.description"
-            />
-          </div>
-          <YButton
-            class="short-information__btn-last"
-            size="small"
-            type="outline"
-            disabled
-            >Себестоимость</YButton
-          >
-        </section>
+  <YModal
+    :open="state.openModal"
+    @close="emits('unmount')"
+    class="short-information__modal"
+  >
+    <section class="short-information" v-if="state.selectedProduct">
+      <h3 class="short-information__headings">Краткая информация о изделии</h3>
+      <div class="short-information__information">
+        <span class="short-information__information-title">Наименование: </span>
+        <span>{{ state.selectedProduct.name }}</span>
+        <YCopyIcon :content="state.selectedProduct.name" />
       </div>
-    </div>
-  </div>
+      <div class="short-information__information">
+        <span class="short-information__information-title">Артикул: </span>
+        <span>{{ state.selectedProduct.articl }}</span>
+        <YCopyIcon :content="state.selectedProduct.articl" />
+      </div>
+      <h4 class="short-information__category-title short-information__media">
+        Медиа файлы
+      </h4>
+      <div class="short-information__btns">
+        <YButton
+          v-if="state.selectedProduct"
+          type="outline"
+          @click="openInNewTabHandle"
+        >
+          Полная информация
+        </YButton>
+        <YButton
+          @click="showTechProcess"
+          type="outline"
+          v-if="state.selectedProduct?.techProcesses"
+        >
+          Технологический процесс
+        </YButton>
+        <YButton v-else type="outline" @click="createTechProcess">
+          Добавить технологический процесс
+        </YButton>
+        <YButton type="outline" class="short-information__btns-icon">
+          <YIcon name="external-link" />
+        </YButton>
+      </div>
+      <MediaSlider
+        :data="state.selectedProduct.documents || []"
+        class="short-information__slider"
+        ref="mediaSliderRef"
+      />
+      <TableDocument
+        :documents="state.selectedProduct.documents"
+        class="short-information__document"
+        :changeSlide="changeSlide"
+      />
+      <Specification
+        title="Спецификация"
+        class="short-information__specification"
+        :isShortInformation="true"
+        :key="state.selectedProduct.id"
+        :tableSpecification="state.tableSpecification"
+        :izd="state.selectedProduct"
+        type-izd="izd"
+      />
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Характеристики</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+            v-for="har in state.selectedProduct.characteristic"
+            :key="har"
+          >
+            <span class="short-information__characteristic-title">
+              {{ har?.name }}
+            </span>
+            <span class="short-information__characteristic-items"
+              >{{ har?.znach }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div
+        v-if="state.selectedProduct.parametrs"
+        class="short-information__category"
+      >
+        <h4 class="short-information__category-title">Параметры</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic"
+            v-for="par in state.selectedProduct.parametrs"
+            :key="par"
+          >
+            <span class="short-information__characteristic-title"
+              >{{ par?.name }}({{ par?.ez }}):
+            </span>
+            <span class="short-information__characteristic-items"
+              >{{ par?.znach }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Описание / Примечание</h4>
+        <YTextarea
+          class="initial"
+          maxlength="250"
+          disabled
+          title="Описание"
+          placeholder="Отсутствует"
+          v-model="state.selectedProduct.description"
+        />
+      </div>
+      <YButton
+        class="short-information__btn-last"
+        size="small"
+        type="outline"
+        disabled
+        >Себестоимость</YButton
+      >
+    </section>
+  </YModal>
   <ModalTechProcess
     v-if="state.techProcessKey"
     :key="state.techProcessKey"
@@ -151,7 +142,6 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { onMounted, reactive, ref, watchEffect } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import {
   IzdType,
@@ -165,8 +155,6 @@ const productStore = useProductStore();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalProductProps>(), {});
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
 const state = reactive({
   inputs: '',
@@ -175,6 +163,7 @@ const state = reactive({
   selectedProduct: null,
   nodeModalActive: false,
   keyNodeModal: random(1, 999),
+  openModal: false,
 
   materialList: [],
   listPokDet: [],
@@ -219,15 +208,14 @@ watchEffect(() => {
 
 onMounted(async () => {
   if (!props.id) {
-    return destroyModalF();
+    return (state.openModal = false);
   }
 
+  state.openModal = true;
   state.selectedProduct = await productStore.getAllProductById({
     id: props.id,
     modelsInclude: [ModuleInclude.document]
   });
-
-  console.log(state.selectedProduct);
 
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
@@ -236,7 +224,7 @@ onMounted(async () => {
     state.selectedProduct.techProcesses = techProcesses;
   }
 
-  if (isEmpty(state.selectedProduct)) return destroyModalF();
+  if (isEmpty(state.selectedProduct)) return (state.openModal = false);
 
   if (state.selectedProduct.materialList)
     state.materialList = state.selectedProduct.materialList;
