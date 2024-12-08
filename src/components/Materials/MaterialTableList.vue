@@ -237,12 +237,16 @@ const change = async (parametrs: {
   state.loader = true;
 
   if (parametrs.type === MaterialEntitiesTypes.materialType) {
-    state.isDisabled = false;
-    state.selectEntities.typeId =
+    if (
       state.selectEntities.typeId === parametrs.id &&
       !state.selectEntities.subTypeId
-        ? null
-        : parametrs.id;
+    ) {
+      state.selectEntities.typeId = null;
+      state.isDisabled = true;
+    } else {
+      state.isDisabled = parametrs.active;
+      state.selectEntities.typeId = parametrs.id;
+    }
     state.selectEntities.subTypeId = null;
     state.selectEntities.materialId = null;
     emits(
@@ -252,12 +256,18 @@ const change = async (parametrs: {
     );
   }
   if (parametrs.type === MaterialEntitiesTypes.materialSubType) {
-    state.isDisabled = true;
-    state.selectEntities.subTypeId =
+    if (
       state.selectEntities.subTypeId === parametrs.id &&
       !state.selectEntities.materialId
-        ? null
-        : parametrs.id;
+    ) {
+      state.selectEntities.subTypeId = null;
+      if (!state.selectEntities.typeId) {
+        state.isDisabled = true;
+      }
+    } else {
+      state.isDisabled = parametrs.active;
+      state.selectEntities.subTypeId = parametrs.id;
+    }
     state.selectEntities.materialId = null;
     emits(
       'set',
@@ -267,8 +277,12 @@ const change = async (parametrs: {
   }
   if (parametrs.type === MaterialEntitiesTypes.material) {
     state.selectEntities.materialId = parametrs.id;
-    state.isDisabled = false;
     if (state.material?.id !== parametrs.id) {
+      state.isDisabled = parametrs.active;
+      if (!state.selectEntities.subTypeId) {
+        state.isDisabled = true;
+      }
+
       const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
         light: true

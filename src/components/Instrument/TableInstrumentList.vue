@@ -112,12 +112,14 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
 
   state.isDisabled = !state.isDisabled;
   if (parametrs.type === PaginationTableTypes.type) {
-    state.selectEntities.typeId = state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
+    state.selectEntities.typeId =
+      state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
     state.isDisabled = false;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.selectEntities.subTypeId = state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
+    state.selectEntities.subTypeId =
+      state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
     state.isDisabled = false;
   }
 

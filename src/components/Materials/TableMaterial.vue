@@ -169,7 +169,8 @@ watch(subtypeMaterialId, async (newValue, oldValue) => {
 const handleClick = async (entity, type) => {
   emit('change', {
     id: entity.id,
-    type
+    type,
+    active: isActiveRow(entity).value
   });
 };
 

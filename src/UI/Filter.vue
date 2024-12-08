@@ -76,26 +76,29 @@ div.filters {
 }
 
 button.filters__btn {
-  --color-text: #181818;
-  --base-border: #dedede;
-  --active: var(--blue1);
   cursor: pointer;
   background-color: var(--white);
-  color: var(--color-text);
+  color: var(--color-text, #181818);
   border: 1px solid;
-  border-color: var(--base-border);
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  border-color: var(--base-border, #dedede);
   border-radius: 15px;
   outline: 0;
   height: inherit;
   font-size: 14px;
   padding: 8px 10px;
-  &:hover {
-    border-color: var(--active);
+  &:disabled {
+    background-color: var(--disabled-background, var(--grey1));
+    color: var(--disabled-color, #a6a3ad);
+    cursor: default;
   }
-  &.active {
-    color: var(--active);
-    border-color: var(--active);
+  &:not(:disabled) {
+    &:hover {
+      border-color: var(--active, var(--blue1));
+    }
+    &.active {
+      color: var(--active, var(--blue1));
+      border-color: var(--active, var(--blue1));
+    }
   }
 }
 </style>

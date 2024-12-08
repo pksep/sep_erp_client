@@ -8,41 +8,41 @@
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored">
-              {{ title }}
-            </th>
-          </tr>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td table-yui-kit__td-search">
-              <YSearch
-                placeholder="Поиск по наименованиям"
-                v-model="state.searchString"
-                :showHistory="true"
-              />
-            </td>
-          </tr>
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored">
+                {{ title }}
+              </th>
+            </tr>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td table-yui-kit__td-search">
+                <YSearch
+                  placeholder="Поиск по наименованиям"
+                  v-model="state.searchString"
+                  :showHistory="true"
+                />
+              </td>
+            </tr>
           </thead>
           <MiniLoader v-if="state.loader" />
           <tbody v-else>
-          <tr
-            v-for="mat in items"
-            :key="mat.id"
-            :class="[
+            <tr
+              v-for="mat in items"
+              :key="mat.id"
+              :class="[
                 'table-yui-kit__tr',
                 { active: isActiveRow(mat).value },
                 { passive: isPassiveRow(mat).value }
               ]"
-            @click="() => handleClick(mat, type)"
-          >
-            <td class="table-yui-kit__td">
-              {{ mat.name }}
-              <span class="warning-block" v-if="mat.attention">
+              @click="() => handleClick(mat, type)"
+            >
+              <td class="table-yui-kit__td">
+                {{ mat.name }}
+                <span class="warning-block" v-if="mat.attention">
                   <YIcon name="alert-triangle" />
                 </span>
-            </td>
-          </tr>
-          <tr class="table-yui-kit__empty"></tr>
+              </td>
+            </tr>
+            <tr class="table-yui-kit__empty"></tr>
           </tbody>
         </table>
       </div>
@@ -102,17 +102,11 @@ const {
 const isActiveRow = (mat: any) => {
   return computed(() => {
     console.log(typeId, subTypeId, itemId);
-    if (
-      type.value === PaginationTableTypes.type &&
-      !subTypeId.value
-    ) {
+    if (type.value === PaginationTableTypes.type && !subTypeId.value) {
       return mat.id === typeId.value;
     }
 
-    if (
-      type.value === PaginationTableTypes.subtype &&
-      !itemId.value
-    ) {
+    if (type.value === PaginationTableTypes.subtype && !itemId.value) {
       return mat.id === subTypeId.value;
     }
 
@@ -126,17 +120,11 @@ const isActiveRow = (mat: any) => {
 
 const isPassiveRow = (mat: any) => {
   return computed(() => {
-    if (
-      type.value === PaginationTableTypes.type &&
-      subTypeId.value
-    ) {
+    if (type.value === PaginationTableTypes.type && subTypeId.value) {
       return mat.id === typeId.value;
     }
 
-    if (
-      type.value === PaginationTableTypes.subtype &&
-      itemId.value
-    ) {
+    if (type.value === PaginationTableTypes.subtype && itemId.value) {
       return mat.id === subTypeId.value;
     }
 
@@ -219,10 +207,7 @@ watch(instans, async (newValue, oldValue) => {
 });
 
 watch(typeId, async (newValue, oldValue) => {
-  if (
-    newValue !== oldValue &&
-    type.value !== PaginationTableTypes.type
-  ) {
+  if (newValue !== oldValue && type.value !== PaginationTableTypes.type) {
     clearPaginationData();
     await updateData();
   }
@@ -247,7 +232,7 @@ watch(
 watch(
   filterParams,
   () => {
-    state.searchString = ''
+    state.searchString = '';
   },
   { deep: true }
 );
