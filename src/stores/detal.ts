@@ -5,6 +5,8 @@ import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import { showMessage } from '@/utils';
 
+let abortController: AbortController | null = null;
+
 export interface IGetAllDetalPagination {
   isSortedByAttention: boolean;
   isSortedByDate: boolean;
@@ -39,22 +41,31 @@ export const useDetalStore = defineStore('detal', {
       data: IGetAllDetalPagination,
       deleteOlds = false
     ): Promise<boolean> {
+      if (abortController && data.page === 1) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
       if (!res.ok) return false;
 
       const result = await res.json();
-      if(deleteOlds){
+      if(deleteOlds || data.page === 1){
         this.setDetalPagination(result)
       } else {
         this.addDetalPagination(result);
       }
+      abortController = null;
       return result;
     },
     async checkDesignationUniq(designation: string) {
@@ -319,11 +330,11 @@ export const useDetalStore = defineStore('detal', {
     },
     addDetalPagination(res) {
       this._detal = this._detal.concat(res.rows);
-      this._detalCount = res.rows.length ? res.count : 0;
+      this._detalCount = res.count;
     },
     setDetalPagination(res) {
       this._detal = res.rows;
-      this._detalCount = res.rows.length ? res.count : 0;
+      this._detalCount = res.count;
     },
     getAllDetalByProduct(product) {
       if (!this._middleware_detals.length)
