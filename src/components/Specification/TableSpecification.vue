@@ -54,7 +54,7 @@
 import { reactive, watchEffect } from 'vue';
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 
-const emits = defineEmits(['clickFunctions']);
+const emits = defineEmits(['clickFunction']);
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => []

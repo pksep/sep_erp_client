@@ -25,9 +25,9 @@
     </div>
     <TableSpecification
       ref="refTableSpecification"
-      :tableSpecification="state.tableSpecification"
+      :table-specification="state.tableSpecification"
       :type-izd="props.typeIzd"
-      @clickFunction="(inx, id) => openFns[inx](id)"
+      @click-function="(inx, id) => openFns[inx](id)"
     />
     <YDialog
       :open="state.specificationDialog"
@@ -68,10 +68,11 @@
       :id="state.parametrs.detalId"
     />
     <ModalMaterialInformation
+      v-if="state.parametrs.showMaterials"
       :key="state.parametrs.materialKey"
-      v-if="state.parametrs.materialId"
-      :id="state.parametrs.materialId"
+      :id="Number(state.parametrs.materialId)"
     />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -104,9 +105,11 @@ const state = reactive({
   showComplectModal: false,
   tableSpecification: [],
   keyComplectModal: 0,
+  loader: false,
   parametrs: {
     materialId: null,
     materialKey: random(1, 999),
+    showMaterials: false,
     detalId: null,
     detalKey: random(1, 999),
     cbedId: null,
@@ -146,8 +149,11 @@ const openModalComplect = () => {
 };
 
 const openMaterial = id => {
+  state.loader = true;
   state.parametrs.materialKey = random(1, 999);
   state.parametrs.materialId = id;
+  state.parametrs.showMaterials = true;
+  state.loader = false;
 };
 
 const openCbed = id => {

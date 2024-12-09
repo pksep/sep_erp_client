@@ -64,7 +64,7 @@
       <TableDocument
         v-if="state.getOneNameInstrument?.documents?.length"
         class="short-information__document"
-        :changeSlide="changeSlide"
+        :change-slide="changeSlide"
         :documents="state.getOneNameInstrument.documents"
       />
       <div
@@ -73,7 +73,7 @@
       >
         <h4 class="short-information__category-title">Поставищики</h4>
         <GeneralTableProvider
-          :allProvider="state.getOneNameInstrument.providers"
+          :all-provider="state.getOneNameInstrument.providers"
         />
       </div>
 

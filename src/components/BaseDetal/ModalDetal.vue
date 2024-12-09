@@ -61,7 +61,7 @@
       <TableDocument
         :documents="state.getOneSelectDetal.documents"
         class="short-information__document"
-        :changeSlide="changeSlide"
+        :change-slide="changeSlide"
       />
       <div class="short-information__category">
         <h4 class="short-information__category-title">Характеристики</h4>
@@ -149,13 +149,7 @@
     :entity-type="IzdType.detal"
     :documents="state.getOneSelectDetal.documents"
     @unmount="unmount_tech_process"
-    :techProcessID="state.techProcess?.id"
-  />
-  <D3Nodes
-    :key="state.d3_key"
-    :id_object="props.id"
-    :type_object="IzdType.detal"
-    v-if="state.d3_key"
+    :tech-process-id="state.techProcess?.id"
   />
   <Loader v-if="state.loader" />
 </template>
@@ -168,7 +162,6 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import D3Nodes from '@/components/D3Nodes';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';

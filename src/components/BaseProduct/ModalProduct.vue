@@ -53,14 +53,14 @@
       <TableDocument
         :documents="state.selectedProduct.documents"
         class="short-information__document"
-        :changeSlide="changeSlide"
+        :change-slide="changeSlide"
       />
       <Specification
         title="Спецификация"
         class="short-information__specification"
-        :isShortInformation="true"
+        :is-short-information="true"
         :key="state.selectedProduct.id"
-        :tableSpecification="state.tableSpecification"
+        :table-specification="state.tableSpecification"
         :izd="state.selectedProduct"
         type-izd="izd"
       />
@@ -128,7 +128,7 @@
     :entity-type="IzdType.product"
     :documents="state.selectedProduct.documents"
     @unmount="unmount_tech_process"
-    :techProcessID="state.selectedProduct?.techProcesses?.id"
+    :tech-process-id="state.selectedProduct?.techProcesses?.id"
   />
 </template>
 <script setup lang="ts">

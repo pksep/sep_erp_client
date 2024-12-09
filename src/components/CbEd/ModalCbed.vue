@@ -61,14 +61,14 @@
         :documents="state.selectedCbEd.documents"
         :key="state.selectedCbEd.id"
         class="short-information__document"
-        :changeSlide="changeSlide"
+        :change-slide="changeSlide"
       />
       <Specification
         title="Спецификация"
         class="short-information__specification"
-        :isShortInformation="true"
+        :is-short-information="true"
         :key="state.selectedCbEd.id"
-        :tableSpecification="state.tableSpecification"
+        :table-specification="state.tableSpecification"
         :izd="state.selectedCbEd"
         type-izd="izd"
       />
@@ -133,7 +133,7 @@
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
-    :techProcessID="state.selectedCbEd?.techProcesses?.id"
+    :tech-process-id="state.selectedCbEd?.techProcesses?.id"
     :entity-id="state.selectedCbEd?.id"
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
