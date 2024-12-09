@@ -165,7 +165,6 @@ const clearTypeMaterial = () => {
  */
 const clickMat = async (mat, type) => {
   state.loader = true;
-  state.showModal = true;
 
   if (type === 'typeMaterial') {
     if (state.typeMaterialId === mat.id) {
@@ -201,6 +200,7 @@ const clickMat = async (mat, type) => {
         id: materialData.id,
         includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
       });
+      state.showModal = true;
       state.material = materialData;
 
       if (includes) {

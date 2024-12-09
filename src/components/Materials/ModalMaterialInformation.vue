@@ -155,7 +155,6 @@ onMounted(async () => {
   });
 
   state.getOneMaterial.documents = documents ? documents : [];
-
 });
 </script>
 
