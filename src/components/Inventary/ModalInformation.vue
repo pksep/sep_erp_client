@@ -12,23 +12,31 @@
         Краткая информация о технике и инвентаре
       </h3>
       <div class="short-information__information">
-        <span class="short-information__information-title"> Наименование: </span
-        ><span>{{ state.inventary.name }}</span>
-        <YCopyIcon :content="state.inventary.name" />
+        <span class="short-information__information-title">
+          Наименование:
+        </span>
+        <div class="short-information__information-text">
+          <span>{{ state.inventary.name }}</span>
+          <YCopyIcon :content="state.inventary.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Тип: </span>
-        <span>
-          {{ state.inventary.parent_type.name }}
-        </span>
-        <YCopyIcon :content="state.inventary.parent_type.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.inventary.parent_type.name }}
+          </span>
+          <YCopyIcon :content="state.inventary.parent_type.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Подтип: </span>
-        <span>
-          {{ state.inventary.parent_pt.name }}
-        </span>
-        <YCopyIcon :content="state.inventary.parent_pt.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.inventary.parent_pt.name }}
+          </span>
+          <YCopyIcon :content="state.inventary.parent_pt.name" />
+        </div>
       </div>
 
       <h4 class="short-information__category-title short-information__media">

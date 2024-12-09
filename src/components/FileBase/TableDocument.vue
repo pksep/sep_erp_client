@@ -19,33 +19,38 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            class="table-yui-kit__tr"
-            v-for="(doc, inx) in state.sortDocuments"
-            :key="doc"
-            @dblclick="openDocs()"
-            @click="
-              () => {
-                props.changeSlide?.(doc.id);
-              }
-            "
-          >
-            <td class="table-yui-kit__td">
-              {{ inx + 1 }}
-            </td>
-            <td class="table-yui-kit__td">
-              {{ doc.name }}
-            </td>
-            <td class="table-yui-kit__td">
-              <YCheckbox
-                size="small"
-                :checked="state.checked[doc.id]"
-                :disabled="checkExtenstion(doc.name)"
-                class="table-document__checkbox"
-                @change="val => setDocs(doc, val)"
-              />
-            </td>
-          </tr>
+          <template v-for="(doc, inx) in state.sortDocuments" :key="doc">
+            <tr
+              :class="[
+                `table-yui-kit__tr`,
+                {
+                  ava: doc.ava
+                }
+              ]"
+              @dblclick="openDocs()"
+              @click="
+                () => {
+                  props.changeSlide?.(doc.id);
+                }
+              "
+            >
+              <td class="table-yui-kit__td">
+                {{ inx + 1 }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ doc.name }}
+              </td>
+              <td class="table-yui-kit__td">
+                <YCheckbox
+                  size="small"
+                  :checked="state.checked[doc.id]"
+                  :disabled="checkExtenstion(doc.name)"
+                  class="table-document__checkbox"
+                  @change="val => setDocs(doc, val)"
+                />
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>

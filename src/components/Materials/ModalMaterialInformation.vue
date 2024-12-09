@@ -15,25 +15,31 @@
         <span class="short-information__information-title">
           Наименование:
         </span>
-        <span>
-          {{ state.getOneMaterial.name }}
-        </span>
-        <YCopyIcon :content="state.getOneMaterial.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneMaterial.name }}
+          </span>
+          <YCopyIcon :content="state.getOneMaterial.name" />
+        </div>
       </div>
 
       <div class="short-information__information">
         <span class="short-information__information-title"> Тип: </span>
-        <span>
-          {{ state.getOneMaterial.typeMaterial.name }}
-        </span>
-        <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneMaterial.typeMaterial.name }}
+          </span>
+          <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Подтип: </span>
-        <span>
-          {{ state.getOneMaterial.subtypeMaterial.name }}
-        </span>
-        <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneMaterial.subtypeMaterial.name }}
+          </span>
+          <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
+        </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы

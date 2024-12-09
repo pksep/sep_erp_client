@@ -24,9 +24,17 @@
   justify-content: start;
   gap: 15px;
   margin-top: -10px;
+  & .short-information__information-text {
+    display: block;
+    & svg {
+    vertical-align: middle;
+    margin-left: 10px;
+ }
+  }
   & span {
     font-size: 18px;
-  }
+ }
+
   & .short-information__information-title {
     color: var(--text-blue);
   }

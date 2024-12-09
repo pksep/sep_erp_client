@@ -12,23 +12,33 @@
         Краткая информация об инструменте или оснастке
       </h3>
       <div class="short-information__information">
-        <span class="short-information__information-title"> Наименование: </span
-        ><span>{{ state.getOneNameInstrument.name }}</span>
-        <YCopyIcon :content="state.getOneNameInstrument.name" />
+        <span class="short-information__information-title">
+          Наименование:
+        </span>
+        <div class="short-information__information-text">
+          <span>{{ state.getOneNameInstrument.name }}</span>
+          <YCopyIcon :content="state.getOneNameInstrument.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Тип: </span>
-        <span>
-          {{ state.getOneNameInstrument.instrumentType?.name }}
-        </span>
-        <YCopyIcon :content="state.getOneNameInstrument.instrumentType?.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneNameInstrument.instrumentType?.name }}
+          </span>
+          <YCopyIcon
+            :content="state.getOneNameInstrument.instrumentType?.name"
+          />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Подтип: </span>
-        <span>
-          {{ state.getOneNameInstrument.parent?.name }}
-        </span>
-        <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneNameInstrument.parent?.name }}
+          </span>
+          <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
+        </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы

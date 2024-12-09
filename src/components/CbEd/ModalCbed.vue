@@ -10,14 +10,18 @@
       </h3>
       <div class="short-information__information">
         <span class="short-information__information-title">Наименование: </span>
-        <span>{{ state.selectedCbEd.name }}</span>
-        <YCopyIcon :content="state.selectedCbEd.name" />
+        <div class="short-information__information-text">
+          <span>{{ state.selectedCbEd.name }}</span>
+          <YCopyIcon :content="state.selectedCbEd.name" />
+        </div>
       </div>
 
       <div class="short-information__information">
         <span class="short-information__information-title"> Обозначение: </span>
-        <span> {{ state.selectedCbEd.designation }}</span>
-        <YCopyIcon :content="state.selectedCbEd.designation" />
+        <div class="short-information__information-text">
+          <span> {{ state.selectedCbEd.designation }}</span>
+          <YCopyIcon :content="state.selectedCbEd.designation" />
+        </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы

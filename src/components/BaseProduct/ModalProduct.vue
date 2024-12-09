@@ -8,13 +8,17 @@
       <h3 class="short-information__headings">Краткая информация о изделии</h3>
       <div class="short-information__information">
         <span class="short-information__information-title">Наименование: </span>
-        <span>{{ state.selectedProduct.name }}</span>
-        <YCopyIcon :content="state.selectedProduct.name" />
+        <div class="short-information__information-text">
+          <span>{{ state.selectedProduct.name }}</span>
+          <YCopyIcon :content="state.selectedProduct.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title">Артикул: </span>
-        <span>{{ state.selectedProduct.articl }}</span>
-        <YCopyIcon :content="state.selectedProduct.articl" />
+        <div class="short-information__information-text">
+          <span>{{ state.selectedProduct.articl }}</span>
+          <YCopyIcon :content="state.selectedProduct.articl" />
+        </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы

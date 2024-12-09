@@ -15,22 +15,28 @@
         <span class="short-information__information-title">
           Наименование:
         </span>
-        <span>{{ state.equipment.name }}</span>
-        <YCopyIcon :content="state.equipment.name" />
+        <div class="short-information__information-text">
+          <span>{{ state.equipment.name }}</span>
+          <YCopyIcon :content="state.equipment.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Тип: </span>
-        <span>
-          {{ state.equipment.equipmentType.name }}
-        </span>
-        <YCopyIcon :content="state.equipment.equipmentType.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.equipment.equipmentType.name }}
+          </span>
+          <YCopyIcon :content="state.equipment.equipmentType.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Подтип: </span>
-        <span>
-          {{ state.equipment.equipmentPType.name }}
-        </span>
-        <YCopyIcon :content="state.equipment.equipmentPType.name" />
+        <div class="short-information__information-text">
+          <span>
+            {{ state.equipment.equipmentPType.name }}
+          </span>
+          <YCopyIcon :content="state.equipment.equipmentPType.name" />
+        </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы

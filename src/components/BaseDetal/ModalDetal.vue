@@ -11,13 +11,17 @@
       <h3 class="short-information__headings">Краткая информация о детали</h3>
       <div class="short-information__information">
         <span class="short-information__information-title">Наименование: </span>
-        <span>{{ state.getOneSelectDetal.name }}</span>
-        <YCopyIcon :content="state.getOneSelectDetal.name" />
+        <div class="short-information__information-text">
+          <span>{{ state.getOneSelectDetal.name }}</span>
+          <YCopyIcon :content="state.getOneSelectDetal.name" />
+        </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Обозначение: </span>
-        <span> {{ state.getOneSelectDetal.designation }}</span>
-        <YCopyIcon :content="state.getOneSelectDetal.designation" />
+        <div class="short-information__information-text">
+          <span> {{ state.getOneSelectDetal.designation }}</span>
+          <YCopyIcon :content="state.getOneSelectDetal.designation" />
+        </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
