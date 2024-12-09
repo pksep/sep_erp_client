@@ -88,7 +88,7 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
-    ...state.unmounPaginationData,
+    ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn
