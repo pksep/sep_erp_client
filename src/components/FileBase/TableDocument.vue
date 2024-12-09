@@ -235,5 +235,8 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
 .table-document__checkbox {
   margin: 0;
   padding: 0;
+  &:hover {
+      cursor: pointer;
+  }
 }
 </style>
