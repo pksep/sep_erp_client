@@ -7,7 +7,7 @@
         @click="val => (state.isDisabled = val)"
       />
       <div class="material-btns" v-if="state.hasAcess">
-        <YButton size="small" type="primary" @click="create">
+        <YButton size="small" type="primary" @click="$router.push({ path: '/material/add/create/0' })">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
