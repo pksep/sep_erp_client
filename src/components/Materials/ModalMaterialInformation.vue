@@ -53,10 +53,12 @@
       <MediaSlider
         class="short-information__slider"
         :data="state.getOneMaterial.documents || []"
+        ref="mediaSliderRef"
       />
       <TableDocument
         v-if="state.getOneMaterial.documents?.length"
         :documents="state.getOneMaterial.documents"
+        :change-slide="changeSlide"
         class="short-information__document"
       />
       <div
@@ -99,7 +101,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive, watchEffect } from 'vue';
+import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
@@ -122,11 +124,17 @@ const state = reactive({
   getAccessoryFields: null
 });
 
+const mediaSliderRef = ref(null);
+
 watchEffect(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { providers, ...notProviers } = state.getOneMaterial;
   state.getAccessoryFields = notProviers;
 });
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 
 onMounted(async () => {
   if (!props.id) return (state.openModal = false);

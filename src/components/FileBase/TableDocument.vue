@@ -24,7 +24,11 @@
             v-for="(doc, inx) in state.sortDocuments"
             :key="doc"
             @dblclick="openDocs()"
-            @click="() => props.changeSlide?.(doc.id)"
+            @click="
+              () => {
+                props.changeSlide?.(doc.id);
+              }
+            "
           >
             <td class="table-yui-kit__td">
               {{ inx + 1 }}
@@ -236,7 +240,7 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
   margin: 0;
   padding: 0;
   &:hover {
-      cursor: pointer;
+    cursor: pointer;
   }
 }
 </style>

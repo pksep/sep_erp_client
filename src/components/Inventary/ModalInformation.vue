@@ -50,10 +50,12 @@
       <MediaSlider
         class="short-information__slider"
         :data="state.inventary.documents"
+        ref="mediaSliderRef"
       />
       <TableDocument
         :documents="state.inventary.documents"
         class="short-information__document"
+        :change-slide="changeSlide"
       />
       <div
         class="short-information__category"
@@ -82,7 +84,7 @@ import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
@@ -103,6 +105,12 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   inventary: computed(() => inventaryStore.getOneInventary)
 });
+
+const mediaSliderRef = ref(null);
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 
 onMounted(async () => {
   if (!props.id) return (state.openModal = false);

@@ -48,11 +48,13 @@
       </div>
       <MediaSlider
         class="short-information__slider"
+        ref="mediaSliderRef"
         :data="state.getOneNameInstrument.documents || []"
       />
       <TableDocument
         v-if="state.getOneNameInstrument?.documents?.length"
         class="short-information__document"
+        :changeSlide="changeSlide"
         :documents="state.getOneNameInstrument.documents"
       />
       <div
@@ -85,7 +87,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 
@@ -103,6 +105,12 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
+
+const mediaSliderRef = ref(null);
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 
 onMounted(async () => {
   if (!props.id) return (state.openModal = false);

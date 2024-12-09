@@ -49,12 +49,14 @@
         </YButton>
       </div>
       <MediaSlider
+        ref="mediaSliderRef"
         class="short-information__slider"
         :data="state.equipment.documents || []"
       />
       <TableDocument
         v-if="state.equipment.documents?.length"
         :documents="state.equipment.documents"
+        :change-slide="changeSlide"
         class="short-information__document"
       />
       <div
@@ -89,7 +91,7 @@
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
@@ -109,6 +111,12 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   equipment: computed(() => equipmentStore.equipment)
 });
+
+const mediaSliderRef = ref(null);
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 
 onMounted(async () => {
   if (!props.id) return (state.openModal = false);
