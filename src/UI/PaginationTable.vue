@@ -101,7 +101,6 @@ const {
 
 const isActiveRow = (mat: any) => {
   return computed(() => {
-    console.log(typeId, subTypeId, itemId);
     if (type.value === PaginationTableTypes.type && !subTypeId.value) {
       return mat.id === typeId.value;
     }
@@ -135,7 +134,8 @@ const isPassiveRow = (mat: any) => {
 const handleClick = async (entity, type) => {
   emit('change', {
     id: entity.id,
-    type
+    type,
+    active: isActiveRow(entity).value
   });
 };
 
@@ -199,26 +199,35 @@ onMounted(async () => {
   await updateData();
 });
 
-watch(instans, async (newValue, oldValue) => {
-  if (newValue !== oldValue) {
-    clearPaginationData();
-    await updateData();
+watch(
+  () => instans,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+      clearPaginationData();
+      await updateData();
+    }
   }
-});
+);
 
-watch(typeId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value !== PaginationTableTypes.type) {
-    clearPaginationData();
-    await updateData();
+watch(
+  () => typeId,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue && type.value !== PaginationTableTypes.type) {
+      clearPaginationData();
+      await updateData();
+    }
   }
-});
+);
 
-watch(subTypeId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value === PaginationTableTypes.item) {
-    clearPaginationData();
-    await updateData();
+watch(
+  () => subTypeId,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue && type.value === PaginationTableTypes.item) {
+      clearPaginationData();
+      await updateData();
+    }
   }
-});
+);
 
 watch(
   () => state.searchString,
@@ -230,7 +239,7 @@ watch(
 );
 
 watch(
-  filterParams,
+  () => filterParams,
   () => {
     state.searchString = '';
   },

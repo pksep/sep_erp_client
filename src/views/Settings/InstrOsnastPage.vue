@@ -12,7 +12,7 @@
         :isTypeTable="true"
         :type="'typeInstrument'"
         :store="instrumentStore"
-        @paginationfunction="instrumentStore.fetchAllTypeInstrumentPagination"
+        @pagination-function="instrumentStore.fetchAllTypeInstrumentPagination"
         @unmount_clear_items="clearTypeInstrument"
         @clickItem="clickItem"
       />
@@ -36,7 +36,7 @@
         :typeId="state.typeId"
         :title="'Подтип'"
         :type="'subtypeInstrument'"
-        @paginationfunction="
+        @pagination-function="
           instrumentStore.fetchAllSubtypeInstrumentPagination
         "
         @unmount_clear_items="clearSubtypeInstrument"

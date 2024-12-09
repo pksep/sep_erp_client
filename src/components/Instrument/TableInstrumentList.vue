@@ -107,28 +107,46 @@ watch(
   }
 );
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
+const clickItem = async (parametrs: {
+  id: number;
+  type: string;
+  active: boolean;
+}) => {
   state.loader = true;
 
-  state.isDisabled = !state.isDisabled;
   if (parametrs.type === PaginationTableTypes.type) {
-    state.selectEntities.typeId =
-      state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
-    state.isDisabled = false;
+    if (state.selectEntities.typeId === parametrs.id) {
+      state.selectEntities.typeId = null;
+      state.isDisabled = true;
+    } else {
+      state.selectEntities.typeId = parametrs.id;
+      state.isDisabled = parametrs.active;
+    }
+    state.selectEntities.itemId = null;
+    state.selectEntities.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.selectEntities.subTypeId =
-      state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
-    state.isDisabled = false;
+    if (state.selectEntities.subTypeId === parametrs.id) {
+      state.selectEntities.subTypeId = null;
+      if (!state.selectEntities.typeId) {
+        state.isDisabled = true;
+      }
+    } else {
+      state.selectEntities.subTypeId = parametrs.id;
+      state.isDisabled = parametrs.active;
+    }
+
+    state.selectEntities.itemId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    state.isDisabled = false;
-    if (state.getOneNameInstrument?.id !== parametrs.id)
+    if (!state.selectEntities.subTypeId) state.isDisabled = true;
+    if (state.getOneNameInstrument?.id !== parametrs.id) {
+      state.isDisabled = parametrs.active;
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
-    state.loader = false;
+    }
   }
 
   state.loader = false;

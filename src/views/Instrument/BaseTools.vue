@@ -41,6 +41,12 @@
     :name="state.getOneNameInstrument?.name"
     @ban="banned"
   />
+  <ModalAddEditInstrument
+      v-if="state.showIs"
+      @unmount="unmount"
+      :parametrs="state.parametrs"
+      :key="state.keyModals"
+    />
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
@@ -58,6 +64,9 @@ const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
   showFile: false,
+  showIs: false,
+  parametrs: null,
+  keyModals: random(20, 999),
   banDialogOpen: false,
   showProviders: false,
   keyProvidersModal: random(1, 999),
@@ -79,8 +88,13 @@ const edit = () => {
   });
 };
 
-const addCopy = () => {
+const addCopy = async res => {
   if (!state.getOneNameInstrument) return 0;
+   await instrumentStore.updateTInstrument({
+        id: state.instrumentType.id,
+        name: res.name,
+        instance_type: res.instance_type
+      });
   router.push({
     path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
   });
