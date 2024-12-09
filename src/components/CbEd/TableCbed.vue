@@ -8,6 +8,10 @@
         if (props.idsToIgnore?.length) {
           data.idsToIgnore = props.idsToIgnore;
         }
+        if (props.relativeId) {
+          data.relativeId = props.relativeId;
+        }
+
         cbedStore.getAllCbedPagination(data);
       }
     "

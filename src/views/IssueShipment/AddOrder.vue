@@ -31,14 +31,12 @@
         </button>
 
         <span v-if="state.selectProductId">
-          <button
-            class="btn-small"
-            :disabled="route.params.edit === 'true' && state.isCustomProduct"
-            @click="switchCustomProduct"
-          >
-            Кастомное изделие?:
+          <button class="btn-small" @click="switchCustomProduct">
+            Создать КИ копированием
           </button>
-          <span>{{ state.isCustomProduct ? 'Да' : 'Нет' }}</span>
+          <span>
+            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}</span
+          >
         </span>
         <span v-if="state.selectProductId">
           <span>Количество:</span>
@@ -442,13 +440,10 @@ const historyAction = () => {
 
 const switchCustomProduct = () => {
   state.isSwitchedProduct = true;
-  state.isCustomProduct = !state.isCustomProduct;
 
-  if (state.isCustomProduct) {
-    state.selectProductId
-      ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
-      : openInNewTab(`/createproduct`);
-  }
+  state.selectProductId
+    ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
+    : openInNewTab(`/createproduct`);
 };
 
 const returnObj = () => {
@@ -488,10 +483,18 @@ const editVariable = async () => {
     );
     if (res) state.selectProduct = res;
 
-    state.listCbed = res.listCbed;
-    state.listDetal = res.listDetal;
-    state.listPokDet = res.listPokDet;
-    state.materialList = res.materialList;
+    state.listCbed = res.listCbed.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.listDetal = res.listDetal.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.listPokDet = res.listPokDet.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.materialList = res.materialList.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
 
     if (state.isCustomProduct && state.selectProduct) {
       const { name } = state.selectProduct;
@@ -519,10 +522,12 @@ const updateData = async (id = Number(route.params.id)) => {
   shipmentsStore.setOneShipment(shipments);
   editVariable();
 
-  const ship_id_for_children = shipments.parent_id || shipments.id;
+  state.selectProductId = shipments.productId;
+
+  const shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: ship_id_for_children,
+    id: shipIdForChildren,
     includes: ['childrens']
   });
   if (childrens)

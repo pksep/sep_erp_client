@@ -18,6 +18,7 @@ export interface IModalCbedProps {
 }
 
 export interface ITableCbedProps {
+  relativeId?: number;
   listCbed?: listCbedType[];
   idsToIgnore?: number[];
   width?: string;

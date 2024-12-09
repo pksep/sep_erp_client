@@ -66,10 +66,12 @@
                           :to="{ path: `/complect_kit/${state.ass.id}` }"
                           target="_blank"
                         >
-                          <span class="href">{{ state.kit_collection }}</span>
+                          <span class="href">{{ state.kit_collection }} </span>
                         </router-link>
                       </td>
-                      <td class="center" v-else>{{ state.kit_collection }}</td>
+                      <td class="center" v-else>
+                        {{ state.kit_collection }}
+                      </td>
                       <!-- Скомплектовано -->
                     </tr>
                   </tbody>
@@ -1077,11 +1079,11 @@ watch(
     const maxMeKol = moreMinusNum(
       state.ass.kolvo_shipments - state.kit_collection - state.ass.kolvo_create
     );
-    if (num > maxMeKol) {
-      if (state.me_kolvo > 0) state.me_kolvo = maxMeKol;
+    if (num > maxMeKol || num <= 0) {
+      state.me_kolvo = maxMeKol;
       return showMessage(
         '',
-        'Скомплектованных наборов не может быть больше заказанных',
+        'Скомплектованных наборов не может быть больше заказанных и не меньше единицы',
         'w'
       );
     }
@@ -1418,6 +1420,7 @@ const initFetch = async () => {
   state.me_kolvo = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create
   );
+  state.kit_collection = 0;
   if (complitKits && isArray(complitKits)) {
     for (const item of complitKits) {
       if (item.ban) continue;
