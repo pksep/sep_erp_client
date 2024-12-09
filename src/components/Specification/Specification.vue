@@ -173,7 +173,7 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 <style scoped>
 .specification {
   display: grid;
-  justify-content: var(--justify,start);
+  justify-content: var(--justify, start);
   border-radius: 5px;
   background: var(--white);
   padding-left: var(--padding-left, 15px);

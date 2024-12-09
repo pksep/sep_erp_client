@@ -197,6 +197,15 @@ const infoModalProduct = product => {
 watch(
   () => state.filterParams,
   () => {
+    state.selected = {
+      detal: null,
+      cbed: null,
+      product: null
+    };
+    state.oneProductListCbed = [];
+    state.oneProductListDetal = [];
+    cbedStore.clearFilterCbedByProduct();
+    detalStore.clearFilterDetalByProduct();
     state.isDisabled = true;
   }
 );
@@ -214,6 +223,7 @@ const setDetals = async ({ detal, e }) => {
   state.tr = eSelectSpan(state.tr, e, 'active');
   if (state.tr_cb?.classList.contains('active')) {
     state.tr_cb.classList.replace('active', 'passive');
+    state.selected.cbed.passive = true;
   }
 };
 
@@ -252,6 +262,7 @@ const setCbed = async ({ cbed, e }) => {
 
   if (state.tr_product && state.tr_product.classList.contains('active')) {
     state.tr_product.classList.replace('active', 'passive');
+    state.selected.product.passive = true;
   }
 
   state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
@@ -288,7 +299,7 @@ const setProduct = async ({ product, e }) => {
 
 const createCopy = () => {
   Object.entries(state.selected).map(([type, category]) => {
-    if (category != null) {
+    if (category != null && !category?.passive) {
       router.push({ path: `/${type}/edit/true/${category.id}` });
     }
   });
@@ -296,7 +307,7 @@ const createCopy = () => {
 
 const edit = () => {
   Object.entries(state.selected).map(([type, category]) => {
-    if (category != null) {
+    if (category != null && !category?.passive) {
       router.push({ path: `/${type}/edit/false/${category.id}` });
     }
   });
@@ -305,7 +316,7 @@ const edit = () => {
 const openBanDialog = () => {
   state.banDialogOpen = !state.banDialogOpen;
   Object.entries(state.selected).map(async ([type, category]) => {
-    if (category != null) {
+    if (category != null && !category?.passive) {
       switch (type) {
         case ActionObjectTypes.product:
           state.selectedItem = {

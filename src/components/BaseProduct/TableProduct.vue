@@ -5,6 +5,7 @@
       ref="basePaginationTable"
       title="Изделие"
       type="product"
+      placeholder="Поиск по Обозначению, Артикулу и Наименованию"
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :total-items-count="productStore.allProductsCount"
@@ -14,9 +15,9 @@
     >
       <template v-slot:header>
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="40%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="40%">Артикул</th>
-          <th class="table-yui-kit__th colored" width="95%">Наименование</th>
+          <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
+          <th class="table-yui-kit__th colored" width="20%">Артикул</th>
+          <th class="table-yui-kit__th colored" width="55%">Наименование</th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -37,9 +38,11 @@
             }
           "
         >
-          <td class="table-yui-kit__td">{{ product.designation }}</td>
-          <td class="table-yui-kit__td">{{ product.articl }}</td>
-          <td class="table-yui-kit__td">
+          <td class="table-yui-kit__td" width="25%">
+            {{ product.designation }}
+          </td>
+          <td class="table-yui-kit__td" width="20%">{{ product.articl }}</td>
+          <td class="table-yui-kit__td" width="55%">
             {{ product.name }}
             <span class="warning-block" v-if="product.attention">
               <YIcon name="alert-triangle" width="20" height="20" />
@@ -59,9 +62,7 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const productStore = useProductStore();
 
-const props = withDefaults(defineProps<ITableProductProps>(), {
-  width: '545px'
-});
+const props = withDefaults(defineProps<ITableProductProps>(), {});
 
 const basePaginationTable = ref(null);
 
