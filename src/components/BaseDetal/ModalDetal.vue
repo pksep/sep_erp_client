@@ -50,7 +50,9 @@
       </div>
 
       <MediaSlider
+
         :data="state.getOneSelectDetal.documents || []"
+        class="short-information__slider"
         ref="mediaSliderRef"
       />
       <TableDocument

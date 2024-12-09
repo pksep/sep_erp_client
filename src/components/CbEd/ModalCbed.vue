@@ -50,10 +50,10 @@
       </div>
       <MediaSlider
         :data="state.selectedCbEd.documents || []"
+        class="short-information__slider"
         ref="mediaSliderRef"
       />
       <TableDocument
-        title=""
         :documents="state.selectedCbEd.documents"
         :key="state.selectedCbEd.id"
         class="short-information__document"
