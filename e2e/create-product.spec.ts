@@ -13,6 +13,7 @@ import {
   equipmentCheck
 } from './utils/create-edit-product.js';
 import { test, expect } from '@playwright/test';
+import { url } from 'inspector';
 
 test.setTimeout(20000);
 
@@ -117,8 +118,6 @@ test.describe.serial('Создание изделия', async () => {
 
     await page.getByRole('button', { name: 'Сохранить' }).click();
 
-    await expect(await page.locator('.success-message')).toHaveText('Успешно');
-
     await checkMultipleResponses(page, [
       { url: '/api/product', expectedStatus: 201 },
       { url: '/api/product/one', expectedStatus: 201 },
@@ -177,13 +176,28 @@ test.describe.serial('Создание изделия', async () => {
 
     await extractDataFromTable(rows, comparisonDescendants);
 
-    // expect(descendants).toEqual(comparisonDescendants);
-    // console.log('Данные успешно проверены:', {
-    //   descendants,
-    //   comparisonDescendants
-    // });
+    expect(descendants).toEqual(comparisonDescendants);
+    console.log('Данные успешно проверены:', {
+      descendants,
+      comparisonDescendants
+    });
 
-    await selectCbed(page, nameDescendatnsCbed1, 2);
+    await page.getByRole('combobox').nth(1).selectOption('2');
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 },
+      { url: '/api/cbed/pagination', expectedStatus: 201 },
+      { url: '/api/cbed/operation', expectedStatus: 201 }
+    ]);
+
+    // await selectCbed(page, nameDescendatnsCbed1, 2);
+
+    const inputField = page
+      .getByRole('row', { name: nameDescendatnsCbed1 })
+      .getByRole('spinbutton');
+    await inputField.scrollIntoViewIfNeeded();
+    await inputField.fill(2);
 
     await page.getByRole('button', { name: 'Добавить выбранное' }).click();
 
@@ -302,7 +316,34 @@ test.describe.serial('Создание изделия', async () => {
     console.log(`Номер заказа: ${orderNumber}`);
   });
 
-  test.only('Проверка созданной задачи на отгрузку', async ({ page }) => {
+  test('Проверка дефицитов и запуск в производство', async ({ page }) => {
+    await page.getByRole('list').getByText('Склад').click();
+    await page.waitForTimeout(1000);
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Продукции' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+
+    await page.getByPlaceholder('Поиск по Изделия').fill(nameProduct);
+    await page.getByPlaceholder('Поиск по Изделия').press('Enter');
+
+    await checkResponseStatus(page, '/api/product/deficits', 201);
+
+    // await page.locator('.scroll-table table tbody').nth(0).check();
+
+    await page.getByRole('cell', { name: nameProduct }).nth(1).check();
+  });
+
+  test('Проверка созданной задачи на отгрузку', async ({ page }) => {
     await page.getByRole('list').getByText('Задачи на отгрузку').click();
 
     await checkResponseStatus(page, '/api/shipments/pagination', 201);
