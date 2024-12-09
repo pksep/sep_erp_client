@@ -1,7 +1,7 @@
 <template>
   <div class="table-yui-kit__border table-yui-kit-with-scroll">
     <table ref="tableRef" class="table-yui-kit">
-      <thead class="table-yui-kit__thead">
+      <thead class="table-yui-kit__thead table-file-head">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="10%">№</th>
           <th class="table-yui-kit__th colored" width="15%">Тип</th>
@@ -22,7 +22,7 @@
       </thead>
 
       <tbody
-        class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll"
+        class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
         ref="tbodyRef"
         @scroll="e => nextTick(() => callPagination(e))"
       >
@@ -138,7 +138,7 @@ onMounted(() => {
 });
 
 watch(
-  () => props.documents,
+  () => JSON.stringify(props.documents),
   () => {
     nextTick(() => adjustWidths());
   }
