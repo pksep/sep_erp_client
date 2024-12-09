@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="type-issue">
+    <div class="type-issue" v-if="props.defaultInstans === 0">
       <span
         ref="all"
         :class="{ active: !state.instansLet }"

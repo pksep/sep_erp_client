@@ -958,7 +958,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
@@ -1135,12 +1135,13 @@ const unmountWaybill = async data => {
   if (!data) return;
   const { selected_works, selected_products, type_coming } = data;
   if (!selected_works || !selected_products || !type_coming) return;
+
   // Необходима пауза, так как на сервере не успевают обновиться дефициты
   state.loader = true;
-  await setTimeout(async () => {
-    showMessage('', 'Обновление данных', 's');
-    await getComplectEntity();
-  }, 2000);
+  await nextTick();
+  showMessage('', 'Обновление данных', 's');
+  await getComplectEntity();
+
   state.loader = false;
 };
 
@@ -1260,7 +1261,8 @@ const createComplectKit = async () => {
   if (res) showMessage('', 'Собрано!', 's');
   else showMessage('', 'Произошла ошибка', 'e');
 
-  return destroyModalF('unmount');
+  await nextTick();
+  await initFetch();
 };
 
 const openDetal = det => {
