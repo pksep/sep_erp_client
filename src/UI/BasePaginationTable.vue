@@ -1,7 +1,7 @@
 <template>
   <div class="data-items">
     <span
-    >Кол-во:
+      >Кол-во:
       <span class="data-items__count">
         {{ props.totalItemsCount }}
       </span>
@@ -22,23 +22,23 @@
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
-          <slot name="header"></slot>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td-search" colspan="3">
-              <YSearch
-                :placeholder="props.placeholder"
-                :show-history="true"
-                v-model="state.searchData"
-              />
-            </td>
-          </tr>
+            <slot name="header"></slot>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td-search" colspan="3">
+                <YSearch
+                  :placeholder="props.placeholder"
+                  :show-history="true"
+                  v-model="state.searchData"
+                />
+              </td>
+            </tr>
           </thead>
           <tbody
             class="table-yui-kit__tbody"
             @scroll="e => nextTick(() => callPagination(e))"
             ref="scroll"
           >
-          <slot name="table-body"></slot>
+            <slot name="table-body"></slot>
           </tbody>
         </table>
       </div>

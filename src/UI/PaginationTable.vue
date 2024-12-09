@@ -96,7 +96,6 @@ const {
   subTypeId,
   typeId,
   itemId,
-  filterParams
 } = toRefs(props);
 
 const isActiveRow = (mat: any) => {
@@ -200,7 +199,7 @@ onMounted(async () => {
 });
 
 watch(
-  () => instans,
+  () => props.instans,
   async (newValue, oldValue) => {
     if (newValue !== oldValue) {
       clearPaginationData();
@@ -210,7 +209,7 @@ watch(
 );
 
 watch(
-  () => typeId,
+  () => props.typeId,
   async (newValue, oldValue) => {
     if (newValue !== oldValue && type.value !== PaginationTableTypes.type) {
       clearPaginationData();
@@ -220,7 +219,7 @@ watch(
 );
 
 watch(
-  () => subTypeId,
+  () => props.subTypeId,
   async (newValue, oldValue) => {
     if (newValue !== oldValue && type.value === PaginationTableTypes.item) {
       clearPaginationData();
@@ -239,9 +238,9 @@ watch(
 );
 
 watch(
-  () => filterParams,
+  () => props.filterParams,
   () => {
-    state.searchString = '';
+    clearPaginationData()
   },
   { deep: true }
 );

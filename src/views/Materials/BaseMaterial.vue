@@ -7,7 +7,11 @@
         @click="val => (state.isDisabled = val)"
       />
       <div class="material-btns" v-if="state.hasAcess">
-        <YButton size="small" type="primary" @click="$router.push({ path: '/material/add/create/0' })">
+        <YButton
+          size="small"
+          type="primary"
+          @click="$router.push({ path: '/material/add/create/0' })"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -73,7 +77,7 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
-import { MaterialEntitiesTypes } from '@/components/Materials/enums/enums';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
 import BanDialog from '@/UI/BanDialog';
 
@@ -84,9 +88,9 @@ const route = useRoute();
 
 const state = reactive({
   selected: {
-    [MaterialEntitiesTypes.materialType]: null,
-    [MaterialEntitiesTypes.materialSubType]: null,
-    [MaterialEntitiesTypes.material]: null
+    [PaginationTableTypes.type]: null,
+    [PaginationTableTypes.subtype]: null,
+    [PaginationTableTypes.item]: null
   },
   loader: false,
   banDialogOpen: false,
@@ -112,15 +116,15 @@ const edit = (): void => {
   Object.entries(state.selected).map(([type, item]) => {
     if (item !== null) {
       switch (type) {
-        case MaterialEntitiesTypes.type:
+        case PaginationTableTypes.type:
           state.typeOpenModal = 'edit';
           state.typeObject = type;
           return;
-        case MaterialEntitiesTypes.subType:
+        case PaginationTableTypes.subtype:
           state.typeOpenModal = 'edit';
           state.typeObject = type;
           return;
-        case MaterialEntitiesTypes.material:
+        case PaginationTableTypes.item:
           router.push({ path: `/material/add/edit/${item.id}` });
           break;
         default:
