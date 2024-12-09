@@ -6,7 +6,7 @@
   >
     <section
       class="short-information"
-      v-if="state.getOneMaterial && state.getOneMaterial.name"
+      v-if="state.getOneMaterial && state.getOneMaterial?.name"
     >
       <h3 class="short-information__headings">
         Краткая информация об материале
@@ -133,6 +133,7 @@ const state = reactive({
 const mediaSliderRef = ref(null);
 
 watchEffect(() => {
+  if (!state.getOneMaterial) return;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { providers, ...notProviers } = state.getOneMaterial;
   state.getAccessoryFields = notProviers;
@@ -146,7 +147,7 @@ onMounted(async () => {
   if (!props.id) return (state.openModal = false);
 
   state.openModal = true;
-  await materialStore.fetchGetOneMaterial({ id: props.id, light: false });
+  await materialStore.fetchGetOneMaterial({ id: props.id, light: true });
 
   const { documents } = await materialStore.getIncludeForMaterial({
     id: props.id,
@@ -154,6 +155,7 @@ onMounted(async () => {
   });
 
   state.getOneMaterial.documents = documents ? documents : [];
+
 });
 </script>
 

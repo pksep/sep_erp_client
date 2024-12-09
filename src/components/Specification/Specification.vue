@@ -78,19 +78,13 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, reactive, watchEffect, defineAsyncComponent } from 'vue';
+import { ref, reactive, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
-import ModalComplect from '@/components/BaseProduct/ModalComplect';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-
-const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
-);
-
-const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
-);
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalComplect from '@/components/BaseProduct/ModalComplect';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
