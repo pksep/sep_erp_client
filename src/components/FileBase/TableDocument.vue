@@ -11,6 +11,7 @@
               <YCheckbox
                 class="table-document__checkbox"
                 :checked="getCheckAll(Object.values(state.checked))"
+                :disabled="!Object.values(state.checked).length"
                 @change="checkAll"
                 size="small"
               />
