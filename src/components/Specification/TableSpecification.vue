@@ -81,13 +81,14 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 div.table-yui-kit__border {
   --margin-bottom: 0px;
-  width: 31.5vw;
+  width: var(--width,31.5vw);
 }
 
 table.table-yui-kit {
   border: initial;
   margin-top: 0;
   font-size: 14px;
+  width: 100%;
   table-layout: fixed;
 }
 

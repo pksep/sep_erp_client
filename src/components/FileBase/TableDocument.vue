@@ -202,6 +202,7 @@ table.table-yui-kit {
   margin-top: 0;
   font-size: 14px;
   table-layout: fixed;
+  width: 100%;
 }
 
 table.table-yui-kit th.table-yui-kit__th {

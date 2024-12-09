@@ -89,6 +89,8 @@
 
 .short-information__specification {
     margin-top: -5px;
+    --width: 100%;
+    --justify: stretch;
 }
 
 .short-information__btns {
