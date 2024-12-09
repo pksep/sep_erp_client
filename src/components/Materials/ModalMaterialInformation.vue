@@ -124,7 +124,7 @@ const state = reactive({
 
 watchEffect(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { _, ...notProviers } = state.getOneMaterial;
+  const { providers, ...notProviers } = state.getOneMaterial;
   state.getAccessoryFields = notProviers;
 });
 
