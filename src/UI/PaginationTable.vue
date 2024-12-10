@@ -1,10 +1,7 @@
 <template>
-  <div
-    :class="`pagination-tables__table ${type}`"
-    @scroll="e => nextTick(() => callPagination(e))"
-    ref="scroll"
-  >
-    <div class="pagination-tables__table__wrapper">
+  <div :class="`base-pagination-table ${type}`">
+    <MiniLoader v-if="state.loader" />
+    <div class="base-pagination-table__wrapper">
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
@@ -23,8 +20,11 @@
               </td>
             </tr>
           </thead>
-          <MiniLoader v-if="state.loader" />
-          <tbody v-else>
+          <tbody
+            class="table-yui-kit__tbody"
+            @scroll="e => nextTick(() => callPagination(e))"
+            ref="scroll"
+          >
             <tr
               v-for="mat in items"
               :key="mat.id"
@@ -87,16 +87,8 @@ const state = reactive({
 
 const scroll = ref<HTMLElement | null>(null);
 
-const {
-  items,
-  type,
-  title,
-  count,
-  instans,
-  subTypeId,
-  typeId,
-  itemId,
-} = toRefs(props);
+const { items, type, title, count, instans, subTypeId, typeId, itemId } =
+  toRefs(props);
 
 const isActiveRow = (mat: any) => {
   return computed(() => {
@@ -138,12 +130,21 @@ const handleClick = async (entity, type) => {
   });
 };
 
-const scrollTop = (): void => {
+const clearSelectedTypes = (): void => {
+  emit('change', {
+    id: null,
+    type: PaginationTableTypes.type,
+    active: true
+  });
+};
+
+const scrollToTop = (): void => {
   if (!scroll.value) return;
   scroll.value.scrollTop = 0;
 };
 
 const clearFilters = async () => {
+  scrollToTop();
   state.loader = true;
   clearPaginationData();
   await updateData();
@@ -152,7 +153,6 @@ const clearFilters = async () => {
 
 const clearPaginationData = () => {
   emit('unmountClearItems');
-  scrollTop();
   state.searchString = '';
   state.page = 1;
 };
@@ -176,10 +176,10 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
-const callPagination = async event => {
+const callPagination = (event: Event): void => {
   if (scroll.value.scrollTop > 0) {
     state.loader = true;
-    await handleScroll({
+    handleScroll({
       event,
       fetchFunction: paginationFetch,
       filesCount: count.value,
@@ -203,6 +203,7 @@ watch(
   async (newValue, oldValue) => {
     if (newValue !== oldValue) {
       clearPaginationData();
+      clearSelectedTypes();
       await updateData();
     }
   }
@@ -231,7 +232,6 @@ watch(
 watch(
   () => state.searchString,
   async () => {
-    emit('unmountClearItems');
     state.page = 1;
     await updateData();
   }
@@ -241,6 +241,7 @@ watch(
   () => props.filterParams,
   async () => {
     clearPaginationData();
+    clearSelectedTypes();
     await updateData();
   },
   { deep: true }
@@ -251,6 +252,24 @@ defineExpose({
 });
 </script>
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
+.base-pagination-table {
+  display: grid;
+  justify-items: center;
+  background: white;
+  border-radius: 10px;
+  align-content: start;
+}
+
+.base-pagination-table__heading {
+  display: grid;
+  justify-items: center;
+  background: var(--white);
+  width: 100%;
+  z-index: 1;
+}
+
 div.table-yui-kit__border {
   width: 26.9vw;
 }
@@ -264,18 +283,6 @@ span.warning-block {
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid #e2e2e2;
-  }
-}
-
-.table-yui-kit {
-  font-size: 14px;
-  margin-top: 0;
-  border: none;
-  height: 45vh;
-  table-layout: fixed;
-
-  & td {
-    text-align: left;
   }
 }
 
@@ -297,7 +304,21 @@ table.table-yui-kit th.table-yui-kit__th {
   font-size: 14px;
 }
 
+table.table-yui-kit > tbody {
+  margin-bottom: 10px;
+}
+
 table.table-yui-kit > tbody > tr.table-yui-kit__tr {
   cursor: pointer;
+}
+
+div.table-yui-kit__border {
+  margin: 12px;
+  overflow: visible;
+  box-sizing: content-box;
+}
+
+th.table-yui-kit__th {
+  border-radius: 15px 15px 0 0 !important;
 }
 </style>
