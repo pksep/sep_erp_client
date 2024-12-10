@@ -157,11 +157,7 @@
     <div class="file_container">
       <div class="slider">
         <h3>Фото и видео</h3>
-        <MediaSlider
-          v-if="state.dataMedia"
-          static
-          :data="state.dataMedia"
-        />
+        <MediaSlider v-if="state.dataMedia" static :data="state.dataMedia" />
       </div>
       <div class="docs">
         <h3>Документы</h3>
@@ -392,6 +388,7 @@ const bannedOperation = () => {
 const deleteStorage = (close = false) => {
   localStorage.removeItem('tpID');
   operationStore.removeOperationStorage();
+  emits('unmount');
   if (close) return (state.openModal = false);
 };
 
@@ -462,7 +459,7 @@ const dragleaveOperation = (position, inx) => {
 
 const updateVarilables = async () => {
   try {
-    const res = await techProcessStore.fetchTechProcess(props.techProcessID);
+    const res = await techProcessStore.fetchTechProcess(props.techProcessId);
 
     if (!res) return 0;
     if (res.operations) operationStore.allOperationMutations(res.operations);
@@ -496,7 +493,7 @@ const updateVarilables = async () => {
 };
 
 onMounted(async () => {
-  if (!props.techProcessID) {
+  if (!props.techProcessId) {
     if (!props.entityId) {
       deleteStorage(true);
       return showMessage(
@@ -507,7 +504,6 @@ onMounted(async () => {
     }
   }
   await operationStore.getAllTypeOperations();
-  state.openModal = true;
   // Добавляем документы
   if (props?.documents?.length) {
     for (const doc of props.documents) {
@@ -525,7 +521,8 @@ onMounted(async () => {
   }
 
   // если технологический процесс уже создан - получаем его
-  if (props.techProcessID) await updateVarilables();
+  if (props.techProcessId) await updateVarilables();
+  state.openModal = true;
 });
 </script>
 <style scoped>
