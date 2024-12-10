@@ -7,7 +7,7 @@
 .short-information__modal {
     width: 35vw;
     min-height: 100vh;
-    overflow-y: auto;
+    overflow-y: scroll;
     overflow-x: hidden;
 }
 
