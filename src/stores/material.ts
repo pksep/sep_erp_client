@@ -87,10 +87,10 @@ export const useMaterialStore = defineStore('material', {
      * @returns {count: Number, rows: Array}
      */
     async fetchAllTypeMaterialPagination(data) {
-      data.subtypeMaterialId = data.subTypeId
-      data.typeMaterialId = data.typeId
-      delete data.subTypeId
-      delete data.typeId
+      data.subtypeMaterialId = data.subTypeId;
+      data.typeMaterialId = data.typeId;
+      delete data.subTypeId;
+      delete data.typeId;
       const res = await Req(`api/material/pagination/type-material`, {
         method: 'post',
         headers: {
@@ -101,7 +101,7 @@ export const useMaterialStore = defineStore('material', {
       });
       const result = await res.json();
 
-      if(data.page === 1){
+      if (data.page === 1) {
         await this.setAllMaterialsTypePagination(result);
       } else {
         await this.pushAllMaterialsTypePagination(result);
@@ -136,10 +136,10 @@ export const useMaterialStore = defineStore('material', {
      * @returns {count: Number, rows: Array}
      */
     async fetchAllSubtypeMaterialPagination(data) {
-      data.subtypeMaterialId = data.subTypeId
-      data.typeMaterialId = data.typeId
-      delete data.subTypeId
-      delete data.typeId
+      data.subtypeMaterialId = data.subTypeId;
+      data.typeMaterialId = data.typeId;
+      delete data.subTypeId;
+      delete data.typeId;
       const res = await Req(`api/material/pagination/subtype-materials`, {
         method: 'post',
         headers: {
@@ -149,7 +149,7 @@ export const useMaterialStore = defineStore('material', {
         body: JSON.stringify(data)
       });
       const result = await res.json();
-      if(data.page === 1){
+      if (data.page === 1) {
         await this.setAllMaterialsSubtypePagination(result);
       } else {
         await this.pushAllMaterialsSubtypePagination(result);
@@ -309,10 +309,10 @@ export const useMaterialStore = defineStore('material', {
      * @returns {count: Number, rows: Array}
      */
     async fetchGetAllMaterialsPagination(data) {
-      data.subtypeMaterialId = data.subTypeId
-      data.typeMaterialId = data.typeId
-      delete data.subTypeId
-      delete data.typeId
+      data.subtypeMaterialId = data.subTypeId;
+      data.typeMaterialId = data.typeId;
+      delete data.subTypeId;
+      delete data.typeId;
       const res = await Req(`api/material/material/pagination`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -323,8 +323,9 @@ export const useMaterialStore = defineStore('material', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 1){
+      if (data.page === 1) {
         this.setAllMaterialsPagination(result);
+        this.addOneMaterial(null);
       } else {
         this.pushAllMaterialsPagination(result);
       }
