@@ -115,7 +115,7 @@ const state = reactive({
   unmountPagination: {
     type: null,
     subType: null,
-    mateiral: null
+    material: null
   },
   selectEntities: {
     typeId: null,

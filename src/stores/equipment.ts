@@ -46,7 +46,11 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllEquipmentTypePagination(result);
+      if(data.page === 0){
+        this.setAllEquipmentTypePagination(result);
+      } else {
+        this.pushAllEquipmentTypePagination(result);
+      }
     },
     async fetchEquipmentSubtypePagination(data) {
       data.page--;
@@ -61,7 +65,11 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllEquipmentSubtypePagination(result);
+      if(data.page === 0){
+        this.setAllEquipmentSubtypePagination(result);
+      } else {
+        this.pushAllEquipmentSubtypePagination(result);
+      }
     },
 
     async checkNameUniq(name: string) {
@@ -92,7 +100,11 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllEquipmentPagination(result);
+      if(data.page === 0){
+        this.setAllEquipmentPagination(result);
+      } else {
+        this.pushAllEquipmentPagination(result);
+      }
     },
     async fetchAllEquipmentType() {
       const res = await Req(`api/equipment`);
@@ -275,15 +287,24 @@ export const useEquipmentStore = defineStore('equipment', {
     },
     pushAllEquipmentPagination(data) {
       this._equipments = this._equipments.concat(data.rows);
-      this._equipmentsCount = data.rows.length ? data.count : 0;
     },
     pushAllEquipmentTypePagination(data) {
       this._equipmentType = this._equipmentType.concat(data.rows);
-      this._equipmentTypeCount = data.rows.length ? data.count : 0;
     },
     pushAllEquipmentSubtypePagination(data) {
       this._equipmentSubtype = this._equipmentSubtype.concat(data.rows);
-      this._equipmentSubtypeCount = data.rows.length ? data.count : 0;
+    },
+    setAllEquipmentPagination(data) {
+      this._equipments = data.rows;
+      this._equipmentsCount = data.count;
+    },
+    setAllEquipmentTypePagination(data) {
+      this._equipmentType = data.rows;
+      this._equipmentTypeCount = data.count;
+    },
+    setAllEquipmentSubtypePagination(data) {
+      this._equipmentSubtype = data.rows;
+      this._equipmentSubtypeCount = data.count;
     },
     hideEquipment(id) {
       this._equipments = this._equipments.filter(eq => eq.id != id);

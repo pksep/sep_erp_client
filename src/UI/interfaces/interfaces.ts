@@ -1,3 +1,5 @@
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+
 type listItem = {
   id: number;
   name: string;
@@ -89,6 +91,7 @@ export interface IPaginationTableProps {
   subTypeId?: number | null;
   typeId?: number | null;
   itemId?: number | null;
+  filterParams: IFilterBaseDetal;
 }
 
 export interface IQuickFilterProps {

@@ -239,8 +239,9 @@ watch(
 
 watch(
   () => props.filterParams,
-  () => {
-    clearPaginationData()
+  async () => {
+    clearPaginationData();
+    await updateData();
   },
   { deep: true }
 );

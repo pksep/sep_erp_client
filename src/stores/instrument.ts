@@ -109,8 +109,11 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-
-      this.pushAllTypeInstrumentPagination(res);
+      if(data.page === 0) {
+        this.setAllTypeInstrumentPagination(res);
+      } else {
+        this.pushAllTypeInstrumentPagination(res);
+      }
     },
     async fetchAllSubtypeInstrumentPagination(data) {
       data.page--;
@@ -122,7 +125,11 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      this.pushAllSubtypeInstrumentPagination(res);
+      if(data.page === 0) {
+        this.setAllSubtypeInstrumentPagination(res);
+      } else {
+        this.pushAllSubtypeInstrumentPagination(res);
+      }
     },
     async fetchAllInstrumentPagination(data) {
       data.page--;
@@ -135,7 +142,11 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      this.pushAllInstrumentPagination(res);
+      if(data.page === 0) {
+        this.setAllInstrumentPagination(res);
+      } else {
+        this.pushAllInstrumentPagination(res);
+      }
     },
     async addNewPTInstrument(data) {
       const res = await Req(`api/instrument/pt`, {
@@ -283,15 +294,24 @@ export const useInstrumentStore = defineStore('instrument', {
     },
     pushAllInstrumentPagination(data) {
       this._instrument = this._instrument.concat(data.rows);
-      this._instrumentCount = data.rows.length ? data.count : 0;
     },
     pushAllTypeInstrumentPagination(data) {
       this._InstrumentType = this._InstrumentType.concat(data.rows);
-      this._InstrumentTypeCount = data.rows.length ? data.count : 0;
     },
     pushAllSubtypeInstrumentPagination(data) {
       this._subtypeIntstrument = this._subtypeIntstrument.concat(data.rows);
-      this._subtypeInstrumentCount = data.rows.length ? data.count : 0;
+    },
+    setAllInstrumentPagination(data) {
+      this._instrument = data.rows;
+      this._instrumentCount = data.count;
+    },
+    setAllTypeInstrumentPagination(data) {
+      this._InstrumentType = data.rows;
+      this._InstrumentTypeCount = data.count;
+    },
+    setAllSubtypeInstrumentPagination(data) {
+      this._subtypeIntstrument = data.rows;
+      this._subtypeInstrumentCount = data.count;
     },
     clearTypeInstrument() {
       this._InstrumentType = [];

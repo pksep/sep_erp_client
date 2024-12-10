@@ -97,7 +97,11 @@ export const useMaterialStore = defineStore('material', {
       });
       const result = await res.json();
 
-      await this.pushAllMaterialsTypePagination(result);
+      if(data.page === 1){
+        await this.setAllMaterialsTypePagination(result);
+      } else {
+        await this.pushAllMaterialsTypePagination(result);
+      }
       return result;
     },
     async getOneTypeMaterial(_id) {
@@ -137,8 +141,11 @@ export const useMaterialStore = defineStore('material', {
         body: JSON.stringify(data)
       });
       const result = await res.json();
-
-      await this.pushAllMaterialsSubtypePagination(result);
+      if(data.page === 1){
+        await this.setAllMaterialsSubtypePagination(result);
+      } else {
+        await this.pushAllMaterialsSubtypePagination(result);
+      }
       return result;
     },
     async createMaterialType(materialTypes) {
@@ -304,7 +311,11 @@ export const useMaterialStore = defineStore('material', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllMaterialsPagination(result);
+      if(data.page === 1){
+        this.setAllMaterialsPagination(result);
+      } else {
+        this.pushAllMaterialsPagination(result);
+      }
       return result;
     },
 
@@ -585,16 +596,27 @@ export const useMaterialStore = defineStore('material', {
 
     pushAllMaterialsSubtypePagination(data) {
       this._subtypeMaterials = this._subtypeMaterials.concat(data.rows);
-      this._subtypeMaterialsCount = data.rows.length ? data.count : 0;
     },
     pushAllMaterialsTypePagination(data) {
       this._materialTypes = this._materialTypes.concat(data.rows);
-      this._materialTypesCount = data.rows.length ? data.count : 0;
     },
     pushAllMaterialsPagination(data) {
       this._materials = this._materials.concat(data.rows);
-      this._materialsCount = data.rows.length ? data.count : 0;
     },
+
+    setAllMaterialsSubtypePagination(data) {
+      this._subtypeMaterials = data.rows;
+      this._subtypeMaterialsCount = data.count;
+    },
+    setAllMaterialsTypePagination(data) {
+      this._materialTypes = data.rows;
+      this._materialTypesCount = data.count;
+    },
+    setAllMaterialsPagination(data) {
+      this._materials = data.rows;
+      this._materialsCount = data.count;
+    },
+
     pushNewMaterialType(newMaterialType) {
       this._materialTypes = this._materialTypes.filter(
         mat => mat.id != newMaterialType.id

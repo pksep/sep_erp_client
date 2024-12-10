@@ -46,7 +46,11 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllInventaryTypePagination(result);
+      if(data.page === 0) {
+        this.setAllInventaryTypePagination(result);
+      } else {
+        this.pushAllInventaryTypePagination(result);
+      }
     },
     async checkNameUniq(name: string) {
       const res = await Req(`api/inventary/name/check`, {
@@ -75,7 +79,11 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllInventarySubtypePagination(result);
+      if(data.page === 0) {
+        this.setAllInventarySubtypePagination(result);
+      } else {
+        this.pushAllInventarySubtypePagination(result);
+      }
     },
     async fetchInventaryPagination(data) {
       data.page--
@@ -90,7 +98,11 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllInventaryPagination(result);
+      if(data.page === 0) {
+        this.setAllInventaryPagination(result);
+      } else {
+        this.pushAllInventaryPagination(result);
+      }
     },
     async fetchAllInventary() {
       const res = await Req(`api/inventary`);
@@ -306,15 +318,24 @@ export const useInventaryStore = defineStore('inventary', {
     },
     pushAllInventaryPagination(data) {
       this._inventary = this._inventary.concat(data.rows);
-      this._inventaryCount = data.rows.length ? data.count : 0;
     },
     pushAllInventaryTypePagination(data) {
       this._inventaryType = this._inventaryType.concat(data.rows);
-      this._inventaryTypeCount = data.rows.length ? data.count : 0;
     },
     pushAllInventarySubtypePagination(data) {
       this._inventarySubtype = this._inventarySubtype.concat(data.rows);
-      this._inventarySubtypeCount = data.rows.length ? data.count : 0;
+    },
+    setAllInventaryPagination(data) {
+      this._inventary = data.rows;
+      this._inventaryCount = data.count;
+    },
+    setAllInventaryTypePagination(data) {
+      this._inventaryType = data.rows;
+      this._inventaryTypeCount = data.count;
+    },
+    setAllInventarySubtypePagination(data) {
+      this._inventarySubtype = data.rows;
+      this._inventarySubtypeCount = data.count;
     },
     removePTInventaryMutation(id) {
       this._inventarySubtype = this._inventarySubtype.filter(e => e.id != id);
