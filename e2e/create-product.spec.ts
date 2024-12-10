@@ -14,19 +14,23 @@ import {
 } from './utils/create-edit-product.js';
 import { test, expect } from '@playwright/test';
 import { url } from 'inspector';
+import { exec } from 'child_process';
 
 test.setTimeout(20000);
 
-const nameDescendatnsCbed1 = 'Сборка1Тест';
-const nameDescendatnsCbed2 = 'Сборка2Тест';
-const nameDescendatnsDetal1 = 'Деталь1Тест';
-const nameDescendatnsDetal2 = 'Деталь2Тест';
+const nameDescendantsCbed1 = 'Дети Императора';
+const nameDescendantsCbed2 = 'Железные Воины';
+const nameDescendatnsDetal1 = 'Мортарион';
+const nameDescendatnsDetal2 = 'Магнус Красный';
 const quantityProductOrder = '3';
-const dateOrder = '20.12.2024';
-const dateShipment = '25.12.2024';
+const numberLaunchedProduction = '2';
+const dateOrder = '25.12.2024';
+const dateShipment = '30.12.2024';
 let orderNumber = '24-3041';
 
-const nameProduct = 'Изделие Т2 Тест ';
+const nameProduct = 'Альфа Легион';
+const articleProduct = '0Т1.WH12';
+const designationProduct = '0Т1.WH12';
 const placeholder = 'Поиск по Артиклу Артиклу и Наименованию';
 
 test.describe.serial('Создание изделия', async () => {
@@ -73,12 +77,17 @@ test.describe.serial('Создание изделия', async () => {
       .locator('p')
       .filter({ hasText: 'Артикул' })
       .getByRole('textbox')
-      .fill('0Т2');
+      .fill(articleProduct);
     await page
       .locator('p')
       .filter({ hasText: 'Выделить' })
       .getByRole('checkbox')
       .check();
+    await page
+      .locator('p')
+      .filter({ hasText: 'Обозначение:' })
+      .getByRole('textbox')
+      .fill(designationProduct);
 
     await page.getByRole('combobox').nth(1).selectOption('2');
 
@@ -89,8 +98,8 @@ test.describe.serial('Создание изделия', async () => {
       { url: '/api/cbed/operation', expectedStatus: 200 }
     ]);
 
-    await selectCbed(page, nameDescendatnsCbed1, '1');
-    await selectCbed(page, nameDescendatnsCbed2, '2');
+    await selectCbed(page, nameDescendantsCbed1, '1');
+    await selectCbed(page, nameDescendantsCbed2, '2');
 
     await page.getByRole('button', { name: 'Добавить выбранное' }).click();
 
@@ -130,12 +139,12 @@ test.describe.serial('Создание изделия', async () => {
     await page
       .locator('.product')
       .getByPlaceholder(placeholder)
-      .fill(nameProduct);
+      .fill(designationProduct);
     await page.locator('.product').getByPlaceholder(placeholder).press('Enter');
 
     await checkResponseStatus(page, '/api/product/pagination', 201);
 
-    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
+    await page.getByRole('cell', { name: designationProduct }).nth(1).click();
 
     await checkMultipleResponses(page, [
       { url: '/api/product/one', expectedStatus: 201 },
@@ -160,10 +169,11 @@ test.describe.serial('Создание изделия', async () => {
       .locator('p')
       .filter({ hasText: 'Артикул:' })
       .getByRole('textbox')
-      .fill('0Т2');
+      .fill(articleProduct);
+
     expect(
       page.locator('p').filter({ hasText: 'Обозначение:' }).getByRole('textbox')
-    ).toHaveValue('');
+    ).toHaveValue(designationProduct);
 
     expect(page.locator('.textarea')).toHaveValue('');
 
@@ -188,22 +198,31 @@ test.describe.serial('Создание изделия', async () => {
       { url: '/api/product/operation', expectedStatus: 200 },
       { url: '/api/product/pagination', expectedStatus: 201 },
       { url: '/api/cbed/pagination', expectedStatus: 201 },
-      { url: '/api/cbed/operation', expectedStatus: 201 }
+      { url: '/api/cbed/operation', expectedStatus: 200 }
     ]);
 
-    // await selectCbed(page, nameDescendatnsCbed1, 2);
-
     const inputField = page
-      .getByRole('row', { name: nameDescendatnsCbed1 })
+      .getByRole('row', { name: nameDescendantsCbed1 })
       .getByRole('spinbutton');
     await inputField.scrollIntoViewIfNeeded();
-    await inputField.fill(2);
+    await inputField.fill('2');
 
     await page.getByRole('button', { name: 'Добавить выбранное' }).click();
 
     await extractDataFromTable(rows, changeDescendants);
 
     console.log(changeDescendants);
+
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/update', expectedStatus: 201 },
+      { url: /product\/edit\/false\/\d+/, expectedStatus: 200 },
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: '/api/product/one', expectedStatus: 201 },
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: /api\/product\/tech_by_id_product\/\d+/, expectedStatus: 200 }
+    ]);
   });
 
   test('Создание задачи на отгрузку', async ({ page }) => {
@@ -226,12 +245,12 @@ test.describe.serial('Создание изделия', async () => {
       .locator('.product')
       .getByPlaceholder(placeholder);
 
-    await searchProduct.fill(nameProduct);
+    await searchProduct.fill(designationProduct);
     await searchProduct.press('Enter');
 
     await checkResponseStatus(page, '/api/product/pagination', 201);
 
-    await page.getByRole('cell', { name: nameProduct }).nth(1).click();
+    await page.getByRole('cell', { name: designationProduct }).nth(1).click();
 
     await checkResponseStatus(page, '/api/product/one', 201);
 
@@ -260,15 +279,15 @@ test.describe.serial('Создание изделия', async () => {
     await extractDataFromTable(rows, equipmentOrderChangeQuantity);
 
     for (let i = 0; i < equipmentOrder.length; i++) {
-      const initialValue5 = Number(equipmentOrder[i].value5); // Исходное значение
-      const expectedValue5 = initialValue5 * Number(quantityProductOrder); // Ожидаемое значение
+      const initialQuantity = Number(equipmentOrder[i].quantity); // Исходное значение
+      const expectedQuantity = initialQuantity * Number(quantityProductOrder); // Ожидаемое значение
 
-      const updatedValue5 = Number(equipmentOrderChangeQuantity[i].value5); // Обновленное значение
+      const updatedQuantity = Number(equipmentOrderChangeQuantity[i].quantity); // Обновленное значение
 
       // Проверка, что обновленное значение равно ожидаемому
-      expect(updatedValue5).toBe(expectedValue5);
+      expect(updatedQuantity).toBe(expectedQuantity);
       console.log(
-        `Значение в первом массиве ${expectedValue5} совпадает со значнение после изменения ${updatedValue5}`
+        `Значение в первом массиве ${expectedQuantity} совпадает со значнение после изменения ${updatedQuantity}`
       );
     }
 
@@ -296,15 +315,13 @@ test.describe.serial('Создание изделия', async () => {
     ]);
 
     async function getOrderNumberFromHeader(page) {
-      // Получаем текст заголовка
       const headerText = await page
         .locator('h3')
         .getByText('Изменить заказ')
-        .innerText(); // Предположим, что заголовок находится в элементе <h1>
+        .innerText();
 
-      // Используем регулярное выражение для извлечения номера заказа
-      const orderNumberPattern = /Изменить заказ № (\d{2}-\d{4})/; // Шаблон для поиска номера заказа
-      const match = headerText.match(orderNumberPattern); // Ищем совпадения
+      const orderNumberPattern = /Изменить заказ № (\d{2}-\d{4})/;
+      const match = headerText.match(orderNumberPattern);
 
       if (match && match[1]) {
         return match[1]; // Возвращаем номер заказа
@@ -333,14 +350,128 @@ test.describe.serial('Создание изделия', async () => {
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
     ]);
 
-    await page.getByPlaceholder('Поиск по Изделия').fill(nameProduct);
+    await page.getByPlaceholder('Поиск по Изделия').fill(designationProduct);
     await page.getByPlaceholder('Поиск по Изделия').press('Enter');
 
     await checkResponseStatus(page, '/api/product/deficits', 201);
 
-    // await page.locator('.scroll-table table tbody').nth(0).check();
+    await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+      .click();
 
-    await page.getByRole('cell', { name: nameProduct }).nth(1).check();
+    await page
+      .getByRole('button', { name: 'Запустить в производство' })
+      .click();
+
+    await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+    const modalWindow = page.locator('.content-modal-right-menu');
+
+    await modalWindow.isVisible();
+
+    const modalWindowNameProduct = await page
+      .locator(
+        '.content-modal-right-menu table tbody tr:first-child td:nth-child(2)'
+      )
+      .first();
+    const modalNameComparison = await modalWindowNameProduct.textContent();
+
+    expect(modalNameComparison).toBe(designationProduct);
+
+    await page
+      .locator('.content-modal-right-menu')
+      .getByRole('spinbutton')
+      .fill(numberLaunchedProduction);
+
+    await modalWindow.getByRole('button', { name: ' В производство ' }).click();
+
+    await checkResponseStatus(page, '/api/stock-order/', 201);
+  });
+
+  test.only('Проверка потомков и запуск в производсвто', async ({ page }) => {
+    await page.getByRole('list').getByText('Склад').click();
+    await page.waitForTimeout(1000);
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Сборочных Единиц' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/cbed/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+
+    const searchDeficitCbed = page.getByPlaceholder(
+      'Поиск СБ по Артиклу и Наименованию'
+    );
+    await searchDeficitCbed.fill(nameDescendantsCbed1);
+    await searchDeficitCbed.press('Enter');
+
+    await checkResponseStatus(page, '/api/cbed/deficits', 201);
+
+    const deficitCbed = await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(8)')
+      .textContent();
+    const deficitCbed1 = Number(deficitCbed);
+    const deficitCbedQuintity = Math.abs(deficitCbed1);
+    console.log(deficitCbedQuintity);
+
+    /* Необходимо проверить есть ли в нашем массиве descendants потомок nameDescendantsCbed1, 
+    если есть, то необходимо проверить значение в quantity умноженное на numberLaunchedProduction
+    */
+    // const descendantExists = descendants.some(
+    //   descendant => descendant.name === nameDescendantsCbed1
+    // );
+    // if (descendantExists) {
+    //   const meaningDescendant = Number(
+    //     descendants.find(descendant => descendant.name === nameDescendantsCbed1)
+    //       .quantity
+    //   );
+
+    //   console.log(meaningDescendant);
+    //   const meaningDescendant2 =
+    //     meaningDescendant * Number(numberLaunchedProduction);
+    //   console.log(meaningDescendant2);
+
+    //   // Проверка на совпадение значений
+    //   expect(deficitCbedQuintity).toBe(meaningDescendant2);
+    //   console.log(`Значение совпадает: ${deficitCbed} и ${meaningDescendant2}`);
+    // } else {
+    //   console.error(
+    //     `Потомок ${nameDescendantsCbed1} не найден в массиве descendants.`
+    //   );
+    // }
+
+    const dateDeficitCbed = await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+      .textContent();
+    console.log(`Дата плановой отгрузки: ${dateDeficitCbed}`);
+    await page
+      .locator('.scroll-table table tbody .td-row td:nth-child(7)')
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/cbed/one', expectedStatus: 201 },
+      { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 }
+    ]);
+
+    const modal = await page.locator('.content-modal-right-menu');
+    await expect(modal).toBeVisible();
+
+    const modalDate = await modal
+      .locator('.block tbody tr:first-child td:nth-child(3)')
+      .first()
+      .textContent();
+
+    console.log(
+      `Дата плановой отгрузки ${dateDeficitCbed} совпадает с датой из модального окна ${modalDate}`
+    );
+
+    expect(dateDeficitCbed).toBe(modalDate);
   });
 
   test('Проверка созданной задачи на отгрузку', async ({ page }) => {
@@ -357,7 +488,7 @@ test.describe.serial('Создание изделия', async () => {
 
     await checkResponseStatus(page, '/api/shipments/pagination', 201);
 
-    await page.getByRole('cell', { name: nameProduct }).nth(0).click();
+    await page.getByRole('cell', { name: designationProduct }).nth(0).click();
 
     await page.getByRole('button', { name: 'Изменить' }).click();
 
@@ -378,7 +509,5 @@ test.describe.serial('Создание изделия', async () => {
 
     const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
     await extractDataFromTable(rows, equipmentCheck);
-
-    // expect(equipmentOrderChangeQuantity).toBe(equipmentCheck);
   });
 });

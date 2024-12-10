@@ -19,19 +19,22 @@ export async function checkResponseStatus(page, url, expectedStatus) {
 }
 
 export async function checkMultipleResponses(page, responses) {
-    const responsePromises = responses.map(({ url }) =>
+  const responsePromises = responses.map(({ url }) =>
       page.waitForResponse(url)
-    );
-    const results = await Promise.allSettled(responsePromises);
-  
-    results.forEach((result, index) => {
+  );
+
+  const results = await Promise.allSettled(responsePromises);
+
+  results.forEach((result, index) => {
       if (result.status === 'fulfilled') {
-        expect(result.value.status()).toBe(responses[index].expectedStatus);
+          const response = result.value;
+          console.log(`Response for ${responses[index].url}: ${response.status()}`); // Логируем статус ответа
+          expect(response.status()).toBe(responses[index].expectedStatus);
       } else {
-        console.error(`Request ${index} failed:`, result.reason);
+          console.error(`Request ${index} failed:`, result.reason);
       }
-    });
-  }
+  });
+}
 
 export async function selectCbed(page, nameCbed, quantity) {
     const searchCbed = await page
@@ -87,10 +90,10 @@ export async function selectDetal(page, nameDetal, quantity) {
       const cell3 = await rowData.nth(2).textContent();
       const cell5 = await rowData.nth(4).textContent();
   
-      const value2 = cell2 ? cell2.trim() : '';
-      const value3 = cell3 ? cell3.trim() : '';
-      const value5 = cell5 ? cell5.trim() : '';
+      const designation = cell2 ? cell2.trim() : '';
+      const name = cell3 ? cell3.trim() : '';
+      const quantity = cell5 ? cell5.trim() : '';
   
-      targetArray.push({ value2, value3, value5 }); // Сохраняем данные в переданный массив
+      targetArray.push({ designation, name, quantity }); // Сохраняем данные в переданный массив
     }
   }
