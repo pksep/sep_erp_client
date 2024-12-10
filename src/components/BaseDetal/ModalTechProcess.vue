@@ -1,269 +1,261 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="deleteStorage(true)"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Технологический процесс</h3>
+  <YModal
+    :open="state.openModal"
+    @close="deleteStorage(true)"
+    class="modal-tech-process"
+  >
+    <h3>Технологический процесс</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Нименование операции</th>
+          <th>Подготовительное время, н.м.</th>
+          <th>Вспомогательное время, н.м.</th>
+          <th>Основное время, н.м.</th>
+          <th>Требуемое оборудование</th>
+          <th>Требуемый инструмент</th>
+          <th>Оснастка</th>
+          <th>Мерительный инструмент</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="(operation, inx) in state.allOperationNewList"
+          :key="operation"
+          class="td-row"
+          draggable="true"
+          @dragstart="e => dragstartOperation(e)"
+          @dragleave="e => dragleaveOperation(e, inx)"
+          @click="e => selectTr(e.target, operation)"
+        >
+          <td>{{ inx + 1 }}</td>
+          <td>
+            <select
+              class="select-small operation_select"
+              v-model="operation.name"
+              style="font-weight: bold"
+            >
+              <option
+                v-for="op in state.getTypeOperations"
+                :key="op"
+                :value="op.id"
+              >
+                {{ op.name }}
+              </option>
+            </select>
+          </td>
+          <td>{{ operation.preTime }}</td>
+          <td>{{ operation.helperTime }}</td>
+          <td>{{ operation.mainTime }}</td>
+          <td>
+            <select
+              v-if="operation.eqList"
+              class="select-small operation_select"
+              v-model="operation.eqID"
+              @change="
+                e =>
+                  changeOperation(
+                    (e.target as HTMLInputElement).value,
+                    operation,
+                    'eq'
+                  )
+              "
+            >
+              <option
+                v-for="eq in JSON.parse(operation.eqList)"
+                :key="eq"
+                :value="eq.id"
+              >
+                {{ eq.name }}
+              </option>
+            </select>
+            <span v-else>-</span>
+          </td>
+          <td>
+            <select
+              v-if="operation.instrumentList"
+              class="select-small operation_select"
+              v-model="operation.instrumentID"
+              @change="
+                e =>
+                  changeOperation(
+                    (e.target as HTMLInputElement).value,
+                    operation,
+                    'inst'
+                  )
+              "
+            >
+              <option
+                v-for="inst in JSON.parse(operation.instrumentList)"
+                :key="inst"
+                :value="inst.id"
+              >
+                {{ inst.name }}
+              </option>
+            </select>
+            <span v-else>-</span>
+          </td>
+          <td>
+            <select
+              v-if="operation.instrumentOsnList"
+              class="select-small operation_select"
+              v-model="operation.instrumentOsnID"
+              @change="
+                e =>
+                  changeOperation(
+                    (e.target as HTMLInputElement).value,
+                    operation,
+                    'osn'
+                  )
+              "
+            >
+              <option
+                v-for="inst in JSON.parse(operation.instrumentOsnList)"
+                :key="inst"
+                :value="inst.id"
+              >
+                {{ inst.name }}
+              </option>
+            </select>
+            <span v-else>-</span>
+          </td>
+          <td>
+            <select
+              v-if="operation.instrumentMerList"
+              class="select-small operation_select"
+              v-model="operation.instrumentMerID"
+              @change="
+                e =>
+                  changeOperation(
+                    (e.target as HTMLInputElement).value,
+                    operation,
+                    'mer'
+                  )
+              "
+            >
+              <option
+                v-for="inst in JSON.parse(operation.instrumentMerList)"
+                :key="inst"
+                :value="inst.id"
+              >
+                {{ inst.name }}
+              </option>
+            </select>
+            <span v-else>-</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="btn-control" v-if="state.hasAcess">
+      <button class="btn-small btn-add" @click="addNewOperation">
+        Добавить операцию
+      </button>
+      <button class="btn-small" @click="editOperation">Редактировать</button>
+      <button class="btn-small" @click="bannedOperation">В архив</button>
+    </div>
+    <div class="file_container">
+      <div class="slider">
+        <h3>Фото и видео</h3>
+        <MediaSlider
+          v-if="state.dataMedia"
+          static
+          :data="state.dataMedia"
+        />
+      </div>
+      <div class="docs">
+        <h3>Документы</h3>
         <table>
           <thead>
             <tr>
-              <th>№</th>
-              <th>Нименование операции</th>
-              <th>Подготовительное время, н.м.</th>
-              <th>Вспомогательное время, н.м.</th>
-              <th>Основное время, н.м.</th>
-              <th>Требуемое оборудование</th>
-              <th>Требуемый инструмент</th>
-              <th>Оснастка</th>
-              <th>Мерительный инструмент</th>
+              <th>Файл</th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="(operation, inx) in state.allOperationNewList"
-              :key="operation"
+              v-for="doc in state.formData
+                ? state.formData.getAll('document')
+                : []"
+              :key="doc"
               class="td-row"
-              draggable="true"
-              @dragstart="e => dragstartOperation(e)"
-              @dragleave="e => dragleaveOperation(e, inx)"
-              @click="e => selectTr(e.target, operation)"
             >
-              <td>{{ inx + 1 }}</td>
-              <td>
-                <select
-                  class="select-small operation_select"
-                  v-model="operation.name"
-                  style="font-weight: bold"
-                >
-                  <option
-                    v-for="op in state.getTypeOperations"
-                    :key="op"
-                    :value="op.id"
-                  >
-                    {{ op.name }}
-                  </option>
-                </select>
-              </td>
-              <td>{{ operation.preTime }}</td>
-              <td>{{ operation.helperTime }}</td>
-              <td>{{ operation.mainTime }}</td>
-              <td>
-                <select
-                  v-if="operation.eqList"
-                  class="select-small operation_select"
-                  v-model="operation.eqID"
-                  @change="
-                    e =>
-                      changeOperation(
-                        (e.target as HTMLInputElement).value,
-                        operation,
-                        'eq'
-                      )
-                  "
-                >
-                  <option
-                    v-for="eq in JSON.parse(operation.eqList)"
-                    :key="eq"
-                    :value="eq.id"
-                  >
-                    {{ eq.name }}
-                  </option>
-                </select>
-                <span v-else>-</span>
-              </td>
-              <td>
-                <select
-                  v-if="operation.instrumentList"
-                  class="select-small operation_select"
-                  v-model="operation.instrumentID"
-                  @change="
-                    e =>
-                      changeOperation(
-                        (e.target as HTMLInputElement).value,
-                        operation,
-                        'inst'
-                      )
-                  "
-                >
-                  <option
-                    v-for="inst in JSON.parse(operation.instrumentList)"
-                    :key="inst"
-                    :value="inst.id"
-                  >
-                    {{ inst.name }}
-                  </option>
-                </select>
-                <span v-else>-</span>
-              </td>
-              <td>
-                <select
-                  v-if="operation.instrumentOsnList"
-                  class="select-small operation_select"
-                  v-model="operation.instrumentOsnID"
-                  @change="
-                    e =>
-                      changeOperation(
-                        (e.target as HTMLInputElement).value,
-                        operation,
-                        'osn'
-                      )
-                  "
-                >
-                  <option
-                    v-for="inst in JSON.parse(operation.instrumentOsnList)"
-                    :key="inst"
-                    :value="inst.id"
-                  >
-                    {{ inst.name }}
-                  </option>
-                </select>
-                <span v-else>-</span>
-              </td>
-              <td>
-                <select
-                  v-if="operation.instrumentMerList"
-                  class="select-small operation_select"
-                  v-model="operation.instrumentMerID"
-                  @change="
-                    e =>
-                      changeOperation(
-                        (e.target as HTMLInputElement).value,
-                        operation,
-                        'mer'
-                      )
-                  "
-                >
-                  <option
-                    v-for="inst in JSON.parse(operation.instrumentMerList)"
-                    :key="inst"
-                    :value="inst.id"
-                  >
-                    {{ inst.name }}
-                  </option>
-                </select>
-                <span v-else>-</span>
-              </td>
+              <td>{{ doc.name }}</td>
+            </tr>
+            <tr
+              v-for="doc in state.documentsData"
+              :key="doc"
+              class="td-row"
+              @click="setDocs(doc)"
+            >
+              <td>{{ doc.name }}</td>
             </tr>
           </tbody>
         </table>
-        <div class="btn-control" v-if="state.hasAcess">
-          <button class="btn-small btn-add" @click="addNewOperation">
-            Добавить операцию
-          </button>
-          <button class="btn-small" @click="editOperation">
-            Редактировать
-          </button>
-          <button class="btn-small" @click="bannedOperation">В архив</button>
+        <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
+          <button class="btn-small" @click="openDock">Открыть</button>
+          <button class="btn-small">Удалить</button>
+          <button class="btn-small">Добавить из базы</button>
         </div>
-        <div class="file_container">
-          <div class="slider">
-            <h3>Фото и видео</h3>
-            <MediaSlider
-              v-if="state.dataMedia"
-              :static="true"
-              :data="state.dataMedia"
-              :key="state.randomDataMedia"
-              :width="'width: 47%;'"
-              :width_main="'width: 97%;'"
-            />
-          </div>
-          <div class="docs">
-            <h3>Документы</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Файл</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="doc in state.formData
-                    ? state.formData.getAll('document')
-                    : []"
-                  :key="doc"
-                  class="td-row"
-                >
-                  <td>{{ doc.name }}</td>
-                </tr>
-                <tr
-                  v-for="doc in state.documentsData"
-                  :key="doc"
-                  class="td-row"
-                  @click="setDocs(doc)"
-                >
-                  <td>{{ doc.name }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="btn-control" style="width: 100%" v-if="state.hasAcess">
-              <button class="btn-small" @click="openDock">Открыть</button>
-              <button class="btn-small">Удалить</button>
-              <button class="btn-small">Добавить из базы</button>
-            </div>
-            <div class="pointer-files-to-add" style="width: 100%">
-              <label for="docsFileSelected"
-                >Перенесите сюда файлы или кликните для добавления с вашего
-                компьютера.</label
-              >
-              <input
-                id="docsFileSelected"
-                @change="e => addDock(e)"
-                type="file"
-                style="display: none"
-                required
-                multiple
-              />
-            </div>
-            <ModalAddFile
-              :parametrs="state.docFiles"
-              :typeGetFile="'getfile'"
-              v-if="state.isChangeFolderFile"
-              @unmount="file_unmount"
-              :key="state.keyWhenModalGenerate"
-            />
-          </div>
-        </div>
-        <div class="desctiption_container">
-          <div>
-            <h3>Описание / примечание</h3>
-            <textarea
-              maxlength="250"
-              cols="30"
-              rows="10"
-              v-model="state.description"
-            ></textarea>
-          </div>
-          <div>
-            <h3>История изменений</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Дата</th>
-                  <th>Пользователь</th>
-                  <th>Действие</th>
-                </tr>
-              </thead>
-            </table>
-          </div>
-        </div>
-
-        <div class="btn-control out-btn-control wh_60p">
-          <button class="btn-status" @click="deleteStorage(true)">
-            Отменить
-          </button>
-          <button class="btn-status" @click="deleteStorage(true)">
-            Печать технологического процесса
-          </button>
-          <button
-            v-if="state.hasAcess"
-            class="btn-status btn-black"
-            style="height: 0px"
-            @click="saveTechProcess"
+        <div class="pointer-files-to-add" style="width: 100%">
+          <label for="docsFileSelected"
+            >Перенесите сюда файлы или кликните для добавления с вашего
+            компьютера.</label
           >
-            Сохранить
-          </button>
+          <input
+            id="docsFileSelected"
+            @change="e => addDock(e)"
+            type="file"
+            style="display: none"
+            required
+            multiple
+          />
         </div>
+        <ModalAddFile
+          :parametrs="state.docFiles"
+          :typeGetFile="'getfile'"
+          v-if="state.isChangeFolderFile"
+          @unmount="file_unmount"
+          :key="state.keyWhenModalGenerate"
+        />
       </div>
+    </div>
+    <div class="desctiption_container">
+      <div>
+        <h3>Описание / примечание</h3>
+        <textarea
+          maxlength="250"
+          cols="30"
+          rows="10"
+          v-model="state.description"
+        ></textarea>
+      </div>
+      <div>
+        <h3>История изменений</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Пользователь</th>
+              <th>Действие</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+
+    <div class="btn-control out-btn-control wh_60p">
+      <button class="btn-status" @click="deleteStorage(true)">Отменить</button>
+      <button class="btn-status" @click="deleteStorage(true)">
+        Печать технологического процесса
+      </button>
+      <button
+        v-if="state.hasAcess"
+        class="btn-status btn-black"
+        style="height: 0px"
+        @click="saveTechProcess"
+      >
+        Сохранить
+      </button>
     </div>
     <ModalAddOperation
       v-if="state.operationPanelShow"
@@ -275,7 +267,7 @@
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-  </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -294,7 +286,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
@@ -305,13 +296,12 @@ const authStore = useAuthStore();
 const operationStore = useOperationStore();
 
 const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
 const props = withDefaults(defineProps<IModalTechProcessProps>(), {});
 
 const state = reactive({
   docFiles: [],
+  openModal: false,
   keyWhenModalGenerate: random(10, 999),
   isChangeFolderFile: false,
   formData: null,
@@ -402,7 +392,7 @@ const bannedOperation = () => {
 const deleteStorage = (close = false) => {
   localStorage.removeItem('tpID');
   operationStore.removeOperationStorage();
-  if (close) return destroyModalF('unmount');
+  if (close) return (state.openModal = false);
 };
 
 const saveTechProcess = async () => {
@@ -443,7 +433,7 @@ const saveTechProcess = async () => {
   } else showMessage('', 'Не удалось обновить Технологический процесс', 'e');
 
   deleteStorage();
-  return destroyModalF();
+  return (state.openModal = false);
 };
 
 const setDocs = dc => {
@@ -517,7 +507,7 @@ onMounted(async () => {
     }
   }
   await operationStore.getAllTypeOperations();
-
+  state.openModal = true;
   // Добавляем документы
   if (props?.documents?.length) {
     for (const doc of props.documents) {
@@ -539,6 +529,12 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
+.modal-tech-process {
+  min-height: 100vh;
+  padding: 10px;
+  overflow-x: hidden;
+}
+
 .operation_select {
   background-color: white;
   width: 100%;
@@ -551,11 +547,16 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
 }
-.file_container div,
+
+.slider {
+  margin: 5px;
+}
+
 .desctiption_container div {
   margin: 5px;
   width: 50%;
 }
+
 .desctiption_container textarea {
   width: 90%;
 }
@@ -694,84 +695,5 @@ textarea {
   justify-content: center;
   widows: 100%;
   height: 100%;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 70%;
-}
-.left-block-modal {
-  width: 30%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1%;
-  }
-  to {
-    width: 70%;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 30%;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 30vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 70vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
 }
 </style>
