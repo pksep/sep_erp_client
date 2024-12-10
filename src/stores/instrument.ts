@@ -98,7 +98,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstrumentsType();
     },
     async fetchAllTypeInstrumentPagination(data) {
-      data.instance_type = data.instans || 0
+      data.instance_type = data.instans || 0;
       delete data.instans;
       data.page--;
       const res = await Reqi(`api/instrument/type/pagination`, {
@@ -109,7 +109,7 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      if(data.page === 0) {
+      if (data.page === 0) {
         this.setAllTypeInstrumentPagination(res);
       } else {
         this.pushAllTypeInstrumentPagination(res);
@@ -125,7 +125,7 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      if(data.page === 0) {
+      if (data.page === 0) {
         this.setAllSubtypeInstrumentPagination(res);
       } else {
         this.pushAllSubtypeInstrumentPagination(res);
@@ -142,8 +142,9 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if(data.page === 0) {
+      if (data.page === 0) {
         this.setAllInstrumentPagination(res);
+        this.addOneNameInstrument(null);
       } else {
         this.pushAllInstrumentPagination(res);
       }
@@ -164,19 +165,7 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.addOnePTInstrument(result);
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchRemovePTInstrument(id) {
-      const res = await Req(`api/instrument/pt/${id}`, {
-        method: 'delete'
-      });
 
-      if (!res.ok) return false;
-      this.removePTInstrument(id);
-      this.fetchAllInstrumentsType();
-    },
     async updatePTInstryment(data) {
       const res = await Req(`api/instrument/pt/update`, {
         method: 'post',
@@ -243,9 +232,13 @@ export const useInstrumentStore = defineStore('instrument', {
         method: 'delete'
       });
       if (!res.ok) {
-        showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-        return false
-      };
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.hideNameInstrument(id);
     },

@@ -34,7 +34,7 @@ export const useEquipmentStore = defineStore('equipment', {
   },
   actions: {
     async fetchEquipmentTypePagination(data) {
-      data.page--
+      data.page--;
       const res = await Req(`api/equipment/pagination/type`, {
         method: 'post',
         headers: {
@@ -46,7 +46,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 0){
+      if (data.page === 0) {
         this.setAllEquipmentTypePagination(result);
       } else {
         this.pushAllEquipmentTypePagination(result);
@@ -65,7 +65,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 0){
+      if (data.page === 0) {
         this.setAllEquipmentSubtypePagination(result);
       } else {
         this.pushAllEquipmentSubtypePagination(result);
@@ -100,8 +100,9 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 0){
+      if (data.page === 0) {
         this.setAllEquipmentPagination(result);
+        this.addOneEquipment(null);
       } else {
         this.pushAllEquipmentPagination(result);
       }
@@ -257,9 +258,13 @@ export const useEquipmentStore = defineStore('equipment', {
         method: 'delete'
       });
       if (!res.ok) {
-          showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-          return false
-      };
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');

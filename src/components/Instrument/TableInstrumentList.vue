@@ -63,8 +63,6 @@ import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
-const emits = defineEmits(['click']);
-
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({
@@ -99,13 +97,6 @@ const state = reactive({
   allInstrumentCount: computed(() => instrumentStore.allInstrumentCount),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
-
-watch(
-  () => state.isDisabled,
-  () => {
-    emits('click', state.isDisabled);
-  }
-);
 
 const clickItem = async (parametrs: {
   id: number;

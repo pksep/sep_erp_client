@@ -54,7 +54,6 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const equipmentStore = useEquipmentStore();
-const emits = defineEmits(['click']);
 
 const state = reactive({
   loader: false,
@@ -87,33 +86,21 @@ const state = reactive({
   }
 });
 
-watch(
-  () => state.isDisabled,
-  () => {
-    emits('click', state.isDisabled);
-  }
-);
-
 const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
-
-  state.isDisabled = !state.isDisabled;
 
   if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.typeId =
       state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
-    state.isDisabled = false;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
     state.selectEntities.subTypeId =
       state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
-    state.isDisabled = false;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    state.isDisabled = false;
     if (state.equipment?.id !== parametrs.id) {
       await equipmentStore.fetchOneEquipment(parametrs.id);
     }
