@@ -34,7 +34,7 @@ export const useInventaryStore = defineStore('inventary', {
   },
   actions: {
     async fetchInventaryTypePagination(data) {
-      data.page--
+      data.page--;
       const res = await Req(`api/inventary/pagination/type`, {
         method: 'post',
         headers: {
@@ -46,7 +46,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 0) {
+      if (data.page === 0) {
         this.setAllInventaryTypePagination(result);
       } else {
         this.pushAllInventaryTypePagination(result);
@@ -67,7 +67,7 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     async fetchInventarySubypePagination(data) {
-      data.page--
+      data.page--;
       const res = await Req(`api/inventary/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -79,14 +79,14 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 0) {
+      if (data.page === 0) {
         this.setAllInventarySubtypePagination(result);
       } else {
         this.pushAllInventarySubtypePagination(result);
       }
     },
     async fetchInventaryPagination(data) {
-      data.page--
+      data.page--;
       const res = await Req(`api/inventary/pagination/inventary`, {
         method: 'post',
         headers: {
@@ -98,8 +98,9 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if(data.page === 0) {
+      if (data.page === 0) {
         this.setAllInventaryPagination(result);
+        this.addOneInventaryMytation(null);
       } else {
         this.pushAllInventaryPagination(result);
       }
@@ -136,7 +137,7 @@ export const useInventaryStore = defineStore('inventary', {
       });
 
       if (!res.ok) {
-          return false;
+        return false;
       }
       this.removeTInventaryMutation(id);
     },
@@ -261,10 +262,13 @@ export const useInventaryStore = defineStore('inventary', {
         method: 'delete'
       });
       if (!res.ok) {
-          showMessage('Ошибка', 'К сожалению, на сервер файл не дошел, мы работаем над исправлением', 'e');
-          return false
-      };
-
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },

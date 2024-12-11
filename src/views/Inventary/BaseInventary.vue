@@ -1,9 +1,8 @@
 <template>
-  <h3 class="inventary__heading">База техники и инвентаря</h3>
-  <main class="inventary">
-    <Filter @unmount="unmountFilterParams" />
-    <TableInventaryList :filterParams="state.filterParams" />
-    <div class="inventary__btns" v-if="state.hasAcess">
+  <main>
+    <h3>База техники и инвентаря</h3>
+    <TableInventaryList />
+    <div class="action-btns" v-if="state.hasAcess">
       <YButton
         size="small"
         type="primary"
@@ -63,13 +62,11 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
 import BanDialog from '@/UI/BanDialog';
-import Filter from '@/UI/Filter';
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
@@ -79,11 +76,6 @@ const state = reactive({
   showFile: false,
   showProviders: false,
   banDialogOpen: false,
-  filterParams: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false
-  },
   loader: false,
 
   getOneInventary: computed(() => inventaryStore.getOneInventary),
@@ -93,8 +85,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseTech', 'changeEverything')
   )
 });
-
-const unmountFilterParams = async filter => (state.filterParams = filter);
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
@@ -108,21 +98,20 @@ const banned = async () => {
 </script>
 
 <style scoped>
-.inventary__heading {
+main {
+  display: grid;
+}
+
+h3 {
   font-size: 18px;
-  margin-top: 8px;
+  margin-top: 10px;
   margin-bottom: 15px;
 }
 
-.inventary {
-  display: grid;
-  gap: 15px;
-}
-
-.inventary__btns {
+.action-btns {
+  margin-top: 10px;
   display: flex;
-  margin-top: -5px;
-  justify-self: end;
+  justify-content: end;
   gap: 10px;
 }
 </style>

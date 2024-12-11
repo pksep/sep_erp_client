@@ -1,62 +1,60 @@
 <template>
   <main>
-    <h3 class="material-head">База материалов</h3>
-    <section class="material-section">
-      <MaterialTableList @set="unmountSet" />
-      <div class="material-btns" v-if="state.hasAcess">
-        <YButton
-          size="small"
-          type="primary"
-          @click="$router.push({ path: '/material/add/create/0' })"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
-          </template>
-          Создать
-        </YButton>
-        <YButton
-          size="small"
-          type="primary"
-          @click="
-            $router.push({
-              path: `/material/add/copy/${state.selectedMaterial?.id}`
-            })
-          "
-          :disabled="!state.selectedMaterial"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
-          </template>
-          Создать копированием
-        </YButton>
-        <YButton
-          size="small"
-          type="primary"
-          @click="
-            router.push({
-              path: `/material/add/edit/${state.selectedMaterial?.id}`
-            })
-          "
-          :disabled="!state.selectedMaterial"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="editing" />
-          </template>
-          Редактировать
-        </YButton>
-        <YButton
-          size="small"
-          type="primary"
-          @click="openBan"
-          :disabled="!state.selectedMaterial"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
-          </template>
-          Архив
-        </YButton>
-      </div>
-    </section>
+    <h3>База материалов</h3>
+    <MaterialTableList />
+    <div class="action-btns" v-if="state.hasAcess">
+      <YButton
+        size="small"
+        type="primary"
+        @click="$router.push({ path: '/material/add/create/0' })"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать
+      </YButton>
+      <YButton
+        size="small"
+        type="primary"
+        @click="
+          $router.push({
+            path: `/material/add/copy/${state.selectedMaterial?.id}`
+          })
+        "
+        :disabled="!state.selectedMaterial"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать копированием
+      </YButton>
+      <YButton
+        size="small"
+        type="primary"
+        @click="
+          router.push({
+            path: `/material/add/edit/${state.selectedMaterial?.id}`
+          })
+        "
+        :disabled="!state.selectedMaterial"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+      <YButton
+        size="small"
+        type="primary"
+        @click="openBan"
+        :disabled="!state.selectedMaterial"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
+    </div>
     <Loader v-if="state.loader" />
   </main>
   <BanDialog
@@ -72,7 +70,6 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
-import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BanDialog from '@/UI/BanDialog';
 
 const materialStore = useMaterialStore();
@@ -80,11 +77,6 @@ const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
-  selected: {
-    [PaginationTableTypes.type]: null,
-    [PaginationTableTypes.subtype]: null,
-    [PaginationTableTypes.item]: null
-  },
   loader: false,
   banDialogOpen: false,
   keyModals: 0,
@@ -93,10 +85,6 @@ const state = reactive({
   ),
   selectedMaterial: computed(() => materialStore.getOneMaterial)
 });
-
-const unmountSet = (el, type): void => {
-  state.selected[type] = el;
-};
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
@@ -114,23 +102,20 @@ const banMaterial = async (): Promise<void> => {
 };
 </script>
 <style scoped>
-.material-section {
+main {
   display: grid;
-  justify-content: start;
-  gap: 15px;
 }
 
-.material-head {
+h3 {
   font-size: 18px;
   margin-top: 10px;
   margin-bottom: 15px;
 }
 
-.material-btns {
-  display: grid;
-  justify-self: end;
-  grid-auto-flow: column;
-  margin-top: -5px;
+.action-btns {
+  margin-top: 10px;
+  display: flex;
+  justify-content: end;
   gap: 10px;
 }
 </style>

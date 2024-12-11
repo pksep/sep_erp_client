@@ -1,13 +1,13 @@
 <template>
   <Filter @unmount="unmountFilterParams" />
-  <div class="instruments__switch">
+  <div class="switch">
     <YSwitch
-      class="instruments__switch-block"
+      class="switch-block"
       :items="state.instruments"
       @change="({ index }) => instansTools(index)"
     />
   </div>
-  <section class="instruments__tables">
+  <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
       :items="state.allTypeInstrument"
@@ -52,7 +52,7 @@
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
     />
-  </section>
+  </div>
 </template>
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
@@ -71,7 +71,6 @@ const state = reactive({
     isSortedByDate: false,
     isSortedByOwn: false
   },
-  isDisabled: true,
   instruments: ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'],
   unmountPagination: {
     type: null,
@@ -104,10 +103,8 @@ const clickItem = async (parametrs: {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
       state.selectEntities.typeId = null;
-      state.isDisabled = true;
     } else {
       state.selectEntities.typeId = parametrs.id;
-      state.isDisabled = parametrs.active;
     }
     state.selectEntities.itemId = null;
     state.selectEntities.subTypeId = null;
@@ -116,12 +113,8 @@ const clickItem = async (parametrs: {
   if (parametrs.type === PaginationTableTypes.subtype) {
     if (state.selectEntities.subTypeId === parametrs.id) {
       state.selectEntities.subTypeId = null;
-      if (!state.selectEntities.typeId) {
-        state.isDisabled = true;
-      }
     } else {
       state.selectEntities.subTypeId = parametrs.id;
-      state.isDisabled = parametrs.active;
     }
 
     state.selectEntities.itemId = null;
@@ -129,9 +122,7 @@ const clickItem = async (parametrs: {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    if (!state.selectEntities.subTypeId) state.isDisabled = true;
     if (state.getOneNameInstrument?.id !== parametrs.id) {
-      state.isDisabled = parametrs.active;
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
   }
@@ -202,16 +193,19 @@ const paginationFunction = {
 </script>
 
 <style scoped>
-.instruments__switch {
+.switch {
   display: flex;
-  & .instruments__switch-block {
+  margin-top: 10px;
+  & .switch__block {
     gap: 6px;
   }
 }
 
-.instruments__tables {
+.tables {
   display: grid;
+  margin-top: 15px;
   grid-template-columns: repeat(3, 1fr);
+  justify-content: start;
   gap: 10px;
 }
 </style>

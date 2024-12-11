@@ -1,60 +1,56 @@
 <template>
-  <h3 class="basetools__heading">База инструмента и оснастки</h3>
-
   <main>
-    <section class="basetools__section">
-      <TableInstrumentList />
-
-      <div class="basetools__btns" v-if="state.hasAcess">
-        <YButton
-          size="small"
-          @click="$router.push({ path: '/instrument/add/create/' })"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
-          </template>
-          Создать
-        </YButton>
-        <YButton
-          size="small"
-          :disabled="!state.getOneNameInstrument"
-          @click="
-            $router.push({
-              path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
-            })
-          "
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
-          </template>
-          Создать копированием
-        </YButton>
-        <YButton
-          size="small"
-          :disabled="!state.getOneNameInstrument"
-          @click="
-            $router.push({
-              path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
-            })
-          "
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="editing" />
-          </template>
-          Редактировать
-        </YButton>
-        <YButton
-          size="small"
-          :disabled="!state.getOneNameInstrument"
-          @click="openBan"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
-          </template>
-          Архив
-        </YButton>
-      </div>
-    </section>
+    <h3>База инструмента и оснастки</h3>
+    <TableInstrumentList />
+    <div class="action-btns" v-if="state.hasAcess">
+      <YButton
+        size="small"
+        @click="$router.push({ path: '/instrument/add/create/' })"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать
+      </YButton>
+      <YButton
+        size="small"
+        :disabled="!state.getOneNameInstrument"
+        @click="
+          $router.push({
+            path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
+          })
+        "
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать копированием
+      </YButton>
+      <YButton
+        size="small"
+        :disabled="!state.getOneNameInstrument"
+        @click="
+          $router.push({
+            path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+          })
+        "
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+      <YButton
+        size="small"
+        :disabled="!state.getOneNameInstrument"
+        @click="openBan"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
+    </div>
   </main>
   <BanDialog
     :dialogOpen="state.banDialogOpen"
@@ -92,7 +88,7 @@ const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
-const banned = async (): void => {
+const banned = async (): Promise<void> => {
   if (!state.getOneNameInstrument) return;
   await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
   state.banDialogOpen = false;
@@ -100,26 +96,20 @@ const banned = async (): void => {
 </script>
 
 <style scoped>
-.basetools__heading {
+main {
+  display: grid;
+}
+
+h3 {
   font-size: 18px;
-  margin-top: 8px;
+  margin-top: 10px;
   margin-bottom: 15px;
 }
 
-.basetools__btns {
+.action-btns {
+  margin-top: 10px;
   display: flex;
-  margin-top: -5px;
-  justify-self: end;
+  justify-content: end;
   gap: 10px;
-}
-
-.basetools__section {
-  display: grid;
-  gap: 15px;
-}
-
-.right_info_block {
-  margin-top: 40px;
-  width: 450px;
 }
 </style>

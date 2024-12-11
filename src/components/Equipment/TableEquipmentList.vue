@@ -1,6 +1,6 @@
 <template>
   <Filter @unmount="unmountFilterParams" />
-  <section class="equipment__section">
+  <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
       :items="state.allEquipmentType"
@@ -42,7 +42,7 @@
       @unmount-clear-items="clearEquipment"
       @change="clickItem"
     />
-  </section>
+  </div>
 </template>
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
@@ -166,9 +166,11 @@ const paginationFunction = {
 </script>
 
 <style scoped>
-.equipment__section {
+.tables {
   display: grid;
-  grid-template-columns: repeat(3, 0.9fr);
+  margin-top: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  justify-content: start;
   gap: 10px;
 }
 </style>

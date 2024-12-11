@@ -1,13 +1,13 @@
 <template>
   <Filter @unmount="unmountFilterParams" disable-sort-by-own />
-  <div class="material-switch">
+  <div class="switch">
     <YSwitch
-      class="material-switch__block"
+      class="switch__block"
       :items="state.materialCategory"
       @change="({ value }) => instansMaterial(value)"
     />
   </div>
-  <div class="material-tables">
+  <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
       :title="
@@ -274,20 +274,19 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.material-switch {
+.switch {
   display: flex;
-  & .material-switch__block {
+  margin-top: 10px;
+  & .switch__block {
     gap: 6px;
   }
 }
-.material-tables {
+
+.tables {
   display: grid;
-  grid-template-columns: repeat(3, 0.9fr);
+  margin-top: 15px;
+  grid-template-columns: repeat(3, 1fr);
   justify-content: start;
   gap: 10px;
-}
-
-.filters {
-  margin-bottom: -5px;
 }
 </style>

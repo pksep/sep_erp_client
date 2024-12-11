@@ -700,7 +700,7 @@ export const useMaterialStore = defineStore('material', {
       this._subtypeMaterials = this._subtypeMaterials.filter(m => m.id == id);
     },
     deleteOneMaterial() {
-      this._oneMaterial = {};
+      this._oneMaterial = null;
     },
     filterByNameMaterial(mat) {
       this._materials = mat.materials;
@@ -784,7 +784,7 @@ export const useMaterialStore = defineStore('material', {
       this._instansSubtypeMaterial = [];
       this._materials = [];
       this._stateMaterialTime = [];
-      this._oneMaterial = {};
+      this._oneMaterial = null;
     },
     /**
      *

@@ -1,8 +1,8 @@
 <template>
-  <main class="equipment">
-    <h3 class="equipment__heading">База Оборудования</h3>
+  <main>
+    <h3>База Оборудования</h3>
     <TableEquipmentList />
-    <div class="equipment__btns" v-if="state.hasAcess">
+    <div class="action-btns" v-if="state.hasAcess">
       <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -84,19 +84,20 @@ const banned = async (): Promise<void> => {
 </script>
 
 <style scoped>
-.equipment {
+main {
   display: grid;
-  gap: 10px;
 }
 
-.equipment__btns {
-  display: flex;
-  justify-self: end;
-  gap: 10px;
-}
-
-.equipment__heading {
+h3 {
   font-size: 18px;
-  margin: 8px 0 0;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.action-btns {
+  margin-top: 10px;
+  display: flex;
+  justify-content: end;
+  gap: 10px;
 }
 </style>

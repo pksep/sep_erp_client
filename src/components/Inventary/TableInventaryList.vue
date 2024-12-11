@@ -1,5 +1,6 @@
 <template>
-  <section class="inventary__section">
+  <Filter @unmount="unmountFilterParams" />
+  <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
       :items="state.getTypeInventary"
@@ -7,7 +8,7 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
-      :filterParams="state.filterParams"
+      :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
       title="Тип (инструмента или оснастки)"
       @unmount-clear-items="clearInventaryType"
@@ -20,7 +21,7 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
-      :filterParams="state.filterParams"
+      :filter-params="state.filterParams"
       @pagination-function="paginationFunction.subType"
       title="Подтип"
       @unmount-clear-items="clearInventarySubtype"
@@ -39,20 +40,17 @@
       @unmount-clear-items="clearInventary"
       @change="clickItem"
     />
-  </section>
+  </div>
 </template>
 <script setup lang="ts">
 import { computed, reactive, watch, onMounted } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import type { IInventaryProps } from './interfaces/interfaces.ts';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import Filter from '@/UI/Filter.vue';
 
-const props = defineProps<IInventaryProps>();
 const inventaryStore = useInventaryStore();
-
-const emits = defineEmits(['click']);
 
 const state = reactive({
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
@@ -83,10 +81,17 @@ const state = reactive({
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
   if (parametrs.type === PaginationTableTypes.type) {
-    state.selectEntities.typeId = parametrs.id;
+    state.selectEntities.itemId = null;
+    state.selectEntities.subTypeId = null;
+
+    state.selectEntities.typeId =
+      state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
   }
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.selectEntities.subTypeId = parametrs.id;
+    state.selectEntities.itemId = null;
+
+    state.selectEntities.subTypeId =
+      state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
@@ -107,7 +112,9 @@ const clearInventary = () => {
 };
 
 const updateDataFetch = async (data, fn) =>
-  useFilterFetch(data, fn, props.filterParams);
+  useFilterFetch(data, fn, state.filterParams);
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
 
 const updateFunction = {
   type: type =>
@@ -128,16 +135,14 @@ const updateFunction = {
 };
 
 watch(
-  () => props.filterParams,
+  () => state.filterParams,
   () => {
     clearInventaryType();
     clearInventarySubtype();
     clearInventary();
-    for (const key of Object.keys(state.unmountPagination)) {
-      if (updateFunction[key] !== undefined) {
-        updateFunction[key](state.unmountPagination[key]);
-      }
-    }
+    updateFunction.type(state.unmountPagination.type);
+    updateFunction.subType(state.unmountPagination.subType);
+    updateFunction.inventary(state.unmountPagination.inventary);
   },
   { deep: true }
 );
@@ -163,9 +168,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.inventary__section {
+.tables {
   display: grid;
+  margin-top: 15px;
   grid-template-columns: repeat(3, 1fr);
+  justify-content: start;
   gap: 10px;
 }
 </style>
