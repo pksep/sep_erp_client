@@ -1,5 +1,5 @@
 <template>
-  <Filter @unmount="unmountFilterParams" />
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
   <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"

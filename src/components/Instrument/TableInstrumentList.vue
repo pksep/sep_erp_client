@@ -1,8 +1,8 @@
 <template>
-  <Filter @unmount="unmountFilterParams" />
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
   <div class="switch">
     <YSwitch
-      class="switch-block"
+      class="switch__block"
       :items="state.instruments"
       @change="({ index }) => instansTools(index)"
     />

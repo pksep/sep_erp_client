@@ -1,5 +1,5 @@
 <template>
-  <Filter @unmount="unmountFilterParams" />
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
   <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
@@ -10,7 +10,7 @@
       :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
-      title="Тип (инструмента или оснастки)"
+      title="Тип"
       @unmount-clear-items="clearEquipmentType"
       @change="clickItem"
     />
@@ -38,7 +38,7 @@
       :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.equipment"
-      title="Наименование (Марка / типоразмер)"
+      title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearEquipment"
       @change="clickItem"
     />
