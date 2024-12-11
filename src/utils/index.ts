@@ -36,4 +36,7 @@ const showMessage = (
   }
 };
 
-export { showMessage };
+const checkIsArrayExist = (arr: any[]): boolean =>
+  arr.map(el => el.length).reduce((acc, a) => acc + a, 0) > 0;
+
+export { showMessage, checkIsArrayExist };

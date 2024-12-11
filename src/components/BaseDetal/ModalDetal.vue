@@ -132,7 +132,10 @@
           v-model="state.getOneSelectDetal.description"
         />
       </div>
-      <Accessory :items="state.getOneSelectDetal" />
+      <Accessory
+        :items="state.getAccessoryFields"
+        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+      />
       <YButton
         class="short-information__btn-last"
         size="small"
@@ -166,7 +169,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
 import {
   IzdType,
   ModuleInclude,
@@ -175,6 +178,7 @@ import {
 import { useDetalStore } from '@/stores/detal';
 import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
+import { checkIsArrayExist } from '@/utils';
 
 const detalStore = useDetalStore();
 
@@ -189,6 +193,7 @@ const state = reactive({
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   mat_zag: null,
+  getAccessoryFields: null,
   generateTime: null,
 
   show_node_modal: false,
@@ -267,6 +272,12 @@ const showTechProcess = () => {
   state.techProcessIsShow = true;
   state.techProcessKey = random(1, 999);
 };
+
+watchEffect(() => {
+  if (!state.getOneSelectDetal) return;
+  const { cbed, products } = state.getOneSelectDetal;
+  state.getAccessoryFields = { cbeds: cbed, products };
+});
 
 onMounted(async () => {
   if (!props.id) {

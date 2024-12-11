@@ -85,7 +85,10 @@
           v-model="state.getOneMaterial.description"
         />
       </div>
-      <Accessory :items="state.getAccessoryFields" />
+      <Accessory
+        :items="state.getAccessoryFields"
+        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+      />
       <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.showFile"
@@ -112,6 +115,7 @@ import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import { IModalMaterialInformationProps } from '@/components/Materials/interfaces/interfaces';
+import { checkIsArrayExist } from '@/utils';
 
 const materialStore = useMaterialStore();
 const router = useRouter();
@@ -134,9 +138,8 @@ const mediaSliderRef = ref(null);
 
 watchEffect(() => {
   if (!state.getOneMaterial) return;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { providers, ...notProviers } = state.getOneMaterial;
-  state.getAccessoryFields = notProviers;
+  const { cbeds, detals, products } = state.getOneMaterial;
+  state.getAccessoryFields = { cbeds, detals, products };
 });
 
 const changeSlide = (id: number): void => {

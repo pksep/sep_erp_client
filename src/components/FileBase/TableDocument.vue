@@ -154,8 +154,6 @@ const printMultiplyDoc = (files): void => {
         if (!res) return false;
         if (res.type === 'img') {
           type = 'image';
-        } else if (res.typename === 'pdf') {
-          type = 'pdf';
         } else {
           return false;
         }

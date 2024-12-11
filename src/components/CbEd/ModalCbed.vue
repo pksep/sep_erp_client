@@ -120,7 +120,10 @@
           v-model="state.selectedCbEd.description"
         />
       </div>
-      <Accessory :items="state.selectedCbEd" />
+      <Accessory
+        :items="state.getAccessoryFields"
+        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+      />
       <YButton
         class="short-information__btn-last"
         size="small"
@@ -165,6 +168,7 @@ import {
 
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
+import { checkIsArrayExist } from '@/utils';
 
 const cbedStore = useCbedStore();
 
@@ -178,6 +182,7 @@ const state = reactive({
   keyProvidersModal: random(1, 999),
   openModal: false,
   selectedCbEd: null,
+  getAccessoryFields: null,
   show_node_modal: false,
   key_node_modal: random(1, 999),
 
@@ -230,6 +235,12 @@ watchEffect(() => {
       material: state.materialList
     }
   });
+});
+
+watchEffect(() => {
+  if (!state.selectedCbEd) return;
+  const { cbed, products } = state.selectedCbEd;
+  state.getAccessoryFields = { cbeds: cbed, products };
 });
 
 onMounted(async () => {

@@ -6,7 +6,6 @@ export enum ImageExtenstionsEnum {
     jfif = 'jfif',
     pjpeg = 'pjpeg',
     pjp = 'pjp',
-    pdf = 'pdf',
     webp = "webp",
     avif = 'avif',
     gif = 'gif',
