@@ -1,4 +1,3 @@
-import exp from 'constants';
 import {
   descendants,
   comparisonDescendants,
@@ -13,8 +12,6 @@ import {
   equipmentCheck
 } from './utils/create-edit-product.js';
 import { test, expect } from '@playwright/test';
-import { url } from 'inspector';
-import { exec } from 'child_process';
 
 test.setTimeout(20000);
 
@@ -29,8 +26,8 @@ const dateShipment = '30.12.2024';
 let orderNumber = '24-3041';
 
 const nameProduct = 'Альфа Легион';
-const articleProduct = '0Т1.WH12';
-const designationProduct = '0Т1.WH12';
+const articleProduct = '0Т1.WH13';
+const designationProduct = '0Т1.WH13';
 const placeholder = 'Поиск по Артиклу Артиклу и Наименованию';
 
 test.describe.serial('Создание изделия', async () => {
@@ -388,7 +385,7 @@ test.describe.serial('Создание изделия', async () => {
     await checkResponseStatus(page, '/api/stock-order/', 201);
   });
 
-  test.only('Проверка потомков и запуск в производсвто', async ({ page }) => {
+  test('Проверка потомков и запуск в производсвто', async ({ page }) => {
     await page.getByRole('list').getByText('Склад').click();
     await page.waitForTimeout(1000);
 
