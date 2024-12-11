@@ -86,6 +86,13 @@ table.table-yui-kit td.table-yui-kit__td {
   padding: 6.5px 8px;
 }
 
+table.table-yui-kit tr.table-yui-kit__tr {
+  &:hover {
+    --background: var(--white);
+    --cursor: normal;
+  }
+}
+
 .left {
   text-align: left;
 }

@@ -55,7 +55,8 @@
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
       :key="state.keyComplectModal"
-      :parametrs="{ type: props.typeIzd, obj: props.izd }"
+      :id="Number(props.izd?.id)"
+      :type="props.typeIzd"
     />
     <ModalCbed
       :id="state.parametrs.cbedId"
@@ -126,7 +127,7 @@ const state = reactive({
       text: 'Cтандартную или покупную деталь',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
-      clickFn: () => openModalComplect
+      clickFn: id => openMaterial(id)
     },
     {
       text: 'Расходный материал',
@@ -140,6 +141,7 @@ const state = reactive({
 const openModalComplect = () => {
   state.showComplectModal = true;
   state.keyComplectModal = random(1, 999);
+  console.log('specification-object:', props.izd.id);
 };
 
 const openMaterial = id => {

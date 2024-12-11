@@ -70,7 +70,7 @@
         :key="state.selectedCbEd.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedCbEd"
-        type-izd="izd"
+        type-izd="cbed"
       />
       <div class="short-information__category">
         <h4 class="short-information__category-title">Характеристики</h4>
