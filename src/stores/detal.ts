@@ -120,11 +120,9 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
-
       const result = await res.json();
-      if (!result?.id)
-        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
+
+      if (!result?.id) return showMessage('', result.message, 'e');
 
       return result;
     },
@@ -140,10 +138,10 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok)
-        return showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
       const result = await res.json();
+
+      if (!result?.id) return showMessage('', result.message, 'e');
 
       this.fetchUpdateDetalMutation(result);
       return result;

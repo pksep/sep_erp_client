@@ -307,7 +307,6 @@ const unmount_material = mat => {
 
 const routeToBaseDetal = res => {
   if (res.id) showMessage('', 'Деталь усешно создана.', 's');
-  else return showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
   setTimeout(() => {
     router.push({
