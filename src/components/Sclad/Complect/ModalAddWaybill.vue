@@ -1419,9 +1419,10 @@ const initFetch = async () => {
   const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
   state.loader = false;
 
-  state.me_kolvo = moreMinusNum(
+  const meKolvo = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create
   );
+
   state.kit_collection = 0;
   if (complitKits && isArray(complitKits)) {
     for (const item of complitKits) {
@@ -1429,7 +1430,9 @@ const initFetch = async () => {
       state.kit_collection += item.kolvo_collected;
     }
 
-    state.me_kolvo = moreMinusNum(state.me_kolvo - state.kit_collection);
+    state.me_kolvo = moreMinusNum(meKolvo - state.kit_collection);
+  } else {
+    state.me_kolvo = meKolvo;
   }
 
   watchCountsForComplit();
