@@ -1261,8 +1261,7 @@ const createComplectKit = async () => {
   if (res) showMessage('', 'Собрано!', 's');
   else showMessage('', 'Произошла ошибка', 'e');
 
-  await nextTick();
-  await initFetch();
+  return destroyModalF('unmount');
 };
 
 const openDetal = det => {
