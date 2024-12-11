@@ -39,8 +39,6 @@
       @unmount-clear-items="clearInventary"
       @change="clickItem"
     />
-
-    <Loader v-if="state.loader" />
   </section>
 </template>
 <script setup lang="ts">
@@ -57,7 +55,6 @@ const inventaryStore = useInventaryStore();
 const emits = defineEmits(['click']);
 
 const state = reactive({
-  loader: false,
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary),
@@ -67,7 +64,6 @@ const state = reactive({
   ),
   getInventaryCount: computed(() => inventaryStore.getInventaryCount),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
-  isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
@@ -86,27 +82,18 @@ const state = reactive({
 });
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
-
-  state.isDisabled = !state.isDisabled;
   if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.typeId = parametrs.id;
-    state.isDisabled = false;
   }
   if (parametrs.type === PaginationTableTypes.subtype) {
     state.selectEntities.subTypeId = parametrs.id;
-    state.isDisabled = false;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    state.isDisabled = false;
     if (state.getOneInventary?.id !== parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
-    state.loader = false;
   }
-
-  state.loader = false;
 };
 
 const clearInventaryType = () => {
@@ -155,13 +142,6 @@ watch(
   { deep: true }
 );
 
-watch(
-  () => state.isDisabled,
-  () => {
-    emits('click', state.isDisabled);
-  }
-);
-
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
@@ -178,9 +158,7 @@ const paginationFunction = {
 };
 
 onMounted(async () => {
-  state.loader = true;
   inventaryStore.clearCacheInventary();
-  state.loader = false;
 });
 </script>
 

@@ -2,10 +2,7 @@
   <h3 class="inventary__heading">База техники и инвентаря</h3>
   <main class="inventary">
     <Filter @unmount="unmountFilterParams" />
-    <TableInventaryList
-      :filterParams="state.filterParams"
-      @click="val => (state.isDisabled = val)"
-    />
+    <TableInventaryList :filterParams="state.filterParams" />
     <div class="inventary__btns" v-if="state.hasAcess">
       <YButton
         size="small"
@@ -20,8 +17,10 @@
       <YButton
         size="small"
         type="primary"
-        :disabled="state.isDisabled"
-        @click="copy"
+        :disabled="!state.getOneInventary"
+        @click="
+          $router.push({ path: `/inventary/copy/${state.getOneInventary.id}` })
+        "
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -31,8 +30,10 @@
       <YButton
         size="small"
         type="primary"
-        :disabled="state.isDisabled"
-        @click="edit"
+        :disabled="!state.getOneInventary"
+        @click="
+          $router.push({ path: `/inventary/edit/${state.getOneInventary.id}` })
+        "
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
@@ -42,7 +43,7 @@
       <YButton
         size="small"
         type="primary"
-        :disabled="state.isDisabled"
+        :disabled="!state.getOneInventary"
         @click="openBan"
       >
         <template v-slot:left-icon>
@@ -64,14 +65,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import { useRouter } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
 import BanDialog from '@/UI/BanDialog';
 import Filter from '@/UI/Filter';
 
-const router = useRouter();
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
 
@@ -80,10 +79,6 @@ const state = reactive({
   showFile: false,
   showProviders: false,
   banDialogOpen: false,
-  keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
-  span: null,
-  isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
@@ -100,16 +95,6 @@ const state = reactive({
 });
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
-
-const edit = () => {
-  if (!state.getOneInventary) return 0;
-  router.push({ path: `/inventary/edit/${state.getOneInventary.id}` });
-};
-
-const copy = () => {
-  if (!state.getOneInventary) return 0;
-  router.push({ path: `/inventary/copy/${state.getOneInventary.id}` });
-};
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;

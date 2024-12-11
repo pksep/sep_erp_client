@@ -91,7 +91,7 @@ export interface IPaginationTableProps {
   subTypeId?: number | null;
   typeId?: number | null;
   itemId?: number | null;
-  filterParams: IFilterBaseDetal;
+  filterParams?: IFilterBaseDetal;
 }
 
 export interface IQuickFilterProps {

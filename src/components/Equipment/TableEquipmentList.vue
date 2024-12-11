@@ -42,7 +42,6 @@
       @unmount-clear-items="clearEquipment"
       @change="clickItem"
     />
-    <Loader v-if="state.loader" />
   </section>
 </template>
 <script setup lang="ts">
@@ -56,7 +55,6 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 const equipmentStore = useEquipmentStore();
 
 const state = reactive({
-  loader: false,
   typeId: null,
   subTypeId: null,
   isDisabled: true,
@@ -87,8 +85,6 @@ const state = reactive({
 });
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
-
   if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.typeId =
       state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
@@ -104,10 +100,7 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     if (state.equipment?.id !== parametrs.id) {
       await equipmentStore.fetchOneEquipment(parametrs.id);
     }
-    state.loader = false;
   }
-
-  state.loader = false;
 };
 
 const clearEquipmentType = () => {

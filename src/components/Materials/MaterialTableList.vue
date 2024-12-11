@@ -9,7 +9,6 @@
   </div>
   <div class="material-tables">
     <PaginationTable
-      ref="refTableMaterialType"
       :type="PaginationTableTypes.type"
       :title="
         state.instansLet != 0 && state.instansLet != 1
@@ -28,7 +27,6 @@
       @change="change"
     />
     <PaginationTable
-      ref="refTableMaterialSubType"
       :type="PaginationTableTypes.subtype"
       :items="state.allSubTypeMaterial"
       :count="state.getSubtypeMaterialsCount"
@@ -47,7 +45,6 @@
       @unmount-clear-items="clearSubtypeMaterial"
     />
     <PaginationTable
-      ref="refTableMaterial"
       title="Наименование (Марка / типоразмер)"
       :type="PaginationTableTypes.item"
       :items="state.getAllMaterials"
@@ -67,11 +64,10 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -89,17 +85,11 @@ const props = withDefaults(defineProps<IMaterialTableListProps>(), {
 
 const emits = defineEmits(['set', 'unmountDbClick', 'click']);
 
-const refTableMaterialType = ref(null);
-const refTableMaterialSubType = ref(null);
-const refTableMaterial = ref(null);
-
 const state = reactive({
   instansLet: props.defaultInstans,
-  loader: false,
   material: null,
   itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
-  isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
@@ -199,13 +189,6 @@ watch(
   { deep: true }
 );
 
-watch(
-  () => state.isDisabled,
-  () => {
-    emits('click', state.isDisabled);
-  }
-);
-
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
@@ -230,17 +213,13 @@ const change = async (parametrs: {
   type: string;
   active: boolean;
 }) => {
-  state.loader = true;
-
   if (parametrs.type === PaginationTableTypes.type) {
     if (
       state.selectEntities.typeId === parametrs.id &&
       !state.selectEntities.subTypeId
     ) {
       state.selectEntities.typeId = null;
-      state.isDisabled = true;
     } else {
-      state.isDisabled = parametrs.active;
       state.selectEntities.typeId = parametrs.id;
     }
     state.selectEntities.subTypeId = null;
@@ -253,11 +232,7 @@ const change = async (parametrs: {
       !state.selectEntities.materialId
     ) {
       state.selectEntities.subTypeId = null;
-      if (!state.selectEntities.typeId) {
-        state.isDisabled = true;
-      }
     } else {
-      state.isDisabled = parametrs.active;
       state.selectEntities.subTypeId = parametrs.id;
     }
     state.selectEntities.materialId = null;
@@ -266,11 +241,6 @@ const change = async (parametrs: {
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.materialId = parametrs.id;
     if (state.material?.id !== parametrs.id) {
-      state.isDisabled = parametrs.active;
-      if (!state.selectEntities.subTypeId) {
-        state.isDisabled = true;
-      }
-
       const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
         light: true
@@ -296,14 +266,10 @@ const change = async (parametrs: {
       emits('set', state.material, PaginationTableTypes.item);
     }
   }
-
-  state.loader = false;
 };
 
 onMounted(async () => {
-  state.loader = true;
   materialStore.clearCascheMaterial();
-  state.loader = false;
 });
 </script>
 

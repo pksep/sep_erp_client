@@ -52,7 +52,6 @@
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
     />
-    <Loader v-if="state.loader" />
   </section>
 </template>
 <script setup lang="ts">
@@ -66,7 +65,6 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({
-  loader: false,
   instanceType: 0,
   filterParams: {
     isSortedByAttention: false,
@@ -103,8 +101,6 @@ const clickItem = async (parametrs: {
   type: string;
   active: boolean;
 }) => {
-  state.loader = true;
-
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
       state.selectEntities.typeId = null;
@@ -139,8 +135,6 @@ const clickItem = async (parametrs: {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
   }
-
-  state.loader = false;
 };
 
 const clearTypeInstrument = () => {
