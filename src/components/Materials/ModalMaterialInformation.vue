@@ -150,7 +150,7 @@ onMounted(async () => {
   if (!props.id) return (state.openModal = false);
 
   state.openModal = true;
-  await materialStore.fetchGetOneMaterial({ id: props.id, light: true });
+  await materialStore.fetchGetOneMaterial({ id: props.id, light: false });
 
   const { documents } = await materialStore.getIncludeForMaterial({
     id: props.id,
