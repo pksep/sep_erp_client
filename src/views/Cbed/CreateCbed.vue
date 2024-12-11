@@ -83,7 +83,6 @@
         :listDetal="state.listDetal"
       />
       <div class="editor__characteristic">
-        <!--
         <div class="editor__specification-characteristic__table">
           <h3 class="editor__specification-headings">Параметры</h3>
           <div class="table-yui-kit__border">
