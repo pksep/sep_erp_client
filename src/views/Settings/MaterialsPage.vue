@@ -2,17 +2,17 @@
   <div class="main-dive">
     <h3>{{ state.titlePage }}</h3>
     <div class="cont">
-      <TableMaterial
-        :title="'Тип (Тип профиля заготовки)'"
+      <PaginationTable
+        title="Тип (Тип профиля заготовки)"
         :items="state.allTypeMaterials"
-        :type="'typeMaterial'"
-        :subtypeMaterialId="null"
-        :typeMaterialId="null"
+        :type="PaginationTableTypes.type"
+        :sub-type-id="state.subtypeId"
+        :type-id="state.typeMaterialId"
         :count="state.getMaterialTypesCount"
         :instans="Number(route.params.instance)"
-        :pagination_req="'fetchAllTypeMaterialPagination'"
-        @clickMat="clickMat"
-        @unmount_clear_items="clearTypeMaterial"
+        @pagination-function="paginationFunction.type"
+        @unmount-clear-items="clearTypeMaterial"
+        @change="clickMat"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('TYPE')">
@@ -24,19 +24,19 @@
         <button class="btn-small" @click="removeItem('TYPE')">Удалить</button>
       </div>
     </div>
-    <div class="cont">
-      <TableMaterial
+    <div class="cont ml-10">
+      <PaginationTable
         ref="selectedObjectRef"
+        title="Подтип (Материал заготовки)"
+        :type="PaginationTableTypes.subtype"
         :instans="Number(route.params.instance)"
-        :title="'Подтип (Материал заготовки)'"
         :items="state.allSubTypeMaterial"
-        :type="'subtypeMaterial'"
-        :subtypeMaterialId="null"
-        :typeMaterialId="state.typeMaterialId"
+        :sub-type-id="state.subtypeId"
+        :type-id="state.typeMaterialId"
         :count="state.getSubtypeMaterialsCount"
-        :pagination_req="'fetchAllSubtypeMaterialPagination'"
-        @clickMat="clickMat"
-        @unmount_clear_items="clearSubtypeMaterial"
+        @change="clickMat"
+        @pagination-function="paginationFunction.subType"
+        @unmount-clear-items="clearSubtypeMaterial"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
@@ -63,13 +63,14 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
-import TableMaterial from '@/components/Materials/TableMaterial';
+import PaginationTable from '@/UI/PaginationTable';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -80,10 +81,11 @@ const state = reactive({
   loader: false,
   keyModals: null,
   typeOpenModal: null,
-
-  material: null,
-  subtype: null,
-
+  subtypeId: null,
+  unmountPagination: {
+    type: null,
+    subType: null
+  },
   typeObject: 'TYPE', // SUBTYPE
   selectInstance: null,
   instance: null,
@@ -121,14 +123,14 @@ const unmount = async res => {
 
   // Сохраняем/Обновляем ПОДТИП
   if (state.typeObject === 'SUBTYPE') {
-    if (!state.material?.id) {
+    if (!state.typeMaterialId) {
       state.loader = false;
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
     }
 
     data.density = res.density;
     data.instance_type = state.instance;
-    data.parentMaterialId = state.material?.id || res.typeMaterial?.id;
+    data.parentMaterialId = state.typeMaterialId || res.typeMaterial?.id;
 
     if (res?.typeMaterial) {
       data.parentMaterialId = null;
@@ -141,6 +143,15 @@ const unmount = async res => {
   state.loader = false;
 };
 
+const paginationFunction = {
+  type: async data => {
+    await materialStore.fetchAllTypeMaterialPagination(data);
+  },
+  subType: async data => {
+    await materialStore.fetchAllSubtypeMaterialPagination(data);
+  }
+};
+
 const clearSubtypeMaterial = () => {
   materialStore.clearSubtypeMaterial();
 };
@@ -148,52 +159,53 @@ const clearSubtypeMaterial = () => {
 const clearTypeMaterial = () => {
   materialStore.clearTypeMaterial();
 };
-const createEditMat = (typeMat, typeOpen = 'create') => {
+
+const createEditMat = async (typeMat, typeOpen = 'create') => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
     state.selectInstance = null;
-    if (typeMat === 'SUBTYPE' && !state.material) {
+    if (typeMat === 'SUBTYPE' && state.typeMaterialId) {
       return showMessage('', 'Сначала выберите тип', 'i');
     }
   }
 
   if (typeOpen === 'edit') {
-    if (typeMat === 'TYPE') state.selectInstance = state.material;
+    if (typeMat === 'TYPE')
+      state.selectInstance = await materialStore.getOneTypeMaterial(
+        state.typeMaterialId
+      );
     else if (typeMat === 'SUBTYPE') {
-      state.selectInstance = state.subtype;
+      state.selectInstance = await materialStore.getOneSubType(state.subtypeId);
     } else state.selectInstance = null;
   }
   state.typeOpenModal = typeOpen;
   state.keyModals = random(1, 999);
 };
 
-const clickMat = (mat, type) => {
-  if (type == 'typeMaterial') {
-    if (state.material?.id === mat.id) {
-      state.material = null;
-      state.typeMaterialId = null;
-      selectedObjectRef.value.clearFilters();
-      return;
-    }
-    state.material = mat;
-    state.typeMaterialId = mat.id;
+const clickMat = (parametrs: { id: number; type: string }) => {
+  if (parametrs.type == PaginationTableTypes.type) {
+    state.typeMaterialId =
+      state.typeMaterialId === parametrs.id ? null : parametrs.id;
+    state.subtypeId = null;
+    selectedObjectRef.value.clearFilters();
   }
-  if (type == 'subtypeMaterial') {
-    state.subtype = mat;
+
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    state.subtypeId = state.subtypeId === parametrs.id ? null : parametrs.id;
   }
 };
 
 const removeSubtype = () => {
-  if (!state.subtype) return null;
-  materialStore.deleteSubtype(state.subtype.id);
+  if (!state.subtypeId) return null;
+  materialStore.deleteSubtype(state.subtypeId);
 };
 
 const removeItem = (type = 'TYPE') => {
-  if (!state.material) return 0;
+  if (!state.typeMaterialId) return 0;
 
   if (type == 'TYPE') {
-    materialStore.removeMaterialType(state.material.id);
-    state.material = null;
+    materialStore.removeMaterialType(state.typeMaterialId);
+    state.typeMaterialId = null;
   }
 };
 
@@ -209,3 +221,9 @@ onMounted(async () => {
   state.instance = Number(instance);
 });
 </script>
+
+<style scoped>
+.ml-10 {
+  margin-left: 10px;
+}
+</style>
