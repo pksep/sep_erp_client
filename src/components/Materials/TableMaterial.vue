@@ -249,12 +249,6 @@ div.table-yui-kit__border {
   width: 26.9vw;
 }
 
-span.warning-block {
-  color: #ffb833;
-  margin: 0 8px;
-  vertical-align: middle;
-}
-
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid #e2e2e2;

@@ -116,6 +116,8 @@ export const useInstrumentStore = defineStore('instrument', {
       }
     },
     async fetchAllSubtypeInstrumentPagination(data) {
+      data.instance_type = data.instans || 0;
+      delete data.instans;
       data.page--;
       const res = await Reqi(`api/instrument/subtype/pagination`, {
         method: 'post',
@@ -132,6 +134,8 @@ export const useInstrumentStore = defineStore('instrument', {
       }
     },
     async fetchAllInstrumentPagination(data) {
+      data.instance_type = data.instans || 0;
+      delete data.instans;
       data.page--;
       const res = await Reqi(`api/instrument/instrument/pagination`, {
         method: 'post',
@@ -214,7 +218,7 @@ export const useInstrumentStore = defineStore('instrument', {
     },
 
     async getOneInstrumentType(_id) {
-      const res = await Req(`api/instrument/type/${_id}`)
+      const res = await Req(`api/instrument/type/${_id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;

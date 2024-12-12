@@ -38,7 +38,7 @@
               <td class="table-yui-kit__td">
                 {{ mat.name }}
                 <span class="warning-block" v-if="mat.attention">
-                  <YIcon name="alert-triangle" />
+                  <YIcon name="alert-triangle" width="20" height="20" />
                 </span>
               </td>
             </tr>
@@ -272,12 +272,6 @@ defineExpose({
 
 div.table-yui-kit__border {
   width: 26.9vw;
-}
-
-span.warning-block {
-  color: #ffb833;
-  margin: 0 8px;
-  vertical-align: middle;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

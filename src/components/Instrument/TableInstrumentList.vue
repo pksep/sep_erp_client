@@ -18,7 +18,7 @@
       :instans="state.instanceType"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
-      title="Тип (инструмента или оснастки)"
+      title="Тип (Инструмента или оснастки)"
       @unmount-clear-items="clearTypeInstrument"
       @change="clickItem"
     />
@@ -48,7 +48,7 @@
       :instans="state.instanceType"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.instrument"
-      title="Подтип"
+      title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
     />

@@ -10,7 +10,7 @@
       :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
-      title="Тип (инструмента или оснастки)"
+      title="Тип"
       @unmount-clear-items="clearInventaryType"
       @change="clickItem"
     />
@@ -36,7 +36,7 @@
       :item-id="state.selectEntities.itemId"
       :filterParams="state.filterParams"
       @pagination-function="paginationFunction.inventary"
-      title="Наименование (Марка / типоразмер)"
+      title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInventary"
       @change="clickItem"
     />
