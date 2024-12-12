@@ -367,11 +367,36 @@ export const useAssembleStore = defineStore('assemble', {
         const updatedOperations = newAssemble.tech_process.operations.find(
           operation => assembly.current.id === operation.id
         );
+
         assembly.current = {
           ...updatedOperations,
-          createCount: returnKolvoCreateWorking(updatedOperations)
+          createCount: returnKolvoCreateWorking(updatedOperations, false)
         };
       }
+    },
+    updateOneAssembleMark(mark) {
+      this._assembles = this._assembles.map(assemble => {
+        if (assemble.id === mark.assemble_id) {
+          let currentOperation = {
+            ...assemble.current,
+            marks: assemble.current.marks.map(currentMark => {
+              return currentMark.id === mark.id ? mark : currentMark;
+            })
+          };
+
+          currentOperation = {
+            ...currentOperation,
+            createCount: returnKolvoCreateWorking(currentOperation, false)
+          };
+
+          return {
+            ...assemble,
+            current: currentOperation
+          };
+        } else {
+          return assemble;
+        }
+      });
     },
     allAssemblePagination(res) {
       this._assembleCount = res.rows.length ? res.count : 0;
