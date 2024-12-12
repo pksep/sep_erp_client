@@ -28,7 +28,6 @@ const unmount = res => emits('unmount', res);
 
 const fileDropped = data => (state.docFiles = [...data]);
 
-
 watch(
   () => state.docFiles,
   () => {

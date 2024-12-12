@@ -141,11 +141,7 @@
         </div>
         <div v-if="state.dataMedia">
           <h3>Медиа файлы</h3>
-          <MediaSlider
-            v-if="state.dataMedia"
-            :data="state.dataMedia"
-            static
-          />
+          <MediaSlider v-if="state.dataMedia" :data="state.dataMedia" static />
         </div>
         <MiniTableDocuments
           :arrFileGet="state.docFiles"
@@ -425,9 +421,6 @@ const file_unmount = e => {
     state.docFiles.push(file);
     state.dataMedia.push(sliderData);
   }
-
-  console.log(state.dataMedia)
-
 };
 const exit = () => {
   router.push('/inventary');
