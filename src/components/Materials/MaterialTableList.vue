@@ -276,7 +276,7 @@ onMounted(async () => {
 <style scoped>
 .switch {
   display: flex;
-  margin-top: 10px;
+  margin-top: 15px;
   & .switch__block {
     gap: 6px;
   }
