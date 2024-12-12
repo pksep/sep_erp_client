@@ -21,7 +21,7 @@
         <table>
           <thead>
             <tr>
-              <th>Артикул</th>
+              <th>Обозначение</th>
               <th>Наименование</th>
               <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
             </tr>
@@ -36,7 +36,7 @@
                   setProduct(product, (e.target as HTMLElement).parentElement)
               "
             >
-              <td>{{ product.articl }}</td>
+              <td>{{ product?.designation || product?.articl }}</td>
               <td>{{ product.name }}</td>
               <td class="center" v-if="props.type_izd">
                 {{ kolvoForOne(product) }}
