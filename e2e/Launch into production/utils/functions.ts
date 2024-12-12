@@ -1,10 +1,5 @@
 import { expect, Page } from '@playwright/test';
-export const comparisonDescendants = [];
-export const descendants = [];
-export const changeDescendants = [];
-export const equipmentOrder = [];
-export const equipmentOrderChangeQuantity = [];
-export const equipmentCheck = [];
+
 const categoriesToSkip = [
   'Сборочные Единицы (Тип СБ)',
   'Детали (Тип Д)',
@@ -71,7 +66,11 @@ export async function selectCbed(
   await inputField.fill(quantity);
 }
 
-export async function selectDetal(page, nameDetal, quantity) {
+export async function selectDetail(
+  page: Page,
+  nameDetal: string,
+  quantity: string
+) {
   const searchCbed = await page
     .locator('.detal')
     .getByPlaceholder('Поиск по Артиклу Артиклу и Наименованию');
@@ -88,7 +87,7 @@ export async function selectDetal(page, nameDetal, quantity) {
   await inputField.fill(quantity);
 }
 
-export async function extractDataFromTable(rows, targetArray) {
+export async function extractDataFromTable(rows: any, targetArray: any) {
   for (let i = 0; i < (await rows.count()); i++) {
     const row = await rows.nth(i);
     const rowData = await row.locator('td');
@@ -114,4 +113,90 @@ export async function extractDataFromTable(rows, targetArray) {
 
     targetArray.push({ designation, name, quantity }); // Сохраняем данные в переданный массив
   }
+}
+
+export async function checkProductFields(
+  page: Page,
+  expectedValues: {
+    name: string;
+    article: string;
+    designation: string;
+  }
+): Promise<void> {
+  const nameField = page
+    .locator('p')
+    .filter({ hasText: 'Наименование:' })
+    .getByRole('textbox');
+
+  const articleField = page
+    .locator('p')
+    .filter({ hasText: 'Артикул:' })
+    .getByRole('textbox');
+
+  const designationField = page
+    .locator('p')
+    .filter({ hasText: 'Обозначение:' })
+    .getByRole('textbox');
+
+  await expect(nameField).toHaveValue(expectedValues.name);
+  await expect(articleField).toHaveValue(expectedValues.article);
+  await expect(designationField).toHaveValue(expectedValues.designation);
+}
+
+export async function createNewRecordDetail(
+  page: Page,
+  nameDescendantsDetail: string,
+  article: string
+) {
+  await page.getByRole('button', { name: 'Создать' }).nth(4).click();
+
+  await checkResponseStatus(page, '/api/users/data/true', 200);
+
+  await page.locator('input[type="text"]').nth(1).fill(nameDescendantsDetail);
+  await page.locator('input[type="text"]').nth(0).fill(article);
+
+  await page.getByRole('button', { name: 'Сохранить' }).click();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/detal', expectedStatus: 201 },
+    { url: '/api/detal/one', expectedStatus: 201 },
+    { url: '/api/users/data/true', expectedStatus: 200 },
+    { url: /api\/detal\/tech_by_id_detal\/\d+/, expectedStatus: 200 }
+  ]);
+  await page.getByRole('button', { name: 'В базу' }).click();
+}
+
+export async function createNewRecordCbed(
+  page: Page,
+  nameDescendantsCbed: string,
+  article: string,
+  details: { name: string; quantity: string }[],
+  cbeds: { name: string; quantity: string }[]
+) {
+  await page.getByRole('button', { name: 'Создать' }).nth(2).click();
+
+  await checkResponseStatus(page, '/api/users/data/true', 200);
+
+  await page.locator('input[type="text"]').nth(1).fill(nameDescendantsCbed);
+  await page.locator('input[type="text"]').nth(0).fill(article);
+
+  if (details.length > 0) {
+    for (const detail of details) {
+      await selectDetail(page, detail.name, detail.quantity);
+    }
+  }
+
+  if (cbeds.length > 0) {
+    for (const cbed of cbeds) {
+      await selectCbed(page, cbed.name, cbed.quantity);
+    }
+  }
+  await page.getByRole('button', { name: 'Сохранить' }).click();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/detal', expectedStatus: 201 },
+    { url: '/api/detal/one', expectedStatus: 201 },
+    { url: '/api/users/data/true', expectedStatus: 201 },
+    { url: /api\/detal\/tech_by_id_detal\/\d+/, expectedStatus: 200 }
+  ]);
 }
