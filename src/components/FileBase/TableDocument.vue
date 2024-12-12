@@ -130,11 +130,9 @@ const checkExtenstion = (name: string): boolean =>
 const setDocs = (doc, val: boolean): void => {
   state.checked[doc.id] = val;
   if (state.checked[doc.id]) {
-    state.itemFiles.push(doc);
-    return;
-  }
-  if (state.itemFiles) {
-    state.itemFiles = state.itemFiles.filter(dc => dc.id !== doc.id);
+    state.itemFiles = state.whiteDocuments.filter(dc => dc.id === doc.id);
+  } else {
+    state.itemFiles = state.whiteDocuments.filter(dc => dc.id != doc.id);
   }
 };
 
@@ -175,9 +173,9 @@ const printMultiplyDoc = (files): void => {
 const printDoc = (): void => {
   if (getCheckAll(Object.values(state.checked))) {
     printMultiplyDoc(state.whiteDocuments);
-    return;
+  } else {
+    printMultiplyDoc(state.itemFiles);
   }
-  printMultiplyDoc(state.itemFiles);
 };
 
 onMounted(async () => {

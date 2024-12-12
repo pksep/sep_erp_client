@@ -93,7 +93,7 @@
             :key="par"
           >
             <span class="short-information__characteristic-title"
-              >{{ par?.name }}({{ par?.ez }}):
+              >{{ par?.name }}
             </span>
             <span class="short-information__characteristic-items"
               >{{ par?.znach }}
