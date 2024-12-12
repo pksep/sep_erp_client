@@ -25,9 +25,9 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   options.headers = options.headers
     ? new Headers({
-        ...options.headers,
-        ...authHeader
-      })
+      ...options.headers,
+      ...authHeader
+    })
     : new Headers(authHeader);
 
   if (options.query) {
@@ -37,9 +37,10 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   const new_request = fetch(`${PATH_TO_SERVER}${path}`, options);
 
-  new_request.catch(err => {
-    showMessage('', 'Произошла ошибка при получении данных', 'e');
-    console.log('fetch Error: ', err);
+  new_request.catch((err: Error) => {
+    if (err.name !== 'AbortError') {
+      showMessage('', 'Произошла ошибка при получении данных', 'e');
+    }
   });
 
   window.REQUEST_STATE.push(new_request);

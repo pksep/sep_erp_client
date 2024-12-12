@@ -10,6 +10,8 @@ import {
 import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 
+let abortController: AbortController | null = null;
+
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
     _cbed: [],
@@ -43,22 +45,30 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getAllCbedPagination(data, deleteOlds = false) {
+      if (abortController && data.page === 1) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (deleteOlds) {
-        this.setCbedPagination(result);
+      if(deleteOlds || data.page === 1){
+        this.setCbedPagination(result)
       } else {
         this.addAllCbedPagination(result);
       }
+      abortController = null;
       return result;
     },
     async getCbedRemains(data: GetRemainsCbedDto) {
@@ -313,11 +323,11 @@ export const useCbedStore = defineStore('cbed', {
     },
     addAllCbedPagination(cbed: IpaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
-      this._cbedCount = cbed.rows.length ? cbed.count : 0;
+      this._cbedCount = cbed.count;
     },
     setCbedPagination(res: IpaginationReturnData) {
       this._cbed = res.rows;
-      this._cbedCount = res.rows.length ? res.count : 0;
+      this._cbedCount = res.count;
     },
     updateCbedMutation(cbed) {
       this._cbed = this._cbed.map(el => {

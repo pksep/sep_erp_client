@@ -1,49 +1,46 @@
 <template>
-  <div>
-    <div class="data-items">
-      <span
-        >Кол-во:
-        <span class="data-items__count">
-          {{ props.totalItemsCount }}
-        </span>
+  <div class="data-items">
+    <span
+      >Кол-во:
+      <span class="data-items__count">
+        {{ props.totalItemsCount }}
       </span>
-      <span>
-        Без операций:
-        <span class="data-items__count">
-          {{ props.withOperationsItemsCount }}
-        </span>
+    </span>
+    <span>
+      Без операций:
+      <span class="data-items__count">
+        {{ props.withOperationsItemsCount }}
       </span>
+    </span>
+  </div>
+  <div :class="`base-pagination-table ${props.type}`">
+    <div class="base-pagination-table__heading">
+      <h3>{{ props.title }}</h3>
     </div>
-    <div :class="`base-pagination-table ${props.type}`">
-      <div class="base-pagination-table__heading">
-        <h3>{{ props.title }}</h3>
-      </div>
-      <MiniLoader v-if="state.loader" />
-      <div class="base-pagination-table__wrapper">
-        <div
-          class="table-yui-kit__border"
-          @scroll="e => nextTick(() => callPagination(e))"
-          ref="scroll"
-        >
-          <table class="table-yui-kit">
-            <thead class="table-yui-kit__thead">
-              <slot name="header"></slot>
-              <tr class="table-yui-kit__tr">
-                <td class="table-yui-kit__td-search" colspan="3">
-                  <YSearch
-                    :placeholder="'Поиск по Артиклу и Наименованию'"
-                    :show-history="true"
-                    v-model="state.searchData"
-                  />
-                </td>
-              </tr>
-            </thead>
-            <tbody>
-              <slot name="table-body"> </slot>
-              <tr class="table-yui-kit__empty"></tr>
-            </tbody>
-          </table>
-        </div>
+    <MiniLoader v-if="state.loader" />
+    <div class="base-pagination-table__wrapper">
+      <div class="table-yui-kit__border">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <slot name="header"></slot>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td-search" colspan="3">
+                <YSearch
+                  :placeholder="props.placeholder"
+                  :show-history="true"
+                  v-model="state.searchData"
+                />
+              </td>
+            </tr>
+          </thead>
+          <tbody
+            class="table-yui-kit__tbody"
+            @scroll="e => nextTick(() => callPagination(e))"
+            ref="scroll"
+          >
+            <slot name="table-body"></slot>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -65,7 +62,8 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   isScrolling: false,
   withOperationsItemsCount: 0,
   listCbed: () => [],
-  listDetal: () => []
+  listDetal: () => [],
+  placeholder: 'Поиск по Обозначению и Наименованию'
 });
 
 const state = reactive({
@@ -180,10 +178,12 @@ defineExpose({
   padding: 10px 15px;
   margin-bottom: 10px;
   margin-top: 15px;
+
   & .data-items__count {
     color: black;
     margin-left: 3px;
   }
+
   & span {
     color: #757d8a;
     font-size: 16px;
@@ -204,6 +204,7 @@ defineExpose({
   background: var(--white);
   width: 100%;
   z-index: 1;
+
   & h3 {
     color: #77a6ff;
     font-weight: bold;
@@ -213,11 +214,10 @@ defineExpose({
 }
 
 div.table-yui-kit__border {
-  margin-top: 0;
-  height: 58vh;
   width: 26.9vw;
-  overflow-y: auto;
   margin: 12px;
   margin-top: 0;
+  overflow: visible;
+  box-sizing: content-box;
 }
 </style>
