@@ -26,7 +26,7 @@
         <button class="btn-small" @click="remove('TYPE')">Удалить</button>
       </div>
     </div>
-    <div class="cont">
+    <div class="cont ml-10">
       <PaginationTable
         ref="subtypeInstrumentRef"
         :items="state.allSubtypeInstrument"
@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive, ref, watchEffect } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument';
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -141,17 +141,29 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
   if (parametrs.type === PaginationTableTypes.type) {
-    state.typeId = state.typeId === parametrs.id ? null : parametrs.id;
+    if (state.typeId === parametrs.id) {
+      state.typeId = null;
+      state.instrumentType = null;
+    } else {
+      state.typeId = parametrs.id;
+      state.instrumentType = await instrumentStore.getOneInstrumentType(
+        state.typeId
+      );
+    }
     subtypeInstrumentRef.value.clearFilters();
     state.subTypeId = null;
-    state.instrumentType = await instrumentStore.getOneType(state.typeId);
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.subTypeId = state.subTypeId === parametrs.id ? null : parametrs.id;
-    state.instrumentSubType = await instrumentStore.getOneSubType(
-      state.getOneSubType
-    );
+    if (state.subTypeId === parametrs.id) {
+      state.subTypeId = null;
+      state.instrumentSubType = null;
+    } else {
+      state.subTypeId = parametrs.id;
+      state.instrumentSubType = await instrumentStore.getOneInstrumentSubType(
+        state.subTypeId
+      );
+    }
   }
 
   state.loader = false;
@@ -169,8 +181,8 @@ const create = (instrument, type = 'create') => {
 };
 
 const edit = async (instrument, type = 'edit') => {
-  if (!state.instrumentType) return 0;
   if (instrument == 'TYPE') {
+    if (!state.instrumentType) return 0;
     state.parametrs = {
       instrument,
       type,
@@ -182,12 +194,12 @@ const edit = async (instrument, type = 'edit') => {
   }
 
   if (instrument == 'PODTYPE') {
-    if (!state.instrumentSubtype) return 0;
+    if (!state.instrumentSubType) return 0;
     state.parametrs = {
       instrument,
       type,
       parent: state.instrumentType,
-      data: { name: state.instrumentSubtype.name }
+      data: { name: state.instrumentSubType.name }
     };
   }
 
@@ -196,11 +208,14 @@ const edit = async (instrument, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == 'TYPE' && state.instrumentType)
+  if (type == 'TYPE' && state.typeId)
     await instrumentStore.removeTInstrument(state.typeId);
-  if (type == 'PODTYPE' && state.instrumentSubtype)
-    await instrumentStore.removePTInstrument(state.subTypeId);
+  if (type == 'PODTYPE' && state.subTypeId) await instrumentStore.removePTInstrument(state.subTypeId);
 };
-
-watchEffect(() => {});
 </script>
+
+<style scoped>
+.ml-10 {
+  margin-left: 10px;
+}
+</style>

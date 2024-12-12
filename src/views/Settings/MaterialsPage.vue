@@ -82,6 +82,8 @@ const state = reactive({
   keyModals: null,
   typeOpenModal: null,
   subtypeId: null,
+  type: null,
+  subtype: null,
   unmountPagination: {
     type: null,
     subType: null
@@ -164,34 +166,40 @@ const createEditMat = async (typeMat, typeOpen = 'create') => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
     state.selectInstance = null;
-    if (typeMat === 'SUBTYPE' && state.typeMaterialId) {
+    if (typeMat === 'SUBTYPE' && !state.type) {
       return showMessage('', 'Сначала выберите тип', 'i');
     }
   }
 
   if (typeOpen === 'edit') {
-    if (typeMat === 'TYPE')
-      state.selectInstance = await materialStore.getOneTypeMaterial(
-        state.typeMaterialId
-      );
+    if (typeMat === 'TYPE') state.selectInstance = state.type;
     else if (typeMat === 'SUBTYPE') {
-      state.selectInstance = await materialStore.getOneSubType(state.subtypeId);
+      state.selectInstance = state.subtype;
     } else state.selectInstance = null;
   }
   state.typeOpenModal = typeOpen;
   state.keyModals = random(1, 999);
 };
 
-const clickMat = (parametrs: { id: number; type: string }) => {
+const clickMat = async (parametrs: { id: number; type: string }) => {
   if (parametrs.type == PaginationTableTypes.type) {
-    state.typeMaterialId =
-      state.typeMaterialId === parametrs.id ? null : parametrs.id;
+    if (state.typeMaterialId === parametrs.id) {
+      state.typeMaterialId = null;
+    } else {
+      state.typeMaterialId = parametrs.id;
+      state.type = await materialStore.getOneTypeMaterial(state.typeMaterialId);
+    }
     state.subtypeId = null;
     selectedObjectRef.value.clearFilters();
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.subtypeId = state.subtypeId === parametrs.id ? null : parametrs.id;
+    if (state.subtypeId === parametrs.id) {
+      state.subtypeId = null;
+    } else {
+      state.subtypeId = parametrs.id;
+      state.subtype = await materialStore.getOneSubType(state.subtypeId);
+    }
   }
 };
 

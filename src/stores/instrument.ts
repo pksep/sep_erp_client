@@ -212,6 +212,20 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.addOneNameInstrument(result);
     },
+
+    async getOneInstrumentType(_id) {
+      const res = await Req(`api/instrument/type/${_id}`)
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
+    },
+    async getOneInstrumentSubType(_id) {
+      const res = await Req(`api/instrument/pt/${_id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+
+      return result;
+    },
     async removeFileInstrument(id) {
       await Req(`api/instrument/file/${id}`, {
         method: 'delete'

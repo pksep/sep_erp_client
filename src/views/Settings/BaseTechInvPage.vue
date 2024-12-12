@@ -142,7 +142,7 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
       state.inventaryType = null;
     } else {
       state.typeId = parametrs.id;
-      state.inventaryType = await inventaryStore.getOneTypeInventary(
+      state.inventaryType = await inventaryStore.getOneInventaryType(
         state.typeId
       );
     }
@@ -155,7 +155,7 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
       state.subTypeId = null;
     } else {
       state.subTypeId = parametrs.id;
-      state.inventarySubtype = await inventaryStore.getOneSubTypeInventary(
+      state.inventarySubtype = await inventaryStore.getOneInventarySubType(
         state.subTypeId
       );
     }
@@ -181,7 +181,7 @@ const edit = async (inventary, type = 'edit') => {
     state.parametrs = {
       inventary,
       type,
-      data: { id: state.typeId }
+      data: { name: state.inventaryType.name }
     };
   }
 
@@ -191,7 +191,7 @@ const edit = async (inventary, type = 'edit') => {
       inventary,
       type,
       parent: state.inventaryType,
-      data: { name: state.subTypeId }
+      data: { name: state.inventarySubtype.name }
     };
   }
   state.keyModalInventary = random(2, 999);

@@ -133,8 +133,8 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
         state.typeId
       );
     }
-    state.subTypeId = null;
     subtypeEquipmentRef.value.clearFilters();
+    state.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {

@@ -193,10 +193,19 @@ export const useEquipmentStore = defineStore('equipment', {
       this.updateEquipmentPType(result);
       this.fetchAllEquipmentType();
     },
-    async getOneEquipmentPType(id) {
+    async getOneEquipmentPType(id: number) {
       const res = await Req(`api/equipment/pt/${id}`);
+      if (!res.ok) return false;
       const result = await res.json();
+
       this.allEquipments(result);
+      return result;
+    },
+    async getOneEquipmentType(id: number) {
+      const res = await Req(`api/equipment/type/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
     },
     async getAllEquipmentPType() {
       const res = await Req(`api/equipment/pt/`);
