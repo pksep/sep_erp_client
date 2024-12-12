@@ -108,7 +108,7 @@ const unmount = res => {
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       inventaryStore.updateNewTInventary({
-        id: state.inventaryType.id,
+        id: state.typeId,
         name: res.name
       });
     if (res.action == 'create')
@@ -123,12 +123,12 @@ const unmount = res => {
 
       inventaryStore.addNewPTInventary({
         name: res.name,
-        inventary_type_id: state.inventaryType.id
+        inventary_type_id: state.typeId
       });
     }
     if (res.action == 'edit')
       inventaryStore.updatePTInventary({
-        id: state.inventarySubtype.id,
+        id: state.subTypeId,
         name: res.name
       });
   }
@@ -137,14 +137,28 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
   if (parametrs.type === PaginationTableTypes.type) {
-    state.typeId = state.typeId === parametrs.id ? null : parametrs.id;
+    if (state.typeId === parametrs.id) {
+      state.typeId = null;
+      state.inventaryType = null;
+    } else {
+      state.typeId = parametrs.id;
+      state.inventaryType = await inventaryStore.getOneTypeInventary(
+        state.typeId
+      );
+    }
     subtypeInventaryRef.value.clearFilters();
     state.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.subTypeId =
-      state.subTypeId === parametrs.id ? null : parametrs.id;
+    if (state.subTypeId === parametrs.id) {
+      state.subTypeId = null;
+    } else {
+      state.subTypeId = parametrs.id;
+      state.inventarySubtype = await inventaryStore.getOneSubTypeInventary(
+        state.subTypeId
+      );
+    }
   }
 
   state.loader = false;
@@ -190,10 +204,10 @@ const clearInventarySubtype = () => {
   inventaryStore.clearInventarySubtype();
 };
 const remove = async type => {
-  if (type == 'TYPE' && state.inventaryType)
-    await inventaryStore.removeTInventary(state.inventaryType.id);
-  if (type == 'PODTYPE' && state.inventarySubtype)
-    await inventaryStore.removePTInventary(state.inventarySubtype.id);
+  if (type == 'TYPE' && state.typeId)
+    await inventaryStore.removeTInventary(state.typeId);
+  if (type == 'PODTYPE' && state.subTypeId)
+    await inventaryStore.removePTInventary(state.subTypeId);
 };
 </script>
 
