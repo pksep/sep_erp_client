@@ -71,7 +71,7 @@
         class="short-information__category"
         v-if="state.getOneMaterial.providers?.length"
       >
-        <h4 class="short-information__category-title">Поставищики</h4>
+        <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider :all-provider="state.getOneMaterial.providers" />
       </div>
       <div class="short-information__category">

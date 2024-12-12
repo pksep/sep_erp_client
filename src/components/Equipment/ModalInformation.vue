@@ -69,7 +69,7 @@
         class="short-information__category"
         v-if="state.equipment?.providers?.length"
       >
-        <h4 class="short-information__category-title">Поставищики</h4>
+        <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider :all-provider="state.equipment.providers" />
       </div>
       <div class="short-information__category">

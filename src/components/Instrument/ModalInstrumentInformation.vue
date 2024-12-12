@@ -53,7 +53,7 @@
             })
           "
         >
-          Полная Информация
+          Полная информация
         </YButton>
       </div>
       <MediaSlider
@@ -71,7 +71,7 @@
         class="short-information__category"
         v-if="state.getOneNameInstrument?.providers?.length"
       >
-        <h4 class="short-information__category-title">Поставищики</h4>
+        <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider
           :all-provider="state.getOneNameInstrument.providers"
         />

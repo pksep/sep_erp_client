@@ -143,11 +143,8 @@
           <h3>Медиа файлы</h3>
           <MediaSlider
             v-if="state.dataMedia"
-            :static="true"
             :data="state.dataMedia"
-            :key="state.dataMedia.length"
-            :width="'width: 30%;'"
-            :width_main="'width: 97%;'"
+            static
           />
         </div>
         <MiniTableDocuments
@@ -156,7 +153,7 @@
           :key="state.docFiles.length"
         />
         <div style="height: 50px">
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <FileLoader typeGetFile="getfile" @unmount="file_unmount" />
           <div class="btn-control" style="margin-top: 50px">
             <button class="btn-small" @click="addFileModal">
               Добавить из базы
@@ -420,14 +417,17 @@ const file_unmount = e => {
   state.formData = e.formData;
 
   for (const file of state.formData.getAll('document')) {
-    state.docFiles.push(file);
     const sliderData = {
       path: file.url,
       type: file.typefile,
       name: file.name
     };
+    state.docFiles.push(file);
     state.dataMedia.push(sliderData);
   }
+
+  console.log(state.dataMedia)
+
 };
 const exit = () => {
   router.push('/inventary');
