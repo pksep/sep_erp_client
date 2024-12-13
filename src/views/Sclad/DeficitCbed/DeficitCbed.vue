@@ -287,7 +287,6 @@ import {
   IzdType,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
@@ -512,32 +511,10 @@ const clearAllCbed = async () => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
-  if (state.allCbed.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.totalCbedCount,
-    allFilesLength: state.allCbed.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-};
-
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.resetState();
-  await updateData();
-
+  await cbedStore.fetchDeficit();
   state.loader = false;
 });
 </script>

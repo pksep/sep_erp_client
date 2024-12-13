@@ -39,7 +39,7 @@ export interface IModalBaseDetalProps {
 export interface ITableDetalProps {
   width?: string;
   listDetal?: listDetalType[];
-  filterParams: IFilterBaseDetal;
+  filterParams?: IFilterBaseDetal;
 }
 
 export interface IFilterBaseDetal {

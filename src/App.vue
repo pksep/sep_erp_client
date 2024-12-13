@@ -73,22 +73,9 @@ const unAuth = () => authStore.unAuth();
 
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style>
-#app {
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: subpixel-antialiased;
-  left: 0;
-  top: 0;
-}
-
 .btn-sub-group {
   display: flex;
   gap: 10px;
-}
-
-body {
-  margin: 0px;
-  background-color: #f8f9fd;
 }
 
 h3 {

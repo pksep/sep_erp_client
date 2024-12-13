@@ -9,19 +9,22 @@ import {
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType } from '@sep-erp-server/zod-shared';
 
+const defaultState = {
+  _product: [],
+  _productCount: 0,
+  _filterProduct: [],
+  _select_product: null,
+  _middleware_state: [],
+
+  _tmpAttention: [],
+  _tmpOperation: [],
+  _tmpResponsible: []
+};
 let abortController: AbortController | null = null;
 
 export const useProductStore = defineStore('product', {
   state: () => ({
-    _product: [],
-    _productCount: 0,
-    _filterProduct: [],
-    _select_product: null,
-    _middleware_state: [],
-
-    _tmpAttention: [],
-    _tmpOperation: [],
-    _tmpResponsible: []
+    ...defaultState
   }),
   getters: {
     allProduct: state => state._product,
@@ -390,8 +393,7 @@ export const useProductStore = defineStore('product', {
           my_kolvo: myQuantityForDeficit(product, IzdType.product)
         };
       });
-
-      this.addProductsPagination({ count: result.count, rows: updatedRows });
+      this.addAllProduct(result);
     },
     /**
      * Очищаем польностью стор

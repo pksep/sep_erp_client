@@ -1,256 +1,215 @@
 <template>
   <div>
-    <YSwitch
-      :items="categoriesFiles"
-      @click="e => getType('all', e.target)"
-      class="file-window__switch"
-      ref="allFilesLink"
-    />
-    <div class="buttons-yui">
-      <YButton
-        v-for="item of state.categories"
-        :key="item.title"
-        :class="{ active: item.active }"
-        type="ghost"
-        size="medium"
-        @click="e => changeCategoriesType(item, e.target)"
-      >
-        {{ item.title }}
-      </YButton>
+    <div class="file-window__filters">
+      <YSwitch
+        :items="state.category"
+        :default-value="state.defaultCategory"
+        @change="({ index }) => changeParams('categoryFilter', index)"
+        class="file-window__switch"
+        ref="allFilesLink"
+      />
+
+      <YDropdown
+        width="354px"
+        class="file-window__dropdown"
+        :default-option="state.dropdownDefaultValue"
+        :options="Object.values(state.fileTypeMap)"
+        @change="item => changeParams('typeFile', item)"
+      />
     </div>
 
-    <custom-scrollbar :thumbwidth="2" :style="{ height: '577px' }">
-      <div class="table-scroll-yui" ref="scrollRef">
-        <Tables
-          :documents="state.filesByParams"
-          search_data=""
-          @pushFile="getFilesToClick"
-          @dbPushFile="dbPushFile"
-          @keySearch="keySearch"
-        />
-      </div>
-    </custom-scrollbar>
+    <div class="file-window__table-wrapper">
+      <Tables
+        ref="refTable"
+        class="file-window__table"
+        :documents="state.filesByParams"
+        search_data=""
+        @push-file="getFilesToClick"
+        @db-push-file="dbPushFile"
+        @key-search="keySearch"
+        @pagination="callPagination"
+      />
+    </div>
+
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
-import { ICategoriesFile } from './interfaces/file-window';
-
-const categoriesFiles = ['Все', 'Архив', 'DXF', 'Без связи', 'Без типа'];
+import {
+  filterOptions,
+  FileType,
+  FileCategory
+} from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
-const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
+const emits = defineEmits([
+  'getFilesToClick',
+  'dbPushFile',
+  'changeCategoryFilter'
+]);
 
 const state = reactive({
   searchData: '',
   targetLink: null,
-  nowType: 'all',
   searchFileType: '',
+  filterOptions: {
+    category: null,
+    typeFile: null
+  } as filterOptions,
+  fileTypeMap: {
+    '': 'Фильтрация по типу',
+    [FileType.MD]: 'Медиа (тип МД)',
+    [FileType.KD]: 'Конструкторская документация (тип КД)',
+    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+    [FileType.DXF]: 'DXF',
+    [FileType.SD]: 'Сопутствующие документы (тип СД)'
+  },
   currentParam: '',
   loader: false,
   isScrolling: false,
   currentPage: 1,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
-  categories: [
-    { title: 'Медиа (тип МД)', active: false },
-    { title: 'PDF', active: false },
-    { title: 'Конструкторская документация (тип КД)', active: false },
-    { title: 'Чертежи (тип ЧЖ)', active: false },
-    { title: 'Сопутствующие документы (тип СД)', active: false }
-  ]
+  category: ['Все', 'Архив', 'Без связи', 'Без типа'],
+  defaultCategory: 0,
+  dropdownDefaultValue: ''
 });
 
-const scrollRef = ref(null);
 const allFilesLink = ref();
 
+const refTable = ref(null);
+
 const getFilesToClick = file => {
-  emit('getFilesToClick', file);
+  emits('getFilesToClick', file);
 };
 
 const dbPushFile = file => {
-  emit('dbPushFile', file);
+  emits('dbPushFile', file);
 };
 
-const fetchFiles = async () => {
-  filesStore.fetchFilesByParams({
-    ban: state.nowType === 'ban' ? true : false,
+const fetchFiles = async (filterOptions: filterOptions) => {
+  await filesStore.fetchFilesByParams({
     searchString: state.searchData,
-    currentPage: state.currentPage,
-    currentParam: state.currentParam
+    page: state.currentPage,
+    filterOptions
   });
 };
 
-const changeCategoriesType = async (item: ICategoriesFile, e): void => {
-  state.categories.map(el => (el.active = false));
-  item.active = true;
+const getType = (item: string): FileType =>
+  Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
 
-  const categoriestTitle =
-    item.title !== 'PDF'
-      ? String(item.title).slice(-3).split(')')[0]
-      : item.title;
-  await getType(categoriestTitle, e);
+const getCategory = (index: number): FileCategory | null => {
+  if (index === 0) {
+    return null;
+  }
+  return Object.values(FileCategory)[index - 1];
 };
 
-const getType = async (types, e = state.targetLink) => {
-  switch (e.textContent) {
-    case 'Все':
-      types = 'all';
-      state.categories.map(el => (el.active = false));
-      break;
-    case 'Архив':
-      types = 'ban';
-      state.categories.map(el => (el.active = false));
-      break;
-    case 'Без связи':
-      types = 'noTies';
-      state.categories.map(el => (el.active = false));
-      break;
-    case 'Без типа':
-      types = 'nonType';
-      state.categories.map(el => (el.active = false));
-      break;
-    case 'DXF':
-      types = 'DXF';
-      state.categories.map(el => (el.active = false));
-      break;
-    default:
-      break;
+const changeParams = async (type, val): Promise<void> => {
+  refTable.value.scrollToTop();
+  if (type === 'typeFile') {
+    if (state.filterOptions.category === FileCategory.nonType) {
+      state.defaultCategory = state.category[0];
+      state.filterOptions.category = getCategory(0);
+    }
+    state.filterOptions.typeFile = getType(val);
+    state.dropdownDefaultValue = val;
   }
 
-  if (state.currentParam === types) return;
+  if (type === 'categoryFilter') {
+    const category = getCategory(val);
+    if (category === FileCategory.nonType) {
+      state.dropdownDefaultValue = state.fileTypeMap[''];
+      state.filterOptions.typeFile = getType(state.dropdownDefaultValue);
+    }
+    state.defaultCategory = state.category[val];
+    state.filterOptions.category = category;
+  }
+
+  emits('changeCategoryFilter', state.filterOptions.category);
+
   state.loader = true;
-  filesStore.cleaerAllFiles();
-  state.searchData = '';
-  state.targetLink = e;
-
   state.currentPage = 1;
-  switch (types) {
-    case 'all':
-      state.nowType = 'all';
-      state.currentParam = 'all';
-      break;
-    case 'ban':
-      state.nowType = 'ban';
-      state.currentParam = 'ban';
-      break;
-    case 'PDF':
-      state.nowType = 'pdf';
-      state.currentParam = 'pdf';
-      break;
-    default:
-      state.nowType = 'typesFile';
-      state.currentParam = types;
-      break;
-  }
-  emit('changeEnv', { nowType: state.nowType });
-  await fetchFiles();
+  filesStore.clearAllFiles();
+
+  await fetchFiles(state.filterOptions);
   state.loader = false;
 };
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
   state.loader = true;
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   state.searchData = str;
-
-  await fetchFiles();
+  state.currentPage = 1;
+  await fetchFiles(state.filterOptions);
   state.loader = false;
 };
 
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage++;
-  const res = await fetchFiles();
+  const res = await fetchFiles(state.filterOptions);
   state.loader = false;
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
+  state.loader = true;
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.filesByParamsCount,
     allFilesLength: state.filesByParams.length,
     state: state,
-    scrollElement: '.table-scroll-yui',
+    scrollElement: '.file-window__table',
     el: document
   });
+  state.loader = false;
 };
 
-onMounted(async () => {
+onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
-  await getType('all');
-  filesStore.cleaerAllFiles();
-  await fetchFiles();
+  filesStore.clearAllFiles();
+  await fetchFiles(state.filterOptions);
   state.loader = false;
-
-  scrollRef.value = document.querySelector('.table-scroll-yui');
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
-});
-
-onUnmounted(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
 });
 </script>
 
 <style scoped>
-.scrollbar__wrapper {
-  width: 59.5rem;
-}
-
-.table-scroll-yui {
+.file-window__table-wrapper {
   display: grid;
   justify-items: center;
   align-items: center;
-  padding: 0.05rem 0.75rem;
-  overflow-y: auto;
-  overflow-x: hidden;
+  min-width: calc((100vw - 240px) / 2);
+  border-radius: 5px;
   background-color: white;
   border-radius: 15px;
-  height: 100%;
-}
-
-.buttons-yui {
-  display: flex;
-  flex-direction: row;
-  margin-top: 20px;
-  margin-bottom: 20px;
-  place-content: space-between;
-  button {
-    padding: 11px 13px;
-    height: inherit;
-    font-size: 14px;
-    &:hover {
-      background-color: white;
-    }
-    &.active {
-      background-color: white;
-      color: #77a6ff;
-    }
-  }
 }
 
 .file-window__switch {
-  width: 23rem !important;
-  gap: 10px;
+  gap: 6px;
+  height: 36px;
   font-size: 14px;
 }
 
 :global(.switch-yui-kit-item) {
   width: initial !important;
+}
+
+.file-window__filters {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.dropdown-yui-kit {
+  margin-left: 15px;
+  font-size: 14px;
 }
 </style>

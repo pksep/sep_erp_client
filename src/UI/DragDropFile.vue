@@ -1,11 +1,10 @@
 <template>
-  <YDragAndDrop @fileDropped="fileDropped" />
+  <YDragAndDrop @file-dropped="fileDropped" />
   <ModalAddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"
     @unmount="unmount"
-    :return_files="'push'"
-    :typeGetFile="props.typeGetFile"
+    :type-get-file="props.typeGetFile"
     :key="state.keyWhenModalGenerate"
   />
 </template>
@@ -50,5 +49,9 @@ watch(
 .hover_files {
   background: rgb(110, 110, 110);
   color: black;
+}
+
+:global(.dnd-yui-kit__label) {
+  cursor: pointer;
 }
 </style>

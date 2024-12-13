@@ -56,12 +56,5 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-
   // .component('Unicon', Unicon)
   .mount('#app');
-
-declare module 'vue' {
-  export interface GlobalComponents {
-    CustomScrollbar: typeof CustomScrollbar;
-  }
-}

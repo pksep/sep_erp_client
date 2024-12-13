@@ -269,7 +269,6 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -325,7 +324,6 @@ const state = reactive({
 watch(
   () => state.selectEnumStatus,
   async () => {
-    clearPaginationData();
     productStore.clearProduct();
     await updateData();
   }
@@ -334,7 +332,6 @@ watch(
 watch(
   () => state.selectEnumDeficit,
   async () => {
-    clearPaginationData();
     productStore.clearProduct();
     await updateData();
   }
@@ -349,7 +346,6 @@ const unmount_start_production = data => {
 };
 
 const keySearch = async (str: string) => {
-  clearPaginationData();
   productStore.clearProduct();
   state.searchString = str;
   await updateData();
@@ -362,7 +358,6 @@ const showInformIzdel = product => {
 };
 
 const toSetOrders = async shipments => {
-  clearPaginationData();
   state.productIds = [shipments.product_id];
   productStore.clearProduct();
   await updateData();
@@ -370,7 +365,6 @@ const toSetOrders = async shipments => {
 };
 
 const toSetOrdersAss = async work => {
-  clearPaginationData();
   productStore.clearProduct();
   state.productIds = work.product_ids;
   await updateData();
@@ -475,45 +469,11 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const clearPaginationData = () => {
-  state.page = 0;
-  state.searchString = '';
-};
-
-const clearAllProducts = async () => {
-  state.loader = true;
-  clearPaginationData();
-  state.productIds = [];
-  productStore.clearProduct();
-  await updateData();
-  state.loader = false;
-};
-
-const paginationFetch = async () => {
-  if (state.allProduct.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allProductsCount,
-    allFilesLength: state.allProduct.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-};
-
 onBeforeMount(async () => {
   state.loader = true;
+
   productStore.resetState();
-  await updateData();
+  await productStore.fetchDeficit();
 
   state.loader = false;
 });

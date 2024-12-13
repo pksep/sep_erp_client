@@ -3,11 +3,7 @@
     <h3>Сборка Склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject
-      @unmount="unmountSelectObject"
-      ref="selectObjectRef"
-      :is-show-detal="false"
-    />
+    <SelectObject @unmount="unmountSelectObject" :is-show-detal="false" />
 
     <div class="table_block">
       <ShipmentList
@@ -371,7 +367,7 @@
 
     <ModalOperationPath
       @unmount="unmountOperationPath"
-      :assembleId="state.assembleProps.id"
+      :assembleId="state.assemble_props.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
     />
@@ -395,7 +391,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
-import { onMounted, reactive, computed, onBeforeUnmount, ref } from 'vue';
+import { onMounted, reactive, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
@@ -407,7 +403,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -465,15 +460,19 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
-const shipmentListRef = ref(null);
-const selectObjectRef = ref(null);
-
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
+
+watch(
+  () => state.sort_type,
+  function (val) {
+    assembleStore.sortAssemblyType(val);
+  }
+);
 
 const unmountOperationPath = async (assemble: any): Promise<void> => {
   if (assemble?.id) {
@@ -482,28 +481,20 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
 };
 
 const unmountSelectObject = async (data: any): Promise<void> => {
-  state.cbedIds = [];
-  state.productIds = [];
-  assembleStore.clearAssemble();
-  clearPaginationData();
-
-  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
-    state.parentData = {
-      parentType: null,
-      parentId: null
-    };
-    await updateData();
-    return null;
+  if (!data) {
+    state.loader = true;
+    assembleStore.breackFIlterAssembl();
+    state.loader = false;
+    return;
   }
 
   const { select_type, obj } = data;
+
   state.loader = true;
-  shipmentListRef.value.clearFilter();
   state.parentData = {
     parentType: select_type,
     parentId: obj.id
   };
-  await updateData();
   state.loader = false;
 };
 
@@ -556,20 +547,7 @@ const getNeeds = (assembly: any): number => {
     : cbed.shipments_kolvo;
 };
 
-const keySearch = async str => {
-  state.loader = true;
-  assembleStore.clearAssemble();
-  if (state.cbedIds.length || state.productIds.length) {
-    shipmentListRef.value.clearFilter();
-  }
-
-  state.cbedIds = [];
-  state.productIds = [];
-  clearPaginationData();
-  state.searchString = str || '';
-  await updateData();
-  state.loader = false;
-};
+const keySearch = (str: string): void => assembleStore.sortAssemply(str);
 
 const showOperationLength = (obj: any): void =>
   obj?.tech_process?.operations?.length || 0;
@@ -612,48 +590,37 @@ const exportToExcel = async (): Promise<void> => {
 const moreMinNull = (num: number): number => moreMinusNum(num);
 
 const toSetOrders = async (shipments: any): Promise<void> => {
-  state.loader = true;
-  if (state.parentData.parentId) {
-    state.parentData = {
-      parentType: null,
-      parentId: null
-    };
-    await selectObjectRef.value.clearObject();
-  }
-
-  await clearAllAssemble({
-    cbed_ids: shipments.cbed_ids,
-    product_ids: [shipments.product_id]
-  });
-  state.loader = false;
-};
-
-const toSetOrdersAss = async (work: any): Promise<void> => {
-  state.loader = true;
-  if (state.parentData.parentId) {
-    state.parentData = {
-      parentType: null,
-      parentId: null
-    };
-    await selectObjectRef.value.clearObject();
-  }
-  await clearAllAssemble({
-    cbed_ids: work.cbed_ids,
-    product_ids: work.product_ids
-  });
-  state.loader = false;
+  state.cbedIds = shipments.cbed_ids;
+  state.productIds = [shipments.product_id];
+  await filterDataByParent();
 };
 
 const openIzd = (ass: any): boolean => {
   const id = ass.cbed.id;
   if (!id) return false;
   if (ass.type_izd === ActionObjectTypes.cbed) {
-    state.openCbed = id;
+    state.open_cbed = id;
     state.cbedModalKey = random(1, 999);
   } else {
-    state.parametrsProduct = id;
+    state.parametrs_product = id;
     state.productModalKey = random(1, 999);
   }
+};
+
+const filterDataByParent = async (): Promise<void> => {
+  state.loader = true;
+  await assembleStore.fetchAssemblyByParent({
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    productIds: state.productIds
+  });
+  state.loader = false;
+};
+
+const toSetOrdersAss = async (work: any): Promise<void> => {
+  state.cbedIds = work.cbed_ids;
+  state.productIds = work.product_ids;
+  await filterDataByParent();
 };
 
 const returnShipmentsDateModal = (
@@ -694,63 +661,14 @@ const openOperationPath = (assemble: any): void => {
   state.showOperationPathModal = true;
 };
 
-const updateData = async () => {
-  state.loader = true;
-  await assembleStore.fetchAssembleScladPagination({
-    page: state.currentPage,
-    parentData: state.parentData,
-    productIds: state.productIds,
-    cbedIds: state.cbedIds,
-    searchString: state.searchString
-  });
-  state.loader = false;
-};
-
-const clearPaginationData = () => {
-  state.currentPage = 0;
-  state.searchString = '';
-};
-
-const clearAllAssemble = async (data?: any): Promise<void> => {
+const clearAllAssemble = async (): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
-  state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
-  state.productIds = data?.product_ids?.length ? data.product_ids : [];
-  clearPaginationData();
-  await updateData();
+  await assembleStore.fetchAssemble();
   state.loader = false;
-};
-
-const paginationFetch = async () => {
-  if (state.getAssembles.length) {
-    state.loader = true;
-    state.currentPage += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
 };
 
 onMounted(async () => {
-  state.loader = true;
-  assembleStore.clearAssemble();
-  clearPaginationData();
-  await updateData();
-  state.loader = false;
-});
-
-onBeforeUnmount(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
   state.loader = false;
