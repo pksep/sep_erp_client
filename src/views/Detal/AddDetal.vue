@@ -377,6 +377,7 @@ const saveDetal = async () => {
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
   const res = await detalStore.createNewDetal(state.formData);
+  state.formData = new FormData();
   return routeToBaseDetal(res);
 };
 

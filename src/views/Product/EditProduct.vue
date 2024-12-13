@@ -543,7 +543,7 @@ const saveProduct = async () => {
     return;
   }
 
-  if (!state.formData) state.formData = new FormData();
+  state.formData = new FormData();
   state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);

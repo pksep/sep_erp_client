@@ -489,6 +489,7 @@ const saveDetal = async () => {
 const clearData = () => {
   setTimeout(() => {
     state.loader = false;
+    state.formData = new FormData();
     window.location.reload();
   }, 1000);
 
