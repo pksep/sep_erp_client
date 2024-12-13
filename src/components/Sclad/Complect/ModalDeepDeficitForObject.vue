@@ -667,7 +667,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   izdel: null,
-  loader: true,
+  loader: false,
 
   parametrs_detal: null,
   detalModalKey: null,
