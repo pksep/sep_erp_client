@@ -433,6 +433,7 @@ const saveProduct = async () => {
   const res = await productStore.createNewProduct(state.formData);
 
   setTimeout(() => {
+    state.formData = new FormData();
     router.push({
       path: `/product/edit/false/${res.id}`
     });

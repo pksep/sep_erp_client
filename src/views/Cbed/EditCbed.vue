@@ -511,6 +511,7 @@ const saveCbed = async () => {
   }
 
   setTimeout(() => {
+    state.formData = new FormData();
     state.loader = false;
     window.location.reload();
   }, 1000);

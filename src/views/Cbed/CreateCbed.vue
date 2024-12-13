@@ -417,6 +417,7 @@ const saveCbed = async () => {
   const res = await cbedStore.createNewCbEd(state.formData);
 
   setTimeout(() => {
+    state.formData = new FormData();
     router.push({
       path: `/cbed/edit/false/${res.id}`
     });
