@@ -107,9 +107,10 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    state.showModal = true;
     if (state.getOneInventary?.id !== parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
+    state.showModal = true;
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
   }
 };
 

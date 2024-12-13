@@ -132,10 +132,11 @@ const clickItem = async (parametrs: {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    state.showInstrument = true;
     if (state.getOneNameInstrument?.id !== parametrs.id) {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
+    state.showInstrument = true;
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
   }
 };
 

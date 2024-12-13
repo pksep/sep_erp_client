@@ -94,7 +94,6 @@ const state = reactive({
 });
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.showModal = true;
   if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.typeId =
       state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
@@ -109,6 +108,8 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.selectEntities.itemId = parametrs.id;
     if (state.equipment?.id !== parametrs.id) {
       await equipmentStore.fetchOneEquipment(parametrs.id);
+      state.showModal = true;
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
     }
   }
 };

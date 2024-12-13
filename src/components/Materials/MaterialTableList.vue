@@ -58,15 +58,10 @@
       @change="change"
       @pagination-function="paginationFunction.material"
     />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.itemFiles != null"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
     <ModalMaterialInformation
       v-if="state.showModal"
-      :id="Number(state.material.id)"
-      :key="state.keyWhenModalGenerateFileOpen"
+      :id="Number(state.material?.id)"
+      :key="state.keyModal"
     />
   </div>
 </template>
@@ -79,7 +74,6 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
@@ -96,7 +90,7 @@ const state = reactive({
   showModal: false,
   material: null,
   itemFiles: null,
-  keyWhenModalGenerateFileOpen: random(10, 999),
+  keyModal: random(10, 999),
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
@@ -250,13 +244,12 @@ const change = async (parametrs: {
     if (state.material?.id !== parametrs.id) {
       const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
-        light: true
+        light: false
       });
       const includes = await materialStore.getIncludeForMaterial({
         id: materialData.id,
         includes: ['documents', 'detals', 'cbeds', 'products', 'providers']
       });
-      state.showModal = true;
       state.material = materialData;
 
       if (state.includes) {
@@ -269,8 +262,9 @@ const change = async (parametrs: {
 
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
-        state.keyWhenModalGenerateFileOpen = random(10, 999);
       }
+      state.showModal = true;
+      state.keyModal = random(10, 999);
       emits('set', state.material, PaginationTableTypes.item);
     }
   }
