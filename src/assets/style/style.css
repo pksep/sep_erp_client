@@ -1,5 +1,18 @@
 /* @import 'v-calendar/style.css'; */
 
+#app {
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: subpixel-antialiased;
+  left: 0;
+  top: 0;
+}
+
+body {
+  margin: 0px;
+  background-color: #f8f9fd;
+}
+
 .exclamation {
   background: whitesmoke;
   border-radius: 8px;
@@ -162,14 +175,12 @@
 .link_img {
   width: 15px;
   cursor: pointer;
-
   border-radius: 4px;
   padding-bottom: 20px;
-
   outline: none;
   cursor: pointer;
   padding: 5px;
-
+  border-top: 1px solid white;
   box-shadow:
     0 2px #b2b1b1,
     0 3px #a5a5a5,
@@ -295,6 +306,10 @@ table th {
   border-radius: 3px;
 }
 
+.tooltip {
+  position: relative;
+}
+
 .tooltip .tooltiptext {
   visibility: hidden;
   background-color: #464646;
@@ -302,21 +317,10 @@ table th {
   text-align: center;
   border-radius: 3px;
   padding: 5px 5px;
-  margin: 10px;
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
   position: absolute;
   z-index: 999;
-}
-
-.tooltiptext {
-  position: absolute;
-  z-index: 999;
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 5px 5px;
-  margin: 10px;
+  left: -100%;
+  transform: translateX(-80%);
   border-left: 3px solid rgba(61, 150, 34, 0.788);
 }
 
@@ -366,6 +370,10 @@ table th {
   border: none;
 }
 
+<<<<<<< HEAD
+
+=======
+>>>>>>> redisign
 ::selection {
   background: #7c7c7c;
 }
@@ -1248,6 +1256,30 @@ textarea {
 *[npo-copy]:hover {
   color: rgba(136, 136, 0, 0.815);
   font-weight: bold;
+}
+<<<<<<< HEAD
+
+/* TODO: MOVE OR REMOVE THIS BLOCK */
+.select-small {
+  width: 98%;
+}
+.container {
+  flex-direction: column;
+  padding: 10px;
+  margin: 40px;
+  margin-left: 260px;
+  padding-top: 40px;
+}
+th {
+  border: 1px solid #d3d3d3;
+}
+td {
+  border: 1px solid #d3d3d3;
+}
+table {
+  border: 1px solid #d3d3d3;
+  border-collapse: collapse;
+  font-size: 16px;
 }
 
 .button-yui-kit {

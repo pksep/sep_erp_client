@@ -1,12 +1,12 @@
 <template>
-  <div>
+  <main>
     <h3 class="base-file__heading">База файлов</h3>
     <div class="base-file-page">
       <div>
         <FileWindow
-          @getFilesToClick="getFilesToClick"
-          @dbPushFile="dbPushFile"
-          @changeEnv="changeEnv"
+          @get-files-to-click="getFilesToClick"
+          @db-push-file="dbPushFile"
+          @change-category-filter="changeBannedFilterType"
         />
         <div>
           <div class="base-file-page__dnd">
@@ -35,31 +35,31 @@
               <YButton
                 size="small"
                 :disabled="state.isDisabled"
-                v-if="state.nowType === 'ban'"
+                v-if="state.isBanCategory === FileCategory.ban"
                 @click="changeBanned"
               >
                 <template v-slot:left-icon>
-                  <YIcon name="archive" />
+                  <YIcon name="archive" width="16" height="16" />
                 </template>
                 Вернуть из архива
               </YButton>
               <YButton
-                v-if="state.nowType !== 'ban'"
+                v-if="state.isBanCategory !== FileCategory.ban"
                 @click="changeBanned"
                 size="small"
                 :disabled="state.isDisabled"
               >
                 <template v-slot:left-icon>
-                  <YIcon name="archive" />
+                  <YIcon name="archive" width="18" height="18" />
                 </template>
-                В архив
+                Архив
               </YButton>
             </template>
           </div>
 
           <Assign
             v-if="state.showMiniModal && state.itemFiles"
-            :itemFiles="state.itemFiles"
+            :item-files="state.itemFiles"
             @unmount="exitModalAttach"
           />
         </div>
@@ -82,36 +82,38 @@
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <ModalPromptMini
-      v-if="state.promtKeys"
-      :text="'Открепить файл от всех объектов?'"
-      :key="state.promtKeys"
-      @unmount="unmount_promt"
+    <BanDialog
+      :dialogOpen="state.banDialogOpen"
+      :name="state.itemFiles?.name"
+      :actionWord="state.actionWord"
+      @ban="banned"
+      @cancel="val => (state.banDialogOpen = val)"
     />
-  </div>
+  </main>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
-import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
+import { FileCategory } from '@sep-erp-server/zod-shared';
+import BanDialog from '@/UI/BanDialog';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
   changeType: 'Изменить тип',
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
+  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF', 'PDF'],
   targetLink: null,
-  nowType: 'all',
   docFiles: [],
+  isBanCategory: '',
   isChangeFolderFile: false,
   keyWhenModalGenerate: random(10, 999),
   keyWhenModalGenerateFileOpen: random(10, 999),
@@ -120,18 +122,18 @@ const state = reactive({
   nodeTableKey: random(10, 999),
   isDisabled: true,
   showMiniModal: false,
-  promtKeys: null,
+  banDialogOpen: false,
   isUnpin: false,
+  actionWord: '',
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
-const unmount = res => {
+const unmount = (res): void => {
   if (!res) {
     state.docFiles = [];
-    state.itemFiles = null;
     state.showModalOpenFile = false;
     return 0;
   }
@@ -143,23 +145,26 @@ const unmount = res => {
   showMessage('', res.message, res.type);
 };
 
-const unmount_promt = async res => {
-  state.isUnpin = res;
+const banned = async (): void => {
+  if (state.isBanCategory === 'ban') {
+    state.isUnpin = false;
+  } else {
+    state.isUnpin = true;
+  }
+
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
     unpin: state.isUnpin
   });
 
   showMessage('', result.message, result.type);
-  state.promtKeys = false;
+  state.banDialogOpen = false;
 };
 
-const changeEnv = env => {
-  if (!env) return false;
-  state.nowType = env.nowType;
-};
+const changeBannedFilterType = (val: FileCategory | null): void =>
+  (state.isBanCategory = val);
 
-const getFilesToClick = file => {
+const getFilesToClick = (file): void => {
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     filesStore.fetchFileById(file.id).then(res => {
@@ -169,8 +174,8 @@ const getFilesToClick = file => {
   }
 };
 
-const dbPushFile = file => {
-  if (state.itemFiles) {
+const dbPushFile = (file): void => {
+  if (file) {
     state.keyWhenModalGenerateFileOpen = random(5, 999);
     state.showModalOpenFile = true;
   } else {
@@ -183,18 +188,20 @@ const dbPushFile = file => {
   }
 };
 
-const editFile = () => {
-  if (!state.itemFiles) return showMessage('', 'Для начала выберите файл', 'w');
+const editFile = (): void => {
   dbPushFile(state.itemFiles);
 };
 
-const changeBanned = () => {
-  if (!state.itemFiles) return showMessage('', 'Вы не выбрали файл', 'w');
-
-  state.promtKeys = random(1, 999);
+const changeBanned = (): void => {
+  state.banDialogOpen = !state.banDialogOpen;
+  if (state.isBanCategory == FileCategory.ban) {
+    state.actionWord = 'вернуть из архива';
+  } else {
+    state.actionWord = 'перенести в архив';
+  }
 };
 
-const exitModalAttach = () => {
+const exitModalAttach = (): void => {
   state.showMiniModal = false;
 };
 </script>
@@ -206,30 +213,35 @@ const exitModalAttach = () => {
 
 h3.base-file__heading {
   margin-bottom: 15px;
-  margin-top: 10px;
+  margin-top: 8px;
+  font-size: 18px;
 }
 
 div.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 0.5fr;
-  gap: 2.2rem;
-  width: 59.5em;
+  gap: 20px;
 }
 
 div.base-file-page__dnd {
-  height: 65px;
-  width: 59.5rem;
+  height: 64px;
+  margin-top: 10px;
+}
+
+:global(.dnd-yui-kit__label) {
+  margin: 0;
 }
 
 div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin-top: 15px;
-  gap: 20px;
+  margin-top: 10px;
+  gap: 10px;
   & button.button-yui-kit {
-    border: none;
-    height: 40px;
+    font-size: 14px;
+    padding: 11.5px 13px;
+    gap: 10px;
   }
 }
 </style>

@@ -1,102 +1,104 @@
-const parentElement = e => (e.target as HTMLElement).parentElement;
+const parentElement = (e: Event): HTMLElement => (e.target as HTMLElement).parentElement;
 
-export const accessories = ({ props, functions }) => [
+export const useAccessories = ({ entries, functions }) => [
   {
     name: 'Изделие',
-    props: props.file.products,
+    entries: entries.products,
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
-    ]
+    ],
+    clickFn: (e: Event, product: any): HTMLElement => functions.products(parentElement(e), product)
   },
   {
     name: 'Сборочная единица',
-    props: props.file.cbeds,
+    entries: entries.cbeds,
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
-    ]
+    ],
+    clickFn: (e: Event, cbed: any): HTMLElement => functions.cbeds(parentElement(e), cbed)
   },
   {
     name: 'Деталь',
-    props: props.file.detals,
+    entries: entries.detals,
     tableColumns: [
-      { title: 'Артикул', data: 'designation' },
+      { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
     ],
-    clickFn: (e, detal) => functions.detals(parentElement(e), detal)
+    clickFn: (e: Event, detal: any): HTMLElement => functions.detals(parentElement(e), detal)
   },
   {
     name: 'Материал',
-    props: props.file.materials,
+    entries: entries.materials,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Оборудование',
-    props: props.file.equipments,
+    entries: entries.equipments,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e, equipments) =>
+    clickFn: (e: Event, equipments: any): HTMLElement =>
       functions.equipments(parentElement(e), equipments)
   },
   {
     name: 'Поставщикик',
-    props: props.file.providers,
+    entries: entries.providers,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: functions.providers
+    clickFn: (e: Event): HTMLElement => functions.providers(parentElement(e))
   },
   {
     name: 'Пользователи',
-    props: props.file.users,
+    entries: entries.users,
     tableColumns: [{ title: 'Инициалы', data: 'initial' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Инструменты и оснастка',
-    props: props.file.instrument,
+    entries: entries.instrument,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Техника и Инвентарь',
-    props: props.file.inventary,
+    entries: entries.inventary,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event) => functions.tr(parentElement(e))
   },
   {
     name: 'Задачи на отгрузку',
-    props: props.file.shipments,
+    entries: entries.shipments,
     tableColumns: [
-      { title: 'Номер отгрузки', data: 'number_order' },
+      { title: 'Номер заказа', data: 'number_order' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Поставки',
-    props: props.file.deliveries,
+    entries: entries.deliveries,
     tableColumns: [
       { title: 'Номер чека', data: 'number_check' },
       { title: 'Дата отгрузки', data: 'date_shipments' }
     ],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Задачи',
-    props: props.file.issues,
+    entries: entries.issues,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Накладная',
-    props: props.file.waybills,
+    entries: entries.waybills,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   },
   {
     name: 'Покупатели',
-    props: props.file.buyers,
+    entries: entries.buyers,
     tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: e => functions.tr(parentElement(e))
+    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   }
 ];
