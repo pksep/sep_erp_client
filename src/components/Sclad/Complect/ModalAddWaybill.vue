@@ -1261,8 +1261,7 @@ const createComplectKit = async () => {
   if (res) showMessage('', 'Собрано!', 's');
   else showMessage('', 'Произошла ошибка', 'e');
 
-  await nextTick();
-  await initFetch();
+  return destroyModalF('unmount');
 };
 
 const openDetal = det => {
@@ -1419,7 +1418,7 @@ const initFetch = async () => {
   const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
   state.loader = false;
 
-  state.me_kolvo = moreMinusNum(
+  const meKolvo = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create
   );
   state.kit_collection = 0;
@@ -1429,7 +1428,9 @@ const initFetch = async () => {
       state.kit_collection += item.kolvo_collected;
     }
 
-    state.me_kolvo = moreMinusNum(state.me_kolvo - state.kit_collection);
+    state.me_kolvo = moreMinusNum(meKolvo - state.kit_collection);
+  } else {
+    state.me_kolvo = meKolvo;
   }
 
   watchCountsForComplit();

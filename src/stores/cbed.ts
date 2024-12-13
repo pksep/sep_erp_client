@@ -41,14 +41,10 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok)
-        return showMessage(
-          '',
-          'Произошла ошибка при создании сборочной единицы...',
-          'e'
-        );
 
       const result = await res.json();
+
+      if (!result?.id) return showMessage('', result.message, 'e');
 
       return result;
     },
@@ -175,15 +171,10 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
-      if (!result?.id)
-        return showMessage(
-          '',
-          'Произошла ошибка при создании сборочной единицы...',
-          'e'
-        );
+
+      if (!result?.id) return showMessage('', result.message, 'e');
 
       this.updateCbedMutation(result);
       return result;

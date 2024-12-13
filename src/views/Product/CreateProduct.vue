@@ -430,14 +430,10 @@ const saveProduct = async () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage('', 'Изделие успешно создано.', 's');
-
   const res = await productStore.createNewProduct(state.formData);
 
-  if (!res?.id)
-    return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
-
   setTimeout(() => {
+    state.formData = new FormData();
     router.push({
       path: `/product/edit/false/${res.id}`
     });

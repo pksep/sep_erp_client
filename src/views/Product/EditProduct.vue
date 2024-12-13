@@ -543,7 +543,7 @@ const saveProduct = async () => {
     return;
   }
 
-  if (!state.formData) state.formData = new FormData();
+  state.formData = new FormData();
   state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
@@ -578,19 +578,17 @@ const saveProduct = async () => {
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
-    showMessage('', 'Изделие успешно обновлена.', 's');
     await productStore.updateProduct(state.formData);
     setTimeout(() => {
       state.loader = false;
-      window.location.reload();
+      // window.location.reload();
     }, 1000);
   } else {
-    showMessage('', 'Изделие успешно создано.', 's');
     const newProduct = await productStore.createNewProduct(state.formData);
     setTimeout(async () => {
       state.loader = false;
       await router.push(`/product/edit/false/${newProduct.id}`);
-      window.location.reload();
+      // window.location.reload();
     }, 1000);
   }
 };
