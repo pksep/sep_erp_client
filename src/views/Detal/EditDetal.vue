@@ -57,10 +57,10 @@
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="3"
-              :getOneMaterial="false"
-              :allMaterial="state.materialList"
+              @unmount_material="unmountMaterial"
+              :instan-material="3"
+              :get-one-material="false"
+              :all-material="state.materialList"
             />
             <div class="btn-control" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
@@ -364,7 +364,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 
