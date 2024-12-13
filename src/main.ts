@@ -21,6 +21,7 @@ import '@fontsource-variable/inter';
 
 import 'v-calendar/style.css';
 
+// @ts-ignore
 const app = createApp(App);
 const piniaStore = createPinia();
 
@@ -46,15 +47,23 @@ app
     height: 32,
     width: 32
   })
+  // @ts-ignore
   .component('Loader', Loader)
+  // @ts-ignore
   .component('Search', Search)
+  // @ts-ignore
   .component('MiniLoader', MiniLoader)
+  // @ts-ignore
   .component('Calendar', Calendar)
   .component('DatePicker', DatePicker)
+  // @ts-ignore
   .component('FileLoader', FileLoader)
+  // @ts-ignore
   .component('QuickFilter', QuickFilter)
+  // @ts-ignore
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
+  // @ts-ignore
   .component('Pagination', Pagination)
   // .component('Unicon', Unicon)
   .mount('#app');
