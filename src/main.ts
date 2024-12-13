@@ -61,6 +61,5 @@ app
 
 declare module 'vue' {
   export interface GlobalComponents {
-    CustomScrollbar: typeof CustomScrollbar;
   }
 }

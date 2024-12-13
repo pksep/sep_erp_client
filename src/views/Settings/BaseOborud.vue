@@ -4,16 +4,16 @@
     <div class="cont">
       <PaginationTable
         ref="typeEquipmentRef"
+        title="Тип"
+        isTypeTable
         :items="state.allEquipmentType"
         :count="state.allEquipmentTypeCount"
-        :subTypeId="state.subTypeId"
-        :typeId="state.typeId"
-        :title="'Тип'"
-        :isTypeTable="true"
-        :type="'typeEquipment'"
-        @paginationfunction="equipmentStore.fetchEquipmentTypePagination"
-        @unmount_clear_items="clearEquipmentType"
-        @clickItem="clickItem"
+        :sub-type-id="state.subTypeId"
+        :type-id="state.typeId"
+        :type="PaginationTableTypes.type"
+        @pagination-function="equipmentStore.fetchEquipmentTypePagination"
+        @unmount-clear-items="clearEquipmentType"
+        @change="clickItem"
       />
 
       <div class="btn-control" v-if="state.hasAcess">
@@ -29,15 +29,15 @@
     <div class="cont">
       <PaginationTable
         ref="subtypeEquipmentRef"
+        title="Подтип"
         :items="state.allEquipmentSubtype"
         :count="state.allEquipmentSubtypeCount"
-        :subTypeId="state.subTypeId"
-        :typeId="state.typeId"
-        :title="'Подтип'"
-        :type="'subtypeEquipment'"
-        @paginationfunction="equipmentStore.fetchEquipmentSubypePagination"
-        @unmount_clear_items="clearEquipmentSubtype"
-        @clickItem="clickItem"
+        :sub-type-id="state.subTypeId"
+        :type-id="state.typeId"
+        :type="PaginationTableTypes.subtype"
+        @pagination-function="equipmentStore.fetchEquipmentSubypePagination"
+        @unmount-clear-items="clearEquipmentSubtype"
+        @change="clickItem"
       />
       <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-add btn-small" @click="create('PODTYPE')">
@@ -65,6 +65,7 @@ import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment'
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
 import PaginationTable from '@/UI/PaginationTable';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -91,12 +92,11 @@ const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
-  console.log('res', res);
 
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       await equipmentStore.updateEquipmentType({
-        id: state.equipmentType.id,
+        id: state.typeId,
         name: res.name
       });
     if (res.action == 'create')
@@ -108,42 +108,45 @@ const unmount = async res => {
       if (!state.equipmentType) return 0;
       await equipmentStore.createEquipmentPT({
         name: res.name,
-        parentId: state.equipmentType.id
+        parentId: state.typeId
       });
     }
     if (res.action == 'edit') {
       await equipmentStore.updateEquipmentPType({
-        id: state.equipmentSubtype.id,
+        id: state.subTypeId,
         name: res.name
       });
     }
   }
 };
 
-const clickItem = async (equipment, type) => {
+const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
-  if (type === 'typeEquipment') {
-    if (state.typeId === equipment.id) {
+  if (parametrs.type === PaginationTableTypes.type) {
+    if (state.typeId === parametrs.id) {
       state.typeId = null;
-      state.subTypeId = null;
-      subtypeEquipmentRef.value.clearFilters();
-      state.loader = false;
-      return;
+      state.equipmentType = null;
+    } else {
+      state.typeId = parametrs.id;
+      state.equipmentType = await equipmentStore.getOneEquipmentType(
+        state.typeId
+      );
     }
-    state.equipmentType = equipment;
+    subtypeEquipmentRef.value.clearFilters();
     state.subTypeId = null;
-    state.typeId = equipment.id;
   }
 
-  if (type === 'subtypeEquipment') {
-    if (state.subTypeId === equipment.id) {
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    if (state.subTypeId === parametrs.id) {
       state.subTypeId = null;
-      state.loader = false;
-      return;
+      state.equipmentSubtype = null;
+    } else {
+      state.subTypeId = parametrs.id;
+      state.equipmentSubtype = await equipmentStore.getOneEquipmentPType(
+        state.subTypeId
+      );
     }
-    state.equipmentSubtype = equipment;
-    state.subTypeId = equipment.id;
   }
 
   state.loader = false;
@@ -167,7 +170,7 @@ const create = (equipment, type = 'create') => {
   state.showIs = true;
 };
 
-const edit = (equipment, type = 'edit') => {
+const edit = async (equipment, type = 'edit') => {
   if (equipment == 'TYPE') {
     if (!state.equipmentType) return 0;
     state.parametrs = {
@@ -179,7 +182,6 @@ const edit = (equipment, type = 'edit') => {
 
   if (equipment == 'PODTYPE') {
     if (!state.equipmentSubtype) return 0;
-
     state.parametrs = {
       equipment,
       type,
@@ -193,10 +195,10 @@ const edit = (equipment, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == 'TYPE' && state.equipmentType)
-    await equipmentStore.removeEquipmentType(state.equipmentType.id);
-  if (type == 'PODTYPE' && state.equipmentSubtype)
-    await equipmentStore.removeEquipmentPType(state.equipmentSubtype.id);
+  if (type == 'TYPE' && state.typeId)
+    await equipmentStore.removeEquipmentType(state.typeId);
+  if (type == 'PODTYPE' && state.subTypeId)
+    await equipmentStore.removeEquipmentPType(state.subTypeId);
 };
 
 onMounted(async () => {

@@ -1,6 +1,7 @@
 import Req from '@/utils/req';
 import { sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 
 export const useEquipmentStore = defineStore('equipment', {
   state: () => ({
@@ -33,6 +34,7 @@ export const useEquipmentStore = defineStore('equipment', {
   },
   actions: {
     async fetchEquipmentTypePagination(data) {
+      data.page--;
       const res = await Req(`api/equipment/pagination/type`, {
         method: 'post',
         headers: {
@@ -44,9 +46,14 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllEquipmentTypePagination(result);
+      if (data.page === 0) {
+        this.setAllEquipmentTypePagination(result);
+      } else {
+        this.pushAllEquipmentTypePagination(result);
+      }
     },
-    async fetchEquipmentSubypePagination(data) {
+    async fetchEquipmentSubtypePagination(data) {
+      data.page--;
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -58,7 +65,11 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllEquipmentSubtypePagination(result);
+      if (data.page === 0) {
+        this.setAllEquipmentSubtypePagination(result);
+      } else {
+        this.pushAllEquipmentSubtypePagination(result);
+      }
     },
 
     async checkNameUniq(name: string) {
@@ -77,6 +88,7 @@ export const useEquipmentStore = defineStore('equipment', {
     },
 
     async fetchEquipmentPagination(data) {
+      data.page--;
       const res = await Req(`api/equipment/pagination/equipment`, {
         method: 'post',
         headers: {
@@ -88,7 +100,12 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      this.pushAllEquipmentPagination(result);
+      if (data.page === 0) {
+        this.setAllEquipmentPagination(result);
+        this.addOneEquipment(null);
+      } else {
+        this.pushAllEquipmentPagination(result);
+      }
     },
     async fetchAllEquipmentType() {
       const res = await Req(`api/equipment`);
@@ -176,10 +193,19 @@ export const useEquipmentStore = defineStore('equipment', {
       this.updateEquipmentPType(result);
       this.fetchAllEquipmentType();
     },
-    async getOneEquipmentPType(id) {
+    async getOneEquipmentPType(id: number) {
       const res = await Req(`api/equipment/pt/${id}`);
+      if (!res.ok) return false;
       const result = await res.json();
+
       this.allEquipments(result);
+      return result;
+    },
+    async getOneEquipmentType(id: number) {
+      const res = await Req(`api/equipment/type/${id}`);
+      if (!res.ok) return false;
+      const result = await res.json();
+      return result;
     },
     async getAllEquipmentPType() {
       const res = await Req(`api/equipment/pt/`);
@@ -237,11 +263,20 @@ export const useEquipmentStore = defineStore('equipment', {
       return result;
     },
     async banEquipment(id) {
-      await Req(`api/equipment/ban/${id}`, {
+      const res = await Req(`api/equipment/ban/${id}`, {
         method: 'delete'
       });
+      if (!res.ok) {
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
     },
 
     async attachFileToEquipment(data) {
@@ -266,15 +301,24 @@ export const useEquipmentStore = defineStore('equipment', {
     },
     pushAllEquipmentPagination(data) {
       this._equipments = this._equipments.concat(data.rows);
-      this._equipmentsCount = data.rows.length ? data.count : 0;
     },
     pushAllEquipmentTypePagination(data) {
       this._equipmentType = this._equipmentType.concat(data.rows);
-      this._equipmentTypeCount = data.rows.length ? data.count : 0;
     },
     pushAllEquipmentSubtypePagination(data) {
       this._equipmentSubtype = this._equipmentSubtype.concat(data.rows);
-      this._equipmentSubtypeCount = data.rows.length ? data.count : 0;
+    },
+    setAllEquipmentPagination(data) {
+      this._equipments = data.rows;
+      this._equipmentsCount = data.count;
+    },
+    setAllEquipmentTypePagination(data) {
+      this._equipmentType = data.rows;
+      this._equipmentTypeCount = data.count;
+    },
+    setAllEquipmentSubtypePagination(data) {
+      this._equipmentSubtype = data.rows;
+      this._equipmentSubtypeCount = data.count;
     },
     hideEquipment(id) {
       this._equipments = this._equipments.filter(eq => eq.id != id);

@@ -96,7 +96,8 @@ table.table-yui-kit th.table-yui-kit__th {
 .warning-block {
   float: right;
   color: #ffb833;
-  margin: 0 8px;
+  margin: -2px 2px;
+  height: 20px;
   vertical-align: middle;
 
   &:hover {
