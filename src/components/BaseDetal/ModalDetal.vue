@@ -69,9 +69,9 @@
           <div
             class="short-information__characteristic short-information__characteristic_har"
           >
-            <span class="short-information__characteristic-title"
-              >Масса(кг):</span
-            >
+            <span class="short-information__characteristic-title">
+              Масса (кг)
+            </span>
             <span class="short-information__characteristic-items">
               {{ state.getOneSelectDetal.characteristic[0].znach }}
             </span>
@@ -80,7 +80,7 @@
             class="short-information__characteristic short-information__characteristic_har"
           >
             <span class="short-information__characteristic-title">
-              Материал:
+              Материал
             </span>
             <span class="short-information__characteristic-items">
               {{ state.mat_zag ? state.mat_zag.name : '' }}
@@ -90,8 +90,8 @@
             class="short-information__characteristic short-information__characteristic_har"
           >
             <span class="short-information__characteristic-title">
-              Масса заготовки(кг):</span
-            >
+              Масса заготовки (кг)
+            </span>
             <span class="short-information__characteristic-items">
               {{ state.getCharacteristics.mass }}
             </span>
@@ -103,21 +103,11 @@
             <div
               class="short-information__characteristic-title short-information__characteristic-title_table"
             >
-              Характеристики заготовки:
+              Характеристики заготовки
             </div>
             <div class="short-information__characteristic-table">
               <TableZag :characteristics="state.getCharacteristics" />
             </div>
-          </div>
-          <div
-            class="short-information__characteristic short-information__characteristic_har"
-          >
-            <span class="short-information__characteristic-title">
-              Норма времени изготовления общая(н.ч.):</span
-            >
-            <span class="short-information__characteristic-items">
-              {{ state.generateTime }}</span
-            >
           </div>
         </div>
       </div>
