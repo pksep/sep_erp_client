@@ -129,10 +129,11 @@ const checkExtenstion = (name: string): boolean =>
 
 const setDocs = (doc, val: boolean): void => {
   state.checked[doc.id] = val;
-  if (state.checked[doc.id]) {
-    state.itemFiles = state.whiteDocuments.filter(dc => dc.id === doc.id);
-  } else {
-    state.itemFiles = state.whiteDocuments.filter(dc => dc.id != doc.id);
+  state.itemFiles = [];
+  for (const [id, val] of Object.entries(state.checked)) {
+    if (val) {
+      state.itemFiles.push(state.whiteDocuments.filter(dc => dc.id == id)[0]);
+    }
   }
 };
 
