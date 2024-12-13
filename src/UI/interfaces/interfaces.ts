@@ -1,3 +1,24 @@
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+
+type listItem = {
+  id: number;
+  name: string;
+  designation: string;
+  quantity: number;
+  units: number;
+};
+
+export interface IBasePaginationTableProps {
+  type: string;
+  width?: string;
+  itemsLength?: number;
+  isShowResponsibleFilter?: boolean;
+  totalItemsCount?: number;
+  withOperationsItemsCount?: number;
+  listCbed?: listItem[];
+  listDetal?: listItem[];
+}
+
 export interface ICheckboxProps {
   defaultValue?: boolean;
   item?: any;
@@ -61,6 +82,7 @@ export interface IPaginationTableProps {
   type?: string;
   title?: string;
   width?: number;
+  height?: number;
   attention?: boolean;
   isTypeTable?: boolean;
   isMainTable?: boolean;
@@ -69,6 +91,8 @@ export interface IPaginationTableProps {
   instans?: number;
   subTypeId?: number | null;
   typeId?: number | null;
+  itemId?: number | null;
+  filterParams?: IFilterBaseDetal;
 }
 
 export interface IQuickFilterProps {
@@ -86,7 +110,10 @@ export interface ISelectObjectProps {
 }
 
 export interface IBanDialogProps {
-    dialogOpen: boolean;
-    name?: string;
-    actionWord?: string;
+  dialogOpen: boolean;
+  name?: string;
+}
+
+export interface IFilterProps {
+  disableSortByOwn?: boolean;
 }

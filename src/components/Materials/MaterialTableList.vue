@@ -1,116 +1,125 @@
 <template>
-  <div>
-    <div class="type-issue">
-      <span
-        ref="all"
-        :class="{ active: !state.instansLet }"
-        @click="e => instansMaterial(0, e.target)"
-        >Все</span
-      >
-      <span
-        :class="{ active: state.instansLet === InstansMaterial.parts }"
-        @click="e => instansMaterial(InstansMaterial.parts, e.target)"
-        >Материалы для деталей</span
-      >
-      <span
-        :class="{ active: state.instansLet === InstansMaterial.purchased }"
-        @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
-        >Покупные детали</span
-      >
-      <span
-        :class="{ active: state.instansLet === InstansMaterial.consumable }"
-        @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
-        >Расходные материалы</span
-      >
-    </div>
-    <div class="nav-base-file-page">
-      <TableMaterial
-        :items="state.allTypeMaterials"
-        :count="state.getMaterialTypesCount"
-        :subtypeMaterialId="state.subtypeMaterialId"
-        :typeMaterialId="state.typeMaterialId"
-        :instans="state.instansLet"
-        :pagination_req="'fetchAllTypeMaterialPagination'"
-        :title="
-          state.instansLet != 0 && state.instansLet != 1
-            ? 'Тип (Категория)'
-            : 'Тип (Тип профиля заготовки)'
-        "
-        :type="'typeMaterial'"
-        @unmount_clear_items="clearTypeMaterial"
-        @clickMat="clickMat"
-      />
-      <TableMaterial
-        ref="selectedSubtypeypeMaterialTable"
-        :items="state.allSubTypeMaterial"
-        :count="state.getSubtypeMaterialsCount"
-        :pagination_req="'fetchAllSubtypeMaterialPagination'"
-        :subtypeMaterialId="state.subtypeMaterialId"
-        :typeMaterialId="state.typeMaterialId"
-        :instans="state.instansLet"
-        :title="
-          state.instansLet != 0 && state.instansLet != 1
-            ? 'Подтип (Материал)'
-            : 'Подтип (Материал заготовки)'
-        "
-        :type="'subtypeMaterial'"
-        @clickMat="clickMat"
-        @unmount_clear_items="clearSubtypeMaterial"
-      />
-      <TableMaterial
-        ref="selectedMaterialTable"
-        :items="state.getAllMaterials"
-        :title="'Наименование (Марка / типоразмер)'"
-        :type="'material'"
-        :subtypeMaterialId="state.subtypeMaterialId"
-        :typeMaterialId="state.typeMaterialId"
-        :attention="true"
-        :pagination_req="'fetchGetAllMaterialsPagination'"
-        :count="state.getAllMaterialsCount"
-        :hide_filter_responsibil="true"
-        :instans="state.instansLet"
-        @unmount_clear_items="clearMaterial"
-        @clickMat="clickMat"
-        @dbClickMat="
-          () => {
-            emit('unmount_db_click');
-          }
-        "
-      />
-    </div>
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <div class="switch">
+    <YSwitch
+      class="switch__block"
+      :items="state.materialCategory"
+      @change="({ value }) => instansMaterial(value)"
+    />
+  </div>
+  <div class="tables">
+    <PaginationTable
+      :type="PaginationTableTypes.type"
+      :title="
+        state.instansLet != 0 && state.instansLet != 1
+          ? 'Тип (Категория)'
+          : 'Тип (Тип профиля заготовки)'
+      "
+      :instans="state.instansLet"
+      :count="state.getMaterialTypesCount"
+      :filter-params="state.filterParams"
+      :items="state.allTypeMaterials"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.materialId"
+      @unmount-clear-items="clearTypeMaterial"
+      @pagination-function="paginationFunction.type"
+      @change="change"
+    />
+    <PaginationTable
+      :type="PaginationTableTypes.subtype"
+      :items="state.allSubTypeMaterial"
+      :count="state.getSubtypeMaterialsCount"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :filter-params="state.filterParams"
+      :item-id="state.selectEntities.materialId"
+      :instans="state.instansLet"
+      :title="
+        state.instansLet != 0 && state.instansLet != 1
+          ? 'Подтип (Материал)'
+          : 'Подтип (Материал заготовки)'
+      "
+      @change="change"
+      @pagination-function="paginationFunction.subType"
+      @unmount-clear-items="clearSubtypeMaterial"
+    />
+    <PaginationTable
+      title="Наименование (Марка / типоразмер)"
+      :type="PaginationTableTypes.item"
+      :items="state.getAllMaterials"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.materialId"
+      :filter-params="state.filterParams"
+      :count="state.getAllMaterialsCount"
+      :instans="state.instansLet"
+      @unmount-clear-items="clearMaterial"
+      @change="change"
+      @pagination-function="paginationFunction.material"
+    />
+    <ModalOpenFile
+      :parametrs="state.itemFiles"
+      v-if="state.itemFiles != null"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
     <ModalMaterialInformation
       v-if="state.showModal"
       :id="Number(state.material.id)"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, onMounted, reactive, ref } from 'vue';
-import TableMaterial from '@/components/Materials/TableMaterial';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
+import Filter from '@/UI/Filter';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import PaginationTable from '@/UI/PaginationTable';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const materialStore = useMaterialStore();
 
 const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   defaultInstans: 0
 });
-const emit = defineEmits(['set_material', 'unmount_db_click']);
+
+const emits = defineEmits(['set', 'unmountDbClick', 'click']);
 
 const state = reactive({
   instansLet: props.defaultInstans,
-  loader: false,
   showModal: false,
   material: null,
   itemFiles: null,
-  subtypeMaterialId: null,
-  typeMaterialId: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
+  activated: false,
+  materialCategory: [
+    'Все',
+    'Материалы для деталей',
+    'Покупные детали',
+    'Расходные материалы'
+  ],
+  unmountPagination: {
+    type: null,
+    subType: null,
+    material: null
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    materialId: null
+  },
+  selectTypeEntity: null,
 
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
@@ -121,29 +130,17 @@ const state = reactive({
     () => materialStore.getSubtypeMaterialsCount
   )
 });
-const selectedMaterialTable = ref(null);
-const selectedSubtypeypeMaterialTable = ref(null);
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
+
 /**
  * Меняем инстанс и изменяем выбранный материал
- * @param instans: InstansMaterial
- * @param spanRef
  */
-const instansMaterial = (instans: InstansMaterial, spanRef) => {
-  const spans = document.querySelectorAll('.type-issue span');
-  let activeSpan = null;
-  spans.forEach(span => {
-    if (span.classList.contains('active')) {
-      activeSpan = span;
-      activeSpan.classList.remove('active');
-    }
-  });
-
-  spanRef.classList.add('active');
-  activeSpan = spanRef;
-  state.typeMaterialId = null;
-  state.subtypeMaterialId = null;
+const instansMaterial = (instans: InstansMaterial) => {
+  state.selectEntities.typeId = null;
+  state.selectEntities.subTypeId = null;
   state.material = null;
-  state.instansLet = instans;
+  state.instansLet = state.materialCategory.indexOf(instans);
 };
 
 const clearSubtypeMaterial = () => {
@@ -158,42 +155,101 @@ const clearTypeMaterial = () => {
   materialStore.clearTypeMaterial();
 };
 
+const updateDataFetch = async (data, fn) =>
+  useFilterFetch(data, fn, state.filterParams, [
+    'filterByAttention',
+    'filterByTime',
+    'filterByOwn'
+  ]);
+
+const updateFunction = {
+  type: type => {
+    updateDataFetch(type, {
+      fetch: async parametrs =>
+        await materialStore.fetchAllTypeMaterialPagination(parametrs)
+    });
+  },
+  subType: subType =>
+    updateDataFetch(subType, {
+      fetch: async parametrs =>
+        await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
+    }),
+  material: material =>
+    updateDataFetch(material, {
+      fetch: async parametrs =>
+        await materialStore.fetchGetAllMaterialsPagination(parametrs)
+    })
+};
+
+watch(
+  () => state.filterParams,
+  () => {
+    clearTypeMaterial();
+    clearSubtypeMaterial();
+    clearMaterial();
+    for (const key of Object.keys(state.unmountPagination)) {
+      if (updateFunction[key] !== undefined) {
+        updateFunction[key](state.unmountPagination[key]);
+      }
+    }
+  },
+  { deep: true }
+);
+
+const paginationFunction = {
+  type: data => {
+    state.unmountPagination.type = data;
+    updateFunction.type(state.unmountPagination.type);
+  },
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateFunction.subType(state.unmountPagination.subType);
+  },
+  material: data => {
+    state.unmountPagination.material = data;
+    updateFunction.material(state.unmountPagination.material);
+  }
+};
+
 /**
  * взаимодействуем с выбранным материалом при клике
- * @param {*} mat
- * @param {*} type
  */
-const clickMat = async (mat, type) => {
-  state.loader = true;
 
-  if (type === 'typeMaterial') {
-    if (state.typeMaterialId === mat.id) {
-      state.typeMaterialId = null;
-      state.subtypeMaterialId = null;
-      selectedMaterialTable.value.clearFilters();
-      selectedSubtypeypeMaterialTable.value.clearFilters();
-      state.loader = false;
-      return;
+const change = async (parametrs: {
+  id: number;
+  type: string;
+  active: boolean;
+}) => {
+  if (parametrs.type === PaginationTableTypes.type) {
+    if (
+      state.selectEntities.typeId === parametrs.id &&
+      !state.selectEntities.subTypeId
+    ) {
+      state.selectEntities.typeId = null;
+    } else {
+      state.selectEntities.typeId = parametrs.id;
     }
-    state.subtypeMaterialId = null;
-    state.typeMaterialId = mat.id;
+    state.selectEntities.subTypeId = null;
+    state.selectEntities.materialId = null;
+    emits('set', state.selectEntities.typeId, PaginationTableTypes.type);
   }
-
-  if (type === 'subtypeMaterial') {
-    if (state.subtypeMaterialId === mat.id) {
-      state.subtypeMaterialId = null;
-      selectedMaterialTable.value.clearFilters();
-      state.loader = false;
-      return;
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    if (
+      state.selectEntities.subTypeId === parametrs.id &&
+      !state.selectEntities.materialId
+    ) {
+      state.selectEntities.subTypeId = null;
+    } else {
+      state.selectEntities.subTypeId = parametrs.id;
     }
-    state.subtypeMaterialId = mat.id;
+    state.selectEntities.materialId = null;
+    emits('set', state.selectEntities.subTypeId, PaginationTableTypes.subtype);
   }
-
-  if (type === 'material') {
-    if (state.material?.id !== mat.id) {
-      state.material = mat;
+  if (parametrs.type === PaginationTableTypes.item) {
+    state.selectEntities.materialId = parametrs.id;
+    if (state.material?.id !== parametrs.id) {
       const materialData = await materialStore.fetchGetOneMaterial({
-        id: mat.id,
+        id: parametrs.id,
         light: true
       });
       const includes = await materialStore.getIncludeForMaterial({
@@ -203,7 +259,7 @@ const clickMat = async (mat, type) => {
       state.showModal = true;
       state.material = materialData;
 
-      if (includes) {
+      if (state.includes) {
         state.material.documents = includes.documents;
         state.material.detals = includes.detals;
         state.material.cbeds = includes.cbeds;
@@ -213,24 +269,32 @@ const clickMat = async (mat, type) => {
 
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
+        state.keyWhenModalGenerateFileOpen = random(10, 999);
       }
-      state.keyWhenModalGenerateFileOpen = random(10, 999);
-      emit('set_material', state.material);
+      emits('set', state.material, PaginationTableTypes.item);
     }
   }
-
-  state.loader = false;
 };
 
 onMounted(async () => {
-  state.loader = true;
   materialStore.clearCascheMaterial();
-  state.loader = false;
 });
 </script>
 
 <style scoped>
-.nav-base-file-page {
+.switch {
   display: flex;
+  margin-top: 15px;
+  & .switch__block {
+    gap: 6px;
+  }
+}
+
+.tables {
+  display: grid;
+  margin-top: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  justify-content: start;
+  gap: 10px;
 }
 </style>

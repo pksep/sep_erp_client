@@ -1,48 +1,68 @@
 <template>
-  <h3>База Оборудования</h3>
-  <div class="main_content">
-    <div class="body_table">
-      <TableEquipmentList />
-      <div
-        class="btn-control btn-control-eq-w"
-        style="margin-top: 10px"
-        v-if="state.hasAcess"
+  <main>
+    <h3>База Оборудования</h3>
+    <TableEquipmentList />
+    <div class="action-btns" v-if="state.hasAcess">
+      <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать
+      </YButton>
+      <YButton
+        size="small"
+        :disabled="!state.equipment"
+        @click="
+          $router.push({ path: `/equipment/edit/true/${state.equipment.id}` })
+        "
       >
-        <button
-          class="btn-small btn-add"
-          @click="$router.push({ path: '/equipment/add' })"
-        >
-          Создать
-        </button>
-        <button class="btn-small btn-add" @click="copyEquipment">
-          Создать копированием
-        </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
-      </div>
-      <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
-      </div>
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать копированием
+      </YButton>
+      <YButton
+        size="small"
+        :disabled="!state.equipment"
+        @click="
+          $router.push({ path: `/equipment/edit/false/${state.equipment.id}` })
+        "
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+      <YButton size="small" :disabled="!state.equipment" @click="openBan">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
     </div>
-  </div>
+  </main>
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="state.equipment?.name"
+    @ban="banned"
+  />
 </template>
 
 <script setup lang="ts">
-import { isEmpty, random } from 'lodash';
 import { computed, reactive } from 'vue';
-import { useRouter } from 'vue-router';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
+import BanDialog from '@/UI/BanDialog';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
-const router = useRouter();
 const state = reactive({
   loader: false,
   itemFiles: null,
   showFile: false,
   showProviders: false,
-  keyProvidersModal: random(1, 999),
+  banDialogOpen: false,
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -52,46 +72,32 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth)
 });
 
-const edit = () => {
-  if (isEmpty(state.equipment)) return 0;
-  router.push({ path: `/equipment/edit/false/${state.equipment.id}` });
+const openBan = (): void => {
+  state.banDialogOpen = !state.banDialogOpen;
 };
 
-const copyEquipment = () => {
-  if (isEmpty(state.equipment)) return 0;
-  router.push({ path: `/equipment/edit/true/${state.equipment.id}` });
-};
-
-const banned = async () => {
-  if (isEmpty(state.equipment)) return 0;
+const banned = async (): Promise<void> => {
+  if (!state.equipment) return;
   await equipmentStore.banEquipment(state.equipment.id);
+  state.banDialogOpen = false;
 };
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
+main {
+  display: grid;
 }
 
-.main_content {
-  width: 1600px;
+h3 {
+  font-size: 18px;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.action-btns {
+  margin-top: 10px;
   display: flex;
-  flex-direction: row;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-eq-w {
-  width: 1100px;
+  justify-content: end;
+  gap: 10px;
 }
 </style>

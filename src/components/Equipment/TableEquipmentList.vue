@@ -1,69 +1,77 @@
 <template>
-  <div class="main_content">
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <div class="tables">
     <PaginationTable
-      ref="typeEquipmentRef"
+      :type="PaginationTableTypes.type"
       :items="state.allEquipmentType"
       :count="state.allEquipmentTypeCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Тип'"
-      :isTypeTable="true"
-      :type="'typeEquipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentTypePagination"
-      @unmount_clear_items="clearEquipmentType"
-      @clickItem="clickItem"
-    />
-    <PaginationTable
-      ref="subtypeEquipmentRef"
-      :items="state.allEquipmentSubtype"
-      :count="state.allEquipmentSubtypeCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Подтип'"
-      :type="'subtypeEquipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentSubypePagination"
-      @unmount_clear_items="clearEquipmentSubtype"
-      @clickItem="clickItem"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filter-params="state.filterParams"
+      @pagination-function="paginationFunction.type"
+      title="Тип"
+      @unmount-clear-items="clearEquipmentType"
+      @change="clickItem"
     />
 
     <PaginationTable
-      :attention="true"
-      ref="equipmentRef"
+      :type="PaginationTableTypes.subtype"
+      :items="state.allEquipmentSubtype"
+      :count="state.allEquipmentSubtypeCount"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filter-params="state.filterParams"
+      @pagination-function="paginationFunction.subType"
+      title="Подтип"
+      @unmount-clear-items="clearEquipmentSubtype"
+      @change="clickItem"
+    />
+
+    <PaginationTable
+      :type="PaginationTableTypes.item"
       :items="state.allEquipment"
       :count="state.allEquipmentCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :isMainTable="true"
-      :title="'Наименование (Марка / типоразмер)'"
-      :type="'equipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentPagination"
-      @unmount_clear_items="clearEquipment"
-      @clickItem="clickItem"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filter-params="state.filterParams"
+      @pagination-function="paginationFunction.equipment"
+      title="Наименование (Марка/Типоразмер)"
+      @unmount-clear-items="clearEquipment"
+      @change="clickItem"
     />
     <ModalInformation
       v-if="state.showModal"
       :id="state.equipment?.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
-
-    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
 import ModalInformation from '@/components/Equipment/ModalInformation';
 import { useEquipmentStore } from '@/stores/equipment';
+import Filter from '@/UI/Filter';
+import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const equipmentStore = useEquipmentStore();
 
 const state = reactive({
-  loader: false,
   typeId: null,
   subTypeId: null,
   showModal: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
+  isDisabled: true,
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipment: computed(() => equipmentStore.allEquipment),
@@ -72,47 +80,37 @@ const state = reactive({
     () => equipmentStore.allEquipmentSubtypeCount
   ),
   allEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
-  equipment: computed(() => equipmentStore.equipment)
+  equipment: computed(() => equipmentStore.equipment),
+  unmountPagination: {
+    type: null,
+    subType: null,
+    equipment: null
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    itemId: null
+  }
 });
-const equipmentRef = ref(null);
-const subtypeEquipmentRef = ref(null);
-const typeEquipmentRef = ref(null);
 
-const clickItem = async (equipment, type) => {
-  state.loader = true;
-
+const clickItem = async (parametrs: { id: number; type: string }) => {
   state.showModal = true;
-  if (type === 'typeEquipment') {
-    if (state.typeId === equipment.id) {
-      state.typeId = null;
-      state.subTypeId = null;
-      equipmentRef.value.clearFilters();
-      subtypeEquipmentRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = null;
-    state.typeId = equipment.id;
+  if (parametrs.type === PaginationTableTypes.type) {
+    state.selectEntities.typeId =
+      state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
   }
 
-  if (type === 'subtypeEquipment') {
-    if (state.subTypeId === equipment.id) {
-      state.subTypeId = null;
-      equipmentRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = equipment.id;
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    state.selectEntities.subTypeId =
+      state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
   }
 
-  if (type === 'equipment') {
-    if (state.equipment?.id !== equipment.id) {
-      await equipmentStore.fetchOneEquipment(equipment.id);
-      state.keyWhenModalGenerateFileOpen = random(10, 999);
+  if (parametrs.type === PaginationTableTypes.item) {
+    state.selectEntities.itemId = parametrs.id;
+    if (state.equipment?.id !== parametrs.id) {
+      await equipmentStore.fetchOneEquipment(parametrs.id);
     }
-    state.loader = false;
   }
-  state.loader = false;
 };
 
 const clearEquipmentType = () => {
@@ -124,32 +122,65 @@ const clearEquipmentSubtype = () => {
 const clearEquipment = () => {
   equipmentStore.clearEquipment();
 };
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
+
+watch(
+  () => state.filterParams,
+  () => {
+    clearEquipmentType();
+    clearEquipmentSubtype();
+    clearEquipment();
+    updateFunction.type(state.unmountPagination.type);
+    updateFunction.subType(state.unmountPagination.subType);
+    updateFunction.equipment(state.unmountPagination.equipment);
+  },
+  { deep: true }
+);
+
+const updateDataFetch = async (data, fn) =>
+  await useFilterFetch(data, fn, state.filterParams);
+
+const updateFunction = {
+  type: type =>
+    updateDataFetch(type, {
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentTypePagination(parametrs)
+    }),
+  subType: subType =>
+    updateDataFetch(subType, {
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentSubtypePagination(parametrs)
+    }),
+  equipment: equipment =>
+    updateDataFetch(equipment, {
+      fetch: async parametrs =>
+        await equipmentStore.fetchEquipmentPagination(parametrs)
+    })
+};
+
+const paginationFunction = {
+  type: data => {
+    state.unmountPagination.type = data;
+    updateFunction.type(state.unmountPagination.type);
+  },
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateFunction.subType(state.unmountPagination.subType);
+  },
+  equipment: data => {
+    state.unmountPagination.equipment = data;
+    updateFunction.equipment(state.unmountPagination.equipment);
+  }
+};
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
-}
-
-.main_content {
-  width: 1600px;
-  display: flex;
-  flex-direction: row;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
+.tables {
+  display: grid;
+  margin-top: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  justify-content: start;
+  gap: 10px;
 }
 </style>

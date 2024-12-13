@@ -9,12 +9,12 @@
           :count="state.getTypeInventaryCount"
           :subTypeId="state.subTypeId"
           :typeId="state.typeId"
-          :title="'Тип'"
-          :isTypeTable="true"
-          :type="'typeInventary'"
-          @paginationfunction="inventaryStore.fetchInventaryTypePagination"
-          @unmount_clear_items="clearInventaryType"
-          @clickItem="clickItem"
+          title="Тип"
+          isTypeTable
+          :type="PaginationTableTypes.type"
+          @pagination-function="inventaryStore.fetchInventaryTypePagination"
+          @unmount-clear-items="clearInventaryType"
+          @change="clickItem"
         />
       </div>
       <div class="btn-control">
@@ -32,18 +32,18 @@
       </div>
     </div>
     <div class="cont">
-      <div class="cont scroll-table scrolls-type-490">
+      <div class="cont scroll-table scrolls-type-490 ml-10">
         <PaginationTable
           ref="subtypeInventaryRef"
+          title="Подтип"
           :items="state.getSubtypeInventary"
           :count="state.getSubtypeInventaryCount"
           :subTypeId="state.subTypeId"
           :typeId="state.typeId"
-          :title="'Подтип'"
-          :type="'subtypeInventary'"
-          @paginationfunction="inventaryStore.fetchInventarySubypePagination"
-          @unmount_clear_items="clearInventarySubtype"
-          @clickItem="clickItem"
+          :type="PaginationTableTypes.subtype"
+          @pagination-function="inventaryStore.fetchInventarySubypePagination"
+          @unmount-clear-items="clearInventarySubtype"
+          @change="clickItem"
         />
       </div>
       <div class="btn-control" v-if="state.hasAcess">
@@ -72,6 +72,7 @@ import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInventaryStore } from '@/stores/inventary';
 import PaginationTable from '@/UI/PaginationTable';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
@@ -107,7 +108,7 @@ const unmount = res => {
   if (res.type == 'TYPE') {
     if (res.action == 'edit')
       inventaryStore.updateNewTInventary({
-        id: state.inventaryType.id,
+        id: state.typeId,
         name: res.name
       });
     if (res.action == 'create')
@@ -122,40 +123,42 @@ const unmount = res => {
 
       inventaryStore.addNewPTInventary({
         name: res.name,
-        inventary_type_id: state.inventaryType.id
+        inventary_type_id: state.typeId
       });
     }
     if (res.action == 'edit')
       inventaryStore.updatePTInventary({
-        id: state.inventarySubtype.id,
+        id: state.subTypeId,
         name: res.name
       });
   }
 };
-const clickItem = async (inventary, type) => {
+const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
-  if (type === 'typeInventary') {
-    if (state.typeId === inventary.id) {
+  if (parametrs.type === PaginationTableTypes.type) {
+    if (state.typeId === parametrs.id) {
       state.typeId = null;
-      state.subTypeId = null;
-      subtypeInventaryRef.value.clearFilters();
-      state.loader = false;
-      return;
+      state.inventaryType = null;
+    } else {
+      state.typeId = parametrs.id;
+      state.inventaryType = await inventaryStore.getOneInventaryType(
+        state.typeId
+      );
     }
-    state.inventaryType = inventary;
+    subtypeInventaryRef.value.clearFilters();
     state.subTypeId = null;
-    state.typeId = inventary.id;
   }
 
-  if (type === 'subtypeInventary') {
-    if (state.subTypeId === inventary.id) {
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    if (state.subTypeId === parametrs.id) {
       state.subTypeId = null;
-      state.loader = false;
-      return;
+    } else {
+      state.subTypeId = parametrs.id;
+      state.inventarySubtype = await inventaryStore.getOneInventarySubType(
+        state.subTypeId
+      );
     }
-    state.inventarySubtype = inventary;
-    state.subTypeId = inventary.id;
   }
 
   state.loader = false;
@@ -172,7 +175,7 @@ const create = (inventary, type = 'create') => {
   state.showModalInventary = true;
 };
 
-const edit = (inventary, type = 'edit') => {
+const edit = async (inventary, type = 'edit') => {
   if (inventary == 'TYPE') {
     if (!state.inventaryType) return 0;
     state.parametrs = {
@@ -201,9 +204,15 @@ const clearInventarySubtype = () => {
   inventaryStore.clearInventarySubtype();
 };
 const remove = async type => {
-  if (type == 'TYPE' && state.inventaryType)
-    await inventaryStore.removeTInventary(state.inventaryType.id);
-  if (type == 'PODTYPE' && state.inventarySubtype)
-    await inventaryStore.removePTInventary(state.inventarySubtype.id);
+  if (type == 'TYPE' && state.typeId)
+    await inventaryStore.removeTInventary(state.typeId);
+  if (type == 'PODTYPE' && state.subTypeId)
+    await inventaryStore.removePTInventary(state.subTypeId);
 };
 </script>
+
+<style scoped>
+.ml-10 {
+  margin-left: 10px;
+}
+</style>
