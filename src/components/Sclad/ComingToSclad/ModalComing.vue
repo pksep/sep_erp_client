@@ -57,7 +57,7 @@
                 <tbody>
                   <tr
                     v-for="(prod, inx) of state.product"
-                    :key="prod"
+                    :key="inx"
                     class="td-row"
                   >
                     <td
@@ -256,7 +256,7 @@
               <tbody>
                 <tr
                   v-for="(prod, inx) of state.scladArrSelected"
-                  :key="prod"
+                  :key="inx"
                   class="td-row"
                 >
                   <td
@@ -415,7 +415,8 @@ import {
   posToDeliveries,
   compareShipmentWorkingDate,
   moreMinusNum,
-  returnTypePosition
+  returnTypePosition,
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 
 const stockOrderStore = useStockOrderStore();
@@ -528,11 +529,12 @@ const unmount_kits_list = data => {
   state.selectAssembly = 0;
 };
 
-const unmount = e => {
-  if (!e) return 0;
+const unmount = (e: HTMLFormElement): void => {
+  if (!e) return;
+
   state.formData = e.formData;
   if (state.formData.get('document'))
-    state.document = state.formData.get('document').name;
+    state.document = state.formData.get('document')['name'];
 };
 
 const unmount_provider = async provider => {
@@ -570,15 +572,13 @@ const unmount_position = position_list => {
   }
 };
 
-const deleteOneSelectItem = item => {
-  if (item.type === 'detal')
+const deleteOneSelectItem = (item: any): void => {
+  if (item.type === ActionObjectTypes.detal)
     toggleSelectReturn(item, state.getMetaloworkings, state.scladArrSelected);
   else toggleSelectReturn(item, state.getAssembles, state.scladArrSelected);
 };
 
-const returnEzNames = ez => {
-  return returnEzName(ez);
-};
+const returnEzNames = ez => returnEzName(ez);
 
 const addDock = val => {
   if (!val?.target?.files) return (state.docFiles = []);
@@ -618,9 +618,7 @@ const editVariable = () => {
   }
 };
 
-const returnTypePositions = type => {
-  return returnTypePosition(type)[0];
-};
+const returnTypePositions = (type): string => returnTypePosition(type)[0];
 
 const generateProductList = (data): IProductList[] => {
   return data.map(currentElemet => {

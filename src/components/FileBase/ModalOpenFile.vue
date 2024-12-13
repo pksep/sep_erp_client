@@ -319,7 +319,7 @@ const update = async () => {
     setTimeout(() => {
       destroyModalF();
       emit('unmount', {
-        message: 'Документ успено обновлен',
+        message: 'Документ успешно обновлен',
         type: 's'
       });
     }, 1000);

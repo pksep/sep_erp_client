@@ -1,18 +1,16 @@
 <template>
-  <DragAndDrop @fileDropped="fileDropped" />
+  <YDragAndDrop @file-dropped="fileDropped" />
   <ModalAddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"
     @unmount="unmount"
-    :return_files="'push'"
-    :typeGetFile="props.typeGetFile"
+    :type-get-file="props.typeGetFile"
     :key="state.keyWhenModalGenerate"
   />
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import DragAndDrop from '@/UI/DragAndDrop';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
@@ -51,5 +49,9 @@ watch(
 .hover_files {
   background: rgb(110, 110, 110);
   color: black;
+}
+
+:global(.dnd-yui-kit__label) {
+  cursor: pointer;
 }
 </style>

@@ -112,7 +112,7 @@
                 </thead>
                 <tbody>
                   <tr
-                    v-for="item of state.shipments_arr"
+                    v-for="item of state.shipmentsList"
                     :key="item.id"
                     class="td-row"
                   >
@@ -163,7 +163,7 @@
                     <th colspan="5">Заказы склада</th>
                   </tr>
                   <tr
-                    v-for="item of state.sclad_arr"
+                    v-for="item of state.stockOrders"
                     :key="item.id"
                     class="td-row"
                     @click="openScladShipments(item)"
@@ -853,7 +853,7 @@
       :id_shipments="state.shipments_id"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
+      :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />
@@ -905,7 +905,7 @@ import {
   moreMinusNum,
   compareShipmentWorkingDate,
   lessPlusNum,
-  IzdType
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -955,7 +955,7 @@ const state = reactive({
   ass: null,
   izdels: null,
 
-  sclad_arr: [],
+  stockOrders: [],
 
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -1016,7 +1016,7 @@ const state = reactive({
   parametrs: null,
   has_shipments_ids: [],
   tr_shipments: null,
-  shipments_arr: [],
+  shipmentsList: [],
   ava_path: '',
   setToScladKits: false,
 
@@ -1026,7 +1026,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, returnCountIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
   useShipmentsForIzd(state);
 
 watch(
@@ -1138,10 +1138,8 @@ const trueStatus = () => {
   return 'Заказано';
 };
 
-const openOperationPathMetall = detal => {
+const openOperationPathMetall = (detal: any): void => {
   const metal = detal.metaloworking;
-  if (!detal.metaloworking?.stock_order)
-    return showMessage('', 'Деталь не отправлена на сборку', 'i');
 
   if (metal?.detal?.techProcesses)
     metal.tech_process = metal.detal.techProcesses;
@@ -1315,8 +1313,8 @@ const initFetch = async () => {
   state.allKolvo = 0;
   state.allKolvoSclad = 0;
   state.allKolvoLeftToDo = 0;
-  state.sclad_arr = [];
-  state.shipments_arr = [];
+  state.stockOrders = [];
+  state.shipmentsList = [];
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
@@ -1327,10 +1325,14 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === IzdType.cbed)
-          item.kol = returnCountIzd(item, state.ass.cbed, IzdType.cbed);
+        if (state.ass.type_izd === ActionObjectTypes.cbed)
+          item.kol = ReturnCountIzdType(
+            item,
+            state.ass.cbed,
+            ActionObjectTypes.cbed
+          );
 
-        state.shipments_arr.push(item);
+        state.shipmentsList.push(item);
       }
     } catch (err) {
       console.error(err);
