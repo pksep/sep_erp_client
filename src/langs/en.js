@@ -26,7 +26,8 @@ export default {
     reports: 'Reports',
     reclamation: 'Reclamation',
     archive: 'Archive',
-    production: 'Production'
+    production: 'Production',
+    actions: 'Actions'
   },
   production: {
     metalworking: 'Metalworking',
@@ -65,7 +66,8 @@ export default {
     materialsWarehouse: 'Materials warehouse',
     planRequirements: 'Plan requirements',
     metalworkingEquipment: 'Metalworking equipment',
-    assemblyAndProduct: 'Assembly and Product kitting'
+    assemblyAndProduct: 'Assembly and Product kitting',
+    onlineBoard: 'Онлайн табло'
   },
   settings: {
     staff: 'Staff',
