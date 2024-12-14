@@ -178,6 +178,15 @@
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.production') }}</span>
       </li>
+      <li
+        class="item-lu"
+        @click="
+          e => toRouter('/actions', (e.target as Element).closest('.item-lu'))
+        "
+      >
+        <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
+        <span class="text-item">{{ $tt('leftMenu.actions') }}</span>
+      </li>
       <li v-if="state.hasAcess('brak', 'read')" class="item-lu">
         <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>

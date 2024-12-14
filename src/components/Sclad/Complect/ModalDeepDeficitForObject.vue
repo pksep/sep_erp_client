@@ -987,17 +987,17 @@ const getDeficit = (item: any, type: ActionObjectTypes): number => {
 
 const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
-    state.izdel.cbs = state.izdel.cbs.filter(
-      el => !getDeficit(el, ActionObjectTypes.cbed)
+    state.izdel.cbs = state.izdel.cbs.filter(el =>
+      getDeficit(el, ActionObjectTypes.cbed)
     );
-    state.izdel.dets = state.izdel.dets.filter(
-      el => !getDeficit(el, ActionObjectTypes.detal)
+    state.izdel.dets = state.izdel.dets.filter(el =>
+      getDeficit(el, ActionObjectTypes.detal)
     );
-    state.izdel.pds = state.izdel.pds.filter(
-      el => !getDeficit(el, ActionObjectTypes.material)
+    state.izdel.pds = state.izdel.pds.filter(el =>
+      getDeficit(el, ActionObjectTypes.material)
     );
-    state.izdel.mats = state.izdel.mats.filter(
-      el => !getDeficit(el, ActionObjectTypes.material)
+    state.izdel.mats = state.izdel.mats.filter(el =>
+      getDeficit(el, ActionObjectTypes.material)
     );
   }
 
