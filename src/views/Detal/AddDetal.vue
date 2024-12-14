@@ -307,7 +307,6 @@ const unmount_material = mat => {
 
 const routeToBaseDetal = res => {
   if (res.id) showMessage('', 'Деталь усешно создана.', 's');
-  else return showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
   setTimeout(() => {
     router.push({
@@ -378,6 +377,7 @@ const saveDetal = async () => {
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
   const res = await detalStore.createNewDetal(state.formData);
+  state.formData = new FormData();
   return routeToBaseDetal(res);
 };
 

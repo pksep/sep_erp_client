@@ -57,10 +57,10 @@
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="3"
-              :getOneMaterial="false"
-              :allMaterial="state.materialList"
+              @unmount_material="unmountMaterial"
+              :instan-material="3"
+              :get-one-material="false"
+              :all-material="state.materialList"
             />
             <div class="btn-control" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
@@ -364,7 +364,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 
@@ -477,10 +477,10 @@ const saveDetal = async () => {
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
     const res = await detalStore.createNewDetal(state.formData);
-    res && showMessage('', 'Деталь успешно создана.', 's');
+    res?.id && showMessage('', 'Деталь успешно создана.', 's');
   } else {
     const res = await detalStore.fetchUpdateDetal(state.formData);
-    res && showMessage('', 'Деталь успешно обновлена.', 's');
+    res?.id && showMessage('', 'Деталь успешно обновлена.', 's');
   }
 
   clearData();
@@ -489,6 +489,7 @@ const saveDetal = async () => {
 const clearData = () => {
   setTimeout(() => {
     state.loader = false;
+    state.formData = new FormData();
     window.location.reload();
   }, 1000);
 

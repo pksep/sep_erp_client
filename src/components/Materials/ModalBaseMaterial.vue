@@ -8,7 +8,7 @@
         <div class="body_table_instr">
           <MaterialTableList
             @set_material="unmount_set_material"
-            :defaultInstans="props.instanMaterial"
+            :default-instans="props.instanMaterial"
           />
         </div>
         <div

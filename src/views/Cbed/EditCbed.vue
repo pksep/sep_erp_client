@@ -506,13 +506,12 @@ const saveCbed = async () => {
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
     await cbedStore.updateCbed(state.formData);
-    showMessage('', 'Сборочная единица усешно Обновлена.', 's');
   } else {
-    showMessage('', 'Сборочная единица усешно Создана.', 's');
     await cbedStore.createNewCbEd(state.formData);
   }
 
   setTimeout(() => {
+    state.formData = new FormData();
     state.loader = false;
     window.location.reload();
   }, 1000);
