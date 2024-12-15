@@ -220,7 +220,7 @@ const setProduct = async ({ product, e }) => {
     id: product.id
   });
   if (!res) return false;
-  state.selectedProductId = product.id
+  state.selectedProductId = product.id;
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;

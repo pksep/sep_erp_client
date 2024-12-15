@@ -1,4 +1,5 @@
-const parentElement = (e: Event): HTMLElement => (e.target as HTMLElement).parentElement;
+const parentElement = (e: Event): HTMLElement =>
+  (e.target as HTMLElement).parentElement;
 
 export const useAccessories = ({ entries, functions }) => [
   {
@@ -8,7 +9,8 @@ export const useAccessories = ({ entries, functions }) => [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
     ],
-    clickFn: (e: Event, product: any): HTMLElement => functions.products(parentElement(e), product)
+    clickFn: (e: Event, product: any): HTMLElement =>
+      functions.products(parentElement(e), product)
   },
   {
     name: 'Сборочная единица',
@@ -17,7 +19,8 @@ export const useAccessories = ({ entries, functions }) => [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
     ],
-    clickFn: (e: Event, cbed: any): HTMLElement => functions.cbeds(parentElement(e), cbed)
+    clickFn: (e: Event, cbed: any): HTMLElement =>
+      functions.cbeds(parentElement(e), cbed)
   },
   {
     name: 'Деталь',
@@ -26,7 +29,8 @@ export const useAccessories = ({ entries, functions }) => [
       { title: 'Обозначение', data: 'designation' },
       { title: 'Наименование', data: 'name' }
     ],
-    clickFn: (e: Event, detal: any): HTMLElement => functions.detals(parentElement(e), detal)
+    clickFn: (e: Event, detal: any): HTMLElement =>
+      functions.detals(parentElement(e), detal)
   },
   {
     name: 'Материал',

@@ -1,5 +1,5 @@
 export enum MaterialEntitiesTypes {
-  materialType = "materialType",
-  materialSubType = "materialSubType",
-  material = "material"
+  materialType = 'materialType',
+  materialSubType = 'materialSubType',
+  material = 'material'
 }

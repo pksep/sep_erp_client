@@ -171,9 +171,13 @@
             <table class="table-yui-kit">
               <thead>
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="25%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="25%">
+                    Наименование
+                  </th>
                   <th class="table-yui-kit__th colored" width="25%">ЕИ</th>
-                  <th class="table-yui-kit__th colored" width="30%">Значение</th>
+                  <th class="table-yui-kit__th colored" width="30%">
+                    Значение
+                  </th>
                   <th class="table-yui-kit__th colored" width="15%"></th>
                 </tr>
               </thead>
@@ -185,26 +189,17 @@
                   @click="state.selectHaracteristic = { har, inx }"
                 >
                   <td class="table-yui-kit__td">
-                    <YInput
-                      class="initial"
-                      v-model="har.name"
-                    />
+                    <YInput class="initial" v-model="har.name" />
                   </td>
                   <td class="table-yui-kit__td">
-                    <YInput
-                      class="initial"
-                      v-model="har.ez"
-                    />
+                    <YInput class="initial" v-model="har.ez" />
                   </td>
                   <td class="table-yui-kit__td">
-                    <YInputNumber
-                      class="initial"
-                      @input="har.znach"
-                    />
+                    <YInputNumber class="initial" @input="har.znach" />
                   </td>
                   <td class="table-yui-kit__td">
                     <YButton type="ghost" @click="removeCharacteristic(inx)">
-                        <YIcon name="delete-small" color="var(--red5)" />
+                      <YIcon name="delete-small" color="var(--red5)" />
                     </YButton>
                   </td>
                 </tr>
@@ -466,8 +461,8 @@ const addParametrs = () => {
 };
 
 const removeCharacteristic = (inx): void => {
-    state.obj.characteristic.splice(inx, 1)
-}
+  state.obj.characteristic.splice(inx, 1);
+};
 
 const changeParametrs = (val, inst, inx) => {
   if (inst == 'name') state.obj.parametrs[inx].name = val;
@@ -627,9 +622,9 @@ onMounted(async () => {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .table-yui-kit__td_buttons {
@@ -675,7 +670,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 button {
-    padding: inherit;
+  padding: inherit;
 }
 
 :global(.dnd-yui-kit__label) {

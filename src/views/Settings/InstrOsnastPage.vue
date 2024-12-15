@@ -210,7 +210,8 @@ const edit = async (instrument, type = 'edit') => {
 const remove = async type => {
   if (type == 'TYPE' && state.typeId)
     await instrumentStore.removeTInstrument(state.typeId);
-  if (type == 'PODTYPE' && state.subTypeId) await instrumentStore.removePTInstrument(state.subTypeId);
+  if (type == 'PODTYPE' && state.subTypeId)
+    await instrumentStore.removePTInstrument(state.subTypeId);
 };
 </script>
 

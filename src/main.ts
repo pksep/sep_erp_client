@@ -60,6 +60,5 @@ app
   .mount('#app');
 
 declare module 'vue' {
-  export interface GlobalComponents {
-  }
+  export interface GlobalComponents {}
 }

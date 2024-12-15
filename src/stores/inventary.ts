@@ -224,7 +224,7 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     async getOneInventaryType(_id) {
-      const res = await Req(`api/inventary/type/${_id}`)
+      const res = await Req(`api/inventary/type/${_id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
