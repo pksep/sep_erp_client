@@ -34,11 +34,6 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
-import {
-  ActionObjTypeRuLang,
-  dateToFormat,
-  StockOrderType
-} from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

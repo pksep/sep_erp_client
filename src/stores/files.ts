@@ -1,6 +1,8 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
+let abortController: AbortController | null = null;
+
 export const useFilesStore = defineStore('files', {
   state: () => ({
     _files: [],
@@ -13,16 +15,36 @@ export const useFilesStore = defineStore('files', {
   },
   actions: {
     async fetchFilesByParams(data) {
-      const res = await Req(`api/documents/param`, {
-        query: {
-          page: data.currentPage,
-          ban: data.ban,
-          param: data.currentParam,
-          searchString: data.searchString
+      if (abortController) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
+      try {
+        const res = await Req(`api/documents/param`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data),
+          signal
+        });
+
+        if (!res.ok) {
+          return false;
         }
-      });
-      const result = await res.json();
-      this.updateFilesByParam(result);
+
+        const result = await res.json();
+        this.updateFilesByParam(result);
+        abortController = null;
+
+        return true;
+      } finally {
+        abortController = null;
+      }
     },
 
     async fetchAvaChange(id) {
@@ -51,10 +73,15 @@ export const useFilesStore = defineStore('files', {
         method: 'delete'
       });
 
-      if (!res.ok)
-        return { type: 'e', message: 'Произошла ошибка при изменении' };
+      const content = await res.json();
 
-      return { type: 's', message: 'Файл отправлен в архи' };
+      if (!res.ok) {
+        return { type: 'e', message: 'Произошла ошибка при изменении' };
+      }
+      if (content.ban) {
+        return { type: 's', message: 'Файл отправлен в архив' };
+      }
+      return { type: 's', message: 'Файл возвращен из архива' };
     },
 
     async fetchFileById(id: number, light = false) {
@@ -110,7 +137,7 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
     },
-    cleaerAllFiles() {
+    clearAllFiles() {
       this._filesByParams = [];
     },
 

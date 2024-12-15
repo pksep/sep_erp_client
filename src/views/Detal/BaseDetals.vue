@@ -269,6 +269,7 @@ const setCbed = async ({ cbed, e }) => {
 };
 
 const setProduct = async ({ product, e }) => {
+  state.selected.cbed = null;
   if (state.selected.product !== null) {
     state.tr_product.classList.remove('passive');
   }

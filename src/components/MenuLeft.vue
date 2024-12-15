@@ -1,9 +1,6 @@
 <template>
   <nav class="menu">
-    <custom-scrollbar
-      :thumbwidth="4"
-      :style="{ width: '230px', height: '90vh' }"
-    >
+    <YScroll :style="{ width: '230px', height: '90vh' }">
       <ul class="menu__list">
         <li
           v-for="item in menuItems.filter(
@@ -20,7 +17,7 @@
           <span class="text-item">{{ $tt(item.label) }}</span>
         </li>
       </ul>
-    </custom-scrollbar>
+    </YScroll>
   </nav>
 </template>
 
@@ -155,15 +152,7 @@ const toRouter = path => {
 .scrollbar__wrapper {
   width: 225px;
 }
-.scrollbar__thumbPlaceholder--vertical {
-  width: 4px;
-  background-color: #ecf3ff;
-  border-radius: 5px !important;
-}
-.scrollbar__thumb {
-  background-color: #ecf3ff !important;
-  border-radius: 5px !important;
-}
+
 .menu__list-icon--fix-position {
   margin-left: 4px;
   margin-top: 4px;

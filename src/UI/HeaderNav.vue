@@ -7,7 +7,7 @@
     </div>
 
     <div class="header__search">
-      <YSearch showHistory="true" placeholder="Поиск" />
+      <YSearch :show-history="true" placeholder="Поиск" />
     </div>
     <div class="header__user-menu">
       <YButton class="header__btn-pro"> Улучшить до PRO </YButton>
@@ -87,9 +87,11 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   z-index: 8;
   background-color: #fff;
 }
+
 .logo__text {
   margin-top: 13px;
 }
+
 .logo__title {
   font-family: 'Rubic Mono One', serif;
   font-weight: 400;
@@ -99,21 +101,25 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   color: #9cbeff;
   display: block;
 }
+
 .logo__cont {
   display: flex;
   gap: 6.5px;
   align-items: center;
   cursor: pointer;
 }
+
 .header__search {
   max-width: 533px;
   width: 533px;
 }
+
 .header__user-menu {
   display: flex;
   align-items: center;
   gap: 30px;
 }
+
 .header__btn-pro {
   background: radial-gradient(
     1910.15% 119.88% at 3.33% 69.79%,
@@ -130,6 +136,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   height: 40px;
   border-radius: 10px !important;
 }
+
 .header__profile {
   margin-left: -4px;
 }

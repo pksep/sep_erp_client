@@ -10,19 +10,22 @@ import {
 import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 
+const defaultState = {
+  _cbed: [],
+  _cbedCount: 0,
+  _middleware_state: [],
+  _filterCbed: [],
+  _select_cbed: null,
+
+  _tmp_attention: [],
+  _tmp_operation: [],
+  _tmp_responsible: []
+};
 let abortController: AbortController | null = null;
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
-    _cbed: [],
-    _cbedCount: 0,
-    _middleware_state: [],
-    _filterCbed: [],
-    _select_cbed: null,
-
-    _tmp_attention: [],
-    _tmp_operation: [],
-    _tmp_responsible: []
+    ...defaultState
   }),
   getters: {
     allCbed: state => state._cbed,
@@ -268,7 +271,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns
      */
     async getAllChildrensListCbed(data) {
-      const res = await Reqi(`api/cbed/recursive_childrens`, {
+      const res = await Reqi(`api/cbed/recursive-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -431,6 +434,12 @@ export const useCbedStore = defineStore('cbed', {
       );
 
       this.addAllCbed(result);
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

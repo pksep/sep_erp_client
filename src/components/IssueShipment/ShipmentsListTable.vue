@@ -138,7 +138,7 @@
       @unmount_shpment="unmount_shpment"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
+      :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
     />

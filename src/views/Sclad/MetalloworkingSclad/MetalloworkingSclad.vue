@@ -104,7 +104,7 @@
                 />
               </th>
               <th id="th8">
-                Потребность по заказам покупателя
+                Потребность по заказам склада
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -254,7 +254,7 @@
               </td>
               <!-- Заказы -->
               <td id="th8" class="center">
-                {{ metalowork?.detal?.shipments_kolvo }}
+                {{ metalowork?.detal?.deficit_by_sclad }}
               </td>
               <!-- Потребность по заказам покупателя -->
               <td id="th9" class="center">

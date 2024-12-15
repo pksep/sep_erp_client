@@ -62,7 +62,14 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const productStore = useProductStore();
 
-const props = withDefaults(defineProps<ITableProductProps>(), {});
+const props = withDefaults(defineProps<ITableProductProps>(), {
+  width: '545px',
+  filterParams: {
+    isSortedByOwn: false,
+    isSortedByAttention: false,
+    isSortedByDate: false
+  }
+});
 
 const basePaginationTable = ref(null);
 
