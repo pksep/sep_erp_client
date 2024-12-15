@@ -54,8 +54,10 @@ const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed')
 );
 
+/*
 const openModalComplect = () => {
   state.showComplectModal = props.showComplectModal;
   state.keyComplectModal = random(1, 999);
 };
+*/
 </script>

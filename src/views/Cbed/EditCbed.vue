@@ -577,6 +577,7 @@ const saveCbed = async () => {
   }, 1000);
 };
 
+/*
 const changeSelected = () => {
   switch (Number(state.select_model)) {
     case 2:
@@ -602,6 +603,7 @@ const changeSelected = () => {
   }
   state.select_model = 1;
 };
+*/
 
 const responsDetal = detal => {
   state.listDetal = detal;

@@ -1,5 +1,4 @@
 <template>
-  <<<<<<< HEAD
   <div class="table-document" v-if="props.documents && props.documents.length">
     <h4 class="table-document__title">{{ props.title }}</h4>
     <div class="table-yui-kit__border">
