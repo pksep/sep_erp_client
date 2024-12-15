@@ -34,7 +34,6 @@ export const useInventaryStore = defineStore('inventary', {
   },
   actions: {
     async fetchInventaryTypePagination(data) {
-      data.page--;
       const res = await Req(`api/inventary/pagination/type`, {
         method: 'post',
         headers: {
@@ -46,7 +45,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 0) {
+      if (data.page === 1) {
         this.setAllInventaryTypePagination(result);
       } else {
         this.pushAllInventaryTypePagination(result);
@@ -67,7 +66,6 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     async fetchInventarySubypePagination(data) {
-      data.page--;
       const res = await Req(`api/inventary/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -79,14 +77,13 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 0) {
+      if (data.page === 1) {
         this.setAllInventarySubtypePagination(result);
       } else {
         this.pushAllInventarySubtypePagination(result);
       }
     },
     async fetchInventaryPagination(data) {
-      data.page--;
       const res = await Req(`api/inventary/pagination/inventary`, {
         method: 'post',
         headers: {
@@ -98,7 +95,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 0) {
+      if (data.page === 1) {
         this.setAllInventaryPagination(result);
         this.addOneInventaryMytation(null);
       } else {
@@ -224,7 +221,7 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     async getOneInventaryType(_id) {
-      const res = await Req(`api/inventary/type/${_id}`)
+      const res = await Req(`api/inventary/type/${_id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;

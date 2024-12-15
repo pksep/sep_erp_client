@@ -100,7 +100,6 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllTypeInstrumentPagination(data) {
       data.instance_type = data.instans || 0;
       delete data.instans;
-      data.page--;
       const res = await Reqi(`api/instrument/type/pagination`, {
         method: 'post',
         headers: {
@@ -109,7 +108,7 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      if (data.page === 0) {
+      if (data.page === 1) {
         this.setAllTypeInstrumentPagination(res);
       } else {
         this.pushAllTypeInstrumentPagination(res);
@@ -118,7 +117,6 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllSubtypeInstrumentPagination(data) {
       data.instance_type = data.instans || 0;
       delete data.instans;
-      data.page--;
       const res = await Reqi(`api/instrument/subtype/pagination`, {
         method: 'post',
         headers: {
@@ -127,7 +125,7 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      if (data.page === 0) {
+      if (data.page === 1) {
         this.setAllSubtypeInstrumentPagination(res);
       } else {
         this.pushAllSubtypeInstrumentPagination(res);
@@ -136,7 +134,6 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllInstrumentPagination(data) {
       data.instance_type = data.instans || 0;
       delete data.instans;
-      data.page--;
       const res = await Reqi(`api/instrument/instrument/pagination`, {
         method: 'post',
         headers: {
@@ -146,7 +143,7 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if (data.page === 0) {
+      if (data.page === 1) {
         this.setAllInstrumentPagination(res);
         this.addOneNameInstrument(null);
       } else {
