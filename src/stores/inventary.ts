@@ -34,6 +34,7 @@ export const useInventaryStore = defineStore('inventary', {
   },
   actions: {
     async fetchInventaryTypePagination(data) {
+      data.page--;
       const res = await Req(`api/inventary/pagination/type`, {
         method: 'post',
         headers: {
@@ -66,6 +67,7 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     async fetchInventarySubypePagination(data) {
+      data.page--;
       const res = await Req(`api/inventary/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -84,6 +86,7 @@ export const useInventaryStore = defineStore('inventary', {
       }
     },
     async fetchInventaryPagination(data) {
+      data.page--;
       const res = await Req(`api/inventary/pagination/inventary`, {
         method: 'post',
         headers: {
