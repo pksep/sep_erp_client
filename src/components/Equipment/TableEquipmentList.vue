@@ -86,13 +86,23 @@ const state = reactive({
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
   if (parametrs.type === PaginationTableTypes.type) {
-    state.selectEntities.typeId =
-      state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
+    if (state.selectEntities.typeId === parametrs.id) {
+      state.selectEntities.typeId = null;
+    } else {
+      state.selectEntities.typeId = parametrs.id;
+    }
+    state.selectEntities.itemId = null;
+    state.selectEntities.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    state.selectEntities.subTypeId =
-      state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
+    if (state.selectEntities.subTypeId === parametrs.id) {
+      state.selectEntities.subTypeId = null;
+    } else {
+      state.selectEntities.subTypeId = parametrs.id;
+    }
+
+    state.selectEntities.itemId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
