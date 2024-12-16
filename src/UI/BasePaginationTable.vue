@@ -77,7 +77,7 @@ watch(
   () => props.listDetal,
   async () => {
     state.loader = true;
-    clearFilters('');
+    clearFilters();
     await updateData();
     state.loader = false;
   }
@@ -86,7 +86,7 @@ watch(
   () => props.listCbed,
   async () => {
     state.loader = true;
-    clearFilters('');
+    clearFilters();
     await updateData();
     state.loader = false;
   }
@@ -99,11 +99,10 @@ const scrollToTop = (): void => {
   scroll.value.scrollTop = 0;
 };
 
-const clearFilters = (str: string = ''): void => {
+const clearFilters = (): void => {
   scrollToTop();
   emit('clearAllItemsMutation');
   state.isScrolling = false;
-  state.searchData = str;
   state.currentPage = 1;
 };
 
@@ -147,7 +146,7 @@ const callPagination = (event: Event): void => {
 
 onMounted(async () => {
   state.loader = true;
-  clearFilters('');
+  clearFilters();
   await updateData();
   state.loader = false;
 });
@@ -156,7 +155,7 @@ watch(
   () => state.searchData,
   async () => {
     state.loader = true;
-    clearFilters(state.searchData);
+    clearFilters();
     await updateData();
     state.loader = false;
   }
