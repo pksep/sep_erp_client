@@ -1,3 +1,3 @@
-export const nameProductFromBase = 'Альфа Легион';
-export const articleProductFromBase = '0Т1.WH15';
-export const designationProductFromBase = '0Т1.WH15';
+export const nameProductFromBase = 'Изделие Т1 Тест';
+export const articleProductFromBase = '0Т1';
+export const designationProductFromBase = '0Т1.16';

@@ -61,19 +61,19 @@ test.only('Проверка дефицита изделий', async ({ page }) =
               .first();
             const modalDate = await modalDateElement.textContent();
 
-            // // Проверяем, что обе даты не пустые
-            // if (tdDate && modalDate) {
-            //   console.log(
-            //     `Сравнение дат ${index + 1}: Дата из 5-й ячейки: ${tdDate}, Дата из модального окна: ${modalDate}`
-            //   );
+            // Проверяем, что обе даты не пустые
+            if (tdDate && modalDate) {
+              console.log(
+                `Сравнение дат ${index + 1}: Дата из 5-й ячейки: ${tdDate}, Дата из модального окна: ${modalDate}`
+              );
 
-            //   expect(modalDate).toEqual(tdDate);
-            //   await page.mouse.dblclick(1, 1); // Сравниваем даты
-            // } else {
-            //   console.log(
-            //     `Запись ${index + 1}: Одна из дат пустая: tdDate = ${tdDate}, modalDate = ${modalDate}`
-            //   );
-            // }
+              expect(modalDate).toEqual(tdDate);
+              await page.mouse.dblclick(1, 1); // Сравниваем даты
+            } else {
+              console.log(
+                `Запись ${index + 1}: Одна из дат пустая: tdDate = ${tdDate}, modalDate = ${modalDate}`
+              );
+            }
           }
         } else {
           await Promise.all([

@@ -101,132 +101,132 @@ test.describe.serial('Запуск в производство и проверк
 
     console.log(descendantsProduct);
 
-    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.getByRole('button', { name: 'В базу' }).click();
 
     await checkMultipleResponses(page, [
-      { url: '/api/product/update', expectedStatus: 201 },
-      { url: /product\/edit\/false\/\d+/, expectedStatus: 200 },
-      { url: '/api/users/data/true', expectedStatus: 200 },
-      { url: '/api/product/one', expectedStatus: 201 },
-      { url: '/api/users/data/true', expectedStatus: 200 },
-      { url: /api\/product\/tech_by_id_product\/\d+/, expectedStatus: 200 }
+      { url: '/api/product/pagination', expectedStatus: 201 },
+      { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/cbed/pagination', expectedStatus: 201 },
+      { url: '/api/cbed/operation', expectedStatus: 200 },
+      { url: '/api/detal/pagination', expectedStatus: 201 },
+      { url: '/api/detal/operation/include', expectedStatus: 200 }
     ]);
   });
 
-  // test('Создание задачи на отгрузку', async ({ page }) => {
-  //   await page.getByRole('list').getByText('Задачи на отгрузку').click();
+  test('Создание задачи на отгрузку', async ({ page }) => {
+    await page.getByRole('list').getByText('Задачи на отгрузку').click();
 
-  //   await checkResponseStatus(page, '/api/shipments/pagination', 201);
+    await checkResponseStatus(page, '/api/shipments/pagination', 201);
 
-  //   await page.getByRole('button', { name: 'Создать заказ' }).click();
+    await page.getByRole('button', { name: 'Создать заказ' }).click();
 
-  //   await checkResponseStatus(page, '/api/buyer/light/true', 200);
+    await checkResponseStatus(page, '/api/buyer/light/true', 200);
 
-  //   await page.getByRole('button', { name: 'Выбрать' }).click();
+    await page.getByRole('button', { name: 'Выбрать' }).click();
 
-  //   await checkMultipleResponses(page, [
-  //     { url: '/api/product/operation', expectedStatus: 200 },
-  //     { url: '/api/product/pagination', expectedStatus: 201 }
-  //   ]);
+    await checkMultipleResponses(page, [
+      { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 }
+    ]);
 
-  //   const searchProduct = page
-  //     .locator('.product')
-  //     .getByPlaceholder(placeholder);
+    const searchProduct = page
+      .locator('.product')
+      .getByPlaceholder(placeholder);
 
-  //   await searchProduct.fill(designationProductFromBase);
-  //   await searchProduct.press('Enter');
+    await searchProduct.fill(designationProductFromBase);
+    await searchProduct.press('Enter');
 
-  //   await checkResponseStatus(page, '/api/product/pagination', 201);
+    await checkResponseStatus(page, '/api/product/pagination', 201);
 
-  //   await page
-  //     .getByRole('cell', { name: designationProductFromBase })
-  //     .nth(1)
-  //     .click();
+    await page
+      .getByRole('cell', { name: designationProductFromBase })
+      .nth(1)
+      .click();
 
-  //   await checkResponseStatus(page, '/api/product/one', 201);
+    await checkResponseStatus(page, '/api/product/one', 201);
 
-  //   await page.getByRole('button', { name: 'Выбрать' }).nth(1).click();
+    await page.getByRole('button', { name: 'Выбрать' }).nth(1).click();
 
-  //   expect(await page.locator('.select_span_href')).toHaveText(
-  //     nameProductFromBase
-  //   );
+    expect(await page.locator('.select_span_href')).toHaveText(
+      nameProductFromBase
+    );
 
-  //   const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
+    const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
 
-  //   await extractDataFromTable(rows, equipmentOrder);
+    await extractDataFromTable(rows, equipmentOrder);
 
-  //   console.log(equipmentOrder);
+    console.log(equipmentOrder);
 
-  //   expect(descendantsProduct).toEqual(equipmentOrder);
+    expect(descendantsProduct).toEqual(equipmentOrder);
 
-  //   await page.getByRole('combobox').selectOption('5');
+    await page.getByRole('combobox').selectOption('5');
 
-  //   expect(await page.locator('input[type="number"]')).toHaveValue('1');
+    expect(await page.locator('input[type="number"]')).toHaveValue('1');
 
-  //   await page.locator('input[type="number"]').fill(quantityProductOrder);
+    await page.locator('input[type="number"]').fill(quantityProductOrder);
 
-  //   await page.getByRole('button', { name: 'Применить изменения' }).click();
+    await page.getByRole('button', { name: 'Применить изменения' }).click();
 
-  //   expect(await page.locator('input[type="number"]')).toHaveValue(
-  //     quantityProductOrder
-  //   );
+    expect(await page.locator('input[type="number"]')).toHaveValue(
+      quantityProductOrder
+    );
 
-  //   await extractDataFromTable(rows, equipmentOrderChangeQuantity);
+    await extractDataFromTable(rows, equipmentOrderChangeQuantity);
 
-  //   for (let i = 0; i < equipmentOrder.length; i++) {
-  //     const initialQuantity = Number(equipmentOrder[i].quantity);
-  //     const expectedQuantity = initialQuantity * Number(quantityProductOrder);
+    for (let i = 0; i < equipmentOrder.length; i++) {
+      const initialQuantity = Number(equipmentOrder[i].quantity);
+      const expectedQuantity = initialQuantity * Number(quantityProductOrder);
 
-  //     const updatedQuantity = Number(equipmentOrderChangeQuantity[i].quantity);
+      const updatedQuantity = Number(equipmentOrderChangeQuantity[i].quantity);
 
-  //     // Проверка, что обновленное значение равно ожидаемому
-  //     expect(updatedQuantity).toBe(expectedQuantity);
-  //     console.log(
-  //       `Значение в первом массиве ${expectedQuantity} совпадает со значнение после изменения ${updatedQuantity}`
-  //     );
-  //   }
+      // Проверка, что обновленное значение равно ожидаемому
+      expect(updatedQuantity).toBe(expectedQuantity);
+      console.log(
+        `Значение в первом массиве ${expectedQuantity} совпадает со значнение после изменения ${updatedQuantity}`
+      );
+    }
 
-  //   function dateCheck(inputValue) {
-  //     const x = page.locator('.picter input').nth(inputValue);
-  //     return x;
-  //   }
+    function dateCheck(inputValue) {
+      const x = page.locator('.picter input').nth(inputValue);
+      return x;
+    }
 
-  //   await dateCheck(0).fill(dateOrder);
-  //   console.log(await dateCheck(0).inputValue());
+    await dateCheck(0).fill(dateOrder);
+    console.log(await dateCheck(0).inputValue());
 
-  //   await dateCheck(1).fill(dateShipment);
-  //   console.log(await dateCheck(1).inputValue());
+    await dateCheck(1).fill(dateShipment);
+    console.log(await dateCheck(1).inputValue());
 
-  //   await page.getByRole('button', { name: 'Сохранить Заказ' }).click();
+    await page.getByRole('button', { name: 'Сохранить Заказ' }).click();
 
-  //   await checkMultipleResponses(page, [
-  //     { url: '/api/users/data/true', expectedStatus: 200 },
-  //     { url: '/api/roles/one/1', expectedStatus: 200 },
-  //     { url: '/api/roles/one/1', expectedStatus: 200 },
-  //     { url: '/api/buyer/light/true', expectedStatus: 200 },
-  //     { url: /api\/shipments\/light\/\d+\/true/, expectedStatus: 200 },
-  //     { url: /api\/product\/light\/\d+/, expectedStatus: 200 },
-  //     { url: /api\/shipments\/getinclude\/\d+\//, expectedStatus: 201 }
-  //   ]);
+    await checkMultipleResponses(page, [
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/buyer/light/true', expectedStatus: 200 },
+      { url: /api\/shipments\/light\/\d+\/true/, expectedStatus: 200 },
+      { url: /api\/product\/light\/\d+/, expectedStatus: 200 },
+      { url: /api\/shipments\/getinclude\/\d+\//, expectedStatus: 201 }
+    ]);
 
-  //   async function getOrderNumberFromHeader(page) {
-  //     const headerText = await page
-  //       .locator('h3')
-  //       .getByText('Изменить заказ')
-  //       .innerText();
+    async function getOrderNumberFromHeader(page) {
+      const headerText = await page
+        .locator('h3')
+        .getByText('Изменить заказ')
+        .innerText();
 
-  //     const orderNumberPattern = /Изменить заказ № (\d{2}-\d{4})/;
-  //     const match = headerText.match(orderNumberPattern);
+      const orderNumberPattern = /Изменить заказ № (\d{2}-\d{4})/;
+      const match = headerText.match(orderNumberPattern);
 
-  //     if (match && match[1]) {
-  //       return match[1]; // Возвращаем номер заказа
-  //     } else {
-  //       throw new Error('Номер заказа не найден в заголовке');
-  //     }
-  //   }
-  //   orderNumber = await getOrderNumberFromHeader(page);
-  //   console.log(`Номер заказа: ${orderNumber}`);
-  // });
+      if (match && match[1]) {
+        return match[1]; // Возвращаем номер заказа
+      } else {
+        throw new Error('Номер заказа не найден в заголовке');
+      }
+    }
+    orderNumber = await getOrderNumberFromHeader(page);
+    console.log(`Номер заказа: ${orderNumber}`);
+  });
 
   test('Проверка дефицитов и запуск в производство', async ({ page }) => {
     await page.getByRole('list').getByText('Склад').click();

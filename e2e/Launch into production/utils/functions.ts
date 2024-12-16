@@ -87,7 +87,7 @@ export async function selectDetail(
   await inputField.fill(quantity);
 }
 
-export async function extractDataFromTable(rows: any, targetArray: any) {
+export async function extractDataFromTable(rows: any, targetArray) {
   for (let i = 0; i < (await rows.count()); i++) {
     const row = await rows.nth(i);
     const rowData = await row.locator('td');
