@@ -316,7 +316,9 @@
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">{{ getDeficit(item, 'mat') }}</td>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
@@ -376,7 +378,9 @@
                 <!-- Свободное Кол-во -->
                 <td class="center">{{ item.quantity }}</td>
                 <!-- Кол-во -->
-                <td class="center">{{ getDeficit(item, 'mat') }}</td>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
@@ -497,7 +501,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalDeepDeficitForObject';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, onMounted, computed, nextTick } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
 import ModalDeficitForObjectChild from '@/components/Sclad/Complect/ModalDeficitForObject';
@@ -771,7 +775,12 @@ const trueStatus = (): string => 'Заказано';
 
 const morePlusNums = (nums: number) => lessPlusNum(nums);
 
-const printInit = () => {
+const printInit = async () => {
+  state.izdel.mats = state.izdel.mats.filter(material => material.deficit);
+  state.izdel.pds = state.izdel.pds.filter(product => product.deficit);
+  state.izdel.dets = state.izdel.dets.filter(detal => detal.deficit);
+  state.izdel.cbs = state.izdel.cbs.filter(cbed => cbed.deficit);
+  await nextTick();
   print({
     printable: 'print_body',
     style: 'td { color: red; }',
@@ -780,7 +789,11 @@ const printInit = () => {
     documentTitle: 'Дефициты на комплектацию',
     font_size: '10pt',
     maxWidth: '100%',
-    ignoreElements: ['btnelement']
+    ignoreElements: ['btnelement'],
+    onLoadingEnd: async () => {
+      state.starting_print = false;
+      initFetch();
+    }
   } as any);
 };
 
