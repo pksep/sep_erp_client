@@ -385,6 +385,7 @@ const keySearch = async (str: string) => {
   clearPaginationData();
   cbedStore.clearAllCbed();
   state.searchString = str;
+  state.toProductionArr = [];
   await updateData();
 };
 

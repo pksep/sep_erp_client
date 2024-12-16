@@ -163,20 +163,10 @@ const start = async () => {
     data['my_kolvo'] = komplect.my_kolvo;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
-    // if (
-    //   props.parametrs.type === IzdType.cbed ||
-    //   props.parametrs.type === IzdType.product
-    // ) {
-    //   working.push({
-    //     ...data,
-    //     object_id: komplect.id
-    //   });
-    // } else if (props.parametrs.type === IzdType.detal) {
     working.push({
       ...data,
       object_id: komplect.id
     });
-    // }
   }
 
   if (!working.length)

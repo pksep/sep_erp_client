@@ -356,6 +356,7 @@ const unmount_start_production = data => {
 const keySearch = async (str: string) => {
   clearPaginationData();
   productStore.clearProduct();
+  state.toProductionArr = [];
   state.searchString = str;
   await updateData();
 };

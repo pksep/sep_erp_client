@@ -423,6 +423,7 @@ const returnMinPlus = num => {
 const keySearch = async (str: string) => {
   clearPaginationData();
   detalStore.clearDetal();
+  state.toProductionArr = [];
   state.searchString = str;
   await updateData();
 };
