@@ -456,7 +456,7 @@ const saveDetal = async () => {
   state.formData.append('attention', state.attention);
   state.formData.append('id', state.id);
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   state.formData.append('mat_zag', state.mat_zag ? state.mat_zag.id : '');

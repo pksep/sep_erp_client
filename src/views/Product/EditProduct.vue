@@ -543,7 +543,7 @@ const saveProduct = async () => {
     return;
   }
 
-  state.formData = new FormData();
+  if (!state.formData) state.formData = new FormData();
   state.loader = true;
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
@@ -573,7 +573,7 @@ const saveProduct = async () => {
       JSON.stringify(state.shipmentsToUpdate)
     );
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   if (route.params.copy == 'false') {
@@ -581,14 +581,14 @@ const saveProduct = async () => {
     await productStore.updateProduct(state.formData);
     setTimeout(() => {
       state.loader = false;
-      // window.location.reload();
+      state.formData = new FormData();
     }, 1000);
   } else {
     const newProduct = await productStore.createNewProduct(state.formData);
     setTimeout(async () => {
       state.loader = false;
       await router.push(`/product/edit/false/${newProduct.id}`);
-      // window.location.reload();
+      state.formData = new FormData();
     }, 1000);
   }
 };
