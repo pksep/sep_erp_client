@@ -427,7 +427,7 @@ const saveProduct = async () => {
 
   state.formData.append('materialList', JSON.stringify(state.materialList));
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   const res = await productStore.createNewProduct(state.formData);
