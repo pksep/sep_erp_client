@@ -22,7 +22,6 @@
         ref="refTable"
         class="file-window__table"
         :documents="state.filesByParams"
-        search_data=""
         @push-file="getFilesToClick"
         @db-push-file="dbPushFile"
         @key-search="keySearch"

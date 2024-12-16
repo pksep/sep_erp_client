@@ -39,5 +39,5 @@ export interface ITableDocumentProps {
 
 export interface ITablesProps {
   documents: any[];
-  search_data?: string;
+  searchData?: string;
 }
