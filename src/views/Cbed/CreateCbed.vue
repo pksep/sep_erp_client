@@ -19,10 +19,13 @@
             />
           </div>
           <div class="editor__information-search__block">
-            <div class="editor__information-responsible">
-              <span>Ответственный </span>
-              <YBadges text="Не выбран" />
-            </div>
+            <YSelectFilter
+              class="editor__information-responsible"
+              :options="state.getUsersTitle"
+              default-option="Не выбран"
+              title="Отвественный:"
+              @change="filterUsers"
+            />
             <div class="editor__information-attention">
               <label
                 class="editor__information-attention__label"
@@ -50,17 +53,6 @@
         />
       </section>
     </div>
-    <!--
-      <div class="block title_block">
-        <p>
-          <select class="select-small sle" v-model="state.obj.responsible">
-            <option v-for="user in state.getUsers" :key="user" :value="user.id">
-              {{ user.login }}
-            </option>
-          </select>
-        </p>
-      </div>
-      -->
     <section class="editor__specification">
       <Specification
         :table-specification="tableSpecification"
@@ -83,142 +75,11 @@
         :listDetal="state.listDetal"
       />
       <div class="editor__characteristic">
-        <div class="editor__specification-characteristic__table">
-          <h3 class="editor__specification-headings">Параметры</h3>
-          <div class="table-yui-kit__border">
-            <table class="table-yui-kit">
-              <thead>
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored">Наименование</th>
-                  <th class="table-yui-kit__th colored">ЕИ</th>
-                  <th class="table-yui-kit__th colored">Значение</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="(par, inx) in state.obj.parametrs"
-                  :key="par.name + inx"
-                  @click="state.selectParametrs = { par, inx }"
-                >
-                  <td class="table-yui-kit__td">
-                    <input
-                      type="text"
-                      :value="par.name"
-                      class="inputs-small"
-                      @change="
-                        e =>
-                          changeParametrs(
-                            (e.target as HTMLInputElement).value,
-                            'name',
-                            inx
-                          )
-                      "
-                    />
-                  </td>
-                  <td class="table-yui-kit__td">
-                    <input
-                      type="text"
-                      :value="par.ez"
-                      style="width: 50px; text-align: center"
-                      class="inputs-small small"
-                      @change="
-                        e =>
-                          changeParametrs(
-                            (e.target as HTMLInputElement).value,
-                            'ez',
-                            inx
-                          )
-                      "
-                    />
-                  </td>
-                  <td class="table-yui-kit__td">
-                    <input
-                      type="text"
-                      :value="par.znach"
-                      style="width: 50px; text-align: center"
-                      class="inputs-small"
-                      @change="
-                        e =>
-                          changeParametrs(
-                            (e.target as HTMLInputElement).value,
-                            'znach',
-                            inx
-                          )
-                      "
-                    />
-                  </td>
-                </tr>
-                <tr class="table-yui-kit__tr">
-                  <td class="table-yui-kit__td_buttons" colspan="3">
-                    <div class="characteristic__buttons">
-                      <YButton type="ghost" @click="addParametrs">
-                        <template v-slot:left-icon>
-                          <YIcon width="16" height="16" name="plus" />
-                        </template>
-                        Добавить
-                      </YButton>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="editor__specification-characteristic__table">
-          <h3 class="editor__specification-headings">Характеристики</h3>
-          <div class="table-yui-kit__border">
-            <table class="table-yui-kit">
-              <thead>
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="25%">
-                    Наименование
-                  </th>
-                  <th class="table-yui-kit__th colored" width="25%">ЕИ</th>
-                  <th class="table-yui-kit__th colored" width="30%">
-                    Значение
-                  </th>
-                  <th class="table-yui-kit__th colored" width="15%"></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="(har, inx) in state.obj.characteristic"
-                  :key="har.name + inx"
-                  @click="state.selectHaracteristic = { har, inx }"
-                >
-                  <td class="table-yui-kit__td">
-                    <YInput class="initial" v-model="har.name" />
-                  </td>
-                  <td class="table-yui-kit__td">
-                    <YInput class="initial" v-model="har.ez" />
-                  </td>
-                  <td class="table-yui-kit__td">
-                    <YInputNumber class="initial" @input="har.znach" />
-                  </td>
-                  <td class="table-yui-kit__td">
-                    <YButton type="ghost" @click="removeCharacteristic(inx)">
-                      <YIcon name="delete-small" color="var(--red5)" />
-                    </YButton>
-                  </td>
-                </tr>
-                <tr class="table-yui-kit__tr">
-                  <td class="table-yui-kit__td_buttons" colspan="4">
-                    <div class="characteristic__buttons">
-                      <YButton type="ghost" @click="addHaracteristic">
-                        <template v-slot:left-icon>
-                          <YIcon width="16" height="16" name="plus" />
-                        </template>
-                        Добавить
-                      </YButton>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <CharacteristicTable title="Параметры" v-model="state.obj.parametrs" />
+        <CharacteristicTable
+          title="Характеристики"
+          v-model="state.obj.characteristic"
+        />
       </div>
       <div class="editor__specification-media">
         <h3 class="editor__specification-headings">Медиа файлы</h3>
@@ -260,7 +121,7 @@ import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive, computed } from 'vue';
+import { onMounted, reactive, computed, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
@@ -269,6 +130,7 @@ import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/CbEd/ButtonSaveAndCancel';
+import CharacteristicTable from '@/components/Editor/CharacteristicTable';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -331,6 +193,7 @@ const state = reactive({
   loader: false,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
+  getUsersTitle: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   ),
@@ -368,6 +231,10 @@ const file_unmount = e => {
   }
 };
 
+const unwrapTitle = (objectItems): Array<string> => {
+  return objectItems.map(item => item.initial);
+};
+
 const unmount_material = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
@@ -391,6 +258,15 @@ const checkDesignationUniq = async () => {
   if (state.idWithThisDesignation) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
+};
+
+watchEffect(() => {
+  if (!state.getUsers) return;
+  state.getUsersTitle = unwrapTitle(state.getUsers);
+});
+
+const filterUsers = (val: string): void => {
+  state.obj.responsible = val;
 };
 
 const saveCbed = async () => {
@@ -452,26 +328,6 @@ const responsDetal = detal => {
   state.listDetal = detal;
 };
 
-const addHaracteristic = () => {
-  state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
-};
-
-const addParametrs = () => {
-  state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
-};
-
-const removeCharacteristic = (inx): void => {
-  state.obj.characteristic.splice(inx, 1);
-};
-
-const changeParametrs = (val, inst, inx) => {
-  if (inst == 'name') state.obj.parametrs[inx].name = val;
-  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
-  if (inst == 'znach') {
-    state.obj.parametrs[inx].znach = val;
-  }
-};
-
 const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
@@ -511,11 +367,6 @@ onMounted(async () => {
   gap: 15px;
 }
 
-.characteristic__buttons {
-  display: grid;
-  justify-items: center;
-}
-
 .editor {
   display: grid;
   align-content: start;
@@ -549,12 +400,6 @@ onMounted(async () => {
   height: 64px;
   background: #f8f9fd !important;
   border-radius: 5px;
-}
-
-.editor__specification-characteristic__table {
-  & h3 {
-    margin-bottom: 15px;
-  }
 }
 
 .editor__left {
@@ -613,35 +458,14 @@ onMounted(async () => {
   }
 }
 
-.table-yui-kit {
-  margin: 0;
-  border: none;
-  font-size: 14px;
-  table-layout: fixed;
-  width: 100%;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.table-yui-kit__td_buttons {
-  border: none;
-  text-align: center;
-  vertical-align: middle;
-}
-
 .editor__information-responsible {
-  display: grid;
-  grid-auto-flow: column;
-  column-gap: 5px;
-  align-content: center;
-  color: var(--text-grey);
-  border: 1px solid var(--border-grey);
-  padding: 8.5px 15px;
-  border-radius: 10px;
+  --width: 233px;
+  & :deep(.filter__options) {
+    max-height: 250px;
+  }
+  & :deep(.filter__options-option) {
+    width: initial;
+  }
   grid-area: a;
 }
 
