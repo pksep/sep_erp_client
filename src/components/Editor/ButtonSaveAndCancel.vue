@@ -32,10 +32,14 @@ const saveCbed = () => emits('save');
   place-content: center;
   grid-auto-flow: column;
   align-self: end;
-  width: 85vw;
+  width: calc(100vw - 265px);
   gap: 20px;
   height: 80px;
   background: var(--white);
   box-shadow: 0px 0px 22px 0px #00000012;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 22222;
 }
 </style>

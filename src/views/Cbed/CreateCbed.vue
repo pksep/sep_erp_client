@@ -129,7 +129,7 @@ import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
-import ButtonSaveAndCancel from '@/components/CbEd/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
 
 const usersStore = useUsersStore();
@@ -231,9 +231,7 @@ const file_unmount = e => {
   }
 };
 
-const unwrapTitle = (objectItems): Array<string> => {
-  return objectItems.map(item => item.initial);
-};
+const unwrapTitle = (objectItems): Array<string> => objectItems.map(item => item.initial);
 
 const unmount_material = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
@@ -341,6 +339,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+:global(.container) {
+    margin-bottom: 0;
+}
+
 .complectaion {
   display: grid;
   grid-template-columns: 1fr 0.5fr;
@@ -377,7 +379,9 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  height: 49.5vh;
+  & > div {
+    min-height: 60vh;
+  }
 }
 
 .editor__specification-headings {

@@ -5,10 +5,10 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="25%">Наименование</th>
-            <th class="table-yui-kit__th colored" width="25%">ЕИ</th>
-            <th class="table-yui-kit__th colored" width="30%">Значение</th>
-            <th class="table-yui-kit__th colored" width="15%"></th>
+            <th class="table-yui-kit__th colored" width="50%">Наименование</th>
+            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
+            <th class="table-yui-kit__th colored" width="20%">Значение</th>
+            <th class="table-yui-kit__th colored" width="10%"></th>
           </tr>
         </thead>
         <tbody>
@@ -18,16 +18,16 @@
             :key="har.name + inx"
             @click="state.selectHaracteristic = { har, inx }"
           >
-            <td class="table-yui-kit__td">
-              <YInput class="initial" v-model="har.name" />
+            <td class="table-yui-kit__td" width="40%">
+              <YInput class="initial table-input" v-model="har.name" />
             </td>
-            <td class="table-yui-kit__td">
-              <YInput class="initial" v-model="har.ez" />
+            <td class="table-yui-kit__td" width="20%">
+              <YInput class="initial table-input" v-model="har.ez" />
             </td>
-            <td class="table-yui-kit__td">
-              <YInputNumber class="initial" @input="har.znach" />
+            <td class="table-yui-kit__td" width="20%">
+              <YInputNumber class="initial table-input" @input="har.znach" />
             </td>
-            <td class="table-yui-kit__td">
+            <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
               <YButton type="ghost" @click="removeCharacteristic(inx)">
                 <YIcon name="delete-small" color="var(--red5)" />
               </YButton>
@@ -53,7 +53,7 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import type { ICharacteristicTableProps } from './interface/interface';
+import type { ICharacteristicTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicTableProps>();
 
@@ -74,7 +74,11 @@ const removeCharacteristic = (inx): void => {
 </script>
 
 <style scoped>
-.table-yui-kit {
+div.table-yui-kit__border {
+    margin-top: 15px;
+}
+
+table.table-yui-kit {
   margin: 0;
   border: none;
   font-size: 14px;
@@ -88,6 +92,28 @@ table.table-yui-kit th.table-yui-kit__th {
   overflow: hidden;
 }
 
+table.table-yui-kit__td td.table-yui-kit__td {
+    overflow-wrap: wrap;
+    &:deep(fieldset.input-yui-kit) {
+        width: 100px;
+    }
+}
+
+.table-input {
+    width: 100%;
+    font-size: 14px;
+    & :deep(.input-yui-kit__input) {
+        font-size: 14px !important;
+    }
+}
+
+:global(input) {
+  border-radius: 0;
+  padding: 0;
+  border: none;
+}
+
+
 .table-yui-kit__td_buttons {
   border: none;
   text-align: center;
@@ -97,6 +123,8 @@ table.table-yui-kit th.table-yui-kit__th {
 .editor__specification-characteristic__table {
   & h3 {
     margin-bottom: 15px;
+    font-size: 18px;
+    margin: 0;
   }
 }
 

@@ -25,7 +25,3 @@ export interface ITableCbedProps {
   width?: string;
   filterParams?: IFilterBaseDetal;
 }
-
-export interface IButtonSaveAndCancelProps {
-  exitPath: string;
-}
