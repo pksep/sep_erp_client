@@ -428,7 +428,8 @@ const isAllVariableRecord = () => {
 
     if (
       state.selectTypeMaterial?.characteristics[key]?.znach === 'variable' &&
-      state.workpiece_characterization[key] === 0
+      (state.workpiece_characterization[key] === 0 ||
+        !state.workpiece_characterization[key])
     ) {
       return false;
     }
