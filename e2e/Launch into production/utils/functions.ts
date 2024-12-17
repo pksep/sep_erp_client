@@ -1,12 +1,6 @@
 import { expect, Page } from '@playwright/test';
-
-const categoriesToSkip = [
-  'Сборочные Единицы (Тип СБ)',
-  'Детали (Тип Д)',
-  'Стандартные или покупные детали (Тип ПД)',
-  'Расходные материалы (Тип РМ)',
-  'Норма времени на сборку'
-];
+import { equipmentCheck } from './array';
+import { categoriesToSkip } from './constants';
 
 type PlaywrightUrl =
   | string
@@ -200,3 +194,177 @@ export async function createNewRecordCbed(
     { url: /api\/detal\/tech_by_id_detal\/\d+/, expectedStatus: 200 }
   ]);
 }
+
+export const checkDeficits = async (
+  page: Page,
+  index: number,
+  arrayofdescendants: any[]
+) => {
+  await page.waitForSelector('.scroll-table tbody .td-row', {
+    state: 'visible'
+  });
+
+  const searchDeficitCbed = page.getByPlaceholder(
+    'Поиск СБ по Артиклу и Наименованию'
+  );
+  await searchDeficitCbed.fill(arrayofdescendants[index].name);
+  await searchDeficitCbed.press('Enter');
+
+  await checkResponseStatus(page, '/api/cbed/deficits', 201);
+
+  const dateDeficitCbed = await page
+    .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+    .textContent();
+
+  console.log(`Дата плановой отгрузки: ${dateDeficitCbed}`);
+  await page
+    .locator('.scroll-table table tbody .td-row td:nth-child(7)')
+    .click();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/cbed/one', expectedStatus: 201 },
+    { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 }
+  ]);
+
+  const modal = await page.locator('.content-modal-right-menu');
+  await expect(modal).toBeVisible();
+
+  const modalDate = await modal
+    .locator('.block tbody tr:first-child td:nth-child(3)')
+    .first()
+    .textContent();
+
+  console.log(
+    `Дата плановой отгрузки ${dateDeficitCbed} совпадает с датой из модального окна ${modalDate}`
+  );
+  expect(dateDeficitCbed).toBe(modalDate);
+
+  await page.mouse.dblclick(1, 1);
+
+  const warehouseOrderDemand = page.locator(
+    '.scroll-table table tbody .td-row td:nth-child(9)'
+  );
+
+  const quantityWarehouseOrderDemand = await warehouseOrderDemand.textContent();
+  await warehouseOrderDemand.click();
+
+  await checkResponseStatus(
+    page,
+    /api\/sclad\/needs_by_parents\/cbed\/\d+/,
+    200
+  );
+
+  const modal1 = page.locator('.content-modal-right-menu');
+  await expect(modal1).toBeVisible();
+
+  const modalText = await modal1
+    .locator('p', { hasText: 'Итого: ' })
+    .textContent();
+
+  const modalValue = modalText?.match(/Итого:\s*(\d+)/)?.[1] || '0';
+  console.log(
+    `Значение из потребностей склада ${quantityWarehouseOrderDemand} совпадает по заказам склада ${modalValue}`
+  );
+
+  expect(quantityWarehouseOrderDemand).toBe(modalValue);
+  await page.mouse.dblclick(1, 1);
+};
+
+export const checkNoRecordsForDescendants = async (
+  page: Page,
+  preservingDescendants: any[]
+) => {
+  // Перебираем до 3 объектов из массива
+  for (let i = 0; i < Math.min(preservingDescendants.length, 3); i++) {
+    const descendantName = preservingDescendants[i].name;
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+    // Ожидание загрузки поля поиска
+    const searchField = page.getByPlaceholder(
+      'Поиск СБ по Артиклу и Наименованию'
+    );
+    await searchField.fill(descendantName); // Заполняем поле поиска
+    await searchField.press('Enter'); // Нажимаем Enter для поиска
+
+    // Ожидание загрузки таблицы
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    // Получение количества строк в таблице
+    const rowsCount = await page.locator('.scroll-table tbody .td-row').count();
+
+    // Проверка, что количество строк равно 0
+    expect(rowsCount).toBe(0); // Убедитесь, что в таблице нет записей
+  }
+};
+// export async function extractDataFromTable(rows: any, assemblyUnitsArray: any[], detailsArray: any[]) {
+//   let isInAssemblyUnitsSection = false;
+//   let isInDetailsSection = false;
+
+//   for (let i = 0; i < (await rows.count()); i++) {
+//     const row = await rows.nth(i);
+//     const rowData = await row.locator('td');
+
+//     const firstCellText = await rowData.nth(0).textContent();
+
+//     // Проверяем, достигли ли мы конца нужных секций
+//     if (firstCellText && firstCellText.trim() === 'Норма времени на сборку') {
+//       break; // Завершаем перебор, если достигли конца
+//     }
+
+//     // Проверяем, находимся ли мы в секции "Сборочные Единицы (Тип СБ)"
+//     if (firstCellText && firstCellText.trim() === 'Сборочные Единицы (Тип СБ)') {
+//       isInAssemblyUnitsSection = true;
+//       continue; // Пропускаем заголовок
+//     }
+
+//     // Проверяем, находимся ли мы в секции "Детали (Тип Д)"
+//     if (firstCellText && firstCellText.trim() === 'Детали (Тип Д)') {
+//       isInAssemblyUnitsSection = false; // Выходим из секции "Сборочные Единицы"
+//       isInDetailsSection = true;
+//       continue; // Пропускаем заголовок
+//     }
+
+//     // Проверяем, находимся ли мы в секции "Стандартные или покупные детали (Тип ПД)"
+//     if (firstCellText && firstCellText.trim() === 'Стандартные или покупные детали (Тип ПД)') {
+//       break; // Завершаем перебор, если достигли конца
+//     }
+
+//     // Если мы находимся в секции "Сборочные Единицы", сохраняем данные в первый массив
+//     if (isInAssemblyUnitsSection) {
+//       const cell2 = await rowData.nth(1).textContent();
+//       const cell3 = await rowData.nth(2).textContent();
+//       const cell5 = await rowData.nth(4).textContent();
+
+//       const designation = cell2 ? cell2.trim() : '';
+//       const name = cell3 ? cell3.trim() : '';
+//       const quantity = cell5 ? cell5.trim() : '';
+
+//       assemblyUnitsArray.push({ designation, name, quantity });
+//     }
+
+//     // Если мы находимся в секции "Детали", сохраняем данные во второй массив
+//     if (isInDetailsSection) {
+//       const cell2 = await rowData.nth(1).textContent();
+//       const cell3 = await rowData.nth(2).textContent();
+//       const cell5 = await rowData.nth(4).textContent();
+
+//       const designation = cell2 ? cell2.trim() : '';
+//       const name = cell3 ? cell3.trim() : '';
+//       const quantity = cell5 ? cell5.trim() : '';
+
+//       detailsArray.push({ designation, name, quantity });
+//     }
+//   }
+// }
+
+// const assemblyUnitsArray = [];
+// const detailsArray = [];
+
+// await extractDataFromTable(rows, assemblyUnitsArray, detailsArray);
+
+// // Теперь у вас есть два массива с данными
+// console.log('Сборочные единицы:', assemblyUnitsArray);
+// console.log('Детали:', detailsArray);
