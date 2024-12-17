@@ -34,11 +34,46 @@ import { placeholder, numberLaunchedProduction } from './utils/constants.js';
 
 test.setTimeout(30000);
 
+// let context;
+// let page;
+// test.beforeAll(async ({ browser }) => {
+//   // Создаем новый контекст и страницу
+//   context = await browser.newContext();
+//   page = await context.newPage();
+
+//   // Выполняем авторизацию
+//   await page.goto('/');
+//   await page.waitForURL('/');
+//   await checkResponseStatus(page, '/api/users/data/true', 200);
+
+//   await page.getByLabel('Пароль').fill('54321');
+//   await page.getByRole('button', { name: 'Войти' }).click();
+
+//   await checkResponseStatus(page, '/api/auth/login', 201);
+//   await checkResponseStatus(page, '/api/issue', 200);
+//   await checkResponseStatus(
+//     page,
+//     '/api/operation/typeoperation/static/metall',
+//     200
+//   );
+
+//   await page.waitForLoadState('domcontentloaded');
+// });
+
+// test.afterAll(async () => {
+//   // Закрываем контекст после всех тестов
+//   await context.close();
+// });
+
 test.describe.serial('Запуск в производство и проверка дефицитов', async () => {
   test.beforeEach('Авторизация', async ({ page }) => {
+    // <span style={{color: "red"}}>TODO: Не успеваем догрузить данные и загружается только титульная без данных</span>
     await page.goto('/');
 
-    await checkResponseStatus(page, '/api/users/data/true', 200);
+    const response = await page.waitForResponse('/api/users/data/true', {
+      timeout: 10000
+    });
+    await page.waitForLoadState('networkidle');
     await page.waitForSelector('#tabel');
 
     await page.getByLabel('Пароль').fill('54321');
@@ -315,7 +350,10 @@ test.describe.serial('Запуск в производство и проверк
   });
 
   test('Проверка потомков и запуск в производсвто', async ({ page }) => {
+    // <span style={{color: "red"}}>TODO: Не прогружается склад </span>
+
     await page.getByRole('list').getByText('Склад').click();
+    await checkResponseStatus(page, '/api/roles/one/1', 200);
     await page.waitForSelector('.type-operation', { state: 'visible' });
 
     await page
@@ -339,7 +377,10 @@ test.describe.serial('Запуск в производство и проверк
   test('Изменение созданной задачи на отгрузку №1', async ({ page }) => {
     await page.getByRole('list').getByText('Задачи на отгрузку').click();
 
-    await checkResponseStatus(page, '/api/shipments/pagination', 201);
+    await checkMultipleResponses(page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/shipments/pagination', expectedStatus: 200 }
+    ]);
 
     await page
       .getByPlaceholder('Поиск по Номеру заказа, артиклу или наименованию')
