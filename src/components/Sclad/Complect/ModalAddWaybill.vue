@@ -1259,7 +1259,6 @@ const createComplectKit = async () => {
   state.loader = false;
 
   if (res) showMessage('', 'Собрано!', 's');
-  else showMessage('', 'Произошла ошибка', 'e');
 
   return destroyModalF('unmount');
 };

@@ -101,6 +101,7 @@
                     {{ state.obj.parametrs.preTime.znach }}
                   </td>
                 </tr>
+
                 <tr>
                   <td>Норма времени вспомогателная</td>
                   <td class="center">
@@ -124,6 +125,7 @@
             <HaracteristicZag
               @unmount_har_zam="unmount_har_zam"
               :acess="state.hasAcess"
+              ref="haracteristicZagRef"
             />
           </div>
 
@@ -200,7 +202,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -262,6 +264,8 @@ const state = reactive({
   ),
   getUsers: computed(() => usersStore.getUsers)
 });
+
+const haracteristicZagRef = ref(null);
 
 const setDocs = doc => {
   console.log(doc);
@@ -334,6 +338,14 @@ const checkDesignationUniq = async () => {
   }
 };
 const saveDetal = async () => {
+  if (!haracteristicZagRef.value.isAllVariableRecord()) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
+
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
