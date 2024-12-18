@@ -147,6 +147,7 @@
           <!-- Металл и Сборка -->
           <ModalComingTableMetaloworking
             @unmountReturnObject="toggleSelectMetalloworking"
+            @unmountEditKolObject="unmountChangeKolMetallworking"
             v-if="state.typeComing === WaybilTypeComingEnums.metal"
             :parent-data="props.parentData"
             @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
@@ -164,6 +165,7 @@
 
           <ModalComingTableAssemble
             @unmountReturnObject="toggleSelectAssembly"
+            @unmountEditKolObject="unmountChangeKolAssembly"
             v-if="state.typeComing === WaybilTypeComingEnums.cbed"
             @unmountClearItems="
               () => {
@@ -490,6 +492,27 @@ watch(
     }
   }
 );
+
+const unmountChangeKolMetallworking = ({ event, index, maxValue }) => {
+  const newVal = Number(event.target.value);
+  if (!newVal || newVal > maxValue) {
+    event.target.value = maxValue;
+    showMessage('', `Максимальное количество к оприходыванию - ${maxValue}`);
+  } else {
+    state.getMetaloworkings[index].kol = newVal;
+  }
+};
+
+const unmountChangeKolAssembly = ({ event, index, maxValue }) => {
+  const newVal = Number(event.target.value);
+  console.log(newVal, maxValue);
+  if (!newVal || newVal > maxValue) {
+    event.target.value = maxValue;
+    showMessage('', `Максимальное количество к оприходыванию - ${maxValue}`);
+  } else {
+    state.getAssembles[index].kol = newVal;
+  }
+};
 
 const unmount_kits_list = data => {
   if (!data?.length) {

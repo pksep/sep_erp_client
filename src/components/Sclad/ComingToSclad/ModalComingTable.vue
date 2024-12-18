@@ -14,9 +14,10 @@
               <th>Обозначение</th>
               <th>Наименование</th>
               <th>Заказано/Сделано/Осталось</th>
-              <th>ЕИ</th>
+
               <th>Тип</th>
               <th>Кол-во/План приход</th>
+              <th>Мин. Доступное по отметкам</th>
               <th>Заказы</th>
               <th>Процент готовности</th>
               <th>План. дата прихода</th>
@@ -61,8 +62,7 @@
                 {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
-              <td class="center">шт</td>
-              <!-- ЕИ -->
+
               <td class="center">
                 {{
                   prod.type == PositionItemType.cbed
@@ -77,20 +77,13 @@
               <td>
                 <input
                   type="number"
-                  @change="
-                    e =>
-                      editKol(
-                        inx,
-                        (e.target as HTMLInputElement).value,
-                        props.items
-                      )
-                  "
-                  min="0"
+                  @input="e => editKol(e, inx, prod.maxCreateKol)"
                   :value="prod.kol"
-                  :max="getMaxValue(prod)"
                 />
               </td>
               <!-- Кол-во/План приход -->
+              <td class="center">{{ prod.maxCreateKol }}</td>
+              <!-- Мин. Доступное по отметкам -->
               <td class="center">
                 <img
                   src="@/assets/img/link.jpg"
@@ -157,7 +150,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, toNumber, debounce } from 'lodash';
+import { random, debounce } from 'lodash';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -181,7 +174,8 @@ import {
 const emit = defineEmits([
   'unmountReturnObject',
   'unmountClearItems',
-  'unmountFetchItems'
+  'unmountFetchItems',
+  'unmountEditKolObject'
 ]);
 const props = withDefaults(defineProps<IModalComingTableProps>(), {
   items: () => [],
@@ -224,7 +218,6 @@ const state = reactive({
   idForSchipment: null,
   typeForShipment: null,
   shipmentKey: null,
-
   selectAssembly: null
 });
 
@@ -268,11 +261,8 @@ const allItemsAdd = async arr => {
   }
 };
 
-const editKol = (inx, val, arr) => {
-  const check = toNumber(val);
-  if (!check) return (arr[inx].kol = 0);
-
-  arr[inx].kol = toNumber(val);
+const editKol = (event, index, maxValue) => {
+  emit('unmountEditKolObject', { event, index, maxValue });
 };
 
 const showInformIzdel = (item, type) => {
@@ -319,20 +309,6 @@ const returnShipmentsDateModal = async prod => {
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
-};
-
-const getMaxValue = ({
-  type,
-  kolvo_create,
-  collected,
-  kolvo_shipments,
-  kol
-}) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.product) {
-    return moreMinusNum(collected - kolvo_create);
-  }
-
-  return kolvo_shipments || kol || 0;
 };
 
 const updateData = async () => {
