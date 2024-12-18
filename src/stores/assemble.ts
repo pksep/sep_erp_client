@@ -16,6 +16,7 @@ import {
   sortDateShipmentsWorkings
 } from '@sep-erp-server/zod-shared';
 import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
+import { showMessage } from '@/utils';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -184,7 +185,7 @@ export const useAssembleStore = defineStore('assemble', {
       return result;
     },
     async fetchCreateAssembleKit(data) {
-      return await Reqi(`api/assemble/complectkit/create`, {
+      const res = await Req(`api/assemble/complectkit/create`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -192,6 +193,10 @@ export const useAssembleStore = defineStore('assemble', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
+      const result = await res.json();
+
+      if (!res.ok && !result?.id) return showMessage('', result.message, 'e');
+      return result;
     },
     /**
      * @param {*} data : {
