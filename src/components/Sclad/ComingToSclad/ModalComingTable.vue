@@ -5,19 +5,15 @@
         <table>
           <tbody class="fixed_table">
             <tr>
-              <th
-                style="cursor: pointer"
-                @click="allItemsAdd(props.items.slice(0, 29))"
-              >
+              <th style="cursor: pointer" @click="allItemsAdd()">
                 <unicon name="check" fill="royalblue" width="20" />
               </th>
               <th>Обозначение</th>
               <th>Наименование</th>
               <th>Заказано/Сделано/Осталось</th>
-
               <th>Тип</th>
               <th>Кол-во/План приход</th>
-              <th>Мин. Доступное по отметкам</th>
+              <th>Макс. Доступное по отметкам</th>
               <th>Заказы</th>
               <th>Процент готовности</th>
               <th>План. дата прихода</th>
@@ -45,7 +41,7 @@
                   class="checkbox_block"
                   @click="
                     () => {
-                      emit('unmountReturnObject', prod);
+                      returnEntity(prod);
                     }
                   "
                 ></p>
@@ -83,7 +79,7 @@
               </td>
               <!-- Кол-во/План приход -->
               <td class="center">{{ prod.maxCreateKol }}</td>
-              <!-- Мин. Доступное по отметкам -->
+              <!-- Макс. Доступное по отметкам -->
               <td class="center">
                 <img
                   src="@/assets/img/link.jpg"
@@ -243,16 +239,31 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const allItemsAdd = async arr => {
+const returnEntity = entity => {
+  if (entity.maxCreateKol) emit('unmountReturnObject', entity);
+  else showMessage('', 'Нельзя оприходовать данную сущность', 'w');
+};
+
+const allItemsAdd = async () => {
   if (state.typeComing === WaybilTypeComingEnums.cbed) return;
+
+  const arr = [];
+
+  for (const entity of props.items) {
+    if (arr.length >= 30) break;
+
+    if (entity.maxCreateKol) arr.push(entity);
+  }
 
   for (const prod of arr) {
     const findKol = props.kolNeed.find(
       currentProd => currentProd.id === prod.entityId
     );
+
+    const findKolForIzd = findKol?.kolForIzd ? findKol.kolForIzd : prod.kol;
     emit('unmountReturnObject', {
       ...prod,
-      kol: findKol?.kolForIzd ? findKol.kolForIzd : prod.kol
+      kol: findKolForIzd > prod.maxCreateKol ? prod.maxCreateKol : findKolForIzd
     });
   }
 
