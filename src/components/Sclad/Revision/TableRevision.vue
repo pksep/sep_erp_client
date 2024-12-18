@@ -36,7 +36,9 @@
           <td class="center">{{ item.new_count }}</td>
           <td class="center" v-html="getTimer(item.createdAt)"></td>
           <td class="center">
-            {{ $tt(`entityNames.${state.selectedObject}`) }}
+            {{
+              $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
+            }}
           </td>
         </tr>
       </tbody>
@@ -51,16 +53,18 @@ import { handleScroll } from '@/utils/pagination';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
 import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
+import { useRoute } from 'vue-router';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
-
+const route = useRoute();
 const props = withDefaults(defineProps<ITableRevisionProps>(), {});
 
 const state = reactive({
   page: 0,
   isScrolling: false,
   searchString: '',
+  isFirstLoad: true,
   loader: false,
   getRevisions: computed(() => scladStore.getRevisions),
   getRevisionCount: computed(() => scladStore.getRevisionCount),
@@ -71,16 +75,17 @@ const state = reactive({
 watch(
   () => props.typeObject,
   async () => {
-    await clearAllData();
+    if (route.params.entityType === 'null' || !state.isFirstLoad) {
+      await clearAllData();
+    }
+    state.isFirstLoad = false;
   }
 );
 
 watch(
   () => props.selectedItemName,
   async newVal => {
-    clearPaginationData();
-    state.searchString = newVal;
-    await updateData();
+    await keySearch(newVal);
   }
 );
 
@@ -119,8 +124,10 @@ const clearAllData = async () => {
 };
 
 const paginationFetch = async () => {
-  state.page += 1;
-  await updateData();
+  if (state.getRevisions.length) {
+    state.page += 1;
+    await updateData();
+  }
 };
 
 const callPagination = event => {
@@ -145,7 +152,6 @@ const getUserLogin = user_id => {
 
 onMounted(async () => {
   state.loader = true;
-  await updateData();
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 });

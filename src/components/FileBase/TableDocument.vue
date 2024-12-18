@@ -1,43 +1,56 @@
 <template>
   <div class="table-document" v-if="props.documents && props.documents.length">
-    <h4 class="table-document__title">{{ props.title }}</h4>
+    <h4 class="table-document__title" v-if="props.title">{{ props.title }}</h4>
     <div class="table-yui-kit__border">
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="5%">№</th>
+            <th class="table-yui-kit__th colored" width="4%">№</th>
             <th class="table-yui-kit__th colored" width="27%">Файлы</th>
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
                 class="table-document__checkbox"
-                @change="val => (state.allChecked = val ?? null)"
+                :checked="getCheckAll(Object.values(state.checked))"
+                :disabled="!Object.values(state.checked).length"
+                @change="checkAll"
                 size="small"
               />
             </th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            class="table-yui-kit__tr"
-            v-for="(doc, inx) in state.sortDocuments"
-            :key="doc"
-            @dblclick="openDocs()"
-          >
-            <td class="table-yui-kit__td">
-              {{ inx + 1 }}
-            </td>
-            <td class="table-yui-kit__td">
-              {{ doc.name }}
-            </td>
-            <td class="table-yui-kit__td">
-              <YCheckbox
-                size="small"
-                class="table-document__checkbox"
-                :checked="state.allChecked"
-                @change="val => setDocs(doc, val)"
-              />
-            </td>
-          </tr>
+          <template v-for="(doc, inx) in state.sortDocuments" :key="doc">
+            <tr
+              :class="[
+                `table-yui-kit__tr`,
+                {
+                  ava: doc.ava
+                }
+              ]"
+              @dblclick="openDocs()"
+              @click="
+                () => {
+                  props.changeSlide?.(doc.id);
+                }
+              "
+            >
+              <td class="table-yui-kit__td">
+                {{ inx + 1 }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ doc.name }}
+              </td>
+              <td class="table-yui-kit__td">
+                <YCheckbox
+                  size="small"
+                  :checked="state.checked[doc.id]"
+                  :disabled="checkExtenstion(doc.name)"
+                  class="table-document__checkbox"
+                  @change="val => setDocs(doc, val)"
+                />
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
@@ -51,9 +64,7 @@
       class="table-document__btn"
       size="small"
       @click="printDoc"
-      :disabled="
-        !(Object.values(state.checked).includes(true) || state.allChecked)
-      "
+      :disabled="!Object.values(state.checked).includes(true)"
     >
       <template v-slot:left-icon>
         <YIcon width="16" height="16" name="printer" />
@@ -72,6 +83,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
 import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
@@ -104,14 +116,24 @@ const unmountAva = doc => {
   });
 };
 
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
+};
+
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
+
+const checkExtenstion = (name: string): boolean =>
+  !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
+
 const setDocs = (doc, val: boolean): void => {
   state.checked[doc.id] = val;
-  if (val) {
-    state.itemFiles.push(doc);
-    return;
-  }
-  if (state.itemFiles) {
-    state.itemFiles = state.itemFiles.filter(dc => dc.id !== doc.id);
+  state.itemFiles = [];
+  for (const [id, val] of Object.entries(state.checked)) {
+    if (val) {
+      state.itemFiles.push(state.whiteDocuments.filter(dc => dc.id == id)[0]);
+    }
   }
 };
 
@@ -129,16 +151,10 @@ const printMultiplyDoc = (files): void => {
       { name: file.path },
       res => {
         if (!res) return false;
-        switch (res.type) {
-          case 'img':
-            type = 'image';
-            break;
-          case 'pdf':
-            type = 'pdf';
-            break;
-          default:
-            showMessage('', 'Тип документа не возможно распечатать', 'w');
-            return false;
+        if (res.type === 'img') {
+          type = 'image';
+        } else {
+          return false;
         }
         arrayImg.push(`${PATH_TO_FILE_CDN}${file.path}`);
       },
@@ -156,17 +172,20 @@ const printMultiplyDoc = (files): void => {
 };
 
 const printDoc = (): void => {
-  if (state.allChecked) {
+  if (getCheckAll(Object.values(state.checked))) {
     printMultiplyDoc(state.whiteDocuments);
-    return;
+  } else {
+    printMultiplyDoc(state.itemFiles);
   }
-  printMultiplyDoc(state.itemFiles);
 };
 
 onMounted(async () => {
   if (!props.documents) return false;
 
   for (const doc of props.documents) {
+    if (!checkExtenstion(doc.name)) {
+      state.checked[doc.id] = false;
+    }
     if (doc.name.indexOf('_archive_v', 1) !== -1)
       state.arhiveDocuments.push(doc);
     else state.whiteDocuments.push(doc);
@@ -178,7 +197,6 @@ onMounted(async () => {
 <style scoped>
 div.table-yui-kit__border {
   margin-bottom: 0px;
-  width: 31.5vw;
   overflow-x: hidden;
 }
 table.table-yui-kit {
@@ -186,6 +204,7 @@ table.table-yui-kit {
   margin-top: 0;
   font-size: 14px;
   table-layout: fixed;
+  width: 100%;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -198,6 +217,10 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
   text-align: start;
+}
+
+table.table-yui-kit th.table-yui-kit__th:last-child {
+  padding: 0;
 }
 
 .table-document {
@@ -217,6 +240,10 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
 }
 
 .table-document__checkbox {
+  margin: 0;
   padding: 0;
+  &:hover {
+    cursor: pointer;
+  }
 }
 </style>

@@ -36,7 +36,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'revision', true)"
               class="type-operation"
-              @click="router.push({ path: '/revision' })"
+              @click="router.push({ path: '/revision/null/null' })"
             >
               {{ $tt('sclad.revision') }}
             </div>

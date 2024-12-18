@@ -3,14 +3,17 @@
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
-        <div class="table_block" v-if="!state.loader && state.entity">
+        <div
+          class="table_block"
+          v-if="!state.loader && state.deepSpetification"
+        >
           <div id="spec_table">
             <div class="head_block">
               <div class="img_main_bloc">
                 <img
                   class="img_main"
-                  v-if="state.entity?.ava_path"
-                  :src="PATH_TO_FILE_CDN + state.entity?.ava_path"
+                  v-if="state.deepSpetification?.ava_path"
+                  :src="PATH_TO_FILE_CDN + state.deepSpetification?.ava_path"
                 />
                 <img
                   class="img_main"
@@ -22,11 +25,13 @@
                 <div>
                   <h3>
                     Наименование:
-                    <strong npo-copy>{{ state.entity.name }}</strong>
+                    <strong npo-copy>{{ state.deepSpetification.name }}</strong>
                   </h3>
                   <h3>
                     Обозначение:
-                    <strong npo-copy>{{ state.entity.designation }}</strong>
+                    <strong npo-copy>{{
+                      state.deepSpetification.designation
+                    }}</strong>
                   </h3>
                 </div>
                 <button
@@ -250,16 +255,18 @@
 
 import print from 'print-js';
 import { showMessage } from '@/utils';
-import _, { isEmpty, random } from 'lodash';
+import _, { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
-import { reactive, defineAsyncComponent, onBeforeMount } from 'vue';
+import { reactive, onBeforeMount } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { isImage, IzdType } from '@sep-erp-server/zod-shared';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalCbed from '@/components/CbEd/ModalCbed';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -278,6 +285,7 @@ const state = reactive({
   detalModalKey: random(1, 999),
   materialKey: random(1, 999),
   materialId: null,
+  deepSpetification: null,
 
   materials: {
     one: [],
@@ -290,13 +298,6 @@ const state = reactive({
   entity: null
 });
 
-const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
-);
-const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
-);
-
 const printPage = (): void => {
   print({
     printable: 'spec_table',
@@ -304,7 +305,7 @@ const printPage = (): void => {
     targetStyles: ['*'],
     ignoreElements: ['button'],
     documentTitle:
-      'Комплектация для "' + props.parametrs?.obj?.name + '"' || '-',
+      'Комплектация для "' + state.deepSpetification.name + '"' || '-',
     font_size: '10pt'
   });
 };
@@ -328,12 +329,10 @@ const openMaterial = (id: number): void => {
 };
 
 onBeforeMount(async () => {
-  // TODO:
-  // Передавать только id и type - удалить parametrs
-  if (isEmpty(props.parametrs)) return destroyModalF('unmount');
-  const { obj, type } = props.parametrs;
-  if (!obj || !type)
+  if (!props.id || !props.type) {
+    destroyModalF('unmount');
     return showMessage('', 'Не правильно переданы параметры', 'w');
+  }
 
   const incldes = {
     is_appended_materials: true,
@@ -352,24 +351,22 @@ onBeforeMount(async () => {
     is_appended_parent_attr: true
   };
 
-  const deepSpetification =
-    type === IzdType.cbed
+  state.deepSpetification =
+    props.type === IzdType.cbed
       ? await cbedStore.getAllChildrensListCbed({
-          cbed_id: obj.id,
+          cbed_id: props.id,
           ...incldes
         })
       : await productStore.getAllChildrensListProduct({
-          product_id: obj.id,
+          product_id: props.id,
           ...incldes
         });
 
-  if (!deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
+  if (!state.deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
-  state.entity = deepSpetification;
-
-  state.cbeds = deepSpetification.cbeds;
-  state.detals = deepSpetification.detals.map(detal => {
-    const findMaterial = deepSpetification.materials.find(
+  state.cbeds = state.deepSpetification.cbeds;
+  state.detals = state.deepSpetification.detals.map(detal => {
+    const findMaterial = state.deepSpetification.materials.find(
       material => material.id === detal.mat_zag
     );
     if (findMaterial) {
@@ -385,7 +382,7 @@ onBeforeMount(async () => {
       findMaterial.len = _.round(findMaterial.len, 2);
     }
 
-    const findParent = deepSpetification.cbeds.find(
+    const findParent = state.deepSpetification.cbeds.find(
       cbed => cbed.id === detal.parent_id
     );
     if (findParent) detal.parent_ava = findParent.ava_path;
@@ -393,13 +390,13 @@ onBeforeMount(async () => {
     return detal;
   });
 
-  state.materials.one = deepSpetification.materials.filter(
+  state.materials.one = state.deepSpetification.materials.filter(
     material => material.instance_type == 1
   );
-  state.materials.two = deepSpetification.materials.filter(
+  state.materials.two = state.deepSpetification.materials.filter(
     material => material.instance_type == 2
   );
-  state.materials.three = deepSpetification.materials.filter(
+  state.materials.three = state.deepSpetification.materials.filter(
     material => material.instance_type == 3
   );
 

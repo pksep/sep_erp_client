@@ -306,6 +306,7 @@ onMounted(async () => {
       }
     });
   });
+
   state.data_names = await filesStore.fetchFilesNames();
 });
 </script>

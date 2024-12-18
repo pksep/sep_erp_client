@@ -7,7 +7,7 @@
           <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
           <th class="table-yui-kit__th colored" width="40%">Наименование</th>
           <th class="table-yui-kit__th colored" width="10%">Ед.</th>
-          <th class="table-yui-kit__th colored" width="15%">Кол-вл</th>
+          <th class="table-yui-kit__th colored" width="15%">Кол-во</th>
         </tr>
       </thead>
       <template
@@ -38,9 +38,7 @@
             </td>
             <td class="table-yui-kit__td">
               <template v-for="(unit, index) in units" :key="unit">
-                <span v-if="column.units === index">
-                  {{ unit[column.units] }}</span
-                >
+                <span v-if="column.units - 1 === index"> {{ unit }} </span>
               </template>
             </td>
             <td class="table-yui-kit__td table-yui-kit__td-center">
@@ -56,7 +54,7 @@
 import { reactive, watchEffect } from 'vue';
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 
-const emits = defineEmits(['clickFunctions']);
+const emits = defineEmits(['clickFunction']);
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => []
@@ -82,15 +80,16 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 }
 
 div.table-yui-kit__border {
-  max-width: 31.5vw;
-  margin: 15px;
+  --margin-bottom: 0px;
+  width: var(--width, 31.5vw);
+  /* margin: 15px; */
 }
 
 table.table-yui-kit {
   border: initial;
   margin-top: 0;
-  width: 100%;
   font-size: 14px;
+  width: 100%;
   table-layout: fixed;
 }
 

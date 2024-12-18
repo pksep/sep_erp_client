@@ -42,11 +42,18 @@
       @unmount-clear-items="clearEquipment"
       @change="clickItem"
     />
+    <ModalInformation
+      v-if="state.showModal"
+      :id="state.equipment?.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
   </div>
 </template>
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
+import ModalInformation from '@/components/Equipment/ModalInformation';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
@@ -57,6 +64,8 @@ const equipmentStore = useEquipmentStore();
 const state = reactive({
   typeId: null,
   subTypeId: null,
+  showModal: false,
+  keyWhenModalGenerateFileOpen: random(1, 999),
   isDisabled: true,
   filterParams: {
     isSortedByAttention: false,
@@ -99,6 +108,8 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.selectEntities.itemId = parametrs.id;
     if (state.equipment?.id !== parametrs.id) {
       await equipmentStore.fetchOneEquipment(parametrs.id);
+      state.showModal = true;
+      state.keyWhenModalGenerateFileOpen = random(10, 999);
     }
   }
 };

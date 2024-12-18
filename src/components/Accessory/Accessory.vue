@@ -171,7 +171,6 @@ const setCbeds = (cbed, e) => {
 
 .accessory__tables {
   overflow: hidden;
-  max-height: 250px;
   height: auto;
   margin-top: 5px;
   margin-left: 0;

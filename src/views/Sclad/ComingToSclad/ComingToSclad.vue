@@ -37,7 +37,7 @@
           </tbody>
           <tbody>
             <tr
-              class="td-row"
+              :class="{ 'td-row': true }"
               v-for="(waybill, inx) of state.getAllWaybills"
               @dblclick="
                 e =>
@@ -86,8 +86,21 @@
                   atl="Показать"
                 />
               </td>
-              <td class="center tooltip" @mousemove="getDetals(waybill)">
-                <div class="tooltiptext">
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getDetals(event, waybill);
+                  }
+                "
+              >
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -207,6 +220,9 @@ const state = reactive({
   range: null,
   isScrolling: false,
 
+  top: 0,
+  left: 0,
+
   detals_order: [],
   span: null,
   order: null,
@@ -254,12 +270,15 @@ const keySearch = str => {
   state.loader = false;
 };
 
-const getDetals = order => {
+const getDetals = (event, order) => {
   if (!order.product) return false;
 
   try {
     const prod = order.product;
     state.detals_order = prod;
+
+    state.top = event.currentTarget.getBoundingClientRect().top + 40;
+    state.left = event.currentTarget.getBoundingClientRect().left;
   } catch (e) {
     console.error(e);
   }

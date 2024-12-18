@@ -370,10 +370,6 @@ table th {
   border: none;
 }
 
-<<<<<<< HEAD
-
-=======
->>>>>>> redisign
 ::selection {
   background: #7c7c7c;
 }
@@ -731,7 +727,9 @@ textarea.input-yui-kit__input {
 }
 
 .fixed_table {
+  z-index: 9999;
   position: sticky;
+  z-index: 2;
   background: #b6b6b6;
   top: 0px;
 }
@@ -783,9 +781,9 @@ textarea.input-yui-kit__input {
 }
 
 .left-block-modal {
-  width: 70%;
-  animation: width-right 1s 1 ease;
-  height: 10000px;
+  width: 65%;
+  animation: width-left 1s 1 ease;
+  height: 100vh;
   background: rgb(106, 106, 106);
   opacity: 0.6;
   position: fixed;
@@ -805,12 +803,12 @@ textarea.input-yui-kit__input {
 }
 
 .content-modal-right-menu {
-  animation: width 1s 1 ease;
+  animation: width-right 1s 1 ease;
   height: 100vh;
-  overflow: scroll;
-  width: 30%;
+  width: 35vw;
   background: white;
-  padding: 10px;
+  overflow: auto;
+  /* padding: 10px; */
   position: absolute;
   right: 1px;
   top: 0;
@@ -893,13 +891,13 @@ textarea.input-yui-kit__input {
   width: 100%;
 }
 
-@keyframes width {
+@keyframes width-left {
   from {
-    width: 1vw;
+    width: 0vw;
   }
 
   to {
-    width: 30%;
+    width: 65%;
   }
 }
 
@@ -909,7 +907,7 @@ textarea.input-yui-kit__input {
   }
 
   to {
-    width: 70%;
+    width: 35vw;
   }
 }
 
@@ -937,7 +935,7 @@ textarea.input-yui-kit__input {
   }
 
   to {
-    width: 00vw;
+    width: 0vw;
   }
 }
 
@@ -1261,7 +1259,6 @@ textarea.input-yui-kit__input {
   color: rgba(136, 136, 0, 0.815);
   font-weight: bold;
 }
-<<<<<<< HEAD
 
 /* TODO: MOVE OR REMOVE THIS BLOCK */
 .select-small {
@@ -1311,6 +1308,10 @@ button.button-yui-kit {
   padding: 16.5px 13px;
 }
 
+.slider-yui-kit__button {
+    height: initial;
+}
+
 .icon-yui-kit > .active  {
      color: inherit;
 }
@@ -1320,5 +1321,3 @@ input.input-yui-kit {
     border-radius: 0;
     padding: 0;
 }
-
-

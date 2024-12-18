@@ -285,8 +285,15 @@ export const useCbedStore = defineStore('cbed', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/cbed/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/cbed/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!result) return false;
 
       this.addDeficit(result);
@@ -322,6 +329,7 @@ export const useCbedStore = defineStore('cbed', {
       this._cbed = cbed;
     },
     clearAllCbed() {
+      this._cbedCount = 0;
       this._cbed = [];
     },
     addAllCbedPagination(cbed: IpaginationReturnData) {
@@ -429,9 +437,12 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     addDeficit(result) {
-      result.map(
-        cbed => (cbed.my_kolvo = myQuantityForDeficit(cbed, IzdType.cbed))
-      );
+      result.rows.map(cbed => {
+        return {
+          ...cbed,
+          my_kolvo: myQuantityForDeficit(cbed, IzdType.product)
+        };
+      });
 
       this.addAllCbed(result);
     },

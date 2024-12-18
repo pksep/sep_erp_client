@@ -18,8 +18,6 @@ jobs:
           node-version: '20.x'
           registry-url: 'https://registry.npmjs.org'
           cache: 'pnpm'
-      - name: Add sep-yui for production
-        run: pnpm add sep-yui
       - uses: stefanzweifel/git-auto-commit-action@v5
         with:
           branch: ${{ github.event.repository.default_branch }}

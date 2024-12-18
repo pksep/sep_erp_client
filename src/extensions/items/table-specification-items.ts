@@ -2,7 +2,7 @@ export const useSpecificationItems = ({ entity, functions }) => [
   {
     entities: entity.cbed,
     clickFn: (id: number) => functions.cbed(id),
-    title: 'Сборочные Единицы (Тип СБ)'
+    title: 'Сборочная единица (Тип Сб)'
   },
   {
     entities: entity.detal,

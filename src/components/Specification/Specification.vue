@@ -26,9 +26,9 @@
     </div>
     <TableSpecification
       ref="refTableSpecification"
-      :tableSpecification="state.tableSpecification"
+      :table-specification="state.tableSpecification"
       :type-izd="props.typeIzd"
-      @clickFunction="(inx, id) => openFns[inx](id)"
+      @click-function="(inx, id) => openFns[inx](id)"
     />
     <YDialog
       :open="state.specificationDialog"
@@ -95,6 +95,7 @@
       v-if="state.parametrs.materialId"
       :id="state.parametrs.materialId"
     />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -224,7 +225,7 @@ const openCbed = (id: number): void => {
   state.parametrs.cbedKey = random(1, 999);
 };
 
-const openDetal = (id: number): void => {
+const openDetal = id => {
   state.parametrs.detalId = id;
   state.parametrs.detalKey = random(1, 999);
 };
@@ -246,21 +247,19 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
   place-content: start;
   border-radius: 5px;
   background: var(--white);
+  justify-content: var(--justify, start);
   gap: 15px;
 }
 
 .specification__heading {
   font-size: 18px;
-  margin: 0;
-  margin: var(--margin);
+  margin: var(--margin, 15px 0 0);
 }
 
 .specification__btns {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: auto min-content;
-  margin-right: 15px;
-  margin-left: 15px;
 
   .button-yui-kit {
     text-align: center;
