@@ -277,7 +277,7 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount } from 'vue';
+import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
@@ -296,6 +296,7 @@ const state = reactive({
   page: 0,
   searchString: '',
   cbedIds: [],
+  isAll: false,
 
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -385,6 +386,7 @@ const keySearch = async (str: string) => {
   clearPaginationData();
   cbedStore.clearAllCbed();
   state.searchString = str;
+  state.toProductionArr = [];
   await updateData();
 };
 
@@ -448,8 +450,12 @@ const alt = e => {
   state.selectIzd.my_kolvo = e.innerText;
 };
 
-const selectAllItem = () => {
+const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allCbed.length) {
+    state.isAll = true;
+    state.toProductionArr = [];
+    await clearAllCbed();
+    state.isAll = false;
     state.toProductionArr = state.allCbed;
     document
       .querySelectorAll('#defcb_table .checkbox_block')
@@ -497,6 +503,7 @@ const updateData = async () => {
     statusDeficit: state.selectEnumDeficit,
     cbedIds: state.cbedIds,
     page: state.page,
+    isAll: state.isAll,
     searchString: state.searchString
   });
   state.loader = false;
@@ -544,6 +551,10 @@ onBeforeMount(async () => {
 
   state.loader = false;
 });
+
+onBeforeUnmount(() => {
+  cbedStore.resetState();
+});
 </script>
 <style scoped>
 .table_block {
@@ -574,7 +585,8 @@ th {
 }
 
 .min_width-120 {
-  word-break: normal;
+  word-break: auto;
+  hyphens: auto;
   width: 120px;
 }
 

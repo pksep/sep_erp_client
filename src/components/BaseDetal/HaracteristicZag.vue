@@ -413,6 +413,30 @@ const isDisabled = field => {
     : true;
 };
 
+const isAllVariableRecord = () => {
+  if (!state.selectTypeMaterial?.characteristics) return true;
+  const keys = Object.keys(state.workpiece_characterization);
+
+  for (const key of keys) {
+    if (!state.selectTypeMaterial?.characteristics[key]) {
+      if (
+        state.workpiece_characterization[key] === 0 ||
+        !state.workpiece_characterization[key]
+      )
+        return false;
+    }
+
+    if (
+      state.selectTypeMaterial?.characteristics[key]?.znach === 'variable' &&
+      (state.workpiece_characterization[key] === 0 ||
+        !state.workpiece_characterization[key])
+    ) {
+      return false;
+    }
+  }
+  return true;
+};
+
 const isShowHaracteristics = key => {
   try {
     const tmCharacteristics = state.selectTypeMaterial?.characteristics;
@@ -445,6 +469,10 @@ onMounted(async () => {
   if (props.mat_zag_zam_props) state.mat_zag_zam = props.mat_zag_zam_props;
 
   state.table_key = random(1, 999);
+});
+
+defineExpose({
+  isAllVariableRecord
 });
 </script>
 

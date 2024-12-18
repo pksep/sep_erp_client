@@ -312,7 +312,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount } from 'vue';
+import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import {
@@ -334,6 +334,7 @@ const state = reactive({
   page: 0,
   searchString: '',
   detalIds: [],
+  isAll: false,
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
 
@@ -423,6 +424,7 @@ const returnMinPlus = num => {
 const keySearch = async (str: string) => {
   clearPaginationData();
   detalStore.clearDetal();
+  state.toProductionArr = [];
   state.searchString = str;
   await updateData();
 };
@@ -464,8 +466,12 @@ const setIzdels = izd => {
   state.select_izd = izd;
 };
 
-const selectAllItem = () => {
+const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allDetal.length) {
+    state.isAll = true;
+    state.toProductionArr = [];
+    await clearAllDetal();
+    state.isAll = false;
     state.toProductionArr = state.allDetal;
     document
       .querySelectorAll('#defdet_table .checkbox_block')
@@ -563,6 +569,7 @@ const updateData = async () => {
     statusDeficit: state.selectEnumDeficit,
     detalIds: state.detalIds,
     page: state.page,
+    isAll: state.isAll,
     searchString: state.searchString
   });
   state.loader = false;
@@ -610,6 +617,10 @@ onBeforeMount(async () => {
 
   state.loader = false;
 });
+
+onBeforeUnmount(() => {
+  detalStore.resetState();
+});
 </script>
 
 <style scoped>
@@ -625,11 +636,6 @@ onBeforeMount(async () => {
 }
 th {
   font-size: 11px;
-}
-
-.min_width-120 {
-  word-break: normal;
-  width: 120px;
 }
 
 .min_width-100 {
@@ -652,7 +658,8 @@ th {
 }
 
 .min_width-120 {
-  word-break: normal;
+  word-break: auto;
+  hyphens: auto;
   width: 120px;
 }
 </style>
