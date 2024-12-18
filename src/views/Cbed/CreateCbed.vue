@@ -1,6 +1,6 @@
 <template>
   <main class="editor">
-    <h3 class="editor__headings">Создать сборочную единицу</h3>
+    <h3 class="editor__headings">Создание сборочной единицы</h3>
     <div class="editor__left">
       <section class="editor__information">
         <div class="editor__information-top">
@@ -9,6 +9,7 @@
             <YInput
               class="initial editor__information-input"
               v-model="state.obj.designation"
+              placeholder="Введите обозначение"
             />
           </div>
           <div class="editor__information-inputs">
@@ -16,6 +17,7 @@
             <YInput
               class="initial editor__information-input"
               v-model="state.obj.name"
+              placeholder="Введите наименование"
             />
           </div>
           <div class="editor__information-search__block">
@@ -48,6 +50,7 @@
         <h3 class="editor__specification-headings">Описание / Примечание</h3>
         <YTextarea
           class="initial editor__specification-textarea"
+          placeholder="Введите описание / примечание"
           maxlength="250"
           v-model.trim="state.obj.description"
         />
@@ -75,16 +78,19 @@
         :listDetal="state.listDetal"
       />
       <div class="editor__characteristic">
-        <CharacteristicTable title="Параметры" v-model="state.obj.parametrs" />
         <CharacteristicTable
           title="Характеристики"
           v-model="state.obj.characteristic"
         />
+        <CharacteristicTable title="Параметры" v-model="state.obj.parametrs" />
       </div>
       <div class="editor__specification-media">
         <h3 class="editor__specification-headings">Медиа файлы</h3>
         <div class="editor__specification-media__dnd">
-          <FileLoader type-get-file="getfile" @unmount="file_unmount" />
+          <DragAndDrop
+          title="Прикрепить документ"
+          type-get-file="getfile" @unmount="file_unmount"
+          />
         </div>
         <YButton @click="addFileModal" class="editor__specification-media__btn">
           <template v-slot:left-icon>
@@ -131,6 +137,7 @@ import { useSpecificationItems } from '@/extensions/items/table-specification-it
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
+import DragAndDrop from '@/UI/DragDropFile';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -232,7 +239,7 @@ const file_unmount = e => {
 };
 
 const unwrapTitle = (objectItems): Array<string> =>
-  objectItems.map(item => item.initial);
+  objectItems.map(item => item.login);
 
 const unmount_material = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
@@ -428,10 +435,12 @@ onMounted(async () => {
 
 .editor__information-btns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-auto-flow: column;
+  justify-content: start;
   gap: 15px;
 
   & button.button-yui-kit {
+    padding: 11.5px 13px;
     text-align: center;
     justify-content: center;
   }
@@ -440,6 +449,7 @@ onMounted(async () => {
 .editor__information-attention {
   display: inline-grid;
   grid-auto-flow: column;
+  align-items: center;
   align-self: center;
   gap: 10px;
   grid-area: b;
@@ -457,19 +467,25 @@ onMounted(async () => {
   gap: 5px;
 }
 
+:deep(.specification-dialog__card) {
+    width: 220px;
+    margin-right: 0;
+}
+
 .editor__information-description {
   .editor__specification-headings {
+    align-self: center;
     margin-bottom: 10px;
   }
 }
 
 .editor__information-responsible {
-  --width: 233px;
+  --width: inherit;
   & :deep(.filter__options) {
     max-height: 250px;
   }
-  & :deep(.filter__options-option) {
-    width: initial;
+  & :deep(.filter__options) {
+      width: initial;
   }
   grid-area: a;
 }

@@ -1,5 +1,5 @@
 <template>
-  <YDragAndDrop @file-dropped="fileDropped" />
+  <YDragAndDrop @file-dropped="fileDropped" :title="props.title || undefined" />
   <ModalAddFile
     :parametrs="state.docFiles"
     v-if="state.keyWhenModalGenerate"

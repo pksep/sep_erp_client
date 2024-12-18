@@ -100,10 +100,10 @@ table.table-yui-kit th.table-yui-kit__th {
   overflow: hidden;
 }
 
-table.table-yui-kit__td td.table-yui-kit__td {
-  overflow-wrap: wrap;
-  &:deep(fieldset.input-yui-kit) {
-    width: 100px;
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 3px 8px;
+  & button.button-yui-kit {
+    padding: 1px 4px;
   }
 }
 
@@ -126,6 +126,7 @@ table.table-yui-kit__td td.table-yui-kit__td {
   text-align: center;
   vertical-align: middle;
 }
+
 
 .editor__specification-characteristic__table {
   & h3 {
