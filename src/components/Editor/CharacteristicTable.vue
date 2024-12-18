@@ -127,7 +127,6 @@ table.table-yui-kit td.table-yui-kit__td {
   vertical-align: middle;
 }
 
-
 .editor__specification-characteristic__table {
   & h3 {
     margin: 0 0 15px;

@@ -42,7 +42,7 @@ export interface IDatePicterRangeProps {
 export interface IDragDropFileProps {
   typeGetFile?: string;
   singleFileMode?: boolean;
-  title?: string
+  title?: string;
 }
 
 export interface IDynamicComponentTableProps {
