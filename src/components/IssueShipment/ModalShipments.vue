@@ -387,10 +387,12 @@ const childrenSord = async id => {
       id: ship_id_for_children,
       includes: ['childrens']
     });
+
     if (childrens) {
       const child = childrens.childrens.filter(el => el.id != result.id);
       state.childrens = differencesShipments(child);
     }
+
     const res = differencesShipments([result]);
     state.childrens.push(res[0]);
   } catch (err) {
@@ -409,7 +411,7 @@ const printPage = id_name => {
       ignoreElements: ['complect', 'check', 'description'],
       font_size: '10pt',
       maxWidth: '10%'
-    });
+    } as any);
   });
   setTimeout(() => (state.print_click = false), 1000);
 };
