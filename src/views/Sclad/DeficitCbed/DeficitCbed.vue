@@ -34,7 +34,11 @@
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div style="margin-left: 5px">
+      <div
+        style="margin-left: 5px"
+        class="scroll-table"
+        @scroll="callPagination"
+      >
         <table id="defcb_table">
           <tbody class="fixed_table_85">
             <tr>
@@ -85,7 +89,7 @@
               <td colspan="5">
                 <Search
                   :placeholder="'Поиск СБ по Артиклу и Наименованию'"
-                  @unmount="keySearchCb"
+                  @unmount="keySearch"
                 />
               </td>
             </tr>
@@ -122,11 +126,7 @@
                 {{ cbed.name }}
               </td>
               <td class="center">
-                {{
-                  returnFirstDate(cbed?.shipments) === '-'
-                    ? returnFirstDate(cbed?.workings)
-                    : returnFirstDate(cbed?.shipments)
-                }}
+                {{ returnFirstDate(cbed?.assemble) }}
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(cbed)">
@@ -243,13 +243,13 @@
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
-      :izdelie="state.select_izd"
+      :izdelie="state.selectIzd"
       :type="'cbed'"
     />
     <ModalCbed
-      :id="state.parametrs_cbed"
+      :id="state.parametrsCbed"
       :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
+      v-if="state.parametrsCbed"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
@@ -259,10 +259,10 @@
       :acess="state.hasAcess"
     />
     <ModalNeedShipmentsToSclad
-      :id="state.select_izd?.id"
-      :key="state.modal_need_ship_key"
+      :id="state.selectIzd?.id"
+      :key="state.modalNeedShipKey"
       :type="'cbed'"
-      v-if="state.modal_need_ship_key && state.select_izd"
+      v-if="state.modalNeedShipKey && state.selectIzd"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -281,15 +281,21 @@ import { reactive, watch, computed, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
+  dateToFormat,
   EntityTypes,
+  enumDeficit,
   IzdType,
-  returnShipmentsDate
+  statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 
 const state = reactive({
+  page: 0,
+  searchString: '',
+  cbedIds: [],
+
   parametrs: null,
   startProductionModalKey: random(1, 888),
 
@@ -304,22 +310,27 @@ const state = reactive({
   showNormTimeOperation: false,
   normTimeOperationKey: random(1, 999),
 
-  parametrs_cbed: null,
+  parametrsCbed: null,
   cbedModalKey: random(1, 999),
 
-  select_izd: null,
+  selectIzd: null,
 
   loader: false,
 
   idForSchipment: null,
   typeForShipment: null,
 
-  selectEnumStatus: 'Все',
-  selectEnumDeficit: 'Все',
-  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  selectEnumStatus: statusWorkingsDeficit.all,
+  selectEnumDeficit: enumDeficit.common,
+  statusWorkings: [
+    statusWorkingsDeficit.all,
+    statusWorkingsDeficit.order,
+    statusWorkingsDeficit.notOrder
+  ],
+  enumDeficit: [enumDeficit.common, enumDeficit.customerOrders],
 
-  modal_need_ship_key: null,
+  modalNeedShipKey: null,
+  totalCbedCount: computed(() => cbedStore.totalCbedCount),
   allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
@@ -328,14 +339,19 @@ const state = reactive({
 
 watch(
   () => state.selectEnumStatus,
-  function (val) {
-    cbedStore.changeStatusDeficitCbed(val);
+  async () => {
+    clearPaginationData();
+    cbedStore.clearAllCbed();
+    await updateData();
   }
 );
+
 watch(
   () => state.selectEnumDeficit,
-  function (val) {
-    cbedStore.changeDeficitCbed({ status: val });
+  async () => {
+    clearPaginationData();
+    cbedStore.clearAllCbed();
+    await updateData();
   }
 );
 
@@ -346,17 +362,25 @@ const unmount_start_production = data => {
   });
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
+const returnFirstDate = assemble => {
+  if (!assemble?.length) return '-';
+  const sortedAssemble = assemble.sort((a, b) => {
+    const firstDate = new Date(a.shipment?.date_shipments);
+    const secondDate = new Date(b.shipment?.date_shipments);
+    return firstDate.getTime() - secondDate.getTime();
+  });
+  if (sortedAssemble[0]?.shipment?.date_shipments) {
+    return dateToFormat(sortedAssemble[0]?.shipment?.date_shipments);
+  } else {
+    return '-';
+  }
 };
 
-const keySearchCb = v => {
-  cbedStore.searchCbed(String(v).trim());
-};
-
-const toSetOrders = shipments => {
-  cbedStore.reverseMidlevareCbed();
-  cbedStore.cbedToShipmentsSort(shipments.cbed_ids);
+const keySearch = async (str: string) => {
+  clearPaginationData();
+  cbedStore.clearAllCbed();
+  state.searchString = str;
+  await updateData();
 };
 
 const start = () => {
@@ -376,7 +400,7 @@ const openDescription = description => {
 };
 
 const normTimeOperation = () => {
-  if (!state.select_izd || !state.select_izd?.id)
+  if (!state.selectIzd || !state.selectIzd?.id)
     return showMessage('', 'Для начала выберите СБ', 'w');
 
   state.showNormTimeOperation = true;
@@ -406,17 +430,17 @@ const toProduction = (izd, e) => {
 };
 
 const setIzdels = izd => {
-  state.select_izd = izd;
+  state.selectIzd = izd;
 };
 
 const alt = e => {
-  if (!state.select_izd)
+  if (!state.selectIzd)
     return showMessage(
       '',
       'Для начала выберите Изделие, иначе данные не сохранятся!',
       'w'
     );
-  state.select_izd.my_kolvo = e.innerText;
+  state.selectIzd.my_kolvo = e.innerText;
 };
 
 const selectAllItem = () => {
@@ -435,25 +459,55 @@ const selectAllItem = () => {
 
 const showInformIzdel = id => {
   if (!id) return false;
-  state.parametrs_cbed = id;
+  state.parametrsCbed = id;
   state.cbedModalKey = random(1, 999);
 };
 
-const toSetOrdersAss = work => {
-  cbedStore.cbedToShipmentsSort(work.cbed_ids);
+const openNeedsShipmentsToSclad = izd => {
+  state.selectIzd = izd;
+  if (!state.selectIzd?.id) return showMessage('', 'Сборка не выбрана', 'w');
+
+  state.modalNeedShipKey = random(1, 999);
 };
 
-const openNeedsShipmentsToSclad = izd => {
-  state.select_izd = izd;
-  if (!state.select_izd?.id) return showMessage('', 'Сборка не выбрана', 'w');
+const toSetOrders = async shipments => {
+  clearPaginationData();
+  state.cbedIds = shipments.cbed_ids;
+  cbedStore.clearAllCbed();
+  await updateData();
+  state.loader = false;
+};
 
-  state.modal_need_ship_key = random(1, 999);
+const toSetOrdersAss = async work => {
+  clearPaginationData();
+  cbedStore.clearAllCbed();
+  state.cbedIds = work.cbed_ids;
+  await updateData();
+};
+
+const updateData = async () => {
+  state.loader = true;
+  await cbedStore.fetchDeficit({
+    stautsWorking: state.selectEnumStatus,
+    statusDeficit: state.selectEnumDeficit,
+    cbedIds: state.cbedIds,
+    page: state.page,
+    searchString: state.searchString
+  });
+  state.loader = false;
+};
+
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
 };
 
 const clearAllCbed = async () => {
   state.loader = true;
-  cbedStore.clearCbed();
-  await cbedStore.fetchDeficit();
+  clearPaginationData();
+  state.cbedIds = [];
+  cbedStore.clearAllCbed();
+  await updateData();
   state.loader = false;
 };
 
@@ -480,5 +534,23 @@ onBeforeMount(async () => {
 }
 th {
   font-size: 11px;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow: scroll;
+}
+
+.min_width-120 {
+  word-break: normal;
+  width: 120px;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

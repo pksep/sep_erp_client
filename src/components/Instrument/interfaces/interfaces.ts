@@ -14,5 +14,5 @@ export interface IModalBaseToolProps {
 }
 
 export interface IModalInformationProps {
-  id: number;
+  id?: number;
 }

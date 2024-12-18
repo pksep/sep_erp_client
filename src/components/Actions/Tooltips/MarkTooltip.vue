@@ -75,7 +75,11 @@ const getMarkInfo = async (markId: number): Promise<void | boolean> => {
     state.loader = true;
     const entity = await marksStore.fetchOneMark(markId, true);
     if (!entity) {
-      return showMessage('', 'Информация по отметке не доступна', 'w');
+      return showMessage(
+        'Информация недоступна',
+        'Отметка находится в архиве',
+        'w'
+      );
     }
     const mark = entity?.current?.marks.find(mark => mark.id === markId);
 

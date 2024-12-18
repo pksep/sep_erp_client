@@ -1,42 +1,64 @@
 <template>
-  <div v-if="props.characteristics">
-    <tr v-if="props.characteristics.length">
-      <td>Д</td>
-      <td>мм</td>
-      <td>{{ props.characteristics.length }}</td>
-    </tr>
-    <tr v-if="props.characteristics?.width">
-      <td>Ш</td>
-      <td>мм</td>
-      <td>{{ props.characteristics.width }}</td>
-    </tr>
-    <tr v-if="props.characteristics?.height">
-      <td>В</td>
-      <td>мм</td>
-      <td>{{ props.characteristics.height }}</td>
-    </tr>
-    <tr v-if="props.characteristics?.wallThickness">
-      <td>ТС</td>
-      <td>мм</td>
-      <td>{{ props.characteristics.wallThickness }}</td>
-    </tr>
-    <tr v-if="props.characteristics?.outsideDiameter">
-      <td>НД</td>
-      <td>мм</td>
-      <td>{{ props.characteristics.outsideDiameter }}</td>
-    </tr>
-    <tr v-if="props.characteristics?.thickness">
-      <td>Т</td>
-      <td>мм</td>
-      <td>{{ props.characteristics.thickness }}</td>
-    </tr>
-    <tr v-if="props.characteristics?.areaCrossSectional">
-      <td>ПС</td>
-      <td>м.кв</td>
-      <td>{{ props.characteristics.areaCrossSectional }}</td>
-    </tr>
+  <div class="table-yui-kit__border" v-if="props.characteristics">
+    <table class="table-yui-kit">
+      <tbody>
+        <tr class="table-yui-kit__tr">
+          <th class="table-yui-kit__th colored left" width="30%">Д</th>
+          <td class="table-yui-kit__td left" width="30%">мм</td>
+          <td class="table-yui-kit__td" width="60%">
+            {{ props.characteristics.length }}
+          </td>
+        </tr>
+        <tr class="table-yui-kit__tr" v-if="props.characteristics?.width">
+          <th class="table-yui-kit__th colored left">Ш</th>
+          <td class="table-yui-kit__td left">мм</td>
+          <td class="table-yui-kit__td">{{ props.characteristics.width }}</td>
+        </tr>
+        <tr class="table-yui-kit__tr" v-if="props.characteristics?.height">
+          <th class="table-yui-kit__th colored left">В</th>
+          <td class="table-yui-kit__td left">мм</td>
+          <td class="table-yui-kit__td">{{ props.characteristics.height }}</td>
+        </tr>
+        <tr
+          class="table-yui-kit__tr"
+          v-if="props.characteristics?.wallThickness"
+        >
+          <th class="table-yui-kit__th colored left">ТС</th>
+          <td class="table-yui-kit__td left">мм</td>
+          <td class="table-yui-kit__td">
+            {{ props.characteristics.wallThickness }}
+          </td>
+        </tr>
+        <tr
+          class="table-yui-kit__tr"
+          v-if="props.characteristics?.outsideDiameter"
+        >
+          <th class="table-yui-kit__th colored left">НД</th>
+          <td class="table-yui-kit__td left">мм</td>
+          <td class="table-yui-kit__td">
+            {{ props.characteristics.outsideDiameter }}
+          </td>
+        </tr>
+        <tr class="table-yui-kit__tr" v-if="props.characteristics?.thickness">
+          <th class="table-yui-kit__th colored left">Т</th>
+          <td class="table-yui-kit__td left">мм</td>
+          <td class="table-yui-kit__td">
+            {{ props.characteristics.thickness }}
+          </td>
+        </tr>
+        <tr
+          class="table-yui-kit__tr"
+          v-if="props.characteristics?.areaCrossSectional"
+        >
+          <th class="table-yui-kit__th colored left">ПС</th>
+          <td class="table-yui-kit__td left">м.кв</td>
+          <td class="table-yui-kit__td">
+            {{ props.characteristics.areaCrossSectional }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
-  <p v-else class="center">-</p>
 </template>
 
 <script setup lang="ts">
@@ -46,7 +68,32 @@ const props = withDefaults(defineProps<ITableZagProps>(), {});
 </script>
 
 <style scoped>
-td {
-  padding: 3px;
+table.table-yui-kit {
+  border: initial;
+  margin: 0;
+  table-layout: fixed;
+  font-size: 14px;
+  width: 100%;
+}
+
+div.table-yui-kit__border {
+  width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th,
+table.table-yui-kit td.table-yui-kit__td {
+  font-size: 14px;
+  padding: 6.5px 8px;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  &:hover {
+    --background: var(--white);
+    --cursor: normal;
+  }
+}
+
+.left {
+  text-align: left;
 }
 </style>

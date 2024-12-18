@@ -40,11 +40,20 @@
       @unmount-clear-items="clearInventary"
       @change="clickItem"
     />
+    <ModalInformation
+      v-if="state.showModal"
+      :id="state.getOneInventary?.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, reactive, watch, onMounted } from 'vue';
 import PaginationTable from '@/UI/PaginationTable';
+import ModalInformation from '@/components/Inventary/ModalInformation';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -53,6 +62,8 @@ import Filter from '@/UI/Filter.vue';
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
+  showModal: false,
+  keyWhenModalGenerateFileOpen: random(1, 999),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary),
@@ -98,6 +109,8 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     state.selectEntities.itemId = parametrs.id;
     if (state.getOneInventary?.id !== parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
+    state.showModal = true;
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
   }
 };
 

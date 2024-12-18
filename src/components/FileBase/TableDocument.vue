@@ -1,96 +1,140 @@
 <template>
-  <div v-if="props.documents && props.documents.length">
-    <div class="scroll-table">
-      <h3>{{ props.title }}</h3>
-      <table>
+  <div class="table-document" v-if="props.documents && props.documents.length">
+    <h4 class="table-document__title" v-if="props.title">{{ props.title }}</h4>
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
         <thead>
-          <tr>
-            <th>№</th>
-            <th>Файл</th>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="4%">№</th>
+            <th class="table-yui-kit__th colored" width="27%">Файлы</th>
+            <th class="table-yui-kit__th colored" width="4%">
+              <YCheckbox
+                class="table-document__checkbox"
+                :checked="getCheckAll(Object.values(state.checked))"
+                :disabled="!Object.values(state.checked).length"
+                @change="checkAll"
+                size="small"
+              />
+            </th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            class="td-row"
-            v-for="(doc, inx) in state.sort_documents"
-            :key="doc"
-            @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
-            @dblclick="openDocs()"
-          >
-            <td class="center" :style="doc.ava ? 'background: orange;' : ''">
-              {{ inx + 1 }}
-            </td>
-            <td :style="doc.ava ? 'background: orange;' : ''">
-              {{ doc.name }}
-            </td>
-          </tr>
+          <template v-for="(doc, inx) in state.sortDocuments" :key="doc">
+            <tr
+              :class="[
+                `table-yui-kit__tr`,
+                {
+                  ava: doc.ava
+                }
+              ]"
+              @dblclick="openDocs()"
+              @click="
+                () => {
+                  props.changeSlide?.(doc.id);
+                }
+              "
+            >
+              <td class="table-yui-kit__td">
+                {{ inx + 1 }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ doc.name }}
+              </td>
+              <td class="table-yui-kit__td">
+                <YCheckbox
+                  size="small"
+                  :checked="state.checked[doc.id]"
+                  :disabled="checkExtenstion(doc.name)"
+                  class="table-document__checkbox"
+                  @change="val => setDocs(doc, val)"
+                />
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.showModalFiles"
-        :key="state.keyWhenModalGenerateFileOpen"
-        @unmount_ava="unmount_ava"
-      />
     </div>
-    <div class="btn-control">
-      <button
-        class="btn-small"
-        v-if="state.arhive_documents.length"
-        @click="state.is_archive_show = !state.is_archive_show"
-      >
-        {{ state.is_archive_show ? 'Все файлы' : 'Файлы в архиве' }}
-      </button>
-      <button class="btn-small" @click="printOneDoc">Печать Выборочно</button>
-      <button class="btn-small" @click="printAllDoc">Печать Всего</button>
-    </div>
+    <ModalOpenFile
+      :parametrs="state.itemFiles"
+      v-if="state.showModalFiles"
+      :key="state.keyWhenModalGenerateFileOpen"
+      @unmount_ava="unmountAva"
+    />
+    <YButton
+      class="table-document__btn"
+      size="small"
+      @click="printDoc"
+      :disabled="!Object.values(state.checked).includes(true)"
+    >
+      <template v-slot:left-icon>
+        <YIcon width="16" height="16" name="printer" />
+      </template>
+      Печать
+    </YButton>
   </div>
 </template>
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
-import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
 const state = reactive({
-  itemFiles: null,
+  itemFiles: [],
   showModalFiles: false,
+  allChecked: false,
+  checked: {},
   keyWhenModalGenerateFileOpen: random(1, 999),
 
-  white_documents: [],
-  arhive_documents: [],
-  sort_documents: [],
-  is_archive_show: false,
-
-  span_select: null
+  whiteDocuments: [],
+  arhiveDocuments: [],
+  sortDocuments: [],
+  isArchiveShow: false
 });
 
 watch(
-  () => state.is_archive_show,
+  () => state.isArchiveShow,
   val => {
     val
-      ? (state.sort_documents = state.arhive_documents)
-      : (state.sort_documents = state.white_documents);
+      ? (state.sortDocuments = state.arhiveDocuments)
+      : (state.sortDocuments = state.whiteDocuments);
   }
 );
 
-const unmount_ava = doc => {
-  state.sort_documents = state.sort_documents.map(el => {
+const unmountAva = doc => {
+  state.sortDocuments = state.sortDocuments.map(el => {
     if (el.id == doc.id) el.ava = doc.ava;
     return el;
   });
 };
 
-const setDocs = (dc, e) => {
-  state.span_select = eSelectSpan(state.span_select, e);
-  state.itemFiles = dc;
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
+};
+
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
+
+const checkExtenstion = (name: string): boolean =>
+  !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
+
+const setDocs = (doc, val: boolean): void => {
+  state.checked[doc.id] = val;
+  state.itemFiles = [];
+  for (const [id, val] of Object.entries(state.checked)) {
+    if (val) {
+      state.itemFiles.push(state.whiteDocuments.filter(dc => dc.id == id)[0]);
+    }
+  }
 };
 
 const openDocs = () => {
@@ -98,66 +142,108 @@ const openDocs = () => {
   state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
-const printOneDoc = () => {
-  if (!state.itemFiles) return showMessage('', 'Выберите документ', 'w');
-  photoPreloadUrl(
-    { name: state.itemFiles.path },
-    res => {
-      if (!res) return false;
-      let type = 'image';
-      if (res.type != 'img' && res.typename != 'pdf') return false;
-      if (res.typename == 'pdf') type = 'pdf';
-      print({
-        printable: `${PATH_TO_FILE_CDN}${state.itemFiles.path}`,
-        type: type,
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-      });
-    },
-    true
-  );
-};
-
-const printAllDoc = () => {
-  if (!state.white_documents.length)
-    return showMessage('', 'Нет документов', 'w');
-  const array_img = [];
-  for (const doc of state.white_documents) {
+const printMultiplyDoc = (files): void => {
+  if (!files) return showMessage('', 'Выберите документ', 'w');
+  const arrayImg = [];
+  let type = null;
+  for (const file of files) {
     photoPreloadUrl(
-      { name: doc.path },
+      { name: file.path },
       res => {
-        if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
+        if (!res) return false;
+        if (res.type === 'img') {
+          type = 'image';
+        } else {
+          return false;
+        }
+        arrayImg.push(`${PATH_TO_FILE_CDN}${file.path}`);
       },
       true
     );
   }
 
-  if (!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
+  if (!arrayImg.length) return showMessage('', 'Нет объектов для печати', 'w');
+
   print({
-    printable: array_img,
-    type: 'image',
+    printable: arrayImg,
+    type: type,
     imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
   });
+};
+
+const printDoc = (): void => {
+  if (getCheckAll(Object.values(state.checked))) {
+    printMultiplyDoc(state.whiteDocuments);
+  } else {
+    printMultiplyDoc(state.itemFiles);
+  }
 };
 
 onMounted(async () => {
   if (!props.documents) return false;
 
   for (const doc of props.documents) {
+    if (!checkExtenstion(doc.name)) {
+      state.checked[doc.id] = false;
+    }
     if (doc.name.indexOf('_archive_v', 1) !== -1)
-      state.arhive_documents.push(doc);
-    else state.white_documents.push(doc);
+      state.arhiveDocuments.push(doc);
+    else state.whiteDocuments.push(doc);
   }
-  state.sort_documents = state.white_documents;
+  state.sortDocuments = state.whiteDocuments;
 });
 </script>
 
 <style scoped>
-.scroll-table {
-  width: 100%;
-  height: fit-content;
+div.table-yui-kit__border {
+  margin-bottom: 0px;
+  overflow-x: hidden;
 }
-.scroll-table > table {
+table.table-yui-kit {
+  border: none;
+  margin-top: 0;
+  font-size: 14px;
+  table-layout: fixed;
   width: 100%;
-  height: fit-content;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  --font-color: #1d2433;
+  padding: 11px 8px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--font-color);
+}
+
+table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
+  text-align: start;
+}
+
+table.table-yui-kit th.table-yui-kit__th:last-child {
+  padding: 0;
+}
+
+.table-document {
+  display: grid;
+  gap: 10px;
+}
+
+.table-document__title {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 400;
+  margin-bottom: 5px;
+}
+
+.table-document__btn {
+  justify-self: end;
+}
+
+.table-document__checkbox {
+  margin: 0;
+  padding: 0;
+  &:hover {
+    cursor: pointer;
+  }
 }
 </style>

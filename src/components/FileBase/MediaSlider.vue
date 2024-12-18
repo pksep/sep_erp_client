@@ -1,33 +1,9 @@
 <template>
-  <div :style="props.width_main">
-    <div class="slider_main">
-      <div class="img_content" v-if="state.files.length">
-        <div class="left_button" @click="swapMedia('l')">&#8592;</div>
-        <div class="img_folder" :style="props.width" v-if="state.file">
-          <img
-            v-if="state.file?.type == 'img'"
-            class="img_slider"
-            @click="img => sizeImg(img.target)"
-            :src="state.file?.path"
-          />
-          <video
-            v-if="state.file?.type == 'movi'"
-            @click="img => sizeImg(img.target)"
-            controls="controls"
-            class="img_slider"
-          >
-            <source :src="state.file?.path" />
-          </video>
-        </div>
-        <div class="right_button" @click="swapMedia('r')">&#8594;</div>
-      </div>
-    </div>
-  </div>
+  <YSlider v-if="state.show" :items="state.files" ref="sliderRef" />
 </template>
 <script setup lang="ts">
-import { isEmpty } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
@@ -35,32 +11,14 @@ const props = withDefaults(defineProps<IMediaSliderProps>(), {});
 
 const state = reactive({
   files: [],
-  file: null,
-  fPoz: 0
+  show: false
 });
 
-const swapMedia = (ate = 'r') => {
-  if (isEmpty(state.file)) {
-    state.fPoz = 0;
-    state.file = state.files[state.fPoz];
-    return 0;
-  }
-  if (ate == 'r' && state.fPoz + 1 <= state.files.length - 1) {
-    state.fPoz++;
-    state.file = state.files[state.fPoz];
-  }
-  if (ate == 'l' && state.fPoz - 1 >= 0) {
-    state.fPoz--;
-    state.file = state.files[state.fPoz];
-  }
-};
+const sliderRef = ref(null);
 
-const sizeImg = img => {
-  img.parentElement.classList.toggle('all_size_block');
-  if (img.parentElement.classList.contains('all_size_block'))
-    img.parentElement.style = 'width: 100%';
-  else img.parentElement.style = props.width;
-  img.classList.toggle('all_size_img');
+const changeSlide = (id: number): void => {
+  const index = state.files.findIndex(e => e.id === id);
+  sliderRef.value?.setSlide(index);
 };
 
 onMounted(async () => {
@@ -73,7 +31,6 @@ onMounted(async () => {
     if (file.ban) continue;
     if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
     if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
-
     photoPreloadUrl(
       file,
       res => {
@@ -81,6 +38,7 @@ onMounted(async () => {
           const path = props.static ? file.path : PATH_TO_FILE_CDN + file.path;
 
           state.files.push({
+            id: file.id,
             path,
             type: res.type,
             name: file.name
@@ -101,69 +59,10 @@ onMounted(async () => {
     });
     state.files.unshift(findItem);
   }
+  state.show = true;
+});
 
-  swapMedia('l');
+defineExpose({
+  changeSlide
 });
 </script>
-
-<style scoped>
-.slider_main {
-  width: 100%;
-  height: 250px;
-  margin-bottom: 5px;
-  display: flex;
-}
-.img_slider {
-  height: 250px;
-  margin: 0 auto;
-  left: 0;
-  right: 0;
-  max-width: 97%;
-}
-.left_button,
-.right_button {
-  font-weight: bold;
-  font-size: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  cursor: pointer;
-  height: 250px;
-  width: 70px;
-  background-color: rgb(168, 168, 168);
-  z-index: 3;
-  opacity: 0.5;
-}
-.left_button:hover,
-.right_button:hover {
-  background-color: rgb(53, 53, 53);
-}
-.img_content {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-.img_folder {
-  position: absolute;
-  width: 434px;
-  display: flex;
-}
-.all_size_block {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  background-color: black;
-  z-index: 6;
-}
-.all_size_img {
-  height: 100%;
-  position: fixed;
-}
-</style>

@@ -7,10 +7,8 @@ export interface IModalBaseProductAllProps {
 }
 
 export interface IModalComplectProps {
-  parametrs: {
-    type: 'cbed' | 'izd';
-    obj: any;
-  };
+  type: 'cbed' | 'izd';
+  id: number;
 }
 
 export interface IModalProductProps {

@@ -21,3 +21,8 @@ export interface ITableProviderProps {
   hide_filter_responsibil?: boolean;
   materialProviders?: any[];
 }
+
+
+export interface IGeneralTableProviderProps {
+  allProvider: any[];
+}

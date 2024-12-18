@@ -7,6 +7,7 @@
         <label class="label" for="deept">
           Глубина
           <input
+            :disabled="state.isPrint"
             id="deept"
             type="number"
             @input="validateDeeptSize"
@@ -19,6 +20,7 @@
             <input
               id="x-size"
               type="number"
+              :disabled="state.isPrint"
               @blur="shelfSizeChange"
               @keyup.enter="shelfSizeChange"
               @input="validateXSize"
@@ -30,6 +32,7 @@
             <input
               id="y-size"
               type="number"
+              :disabled="state.isPrint"
               @blur="shelfSizeChange"
               @keyup.enter="shelfSizeChange"
               @input="validateYSize"
@@ -107,12 +110,14 @@
           </tbody>
         </table>
       </div>
+
       <QRTableRack
         v-else
         :rack-router-id="state.rackRouterId"
         :items="state.shelfs"
         @unmount="unmountPrintQrCode"
       />
+
       <div class="btn-control">
         <button
           class="btn-small btn-add"
@@ -139,7 +144,7 @@ import { computed, onBeforeMount, reactive } from 'vue';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
-import { isValidNumber } from '@sep-erp-server/zod-shared';
+import { compressJson, isValidNumber } from '@sep-erp-server/zod-shared';
 import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
 
 const rackStore = useRackStore();
@@ -236,7 +241,7 @@ const updateRack = async () => {
   const res = await rackStore.updateRack({
     id: state.rackRouterId,
     is_active: true,
-    shelf: JSON.stringify(state.shelfs),
+    shelf: compressJson(JSON.stringify(state.shelfs)),
     deept: state.deept
   });
   state.loader = false;
@@ -269,6 +274,7 @@ onBeforeMount(async () => {
 }
 
 .main-block {
+  position: relative;
   display: inline-flex;
   align-items: flex-start;
   flex-direction: column;
@@ -294,5 +300,11 @@ onBeforeMount(async () => {
 
 .table {
   width: 100vh;
+}
+
+.btn-control {
+  display: flex;
+  justify-content: flex-end;
+  z-index: 0;
 }
 </style>

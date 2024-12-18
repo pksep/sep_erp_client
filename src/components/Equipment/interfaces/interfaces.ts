@@ -13,5 +13,5 @@ export interface IModalBaseEquipmentProps {
 }
 
 export interface IModalInformationProps {
-  id: number;
+  id?: number;
 }

@@ -466,8 +466,11 @@ watch(
 
 watch(
   () => state.isCustomProduct,
-  val => {
+  async val => {
+    state.kol = 1;
+
     if (val) {
+      await changeKolForCustom();
       state.selectProduct = null;
     } else {
       if (state.isSwitchedProduct) {
@@ -475,6 +478,9 @@ watch(
         state.list_hidden_cbed_detal = [];
       }
     }
+    await nextTick();
+
+    state.changeKol = false;
   }
 );
 
@@ -505,6 +511,7 @@ const unmount_filemodal = res => {
 const unmount_print = () => {
   state.tablebody = false;
 };
+
 const organiseListCbedDetal = (obj: any, type: IzdType) => {
   return {
     type: type,
@@ -516,6 +523,7 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
     kol: obj.quantity
   };
 };
+
 const unmount_product = async product => {
   if (!product) return 0;
   state.isCustomProduct = false;
@@ -552,6 +560,39 @@ const unmount_product = async product => {
   state.kol = 1;
   state.selectProduct = product;
   state.changeKol = false;
+  state.loader = false;
+};
+
+const changeKolForCustom = async () => {
+  state.loader = true;
+  state.list_cbed_detal = [];
+  state.list_hidden_cbed_detal = [];
+
+  for (const listCbedItem of state.selectProduct.listCbed) {
+    state.list_cbed_detal.push(
+      organiseListCbedDetal(listCbedItem, IzdType.cbed)
+    );
+  }
+
+  const cbedDetalCopy = state.list_cbed_detal.slice(0);
+  state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
+    {
+      entity: JSON.stringify(
+        cbedDetalCopy.map(cbedDetalEntity => {
+          return {
+            id: cbedDetalEntity.obj.id,
+            quantity: cbedDetalEntity.kol,
+            type: IzdType.cbed
+          };
+        })
+      )
+    }
+  );
+  for (const listDetalItem of state.selectProduct.listDetal) {
+    state.list_cbed_detal.push(
+      organiseListCbedDetal(listDetalItem, IzdType.detal)
+    );
+  }
   state.loader = false;
 };
 

@@ -14,6 +14,7 @@ import {
   returnKolvoCreateWorking,
   sortDateShipmentsWorkings
 } from '@sep-erp-server/zod-shared';
+import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -88,6 +89,23 @@ export const useAssembleStore = defineStore('assemble', {
 
       const result = await res.json();
       this.allAssemble(result, data.sortReadines);
+    },
+
+    async fetchAssembleScladPagination(
+      data: GetAssembleScladPaginationDto
+    ): Promise<boolean | void> {
+      const res = await Req(`api/assemble/sclad/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemble(result);
     },
     async fetchAssemblePlan(data) {
       const res = await Req(`api/assemble/asstoplan`, {
@@ -367,9 +385,7 @@ export const useAssembleStore = defineStore('assemble', {
         if (sortReadiness === 'no' && ass.collected > 0) continue;
         arr.push(ass);
       }
-      if (!arr.length) {
-        this._assembleCount = this._assembles.length;
-      }
+
       this._assembles = this._assembles.concat(arr);
     },
     deleteAssemble(id) {

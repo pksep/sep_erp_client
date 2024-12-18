@@ -133,7 +133,16 @@
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    () => {
+                      openRevisionPage(item.id, ActionObjectTypes.cbed);
+                    }
+                  "
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
                 <td class="center">
                   {{ getDeficit(item, ActionObjectTypes.cbed) }}
@@ -202,7 +211,16 @@
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    () => {
+                      openRevisionPage(item.id, ActionObjectTypes.detal);
+                    }
+                  "
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
                 <td class="center">{{ getDeficit(item, 'detal') }}</td>
                 <!-- Дефицит -->
@@ -272,7 +290,16 @@
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ freeQuantity(item) }}</td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="href center"
+                  @click="
+                    () => {
+                      openRevisionPage(item.id, ActionObjectTypes.material);
+                    }
+                  "
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
                 <td class="center">{{ getDeficit(item, 'mat') }}</td>
                 <!-- Дефицит -->
@@ -376,6 +403,9 @@
             >
               Закрыть
             </button>
+            <button class="btn-status" @click="initFetch">
+              Актуализировать
+            </button>
             <button class="btn-status btn-black" @click="printInit()">
               Вывести на печать
             </button>
@@ -441,7 +471,11 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum, returnShipmentsDate } from '@sep-erp-server/zod-shared';
+import {
+  moreMinusNum,
+  openInNewTab,
+  returnShipmentsDate
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -671,6 +705,13 @@ const pushingComplect = async (): Promise<void> => {
       });
     }
   }
+};
+
+const openRevisionPage = (
+  entityId: number,
+  entityType: ActionObjectTypes
+): void => {
+  openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
 const setObject = (obj, type) => {

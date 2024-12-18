@@ -277,14 +277,23 @@ export const useProductStore = defineStore('product', {
      * Получаем все дефицитные позиции для Изделия
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/product/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/product/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
       if (!result) return false;
 
       this.addDeficit(result);
-      return true;
+      return result;
     },
     clearProduct() {
+      this._productCount = 0;
       this._product = [];
     },
     addProductsPagination(res) {
@@ -378,11 +387,12 @@ export const useProductStore = defineStore('product', {
       });
     },
     addDeficit(result) {
-      result.map(
-        product =>
-          (product.my_kolvo = myQuantityForDeficit(product, IzdType.product))
-      );
-
+      const updatedRows = result.rows.map(product => {
+        return {
+          ...product,
+          my_kolvo: myQuantityForDeficit(product, IzdType.product)
+        };
+      });
       this.addAllProduct(result);
     },
     /**

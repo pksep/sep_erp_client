@@ -87,9 +87,9 @@
     v-if="state.parametrs_cbed"
   />
   <ModalProduct
+    v-if="state.parametrs_product"
     :id="state.parametrs_product"
     :key="state.productModalKey"
-    v-if="state.parametrs_product"
   />
   <Loader v-if="state.loader" />
 </template>

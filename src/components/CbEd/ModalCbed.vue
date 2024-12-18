@@ -1,129 +1,142 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div class="right_info_block">
-          <h3>Краткая Информация о Сборочной Единице</h3>
-          <div class="block" v-if="state.selectedCbEd">
-            <p>
-              <strong class="title_span">Наименование: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.selectedCbEd.name
-              }}</span>
-            </p>
-            <p>
-              <strong class="title_span">Обозначение: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.selectedCbEd.designation
-              }}</span>
-            </p>
-            <MediaSlider
-              :width="'width: 93%;'"
-              v-if="state.selectedCbEd.documents.length"
-              :data="state.selectedCbEd.documents"
-              :key="state.selectedCbEd.documents"
-            />
-            <div class="btn-control">
-              <button
-                style="width: 98%"
-                class="btn"
-                v-if="state.selectedCbEd"
-                @click="openInNewTabHandle"
-              >
-                Полная информация
-              </button>
-              <div @click="openDrafts">
-                <unicon
-                  name="share-alt"
-                  fill="gray"
-                  class="link_img"
-                  style="width: 50px; margin-top: 15px"
-                />
-              </div>
-            </div>
-            <div>
-              <h3>Спецификация Сборочной единицы</h3>
-              <TableSpetification
-                :key="state.selectedCbEd.id + state.selectedCbEd"
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
-                :izd="state.selectedCbEd"
-                :type_izd="'cbed'"
-              />
-            </div>
-            <div>
-              <h3>Характеристики</h3>
-              <div>
-                <p v-for="har in state.selectedCbEd.characteristic" :key="har">
-                  <span>{{ har.name }}({{ har.ez }}): </span>
-                  <span style="font-weight: bold">{{ har.znach }} </span>
-                </p>
-              </div>
-            </div>
-            <div v-if="state.selectedCbEd.parametrs">
-              <h3>Параметры</h3>
-              <p v-for="par in state.selectedCbEd.parametrs" :key="par">
-                <span>{{ par.name }}({{ par.ez }}): </span>
-                <span style="font-weight: bold">{{ par.znach }} </span>
-              </p>
-            </div>
-            <div>
-              <h3>Описание / Примечание</h3>
-              <textarea
-                maxlength="250"
-                style="width: 90%; height: 120px"
-                :value="state.selectedCbEd.description"
-              >
-              </textarea>
-            </div>
+  <YModal
+    :open="state.openModal"
+    @close="emits('unmount')"
+    class="short-information__modal"
+  >
+    <section class="short-information" v-if="state.selectedCbEd">
+      <h3 class="short-information__headings">
+        Краткая информация о Cборочной единице
+      </h3>
+      <div class="short-information__information">
+        <span class="short-information__information-title">Наименование: </span>
+        <div class="short-information__information-text">
+          <span>{{ state.selectedCbEd.name }}</span>
+          <YCopyIcon :content="state.selectedCbEd.name" />
+        </div>
+      </div>
 
-            <TableDocument
-              :title="'Документы'"
-              :documents="state.selectedCbEd.documents"
-              :key="state.selectedCbEd.id"
-            />
-
-            <h3
-              class="link_h3"
-              @click="showTechProcess"
-              v-if="state.selectedCbEd.techProcesses"
-            >
-              Технологический процес
-              <span style="font-size: 12px">
-                ({{
-                  state.selectedCbEd &&
-                  state.selectedCbEd.techProcesses &&
-                  state.selectedCbEd.techProcesses.operations
-                    ? state.selectedCbEd.techProcesses.operations.length
-                    : '0'
-                }}
-                операции)</span
-              >
-            </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
-              Добавить технологический процесс
-            </h3>
-            <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
-            <NodeParent
-              v-if="state.selectedCbEd && state.show_node_modal"
-              :izd="state.selectedCbEd"
-              :key="state.key_node_modal"
-              :no_show_det="'true'"
-              :css="'full'"
-              :title="' '"
-            />
+      <div class="short-information__information">
+        <span class="short-information__information-title"> Обозначение: </span>
+        <div class="short-information__information-text">
+          <span> {{ state.selectedCbEd.designation }}</span>
+          <YCopyIcon :content="state.selectedCbEd.designation" />
+        </div>
+      </div>
+      <h4 class="short-information__category-title short-information__media">
+        Медиа файлы
+      </h4>
+      <div class="short-information__btns">
+        <YButton
+          v-if="state.selectedCbEd"
+          type="outline"
+          @click="openInNewTabHandle"
+        >
+          Полная информация
+        </YButton>
+        <YButton
+          @click="showTechProcess"
+          type="outline"
+          v-if="state.selectedCbEd?.techProcesses"
+        >
+          Технологический процесс
+        </YButton>
+        <YButton v-else type="outline" @click="createTechProcess">
+          Добавить технологический процесс
+        </YButton>
+        <YButton
+          type="outline"
+          class="short-information__btns-icon"
+          @click="openDrafts"
+        >
+          <YIcon name="external-link" />
+        </YButton>
+      </div>
+      <MediaSlider
+        :data="state.selectedCbEd.documents || []"
+        class="short-information__slider"
+        ref="mediaSliderRef"
+      />
+      <TableDocument
+        :documents="state.selectedCbEd.documents"
+        :key="state.selectedCbEd.id"
+        class="short-information__document"
+        :change-slide="changeSlide"
+      />
+      <Specification
+        title="Спецификация"
+        class="short-information__specification"
+        :is-short-information="true"
+        :key="state.selectedCbEd.id"
+        :table-specification="state.tableSpecification"
+        :izd="state.selectedCbEd"
+        type-izd="cbed"
+      />
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Характеристики</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+            v-for="har in state.selectedCbEd.characteristic"
+            :key="har"
+          >
+            <span class="short-information__characteristic-title">
+              {{ har?.name }}({{ har.ez }})
+            </span>
+            <span class="short-information__characteristic-items"
+              >{{ har?.znach }}
+            </span>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+      <div
+        v-if="state.selectedCbEd.parametrs"
+        class="short-information__category"
+      >
+        <h4 class="short-information__category-title">Параметры</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic"
+            v-for="par in state.selectedCbEd.parametrs"
+            :key="par"
+          >
+            <span class="short-information__characteristic-title"
+              >{{ par?.name }} ({{ par?.ez }})
+            </span>
+            <span class="short-information__characteristic-items"
+              >{{ par?.znach }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Описание / Примечание</h4>
+        <YTextarea
+          class="initial"
+          maxlength="250"
+          disabled
+          title="Описание"
+          placeholder="Отсутствует"
+          v-model="state.selectedCbEd.description"
+        />
+      </div>
+      <Accessory
+        :items="state.getAccessoryFields"
+        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+      />
+      <YButton
+        class="short-information__btn-last"
+        size="small"
+        type="outline"
+        disabled
+        >Себестоимость</YButton
+      >
+    </section>
+  </YModal>
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
-    :techProcessID="state.selectedCbEd?.techProcesses?.id"
+    :tech-process-id="state.selectedCbEd?.techProcesses?.id"
     :entity-id="state.selectedCbEd?.id"
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
@@ -140,13 +153,12 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import TableSpetification from '@/components/CbEd/TableSptification';
-import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import Specification from '@/components/Specification/Specification';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import { onMounted, reactive, ref, watchEffect } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
   IzdType,
@@ -155,12 +167,12 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import Accessory from '@/components/Accessory/Accessory.vue';
+import { checkIsArrayExist } from '@/utils';
 
 const cbedStore = useCbedStore();
 
 const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 const props = withDefaults(defineProps<IModalCbedProps>(), {});
 
 const state = reactive({
@@ -168,7 +180,9 @@ const state = reactive({
   inputs: '',
   showProviders: false,
   keyProvidersModal: random(1, 999),
+  openModal: false,
   selectedCbEd: null,
+  getAccessoryFields: null,
   show_node_modal: false,
   key_node_modal: random(1, 999),
 
@@ -180,6 +194,8 @@ const state = reactive({
   techProcessIsShow: false,
   techProcessKey: random(10, 999)
 });
+
+const mediaSliderRef = ref(null);
 
 const openInNewTabHandle = () => {
   openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
@@ -201,16 +217,6 @@ const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
-const showModalNode = () => {
-  if (!state.selectedCbEd) return false;
-  if (typeof state.selectedCbEd?.cbed == 'string') {
-    state.selectedCbEd.cbed = JSON.parse(state.selectedCbEd.cbed);
-  }
-
-  state.show_node_modal = !state.show_node_modal;
-  state.key_node_modal = random(1, 999);
-};
-
 const openDrafts = async () => {
   state.loader = true;
   const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
@@ -220,9 +226,27 @@ const openDrafts = async () => {
   state.loader = false;
 };
 
-onMounted(async () => {
-  if (!props.id) return destroyModalF();
+watchEffect(() => {
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+});
 
+watchEffect(() => {
+  if (!state.selectedCbEd) return;
+  const { cbed, products } = state.selectedCbEd;
+  state.getAccessoryFields = { cbeds: cbed, products };
+});
+
+onMounted(async () => {
+  if (!props.id) return (state.openModal = false);
+
+  state.openModal = true;
   state.loader = true;
   state.selectedCbEd = await cbedStore.getOneCbEdById({
     id: props.id,
@@ -236,7 +260,7 @@ onMounted(async () => {
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
   state.loader = false;
-  if (isEmpty(state.selectedCbEd)) return destroyModalF();
+  if (isEmpty(state.selectedCbEd)) return (state.openModal = false);
 
   if (state.selectedCbEd.materialList)
     state.materialList = state.selectedCbEd.materialList;
@@ -246,55 +270,16 @@ onMounted(async () => {
     state.listDetal = state.selectedCbEd.listDetal;
   if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 });
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 </script>
+
 <style scoped>
-.informat {
-  z-index: 10;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
+@import url('@/assets/style/short-information.css');
+
+.short-information__characteristic_har:last-child {
+  border-bottom: 0;
 }
 </style>
