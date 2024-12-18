@@ -818,10 +818,6 @@ const editKolMoAss = (index, event, maxCreateKol) => {
   } else {
     state.scladArrSelected[index].kol = newVal;
   }
-  // const check = toNumber(val);
-  // if (!check) return (arr[inx].kol = 0);
-
-  // arr[inx].kol = toNumber(val);
 };
 
 const editKol = (inx, val, arr) => {
