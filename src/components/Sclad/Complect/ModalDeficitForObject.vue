@@ -894,7 +894,7 @@ const getPrecentDone = (item, type) => {
   return precentWorksAsOperation(sclad_issue);
 };
 
-const openKitsModal = (entityId: number, type: ActionObjectTypes) => {
+const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
   state.entityKitsModalId = entityId;
   state.entityKitsModalType = type;
   state.kitsModalKey = random(1, 999);

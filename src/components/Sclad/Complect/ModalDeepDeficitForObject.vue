@@ -217,7 +217,12 @@
                 {{ getDeficit(item, ActionObjectTypes.cbed) }}
               </td>
               <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
+              <td
+                class="center"
+                @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
+              >
+                <span class="href"> {{ item?.in_kit }}</span>
+              </td>
               <!-- В наборах -->
               <td class="center">-</td>
               <td
@@ -314,7 +319,12 @@
                 {{ getDeficit(item, ActionObjectTypes.detal) }}
               </td>
               <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
+              <td
+                class="center"
+                @click="openKitsModal(item.id, ActionObjectTypes.detal)"
+              >
+                <span class="href"> {{ item?.in_kit }}</span>
+              </td>
               <!-- В наборах -->
               <td class="center">-</td>
               <td
@@ -609,6 +619,12 @@
       :key="state.key_worker"
       :acess="state.hasAcess"
     />
+    <AssemblyKitByParent
+      :entity-id="state.entityKitsModalId"
+      :entity-type="state.entityKitsModalType"
+      v-if="state.entityKitsModalId && state.entityKitsModalId"
+      :key="state.kitsModalKey"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -649,6 +665,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useScladStore } from '@/stores/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
@@ -724,7 +741,11 @@ const state = reactive({
 
     const reuslt = PATH_TO_FILE_CDN + props.assembly?.cbed?.ava_path;
     return reuslt;
-  })
+  }),
+
+  entityKitsModalId: null,
+  entityKitsModalType: null,
+  kitsModalKey: null
 });
 
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
@@ -1166,6 +1187,12 @@ const initFetch = async () => {
   }
 
   state.loader = false;
+};
+
+const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
+  state.entityKitsModalId = entityId;
+  state.entityKitsModalType = type;
+  state.kitsModalKey = random(1, 999);
 };
 
 onMounted(async () => {
