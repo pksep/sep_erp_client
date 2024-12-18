@@ -364,7 +364,7 @@
     <ModalKitsList
       v-if="state.selectAssembly?.id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.id"
-      :max-create-quantity="4"
+      :max-create-quantity="state.selectAssembly.maxCreateKol"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
     />
