@@ -1286,9 +1286,13 @@ table {
   font-size: 16px;
 }
 
+button.button-yui-kit {
+    height: initial;
+}
+
 .button-yui-kit {
   border: none;
-  height: 40px;
+  min-height: 40px;
   font-size: 14px;
   &.small {
     gap: 10px !important;
@@ -1301,6 +1305,10 @@ table {
 
 .button-yui-kit.small {
   padding: 11.5px 13px;
+}
+
+.button-yui-kit.medium {
+  padding: 16.5px 13px;
 }
 
 .icon-yui-kit > .active  {

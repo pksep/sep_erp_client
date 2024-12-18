@@ -93,7 +93,11 @@
             @unmount="file_unmount"
           />
         </div>
-        <YButton @click="addFileModal" class="editor__specification-media__btn">
+        <YButton
+          @click="addFileModal"
+          class="editor__specification-media__btn"
+          size="small"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -516,10 +520,6 @@ onMounted(async () => {
 
 .editor__information-description {
   display: grid;
-}
-
-button {
-  padding: inherit;
 }
 
 :global(.dnd-yui-kit__label) {
