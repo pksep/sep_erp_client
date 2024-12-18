@@ -75,7 +75,7 @@ const removeCharacteristic = (inx): void => {
 
 <style scoped>
 div.table-yui-kit__border {
-    margin-top: 15px;
+  margin-top: 15px;
 }
 
 table.table-yui-kit {
@@ -93,18 +93,18 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit__td td.table-yui-kit__td {
-    overflow-wrap: wrap;
-    &:deep(fieldset.input-yui-kit) {
-        width: 100px;
-    }
+  overflow-wrap: wrap;
+  &:deep(fieldset.input-yui-kit) {
+    width: 100px;
+  }
 }
 
 .table-input {
-    width: 100%;
-    font-size: 14px;
-    & :deep(.input-yui-kit__input) {
-        font-size: 14px !important;
-    }
+  width: 100%;
+  font-size: 14px;
+  & :deep(.input-yui-kit__input) {
+    font-size: 14px !important;
+  }
 }
 
 :global(input) {
@@ -112,7 +112,6 @@ table.table-yui-kit__td td.table-yui-kit__td {
   padding: 0;
   border: none;
 }
-
 
 .table-yui-kit__td_buttons {
   border: none;

@@ -231,7 +231,8 @@ const file_unmount = e => {
   }
 };
 
-const unwrapTitle = (objectItems): Array<string> => objectItems.map(item => item.initial);
+const unwrapTitle = (objectItems): Array<string> =>
+  objectItems.map(item => item.initial);
 
 const unmount_material = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
@@ -340,7 +341,7 @@ onMounted(async () => {
 
 <style scoped>
 :global(.container) {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .complectaion {
