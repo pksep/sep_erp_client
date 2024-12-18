@@ -409,7 +409,7 @@ onMounted(async () => {
 
 .editor__left {
   display: grid;
-  grid-template-columns: 1fr 0.5fr;
+  grid-template-columns: calc(2 / 3 * 100% - 6.67px) calc(1 / 3 * 100% - 6.67px);
   column-gap: 20px;
   min-height: 15vh;
 }

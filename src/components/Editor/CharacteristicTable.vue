@@ -15,17 +15,20 @@
           <tr
             class="table-yui-kit__tr"
             v-for="(har, inx) in state.characteristic"
-            :key="har.name + inx"
-            @click="state.selectHaracteristic = { har, inx }"
+            :key="inx"
           >
             <td class="table-yui-kit__td" width="40%">
               <YInput class="initial table-input" v-model="har.name" />
             </td>
             <td class="table-yui-kit__td" width="20%">
-              <YInput class="initial table-input" v-model="har.ez" />
+              <YInput
+                class="initial table-input"
+                v-model="har.ez"
+                hide-clear-button
+              />
             </td>
             <td class="table-yui-kit__td" width="20%">
-              <YInputNumber class="initial table-input" @input="har.znach" />
+              <YInputNumber class="initial table-input" v-model="har.znach" />
             </td>
             <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
               <YButton type="ghost" @click="removeCharacteristic(inx)">
@@ -52,16 +55,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicTableProps>();
 
-const model = defineModel();
-
 const state = reactive({
-  characteristic: model.value,
-  selectHaracteristic: null
+  characteristic: props.modelValue
 });
 
 const addHaracteristic = () => {
@@ -71,6 +71,14 @@ const addHaracteristic = () => {
 const removeCharacteristic = (inx): void => {
   state.characteristic.splice(inx, 1);
 };
+
+watch(
+  state,
+  value => {
+    console.log(value);
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped>
@@ -121,9 +129,8 @@ table.table-yui-kit__td td.table-yui-kit__td {
 
 .editor__specification-characteristic__table {
   & h3 {
-    margin-bottom: 15px;
+    margin: 0 0 15px;
     font-size: 18px;
-    margin: 0;
   }
 }
 
