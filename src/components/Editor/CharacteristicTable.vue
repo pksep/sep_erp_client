@@ -31,7 +31,12 @@
               <YInputNumber class="initial table-input" v-model="har.znach" />
             </td>
             <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
-              <YButton type="ghost" @click="removeCharacteristic(inx)">
+              <YButton
+                type="ghost"
+                @click="removeCharacteristic(inx)"
+                size="small"
+                :disabled="har.disabled"
+              >
                 <YIcon name="delete-small" color="var(--red5)" />
               </YButton>
             </td>
@@ -39,7 +44,7 @@
           <tr class="table-yui-kit__tr">
             <td class="table-yui-kit__td_buttons" colspan="4">
               <div class="characteristic__buttons">
-                <YButton type="ghost" @click="addHaracteristic">
+                <YButton type="ghost" @click="addHaracteristic" size="small">
                   <template v-slot:left-icon>
                     <YIcon width="16" height="16" name="plus" />
                   </template>
@@ -65,7 +70,7 @@ const state = reactive({
 });
 
 const addHaracteristic = () => {
-  state.characteristic.push({ name: '', ez: '', znach: 0 });
+  state.characteristic.push({ name: '', ez: '', znach: 0, disabled: false });
 };
 
 const removeCharacteristic = (inx): void => {

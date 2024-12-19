@@ -34,7 +34,7 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox @change="state.attention" />
+              <YCheckbox size="big" @change="state.attention" />
             </div>
           </div>
         </div>
@@ -158,8 +158,12 @@ const state = reactive({
     name: '',
     responsible: '',
     description: '',
-    parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-    characteristic: [{ name: 'Масса детали', ez: 'кг', znach: 0 }]
+    parametrs: [
+      { name: 'Норма времени на сборку', ez: 'ч', znach: 0, disabled: true }
+    ],
+    characteristic: [
+      { name: 'Масса детали', ez: 'кг', znach: 0, disabled: true }
+    ]
   },
   attention: false,
   docFiles: [],
@@ -247,7 +251,7 @@ const file_unmount = e => {
 };
 
 const unwrapTitle = (objectItems): Array<string> =>
-  objectItems.map(item => item.login);
+  objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const unmount_material = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
@@ -424,7 +428,7 @@ onMounted(async () => {
 
 .editor__left {
   display: grid;
-  grid-template-columns: calc(2 / 3 * 100% - 6.67px) calc(1 / 3 * 100% - 6.67px);
+  grid-template-columns: 2.4fr 1fr;
   column-gap: 20px;
   min-height: 15vh;
 }
@@ -437,7 +441,8 @@ onMounted(async () => {
 }
 
 .editor__information-top {
-  display: flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   gap: 20px;
 }
 
@@ -459,7 +464,7 @@ onMounted(async () => {
   grid-auto-flow: column;
   align-items: center;
   align-self: center;
-  gap: 10px;
+  gap: 5px;
   grid-area: b;
 }
 
@@ -472,7 +477,7 @@ onMounted(async () => {
 
 .editor__information-inputs {
   display: grid;
-  gap: 5px;
+  gap: 12px;
 }
 
 :deep(.specification-dialog__card) {
@@ -488,20 +493,20 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-  --width: inherit;
+  --width: 100%;
+  grid-area: a;
   & :deep(.filter__options) {
     max-height: 250px;
   }
   & :deep(.filter__options) {
     width: initial;
   }
-  grid-area: a;
 }
 
 .editor__information-search__block {
   display: grid;
-  grid-auto-flow: column;
-  gap: 20px;
+  align-items: end;
+  gap: 10px;
   grid-template-areas:
     'c c'
     'a b';

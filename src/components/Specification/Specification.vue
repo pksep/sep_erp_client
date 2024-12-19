@@ -242,12 +242,13 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 <style scoped>
 .specification {
-  --margin: 15px 15px 0;
+  /* --margin: 15px 15px 0; */
   display: grid;
   place-content: start;
   border-radius: 5px;
   background: var(--white);
   justify-content: var(--justify, start);
+  padding: var(--padding, 0 15px);
   gap: 15px;
 }
 
