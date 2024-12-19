@@ -76,6 +76,7 @@ import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { ParametrsType } from '@/UI/types/pagination-table';
 
 const materialStore = useMaterialStore();
 
@@ -208,11 +209,7 @@ const paginationFunction = {
  * взаимодействуем с выбранным материалом при клике
  */
 
-const change = async (parametrs: {
-  id: number;
-  type: string;
-  active: boolean;
-}) => {
+const change = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (
       state.selectEntities.typeId === parametrs.id &&

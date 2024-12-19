@@ -51,6 +51,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { ParametrsType } from '@/UI/types/pagination-table';
 
 const equipmentStore = useEquipmentStore();
 
@@ -84,7 +85,7 @@ const state = reactive({
   }
 });
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
+const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
       state.selectEntities.typeId = null;
