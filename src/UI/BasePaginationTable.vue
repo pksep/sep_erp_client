@@ -1,5 +1,5 @@
 <template>
-  <div class="data-items">
+  <div class="data-items" v-if="!props.light">
     <span
       >Кол-во:
       <span class="data-items__count">
@@ -57,6 +57,7 @@ const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   width: '28.2vw',
   itemsLength: 0,
+  light: false,
   isShowResponsibleFilter: true,
   totalItemsCount: 0,
   isScrolling: false,
@@ -193,7 +194,7 @@ defineExpose({
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  background: white;
+  background: var(--background, var(--white));
   border-radius: 10px;
   align-content: start;
 }
@@ -201,7 +202,7 @@ defineExpose({
 .base-pagination-table__heading {
   display: grid;
   justify-items: center;
-  background: var(--white);
+  background: var(--background, var(--white));
   width: 100%;
   z-index: 1;
 

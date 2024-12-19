@@ -24,6 +24,7 @@ export interface IModalProductListProps {
 
 export interface ITableProductProps {
   width?: string;
+  light?: boolean;
   filterParams?: IStateFilterProduct;
 }
 

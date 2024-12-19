@@ -250,7 +250,7 @@ const file_unmount = e => {
   }
 };
 
-const unwrapTitle = (objectItems): Array<string> =>
+const unwrapTitle = (objectItems): Array =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const unmount_material = mat => {
@@ -493,7 +493,7 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-  --width: 100%;
+  --width: 225px;
   grid-area: a;
   & :deep(.filter__options) {
     max-height: 250px;

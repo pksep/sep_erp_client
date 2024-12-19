@@ -1,116 +1,96 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div>
-          <h3>База сборочных единиц</h3>
-          <div class="main_table_control">
-            <TableProduct
-              @unmount_set_product="setProduct"
-              @unmount_db_set_product="infoModalProduct"
-            />
+  <YModal :open="state.openModal" @close="emits('unmount')" class="base-modal">
+    <section class="base-modal__section">
+      <h3 class="base-modal__section-heading">База сборочных единиц</h3>
+      <div class="base-modal__section__tables">
+        <TableProduct
+          @unmount_set_product="setProduct"
+          @unmount_db_set_product="infoModalProduct"
+          light
+        />
 
-            <TableCbed
-              :idsToIgnore="state.idsToIgnore"
-              @unmount_set_cbed="setCbed"
-              @unmount_db_set_cbed="infoModalCbed"
-              :listCbed="state.oneProductListCbed"
-            />
-          </div>
-          <div class="btn-control">
-            <p>
-              <button class="btn-small btn-add" @click="responsCbed">
-                Выбрать
-              </button>
-            </p>
-          </div>
-          <!-- Cbed List -->
-          <div v-if="state.cbedList.length > 0">
-            <table>
-              <thead>
-                <tr>
-                  <th>Обозначение</th>
-                  <th>Выбранное</th>
-                  <th>ЕИ</th>
-                  <th>Количество</th>
-                  <th>Действие</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="cb of state.cbedList" :key="cb">
-                  <td class="td_kolvo">
-                    <input
-                      class="inputs-small"
-                      type="text"
-                      :value="cb.designation"
-                      @change="e => changeDesignation(e.target, cb)"
-                    />
-                  </td>
-                  <td>{{ cb.name }}</td>
-                  <td>
-                    <select
-                      class="select-small"
-                      @change="e => selecter(e.target, cb)"
-                      v-model="cb.units"
-                    >
-                      <option value="1" v-if="cb.units == 1 || cb.units">
-                        шт
-                      </option>
-                      <option value="2" v-if="cb.units == 2 || cb.units">
-                        л
-                      </option>
-                      <option value="3" v-if="cb.units == 3 || cb.units">
-                        кг
-                      </option>
-                      <option value="4" v-if="cb.units == 4 || cb.units">
-                        м
-                      </option>
-                      <option value="5" v-if="cb.units == 5 || cb.units">
-                        м.куб
-                      </option>
-                    </select>
-                  </td>
-                  <td class="td_kolvo">
-                    <input
-                      class="inputs-small"
-                      type="number"
-                      :value="cb.quantity"
-                      @change="e => changeKolvo(e.target, cb)"
-                    />
-                  </td>
-                  <td class="delete_span" @click="delCbed(cb.id)">удалить</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_60p" v-if="!props.get_one">
-            <button
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="returnCbedList"
-              v-if="state.cbedList"
-            >
-              Добавить выбранное
-            </button>
-          </div>
-        </div>
+        <TableCbed
+          @unmount_set_cbed="setCbed"
+          @unmount_db_set_cbed="infoModalCbed"
+          :ids-to-ignore="state.idsToIgnore"
+          :list-cbed="state.oneProductListCbed"
+          light
+        />
       </div>
+      <YButton
+        class="base-modal__section-select__button"
+        size="small"
+        disabled
+        @click="responsCbed"
+      >
+        Выбрать
+      </YButton>
+      <!-- Cbed List -->
+      <div class="table-yui-kit__border" v-if="state.cbedList.length > 0">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th">Обозначение</th>
+              <th class="table-yui-kit__th">Выбранное</th>
+              <th class="table-yui-kit__th">ЕИ</th>
+              <th class="table-yui-kit__th">Количество</th>
+              <th class="table-yui-kit__th">Действие</th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="cb of state.cbedList"
+              :key="cb"
+            >
+              <td class="table-yui-kit__td">
+                <YInput type="text" v-model="cb.designation" />
+              </td>
+              <td class="table-yui-kit__td">{{ cb.name }}</td>
+              <td class="table-yui-kit__td">
+                <YDropdown :items="cb.units" />
+                <!--
+                <select
+                  class="select-small"
+                  @change="e => selecter(e.target, cb)"
+                  v-model="cb.units"
+                >
+                  <option value="1" v-if="cb.units == 1 || cb.units">шт</option>
+                  <option value="2" v-if="cb.units == 2 || cb.units">л</option>
+                  <option value="3" v-if="cb.units == 3 || cb.units">кг</option>
+                  <option value="4" v-if="cb.units == 4 || cb.units">м</option>
+                  <option value="5" v-if="cb.units == 5 || cb.units">
+                    м.куб
+                  </option>
+                </select>
+                -->
+              </td>
+              <td class="table-yui-kit__td">
+                <YInput type="number" v-model="cb.quantity" />
+              </td>
+              <td class="table-yui-kit__td" @click="delCbed(cb.id)">удалить</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="base-modal__section-button-return" v-if="!props.get_one">
+      <YButton @click="returnCbedList" v-if="state.cbedList">
+        Добавить выбранное
+      </YButton>
     </div>
-    <ModalCbed
-      :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
-    />
-    <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
-      v-if="state.parametrs_product"
-    />
-  </div>
+  </YModal>
+  <ModalCbed
+    :id="state.parametrs_cbed"
+    :key="state.cbedModalKey"
+    v-if="state.parametrs_cbed"
+  />
+  <ModalProduct
+    :id="state.parametrs_product"
+    :key="state.productModalKey"
+    v-if="state.parametrs_product"
+  />
 </template>
 <script setup lang="ts">
 /**
@@ -125,7 +105,6 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { onBeforeMount, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
@@ -136,11 +115,10 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 
 const emits = defineEmits(['unmount', 'responsCbed']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
 const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   listCbed: () => [],
+  openModal: false,
   get_one: false
 });
 
@@ -225,14 +203,15 @@ const responsCbed = () => {
     return 0;
   }
   emits('responsCbed', state.selectedCbed);
-  destroyModalF();
+  state.openModal = false;
 };
 
 const returnCbedList = () => {
   emits('responsCbed', state.cbedList);
-  destroyModalF();
+  state.openModal = false;
 };
 
+/*
 const changeKolvo = (val, cb) => {
   cb.quantity = Number(val.value);
 };
@@ -244,6 +223,7 @@ const changeDesignation = (val, cb) => {
 const selecter = (val, cb) => {
   cb.units = val.value;
 };
+*/
 
 const delCbed = id => {
   state.cbedList = state.cbedList.filter(cb => cb.id != id);
@@ -255,121 +235,42 @@ onBeforeMount(async () => {
     .filter(Boolean);
 
   if (props.listCbed) state.cbedList = props.listCbed;
+  state.openModal = true;
 });
 </script>
 
 <style scoped>
-.delete_span {
-  padding-top: 2px;
-}
-.out-btn-control {
-  margin-top: 20px;
-}
-.table-base-detal {
-  float: left;
-  width: 600px;
-}
-td {
-  height: 10px;
-}
-.scroll-table {
-  height: 600px;
-}
-.tb-title {
-  height: 50px;
-  text-align: center;
-}
-.btn-control {
-  flex-direction: column;
-  align-items: flex-end;
-}
-.btn-control button {
-  margin: 2px;
-}
-table {
-  font-size: 14px;
-}
-.main_table_control {
-  display: flex;
+.base-modal {
+  min-height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
 
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
+.base-modal__section {
+  display: grid;
+  padding: 15px;
 }
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
+
+.base-modal__section-heading {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 15px;
+  margin-bottom: 15px;
 }
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 70%;
-}
-.left-block-modal {
-  width: 30%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1%;
+
+.base-modal__section__tables {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 20px;
+  & :deep(.base-pagination-table) {
+    --background: #f8f9fd;
   }
-  to {
-    width: 70%;
+  & :deep(.table-yui-kit__tr) {
+    --background: var(--white);
   }
 }
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 30%;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 30vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 70vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
+
+.base-modal__section-select__button {
+  justify-self: end;
 }
 </style>

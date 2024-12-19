@@ -24,4 +24,5 @@ export interface ITableCbedProps {
   idsToIgnore?: number[];
   width?: string;
   filterParams?: IFilterBaseDetal;
+  light?: boolean;
 }
