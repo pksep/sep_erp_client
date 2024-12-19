@@ -142,7 +142,7 @@
                 class="center min_width-100"
                 @click="openNeedsShipmentsToSclad(cbed)"
               >
-                <a class="href">{{ cbed.deficit_by_sclad }}</a>
+                <a class="href">{{ cbed.deficit_by_sclad }} </a>
               </td>
               <!-- Потребность по заказам склада -->
               <td class="center min_width-100">{{ cbed.quantity }}</td>

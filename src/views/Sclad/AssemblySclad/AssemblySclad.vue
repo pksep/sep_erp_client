@@ -248,7 +248,11 @@
               </td>
               <!-- Заказы -->
               <td class="center" id="th9">
-                {{ assemble?.cbed?.shipments_kolvo }}
+                {{
+                  assemble.type_izd === ActionObjectTypes.product
+                    ? assemble?.cbed?.shipments_kolvo
+                    : assemble?.cbed?.deficit_by_sclad
+                }}
               </td>
               <!-- Потребность по заказам покупателя -->
               <td class="center" id="th10">
