@@ -129,6 +129,11 @@ const menuItems = [
   },
   { path: '/production', icon: 'production', label: 'leftMenu.production' },
   {
+    path: '/actions',
+    icon: 'action',
+    label: 'leftMenu.actions'
+  },
+  {
     path: '/layot',
     icon: 'theComplaint',
     label: 'leftMenu.reclamation',
