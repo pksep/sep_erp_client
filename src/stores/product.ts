@@ -53,7 +53,7 @@ export const useProductStore = defineStore('product', {
 
       const result = await res.json();
 
-      if (!result?.id && !res.ok) return showMessage('', result.message, 'e');
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       return result;
     },
@@ -185,7 +185,7 @@ export const useProductStore = defineStore('product', {
 
       const result = await res.json();
 
-      if (!result?.id && !res.ok) return showMessage('', result.message, 'e');
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       this.updateProductMutation(result);
       return result;

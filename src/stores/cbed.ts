@@ -44,7 +44,7 @@ export const useCbedStore = defineStore('cbed', {
 
       const result = await res.json();
 
-      if (!result?.id && !res.ok) return showMessage('', result.message, 'e');
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       return result;
     },
@@ -174,7 +174,7 @@ export const useCbedStore = defineStore('cbed', {
 
       const result = await res.json();
 
-      if (!result?.id && !res.ok) return showMessage('', result.message, 'e');
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       this.updateCbedMutation(result);
       return result;
