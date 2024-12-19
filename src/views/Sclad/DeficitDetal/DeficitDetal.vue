@@ -54,20 +54,20 @@
                 </th>
                 <th rowspan="3" class="min_width-120">Минимальный остаток</th>
                 <th rowspan="3" class="min_width-120">Рекомендуемый остаток</th>
-                <th rowspan="3" class="min_width-100">ЧПУ</th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">ЧПУ</th>
+                <th rowspan="3" class="min_width-120">
                   Норма времени (подготовительное), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   Норма времени (вспомогательное), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   Норма времени (основное), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   Норма времени (общее на парт.), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   СВОЕ кол-во (по ум. = рекомендуемому. кол-ву)
                 </th>
                 <th rowspan="3" class="min_width-120">
@@ -470,7 +470,9 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allDetal.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    await clearAllDetal();
+    clearPaginationData();
+    detalStore.clearDetal();
+    await updateData();
     state.isAll = false;
     state.toProductionArr = state.allDetal;
     document
