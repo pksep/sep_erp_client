@@ -127,11 +127,17 @@ const menuItems = [
     label: 'leftMenu.warehouse',
     accessKey: 'sclad'
   },
-  { path: '/production', icon: 'production', label: 'leftMenu.production' },
+  {
+    path: '/production',
+    icon: 'production',
+    label: 'leftMenu.production',
+    accessKey: 'production'
+  },
   {
     path: '/actions',
     icon: 'action',
-    label: 'leftMenu.actions'
+    label: 'leftMenu.actions',
+    accessKey: 'actions'
   },
   {
     path: '/layot',
