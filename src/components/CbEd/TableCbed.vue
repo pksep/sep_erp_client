@@ -76,7 +76,7 @@ const state = reactive({
 watch(
   () => props.filterParams,
   async () => {
-    basePaginationTable.value.clearFilters('');
+    basePaginationTable.value.clearFilters();
     state.unmountPaginationData.page = 1;
     await updateDataFetch(true);
   },

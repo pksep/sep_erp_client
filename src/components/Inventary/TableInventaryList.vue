@@ -58,6 +58,7 @@ import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import Filter from '@/UI/Filter.vue';
+import { ParametrsType } from '@/UI/types/pagination-table';
 
 const inventaryStore = useInventaryStore();
 
@@ -90,7 +91,7 @@ const state = reactive({
   }
 });
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
+const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.itemId = null;
     state.selectEntities.subTypeId = null;

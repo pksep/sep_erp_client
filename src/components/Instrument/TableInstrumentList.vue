@@ -69,6 +69,7 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { ParametrsType } from '@/UI/types/pagination-table';
 
 const instrumentStore = useInstrumentStore();
 
@@ -105,11 +106,7 @@ const state = reactive({
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
-const clickItem = async (parametrs: {
-  id: number;
-  type: string;
-  active: boolean;
-}) => {
+const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
       state.selectEntities.typeId = null;

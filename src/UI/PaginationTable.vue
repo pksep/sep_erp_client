@@ -153,7 +153,6 @@ const clearFilters = async () => {
 
 const clearPaginationData = () => {
   emit('unmountClearItems');
-  state.searchString = '';
   state.page = 1;
 };
 
