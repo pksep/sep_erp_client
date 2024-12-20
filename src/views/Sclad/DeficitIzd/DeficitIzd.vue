@@ -460,7 +460,9 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allProduct.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    await clearAllProducts();
+    clearPaginationData();
+    productStore.clearProduct();
+    await updateData();
     state.isAll = false;
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
