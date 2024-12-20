@@ -46,7 +46,8 @@
               state.hasAcess &&
               state.changeKol &&
               (route.params?.edit !== 'true' ||
-                state.getOneShipments?.kol !== state.kol)
+                state.getOneShipments?.kol !== state.kol ||
+                !state.isSwitchedProduct)
             "
             class="btn-add"
             @click="changeKolStart"
