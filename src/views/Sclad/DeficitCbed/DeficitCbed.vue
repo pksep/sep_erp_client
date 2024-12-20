@@ -454,7 +454,7 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allCbed.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    clearPaginationData();
+    state.page = 0;
     cbedStore.clearAllCbed();
     await updateData();
     state.isAll = false;
