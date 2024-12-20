@@ -1,12 +1,12 @@
 import { IzdType } from '@sep-erp-server/zod-shared';
 
-type listDetalType = {
+export interface listDetalType {
   id: number;
   name: string;
   units: number;
   designation: string;
   quantity: number;
-};
+}
 
 export interface IHaracteristicZagProps {
   parent: any;

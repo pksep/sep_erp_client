@@ -42,15 +42,27 @@
               v-for="cb of state.cbedList"
               :key="cb"
             >
-              <td class="table-yui-kit__td " width="30%">
-                <YInput type="text" v-model="cb.designation" class="table-input"/>
+              <td class="table-yui-kit__td" width="30%">
+                <YInput
+                  type="text"
+                  v-model="cb.designation"
+                  class="table-input"
+                />
               </td>
               <td class="table-yui-kit__td" width="30%">{{ cb.name }}</td>
               <td class="table-yui-kit__td" width="10%">
-                  <YDropdown class="base-modal__dropdown" :options="state.units" @change="val => state.units.indexOf(val)" />
+                <YDropdown
+                  class="base-modal__dropdown"
+                  :options="state.units"
+                  @change="val => state.units.indexOf(val)"
+                />
               </td>
               <td class="table-yui-kit__td" width="10%">
-                <YInput type="number" v-model="cb.quantity" class="table-input"/>
+                <YInput
+                  type="number"
+                  v-model="cb.quantity"
+                  class="table-input"
+                />
               </td>
               <td class="table-yui-kit__td" width="5%">
                 <YButton
@@ -319,10 +331,10 @@ onBeforeMount(async () => {
   align-content: space-between;
 }
 .base-modal__dropdown {
-    --width: 75px;
-    & :deep(.select-list-yui-kit__list) {
-        display: grid;
-    }
+  --width: 75px;
+  & :deep(.select-list-yui-kit__list) {
+    display: grid;
+  }
 }
 
 .base-modal__section-button-return {
