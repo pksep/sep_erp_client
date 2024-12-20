@@ -15,6 +15,7 @@ export interface IModalComingProps {
 
 export interface IModalKitsListProps {
   assemblyId: number | null;
+  maxCreateQuantity?: number;
 }
 
 export interface IModalUpComingProps {
