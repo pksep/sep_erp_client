@@ -168,7 +168,7 @@ div.table-yui-kit__border {
   margin-bottom: 15px;
 }
 
-table.table-yui-kit td.table-yui-kit__td {
+tqable.table-yui-kit td.table-yui-kit__td {
   padding: 11px 8px;
 }
 

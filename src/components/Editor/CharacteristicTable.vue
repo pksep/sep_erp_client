@@ -37,7 +37,7 @@
                 size="small"
                 :disabled="har.disabled"
               >
-                <YIcon name="delete-small" color="var(--red5)" />
+                <YIcon name="delete-small" />
               </YButton>
             </td>
           </tr>
@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicTableProps>();
@@ -76,14 +76,6 @@ const addHaracteristic = () => {
 const removeCharacteristic = (inx): void => {
   state.characteristic.splice(inx, 1);
 };
-
-watch(
-  state,
-  value => {
-    console.log(value);
-  },
-  { deep: true }
-);
 </script>
 
 <style scoped>
@@ -108,7 +100,16 @@ table.table-yui-kit th.table-yui-kit__th {
 table.table-yui-kit td.table-yui-kit__td {
   padding: 3px 8px;
   & button.button-yui-kit {
-    padding: 1px 4px;
+    padding: 2px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
+  }
+  & .disabled-yui-kit {
+    background-color: transparent;
+    & .icon-yui-kit {
+      --color: #d5d5d6;
+    }
   }
 }
 
