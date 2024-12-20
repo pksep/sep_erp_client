@@ -641,7 +641,6 @@ import {
   precentWorksAsOperation,
   IzdType,
   ActionObjectTypes,
-  InstansMaterial,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -658,11 +657,9 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble';
-import { useScladStore } from '@/stores/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
@@ -670,12 +667,10 @@ import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const buyerStore = useBuyerStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
-const scladStore = useScladStore();
 
 const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -757,67 +752,6 @@ const unmountOperationPath = (assemble: any): void =>
 const unmountOperationPathMetal = (metall: any): void =>
   metall?.id && metalWorkingStore.updateProcessMetallworking(metall);
 
-const appendCollectedCountParent = async (
-  item: any,
-  type: ActionObjectTypes
-): Promise<any> => {
-  if (
-    props.assembly.type_izd === ActionObjectTypes.cbed &&
-    item.parent_type === ActionObjectTypes.cbed
-  ) {
-    if (item.parent_id === state.izdel.id) {
-      item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
-      if (type === ActionObjectTypes.cbed || type === ActionObjectTypes.detal) {
-        const { needs_by_parent_scald_orders } =
-          await scladStore.fetchNeedsByParent({
-            type,
-            id: item.id,
-            parent_id: state.izdel.id,
-            parent_type: props.assembly.type_izd
-          });
-
-        item.count_to_needs = needs_by_parent_scald_orders;
-      }
-      return item;
-    }
-  }
-
-  if (item.parent_type === IzdType.product) {
-    item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
-    const { needs_by_parent_scald_orders } =
-      await scladStore.fetchNeedsByParent({
-        type,
-        id: item.id,
-        parent_id: state.izdel.id,
-        parent_type: props.assembly.type_izd
-      });
-    item.count_to_needs = needs_by_parent_scald_orders;
-  } else if (item.parent_type === ActionObjectTypes.cbed) {
-    const find = state.izdel.cbs.find(el => el.id === item.parent_id);
-    if (find) {
-      item.KOLVO_COLLECTED_PARENT = find.collected;
-
-      const { needs_by_parent_scald_orders } =
-        await scladStore.fetchNeedsByParent({
-          type,
-          id: item.id,
-          parent_id: item.parent_id,
-          parent_type: item.parent_type
-        });
-      item.count_to_needs = needs_by_parent_scald_orders;
-    }
-  } else if (item.parent_type === ActionObjectTypes.detal) {
-    const find = state.izdel.dets.find(el => el.id === item.parent_id);
-    if (find) {
-      item.KOLVO_COLLECTED_PARENT = item.KOLVO_COLLECTED_PARENT
-        ? item.KOLVO_COLLECTED_PARENT + find.KOLVO_COLLECTED_PARENT
-        : find.KOLVO_COLLECTED_PARENT;
-    }
-  }
-
-  return item;
-};
-
 const openRevisionPage = (
   entityId: number,
   entityType: ActionObjectTypes
@@ -826,131 +760,16 @@ const openRevisionPage = (
 };
 
 const pushingComplect = async () => {
-  state.izdel.cbs = [];
-  state.izdel.dets = [];
-  state.izdel.pds = [];
-  state.izdel.mats = [];
+  const res = await assembleStore.fethcGetDeepDeficit({
+    id: props.assembly.id,
+    entityId: state.izdel.id,
+    assembleType: props.assembly.type_izd
+  });
 
-  const attributes_cbeds = [
-    'id',
-    'name',
-    'designation',
-    'deficit',
-    'quantity',
-    'in_kit',
-    'shipments_kolvo',
-    'deficit_by_sclad',
-    'production_ordered'
-  ];
-  const attributes_detals = [
-    'id',
-    'name',
-    'designation',
-    'deficit',
-    'quantity',
-    'in_kit',
-    'shipments_kolvo',
-    'deficit_by_sclad',
-    'production_ordered'
-  ];
-  const attributes_materials = [
-    'id',
-    'name',
-    'deficit',
-    'quantity',
-    'in_kit',
-    'shipments_kolvo',
-    'instance_type',
-    'deliveries_kolvo'
-  ];
-  const includes_detals = ['materials'];
-
-  const { detals, cbeds, materials } =
-    props.assembly.type_izd === IzdType.product
-      ? await productStore.getAllChildrensListProduct({
-          product_id: state.izdel.id,
-          is_appended_materials: true,
-          is_appended_parent_attr: true,
-
-          attributes_cbeds: attributes_cbeds,
-          attributes_detals: attributes_detals,
-          attributes_materials: attributes_materials,
-
-          includes_detals: includes_detals
-        })
-      : await cbedStore.getAllChildrensListCbed({
-          cbed_id: state.izdel.id,
-          is_appended_materials: true,
-          is_appended_parent_attr: true,
-
-          attributes: attributes_cbeds,
-          attributes_detals: attributes_detals,
-          attributes_materials: attributes_materials,
-
-          includes_detals: includes_detals
-        });
-
-  for (const part of cbeds) {
-    const cbed = await appendCollectedCountParent(part, ActionObjectTypes.cbed);
-
-    const { assemble } = await cbedStore.fetchIncludesCbed({
-      includes: ['assemble'],
-      id: cbed.id
-    });
-
-    cbed.assemble = assemble?.length
-      ? await assembleStore.fetchAssembleById(assemble[0].id)
-      : null;
-
-    const item = {
-      ...cbed,
-      designation: cbed.designation,
-      name: cbed.name,
-      quantity: cbed.quantity
-    };
-
-    const { collected } = await assembleStore.countValueKitByObj({
-      izd_id: cbed.id,
-      izd_type: 'cbed'
-    });
-    item.collected = collected;
-
-    state.izdel.cbs.push(item);
-  }
-
-  for (const part of detals) {
-    const detal = await appendCollectedCountParent(
-      part,
-      ActionObjectTypes.detal
-    );
-
-    const { metaloworking } = await detalStore.fetchIncludesDetal({
-      id: detal.id,
-      includes: ['metaloworking']
-    });
-
-    detal.metaloworking = null;
-    if (metaloworking?.length && metaloworking[0]?.id)
-      metalWorkingStore.fetchMetaloworkingById(metaloworking[0].id);
-
-    state.izdel.dets.push({
-      designation: detal.designation,
-      name: detal.name,
-      quantity: detal.quantity,
-      ...detal
-    });
-  }
-
-  for (const part of materials) {
-    const material = await appendCollectedCountParent(
-      part,
-      ActionObjectTypes.material
-    );
-
-    if (material.instance_type === InstansMaterial.purchased) {
-      state.izdel.pds.push(material);
-    } else state.izdel.mats.push(material);
-  }
+  state.izdel.cbs = res.cbs;
+  state.izdel.dets = res.dets;
+  state.izdel.pds = res.pds;
+  state.izdel.mats = res.mats;
 };
 
 const setObject = (entity: any, type: ActionObjectTypes): void => {

@@ -776,10 +776,6 @@ const trueStatus = (): string => 'Заказано';
 const morePlusNums = (nums: number) => lessPlusNum(nums);
 
 const printInit = async () => {
-  state.izdel.mats = state.izdel.mats.filter(material => material.deficit);
-  state.izdel.pds = state.izdel.pds.filter(product => product.deficit);
-  state.izdel.dets = state.izdel.dets.filter(detal => detal.deficit);
-  state.izdel.cbs = state.izdel.cbs.filter(cbed => cbed.deficit);
   await nextTick();
   print({
     printable: 'print_body',
@@ -792,7 +788,6 @@ const printInit = async () => {
     ignoreElements: ['btnelement'],
     onLoadingEnd: async () => {
       state.starting_print = false;
-      initFetch();
     }
   } as any);
 };
