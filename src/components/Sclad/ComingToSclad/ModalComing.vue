@@ -487,13 +487,22 @@ watch(
   }
 );
 
-const unmountChangeKolMetallworking = ({ event, index, maxValue }) => {
-  const newVal = Number(event.target.value);
-  if (!newVal || newVal > maxValue) {
-    event.target.value = maxValue;
-    showMessage('', `Максимальное количество к оприходыванию - ${maxValue}`);
+const unmountChangeKolMetallworking = (data: {
+  event: Event;
+  index: number;
+  maxValue: number;
+}): void => {
+  const target = data.event.target as HTMLInputElement;
+  const newVal = Number(target.value);
+
+  if (!newVal || newVal > data.maxValue) {
+    target.value = `${data.maxValue}`;
+    showMessage(
+      '',
+      `Максимальное количество к оприходыванию - ${data.maxValue}`
+    );
   } else {
-    state.getMetaloworkings[index].kol = newVal;
+    state.getMetaloworkings[data.index].kol = newVal;
   }
 };
 
@@ -806,11 +815,16 @@ const newPosition = () => {
   state.show_position = true;
 };
 
-const editKolMoAss = (index, event, maxCreateKol) => {
-  const newVal = Number(event.target.value);
+const editKolMoAss = (
+  index: number,
+  event: Event,
+  maxCreateKol: number
+): void => {
+  const target = event.target as HTMLInputElement;
+  const newVal = Number(target.value);
 
   if (!newVal || newVal > maxCreateKol) {
-    event.target.value = maxCreateKol;
+    target.value = `${maxCreateKol}`;
     showMessage(
       '',
       `Максимальное количество к оприходыванию - ${maxCreateKol}`

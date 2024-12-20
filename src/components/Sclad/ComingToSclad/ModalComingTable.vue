@@ -239,12 +239,12 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const returnEntity = entity => {
+const returnEntity = (entity: any): void => {
   if (entity.maxCreateKol) emit('unmountReturnObject', entity);
   else showMessage('', 'Нельзя оприходовать данную сущность', 'w');
 };
 
-const allItemsAdd = async () => {
+const allItemsAdd = async (): Promise<void> => {
   if (state.typeComing === WaybilTypeComingEnums.cbed) return;
 
   const arr = [];

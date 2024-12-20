@@ -159,13 +159,14 @@ const isDisabled = kit => {
   return state.selectKits.find(el => el.id === kit.id) ? false : true;
 };
 
-const changeCountToReceived = async (event, maxKolvo, item) => {
-  const newVal = Number(event.target.value);
+const changeCountToReceived = (event: Event, maxKolvo: number, item): void => {
+  const target = event.target as HTMLInputElement;
+  const newVal = Number(target.value);
   const maxByRelative =
     props.maxCreateQuantity < maxKolvo ? props.maxCreateQuantity : maxKolvo;
 
   if (maxByRelative < newVal || !newVal || newVal <= 0) {
-    event.target.value = item.count_to_received;
+    target.value = item.count_to_received;
   } else {
     item.count_to_received = newVal;
     if (state.leftByMax <= 0)
