@@ -10,6 +10,7 @@ import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   ActionObjectTypes,
+  IzdType,
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
@@ -54,7 +55,24 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    async fethcGetDeepDeficit(data: {
+      id: number;
+      entityId: number;
+      assembleType: IzdType;
+    }) {
+      const res = await Req(`api/assemble/deficit/deep`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
 
+      const result = await res.json();
+      return result;
+    },
     async getAssembleKitById(id: number) {
       const res = await Req(`api/assemble/complectkit/${id}`);
       if (!res.ok) return false;
