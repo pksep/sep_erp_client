@@ -422,7 +422,7 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
-const saveDetal = async () => {
+const saveDetal = async (): Promise<void> => {
   if (!haracteristicZagRef.value.isAllVariableRecord()) {
     return showMessage(
       '',
