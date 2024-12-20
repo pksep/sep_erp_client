@@ -470,7 +470,7 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allDetal.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    clearPaginationData();
+    state.page = 0;
     detalStore.clearDetal();
     await updateData();
     state.isAll = false;
