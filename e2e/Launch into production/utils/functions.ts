@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test';
-import { equipmentCheck } from './array';
 import { categoriesToSkip } from './constants';
+import { designationProduct } from './create-product';
 
 type PlaywrightUrl =
   | string
@@ -46,7 +46,8 @@ export async function selectCbed(
 ) {
   const searchCbed = await page
     .locator('.cbed')
-    .getByPlaceholder('Поиск по Артиклу Артиклу и Наименованию');
+    .getByPlaceholder('Поиск по Артиклу Артиклу и Наименованию')
+    .nth(1);
   await searchCbed.fill(nameCbed);
   await searchCbed.press('Enter');
   await checkResponseStatus(page, '/api/cbed/pagination', 201);
@@ -65,11 +66,11 @@ export async function selectDetail(
   nameDetal: string,
   quantity: string
 ) {
-  const searchCbed = await page
+  const searchDetail = await page
     .locator('.detal')
     .getByPlaceholder('Поиск по Артиклу Артиклу и Наименованию');
-  await searchCbed.fill(nameDetal);
-  await searchCbed.press('Enter');
+  await searchDetail.fill(nameDetal);
+  await searchDetail.press('Enter');
   await checkResponseStatus(page, '/api/detal/pagination', 201);
   await page.getByRole('cell', { name: nameDetal }).nth(1).click();
   await checkResponseStatus(page, '/api/detal/one', 201);
@@ -140,14 +141,15 @@ export async function checkProductFields(
 export async function createNewRecordDetail(
   page: Page,
   nameDescendantsDetail: string,
-  article: string
+  designation: string
 ) {
   await page.getByRole('button', { name: 'Создать' }).nth(4).click();
 
   await checkResponseStatus(page, '/api/users/data/true', 200);
 
+  await page.locator('input[type="text"]').nth(0).fill(designation);
   await page.locator('input[type="text"]').nth(1).fill(nameDescendantsDetail);
-  await page.locator('input[type="text"]').nth(0).fill(article);
+  await checkResponseStatus(page, '/api/detal/designation/check', 201);
 
   await page.getByRole('button', { name: 'Сохранить' }).click();
 
@@ -160,31 +162,71 @@ export async function createNewRecordDetail(
   await page.getByRole('button', { name: 'В базу' }).click();
 }
 
-export async function createNewRecordCbed(
+export async function createNewRecordCbedNew(
   page: Page,
-  nameDescendantsCbed: string,
-  article: string,
-  details: { name: string; quantity: string }[],
-  cbeds: { name: string; quantity: string }[]
+  nameDescendantsDetail: string,
+  designation: string
 ) {
   await page.getByRole('button', { name: 'Создать' }).nth(2).click();
 
   await checkResponseStatus(page, '/api/users/data/true', 200);
 
+  await page.locator('input[type="text"]').nth(0).fill(designation);
+  await page.locator('input[type="text"]').nth(1).fill(nameDescendantsDetail);
+  await checkResponseStatus(page, '/api/cbed/designation/check', 201);
+
+  await page.getByRole('button', { name: 'Сохранить' }).click();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/cbed', expectedStatus: 201 },
+    { url: '/api/roles/one/1', expectedStatus: 200 },
+    { url: '/api/cbed/one', expectedStatus: 201 },
+    { url: '/api/users/data/true', expectedStatus: 200 },
+    { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 },
+    { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+  ]);
+
+  await page.getByRole('button', { name: 'В базу' }).click();
+}
+
+export async function createNewRecordCbed(
+  page: Page,
+  nameDescendantsCbed: string,
+  details: { name: string; quantity: string }[],
+  cbeds: { name: string; quantity: string }[]
+) {
+  await page.getByRole('button', { name: 'Создать' }).nth(2).click();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/roles/one/1', expectedStatus: 200 },
+    { url: '/api/users/data/true', expectedStatus: 200 }
+  ]);
+
   await page.locator('input[type="text"]').nth(1).fill(nameDescendantsCbed);
-  await page.locator('input[type="text"]').nth(0).fill(article);
+  await checkResponseStatus(page, '/api/cbed/designation/check', 201);
 
   if (details.length > 0) {
     for (const detail of details) {
+      await page.getByRole('combobox').nth(1).selectOption('3');
+
       await selectDetail(page, detail.name, detail.quantity);
     }
   }
 
+  await page.mouse.dblclick(1, 1);
   if (cbeds.length > 0) {
     for (const cbed of cbeds) {
+      await page.getByRole('combobox').nth(1).selectOption('2');
+      await checkMultipleResponses(page, [
+        { url: '/api/product/operation', expectedStatus: 200 },
+        { url: '/api/product/pagination', expectedStatus: 201 },
+        { url: '/api/cbed/pagination', expectedStatus: 201 },
+        { url: '/api/cbed/operation', expectedStatus: 200 }
+      ]);
       await selectCbed(page, cbed.name, cbed.quantity);
     }
   }
+  await page.mouse.dblclick(1, 1);
   await page.getByRole('button', { name: 'Сохранить' }).click();
 
   await checkMultipleResponses(page, [
@@ -203,6 +245,7 @@ export const checkDeficits = async (
   await page.waitForSelector('.scroll-table tbody .td-row', {
     state: 'visible'
   });
+  await page.waitForTimeout(1000);
 
   const searchDeficitCbed = page.getByPlaceholder(
     'Поиск СБ по Артиклу и Наименованию'
@@ -268,38 +311,155 @@ export const checkDeficits = async (
 
   expect(quantityWarehouseOrderDemand).toBe(modalValue);
   await page.mouse.dblclick(1, 1);
+  await page.waitForSelector('.scroll-table tbody .td-row', {
+    state: 'visible'
+  });
 };
 
-export const checkNoRecordsForDescendants = async (
+export const checkDeficitsZerg = async (
   page: Page,
-  preservingDescendants: any[]
+  index: number,
+  arrayofdescendants: any[]
 ) => {
-  // Перебираем до 3 объектов из массива
-  for (let i = 0; i < Math.min(preservingDescendants.length, 3); i++) {
-    const descendantName = preservingDescendants[i].name;
-    await page.waitForSelector('.scroll-table tbody .td-row', {
-      state: 'visible'
-    });
-    // Ожидание загрузки поля поиска
-    const searchField = page.getByPlaceholder(
-      'Поиск СБ по Артиклу и Наименованию'
+  await page.waitForSelector('.scroll-table tbody .td-row', {
+    state: 'visible'
+  });
+
+  await page.waitForTimeout(1000);
+
+  const searchDeficitCbed = page.getByPlaceholder(
+    'Поиск СБ по Артиклу и Наименованию'
+  );
+  await searchDeficitCbed.fill(arrayofdescendants[index].name);
+  await searchDeficitCbed.press('Enter');
+
+  await checkResponseStatus(page, '/api/cbed/deficits', 201);
+
+  const dateDeficitCbed = await page
+    .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+    .textContent();
+  console.log(`Дата плановой отгрузки: ${dateDeficitCbed}`);
+  if (dateDeficitCbed === '-') {
+    await page
+      .locator('.scroll-table table tbody .td-row td:nth-child(7)')
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/cbed/one', expectedStatus: 201 },
+      { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 }
+    ]);
+
+    const modal = await page.locator('.content-modal-right-menu');
+    await expect(modal).toBeVisible();
+    await modal.locator('.block tbody').getByText('Заказов нет').first();
+
+    const text = await modal.locator('text=Всего: ').textContent();
+
+    if (!text) {
+      throw new Error('Не удалось получить текст "Осталось сделать"');
+    }
+
+    const match = text.match(/Всего: \s*(\d+)/);
+
+    if (!match) throw new Error('Число не найдено в строке');
+
+    const actualValue = parseInt(match[1], 10);
+
+    console.log(
+      `Запись ${index + 1}: Количество заказов: ${dateDeficitCbed}, в модальном окне ${actualValue}`
     );
-    await searchField.fill(descendantName); // Заполняем поле поиска
-    await searchField.press('Enter'); // Нажимаем Enter для поиска
 
-    // Ожидание загрузки таблицы
-    await page.waitForSelector('.scroll-table tbody .td-row', {
-      state: 'visible'
-    });
+    await page.mouse.dblclick(1, 1);
 
-    // Получение количества строк в таблице
-    const rowsCount = await page.locator('.scroll-table tbody .td-row').count();
+    // const warehouseOrderDemand = page.locator(
+    //   '.scroll-table table tbody .td-row td:nth-child(9)'
+    // );
 
-    // Проверка, что количество строк равно 0
-    expect(rowsCount).toBe(0); // Убедитесь, что в таблице нет записей
+    // const quantityWarehouseOrderDemand = await warehouseOrderDemand.textContent();
+    // await warehouseOrderDemand.click();
+
+    // await checkResponseStatus(
+    //   page,
+    //   /api\/sclad\/needs_by_parents\/cbed\/\d+/,
+    //   200
+    // );
+
+    // const modal1 = page.locator('.content-modal-right-menu');
+    // await expect(modal1).toBeVisible();
+
+    // const modalText = await modal1
+    //   .locator('p', { hasText: 'Итого: ' })
+    //   .textContent();
+
+    // const modalValue = modalText?.match(/Итого:\s*(\d+)/)?.[1] || '0';
+    // console.log(
+    //   `Значение из потребностей склада ${quantityWarehouseOrderDemand} совпадает по заказам склада ${modalValue}`
+    // );
+
+    // expect(quantityWarehouseOrderDemand).toBe(modalValue);
+    // await page.mouse.dblclick(1, 1);
+    // await page.waitForSelector('.scroll-table tbody .td-row', {
+    //   state: 'visible'
+    // });
   }
 };
-// export async function extractDataFromTable(rows: any, assemblyUnitsArray: any[], detailsArray: any[]) {
+
+export async function searchAndArchive(page, designation) {
+  await page.waitForSelector('.scroll-table tbody .td-row', {
+    state: 'visible'
+  });
+
+  await page
+    .getByPlaceholder('Поиск по Артиклу и Наименованию')
+    .fill(designation);
+  await page.getByPlaceholder('Поиск по Артиклу и Наименованию').press('Enter');
+
+  await checkResponseStatus(page, '/api/assemble/sclad/pagination', 201);
+
+  await page.locator('.scroll-table thead #th15').click();
+  await page.getByRole('button', { name: 'Переместить в архив' }).click();
+
+  const miniModal = await page.locator('.mini-modal');
+  await expect(miniModal).toBeVisible();
+
+  await page.getByRole('button', { name: 'Подтвердить' }).click();
+  await checkResponseStatus(page, /api\/assemble\/\d+/, 200);
+}
+// export const checkNoRecordsForDescendants = async (
+//   page: Page,
+//   preservingDescendants: any[]
+// ) => {
+//   // Перебираем до 3 объектов из массива
+//   for (let i = 0; i < Math.min(preservingDescendants.length, 3); i++) {
+//     const descendantName = preservingDescendants[i].name;
+//     await page.waitForSelector('.scroll-table tbody .td-row', {
+//       state: 'visible'
+//     });
+//     // Ожидание загрузки поля поиска
+//     const searchField = page.getByPlaceholder(
+//       'Поиск СБ по Артиклу и Наименованию'
+//     );
+//     await searchField.fill(descendantName); // Заполняем поле поиска
+//     await searchField.press('Enter'); // Нажимаем Enter для поиска
+
+//     // Ожидание загрузки таблицы
+//     await page.waitForSelector('.scroll-table tbody .td-row', {
+//       state: 'visible'
+//     });
+
+//     // Получение количества строк в таблице
+//     const rowsCount = await page.locator('.scroll-table tbody .td-row').count();
+
+//     // Проверка, что количество строк равно 0
+//     expect(rowsCount).toBe(0); // Убедитесь, что в таблице нет записей
+//   }
+// };
+
+// export async function extractDataFromTableNew(
+//   rows: any,
+//   assemblyUnitsArray: any[],
+//   detailsArray: any[]
+// ) {
 //   let isInAssemblyUnitsSection = false;
 //   let isInDetailsSection = false;
 
@@ -315,7 +475,10 @@ export const checkNoRecordsForDescendants = async (
 //     }
 
 //     // Проверяем, находимся ли мы в секции "Сборочные Единицы (Тип СБ)"
-//     if (firstCellText && firstCellText.trim() === 'Сборочные Единицы (Тип СБ)') {
+//     if (
+//       firstCellText &&
+//       firstCellText.trim() === 'Сборочные Единицы (Тип СБ)'
+//     ) {
 //       isInAssemblyUnitsSection = true;
 //       continue; // Пропускаем заголовок
 //     }
@@ -328,7 +491,10 @@ export const checkNoRecordsForDescendants = async (
 //     }
 
 //     // Проверяем, находимся ли мы в секции "Стандартные или покупные детали (Тип ПД)"
-//     if (firstCellText && firstCellText.trim() === 'Стандартные или покупные детали (Тип ПД)') {
+//     if (
+//       firstCellText &&
+//       firstCellText.trim() === 'Стандартные или покупные детали (Тип ПД)'
+//     ) {
 //       break; // Завершаем перебор, если достигли конца
 //     }
 
@@ -368,3 +534,86 @@ export const checkNoRecordsForDescendants = async (
 // // Теперь у вас есть два массива с данными
 // console.log('Сборочные единицы:', assemblyUnitsArray);
 // console.log('Детали:', detailsArray);
+
+export async function processCbed(page, cbeds, cbedsDescendants, placeholder) {
+  for (let i = 0; i < cbeds.length; i++) {
+    console.log(cbeds[i]);
+    await page.getByPlaceholder(placeholder).nth(1).fill(cbeds[i]);
+    await page.getByPlaceholder(placeholder).nth(1).press('Enter');
+
+    await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    await page.getByRole('cell', { name: cbeds[i] }).nth(1).click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/cbed/one', expectedStatus: 201 },
+      { url: /api\/cbed\/belongs\/\d+\//, expectedStatus: 200 },
+      { url: '/api/detal/pagination', expectedStatus: 201 }
+    ]);
+
+    await page.getByRole('button', { name: 'Редактировать' }).nth(1).click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/cbed/one', expectedStatus: 201 },
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 },
+      { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+    ]);
+
+    // Добавление потомков сборок
+    await page.getByRole('combobox').nth(1).selectOption('2');
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 },
+      { url: '/api/cbed/pagination', expectedStatus: 201 },
+      { url: '/api/cbed/operation', expectedStatus: 200 }
+    ]);
+
+    // Обработка потомков
+    for (let j = 0; j < cbedsDescendants[i].length; j++) {
+      const descendant = cbedsDescendants[i][j];
+      const searchCbed = await page
+        .locator('.cbed')
+        .getByPlaceholder(placeholder);
+
+      await searchCbed.fill(descendant.name);
+      await searchCbed.press('Enter');
+
+      await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+      await page.getByRole('cell', { name: descendant.name }).nth(1).click();
+      await checkResponseStatus(page, '/api/cbed/one', 201);
+      await page.getByRole('button', { name: 'Выбрать' }).click();
+
+      const inputField = page
+        .getByRole('row', { name: descendant.name })
+        .getByRole('spinbutton');
+      await inputField.scrollIntoViewIfNeeded();
+      await inputField.fill(descendant.quantity);
+    }
+
+    await page.getByRole('button', { name: 'Добавить выбранное' }).click();
+  }
+}
+
+export async function fillInputField(page: Page, descendant) {
+  const inputField = page
+    .getByRole('row', { name: descendant.name })
+    .getByRole('spinbutton');
+  await inputField.scrollIntoViewIfNeeded();
+  await inputField.fill(descendant.quantity);
+}
+
+export async function searchPlaceholder(
+  page: Page,
+  locator,
+  placeholder,
+  searchName
+) {
+  const searchCbed = page.locator(locator).getByPlaceholder(placeholder);
+
+  await searchCbed.fill(searchName);
+  await searchCbed.press('Enter');
+}

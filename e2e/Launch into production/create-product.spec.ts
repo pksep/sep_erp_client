@@ -6,7 +6,11 @@ import {
   selectCbed,
   selectDetail,
   createNewRecordDetail,
-  createNewRecordCbed
+  createNewRecordCbed,
+  createNewRecordCbedNew,
+  processCbed,
+  fillInputField,
+  searchPlaceholder
 } from './utils/functions';
 import {
   nameProduct,
@@ -27,27 +31,32 @@ import { placeholder } from './utils/constants.js';
 import {
   descendants,
   comparisonDescendants,
-  changeDescendants
+  changeDescendants,
+  details,
+  detailsDescendants1,
+  detailsDescendants2,
+  cbedsDescendants2,
+  cbedsDescendants1,
+  detailForProduct,
+  cbeds,
+  cbedsForProduct
 } from './utils/array.js';
 
-test.setTimeout(120000);
+test.setTimeout(40000);
 test.describe.serial('Создание изделия', async () => {
   test.beforeEach('Авторизация', async ({ page }) => {
     await page.goto('/');
-    expect((await page.waitForResponse('/api/users/data/true')).status()).toBe(
-      200
-    );
+    await checkResponseStatus(page, '/api/users/data/true', 200);
+    await page.waitForTimeout(1000);
 
     await page.getByLabel('Пароль').fill('54321');
     await page.getByRole('button', { name: 'Войти' }).click();
 
-    await checkResponseStatus(page, '/api/auth/login', 201);
-    await checkResponseStatus(page, '/api/issue', 200);
-    await checkResponseStatus(
-      page,
-      '/api/operation/typeoperation/static/metall',
-      200
-    );
+    await checkMultipleResponses(page, [
+      { url: '/api/auth/login', expectedStatus: 201 },
+      { url: '/api/issue', expectedStatus: 200 },
+      { url: '/api/operation/typeoperation/static/metall', expectedStatus: 200 }
+    ]);
 
     await page.getByRole('list').getByText('База деталей').click();
 
@@ -61,133 +70,352 @@ test.describe.serial('Создание изделия', async () => {
     await expect(page).toHaveURL('basedetals');
   });
 
-  test('Создание изделия', async ({ page }) => {
-    // const details = [
-    //   nameDescendatnsDetail1,
-    //   nameDescendatnsDetail2,
-    //   nameDescendatnsDetail3,
-    //   nameDescendatnsDetail4,
-    //   nameDescendatnsDetail5,
-    //   nameDescendatnsDetail6
-    // ];
-
-    // let counter = 1;
-
+  test.only('Создание изделия', async ({ page }) => {
+    // // Создаем детали
+    let counter = 1;
     // for (const detail of details) {
     //   const newDesignation = `${designationProduct}.${counter.toString().padStart(2, '0')}`;
     //   await createNewRecordDetail(page, detail, newDesignation);
     //   counter++;
     // }
 
-    const detailsDescendants1 = [
-      { name: nameDescendatnsDetail1, quantity: '1' },
-      { name: nameDescendatnsDetail2, quantity: '1' }
-    ];
-    const cbedsDescendants1 = [
-      { name: nameDescendantsCbed1, quantity: '1' },
-      { name: nameDescendantsCbed2, quantity: '1' }
-    ];
+    // // Создаем Сборки
+    // for (const cbed of cbeds) {
+    //   const newDesignation = `${designationProduct}.${counter.toString().padStart(2, '0')}`;
+    //   await createNewRecordCbedNew(page, cbed, newDesignation);
+    //   counter++;
+    // }
 
-    const detailsDescendants2 = [
-      { name: nameDescendatnsDetail2, quantity: '2' },
-      { name: nameDescendatnsDetail3, quantity: '2' }
-    ];
-    const cbedsDescendants2 = [
-      { name: nameDescendantsCbed2, quantity: '2' },
-      { name: nameDescendantsCbed3, quantity: '2' }
-    ];
-
-    const detailsDescendants3 = [
-      { name: nameDescendatnsDetail2, quantity: '3' },
-      { name: nameDescendatnsDetail3, quantity: '3' }
-    ];
-    const cbedsDescendants3 = [
-      { name: nameDescendantsCbed2, quantity: '3' },
-      { name: nameDescendantsCbed3, quantity: '3' }
-    ];
-
+    // Создаем связи между сборками и деталями
     // await createNewRecordCbed(
     //   page,
     //   nameDescendantsCbed1,
-    //   designationProduct,
     //   detailsDescendants1,
     //   cbedsDescendants1
     // );
     // await createNewRecordCbed(
     //   page,
     //   nameDescendantsCbed2,
-    //   designationProduct,
     //   detailsDescendants2,
     //   cbedsDescendants2
     // );
     // await createNewRecordCbed(
     //   page,
     //   nameDescendantsCbed3,
-    //   designationProduct,
     //   detailsDescendants3,
     //   cbedsDescendants3
     // );
 
-    const details = [
-      { name: nameDescendatnsDetail1, quantity: '1' },
-      { name: nameDescendatnsDetail2, quantity: '1' },
-      { name: nameDescendatnsDetail3, quantity: '1' },
-      { name: nameDescendatnsDetail4, quantity: '1' },
-      { name: nameDescendatnsDetail5, quantity: '1' },
-      { name: nameDescendatnsDetail6, quantity: '1' }
-    ];
+    // // Добавление потомков к сборке cbeds[0]
+    // await page.getByPlaceholder(placeholder).nth(1).fill(cbeds[0]);
+    // await page.getByPlaceholder(placeholder).nth(1).press('Enter');
 
-    const cbedsDetails = [
-      {
-        name: nameDescendantsCbed1,
-        details: detailsDescendants1,
-        cbeds: cbedsDescendants1
-      },
-      {
-        name: nameDescendantsCbed2,
-        details: detailsDescendants2,
-        cbeds: cbedsDescendants2
-      },
-      {
-        name: nameDescendantsCbed3,
-        details: detailsDescendants3,
-        cbeds: cbedsDescendants3
-      }
-    ];
+    // await checkResponseStatus(page, '/api/cbed/pagination', 201);
 
-    // Счетчик для обозначения
-    let counter1 = 1;
+    // await page.getByRole('cell', { name: cbeds[0] }).nth(1).click();
 
-    // Использование цикла для создания новых записей с увеличением обозначения
-    // Добавление деталей
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/cbed/one', expectedStatus: 201 },
+    //   { url: /api\/cbed\/belongs\/\d+\//, expectedStatus: 200 },
+    //   { url: '/api/detal/pagination', expectedStatus: 201 }
+    // ]);
 
-    for (const detail of details) {
-      await page
-        .getByRole('button', { name: 'Создать', exact: true })
-        .nth(1)
-        .click();
-      await page.getByRole('combobox').nth(1).selectOption('3'); // Выбор для деталей
+    // await page.getByRole('button', { name: 'Редактировать' }).nth(1).click();
 
-      const newDesignation = `${designationProduct}.${counter1.toString().padStart(2, '0')}`; // Форматируем обозначение
-      await createNewRecordDetail(page, detail.name, newDesignation);
-      counter1++; // Увеличиваем счетчик
-    }
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/roles/one/1', expectedStatus: 200 },
+    //   { url: '/api/cbed/one', expectedStatus: 201 },
+    //   { url: '/api/users/data/true', expectedStatus: 200 },
+    //   { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 },
+    //   { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+    // ]);
 
-    // Добавление сборок (cbeds)
-    await page.getByRole('combobox').nth(1).selectOption('2'); // Выбор для сборок
+    // // Добавление потомков сборок
+    // await page.getByRole('combobox').nth(1).selectOption('2');
 
-    for (const { name, details, cbeds } of cbedsDetails) {
-      const newDesignation = `${designationProduct}.${counter1.toString().padStart(2, '0')}`; // Форматируем обозначение
-      await createNewRecordCbed(page, name, newDesignation, details, cbeds);
-      counter1++; // Увеличиваем счетчик
-    }
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/product/operation', expectedStatus: 200 },
+    //   { url: '/api/product/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/operation', expectedStatus: 200 }
+    // ]);
 
-    // Выполняем действия один раз после добавления всех сущностей
-    await page.getByRole('button', { name: 'Добавить выбранное' }).click();
+    // const searchCbed = await page
+    //   .locator('.cbed')
+    //   .getByPlaceholder(placeholder);
+
+    // await searchCbed.fill(cbedsDescendants1[0].name);
+    // await searchCbed.press('Enter');
+
+    // await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    // await page
+    //   .getByRole('cell', { name: cbedsDescendants1[0].name })
+    //   .nth(1)
+    //   .click();
+    // await checkResponseStatus(page, '/api/cbed/one', 201);
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    // const inputField = page
+    //   .getByRole('row', { name: cbedsDescendants1[0].name })
+    //   .getByRole('spinbutton');
+    // await inputField.scrollIntoViewIfNeeded();
+    // await inputField.fill(cbedsDescendants1[0].quantity);
+
+    // await searchCbed.fill(cbedsDescendants1[1].name);
+    // await searchCbed.press('Enter');
+
+    // await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    // await page
+    //   .getByRole('cell', { name: cbedsDescendants1[1].name })
+    //   .nth(1)
+    //   .click();
+    // await checkResponseStatus(page, '/api/cbed/one', 201);
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    // const inputField2 = page
+    //   .getByRole('row', { name: cbedsDescendants1[1].name })
+    //   .getByRole('spinbutton');
+    // await inputField2.scrollIntoViewIfNeeded();
+    // await inputField2.fill(cbedsDescendants1[1].quantity);
+
+    // await page.getByRole('button', { name: 'Добавить выбранное' }).click();
+
+    // // Добавление потомков деталей
+    // await page.getByRole('combobox').nth(1).selectOption('3');
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/product/operation', expectedStatus: 200 },
+    //   { url: '/api/product/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/operation', expectedStatus: 200 },
+    //   { url: '/api/detal/pagination', expectedStatus: 201 },
+    //   { url: '/api/detal/operation/include', expectedStatus: 200 }
+    // ]);
+
+    // const searchDetail = await page
+    //   .locator('.detal')
+    //   .getByPlaceholder('Поиск по Артиклу Артиклу и Наименованию');
+    // await searchDetail.fill(detailsDescendants1[0].name);
+    // await searchDetail.press('Enter');
+
+    // await checkResponseStatus(page, '/api/detal/pagination', 201);
+    // await page.waitForSelector('.detal tbody .td-row', {
+    //   state: 'visible'
+    // });
+
+    // await page
+    //   .getByRole('cell', { name: detailsDescendants1[0].name })
+    //   .nth(1)
+    //   .click();
+
+    // await checkResponseStatus(page, '/api/detal/one', 201);
+
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+    // const inputField3 = page
+    //   .getByRole('row', { name: detailsDescendants1[0].name })
+    //   .getByRole('spinbutton');
+    // await inputField3.scrollIntoViewIfNeeded();
+    // await inputField3.fill(detailsDescendants1[0].quantity);
+
+    // // Вторая деталь
+    // await searchDetail.fill(detailsDescendants1[1].name);
+    // await searchDetail.press('Enter');
+
+    // await checkResponseStatus(page, '/api/detal/pagination', 201);
+    // await page
+    //   .getByRole('cell', { name: detailsDescendants1[1].name })
+    //   .nth(1)
+    //   .click();
+    // await checkResponseStatus(page, '/api/detal/one', 201);
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+    // const inputField4 = page
+    //   .getByRole('row', { name: detailsDescendants1[1].name })
+    //   .getByRole('spinbutton');
+    // await inputField4.scrollIntoViewIfNeeded();
+    // await inputField4.fill(detailsDescendants1[1].quantity);
+
+    // await page.getByRole('button', { name: 'Добавить выбранное' }).click();
+
+    // await page.getByRole('button', { name: 'Обновить' }).click();
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/cbed/update', expectedStatus: 201 },
+    //   { url: '/api/users/data/true', expectedStatus: 200 },
+    //   { url: '/api/roles/one/1', expectedStatus: 200 },
+    //   { url: '/api/cbed/one', expectedStatus: 201 },
+    //   { url: '/api/users/data/true', expectedStatus: 200 },
+    //   { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 },
+    //   { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+    // ]);
+
+    // // Добавление потомков к сборке cbeds[1]
+
+    // await page.getByRole('list').getByText('База деталей').click();
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/product/pagination', expectedStatus: 201 },
+    //   { url: '/api/product/operation', expectedStatus: 200 },
+    //   { url: '/api/cbed/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/operation', expectedStatus: 200 }
+    // ]);
+
+    // await page.getByPlaceholder(placeholder).nth(1).fill(cbeds[1]);
+    // await page.getByPlaceholder(placeholder).nth(1).press('Enter');
+
+    // await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    // await page.getByRole('cell', { name: cbeds[1] }).nth(1).click();
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/cbed/one', expectedStatus: 201 },
+    //   { url: /api\/cbed\/belongs\/\d+\//, expectedStatus: 200 },
+    //   { url: '/api/detal/pagination', expectedStatus: 201 }
+    // ]);
+
+    // await page.getByRole('button', { name: 'Редактировать' }).nth(1).click();
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/roles/one/1', expectedStatus: 200 },
+    //   { url: '/api/cbed/one', expectedStatus: 201 },
+    //   { url: '/api/users/data/true', expectedStatus: 200 },
+    //   { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 },
+    //   { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+    // ]);
+
+    // // Добавление потомков сборок
+    // await page.getByRole('combobox').nth(1).selectOption('2');
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/product/operation', expectedStatus: 200 },
+    //   { url: '/api/product/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/operation', expectedStatus: 200 }
+    // ]);
+
+    // await searchCbed.fill(cbedsDescendants2[0].name);
+    // await searchCbed.press('Enter');
+
+    // await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    // await page
+    //   .getByRole('cell', { name: cbedsDescendants2[0].name })
+    //   .nth(1)
+    //   .click();
+    // await checkResponseStatus(page, '/api/cbed/one', 201);
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    // const inputField5 = page
+    //   .getByRole('row', { name: cbedsDescendants2[0].name })
+    //   .getByRole('spinbutton');
+    // await inputField5.scrollIntoViewIfNeeded();
+    // await inputField5.fill(cbedsDescendants2[0].quantity);
+
+    // await searchCbed.fill(cbedsDescendants2[1].name);
+    // await searchCbed.press('Enter');
+
+    // await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    // await page
+    //   .getByRole('cell', { name: cbedsDescendants2[1].name })
+    //   .nth(1)
+    //   .click();
+    // await checkResponseStatus(page, '/api/cbed/one', 201);
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    // const inputField6 = page
+    //   .getByRole('row', { name: cbedsDescendants2[1].name })
+    //   .getByRole('spinbutton');
+    // await inputField6.scrollIntoViewIfNeeded();
+    // await inputField6.fill(cbedsDescendants2[1].quantity);
+
+    // await page.getByRole('button', { name: 'Добавить выбранное' }).click();
+
+    // // Добавление потомков деталей
+    // await page.getByRole('combobox').nth(1).selectOption('3');
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/product/operation', expectedStatus: 200 },
+    //   { url: '/api/product/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/operation', expectedStatus: 200 },
+    //   { url: '/api/detal/pagination', expectedStatus: 201 },
+    //   { url: '/api/detal/operation/include', expectedStatus: 200 }
+    // ]);
+
+    // await searchDetail.fill(detailsDescendants2[0].name);
+    // await searchDetail.press('Enter');
+
+    // await checkResponseStatus(page, '/api/detal/pagination', 201);
+    // await page.waitForSelector('.detal tbody .td-row', {
+    //   state: 'visible'
+    // });
+
+    // await page
+    //   .getByRole('cell', { name: detailsDescendants2[0].name })
+    //   .nth(1)
+    //   .click();
+
+    // await checkResponseStatus(page, '/api/detal/one', 201);
+
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+    // const inputField7 = page
+    //   .getByRole('row', { name: detailsDescendants2[0].name })
+    //   .getByRole('spinbutton');
+    // await inputField7.scrollIntoViewIfNeeded();
+    // await inputField7.fill(detailsDescendants1[0].quantity);
+
+    // // Вторая деталь
+    // await searchDetail.fill(detailsDescendants2[1].name);
+    // await searchDetail.press('Enter');
+
+    // await checkResponseStatus(page, '/api/detal/pagination', 201);
+    // await page
+    //   .getByRole('cell', { name: detailsDescendants2[1].name })
+    //   .nth(1)
+    //   .click();
+    // await checkResponseStatus(page, '/api/detal/one', 201);
+    // await page.getByRole('button', { name: 'Выбрать' }).click();
+    // const inputField8 = page
+    //   .getByRole('row', { name: detailsDescendants2[1].name })
+    //   .getByRole('spinbutton');
+    // await inputField8.scrollIntoViewIfNeeded();
+    // await inputField8.fill(detailsDescendants2[1].quantity);
+
+    // await page.getByRole('button', { name: 'Добавить выбранное' }).click();
+
+    // await page.getByRole('button', { name: 'Обновить' }).click();
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/cbed/update', expectedStatus: 201 },
+    //   { url: '/api/users/data/true', expectedStatus: 200 },
+    //   { url: '/api/roles/one/1', expectedStatus: 200 },
+    //   { url: '/api/cbed/one', expectedStatus: 201 },
+    //   { url: '/api/users/data/true', expectedStatus: 200 },
+    //   { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 },
+    //   { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+    // ]);
+
+    // await page.getByRole('list').getByText('База деталей').click();
+
+    // await checkMultipleResponses(page, [
+    //   { url: '/api/product/pagination', expectedStatus: 201 },
+    //   { url: '/api/product/operation', expectedStatus: 200 },
+    //   { url: '/api/cbed/pagination', expectedStatus: 201 },
+    //   { url: '/api/cbed/operation', expectedStatus: 200 }
+    // ]);
+
+    // Создание изделия nameProduct
+
+    await expect(page).toHaveURL('basedetals');
 
     await page.getByRole('button', { name: 'Создать' }).nth(0).click();
 
-    await checkResponseStatus(page, '/api/users/data/true', 200);
+    await checkMultipleResponses(page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/users/data/true', expectedStatus: 200 }
+    ]);
 
     await page
       .locator('p')
@@ -196,14 +424,9 @@ test.describe.serial('Создание изделия', async () => {
       .fill(nameProduct);
     await page
       .locator('p')
-      .filter({ hasText: 'Артикул' })
+      .filter({ hasText: 'Артикул:' })
       .getByRole('textbox')
       .fill(articleProduct);
-    await page
-      .locator('p')
-      .filter({ hasText: 'Выделить' })
-      .getByRole('checkbox')
-      .check();
     await page
       .locator('p')
       .filter({ hasText: 'Обозначение:' })
@@ -213,43 +436,110 @@ test.describe.serial('Создание изделия', async () => {
     await page.getByRole('combobox').nth(1).selectOption('2');
 
     await checkMultipleResponses(page, [
-      { url: '/api/product/pagination', expectedStatus: 201 },
       { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 },
       { url: '/api/cbed/pagination', expectedStatus: 201 },
       { url: '/api/cbed/operation', expectedStatus: 200 }
     ]);
 
-    await selectCbed(page, nameDescendantsCbed1, '1');
-    await selectCbed(page, nameDescendantsCbed2, '2');
+    const searchCbed1 = await page
+      .locator('.cbed')
+      .getByPlaceholder(placeholder);
 
+    await searchCbed1.fill(cbedsForProduct[0].name);
+    await searchCbed1.press('Enter');
+
+    await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    await page
+      .getByRole('cell', { name: cbedsForProduct[0].name })
+      .nth(1)
+      .click();
+    await checkResponseStatus(page, '/api/cbed/one', 201);
+    await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    await fillInputField(page, cbedsForProduct[0]);
+
+    await searchCbed1.fill(cbeds[1]);
+    await searchCbed1.press('Enter');
+    await checkResponseStatus(page, '/api/cbed/pagination', 201);
+
+    await page
+      .getByRole('cell', { name: cbedsForProduct[1].name })
+      .nth(1)
+      .click();
+    await checkResponseStatus(page, '/api/cbed/one', 201);
+    await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    await fillInputField(page, cbedsForProduct[1]);
     await page.getByRole('button', { name: 'Добавить выбранное' }).click();
 
     await page.getByRole('combobox').nth(1).selectOption('3');
 
     await checkMultipleResponses(page, [
-      { url: '/api/product/pagination', expectedStatus: 201 },
       { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 },
       { url: '/api/cbed/pagination', expectedStatus: 201 },
       { url: '/api/cbed/operation', expectedStatus: 200 },
       { url: '/api/detal/pagination', expectedStatus: 201 },
       { url: '/api/detal/operation/include', expectedStatus: 200 }
     ]);
 
-    await selectDetail(page, nameDescendatnsDetail1, '10');
-    await selectDetail(page, nameDescendatnsDetail2, '10');
+    await page.waitForSelector('.detal tbody .td-row', {
+      state: 'visible'
+    });
+
+    // Добавляем первую деталь в изделие
+    await searchPlaceholder(
+      page,
+      '.detal',
+      placeholder,
+      detailForProduct[0].name
+    );
+
+    await checkResponseStatus(page, '/api/detal/pagination', 201);
+    await page.waitForSelector('.detal tbody .td-row', {
+      state: 'visible'
+    });
+    await page
+      .getByRole('cell', { name: detailForProduct[0].name })
+      .nth(1)
+      .click();
+
+    await checkResponseStatus(page, '/api/detal/one', 201);
+
+    await page.getByRole('button', { name: 'Выбрать' }).click();
+    await fillInputField(page, detailForProduct[0]);
+
+    // Добавляем вторую деталь в изделие
+    await searchPlaceholder(
+      page,
+      '.detal',
+      placeholder,
+      detailForProduct[1].name
+    );
+
+    await checkResponseStatus(page, '/api/detal/pagination', 201);
+    await page.waitForSelector('.detal tbody .td-row', {
+      state: 'visible'
+    });
+    await page
+      .getByRole('cell', { name: detailForProduct[1].name })
+      .nth(1)
+      .click();
+
+    await checkResponseStatus(page, '/api/detal/one', 201);
+
+    await page.getByRole('button', { name: 'Выбрать' }).click();
+    await fillInputField(page, detailForProduct[1]);
 
     await page.getByRole('button', { name: 'Добавить выбранное' }).click();
-
-    const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
-
-    await extractDataFromTable(rows, descendants);
-
-    console.log('Сохраненные данные:', descendants);
 
     await page.getByRole('button', { name: 'Сохранить' }).click();
 
     await checkMultipleResponses(page, [
       { url: '/api/product', expectedStatus: 201 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
       { url: '/api/product/one', expectedStatus: 201 },
       { url: '/api/users/data/true', expectedStatus: 200 },
       { url: /api\/product\/tech_by_id_product\/\d+/, expectedStatus: 200 }

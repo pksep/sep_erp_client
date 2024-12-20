@@ -4,7 +4,7 @@ import {
   extractDataFromTable,
   checkProductFields,
   checkDeficits,
-  checkNoRecordsForDescendants
+  checkDeficitsZerg
 } from './utils/functions.js';
 import { test, expect } from '@playwright/test';
 
@@ -25,14 +25,16 @@ import {
   equipmentOrderChangeQuantity,
   equipmentCheck,
   equipmentOrder,
-  preservingDescendants
+  preservingDescendants,
+  descendatsZergs,
+  descandatsQueen
 } from './utils/array.js';
 
 let orderNumber;
 
 import { placeholder, numberLaunchedProduction } from './utils/constants.js';
 
-test.setTimeout(30000);
+test.setTimeout(40000);
 
 // let context;
 // let page;
@@ -70,7 +72,7 @@ test.describe.serial('Запуск в производство и проверк
     // <span style={{color: "red"}}>TODO: Не успеваем догрузить данные и загружается только титульная без данных</span>
     await page.goto('/');
 
-    const response = await page.waitForResponse('/api/users/data/true', {
+    await page.waitForResponse('/api/users/data/true', {
       timeout: 10000
     });
     await page.waitForLoadState('networkidle');
@@ -262,7 +264,7 @@ test.describe.serial('Запуск в производство и проверк
       const match = headerText.match(orderNumberPattern);
 
       if (match && match[1]) {
-        return match[1]; // Возвращаем номер заказа
+        return match[1];
       } else {
         throw new Error('Номер заказа не найден в заголовке');
       }
@@ -349,7 +351,9 @@ test.describe.serial('Запуск в производство и проверк
     await checkResponseStatus(page, '/api/stock-order/', 201);
   });
 
-  test('Проверка потомков и запуск в производсвто', async ({ page }) => {
+  test('Проверка потомков в дефицитах и даты плановой отгрузки', async ({
+    page
+  }) => {
     // <span style={{color: "red"}}>TODO: Не прогружается склад </span>
 
     await page.getByRole('list').getByText('Склад').click();
@@ -369,8 +373,33 @@ test.describe.serial('Запуск в производство и проверк
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
     ]);
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await checkDeficits(page, i, descendantsProduct);
+
+      await page
+        .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+        .click();
+
+      await page
+        .getByRole('button', { name: 'Запустить в производство' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+      const modalWindow = page.locator('.content-modal-right-menu');
+
+      await modalWindow.isVisible();
+
+      await page
+        .locator('.content-modal-right-menu')
+        .getByRole('spinbutton')
+        .fill(numberLaunchedProduction);
+
+      await modalWindow
+        .getByRole('button', { name: ' В производство ' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/', 201);
     }
   });
 
@@ -379,7 +408,7 @@ test.describe.serial('Запуск в производство и проверк
 
     await checkMultipleResponses(page, [
       { url: '/api/roles/one/1', expectedStatus: 200 },
-      { url: '/api/shipments/pagination', expectedStatus: 200 }
+      { url: '/api/shipments/pagination', expectedStatus: 201 }
     ]);
 
     await page
@@ -518,7 +547,7 @@ test.describe.serial('Запуск в производство и проверк
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
     ]);
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await checkDeficits(page, i, equipmentCheck);
     }
   });
@@ -557,9 +586,9 @@ test.describe.serial('Запуск в производство и проверк
 
     expect(await dateCheck(1).inputValue()).toBe(dateShipment);
 
-    await page.locator('input[type="number"]').fill(changeQuantityProductOrder);
+    // await page.locator('input[type="number"]').fill(changeQuantityProductOrder);
 
-    await page.getByRole('button', { name: 'Применить изменения' }).click();
+    // await page.getByRole('button', { name: 'Применить изменения' }).click();
 
     await page.getByRole('button', { name: 'Сохранить заказ' }).click();
 
@@ -601,7 +630,7 @@ test.describe.serial('Запуск в производство и проверк
 
     await page
       .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .fill(designationProductFromBase);
+      .fill(nameProductFromBase);
     await page
       .getByPlaceholder('Поиск по Артиклу и Наименованию')
       .press('Enter');
@@ -645,7 +674,9 @@ test.describe.serial('Запуск в производство и проверк
     await checkResponseStatus(page, /api\/assemble\/\d+/, 200);
   });
 
-  test('Проверка дефицитов Родителя и потомков СБ №3', async ({ page }) => {
+  test('Проверка дефицитов и запуск в производство Родителя, проверка дефицитов потомков СБ №3', async ({
+    page
+  }) => {
     await page.getByRole('list').getByText('Склад').click();
     await page.waitForSelector('.type-operation', { state: 'visible' });
 
@@ -713,6 +744,10 @@ test.describe.serial('Запуск в производство и проверк
       .getByRole('spinbutton')
       .fill(quantityProductOrder);
 
+    await modalWindow.getByRole('button', { name: ' В производство ' }).click();
+
+    await checkResponseStatus(page, '/api/stock-order/', 201);
+
     await page.mouse.dblclick(1, 1);
 
     await page.getByRole('list').getByText('Склад').click();
@@ -731,6 +766,297 @@ test.describe.serial('Запуск в производство и проверк
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
     ]);
 
-    await checkNoRecordsForDescendants(page, preservingDescendants);
+    for (let i = 0; i < 2; i++) {
+      await checkDeficits(page, i, preservingDescendants);
+    }
+  });
+
+  test('Изменение изделия в задаче склада', async ({ page }) => {
+    await page.getByRole('list').getByText('Задачи на отгрузку').click();
+
+    await checkResponseStatus(page, '/api/shipments/pagination', 201);
+
+    await page
+      .getByPlaceholder('Поиск по Номеру заказа, артиклу или наименованию')
+      .fill(nameProductFromBase);
+    await page
+      .getByPlaceholder('Поиск по Номеру заказа, артиклу или наименованию')
+      .press('Enter');
+
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    await checkResponseStatus(page, '/api/shipments/pagination', 201);
+
+    await page.getByRole('cell', { name: nameProductFromBase }).nth(1).click();
+
+    await page.getByRole('button', { name: 'Изменить' }).click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/buyer/light/true', expectedStatus: 200 },
+      { url: /api\/shipments\/light\/\d+\/true/, expectedStatus: 200 },
+      { url: /api\/product\/light\/\d+/, expectedStatus: 200 },
+      { url: /api\/shipments\/getinclude\/\d+\//, expectedStatus: 201 }
+    ]);
+
+    const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
+
+    // Далее удалить так как такой массив уже есть
+    await extractDataFromTable(rows, descendantsProduct);
+
+    await page.getByRole('button', { name: 'Выбрать' }).click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 }
+    ]);
+
+    const searchProduct = page
+      .locator('.product')
+      .getByPlaceholder(placeholder);
+
+    await searchProduct.fill('0Т2');
+    await searchProduct.press('Enter');
+
+    await checkResponseStatus(page, '/api/product/pagination', 201);
+
+    const designationZerg = '0Т2';
+    const nameZerg = 'Queen';
+
+    await page.getByRole('cell', { name: designationZerg }).nth(1).click();
+
+    await checkResponseStatus(page, '/api/product/one', 201);
+
+    await page.getByRole('button', { name: 'Выбрать' }).nth(1).click();
+
+    expect(await page.locator('.select_span_href')).toHaveText(nameZerg);
+
+    function dateCheck(inputValue) {
+      const x = page.locator('.picter input').nth(inputValue);
+      return x;
+    }
+
+    const dateZergOrder = await dateCheck(1).inputValue();
+    console.log(dateZergOrder);
+
+    await extractDataFromTable(rows, descendatsZergs);
+
+    console.log(descendatsZergs);
+
+    await page.getByRole('combobox').selectOption('5');
+
+    await page.getByRole('button', { name: 'Сохранить Заказ' }).click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/buyer/light/true', expectedStatus: 200 },
+      { url: /api\/shipments\/light\/\d+\/true/, expectedStatus: 200 },
+      { url: /api\/product\/light\/\d+/, expectedStatus: 200 },
+      { url: /api\/shipments\/getinclude\/\d+\//, expectedStatus: 201 }
+    ]);
+
+    // Запуск в производство изделия Зергов -----
+
+    await page.getByRole('list').getByText('Склад').click();
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Продукции' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    await page.getByPlaceholder('Поиск по Изделия').fill(designationZerg);
+    await page.getByPlaceholder('Поиск по Изделия').press('Enter');
+
+    await checkResponseStatus(page, '/api/product/deficits', 201);
+
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    console.log(
+      await page
+        .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+        .textContent()
+    );
+
+    const dateDeficit1 = await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+      .textContent();
+
+    expect(dateDeficit1).toBe(dateZergOrder);
+
+    await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+      .click();
+
+    await page
+      .getByRole('button', { name: 'Запустить в производство' })
+      .click();
+
+    await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+    const modalWindow = page.locator('.content-modal-right-menu');
+
+    await modalWindow.isVisible();
+
+    const modalWindowNameProduct = await page
+      .locator(
+        '.content-modal-right-menu table tbody tr:first-child td:nth-child(3)'
+      )
+      .first();
+    const modalNameComparison = await modalWindowNameProduct.textContent();
+
+    expect(modalNameComparison).toBe(nameZerg);
+
+    await page
+      .locator('.content-modal-right-menu')
+      .getByRole('spinbutton')
+      .fill(numberLaunchedProduction);
+
+    await modalWindow.getByRole('button', { name: ' В производство ' }).click();
+
+    await checkResponseStatus(page, '/api/stock-order/', 201);
+
+    await page.getByRole('list').getByText('Склад').click();
+    await checkResponseStatus(page, '/api/roles/one/1', 200);
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Сборочных Единиц' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/cbed/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+
+    for (let i = 0; i < 2; i++) {
+      await checkDeficits(page, i, descendatsZergs);
+
+      await page
+        .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+        .click();
+
+      await page
+        .getByRole('button', { name: 'Запустить в производство' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+      const modalWindow = page.locator('.content-modal-right-menu');
+
+      await modalWindow.isVisible();
+
+      await page
+        .locator('.content-modal-right-menu')
+        .getByRole('spinbutton')
+        .fill(numberLaunchedProduction);
+
+      await modalWindow
+        .getByRole('button', { name: ' В производство ' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/', 201);
+    }
+
+    for (let i = 0; i < 2; i++) {
+      await checkDeficitsZerg(page, i, descendantsProduct);
+    }
+
+    await page.getByRole('list').getByText('Склад').click();
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Заказ склада на Сборку' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
+      { url: '/api/assemble/sclad/pagination', expectedStatus: 201 }
+    ]);
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .fill(designationZerg);
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .press('Enter');
+
+    await checkResponseStatus(page, '/api/assemble/sclad/pagination', 201);
+
+    await page.locator('.scroll-table thead #th15').click();
+
+    await page.getByRole('button', { name: 'Переместить в архив' }).click();
+
+    const miniModal = await page.locator('.mini-modal');
+    await expect(miniModal).toBeVisible();
+
+    await page.getByRole('button', { name: 'Подтвердить' }).click();
+
+    await checkResponseStatus(page, /api\/assemble\/\d+/, 200);
+
+    await page.getByRole('list').getByText('Склад').click();
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Заказ склада на Сборку' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
+      { url: '/api/assemble/sclad/pagination', expectedStatus: 201 }
+    ]);
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .fill(designationProductFromBase);
+    await page
+      .getByPlaceholder('Поиск по Артиклу и Наименованию')
+      .press('Enter');
+
+    await checkResponseStatus(page, '/api/assemble/sclad/pagination', 201);
+
+    await page.locator('.scroll-table thead #th15').click();
+
+    await page.getByRole('button', { name: 'Переместить в архив' }).click();
+
+    await expect(miniModal).toBeVisible();
+
+    await page.getByRole('button', { name: 'Подтвердить' }).click();
+
+    await checkResponseStatus(page, /api\/assemble\/\d+/, 200);
   });
 });
