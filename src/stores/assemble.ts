@@ -60,7 +60,7 @@ export const useAssembleStore = defineStore('assemble', {
       id: number;
       entityId: number;
       assembleType: IzdType;
-    }) :Promise<IDeepDeficitREsponce>{
+    }): Promise<IDeepDeficitREsponce> {
       const res = await Req(`api/assemble/deficit/deep`, {
         headers: {
           Accept: 'application/json',

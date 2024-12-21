@@ -641,7 +641,7 @@ import {
   precentWorksAsOperation,
   IzdType,
   ActionObjectTypes,
-  openInNewTab, 
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
