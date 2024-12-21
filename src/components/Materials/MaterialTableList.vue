@@ -1,5 +1,9 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+    v-if="!props.noFilter"
+  />
   <div class="switch">
     <YSwitch
       class="switch__block"

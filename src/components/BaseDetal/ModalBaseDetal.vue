@@ -2,7 +2,9 @@
   <BaseModal
     :openModal="state.openModal"
     title="База деталей"
-    @response-detal="emits('responsDetal')"
+    :is-disabled="state.isDisabled"
+    v-model="state.selected.detal"
+    @response="emits('responsDetal')"
   >
     <TableProduct
       @unmount_set_product="setProduct"
@@ -67,16 +69,20 @@ const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
 const emits = defineEmits(['responsDetal']);
 
 const state = reactive({
-  tr_cb: null,
-  tr_product: null,
 
-  selectedProductId: null,
   oneProductListCbed: [],
   oneProductListDetal: [],
-  selectedCbEdId: null,
 
-  selectedDetal: null,
-  tr: null,
+  selected: {
+      product: null,
+      cbed: null,
+      detal: null,
+  },
+  tr: {
+    product: null,
+    cbed: null,
+    detal: null
+  },
   detalModalKey: random(1, 999),
   cbedModalKey: random(1, 999),
   parametrs_cbed: null,
@@ -90,20 +96,6 @@ const state = reactive({
   )
 });
 
-const setDetals = async ({ detal, e }) => {
-  if (state.selectedDetal === detal.id) return;
-  const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-  });
-  detalStore.addOneSelectDetal(res);
-
-  state.tr = eSelectSpan(state.tr, e, 'active');
-  if (state.tr_cb?.classList.contains('active')) {
-    state.tr_cb.classList.replace('active', 'passive');
-  }
-};
-
 const infoDetal = detal => {
   state.detalModalKey = random(1, 999);
   state.parametrs_detal = detal.id;
@@ -116,16 +108,18 @@ const infoModalCbed = ({ cb }) => {
 };
 
 const setProduct = async ({ product, e }) => {
-  if (state.selectedProductId !== null) {
-    state.tr_product.classList.remove('passive');
+  state.selected.cbed = null;
+  if (state.selected.product !== null) {
+    state.tr.product.classList.remove('passive');
   }
-  if (state.selectedProductId === product.id) {
+  if (state.selected.product?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('active');
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    state.selectedProductId = null;
+    state.selected.product = null;
+    state.isDisabled = true;
     return;
   }
 
@@ -133,23 +127,24 @@ const setProduct = async ({ product, e }) => {
     id: product.id
   });
   if (!res) return false;
-  state.selectedProductId = product.id;
+  state.selected.product = res;
+
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
+  state.tr.product = eSelectSpan(state.tr.product, e, 'active');
 };
 
 const setCbed = async ({ cbed, e }) => {
-  if (state.selectedCbEdId !== null) {
-    state.tr_cb?.classList.remove('passive');
+  if (state.selected.cbed !== null) {
+    state.tr.cbed?.classList.remove('passive');
   }
-  if (state.selectedCbEdId == cbed.id) {
-    detalStore.clearFilterDetalByProduct();
+  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
     e.classList.remove('active');
     state.oneProductListDetal = [];
-    return (state.selectedCbEdId = null);
+    state.isDisabled = true;
+    return (state.selected.cbed = null);
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id
@@ -162,68 +157,40 @@ const setCbed = async ({ cbed, e }) => {
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
+  state.selected.cbed = res;
   cbedStore.setOneCbed(res);
 
-  if (state.tr_product && state.tr_product.classList.contains('active')) {
-    state.tr_product.classList.replace('active', 'passive');
+  if (state.tr.product && state.tr.product.classList.contains('active')) {
+    state.tr.product.classList.replace('active', 'passive');
+    state.selected.product.passive = true;
   }
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
+  state.tr.cbed = eSelectSpan(state.tr.cbed, e, 'active');
 };
+
+const setDetals = async ({ detal, e }) => {
+  if (state.selected.detal?.id === detal.id) return;
+  const res = await detalStore.getOneDetal({
+    id: detal.id,
+    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
+  });
+  state.selected.detal = res;
+  state.isDisabled = false;
+  detalStore.addOneSelectDetal(res);
+
+  state.tr.detal = eSelectSpan(state.tr, e, 'active');
+  if (state.tr.cbed?.classList.contains('active')) {
+    state.tr.cbed.classList.replace('active', 'passive');
+    state.selected.cbed.passive = true;
+  }
+};
+
 
 const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
-
-/*
-const responsDetal = () => {
-  if (!state.selectedDetal) return 0;
-
-  if (props.getListDetal) {
-    let add = true;
-    if (state.detalList.length > 0) {
-      for (const det of state.detalList) {
-        if (det.id == state.selectedDetal.id) add = false;
-      }
-    }
-    if (add) {
-      state.detalList.push({
-        designation: state.selectedDetal.designation,
-        name: state.selectedDetal.name,
-        id: state.selectedDetal.id,
-        quantity: 1,
-        units: 1
-      });
-    }
-    return 0;
-  }
-  emit('responsDetal', state.selectedDetal);
-  state.openModal = false
-};
-
-const returnDetalList = () => {
-  emit('responsDetal', state.detalList);
-  state.openModal = false
-};
-
-const changeKolvo = (val, det) => {
-  det.quantity = Number(val.value);
-};
-
-const changeDesignation = (val, det) => {
-  det.designation = val.designation;
-};
-
-const selecter = (val, det) => {
-  det.units = val.value;
-};
-
-const delDet = id => {
-  state.detalList = state.detalList.filter(det => det.id != id);
-};
-*/
 
 onMounted(async () => {
   if (props.listDetal) state.detalList = props.listDetal;

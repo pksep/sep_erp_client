@@ -9,5 +9,6 @@ export interface ICreatorProps {
 export interface IBaseModalProps {
   openModal?: boolean;
   list?: listDetalType;
+  isDisabled?: boolean;
   title: string;
 }

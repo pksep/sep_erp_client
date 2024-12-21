@@ -1,139 +1,15 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавление материала</h3>
-
-        <div class="body_table_instr">
-          <MaterialTableList
-            @set_material="unmount_set_material"
-            :defaultInstans="props.instanMaterial"
-          />
-        </div>
-        <div
-          class="btn-control body_table_instr"
-          v-if="state.hasAcess && !props.getOneMaterial"
-        >
-          <button class="btn-small btn-add" @click="addMaterialToList">
-            Выбрать
-          </button>
-        </div>
-        <div v-if="state.materialList.length > 0 && !props.getOneMaterial">
-          <table>
-            <thead>
-              <tr>
-                <th v-if="!props.matLightList">Артикул</th>
-                <th>Выбранное</th>
-                <th v-if="!props.matLightList">ЕИ</th>
-                <th v-if="!props.matLightList">Количество</th>
-                <th>Действие</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item of state.materialList" :key="item.id">
-                <td class="td_kolvo" v-if="!props.matLightList">
-                  <input
-                    class="inputs-small"
-                    @change="e => changeDesignation(e.target, item)"
-                    type="text"
-                    :value="item.designation"
-                  />
-                </td>
-                <td>{{ item.name }}</td>
-                <td v-if="!props.matLightList" class="center">
-                  <select class="select-small" @change="e => item.units">
-                    <option
-                      :value="1"
-                      :selected="item.units == 1"
-                      v-if="showUnitByInx(item, 0)"
-                    >
-                      шт
-                    </option>
-                    <option
-                      :value="2"
-                      :selected="item.units == 2"
-                      v-if="showUnitByInx(item, 1)"
-                    >
-                      л
-                    </option>
-                    <option
-                      :value="3"
-                      :selected="item.units == 3"
-                      v-if="showUnitByInx(item, 2)"
-                    >
-                      кг
-                    </option>
-                    <option
-                      :value="4"
-                      :selected="item.units == 4"
-                      v-if="showUnitByInx(item, 3)"
-                    >
-                      м
-                    </option>
-                    <option
-                      :value="5"
-                      :selected="item.units == 5"
-                      v-if="showUnitByInx(item, 4)"
-                    >
-                      м.куб
-                    </option>
-                  </select>
-                </td>
-                <td class="td_kolvo" v-if="!props.matLightList">
-                  <input
-                    class="inputs-small"
-                    @change="e => changeKolvo(e.target, item)"
-                    type="number"
-                    :value="item.quantity"
-                  />
-                </td>
-                <td class="delete_span" @click="delMat(item.id)">удалить</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              v-if="!props.getOneMaterial"
-            >
-              Отменить
-            </button>
-            <button
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="addMaterials"
-              v-if="!props.getOneMaterial"
-            >
-              Добавить выбранное
-            </button>
-            <button
-              class="btn-status"
-              @click="exit"
-              v-if="props.getOneMaterial"
-            >
-              Отменить
-            </button>
-            <button
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="returnOneMaterial"
-              v-if="props.getOneMaterial"
-            >
-              Добавить выбранное
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <BaseModal
+    :openModal="state.openModal"
+    title="Добавление материала"
+    @response-detal="emits('responsDetal')"
+  >
+    <MaterialTableList
+      @setMaterial="unmount_set_material"
+      :default-instans="props.instanMaterial"
+      no-filter
+    />
+  </BaseModal>
 </template>
 <script setup lang="ts">
 /**
@@ -142,11 +18,11 @@
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-import { showMessage } from '@/utils/';
+// import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
+import BaseModal from '@/layouts/BaseModal';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
@@ -157,10 +33,7 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   matLightList: false
 });
 
-const emit = defineEmits(['unmount_material']);
-
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+// const emits = defineEmits(['unmountMaterial']);
 
 const state = reactive({
   material: null,
@@ -174,9 +47,9 @@ const state = reactive({
 
 const unmount_set_material = newMaterial => {
   state.material = newMaterial;
-  console.log('unomuntSetMaterial: ', newMaterial);
 };
 
+/*
 const addMaterialToList = () => {
   if (!state.material) return showMessage('', 'Сначала выберите материал', 'w');
 
@@ -262,8 +135,10 @@ const changeKolvo = (val, mat) => {
 const changeDesignation = (val, mat) => {
   mat.designation = val.value;
 };
+*/
 
 onMounted(async () => {
+  state.openModal = true;
   if (props.allMaterial) {
     for (const item of props.allMaterial) {
       if (!item?.units_measurement) {
@@ -285,255 +160,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.inputs-small {
-  width: 100px;
-  max-width: 97%;
-  text-align: center;
-}
-
-.body_table_instr {
-  width: 1150px;
-  display: flex;
-}
-
-.table_rek {
-  width: 420px;
-}
-
-.table-filter-bproveder th {
-  width: 158px;
-}
-
-.left-block-bprovider {
-  width: 528px;
-  float: left;
-}
-
-.left-block-bprovider .btn-control {
-  margin-top: 20px;
-}
-
-.right-block-bprovider {
-  margin-left: 20px;
-  width: 1030px;
-}
-
-.block {
-  display: flex;
-  flex-direction: column;
-}
-
-.flex-box-main {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-
-.first-block-description p {
-  margin-left: 5px;
-  float: left;
-  width: 30%;
-}
-
-.first-block-description input {
-  width: 150px;
-}
-
-textarea {
-  height: 90px;
-  width: 350px;
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-}
-
-.block-d-r {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 10px;
-}
-
-.block-d-r > div > div {
-  margin: 5px;
-  margin-top: 10px;
-  margin-left: 5px;
-}
-
-.block-d-r > div {
-  width: 50%;
-}
-
-.block-d-r th {
-  text-align: start;
-}
-
-.btn-black {
-  width: max-content;
-  height: 45px;
-}
-
-.endgroup {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-  align-items: flex-end;
-}
-
-.provider_table {
-  width: 520px;
-}
-
-.main-fb-modal-block p {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-}
-
-.main-fb-modal-block {
-  display: flex;
-  flex-wrap: wrap;
-  width: 64%;
-  justify-content: space-between;
-}
-
-.main-fb-modal-block > p * {
-  margin-left: 10px;
-}
-
-.fb-img-block {
-  width: 36%;
-  float: left;
-  height: 190px;
-}
-
-.scroll-table {
-  width: 98%;
-  height: 78vh;
-}
-
-.out-btn-control {
-  margin-top: 10px;
-}
-
-.span-type-files {
-  width: 100%;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-  align-items: center;
-  font-size: 70px;
-  color: #606060;
-  background: #a4a4a4;
-}
-
-.imgShow-modal {
-  height: 100%;
-  width: 100%;
-}
-
-.imgShow-modal-div {
-  display: flex;
-  justify-content: center;
-  widows: 100%;
-  height: 100%;
-}
-
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 80%;
-}
-
-.left-block-modal {
-  width: 20%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-
-@keyframes width {
-  from {
-    width: 1%;
-  }
-
-  to {
-    width: 80%;
-  }
-}
-
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-
-  to {
-    width: 20%;
-  }
-}
-
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-
-  80% {
-    opacity: 0;
-  }
-
-  90% {
-    opacity: 0.5;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes width-replace {
-  from {
-    width: 20vw;
-  }
-
-  to {
-    width: 00vw;
-  }
-}
-
-@keyframes width-right-replace {
-  from {
-    width: 80vw;
-  }
-
-  to {
-    width: 0vw;
-  }
-}
-
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-
-  20% {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 0;
-  }
+.base-modal {
+  width: 60%;
 }
 </style>
