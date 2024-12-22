@@ -18,8 +18,8 @@
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
-              <th class="table-yui-kit__th colored" width="35%">Выбранное</th>
-              <th class="table-yui-kit__th colored" width="10%">Еи</th>
+              <th class="table-yui-kit__th colored" width="30%">Выбранное</th>
+              <th class="table-yui-kit__th colored" width="15%">Еи</th>
               <th class="table-yui-kit__th colored" width="15%">Количество</th>
               <th class="table-yui-kit__th colored" width="5%"></th>
             </tr>
