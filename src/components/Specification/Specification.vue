@@ -44,7 +44,13 @@
         >
           <YCard class="specification-dialog__card" @click="element.clickFn">
             <YIcon
-              class="specification-dialog__icon"
+              :class="[
+                'specification-dialog__icon',
+                {
+                  'specification-dialog__icon-standart':
+                    element.text === 'Cтандартную или покупную деталь'
+                }
+              ]"
               :name="element.icon"
               color="#77A6FF"
             />
@@ -285,11 +291,13 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 }
 
 .specification-dialog__icon {
-  width: 40px;
-  height: 40px;
+  width: 2.85rem;
+  height: 2.85rem;
   margin-right: 5px;
-  &.assembly {
-    width: 58px;
-  }
+}
+
+.specification-dialog__icon-standart {
+  width: 4.5rem;
+  height: 4.5rem;
 }
 </style>

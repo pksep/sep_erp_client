@@ -45,9 +45,9 @@ const state = reactive({
   )
 });
 
-const unmountSetMaterial = newMaterial => {
-  state.isDisabled = false;
+const unmountSetMaterial = (newMaterial): void => {
   state.material = newMaterial;
+  state.isDisabled = !(typeof state.material === 'object');
 };
 
 /*

@@ -89,6 +89,7 @@ const state = reactive({
     cbedKey: random(1, 999),
     productKey: random(1, 999)
   },
+  isDisabled: true,
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -118,6 +119,7 @@ const response = (list: Array): void => {
 
 const setProduct = async ({ product, e }) => {
   state.selected.cbed = null;
+  state.isDisabled = true;
   if (state.selected.product !== null) {
     state.tr.product.classList.remove('passive');
   }
@@ -128,7 +130,6 @@ const setProduct = async ({ product, e }) => {
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
     state.selected.product = null;
-    state.isDisabled = true;
     return;
   }
 
@@ -149,10 +150,10 @@ const setCbed = async ({ cbed, e }) => {
   if (state.selected.cbed !== null) {
     state.tr.cbed?.classList.remove('passive');
   }
+  state.isDisabled = true;
   if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
     e.classList.remove('active');
     state.oneProductListDetal = [];
-    state.isDisabled = true;
     return (state.selected.cbed = null);
   }
   const res = await cbedStore.getOneCbEdById({
@@ -184,10 +185,10 @@ const setDetals = async ({ detal, e }) => {
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
   state.selected.detal = res;
-  state.isDisabled = false;
   detalStore.addOneSelectDetal(res);
 
-  state.tr.detal = eSelectSpan(state.tr, e, 'active');
+  state.tr.detal = eSelectSpan(state.tr.detal, e, 'active');
+  state.isDisabled = false;
   if (state.tr.cbed?.classList.contains('active')) {
     state.tr.cbed.classList.replace('active', 'passive');
     state.selected.cbed.passive = true;

@@ -18,10 +18,10 @@
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
-              <th class="table-yui-kit__th colored" width="30%">Выбранное</th>
+              <th class="table-yui-kit__th colored" width="35%">Выбранное</th>
               <th class="table-yui-kit__th colored" width="10%">Еи</th>
               <th class="table-yui-kit__th colored" width="15%">Количество</th>
-              <th class="table-yui-kit__th colored" width="10%"></th>
+              <th class="table-yui-kit__th colored" width="5%"></th>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -57,7 +57,7 @@
                   type="ghost"
                   @click="deleteItem(item.id)"
                   size="small"
-                  disabled
+                  :disabled="state.isDelete"
                 >
                   <YIcon name="delete-small" />
                 </YButton>
@@ -88,6 +88,7 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
 
 const state = reactive({
   isDisabled: true,
+  isDelete: false,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
   list: []
 });
@@ -139,6 +140,7 @@ watchEffect(() => {
 
 const deleteItem = id => {
   state.list = state.list.filter(cb => cb.id != id);
+  state.isDelete = true;
 };
 
 onBeforeMount(async () => {
@@ -147,7 +149,6 @@ onBeforeMount(async () => {
     .filter(Boolean);
 
   if (props.list) state.list = props.list;
-  // state.openModal = props.openModal;
 });
 </script>
 
@@ -216,7 +217,7 @@ onBeforeMount(async () => {
 
 .table-yui-kit__border {
   justify-self: start;
-  width: 70%;
+  width: var(--table-width, 50%);
 }
 
 .table-input {

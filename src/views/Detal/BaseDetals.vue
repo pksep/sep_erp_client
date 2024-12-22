@@ -372,12 +372,8 @@ const banned = async () => {
   max-height: 60vh;
 }
 
-:global(tr.table-yui-kit__tr.passive) {
+:deep(tr.table-yui-kit__tr.passive) {
   background: #f8f8f9;
-}
-
-:global(.dialog-yui-kit__dialog-content) {
-  gap: 20px;
 }
 
 .detailsdb__title {
@@ -408,6 +404,10 @@ const banned = async () => {
   &:last-child {
     margin-right: 24px;
   }
+}
+
+:deep(.dialog-yui-kit__dialog-content) {
+  gap: 20px;
 }
 
 .detailsdb-dialog__card {
