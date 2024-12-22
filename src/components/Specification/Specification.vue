@@ -62,7 +62,7 @@
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
-      :key="state.parametrs.createMaterial"
+      :key="state.parametrs.createDetalKey"
       @respons-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"

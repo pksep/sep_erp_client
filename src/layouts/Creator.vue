@@ -62,10 +62,10 @@
         type-izd="cbed"
       />
       <!-- Покупные Детали -->
+      <!-- @unmount_material="unmount_material" -->
       <ModalBaseMaterial
         :key="state.modalMaterialKey"
         v-if="state.modalMaterialIsShow"
-        @unmount_material="unmount_material"
         :instanMaterial="state.instanMaterial"
         :getOneMaterial="false"
         :allMaterial="state.listMaterials"
@@ -253,10 +253,12 @@ const file_unmount = e => {
 const unwrapTitle = (objectItems): Array =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
+/*
 const unmount_material = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
+*/
 
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
@@ -279,7 +281,7 @@ const checkDesignationUniq = async () => {
 };
 
 watchEffect(() => {
-  if (!state.getUsers) return;
+  if (!(state.getUsers && state.getUsers?.length > 0)) return;
   state.getUsersTitle = unwrapTitle(state.getUsers);
 });
 
@@ -355,6 +357,8 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
+
+  state.getUsersTitle = unwrapTitle(state.getUsers);
 });
 </script>
 

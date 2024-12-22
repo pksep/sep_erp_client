@@ -60,6 +60,7 @@
       :instans="state.instansLet"
       @unmount-clear-items="clearMaterial"
       @change="change"
+      @dbchange="dbChange"
       @pagination-function="paginationFunction.material"
     />
     <ModalMaterialInformation
@@ -267,11 +268,16 @@ const change = async (parametrs: {
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
       }
-      state.showModal = true;
       state.keyModal = random(10, 999);
+      state.showModal = false;
       emits('set', state.material, PaginationTableTypes.item);
     }
   }
+};
+
+const dbChange = (): void => {
+  state.showModal = true;
+  state.keyModal = random(10, 999);
 };
 
 onMounted(async () => {

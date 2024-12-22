@@ -59,7 +59,7 @@ const emits = defineEmits(['unmount', 'responsCbed']);
 const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   listCbed: () => [],
   openModal: false,
-  get_one: false
+  getOne: false
 });
 
 const state = reactive({
@@ -123,8 +123,8 @@ const setCbed = async ({ cbed, e }) => {
 };
 
 const response = (list): void => {
-    emits('responsCbed', list)
-}
+  emits('responsCbed', list);
+};
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;

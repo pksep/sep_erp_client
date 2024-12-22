@@ -2,10 +2,11 @@
   <BaseModal
     :openModal="state.openModal"
     title="Добавление материала"
-    @response-detal="emits('responsDetal')"
+    :is-disabled="state.isDisabled"
+    v-model="state.material"
   >
     <MaterialTableList
-      @setMaterial="unmount_set_material"
+      @set="unmountSetMaterial"
       :default-instans="props.instanMaterial"
       no-filter
     />
@@ -19,7 +20,6 @@
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
 // import { showMessage } from '@/utils/';
-import { random } from 'lodash';
 import { reactive, computed, onMounted } from 'vue';
 import BaseModal from '@/layouts/BaseModal';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
 
 const state = reactive({
   material: null,
-  keyWhenModalGenerateFileOpen: random(10, 999),
+  isDisabled: true,
   materialList: [],
   materialListId: [],
   hasAcess: computed(() =>
@@ -45,23 +45,13 @@ const state = reactive({
   )
 });
 
-const unmount_set_material = newMaterial => {
+const unmountSetMaterial = newMaterial => {
+  state.isDisabled = false;
   state.material = newMaterial;
 };
 
 /*
 const addMaterialToList = () => {
-  if (!state.material) return showMessage('', 'Сначала выберите материал', 'w');
-
-  // Проверяем на дублирование
-  let add = true;
-  if (state.materialList.length > 0) {
-    for (const mat of state.materialList) {
-      if (mat.id == state.material.id) add = false;
-    }
-  }
-  if (!add) return false;
-
   const { units_measurement } = state.material;
   let ez = 1;
 
@@ -113,14 +103,6 @@ const addMaterials = () => {
   });
 };
 
-const returnOneMaterial = () => {
-  if (!state.material) return 0;
-  emit('unmount_material', {
-    material: state.material
-  });
-  destroyModalF();
-};
-
 const exit = () => {
   emit('unmount_material', {
     material: null
@@ -161,6 +143,15 @@ onMounted(async () => {
 
 <style scoped>
 .base-modal {
-  width: 60%;
+  width: 87%;
+}
+
+:deep(.switch) {
+  --white: #f8f9fd;
+  margin-top: 0;
+}
+
+:deep(.base-modal__section__tables) {
+  grid-template-columns: initial;
 }
 </style>

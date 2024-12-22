@@ -4,7 +4,7 @@
     title="База деталей"
     :is-disabled="state.isDisabled"
     v-model="state.selected.detal"
-    @response="emits('responsDetal')"
+    @response="response"
   >
     <TableProduct
       @unmount_set_product="setProduct"
@@ -32,9 +32,9 @@
     v-if="state.parametrs_cbed"
   />
   <ModalDetal
-    :id="state.parametrs_product"
-    :key="state.productModalKey"
-    v-if="state.parametrs_product"
+    :id="state.parametrs.detal"
+    :key="state.parametrs.detalKey"
+    v-if="state.parametrs.detal"
   />
 </template>
 <script setup lang="ts">
@@ -69,27 +69,26 @@ const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
 const emits = defineEmits(['responsDetal']);
 
 const state = reactive({
-
   oneProductListCbed: [],
   oneProductListDetal: [],
-
   selected: {
-      product: null,
-      cbed: null,
-      detal: null,
+    product: null,
+    cbed: null,
+    detal: null
   },
   tr: {
     product: null,
     cbed: null,
     detal: null
   },
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
-  parametrs_cbed: null,
-  parametrs_detal: null,
-  parametrs_product: null,
-  productModalKey: random(1, 999),
-
+  parametrs: {
+    product: null,
+    detal: null,
+    cbed: null,
+    detalKey: random(1, 999),
+    cbedKey: random(1, 999),
+    productKey: random(1, 999)
+  },
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -97,14 +96,24 @@ const state = reactive({
 });
 
 const infoDetal = detal => {
-  state.detalModalKey = random(1, 999);
-  state.parametrs_detal = detal.id;
+  state.parametrs.detal = detal.id;
+  state.parametrs.detalKey = random(1, 999);
 };
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
-  state.parametrs_cbed = cb.id;
-  state.cbedModalKey = random(1, 999);
+  state.parametrs.cbed = cb.id;
+  state.parametrs.cbedKey = random(1, 999);
+};
+
+const infoModalProduct = product => {
+  if (!product) return false;
+  state.parametrs.product = product.id;
+  state.parametrs.productKey = random(1, 999);
+};
+
+const response = (list: Array): void => {
+  emits('responsDetal', list);
 };
 
 const setProduct = async ({ product, e }) => {
@@ -183,13 +192,6 @@ const setDetals = async ({ detal, e }) => {
     state.tr.cbed.classList.replace('active', 'passive');
     state.selected.cbed.passive = true;
   }
-};
-
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
 };
 
 onMounted(async () => {
