@@ -125,11 +125,11 @@
                     ></p>
                   </div>
                 </td>
-                <td class="center" npo-copy npo-copy-content>
+                <td class="center min_width-120" npo-copy npo-copy-content>
                   {{ detal.designation }}
                 </td>
                 <td
-                  class="center"
+                  class="center min_width-120"
                   @dblclick="showInformIzdel(detal.id)"
                   npo-copy
                   npo-copy-content
