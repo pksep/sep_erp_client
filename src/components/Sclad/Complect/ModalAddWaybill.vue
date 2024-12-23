@@ -1306,6 +1306,10 @@ const openScladShipments = work => {
 };
 
 const watchCountsForComplit = () => {
+  if (state.me_kolvo <= 0) {
+    state.is_can_completations = false;
+    return;
+  }
   state.is_can_completations = true;
 
   for (const item of state.detal.concat(state.cbed)) {
