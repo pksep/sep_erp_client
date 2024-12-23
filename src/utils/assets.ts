@@ -126,6 +126,12 @@ export const accessesFunction = (path: string, accesses: any) => {
       return accesses.sclad.childrens.completionCbedPlan.read;
     case '/complectizd':
       return accesses.sclad.childrens.completionProductPlan.read;
+    // PRODUCTION
+    case '/production':
+      return accesses.production.read;
+    // ACTIONS
+    case '/actions':
+      return accesses.actions.read;
     // BASE CBED
     case '/cbed':
       return accesses.baseCbed.read;

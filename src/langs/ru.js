@@ -37,7 +37,8 @@ export default {
     materialsWarehouse: 'Склад Материалы',
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
-    assemblyAndProduct: 'Комплектация Сборок и Изделий'
+    assemblyAndProduct: 'Комплектация Сборок и Изделий',
+    onlineBoard: 'Онлайн табло'
   },
   settings: {
     staff: 'Сотрудники',
@@ -76,6 +77,7 @@ export default {
     issueShipments: 'Задачи на отгрузку',
     warehouse: 'Склад',
     production: 'Производство',
+    actions: 'Действия',
     scrap: 'Брак',
     waste: 'Отходы',
     writeOff: 'Списание',

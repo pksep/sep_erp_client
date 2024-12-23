@@ -127,7 +127,18 @@ const menuItems = [
     label: 'leftMenu.warehouse',
     accessKey: 'sclad'
   },
-  { path: '/production', icon: 'production', label: 'leftMenu.production' },
+  {
+    path: '/production',
+    icon: 'production',
+    label: 'leftMenu.production',
+    accessKey: 'production'
+  },
+  {
+    path: '/actions',
+    icon: 'action',
+    label: 'leftMenu.actions',
+    accessKey: 'actions'
+  },
   {
     path: '/layot',
     icon: 'theComplaint',
@@ -175,6 +186,7 @@ ul {
   font-weight: 300;
   font-size: 14px;
   color: #121212;
+  min-width: 24px;
 }
 .menu {
   color: #ececec;
