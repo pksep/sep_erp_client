@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ storageState: 'e2e/temp/.auth-state.json' });
+
 test.describe.serial('Base-files test', () => {
   async function waitForTableUpdate(page) {
     try {
@@ -40,18 +42,11 @@ test.describe.serial('Base-files test', () => {
     }
   }
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.getByLabel('Пароль').fill('54321');
-    await page.waitForTimeout(2000);
-    await page.getByRole('button', { name: 'Войти' }).click();
-    await page.waitForTimeout(2000);
-    await page.getByRole('list').getByText('База файлов').click();
-  });
-
   test('Проверка переключения фильтрации и получения данных', async ({
     page
   }) => {
+    await page.goto('/filebase');
+
     const filters = [
       { name: 'Архив', selector: page.getByText('Архив').nth(1) },
       { name: 'Без связи', selector: page.getByText('Без связи') },

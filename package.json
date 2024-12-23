@@ -26,6 +26,7 @@
     "js-sha256": "^0.11.0",
     "lodash": "^4.17.21",
     "pinia": "^2.2.4",
+    "playwright": "^1.49.1",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.5.0",
     "sep-yui": "^0.0.59",
@@ -44,7 +45,7 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-private-methods": "^7.25.7",
-    "@playwright/test": "^1.48.2",
+    "@playwright/test": "^1.49.1",
     "@types/node": "^22.8.2",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
