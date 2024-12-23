@@ -125,6 +125,8 @@ const props = withDefaults(defineProps<ISpecificationProps>(), {
   title: 'Спецификация'
 });
 
+const emits = defineEmits(['responsList']);
+
 const refTableSpecification = ref(null);
 
 const state = reactive({
@@ -205,17 +207,31 @@ const createMaterial = (id: number): void => {
 
 const responsCbed = (res): void => {
   state.listCbed = res;
+  emits('responsList', {
+    type: 'cbed',
+    data: res
+  });
 };
 
 const responsDetal = (detal): void => {
   state.listDetal = detal;
+  emits('responsList', {
+    type: 'detal',
+    data: detal
+  });
 };
 
-const unmountMaterial = mat =>
-  (state.listMaterial = mat.map(itm => ({
+const unmountMaterial = (mat): void => {
+  state.listMaterial = mat.map(itm => ({
     ...itm,
     instan: state.instanMaterial
-  })));
+  }));
+
+  emits('responsList', {
+    type: state.instan == 2 ? 'pokDetal' : 'material',
+    data: mat
+  });
+};
 
 const openModalComplect = (): void => {
   state.showComplectModal = true;

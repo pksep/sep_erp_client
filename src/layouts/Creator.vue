@@ -58,8 +58,9 @@
     </div>
     <section class="editor__specification">
       <Specification
-        :table-specification="tableSpecification"
+        :table-specification="state.tableSpecification"
         type-izd="cbed"
+        @respons-list="responseList"
       />
       <div class="editor__characteristic">
         <CharacteristicTable
@@ -190,17 +191,8 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   ),
-
+  tableSpecification: null,
   instanMaterial: 1
-});
-
-const tableSpecification = useSpecificationItems({
-  entity: {
-    cbed: state.listCbed,
-    detal: state.listDetal,
-    pokDet: state.listPokDet,
-    material: state.materialList
-  }
 });
 
 const unmount_filemodal = res => {
@@ -227,13 +219,6 @@ const file_unmount = e => {
 const unwrapTitle = (objectItems): Array =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-/*
-const unmount_material = mat => {
-  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
-  if (state.instanMaterial == 3) state.materialList = mat.materialList;
-};
-*/
-
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -258,6 +243,33 @@ watchEffect(() => {
   if (!(state.getUsers && state.getUsers?.length > 0)) return;
   state.getUsersTitle = unwrapTitle(state.getUsers);
 });
+
+const responseList = (responseObj): void => {
+  switch (responseObj.type) {
+    case 'cbed':
+      state.listCbed = responseObj.data;
+      break;
+    case 'detal':
+      state.listDetal = responseObj.data;
+      break;
+    case 'pokDetal':
+      state.listPokDet = responseObj.data;
+      break;
+    case 'material':
+      state.materialList = responseObj.data;
+      break;
+    default:
+      break;
+  }
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+};
 
 const filterUsers = (val: string): void => {
   state.obj.responsible = val;
@@ -314,14 +326,6 @@ const saveCbed = async () => {
   }, 3000);
 };
 
-const responsCbed = (res): void => {
-  state.listCbed = res;
-};
-
-const responsDetal = detal => {
-  state.listDetal = detal;
-};
-
 const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
@@ -333,6 +337,14 @@ onMounted(async () => {
   state.loader = false;
 
   state.getUsersTitle = unwrapTitle(state.getUsers);
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  })
 });
 </script>
 
