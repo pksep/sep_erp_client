@@ -10,7 +10,7 @@ import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   ActionObjectTypes,
-  IDeepDeficitREsponce,
+  IDeepDeficitResponce,
   IzdType,
   moreMinusNum,
   precentWorksAsOperation,
@@ -60,7 +60,7 @@ export const useAssembleStore = defineStore('assemble', {
       id: number;
       entityId: number;
       assembleType: IzdType;
-    }): Promise<IDeepDeficitREsponce> {
+    }): Promise<IDeepDeficitResponce> {
       const res = await Req(`api/assemble/deficit/deep`, {
         headers: {
           Accept: 'application/json',
