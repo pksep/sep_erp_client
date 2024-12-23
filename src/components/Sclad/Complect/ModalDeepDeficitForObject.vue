@@ -134,9 +134,11 @@
                 <th class="th_black" rowspan="2">Ед.</th>
                 <th class="th_black" rowspan="2">Кол-во на ед.</th>
                 <th class="th_black" rowspan="2">Потребность</th>
+                <th class="th_black" rowspan="2">Дефицит по Комплектации</th>
                 <th class="th_black" rowspan="2">Собрано наборов родителя</th>
                 <th class="th_black" rowspan="2">Общая потребность на склад</th>
-                <th class="th_black" colspan="5">На складе</th>
+                <th class="th_black" rowspan="2">Общий дефицит</th>
+                <th class="th_black" colspan="4">На складе</th>
                 <th class="th_black" rowspan="2">Статус</th>
                 <th class="th_black" rowspan="2">Заказано</th>
                 <th class="th_black" rowspan="2">Операции</th>
@@ -144,17 +146,16 @@
               </tr>
               <tr class="fixed_table_30">
                 <th>Наименование</th>
-                <th>Артикул</th>
+                <th>Обозначение</th>
 
                 <th>Свободное кол-во</th>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
               </tr>
             </thead>
             <tr v-if="state.izdel.cbs.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Сборки</h3>
               </td>
             </tr>
@@ -184,6 +185,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="item?.KOLVO_COLLECTED_PARENT"
@@ -200,6 +205,8 @@
                 {{ commonNeeds(item) }}
               </td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -213,10 +220,6 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.cbed) }}
-              </td>
-              <!-- Дефицит -->
               <td
                 class="center"
                 @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
@@ -253,7 +256,7 @@
             </tr>
 
             <tr v-if="state.izdel.dets.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Детали</h3>
               </td>
             </tr>
@@ -284,6 +287,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.detal) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="item?.KOLVO_COLLECTED_PARENT"
@@ -302,6 +309,8 @@
                 {{ commonNeeds(item) }}
               </td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -315,10 +324,6 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.detal) }}
-              </td>
-              <!-- Дефицит -->
               <td
                 class="center"
                 @click="openKitsModal(item.id, ActionObjectTypes.detal)"
@@ -355,7 +360,7 @@
             </tr>
 
             <tr v-if="state.izdel.pds.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Покупные Детали</h3>
               </td>
             </tr>
@@ -392,6 +397,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.material) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="
@@ -406,6 +415,8 @@
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -419,10 +430,6 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.material) }}
-              </td>
-              <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
               <td class="center">-</td>
@@ -444,7 +451,7 @@
             </tr>
 
             <tr v-if="state.izdel.mats.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Материалы</h3>
               </td>
             </tr>
@@ -481,6 +488,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.material) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="
@@ -495,6 +506,8 @@
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -508,10 +521,6 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.material) }}
-              </td>
-              <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
               <td class="center">-</td>
@@ -818,11 +827,11 @@ const morePlusNums = (nums: number): number => {
 };
 
 const getDeficit = (item: any, type: ActionObjectTypes): number => {
-  let part_count = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
+  let partСount = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
   if (type !== ActionObjectTypes.cbed)
-    part_count = part_count * item.count_to_obj;
+    partСount = partСount * item.count_to_obj;
 
-  return morePlusNums(part_count - item.count_to_needs);
+  return morePlusNums(partСount - item.count_to_needs);
 };
 
 const printConfiguration = (onlyDeficits = false): void => {
@@ -869,15 +878,15 @@ const isPrint = (entity: any, arrType: string): void => {
 
 /**
  * @param izd Detal | Cbed | Material
- * @param type 'cbed' or 'detal'
+ * @param type
  */
-const openNeedsShipmentsToSclad = (izd, type) => {
+const openNeedsShipmentsToSclad = (izd: any, type: ActionObjectTypes): void => {
   state.selectIzd = izd;
   state.typeSelectIzd = type;
   state.modalNeedShipKey = random(1, 999);
 };
 
-const openOperationPathAssembly = async cbed => {
+const openOperationPathAssembly = async (cbed: any): Promise<void> => {
   const { assemble } = cbed;
 
   if (!assemble) return showMessage('', 'СБ не отправлена на сборку', 'i');
@@ -889,7 +898,7 @@ const openOperationPathAssembly = async cbed => {
   state.keyOperationPathAssembly = random(1, 999);
 };
 
-const openOperationPathMetall = async detal => {
+const openOperationPathMetall = async (detal: any): Promise<void> => {
   const { metaloworking } = detal;
 
   if (metaloworking)
@@ -931,19 +940,21 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 /**
  * Получаем % готовности
  */
-const getPrecentDone = (item, type) => {
-  const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
-  if (!sclad_issue) return `0%`;
+const getPrecentDone = (item: any, type: ActionObjectTypes): string => {
+  const scladIssue =
+    type === ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
+  if (!scladIssue) return `0%`;
 
-  return precentWorksAsOperation(sclad_issue);
+  const precentCreated = precentWorksAsOperation(scladIssue);
+  return `${precentCreated}%`;
 };
 
-const openShipments = _id => {
+const openShipments = (_id: number): void => {
   state.key_modal_shipments = random(1, 999);
   state.shipments_id = _id;
 };
 
-const getBuyer = buyerId => {
+const getBuyer = (buyerId: number): string => {
   for (const item of state.allBuyer) {
     if (item.id === buyerId) return item?.name;
   }
