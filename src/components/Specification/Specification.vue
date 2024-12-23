@@ -74,12 +74,12 @@
       :list-detal="state.listDetal"
     />
     <ModalBaseMaterial
-      :key="state.parametrs.createMaterial"
       v-if="state.show.createMaterial"
-      @unmount_material="unmountMaterial"
+      :key="state.parametrs.createMaterial"
+      @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
-      :all-material="state.listMaterials"
+      :list-material="state.listMaterial"
     />
     <ModalCbed
       v-if="state.parametrs.cbedId"
@@ -134,7 +134,7 @@ const state = reactive({
   keyComplectModal: 0,
   listDetal: [],
   listCbed: [],
-  listMaterials: [],
+  listMaterial: [],
   parametrs: {
     materialId: null,
     materialKey: random(1, 999),
@@ -211,10 +211,11 @@ const responsDetal = (detal): void => {
   state.listDetal = detal;
 };
 
-const unmountMaterial = mat => {
-  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
-  if (state.instanMaterial == 3) state.materialList = mat.materialList;
-};
+const unmountMaterial = mat =>
+  (state.listMaterial = mat.map(itm => ({
+    ...itm,
+    instan: state.instanMaterial
+  })));
 
 const openModalComplect = (): void => {
   state.showComplectModal = true;
@@ -248,7 +249,6 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 
 <style scoped>
 .specification {
-  /* --margin: 15px 15px 0; */
   display: grid;
   place-content: start;
   border-radius: 5px;

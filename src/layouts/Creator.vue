@@ -61,22 +61,6 @@
         :table-specification="tableSpecification"
         type-izd="cbed"
       />
-      <!-- Покупные Детали -->
-      <!-- @unmount_material="unmount_material" -->
-      <ModalBaseMaterial
-        :key="state.modalMaterialKey"
-        v-if="state.modalMaterialIsShow"
-        :instanMaterial="state.instanMaterial"
-        :getOneMaterial="false"
-        :allMaterial="state.listMaterials"
-      />
-      <ModalBaseDetal
-        v-if="state.showBFM"
-        :key="state.generateKeyBFM"
-        @responsDetal="responsDetal"
-        :getListDetal="true"
-        :listDetal="state.listDetal"
-      />
       <div class="editor__characteristic">
         <CharacteristicTable
           title="Характеристики"
@@ -106,13 +90,6 @@
       </div>
     </section>
     <ButtonSaveAndCancel @save="saveCbed" exit-path="/basedetals" />
-    <ModalBaseCbed
-      v-if="state.showCbed"
-      :key="state.generateKeyCbed"
-      @responsCbed="responsCbed"
-      :getListCbed="true"
-      :listCbed="state.listCbed"
-    />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
@@ -127,10 +104,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import Specification from '@/components/Specification/Specification';
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, computed, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
@@ -340,7 +314,7 @@ const saveCbed = async () => {
   }, 3000);
 };
 
-const responsCbed = res => {
+const responsCbed = (res): void => {
   state.listCbed = res;
 };
 

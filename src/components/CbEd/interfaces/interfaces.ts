@@ -1,6 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 
-interface listCbedType {
+export interface listCbedType {
   id: number;
   name: string;
   units: number;

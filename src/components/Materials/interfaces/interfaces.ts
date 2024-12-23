@@ -15,7 +15,7 @@ export interface IModalBaseMaterialProps {
   getOneMaterial?: boolean;
   matLightList?: boolean;
   instanMaterial?: InstansMaterial;
-  allMaterial?: any[];
+  listMaterial?: any[];
 }
 
 export interface IModalMaterialInformationProps {

@@ -3,6 +3,7 @@
     :openModal="state.openModal"
     title="База сборочных единиц"
     :is-disabled="state.isDisabled"
+    :list="props.listCbed"
     v-model="state.selected.cbed"
     @response="response"
   >
@@ -170,7 +171,6 @@ onBeforeMount(async () => {
     .concat(props.listCbed.map(currentCbed => currentCbed.id))
     .filter(Boolean);
 
-  if (props.listCbed) state.cbedList = props.listCbed;
   state.openModal = true;
 });
 </script>

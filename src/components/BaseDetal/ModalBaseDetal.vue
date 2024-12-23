@@ -3,6 +3,7 @@
     :openModal="state.openModal"
     title="База деталей"
     :is-disabled="state.isDisabled"
+    :list="props.listDetal"
     v-model="state.selected.detal"
     @response="response"
   >
