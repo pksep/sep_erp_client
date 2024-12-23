@@ -127,6 +127,7 @@
           <div>
             <HaracteristicZag
               v-if="state.show_harater_zag"
+              ref="haracteristicZagRef"
               @unmount_har_zam="unmount_har_zam"
               :parent="state.obj"
               :mat_zag_props="state.mat_zag"
@@ -244,7 +245,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -322,6 +323,8 @@ const state = reactive({
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
+
+const haracteristicZagRef = ref(null);
 
 watch(
   () => state.documentsData.length,
@@ -419,7 +422,15 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
-const saveDetal = async () => {
+const saveDetal = async (): Promise<void> => {
+  if (!haracteristicZagRef.value.isAllVariableRecord()) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
+
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(

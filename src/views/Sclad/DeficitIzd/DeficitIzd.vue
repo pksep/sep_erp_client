@@ -110,14 +110,14 @@
                   ></p>
                 </div>
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.designation }}
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.articl }}
               </td>
               <td
-                class="center"
+                class="center min_width-120"
                 @dblclick="showInformIzdel(product)"
                 npo-copy
                 npo-copy-content
@@ -460,7 +460,9 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allProduct.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    await clearAllProducts();
+    state.page = 0;
+    productStore.clearProduct();
+    await updateData();
     state.isAll = false;
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {

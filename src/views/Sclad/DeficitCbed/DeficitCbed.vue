@@ -114,11 +114,11 @@
                 </div>
               </td>
               <td class="center">СБ</td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ cbed.designation }}
               </td>
               <td
-                class="center"
+                class="center min_width-120"
                 @dblclick="showInformIzdel(cbed.id)"
                 npo-copy
                 npo-copy-content
@@ -142,7 +142,7 @@
                 class="center min_width-100"
                 @click="openNeedsShipmentsToSclad(cbed)"
               >
-                <a class="href">{{ cbed.deficit_by_sclad }}</a>
+                <a class="href">{{ cbed.deficit_by_sclad }} </a>
               </td>
               <!-- Потребность по заказам склада -->
               <td class="center min_width-100">{{ cbed.quantity }}</td>
@@ -454,7 +454,9 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allCbed.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    await clearAllCbed();
+    state.page = 0;
+    cbedStore.clearAllCbed();
+    await updateData();
     state.isAll = false;
     state.toProductionArr = state.allCbed;
     document

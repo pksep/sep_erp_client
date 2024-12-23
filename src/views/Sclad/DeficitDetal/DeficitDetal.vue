@@ -54,20 +54,20 @@
                 </th>
                 <th rowspan="3" class="min_width-120">Минимальный остаток</th>
                 <th rowspan="3" class="min_width-120">Рекомендуемый остаток</th>
-                <th rowspan="3" class="min_width-100">ЧПУ</th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">ЧПУ</th>
+                <th rowspan="3" class="min_width-120">
                   Норма времени (подготовительное), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   Норма времени (вспомогательное), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   Норма времени (основное), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   Норма времени (общее на парт.), ч
                 </th>
-                <th rowspan="3" class="min_width-100">
+                <th rowspan="3" class="min_width-120">
                   СВОЕ кол-во (по ум. = рекомендуемому. кол-ву)
                 </th>
                 <th rowspan="3" class="min_width-120">
@@ -125,11 +125,11 @@
                     ></p>
                   </div>
                 </td>
-                <td class="center" npo-copy npo-copy-content>
+                <td class="center min_width-120" npo-copy npo-copy-content>
                   {{ detal.designation }}
                 </td>
                 <td
-                  class="center"
+                  class="center min_width-120"
                   @dblclick="showInformIzdel(detal.id)"
                   npo-copy
                   npo-copy-content
@@ -470,7 +470,9 @@ const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allDetal.length) {
     state.isAll = true;
     state.toProductionArr = [];
-    await clearAllDetal();
+    state.page = 0;
+    detalStore.clearDetal();
+    await updateData();
     state.isAll = false;
     state.toProductionArr = state.allDetal;
     document

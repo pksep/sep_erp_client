@@ -143,7 +143,14 @@
                   {{ getDeficit(item, ActionObjectTypes.cbed) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
-                <td class="center">{{ commonNeeds(item) }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)
+                  "
+                >
+                  {{ commonNeeds(item) }}
+                </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
                 <!-- Общий дефицит -->
@@ -219,7 +226,14 @@
                   {{ getDeficit(item, ActionObjectTypes.detal) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
-                <td class="center">{{ commonNeeds(item) }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
+                  "
+                >
+                  {{ commonNeeds(item) }}
+                </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
                 <!-- Общий дефицит -->
@@ -486,6 +500,12 @@
       v-if="state.entityKitsModalId && state.entityKitsModalId"
       :key="state.kitsModalKey"
     />
+    <ModalNeedShipmentsToSclad
+      :id="state.selectIzd?.id"
+      :key="state.modalNeedShipKey"
+      :type="state.typeSelectIzd"
+      v-if="state.modalNeedShipKey && state.selectIzd"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -518,9 +538,9 @@ import { IzdType, moreMinusNum } from '@sep-erp-server/zod-shared';
 import {
   ActionObjectTypes,
   lessPlusNum,
-  copyObject,
-  precentWorksAsOperation
+  copyObject
 } from '@sep-erp-server/zod-shared';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 
 const productStore = useProductStore();
@@ -571,7 +591,11 @@ const state = reactive({
 
   entityKitsModalId: null,
   entityKitsModalType: null,
-  kitsModalKey: null
+  kitsModalKey: null,
+
+  selectIzd: null,
+  modalNeedShipKey: null,
+  typeSelectIzd: ''
 });
 
 const unmountOperationPath = async assemble => {
@@ -776,10 +800,6 @@ const trueStatus = (): string => 'Заказано';
 const morePlusNums = (nums: number) => lessPlusNum(nums);
 
 const printInit = async () => {
-  state.izdel.mats = state.izdel.mats.filter(material => material.deficit);
-  state.izdel.pds = state.izdel.pds.filter(product => product.deficit);
-  state.izdel.dets = state.izdel.dets.filter(detal => detal.deficit);
-  state.izdel.cbs = state.izdel.cbs.filter(cbed => cbed.deficit);
   await nextTick();
   print({
     printable: 'print_body',
@@ -792,7 +812,6 @@ const printInit = async () => {
     ignoreElements: ['btnelement'],
     onLoadingEnd: async () => {
       state.starting_print = false;
-      initFetch();
     }
   } as any);
 };
@@ -852,12 +871,12 @@ const needs = item => {
 };
 
 const getDeficit = (item: any, type: ActionObjectTypes): number => {
-  let part_count = freeQuantity(item) + (item?.collected || 0);
+  let partСount = freeQuantity(item) + (item?.collected || 0);
   if (type !== ActionObjectTypes.cbed)
-    part_count = part_count * item.count_to_obj;
+    partСount = partСount * item.count_to_obj;
 
-  const part_needs = needs(item);
-  return morePlusNums(part_count - part_needs);
+  const partNeeds = needs(item);
+  return morePlusNums(partСount - partNeeds);
 };
 
 const openOperationPathAssembly = async cbed => {
@@ -886,12 +905,12 @@ const openOperationPathMetall = async detal => {
 /**
  * Получаем % готовности
  */
-const getPrecentDone = (item, type) => {
-  const sclad_issue =
+const getPrecentDone = (item: any, type: ActionObjectTypes): string => {
+  const scladIssue =
     type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
-  if (!sclad_issue) return `0%`;
+  if (!scladIssue) return `0%`;
 
-  return precentWorksAsOperation(sclad_issue);
+  return scladIssue?.precentCreated ? `${scladIssue?.precentCreated}%` : '0%';
 };
 
 const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
@@ -924,6 +943,16 @@ const initFetch = async () => {
   }
 
   state.loader = false;
+};
+
+/**
+ * @param izd Detal | Cbed | Material
+ * @param type
+ */
+const openNeedsShipmentsToSclad = (izd: any, type: ActionObjectTypes): void => {
+  state.selectIzd = izd;
+  state.typeSelectIzd = type;
+  state.modalNeedShipKey = random(1, 999);
 };
 
 onMounted(async () => {

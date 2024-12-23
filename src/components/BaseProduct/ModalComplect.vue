@@ -72,7 +72,7 @@
                     />
                   </td>
                   <td>{{ cbed.designation }}</td>
-                  <td @click="showInformIzdel(cbed.id, 'cbed')">
+                  <td @click="showInformIzdel(cbed.id, IzdType.cbed)">
                     {{ cbed.name }}
                   </td>
                   <td class="center">{{ cbed.count_to_obj }}</td>
@@ -143,6 +143,30 @@
             </table>
 
             <h3 class="center">
+              Покупные материалы ({{ state.materials.two.length }})
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
+              <tbody
+                v-for="(material, inx) of state.materials.two"
+                :key="material.id"
+                @click="openMaterial(material.id)"
+                class="td-row"
+              >
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material.count_to_obj }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <h3 class="center">
               Материалы для деталей ({{ state.materials.one.length }})
             </h3>
             <table>
@@ -165,30 +189,6 @@
                   <td>{{ material?.name }}</td>
                   <td class="center">{{ material?.mass || 0 }}</td>
                   <td class="center">{{ material?.len || 0 }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <h3 class="center">
-              Покупные материалы ({{ state.materials.two.length }})
-            </h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Наименование</th>
-                  <th>Кол-во</th>
-                </tr>
-              </thead>
-              <tbody
-                v-for="(material, inx) of state.materials.two"
-                :key="material.id"
-                @click="openMaterial(material.id)"
-                class="td-row"
-              >
-                <tr>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ material?.name }}</td>
-                  <td class="center">{{ material.count_to_obj }}</td>
                 </tr>
               </tbody>
             </table>
