@@ -186,6 +186,7 @@ ul {
   font-weight: 300;
   font-size: 14px;
   color: #121212;
+  min-width: 24px;
 }
 .menu {
   color: #ececec;
