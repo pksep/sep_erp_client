@@ -344,7 +344,7 @@ onMounted(async () => {
       pokDet: state.listPokDet,
       material: state.materialList
     }
-  })
+  });
 });
 </script>
 

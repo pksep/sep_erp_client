@@ -46,11 +46,7 @@
                 />
               </td>
               <td class="table-yui-kit__td" width="10%">
-                <YInput
-                  type="number"
-                  v-model="item.quantity"
-                  class="table-input"
-                />
+                <YInputNumber v-model="item.quantity" class="table-input" />
               </td>
               <td class="table-yui-kit__td" width="5%">
                 <YButton
