@@ -114,11 +114,11 @@
                 </div>
               </td>
               <td class="center">СБ</td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ cbed.designation }}
               </td>
               <td
-                class="center"
+                class="center min_width-120"
                 @dblclick="showInformIzdel(cbed.id)"
                 npo-copy
                 npo-copy-content

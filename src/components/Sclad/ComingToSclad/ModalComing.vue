@@ -251,7 +251,13 @@
                   <th>Артикул</th>
                   <th>Наименование</th>
                   <th>Кол-во</th>
-                  <th>Макс. Доступное по отметкам</th>
+                  <th>
+                    {{
+                      state.typeComing === WaybilTypeComingEnums.cbed
+                        ? 'Макс. доступное к оприходыванию'
+                        : 'Макс. доступное по отметкам'
+                    }}
+                  </th>
                   <th>План. дата прихода</th>
                 </tr>
               </thead>
@@ -283,6 +289,7 @@
                     />
                   </td>
                   <td class="center">{{ prod.maxCreateKol }}</td>
+                  <!-- Макс. доступное -->
                   <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
                 </tr>
               </tbody>
