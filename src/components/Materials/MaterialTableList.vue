@@ -9,6 +9,7 @@
       class="switch__block"
       :items="state.materialCategory"
       @change="({ value }) => instansMaterial(value)"
+      :defaultValue="switchDefaultValue"
     />
   </div>
   <div class="tables">
@@ -129,6 +130,10 @@ const state = reactive({
     () => materialStore.getSubtypeMaterialsCount
   )
 });
+
+const switchDefaultValue = computed(
+  () => state.materialCategory[props.defaultInstans]
+);
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 

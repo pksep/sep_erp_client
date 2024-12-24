@@ -23,7 +23,7 @@
           <div class="editor__information-search__block">
             <YSelectFilter
               class="editor__information-responsible"
-              :options="state.getUsersTitle"
+              :options="unwrapTitle(state.getUsers)"
               default-option="Не выбран"
               title="Отвественный:"
               @change="filterUsers"
@@ -34,7 +34,7 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" @change="state.attention" />
+              <YCheckbox size="big" v-model="state.attention" />
             </div>
           </div>
         </div>
@@ -107,7 +107,7 @@ import { showMessage } from '@/utils/';
 import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive, computed, watchEffect } from 'vue';
+import { onMounted, reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
@@ -131,7 +131,7 @@ const state = reactive({
   obj: {
     designation: '',
     name: '',
-    responsible: '',
+    responsible: 0,
     description: '',
     parametrs: [
       { name: 'Норма времени на сборку', ez: 'ч', znach: 0, disabled: true }
@@ -187,7 +187,6 @@ const state = reactive({
   loader: false,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
-  getUsersTitle: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   ),
@@ -216,7 +215,7 @@ const file_unmount = e => {
   }
 };
 
-const unwrapTitle = (objectItems): Array =>
+const unwrapTitle = (objectItems: any[]): any[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const checkDesignationUniq = async () => {
@@ -238,11 +237,6 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
-
-watchEffect(() => {
-  if (!(state.getUsers && state.getUsers?.length > 0)) return;
-  state.getUsersTitle = unwrapTitle(state.getUsers);
-});
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
@@ -272,7 +266,7 @@ const responseList = (responseObj): void => {
 };
 
 const filterUsers = (val: string): void => {
-  state.obj.responsible = val;
+  state.obj.responsible = state.getUsers.find(item => item.initial).id;
 };
 
 const saveCbed = async () => {
@@ -336,7 +330,6 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;
 
-  state.getUsersTitle = unwrapTitle(state.getUsers);
   state.tableSpecification = useSpecificationItems({
     entity: {
       cbed: state.listCbed,

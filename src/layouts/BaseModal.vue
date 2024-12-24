@@ -42,19 +42,19 @@
                 <YDropdown
                   class="base-modal__dropdown"
                   :options="state.units"
-                  @change="val => state.units.indexOf(val)"
+                  @change="val => (item.units = state.units.indexOf(val) + 1)"
+                  :defaultOption="state.units[item.units - 1]"
                 />
               </td>
               <td class="table-yui-kit__td" width="10%">
-                <YInputNumber v-model="item.quantity" class="table-input" />
+                <YInputNumber
+                  v-model="item.quantity"
+                  class="table-input"
+                  :min="0"
+                />
               </td>
               <td class="table-yui-kit__td" width="5%">
-                <YButton
-                  type="ghost"
-                  @click="deleteItem(item.id)"
-                  size="small"
-                  :disabled="state.isDelete"
-                >
+                <YButton type="ghost" @click="deleteItem(item.id)" size="small">
                   <YIcon name="delete-small" />
                 </YButton>
               </td>
@@ -92,11 +92,10 @@ const state = reactive({
 const selected = defineModel();
 
 const respons = () => {
+  console.log(selected, 'selected');
   if (!selected.value) return 0;
-  const add =
-    state.list.length > 0
-      ? !state.list.some(item => item.id === selected.value.id)
-      : true;
+  const add = !state.list.some(item => item.id === selected.value.id);
+
   if (add) {
     state.list.push({
       designation: selected.value.designation,

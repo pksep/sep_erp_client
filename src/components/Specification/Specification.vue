@@ -75,7 +75,7 @@
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
-      :key="state.parametrs.createMaterial"
+      :key="state.parametrs.createMaterialKey"
       @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
@@ -101,7 +101,6 @@
       v-if="state.parametrs.materialId"
       :id="state.parametrs.materialId"
     />
-    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -137,6 +136,7 @@ const state = reactive({
   listDetal: [],
   listCbed: [],
   listMaterial: [],
+  instanMaterial: 0,
   parametrs: {
     materialId: null,
     materialKey: random(1, 999),
@@ -194,13 +194,13 @@ const createDetal = (): void => {
 };
 
 const createMaterial = (id: number): void => {
-  if (id == 3) {
+  if (id === 3) {
     state.listMaterials = state.listPokDet;
   } else {
     state.listMaterials = state.materialList;
   }
   state.instanMaterial = id;
-  state.parametrs.createMaterial = random(10, 999);
+  state.parametrs.createMaterialKey = random(1, 999);
   state.show.createMaterial = true;
   state.specificationDialog = false;
 };
@@ -228,7 +228,7 @@ const unmountMaterial = (mat): void => {
   }));
 
   emits('responsList', {
-    type: state.instan == 2 ? 'pokDetal' : 'material',
+    type: state.instanMaterial == 2 ? 'pokDetal' : 'material',
     data: mat
   });
 };
