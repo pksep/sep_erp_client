@@ -300,6 +300,8 @@ const saveData = async () => {
   if (!Number(obj.tabel))
     return showMessage('', 'Тебель должен быть числом', 'e');
 
+  if (!state.formData) state.formData = new FormData();
+
   for (const dat in obj) {
     const condisions = action === 'edit' && dat === 'password';
     if (condisions) continue;
@@ -317,7 +319,7 @@ const saveData = async () => {
     state.formData.append('id', state.id);
 
     const res: any = await usersStore.updateUser(state.formData);
-
+    state.formData = null;
     setTimeout(() => window.location.reload(), 3000);
     if (res.ok) {
       return showMessage('', 'Данные переданны для обработки на сервер', 'w');
@@ -327,6 +329,7 @@ const saveData = async () => {
   } else {
     state.loader = true;
     const { type, message, result } = await usersStore.saveUser(state.formData);
+    state.formData = null;
     state.loader = false;
     setTimeout(() => {
       router.push({
