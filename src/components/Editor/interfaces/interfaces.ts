@@ -1,8 +1,8 @@
-import { TypeParameter } from '@/components/Editor/types/types';
+// import { TypeParameter } from '@/components/Editor/types/types';
 
 export interface ICharacteristicTableProps {
   title: string;
-  modelValue: TypeParameter[];
+  modelValue?: any[];
 }
 
 export interface IButtonSaveAndCancelProps {

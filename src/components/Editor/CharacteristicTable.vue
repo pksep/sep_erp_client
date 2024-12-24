@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicTableProps>();
@@ -76,6 +76,16 @@ const addHaracteristic = () => {
 const removeCharacteristic = (inx): void => {
   state.characteristic.splice(inx, 1);
 };
+
+watch(
+  () => props.modelValue,
+  () => {
+    state.characteristic = props.modelValue;
+    state.characteristic = state.characteristic.map(
+      (item, key) => key == 0 && { ...item, disabled: true }
+    );
+  }
+);
 </script>
 
 <style scoped>

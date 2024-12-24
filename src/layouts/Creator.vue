@@ -24,7 +24,7 @@
             <YSelectFilter
               class="editor__information-responsible"
               :options="unwrapTitle(state.getUsers)"
-              default-option="Не выбран"
+              :default-option="state.defaultOptionResponsible"
               title="Отвественный:"
               @change="filterUsers"
             />
@@ -107,7 +107,7 @@ import { showMessage } from '@/utils/';
 import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive, computed } from 'vue';
+import { onMounted, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
@@ -149,6 +149,7 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+  defaultOptionResponsible: 'Не выбран',
   informationButtons: [
     {
       text: 'Технологический процесс'
@@ -193,6 +194,8 @@ const state = reactive({
   tableSpecification: null,
   instanMaterial: 1
 });
+
+const obj = defineModel();
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
@@ -265,8 +268,9 @@ const responseList = (responseObj): void => {
   });
 };
 
-const filterUsers = (val: string): void => {
+const filterUsers = (): void => {
   state.obj.responsible = state.getUsers.find(item => item.initial).id;
+  state.defaultOptionResponsible = 'Не выбран';
 };
 
 const saveCbed = async () => {
@@ -324,6 +328,22 @@ const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
 };
+
+watch(
+  () => obj.value,
+  () => {
+    state.obj = obj.value;
+    state.defaultOptionResponsible =
+      state.getUsers[state.obj.responsible].login;
+  }
+);
+
+/*
+   {
+      key: state.getUsers[val].login,
+      value: state.getUsers[val].initial
+    };
+    */
 
 onMounted(async () => {
   state.loader = true;
