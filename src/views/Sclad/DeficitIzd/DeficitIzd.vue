@@ -110,14 +110,14 @@
                   ></p>
                 </div>
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.designation }}
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.articl }}
               </td>
               <td
-                class="center"
+                class="center min_width-120"
                 @dblclick="showInformIzdel(product)"
                 npo-copy
                 npo-copy-content
