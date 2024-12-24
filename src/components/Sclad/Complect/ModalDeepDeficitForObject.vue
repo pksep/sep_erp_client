@@ -122,10 +122,15 @@
 
           <h3>Комплектация</h3>
 
-          <table v-if="!state.loader" style="width: 100%">
+          <table v-if="!state.loader" style="width: min-content">
             <thead>
               <tr class="fixed_table">
-                <th class="th_black" rowspan="2" v-if="state.isPrintProcess">
+                <th
+                  class="th_black"
+                  id="first_checkbox"
+                  rowspan="2"
+                  v-if="state.isPrintProcess"
+                >
                   Выбрать для печати
                 </th>
                 <th class="th_black" colspan="2">Принадлежность</th>
@@ -141,7 +146,7 @@
                 <th class="th_black" colspan="4">На складе</th>
                 <th class="th_black" rowspan="2">Статус</th>
                 <th class="th_black" rowspan="2">Заказано</th>
-                <th class="th_black" rowspan="2">Операции</th>
+                <th class="th_black" id="operation" rowspan="2">Операции</th>
                 <th class="th_black" rowspan="2">% Готовности</th>
               </tr>
               <tr class="fixed_table_30">
@@ -160,7 +165,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -261,7 +266,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.dets" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -365,7 +370,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.pds" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -456,7 +461,7 @@
               </td>
             </tr>
             <tr v-for="item of state.izdel.mats" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -862,7 +867,7 @@ const printInit = async () => {
     documentTitle: 'Полный дефицит на комплектацию',
     font_size: '10pt',
     maxWidth: '100%',
-    ignoreElements: ['btnelement']
+    ignoreElements: ['btnelement', 'first_checkbox', 'operation']
   } as any);
 
   state.isPrintProcess = false;
