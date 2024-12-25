@@ -287,25 +287,25 @@ export const checkDeficitsDetail = async (
   await page.waitForTimeout(1000);
 
   const searchDeficitCbed = page.getByPlaceholder(
-    'Поиск СБ по Артиклу и Наименованию'
+    'Поиск по Артиклу и Наименованию'
   );
   await searchDeficitCbed.fill(arrayofdescendants[index].name);
   await searchDeficitCbed.press('Enter');
 
-  await checkResponseStatus(page, '/api/cbed/deficits', 201);
+  await checkResponseStatus(page, '/api/detal/deficits', 201);
 
   const dateDeficitCbed = await page
-    .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+    .locator('.scroll-table table tbody .td-row > td:nth-child(5)')
     .textContent();
 
   console.log(`Дата плановой отгрузки: ${dateDeficitCbed}`);
   await page
-    .locator('.scroll-table table tbody .td-row td:nth-child(7)')
+    .locator('.scroll-table table tbody .td-row td:nth-child(6)')
     .click();
 
   await checkMultipleResponses(page, [
-    { url: '/api/cbed/one', expectedStatus: 201 },
-    { url: /api\/cbed\/getinclude\/\d+\//, expectedStatus: 201 }
+    { url: '/api/detal/one', expectedStatus: 201 },
+    { url: /api\/detal\/getinclude\/\d+\//, expectedStatus: 201 }
   ]);
 
   const modal = await page.locator('.content-modal-right-menu');
@@ -324,7 +324,7 @@ export const checkDeficitsDetail = async (
   await page.mouse.dblclick(1, 1);
 
   const warehouseOrderDemand = page.locator(
-    '.scroll-table table tbody .td-row td:nth-child(9)'
+    '.scroll-table table tbody .td-row td:nth-child(8)'
   );
 
   const quantityWarehouseOrderDemand = await warehouseOrderDemand.textContent();
@@ -332,7 +332,7 @@ export const checkDeficitsDetail = async (
 
   await checkResponseStatus(
     page,
-    /api\/sclad\/needs_by_parents\/cbed\/\d+/,
+    /api\/sclad\/needs_by_parents\/detal\/\d+/,
     200
   );
 
