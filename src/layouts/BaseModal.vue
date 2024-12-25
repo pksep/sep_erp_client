@@ -74,6 +74,7 @@
 <script setup lang="ts">
 import { onBeforeMount, reactive, watchEffect } from 'vue';
 import type { IBaseModalProps } from './interfaces/interfaces';
+import { UnitsEnum } from '@/layouts/enums/enums';
 
 const emits = defineEmits(['unmount', 'response']);
 
@@ -85,7 +86,7 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
 const state = reactive({
   isDisabled: true,
   isDelete: false,
-  units: ['шт', 'л', 'кг', 'м', 'м.куб'],
+  units: Object.values(UnitsEnum),
   list: []
 });
 

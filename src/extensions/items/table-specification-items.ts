@@ -5,14 +5,14 @@ export const useSpecificationItems = ({ entity }) => [
   },
   {
     entities: entity.detal,
-    title: 'Детали (Тип Д)',
+    title: 'Детали (Тип Д)'
   },
   {
     entities: entity.pokDet,
-    title: 'Стандартные или покупные детали (Тип ПД)',
+    title: 'Стандартные или покупные детали (Тип ПД)'
   },
   {
     title: 'Расходные материалы (Тип РМ)',
-    entities: entity.material,
+    entities: entity.material
   }
 ];

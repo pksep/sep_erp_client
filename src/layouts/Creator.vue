@@ -78,14 +78,13 @@
             :key="state.obj.id"
             :change-slide="changeSlide"
           />
-          <!-- class="short-information__document" -->
         </template>
 
         <div class="editor__specification-media__dnd">
           <DragAndDrop
             title="Прикрепить документ"
             type-get-file="getfile"
-            @unmount="file_unmount"
+            @unmount="fileUnmount"
           />
         </div>
         <YButton
@@ -105,7 +104,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFilemodal"
       :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
@@ -214,19 +213,23 @@ const state = reactive({
   ...props.state
 });
 
-const defaultOptionResponsible = computed(() =>  state.getUsers.find(val => val.id === state.obj.responsible)?.login || 'Не выбран');
+const defaultOptionResponsible = computed(
+  () =>
+    state.getUsers.find(val => val.id === state.obj.responsible)?.login ||
+    'Не выбран'
+);
 
 const obj = defineModel();
 const mediaSliderRef = ref(null);
 
-const unmount_filemodal = res => {
+const unmountFilemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const file_unmount = e => {
+const fileUnmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
   for (const file of state.formData.getAll('document')) {

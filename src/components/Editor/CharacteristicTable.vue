@@ -21,10 +21,11 @@
               <YInput class="initial table-input" v-model="har.name" />
             </td>
             <td class="table-yui-kit__td" width="20%">
-              <YInput
-                class="initial table-input"
-                v-model="har.ez"
-                hide-clear-button
+              <YDropdown
+                class="characteristic__dropdown"
+                :options="state.units"
+                @change="val => (har.ez = state.units.indexOf(val) + 1)"
+                :default-option="har.ez"
               />
             </td>
             <td class="table-yui-kit__td" width="20%">
@@ -62,11 +63,13 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
+import { UnitsEnum } from '@/layouts/enums/enums';
 
 const props = defineProps<ICharacteristicTableProps>();
 
 const state = reactive({
-  characteristic: props.modelValue
+  characteristic: props.modelValue,
+  units: Object.values(UnitsEnum)
 });
 
 const addHaracteristic = () => {
@@ -153,5 +156,12 @@ table.table-yui-kit td.table-yui-kit__td {
 .characteristic__buttons {
   display: grid;
   justify-items: center;
+}
+
+.characteristic__dropdown {
+  --width: 75px;
+  & :deep(.select-list-yui-kit__list) {
+    display: grid;
+  }
 }
 </style>
