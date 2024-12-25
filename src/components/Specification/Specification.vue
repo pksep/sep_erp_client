@@ -267,8 +267,10 @@ watch(
     state.tableSpecification = props.tableSpecification;
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
-    state.listPokDet = state.tableSpecification[2]?.entities;
-    state.listMaterial = state.tableSpecification[3]?.entities;
+    state.listMaterial = [
+      { entries: state.tableSpecification[2]?.entities, instan: 2 },
+      { entries: state.tableSpecification[3]?.entities, instan: 3 }
+    ];
   }
 );
 </script>

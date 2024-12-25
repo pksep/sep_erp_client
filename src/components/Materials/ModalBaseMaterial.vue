@@ -62,14 +62,24 @@ const getListMaterial = (): Array =>
 onMounted(async () => {
   if (props.listMaterial) {
     for (const item of props.listMaterial) {
-      await materialStore.fetchGetOneMaterial({
-        id: item?.id,
-        light: true
-      });
-      if (item.instan == 2) {
-        state.pokDetList.push(item);
-      } else if (item.instan == 3) {
-        state.materialList.push(item);
+      if (item.entries) {
+        for (const el of item.entries) {
+          if (item.instan == 2) {
+            state.pokDetList.push(el);
+          } else if (item.instan == 3) {
+            state.materialList.push(el);
+          }
+        }
+      } else {
+        await materialStore.fetchGetOneMaterial({
+          id: item?.id,
+          light: true
+        });
+        if (item.instan == 2) {
+          state.pokDetList.push(item);
+        } else if (item.instan == 3) {
+          state.materialList.push(item);
+        }
       }
     }
   }

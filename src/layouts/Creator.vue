@@ -391,10 +391,10 @@ onMounted(async () => {
 
   state.tableSpecification = useSpecificationItems({
     entity: {
-      cbed: state.obj.list.cbed,
-      detal: state.obj.list.detal,
-      pokDet: state.obj.list.pokDet,
-      material: state.obj.list.material
+      cbed: state.obj.list?.cbed,
+      detal: state.obj.list?.detal,
+      pokDet: state.obj.list?.pokDet,
+      material: state.obj.list?.material
     }
   });
 });
