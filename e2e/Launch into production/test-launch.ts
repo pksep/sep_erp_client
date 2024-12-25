@@ -6,21 +6,21 @@ import {
   checkDeficits,
   checkDeficitsZerg,
   searchAndArchive
-} from './utils/functions.js';
+} from './data/functions.js';
 import { test, expect } from '@playwright/test';
 
 import {
   nameProductFromBase,
   articleProductFromBase,
   designationProductFromBase
-} from './utils/product-from-the-base.js';
+} from './data/product-from-the-base.js';
 import {
   quantityProductOrder,
   changeQuantityProductOrder,
   dateOrder,
   dateShipment,
   changeDateShipment
-} from './utils/order-details.js';
+} from './data/order-details.js';
 import {
   descendantsProduct,
   equipmentOrderChangeQuantity,
@@ -29,11 +29,11 @@ import {
   preservingDescendants,
   descendatsZergs,
   descandatsQueen
-} from './utils/array.js';
+} from './data/array.js';
 
 let orderNumber;
 
-import { placeholder, numberLaunchedProduction } from './utils/constants.js';
+import { placeholder, numberLaunchedProduction } from './data/constants.js';
 
 test.setTimeout(40000);
 

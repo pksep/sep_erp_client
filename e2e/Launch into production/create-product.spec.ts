@@ -11,7 +11,7 @@ import {
   processCbed,
   fillInputField,
   searchPlaceholder
-} from './utils/functions';
+} from './data/functions.js';
 import {
   nameProduct,
   nameDescendantsCbed1,
@@ -26,8 +26,8 @@ import {
   nameDescendatnsDetail6,
   articleProduct,
   designationProduct
-} from './utils/create-product';
-import { placeholder } from './utils/constants.js';
+} from './data/create-product.js';
+import { placeholder } from './data/constants.js';
 import {
   descendants,
   comparisonDescendants,
@@ -40,24 +40,15 @@ import {
   detailForProduct,
   cbeds,
   cbedsForProduct
-} from './utils/array.js';
+} from './data/array.js';
+
+test.use({ storageState: 'e2e/temp/.auth-state.json' });
 
 test.setTimeout(40000);
+
 test.describe.serial('Создание изделия', async () => {
-  test.beforeEach('Авторизация', async ({ page }) => {
-    await page.goto('/');
-    await checkResponseStatus(page, '/api/users/data/true', 200);
-    await page.waitForTimeout(1000);
-
-    await page.getByLabel('Пароль').fill('54321');
-    await page.getByRole('button', { name: 'Войти' }).click();
-
-    await checkMultipleResponses(page, [
-      { url: '/api/auth/login', expectedStatus: 201 },
-      { url: '/api/issue', expectedStatus: 200 },
-      { url: '/api/operation/typeoperation/static/metall', expectedStatus: 200 }
-    ]);
-
+  test.only('Создание изделия', async ({ page }) => {
+    await page.goto('/basedetals');
     await page.getByRole('list').getByText('База деталей').click();
 
     await checkMultipleResponses(page, [
@@ -68,9 +59,6 @@ test.describe.serial('Создание изделия', async () => {
     ]);
 
     await expect(page).toHaveURL('basedetals');
-  });
-
-  test.only('Создание изделия', async ({ page }) => {
     // // Создаем детали
     let counter = 1;
     // for (const detail of details) {

@@ -3,7 +3,9 @@ import {
   checkMultipleResponses,
   extractDataFromTableNew,
   extractDataFromTable,
-  extractDataFromTableNew2
+  extractDataFromTableNew2,
+  checkDeficits,
+  checkDeficitsDetail
 } from './utils/functions';
 import { expect, test } from '@playwright/test';
 
@@ -17,41 +19,17 @@ import {
   descendants,
   descendantsCbed,
   descendantsDetail,
-  descendantsOrder
+  descendantsOrder,
+  descendantsProduct
 } from './utils/array';
-import { descendantsProduct } from '../Launch into production/utils/array';
 
 test.setTimeout(40000);
-
+test.use({ storageState: 'e2e/temp/.auth-state.json' });
 test.describe.serial('Отгрузка задачи', () => {
-  test.beforeEach('Авторизация', async ({ page }) => {
-    // <span style={{color: "red"}}>TODO: Не успеваем догрузить данные и загружается только титульная без данных</span>
-    await page.goto('/');
-
-    await page.waitForResponse('/api/users/data/true', {
-      timeout: 10000
-    });
-    await page.waitForLoadState('networkidle');
-    await page.waitForSelector('#tabel');
-
-    await page.getByLabel('Пароль').fill('54321');
-    await page.getByRole('button', { name: 'Войти' }).click();
-
-    await checkResponseStatus(page, '/api/auth/login', 201);
-    await checkResponseStatus(page, '/api/issue', 200);
-    await checkResponseStatus(
-      page,
-      '/api/operation/typeoperation/static/metall',
-      200
-    );
-
-    await page.waitForLoadState('domcontentloaded');
-  });
-
   test('Сохраняем данные из созданного изделия и создаем задачу на отгрузку', async ({
     page
   }) => {
-    await page.getByRole('list').getByText('База деталей').click();
+    await page.goto('/basedetals');
 
     await checkMultipleResponses(page, [
       { url: '/api/product/pagination', expectedStatus: 201 },
@@ -90,7 +68,7 @@ test.describe.serial('Отгрузка задачи', () => {
       { url: /api\/product\/tech_by_id_product\/\d+/, expectedStatus: 200 }
     ]);
 
-    const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
+    const rows = page.locator('.tables_bf tbody tr');
     expect(await rows.count()).toBeGreaterThan(0);
 
     // await extractDataFromTableNew2(rows, descendantsCbed, descendantsDetail);
@@ -98,7 +76,7 @@ test.describe.serial('Отгрузка задачи', () => {
     // console.log(descendantsCbed);
     // console.log(descendantsDetail);
 
-    //Для проверки
+    // Для проверки
     await extractDataFromTable(rows, descendants);
 
     console.log(descendants);
@@ -188,6 +166,181 @@ test.describe.serial('Отгрузка задачи', () => {
       console.log(
         `Значение в первом массиве ${expectedQuantity} совпадает со значнение после изменения ${updatedQuantity}`
       );
+    }
+
+    // Проверка дефицитов и запуск в производство Родителя
+
+    await page.goto('/sclad');
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Продукции' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/product/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    await page.getByPlaceholder('Поиск по Изделия').fill(nameProductForOrder);
+    await page.getByPlaceholder('Поиск по Изделия').press('Enter');
+
+    await checkResponseStatus(page, '/api/product/deficits', 201);
+
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    const dateDeficit = await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+      .textContent();
+
+    expect(dateDeficit).toBe(dateShipment);
+
+    console.log(
+      `Дата плановой отгрузки со страницы дефицитов ${dateDeficit} совпадает с датой задачи на отгрузку ${dateShipment}`
+    );
+
+    await page
+      .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+      .click();
+
+    await page
+      .getByRole('button', { name: 'Запустить в производство' })
+      .click();
+
+    await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+    const modalWindow = page.locator('.content-modal-right-menu');
+
+    await modalWindow.isVisible();
+
+    const modalWindowNameProduct = await page
+      .locator(
+        '.content-modal-right-menu table tbody tr:first-child td:nth-child(3)'
+      )
+      .first();
+
+    const modalNameComparison = await modalWindowNameProduct.textContent();
+
+    expect(modalNameComparison).toBe(nameProductForOrder);
+    console.log(
+      `Название запускаемой сущности в производство ${modalNameComparison} совпадает с именем сущности созданной в задаче на отгрузку ${nameProductForOrder}`
+    );
+
+    const quantityLaunchProduct = await page
+      .locator('.content-modal-right-menu')
+      .getByRole('spinbutton')
+      .textContent();
+
+    console.log(quantityLaunchProduct);
+
+    await modalWindow.getByRole('button', { name: ' В производство ' }).click();
+
+    await checkResponseStatus(page, '/api/stock-order/', 201);
+
+    await page.getByRole('list').getByText('Склад').click();
+    await checkResponseStatus(page, '/api/roles/one/1', 200);
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Сборочных Единиц' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/cbed/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+
+    for (let i = 0; i < 2; i++) {
+      await checkDeficits(page, i, descendantsProduct);
+
+      await page
+        .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+        .click();
+
+      await page
+        .getByRole('button', { name: 'Запустить в производство' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+      const modalWindow = page.locator('.content-modal-right-menu');
+
+      await modalWindow.isVisible();
+
+      const quantityLaunchCbed = await page
+        .locator('.content-modal-right-menu')
+        .getByRole('spinbutton')
+        .textContent();
+      console.log(quantityLaunchCbed);
+
+      await modalWindow
+        .getByRole('button', { name: ' В производство ' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/', 201);
+    }
+
+    // Запуск в производство Деталей
+
+    await page.getByRole('list').getByText('Склад').click();
+
+    await checkResponseStatus(page, '/api/roles/one/1', 200);
+    await page.waitForSelector('.type-operation', { state: 'visible' });
+
+    await page
+      .locator('.type-operation', { hasText: 'Дефицит Деталей' })
+      .click();
+
+    await checkMultipleResponses(page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/detal/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+
+    for (let i = 2; i < 5; i++) {
+      await checkDeficitsDetail(page, i, descendantsProduct);
+
+      await page
+        .locator('.scroll-table table tbody .td-row > td:nth-child(2)')
+        .click();
+
+      await page
+        .getByRole('button', { name: 'Запустить в производство' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/count/', 200);
+
+      const modalWindow = page.locator('.content-modal-right-menu');
+
+      await modalWindow.isVisible();
+
+      await page
+        .locator('.content-modal-right-menu')
+        .getByRole('spinbutton')
+        .fill(numberLaunchedProduction);
+
+      await modalWindow
+        .getByRole('button', { name: ' В производство ' })
+        .click();
+
+      await checkResponseStatus(page, '/api/stock-order/', 201);
     }
   });
 });
