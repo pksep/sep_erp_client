@@ -203,11 +203,7 @@ const state = reactive({
   ...props.state
 });
 
-const defaultOptionResponsible = computed(() => {
-  return state.obj.responsible
-    ? state.getUsers.find(val => val.id === state.obj.responsible)?.login
-    : 'Не выбран';
-});
+const defaultOptionResponsible = computed(() =>  state.getUsers.find(val => val.id === state.obj.responsible)?.login || 'Не выбран');
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
