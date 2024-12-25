@@ -3,6 +3,7 @@
   <Creator
     v-else
     title="Редактирование сборочной единицы"
+    v-model="state.obj"
     :is="EditorsEnum.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -27,11 +28,6 @@ const state = reactive({
   obj: {},
   dataMedia: [],
   getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
-  materialList: [],
-  listPokDet: [],
-  listDetal: [],
-  listCbed: [],
-  documentsData: [],
   techProcesses: {}
 });
 
@@ -41,18 +37,22 @@ const cbedStore = useCbedStore();
 
 const updateForEdit = async () => {
   state.obj = {
+    id: state.getOneSelectCbEd.id,
     name: state.getOneSelectCbEd.name,
     designation: state.getOneSelectCbEd.designation,
     responsible: state.getOneSelectCbEd.responsibleId,
     description: state.getOneSelectCbEd.description,
     parametrs: state.getOneSelectCbEd.parametrs,
     characteristic: state.getOneSelectCbEd.characteristic,
-    attention: state.getOneSelectCbEd.attention
+    attention: state.getOneSelectCbEd.attention,
+    list: {
+      cbed: state.getOneSelectCbEd.listCbed,
+      detal: state.getOneSelectCbEd.listDetal,
+      pokDet: state.getOneSelectCbEd.listPokDet,
+      material: state.getOneSelectCbEd.materialList
+    },
+    documents: state.getOneSelectCbEd.documents
   };
-  state.materialList = state.getOneSelectCbEd.materialList;
-  state.listPokDet = state.getOneSelectCbEd.listPokDet;
-  state.listDetal = state.getOneSelectCbEd.listDetal;
-  state.listCbed = state.getOneSelectCbEd.listCbed;
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;

@@ -34,11 +34,7 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox
-                size="big"
-                v-model="state.obj.attention"
-                :checked="state.obj.attention"
-              />
+              <YCheckbox size="medium" v-model="state.obj.attention" />
             </div>
           </div>
         </div>
@@ -75,6 +71,16 @@
       </div>
       <div class="editor__specification-media">
         <h3 class="editor__specification-headings">Медиа файлы</h3>
+        <template v-if="state.obj.documents?.length">
+          <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
+          <TableDocument
+            :documents="state.obj.documents"
+            :key="state.obj.id"
+            :change-slide="changeSlide"
+          />
+          <!-- class="short-information__document" -->
+        </template>
+
         <div class="editor__specification-media__dnd">
           <DragAndDrop
             title="Прикрепить документ"
@@ -106,22 +112,24 @@
   </main>
 </template>
 <script setup lang="ts">
+import { onMounted, ref, reactive, computed, watch } from 'vue';
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
-import Specification from '@/components/Specification/Specification';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { sha256 } from 'js-sha256';
+import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
-import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
 import DragAndDrop from '@/UI/DragDropFile';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument';
+import Specification from '@/components/Specification/Specification';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 
@@ -137,6 +145,7 @@ const props = withDefaults(defineProps<ICreatorProps>(), {
 
 const state = reactive({
   obj: {
+    attention: false,
     designation: '',
     name: '',
     responsible: 0,
@@ -147,16 +156,18 @@ const state = reactive({
     characteristic: [
       { name: 'Масса детали', ez: 'кг', znach: 0, disabled: true }
     ],
-    attention: false
+    list: {
+      material: [],
+      detal: [],
+      pokDet: [],
+      cbed: []
+    }
   },
   docFiles: [],
   formData: null,
   modalMaterialKey: random(10, 999),
   modalMaterialIsShow: false,
-  materialList: [],
-  listPokDet: [],
-  listDetal: [],
-  listCbed: [],
+  defaultOptionResponsible: 'Не выбран',
   informationButtons: [
     {
       text: 'Технологический процесс'
@@ -204,6 +215,9 @@ const state = reactive({
 });
 
 const defaultOptionResponsible = computed(() =>  state.getUsers.find(val => val.id === state.obj.responsible)?.login || 'Не выбран');
+
+const obj = defineModel();
+const mediaSliderRef = ref(null);
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
@@ -256,26 +270,26 @@ const checkDesignationUniq = async () => {
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
     case 'cbed':
-      state.listCbed = responseObj.data;
+      state.obj.list.cbed = responseObj.data;
       break;
     case 'detal':
-      state.listDetal = responseObj.data;
+      state.obj.list.detal = responseObj.data;
       break;
     case 'pokDetal':
-      state.listPokDet = responseObj.data;
+      state.obj.list.pokDet = responseObj.data;
       break;
     case 'material':
-      state.materialList = responseObj.data;
+      state.obj.list.material = responseObj.data;
       break;
     default:
       break;
   }
   state.tableSpecification = useSpecificationItems({
     entity: {
-      cbed: state.listCbed,
-      detal: state.listDetal,
-      pokDet: state.listPokDet,
-      material: state.materialList
+      cbed: state.obj.list.cbed,
+      detal: state.obj.list.detal,
+      pokDet: state.obj.list.pokDet,
+      material: state.obj.list.material
     }
   });
 };
@@ -313,18 +327,13 @@ const saveCbed = async () => {
   );
   state.formData.append('attention', state.obj.attention);
 
-  if (state.listDetal.length)
-    state.formData.append('listDetal', JSON.stringify(state.listDetal));
-  if (state.listCbed.length)
-    state.formData.append('listCbed', JSON.stringify(state.listCbed));
-
-  if (state.listPokDet.length) {
-    state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
-  }
-
-  if (state.materialList.length) {
-    state.formData.append('materialList', JSON.stringify(state.materialList));
-  }
+  state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
+  state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
+  state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+  state.formData.append(
+    'materialList',
+    JSON.stringify(state.obj.list.material)
+  );
 
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
@@ -351,6 +360,27 @@ const addFileModal = () => {
   state.showModalFile = true;
 };
 
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
+
+watch(
+  () => obj.value,
+  () => {
+    state.obj = obj.value;
+    state.defaultOptionResponsible =
+      state.getUsers[state.obj.responsible].login;
+    state.tableSpecification = useSpecificationItems({
+      entity: {
+        cbed: state.obj.list.cbed,
+        detal: state.obj.list.detal,
+        pokDet: state.obj.list.pokDet,
+        material: state.obj.list.material
+      }
+    });
+  }
+);
+
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
@@ -358,10 +388,10 @@ onMounted(async () => {
 
   state.tableSpecification = useSpecificationItems({
     entity: {
-      cbed: state.listCbed,
-      detal: state.listDetal,
-      pokDet: state.listPokDet,
-      material: state.materialList
+      cbed: state.obj.list.cbed,
+      detal: state.obj.list.detal,
+      pokDet: state.obj.list.pokDet,
+      material: state.obj.list.material
     }
   });
 });
