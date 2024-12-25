@@ -8,3 +8,9 @@ export enum EditorsEnum {
   provider = 'provider',
   inventary = 'inventary'
 }
+
+export enum ActionsEnum {
+  create = 'create',
+  update = 'update',
+  copy = 'copy',
+}

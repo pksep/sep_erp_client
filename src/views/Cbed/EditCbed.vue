@@ -1,26 +1,38 @@
 <template>
+  <Loader v-if="state.loader" />
   <Creator
+    v-else
     title="Редактирование сборочной единицы"
-    v-model="state.obj"
-    :loader="state.loader"
     :is="EditorsEnum.cbed"
+    :action="
+      route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
+    "
+    :state="state"
   />
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import Creator from '@/layouts/Creator';
-import { EditorsEnum } from '@/layouts/enums/enums';
+import { ActionsEnum, EditorsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
-import { useRouter, useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
+  id: null,
   loader: false,
   obj: {},
   dataMedia: [],
-  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd)
+  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
+  materialList: [],
+  listPokDet: [],
+  listDetal: [],
+  listCbed: [],
+  documentsData: [],
+  techProcesses: {}
 });
 
 const router = useRouter();

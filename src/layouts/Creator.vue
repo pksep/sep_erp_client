@@ -24,7 +24,7 @@
             <YSelectFilter
               class="editor__information-responsible"
               :options="unwrapTitle(state.getUsers)"
-              :default-option="state.defaultOptionResponsible"
+              :default-option="defaultOptionResponsible"
               title="Отвественный:"
               @change="filterUsers"
             />
@@ -34,7 +34,11 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" v-model="state.attention" />
+              <YCheckbox
+                size="big"
+                v-model="state.obj.attention"
+                :checked="state.obj.attention"
+              />
             </div>
           </div>
         </div>
@@ -107,8 +111,8 @@ import { showMessage } from '@/utils/';
 import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive, computed, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, reactive } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
@@ -119,13 +123,17 @@ import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
 import DragAndDrop from '@/UI/DragDropFile';
 import type { ICreatorProps } from './interfaces/interfaces';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
-const props = withDefaults(defineProps<ICreatorProps>(), {});
+const props = withDefaults(defineProps<ICreatorProps>(), {
+  state: {}
+});
 
 const state = reactive({
   obj: {
@@ -138,9 +146,9 @@ const state = reactive({
     ],
     characteristic: [
       { name: 'Масса детали', ez: 'кг', znach: 0, disabled: true }
-    ]
+    ],
+    attention: false
   },
-  attention: false,
   docFiles: [],
   formData: null,
   modalMaterialKey: random(10, 999),
@@ -149,7 +157,6 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
-  defaultOptionResponsible: 'Не выбран',
   informationButtons: [
     {
       text: 'Технологический процесс'
@@ -192,10 +199,15 @@ const state = reactive({
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   ),
   tableSpecification: null,
-  instanMaterial: 1
+  instanMaterial: 1,
+  ...props.state
 });
 
-const obj = defineModel();
+const defaultOptionResponsible = computed(() => {
+  return state.obj.responsible
+    ? state.getUsers.find(val => val.id === state.obj.responsible)?.login
+    : 'Не выбран';
+});
 
 const unmount_filemodal = res => {
   if (res) state.documentsData = res;
@@ -236,7 +248,11 @@ const checkDesignationUniq = async () => {
     state.hashObjet[hash] = result;
     state.loader = false;
   }
-  if (state.idWithThisDesignation) {
+  if (
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
+    state.idWithThisDesignation
+  ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
@@ -268,9 +284,8 @@ const responseList = (responseObj): void => {
   });
 };
 
-const filterUsers = (): void => {
-  state.obj.responsible = state.getUsers.find(item => item.initial).id;
-  state.defaultOptionResponsible = 'Не выбран';
+const filterUsers = (val: string): void => {
+  state.obj.responsible = state.getUsers.find(item => item.initial === val).id;
 };
 
 const saveCbed = async () => {
@@ -281,12 +296,16 @@ const saveCbed = async () => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  if (state.idWithThisDesignation) {
+  if (
+    state.idWithThisDesignation &&
+    (Number(route.params.id) !== state.idWithThisDesignation ||
+      props.action === ActionsEnum.copy)
+  ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-  if (!state.formData) state.formData = new FormData();
 
-  state.formData.append('techProcessID', null);
+  state.formData = new FormData();
+  state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
@@ -296,7 +315,7 @@ const saveCbed = async () => {
     'characteristic',
     JSON.stringify(state.obj.characteristic)
   );
-  state.formData.append('attention', state.attention);
+  state.formData.append('attention', state.obj.attention);
 
   if (state.listDetal.length)
     state.formData.append('listDetal', JSON.stringify(state.listDetal));
@@ -314,36 +333,27 @@ const saveCbed = async () => {
   const files = state.documentsData.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
-  showMessage('', 'Сборочная единица успешно создана', 's');
+  if (props.action === ActionsEnum.update) {
+    state.formData.append('id', route.params.id);
+    await cbedStore.updateCbed(state.formData);
+    showMessage('', 'Сборочная единица усешно Обновлена.', 's');
+  } else {
+    showMessage('', 'Сборочная единица усешно Создана.', 's');
+    const res = await cbedStore.createNewCbEd(state.formData);
 
-  const res = await cbedStore.createNewCbEd(state.formData);
-  setTimeout(() => {
-    router.push({
-      path: `/cbed/edit/false/${res.id}`
-    });
-  }, 3000);
+    setTimeout(() => {
+      router.push({
+        path: `/cbed/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
+  state.formData = null;
 };
 
 const addFileModal = () => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
 };
-
-watch(
-  () => obj.value,
-  () => {
-    state.obj = obj.value;
-    state.defaultOptionResponsible =
-      state.getUsers[state.obj.responsible].login;
-  }
-);
-
-/*
-   {
-      key: state.getUsers[val].login,
-      value: state.getUsers[val].initial
-    };
-    */
 
 onMounted(async () => {
   state.loader = true;
@@ -402,6 +412,7 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+
   & > div {
     min-height: 60vh;
   }
@@ -423,6 +434,7 @@ onMounted(async () => {
 .editor__specification-media__btn {
   justify-self: end;
 }
+
 .editor__specification-media__dnd {
   height: 64px;
   background: #f8f9fd !important;
@@ -498,9 +510,11 @@ onMounted(async () => {
 .editor__information-responsible {
   --width: 225px;
   grid-area: a;
+
   & :deep(.filter__options) {
     max-height: 250px;
   }
+
   & :deep(.filter__options) {
     width: initial;
   }
