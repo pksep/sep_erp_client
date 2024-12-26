@@ -208,7 +208,6 @@ onBeforeMount(async () => {
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
   gap: 20px;
-  margin: 30px;
 }
 
 .table-yui-kit__border {
