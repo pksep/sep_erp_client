@@ -1,8 +1,8 @@
 type featureFlagsType = {
   flags: {
-    saveToExcel: boolean
-  }
-}
+    saveToExcel: boolean;
+  };
+};
 
 export const useFeatureFlags = (): featureFlagsType => {
   const flags = {

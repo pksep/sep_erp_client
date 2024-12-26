@@ -1,7 +1,7 @@
 const parentElement = (e: Event): HTMLElement =>
   (e.target as HTMLElement).parentElement;
 
-export const useAccessories = ({ entries, functions }) => [
+export const useAccessories = ({ entries, functions }): any => [
   {
     name: 'Изделие',
     entries: entries.products,

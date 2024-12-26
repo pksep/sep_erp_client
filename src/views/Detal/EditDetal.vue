@@ -30,7 +30,7 @@
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount-material ="unmountMaterial "
+              @unmount-material="unmountMaterial"
               :instanMaterial="3"
               :getOneMaterial="false"
               :allMaterial="state.materialList"
@@ -217,7 +217,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IEditDetalProps } from '@/views/Detal/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
@@ -306,7 +306,7 @@ watch(
   }
 );
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -340,7 +340,7 @@ const file_unmount = e => {
   }
 };
 
-const unmountMaterial  = mat => {
+const unmountMaterial = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 

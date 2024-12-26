@@ -376,7 +376,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelDocuments } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import {
   eSelectSpan,
@@ -504,7 +504,7 @@ const file_unmount = e => {
   }
 };
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) res.forEach(doc => state.documents.push(doc));
 };
 

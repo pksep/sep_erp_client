@@ -44,7 +44,7 @@
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
                 v-if="state.modalMaterialIsShow"
-                @unmount-material ="unmountMaterial "
+                @unmount-material="unmountMaterial"
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
@@ -310,7 +310,7 @@ import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import { isThisExclusionDesignation, ModelDetal, ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -391,14 +391,14 @@ const file_unmount = e => {
   }
 };
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const unmountMaterial  = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
@@ -476,7 +476,7 @@ const saveProduct = async () => {
   }, 3000);
 };
 
-const responsDetal = detal => {
+const responsDetal = (detal: ModelDetal): void => {
   state.listDetal = detal;
 };
 

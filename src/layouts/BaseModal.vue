@@ -83,12 +83,12 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
   openModal: false
 });
 
-interface IStateType{
-  isDisabled: boolean,
-  isDelete: boolean,
-  units: UnitsEnum[],
+interface IStateType {
+  isDisabled: boolean;
+  isDelete: boolean;
+  units: UnitsEnum[];
   list: IListType[];
-  openModal: boolean
+  openModal: boolean;
 }
 
 const state = reactive<IStateType>({

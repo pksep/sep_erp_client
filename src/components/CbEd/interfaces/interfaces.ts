@@ -1,7 +1,7 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
 
-export interface IListCbedType extends IListType{}
+export interface IListCbedType extends IListType {}
 
 export interface IModalBaseCbedProps {
   getListCbed?: boolean;

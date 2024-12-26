@@ -29,7 +29,7 @@
           <ModalBaseMaterial
             :key="state.modalMaterialKey"
             v-if="state.modalMaterialIsShow"
-            @unmount-material ="unmountMaterial "
+            @unmount-material="unmountMaterial"
             :instanMaterial="3"
             :getOneMaterial="false"
             :allMaterial="state.materialList"
@@ -174,7 +174,7 @@ import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import { isThisExclusionDesignation, ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
@@ -241,7 +241,7 @@ const tableDetalSpecification = [
 
 const setDocs = doc => doc;
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -275,7 +275,7 @@ const file_unmount = e => {
   }
 };
 
-const unmountMaterial  = mat => {
+const unmountMaterial = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 

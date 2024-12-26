@@ -215,7 +215,7 @@
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
       v-if="state.modalMaterialIsShow"
-      @unmount-material ="unmountMaterial "
+      @unmount-material="unmountMaterial"
       :instanMaterial="3"
       :getOneMaterial="false"
       :matLightList="true"
@@ -264,6 +264,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { showMessage } from '@/utils';
 import { sha256 } from 'js-sha256';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 const router = useRouter();
@@ -326,7 +327,7 @@ const unmount = data => {
   state.obj.contact.push({ ...data });
 };
 
-const unmountMaterial  = res => {
+const unmountMaterial = res => {
   if (res.materialList) {
     state.obj.materials = res.materialList.map(
       currentMaterial => currentMaterial.id
@@ -494,7 +495,7 @@ const addEquipment = () => {
   state.eqKey = random(10, 999);
 };
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.obj.documents = res;
   state.obj.documents.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })

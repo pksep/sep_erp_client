@@ -1,7 +1,7 @@
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { IListType } from '@/layouts/interfaces/interfaces';
 
-export interface IListDetalType extends IListType{}
+export interface IListDetalType extends IListType {}
 
 export interface IHaracteristicZagProps {
   parent: any;

@@ -181,6 +181,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useInstrumentStore } from '@/stores/instrument';
 import { sha256 } from 'js-sha256';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const instrumentStore = useInstrumentStore();
 const route = useRoute();
@@ -233,7 +234,7 @@ const setDocs = data => {
   console.log(data);
 };
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.arrFileGet = res;
   state.arrFileGet.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })

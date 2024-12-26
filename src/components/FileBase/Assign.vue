@@ -68,7 +68,7 @@
   <ModalBaseMaterial
     :key="state.generateKeyBFMaterial"
     v-if="state.showBFMaterial"
-    @unmount-material ="responsMaterials"
+    @unmount-material="responsMaterials"
     :getOneMaterial="true"
   />
   <ModalListProvider
@@ -120,6 +120,15 @@ import { useUsersStore } from '@/stores/users';
 import { useProvidersStore } from '@/stores/providers';
 import { useBuyerStore } from '@/stores/buyer';
 import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
+import {
+  ModelBuyer,
+  ModelCbed,
+  ModelDetal,
+  ModelEquipment,
+  ModelInstrument, ModelInventary,
+  ModelProduct,
+  ModelProviders, ModelUser
+} from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
@@ -211,13 +220,13 @@ const addingFileToInventary = () => {
   state.generateKeyBFInventary = random(1, 999);
   state.showBFInventary = true;
 };
-const addingFileToUser = () => {
+const addingFileToUser = (): void => {
   state.generateKeyBFUser = random(1, 999);
   state.showBFUser = true;
 };
 
-const responsDetal = detal => {
-  if (!detal || !props.itemFiles.id) return 0;
+const responsDetal = (detal: ModelDetal): void => {
+  if (!detal || !props.itemFiles.id) return;
   filesStore
     .setDetalForFile({
       id_detal: detal.id,
@@ -226,8 +235,8 @@ const responsDetal = detal => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsCbed = cbed => {
-  if (!cbed || !props.itemFiles.id) return 0;
+const responsCbed = (cbed: ModelCbed): void => {
+  if (!cbed || !props.itemFiles.id) return;
   cbedStore
     .attachFileToCbed({
       cbed_id: cbed.id,
@@ -236,8 +245,8 @@ const responsCbed = cbed => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsProduct = product => {
-  if (!product || !props.itemFiles.id) return 0;
+const responsProduct = (product: ModelProduct): void => {
+  if (!product || !props.itemFiles.id) return;
   productStore
     .attachFileToProduct({
       product_id: product.id,
@@ -246,8 +255,8 @@ const responsProduct = product => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsEquipment = eq => {
-  if (!eq || !props.itemFiles.id) return 0;
+const responsEquipment = (eq: ModelEquipment): void => {
+  if (!eq || !props.itemFiles.id) return;
   equipmentStore
     .attachFileToEquipment({
       eq_id: eq.id,
@@ -256,8 +265,8 @@ const responsEquipment = eq => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsTools = tools => {
-  if (!tools || !props.itemFiles.id) return 0;
+const responsTools = (tools: ModelInstrument): void => {
+  if (!tools || !props.itemFiles.id) return;
   instrumentStore
     .attachFileToInstrument({
       instr_id: tools.id,
@@ -266,8 +275,8 @@ const responsTools = tools => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsMaterials = mat => {
-  if (!mat.material || !props.itemFiles.id) return 0;
+const responsMaterials = (mat): void => {
+  if (!mat.material || !props.itemFiles.id) return;
   materialStore
     .attachFileToMaterial({
       mat_id: mat.material.id,
@@ -276,8 +285,8 @@ const responsMaterials = mat => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsProvider = provider => {
-  if (!provider || !props.itemFiles.id) return 0;
+const responsProvider = (provider: ModelProviders): void => {
+  if (!provider || !props.itemFiles.id) return;
   providerStore
     .attachFileToProvider({
       provider_id: provider.id,
@@ -286,8 +295,8 @@ const responsProvider = provider => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsBuyer = buyer => {
-  if (!buyer || !props.itemFiles.id) return 0;
+const responsBuyer = (buyer: ModelBuyer): void => {
+  if (!buyer || !props.itemFiles.id) return;
   buyerStore
     .attachFileToBuyer({
       buyer_id: buyer.id,
@@ -296,8 +305,8 @@ const responsBuyer = buyer => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsInventary = inventary => {
-  if (!inventary || !props.itemFiles.id) return 0;
+const responsInventary = (inventary: ModelInventary): void => {
+  if (!inventary || !props.itemFiles.id) return;
   inventaryStore
     .attachFileToInventary({
       inventary_id: inventary.id,
@@ -306,8 +315,8 @@ const responsInventary = inventary => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsUser = user => {
-  if (!user || !props.itemFiles.id) return 0;
+const responsUser = (user: ModelUser): void => {
+  if (!user || !props.itemFiles.id) return;
   usersStore
     .attachFileToUser({
       user_id: user.id,

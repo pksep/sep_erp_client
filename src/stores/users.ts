@@ -2,9 +2,8 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   DeleteFileFromUserDto,
-  GetUsersDto,
+  GetUsersDto, ModelUser,
   UpCreateUserDto,
-  UserType
 } from '@sep-erp-server/zod-shared';
 
 export const useUsersStore = defineStore('users', {
@@ -159,7 +158,7 @@ export const useUsersStore = defineStore('users', {
         body: JSON.stringify({ ...data })
       });
     },
-    async getUserById(id: number): Promise<UserType | boolean> {
+    async getUserById(id: number): Promise<ModelUser | boolean> {
       const res = await Req(`api/users/${id}`);
       if (!res.ok) return false;
 

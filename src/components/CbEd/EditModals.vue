@@ -53,5 +53,4 @@ const ModalDetal = defineAsyncComponent(
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed')
 );
-
 </script>

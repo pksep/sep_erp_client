@@ -1,7 +1,7 @@
-type specificationItemsType={
-  entities: any[],
-  title: string
-}
+type specificationItemsType = {
+  entities: any[];
+  title: string;
+};
 
 export const useSpecificationItems = ({ entity }): specificationItemsType[] => [
   {

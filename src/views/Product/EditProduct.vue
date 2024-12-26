@@ -42,7 +42,7 @@
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
                 v-if="state.modalMaterialIsShow"
-                @unmount-material ="unmountMaterial "
+                @unmount-material="unmountMaterial"
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
@@ -340,7 +340,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType, ModelDetal, ModelDocuments } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
@@ -463,7 +463,7 @@ const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
   await saveProduct();
 };
 
-const unmountFileModal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -485,7 +485,7 @@ const file_unmount = e => {
   }
 };
 
-const unmountMaterial  = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) {
     state.listPokDet = mat.materialList;
   }
@@ -591,7 +591,7 @@ const saveProduct = async () => {
   }, 1000);
 };
 
-const responsDetal = detal => {
+const responsDetal = (detal: ModelDetal): void => {
   if (!state.isSpecificationChanged) {
     state.isSpecificationChanged = !isListsEquial(
       state.listDetalInitial,

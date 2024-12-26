@@ -189,6 +189,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -348,7 +349,8 @@ const exit = () => {
   router.push('/baseequipment');
   navigationStore.delitPathNavigate(route.path);
 };
-const unmountFileModal = res => {
+
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.docFiles = res;
 
   state.docFiles.forEach(file =>

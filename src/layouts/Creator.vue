@@ -32,7 +32,7 @@
               <label
                 class="editor__information-attention__label"
                 for="attention"
-              >Выделить в поиске
+                >Выделить в поиске
               </label>
               <YCheckbox size="medium" v-model="state.obj.attention" />
             </div>
@@ -117,7 +117,10 @@ import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute, useRouter } from 'vue-router';
 import { sha256 } from 'js-sha256';
-import { ActionObjectTypes, isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  isThisExclusionDesignation, ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
@@ -227,7 +230,7 @@ const unmountFileModal = (res): void => {
   );
 };
 
-const fileUnmount = (res): void =>
+const fileUnmount = (res: ModelDocuments): void =>
   res?.files.map(file => state.obj.documents.push(file));
 
 const unwrapTitle = (objectItems: UserType[]): OptionsObject[] =>
