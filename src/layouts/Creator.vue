@@ -166,7 +166,6 @@ const state = reactive({
   formData: null,
   modalMaterialKey: random(10, 999),
   modalMaterialIsShow: false,
-  defaultOptionResponsible: 'Не выбран',
   informationButtons: [
     {
       text: 'Технологический процесс'
@@ -213,11 +212,7 @@ const state = reactive({
   ...props.state
 });
 
-const defaultOptionResponsible = computed(
-  () =>
-    state.getUsers.find(val => val.id === state.obj.responsible)?.login ||
-    'Не выбран'
-);
+const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
 const mediaSliderRef = ref(null);
@@ -298,7 +293,7 @@ const responseList = (responseObj): void => {
 };
 
 const filterUsers = (val: string): void => {
-  state.obj.responsible = state.getUsers.find(item => item.initial === val).id;
+  state.obj.responsible = state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
 const saveCbed = async () => {
@@ -371,8 +366,6 @@ watch(
   () => obj.value,
   () => {
     state.obj = obj.value;
-    state.defaultOptionResponsible =
-      state.getUsers[state.obj.responsible].login;
     state.tableSpecification = useSpecificationItems({
       entity: {
         cbed: state.obj.list.cbed,
@@ -387,6 +380,7 @@ watch(
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  defaultOptionResponsible.value = state.getUsers.find(val => val.id === state.obj.responsible)?.login;
   state.loader = false;
 
   state.tableSpecification = useSpecificationItems({
