@@ -282,7 +282,6 @@
               class="td-row"
               npo-copy
               :rowspan="tdRowspan(ass)"
-              npo-copy
               @click="openObject(ass.entity, ass.type_izd)"
             >
               {{ ass.entity.name }}
@@ -412,7 +411,7 @@
               />
             </td>
             <!-- Дата исполнения -->
-            <td id="th16" class="center hover" @click="updateMark(ass)">
+            <td id="th16" class="center hover" @click="updateMark(ass, mark)">
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
@@ -435,6 +434,7 @@
       v-if="state.selectMarkId"
       :key="state.markUpdateKey"
       :update="true"
+      :max-by-complect="state.maxByComplect"
       :mark-id="state.selectMarkId"
       @unmount="unmountMarksUpdate"
     />
@@ -468,7 +468,7 @@
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
-      :assembleId="state.assembleProps.id"
+      :assemble-id="state.assembleProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -484,6 +484,7 @@ import ModalMark from '@/components/Sclad/ModalMark';
 import { handleScroll } from '@/utils/pagination';
 import {
   EntityTypes,
+  ModelMarks,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -684,33 +685,37 @@ const returnShipmentsDateModal = ass => {
   state.idForSchipment = ass.entity.id;
 };
 
-const addMark = ass => {
+const addMark = (ass): void => {
   if (props.type_operation_id === `26`)
     return showMessage(
       '',
       'Вы не можете обновить вручную данную операцию',
       'w'
     );
+
+  const createdCount = ass.current.marks.reduce((prev, current) => {
+    prev += moreMinusNum(current.kol - current.quantity_shipped);
+  }, 0);
+
+  if (createdCount >= ass.maxCreateByComplect)
+    return showMessage('', 'Вы не можете добавить отметки о выполнении', 'w');
+
   state.operationId = ass.current.id;
   state.maxByComplect = ass.maxCreateByComplect;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };
 
-// const updateMark = ass => {
-//   if (props.type_operation_id === `26`)
-//     return showMessage(
-//       '',
-//       'Вы не можете обновить вручную данную операцию',
-//       'w'
-//     );
-//   state.operationId = ass.current.id;
-//   state.maxByComplect = ass.maxCreateByComplect;
-//   state.assembleId = ass.id;
-//   state.markKey = random(1, 999);
-// };
+const updateMark = (ass, mark: ModelMarks): void => {
+  if (props.type_operation_id === `26`)
+    return showMessage(
+      '',
+      'Вы не можете обновить вручную данную операцию',
+      'w'
+    );
 
-const updateMark = mark => {
+  state.operationId = ass.current.id;
+  state.maxByComplect = ass.maxCreateByComplect;
   state.selectMarkId = mark.id;
   state.markUpdateKey = random(1, 999);
 };
