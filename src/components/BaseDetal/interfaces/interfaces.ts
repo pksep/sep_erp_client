@@ -1,12 +1,7 @@
 import { IzdType } from '@sep-erp-server/zod-shared';
+import { IListType } from '@/layouts/interfaces/interfaces';
 
-export interface listDetalType {
-  id: number;
-  name: string;
-  units: number;
-  designation: string;
-  quantity: number;
-}
+export interface IListDetalType extends IListType{}
 
 export interface IHaracteristicZagProps {
   parent: any;
@@ -32,12 +27,12 @@ export interface IModalTechProcessProps {
 
 export interface IModalBaseDetalProps {
   getListDetal?: boolean;
-  listDetal?: listDetalType[];
+  listDetal?: IListDetalType[];
   get_one?: boolean;
 }
 
 export interface ITableDetalProps {
-  listDetal?: listDetalType[];
+  listDetal?: IListDetalType[];
   filterParams?: IFilterBaseDetal;
 }
 

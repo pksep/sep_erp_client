@@ -60,6 +60,7 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
 import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import { IListType } from '@/layouts/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -114,7 +115,7 @@ const infoModalProduct = product => {
   state.parametrs.productKey = random(1, 999);
 };
 
-const response = (list: Array): void => {
+const response = (list: IListType[]): void => {
   emits('responsDetal', list);
 };
 

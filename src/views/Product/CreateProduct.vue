@@ -500,15 +500,15 @@ const responsDetal = detal => {
   state.listDetal = detal;
 };
 
-const addHaracteristic = () => {
+const addHaracteristic = (): void => {
   state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
 };
 
-const addParametrs = () => {
+const addParametrs = (): void => {
   state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
-const removeHaracteristic = () => {
+const removeHaracteristic = (): void => {
   if (state.selectHaracteristic.inx < 2) return false;
   if (state.selectHaracteristic) {
     state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);

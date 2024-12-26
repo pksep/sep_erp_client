@@ -608,34 +608,6 @@ const saveProduct = async () => {
   }, 1000);
 };
 
-/*
-const changeSelected = () => {
-  switch (Number(state.select_model)) {
-    case 2:
-      state.showCbed = true;
-      state.generateKeyCbed = random(1, 999);
-      break;
-    case 3:
-      state.showBFM = true;
-      state.generateKeyBFM = random(1, 999);
-      break;
-    case 4:
-      state.instanMaterial = 2;
-      state.listMaterials = state.listPokDet;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-    case 5:
-      state.instanMaterial = 3;
-      state.listMaterials = state.materialList;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-  }
-  state.select_model = 1;
-};
-*/
-
 const responsDetal = detal => {
   if (!state.isSpecificationChanged) {
     state.isSpecificationChanged = !isListsEquial(

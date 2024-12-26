@@ -73,7 +73,7 @@
 </template>
 <script setup lang="ts">
 import { onBeforeMount, reactive, watchEffect } from 'vue';
-import type { IBaseModalProps } from './interfaces/interfaces';
+import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@/layouts/enums/enums';
 
 const emits = defineEmits(['unmount', 'response']);
@@ -83,17 +83,25 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
   openModal: false
 });
 
-const state = reactive({
+interface IStateType{
+  isDisabled: boolean,
+  isDelete: boolean,
+  units: UnitsEnum[],
+  list: IListType[];
+  openModal: boolean
+}
+
+const state = reactive<IStateType>({
   isDisabled: true,
   isDelete: false,
   units: Object.values(UnitsEnum),
-  list: []
+  list: [],
+  openModal: props.openModal
 });
 
 const selected = defineModel();
 
 const respons = () => {
-  console.log(selected, 'selected');
   if (!selected.value) return 0;
   const add = !state.list.some(item => item.id === selected.value.id);
 

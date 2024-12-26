@@ -60,7 +60,7 @@
       <Specification
         :table-specification="state.tableSpecification"
         type-izd="cbed"
-        @respons-list="responseList"
+        @unmount-response-list="responseList"
       />
       <div class="editor__characteristic">
         <CharacteristicTable

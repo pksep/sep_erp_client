@@ -117,6 +117,7 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -124,7 +125,7 @@ const props = withDefaults(defineProps<ISpecificationProps>(), {
   title: 'Спецификация'
 });
 
-const emits = defineEmits(['responsList']);
+const emits = defineEmits(['unmountResponseList']);
 
 const refTableSpecification = ref(null);
 
@@ -208,16 +209,16 @@ const createMaterial = (id: number): void => {
 
 const responsCbed = (res): void => {
   state.listCbed = res;
-  emits('responsList', {
-    type: 'cbed',
+  emits('unmountResponseList', {
+    type: ActionObjectTypes.cbed,
     data: res
   });
 };
 
 const responsDetal = (detal): void => {
   state.listDetal = detal;
-  emits('responsList', {
-    type: 'detal',
+  emits('unmountResponseList', {
+    type: ActionObjectTypes.detal,
     data: detal
   });
 };
@@ -228,8 +229,8 @@ const unmountMaterial = (mat): void => {
     instan: state.instanMaterial
   }));
 
-  emits('responsList', {
-    type: state.instanMaterial == 2 ? 'pokDetal' : 'material',
+  emits('unmountResponseList', {
+    type: state.instanMaterial == 2 ? 'pokDetal' : ActionObjectTypes.material,
     data: mat
   });
 };

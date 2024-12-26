@@ -1,6 +1,4 @@
 import { EditorsEnum } from './enums/enums';
-import type { listDetalType } from '@/components/BaseDetal/interfaces/interfaces';
-import type { listCbedType } from '@/components/CbEd/interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 
 export interface ICreatorProps {
@@ -10,9 +8,17 @@ export interface ICreatorProps {
   action: ActionsEnum;
 }
 
+export interface IListType {
+  id: number;
+  name: string;
+  units: number;
+  designation: string;
+  quantity: number;
+}
+
 export interface IBaseModalProps {
   openModal?: boolean;
-  list?: listDetalType | listCbedType[] | any[];
+  list?: IListType[];
   isDisabled?: boolean;
   title: string;
 }
