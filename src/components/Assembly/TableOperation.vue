@@ -274,12 +274,13 @@
                 alt=""
               />
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th3">
+            <td :rowspan="tdRowspan(ass)" id="th3" npo-copy>
               {{ ass.entity.designation }}
             </td>
             <td
               id="th4"
               class="td-row"
+              npo-copy
               :rowspan="tdRowspan(ass)"
               @click="openObject(ass.entity, ass.type_izd)"
             >
@@ -390,7 +391,11 @@
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
-          <tr v-for="mark of ass?.current?.marks" :key="mark.id">
+          <tr
+            v-for="mark of ass?.current?.marks"
+            :key="mark.id"
+            :class="{ delete_operation: mark.brak }"
+          >
             <td class="center" id="th17">{{ mark.date_build }}</td>
             <!-- Дата исполнения -->
             <td class="center" id="th18">{{ mark.kol }}</td>
@@ -406,7 +411,7 @@
               />
             </td>
             <!-- Дата исполнения -->
-            <td id="th16" class="center hover" @click="addMark(ass)">
+            <td id="th16" class="center hover" @click="updateMark(mark)">
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
@@ -424,14 +429,23 @@
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
+
+    <ModalMark
+      v-if="state.selectMarkId"
+      :key="state.markUpdateKey"
+      :update="true"
+      :mark-id="state.selectMarkId"
+      @unmount="unmountMarksUpdate"
+    />
+
     <ModalMark
       v-if="state.assembleId"
       :operation-id="state.operationId"
       :key="state.markKey"
-      :tOperationId="state.assembleTOId"
+      :t-operation-id="state.assembleTOId"
       :id="state.assembleId"
-      :typeIzd="ProductionOperationType.assembly"
-      @unmount="unmount_marks"
+      :type-izd="ProductionOperationType.assembly"
+      @unmount="unmountMarks"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -513,6 +527,8 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 
 const state = reactive({
+  selectMarkId: null,
+  markUpdateKey: null,
   loader: true,
   operationId: null,
   assembleId: null,
@@ -596,7 +612,13 @@ const unmount_operation_path = async assemble => {
   }
 };
 
-const unmount_marks = res => {
+const unmountMarksUpdate = (res): void => {
+  if (res?.id) {
+    assembleStore.updateOneAssembleMark(res);
+  }
+};
+
+const unmountMarks = (res): void | boolean => {
   if (res === 'closed') return false;
   if (res) {
     assembleStore.addMarksForAssembly(res);
@@ -662,6 +684,11 @@ const addMark = ass => {
   state.operationId = ass.current.id;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
+};
+
+const updateMark = mark => {
+  state.selectMarkId = mark.id;
+  state.markUpdateKey = random(1, 999);
 };
 
 const showOperationLength = obj => {
