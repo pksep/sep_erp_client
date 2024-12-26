@@ -21,6 +21,7 @@
           <th>Обновить отметку</th>
         </tr>
       </thead>
+
       <tbody
         v-for="(operation, inx) of state.operation_list"
         :key="operation.id"
@@ -94,7 +95,10 @@
           v-for="mark of operation.marks"
           :key="mark"
           @click.stop="
-            e => setMark(mark, (e.target as HTMLElement).parentElement)
+            e => {
+              if (operation?.name !== 26)
+                setMark(mark, (e.target as HTMLElement).parentElement);
+            }
           "
           :class="returnStatusMarks(mark) + ' td-row'"
         >
@@ -122,7 +126,11 @@
           <td class="center">
             <img
               src="@/assets/img/link.jpg"
-              @click="openMark(mark.id)"
+              @click="
+                () => {
+                  if (operation.name !== 26) openMark(mark.id);
+                }
+              "
               class="link_img"
               atl="Обновить"
             />
@@ -141,12 +149,18 @@
       v-if="state.mark_key && state.markId && state.isUpdate"
       :key="state.mark_key"
       :update="true"
+      :max-by-complect="
+        state.complectOperation ? state.complectOperation.createKol : null
+      "
       :markId="state.markId"
       @unmount="unmount_marks_update"
     />
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
+      :max-by-complect="
+        state.complectOperation ? state.complectOperation.createKol : null
+      "
       :operation-id="state.operationId"
       :id="state.objId"
       :tOperationId="state.objOperationId"
@@ -177,7 +191,9 @@ import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interface
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
 
-const props = withDefaults(defineProps<IOperationPathInfoProps>(), {});
+const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
+  isAssembly: false
+});
 const emit = defineEmits(['unmount_operation', 'unmount_mark']);
 
 const state = reactive({
@@ -185,6 +201,7 @@ const state = reactive({
   descriptionKey: random(1, 999),
   show_des: false,
   operation_list: [],
+  complectOperation: null,
 
   mark_key: null,
   markId: null,
@@ -224,6 +241,21 @@ const unmount_marks_create = result => {
 };
 
 const addMark = operation => {
+  const createdKol = returnKolvoCreateWorking(operation, false);
+
+  if (
+    createdKol >=
+    state.complectOperation?.marks?.reduce((prev, current) => {
+      prev += moreMinusNum(current.kol - current.quantity_shipped);
+      return prev;
+    }, 0)
+  )
+    return showMessage(
+      '',
+      'Вы не можете создать большее количество отметок, чем в комплектации',
+      'w'
+    );
+
   state.isUpdate = false;
   state.set_operation = operation;
   const obj = {
@@ -311,6 +343,8 @@ onMounted(async () => {
   else state.typeIzd = ProductionOperationType.metalworking;
 
   state.operation_list = props.tp.operations;
+  state.complectOperation =
+    state.operation_list.find(operation => operation.name === 26) || null;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 });
 

@@ -21,6 +21,7 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
+  maxByComplect?: number;
   isHideComplet?: boolean;
   operationId?: number;
   id?: number;
@@ -74,6 +75,7 @@ export interface IModalWorkingsOperationsProps {
 }
 
 export interface IOperationPathInfoProps {
+  isAssembly?: boolean;
   tp: any;
   izdeles: any;
 }

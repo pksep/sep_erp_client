@@ -274,13 +274,14 @@
                 alt=""
               />
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th3">
+            <td :rowspan="tdRowspan(ass)" id="th3" npo-copy>
               {{ ass.entity.designation }}
             </td>
             <td
               id="th4"
               class="td-row"
               :rowspan="tdRowspan(ass)"
+              npo-copy
               @click="openObject(ass.entity, ass.type_izd)"
             >
               {{ ass.entity.name }}
@@ -406,7 +407,8 @@
               />
             </td>
             <!-- Дата исполнения -->
-            <td id="th16" class="center hover" @click="addMark(ass)">
+            <td id="th16" class="center hover" @click="updateMark(ass)">
+              11
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
@@ -430,9 +432,11 @@
       :key="state.markKey"
       :tOperationId="state.assembleTOId"
       :id="state.assembleId"
+      :max-by-complect="state.maxByComplect"
       :typeIzd="ProductionOperationType.assembly"
       @unmount="unmount_marks"
     />
+
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -514,6 +518,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 
 const state = reactive({
   loader: true,
+  maxByComplect: null,
   operationId: null,
   assembleId: null,
   assembleTOId: null,
@@ -659,7 +664,27 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = ass => {
+  if (props.type_operation_id === `26`)
+    return showMessage(
+      '',
+      'Вы не можете обновить вручную данную операцию',
+      'w'
+    );
   state.operationId = ass.current.id;
+  state.maxByComplect = ass.maxCreateByComplect;
+  state.assembleId = ass.id;
+  state.markKey = random(1, 999);
+};
+
+const updateMark = ass => {
+  if (props.type_operation_id === `26`)
+    return showMessage(
+      '',
+      'Вы не можете обновить вручную данную операцию',
+      'w'
+    );
+  state.operationId = ass.current.id;
+  state.maxByComplect = ass.maxCreateByComplect;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };

@@ -64,7 +64,11 @@
             <span>Выполнено: </span>
             <span style="font-weight: bold"
               >{{ state.objKolvoCreateInOperation }} из
-              {{ state.objKolvoAll }}</span
+              {{
+                props.maxByComplect !== null
+                  ? props.maxByComplect
+                  : state.objKolvoAll
+              }}</span
             >
           </p>
         </div>
@@ -244,6 +248,7 @@ const operationStore = useOperationStore();
 const marksStore = useMarkStore();
 
 const props = withDefaults(defineProps<IModalMarkProps>(), {
+  maxByComplect: null,
   update: false,
   isHideComplet: false
 });
@@ -474,7 +479,18 @@ onBeforeMount(async () => {
   // Количество всех сделанных по заказу
   state.objKolvoAll = actualCreateByOrder;
 
-  if (props.markId) {
+  if (props.maxByComplect !== null) {
+    state.objMaxDet = moreMinusNum(
+      props.maxByComplect -
+        state.izd.current.marks
+          .filter(mark => mark.id !== Number(props.markId))
+          .reduce((sum, mark) => {
+            if (!mark.brak || !mark.ban)
+              sum += moreMinusNum(mark.kol - mark.quantity_shipped);
+            return sum;
+          }, 0)
+    );
+  } else if (props.markId) {
     state.objMaxDet =
       moreMinusNum(
         state.objKolvoAll -

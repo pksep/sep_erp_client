@@ -40,6 +40,7 @@
               ref="refsOperationTable"
               @unmount_mark="unmountSelectMark"
               @unmount_operation="unmountSelectOperation"
+              :is-assembly="true"
               :tp="state.fetchedAssembleTechProcess"
               :izdeles="state.fetchedAssemble"
               v-if="state.fetchedAssembleTechProcess"
@@ -58,7 +59,7 @@
                 Печать
               </button>
               <button
-                v-if="state.markSelected?.id"
+                v-if="state.markSelected?.id && state.markSelected?.name !== 26"
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="deleteMarkChild"
@@ -66,7 +67,10 @@
                 В архив
               </button>
               <button
-                v-if="state.selectedOperation?.id"
+                v-if="
+                  state.selectedOperation?.id &&
+                  state.selectedOperation?.name !== 26
+                "
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="addMarkChild"
