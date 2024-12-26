@@ -10,12 +10,15 @@ import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   ActionObjectTypes,
+  IDeepDeficitResponce,
+  IzdType,
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
   sortDateShipmentsWorkings
 } from '@sep-erp-server/zod-shared';
 import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
+import { showMessage } from '@/utils';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -53,7 +56,24 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    async fethcGetDeepDeficit(data: {
+      id: number;
+      entityId: number;
+      assembleType: IzdType;
+    }): Promise<IDeepDeficitResponce> {
+      const res = await Req(`api/assemble/deficit/deep`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return;
 
+      const result = await res.json();
+      return result;
+    },
     async getAssembleKitById(id: number) {
       const res = await Req(`api/assemble/complectkit/${id}`);
       if (!res.ok) return false;
@@ -184,7 +204,7 @@ export const useAssembleStore = defineStore('assemble', {
       return result;
     },
     async fetchCreateAssembleKit(data) {
-      return await Reqi(`api/assemble/complectkit/create`, {
+      const res = await Req(`api/assemble/complectkit/create`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -192,6 +212,10 @@ export const useAssembleStore = defineStore('assemble', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
+      const result = await res.json();
+
+      if (!res.ok && !result?.id) return showMessage('', result.message, 'e');
+      return result;
     },
     /**
      * @param {*} data : {

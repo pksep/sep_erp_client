@@ -500,19 +500,18 @@ const saveCbed = async () => {
     state.formData.append('materialList', JSON.stringify(state.materialList));
   }
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
     await cbedStore.updateCbed(state.formData);
-    showMessage('', 'Сборочная единица усешно Обновлена.', 's');
   } else {
-    showMessage('', 'Сборочная единица усешно Создана.', 's');
     await cbedStore.createNewCbEd(state.formData);
   }
 
   setTimeout(() => {
+    state.formData = new FormData();
     state.loader = false;
     window.location.reload();
   }, 1000);

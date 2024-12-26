@@ -823,10 +823,21 @@
             </button>
 
             <div v-if="state.hasAcess">
+              <p
+                v-if="state.me_kolvo <= 0"
+                style="
+                  color: red;
+                  font-weight: bold;
+                  font-size: 14px;
+                  width: 350px;
+                "
+              >
+                Вы не можете скомплектовать 0 наборов
+              </p>
               <button
                 class="btn-status btn-black"
                 @click="createComplectKit()"
-                v-if="state.is_can_completations"
+                v-else-if="state.isCanCompletations"
               >
                 Скомплектовать в набор
               </button>
@@ -1051,7 +1062,7 @@ const state = reactive({
   keyAddWaybill: null,
   type_open_waybill: 'open',
   selected_assembly: null,
-  is_can_completations: true,
+  isCanCompletations: true,
   activeShipmentId: null,
   key_coming: null,
   modal_need_ship_key: 0,
@@ -1259,7 +1270,6 @@ const createComplectKit = async () => {
   state.loader = false;
 
   if (res) showMessage('', 'Собрано!', 's');
-  else showMessage('', 'Произошла ошибка', 'e');
 
   return destroyModalF('unmount');
 };
@@ -1307,7 +1317,7 @@ const openScladShipments = work => {
 };
 
 const watchCountsForComplit = () => {
-  state.is_can_completations = true;
+  state.isCanCompletations = true;
 
   for (const item of state.detal.concat(state.cbed)) {
     if (!item) continue;
@@ -1316,7 +1326,7 @@ const watchCountsForComplit = () => {
     const kolvo = item?.quantity ? item.quantity : item?.quantity || 0;
     const needs = kolForIzd * state.me_kolvo;
 
-    if (needs > kolvo - in_kit) state.is_can_completations = false;
+    if (needs > kolvo - in_kit) state.isCanCompletations = false;
   }
 
   for (const item of state.material.concat(state.materialPok)) {
@@ -1327,7 +1337,7 @@ const watchCountsForComplit = () => {
     const needs = kolForIzd * state.me_kolvo;
 
     // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
-    if (needs > material_kolvo - in_kit) state.is_can_completations = false;
+    if (needs > material_kolvo - in_kit) state.isCanCompletations = false;
   }
   state.detalKolIzd = state.detal.map(detal => {
     return { id: detal.id, kolForIzd: detal.kolForIzd * state.me_kolvo };
@@ -1421,7 +1431,6 @@ const initFetch = async () => {
   const meKolvo = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create
   );
-
   state.kit_collection = 0;
   if (complitKits && isArray(complitKits)) {
     for (const item of complitKits) {

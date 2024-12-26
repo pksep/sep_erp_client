@@ -32,6 +32,8 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   return translite;
 };
 
+document.documentElement.setAttribute('lang', i18n.global.locale);
+
 app
   .use(piniaStore)
   .use(i18n)
@@ -53,5 +55,4 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-  // .component('Unicon', Unicon)
   .mount('#app');

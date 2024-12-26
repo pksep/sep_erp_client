@@ -143,7 +143,14 @@
                   {{ getDeficit(item, ActionObjectTypes.cbed) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
-                <td class="center">{{ commonNeeds(item) }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)
+                  "
+                >
+                  {{ commonNeeds(item) }}
+                </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
                 <!-- Общий дефицит -->
@@ -219,7 +226,14 @@
                   {{ getDeficit(item, ActionObjectTypes.detal) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
-                <td class="center">{{ commonNeeds(item) }}</td>
+                <td
+                  class="center href"
+                  @click="
+                    openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
+                  "
+                >
+                  {{ commonNeeds(item) }}
+                </td>
                 <!-- Общая потребность на склад -->
                 <td class="center">{{ item.deficit }}</td>
                 <!-- Общий дефицит -->
@@ -316,7 +330,9 @@
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">{{ getDeficit(item, 'mat') }}</td>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
@@ -376,7 +392,9 @@
                 <!-- Свободное Кол-во -->
                 <td class="center">{{ item.quantity }}</td>
                 <!-- Кол-во -->
-                <td class="center">{{ getDeficit(item, 'mat') }}</td>
+                <td class="center">
+                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
                 <!-- В наборах -->
@@ -482,6 +500,12 @@
       v-if="state.entityKitsModalId && state.entityKitsModalId"
       :key="state.kitsModalKey"
     />
+    <ModalNeedShipmentsToSclad
+      :id="state.selectIzd?.id"
+      :key="state.modalNeedShipKey"
+      :type="state.typeSelectIzd"
+      v-if="state.modalNeedShipKey && state.selectIzd"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -497,7 +521,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalDeepDeficitForObject';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, onMounted, computed, nextTick } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
 import ModalDeficitForObjectChild from '@/components/Sclad/Complect/ModalDeficitForObject';
@@ -514,9 +538,9 @@ import { IzdType, moreMinusNum } from '@sep-erp-server/zod-shared';
 import {
   ActionObjectTypes,
   lessPlusNum,
-  copyObject,
-  precentWorksAsOperation
+  copyObject
 } from '@sep-erp-server/zod-shared';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 
 const productStore = useProductStore();
@@ -567,7 +591,11 @@ const state = reactive({
 
   entityKitsModalId: null,
   entityKitsModalType: null,
-  kitsModalKey: null
+  kitsModalKey: null,
+
+  selectIzd: null,
+  modalNeedShipKey: null,
+  typeSelectIzd: ''
 });
 
 const unmountOperationPath = async assemble => {
@@ -771,7 +799,8 @@ const trueStatus = (): string => 'Заказано';
 
 const morePlusNums = (nums: number) => lessPlusNum(nums);
 
-const printInit = () => {
+const printInit = async () => {
+  await nextTick();
   print({
     printable: 'print_body',
     style: 'td { color: red; }',
@@ -780,7 +809,10 @@ const printInit = () => {
     documentTitle: 'Дефициты на комплектацию',
     font_size: '10pt',
     maxWidth: '100%',
-    ignoreElements: ['btnelement']
+    ignoreElements: ['btnelement'],
+    onLoadingEnd: async () => {
+      state.starting_print = false;
+    }
   } as any);
 };
 
@@ -839,12 +871,12 @@ const needs = item => {
 };
 
 const getDeficit = (item: any, type: ActionObjectTypes): number => {
-  let part_count = freeQuantity(item) + (item?.collected || 0);
+  let partСount = freeQuantity(item) + (item?.collected || 0);
   if (type !== ActionObjectTypes.cbed)
-    part_count = part_count * item.count_to_obj;
+    partСount = partСount * item.count_to_obj;
 
-  const part_needs = needs(item);
-  return morePlusNums(part_count - part_needs);
+  const partNeeds = needs(item);
+  return morePlusNums(partСount - partNeeds);
 };
 
 const openOperationPathAssembly = async cbed => {
@@ -873,15 +905,15 @@ const openOperationPathMetall = async detal => {
 /**
  * Получаем % готовности
  */
-const getPrecentDone = (item, type) => {
-  const sclad_issue =
+const getPrecentDone = (item: any, type: ActionObjectTypes): string => {
+  const scladIssue =
     type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
-  if (!sclad_issue) return `0%`;
+  if (!scladIssue) return `0%`;
 
-  return precentWorksAsOperation(sclad_issue);
+  return scladIssue?.precentCreated ? `${scladIssue?.precentCreated}%` : '0%';
 };
 
-const openKitsModal = (entityId: number, type: ActionObjectTypes) => {
+const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
   state.entityKitsModalId = entityId;
   state.entityKitsModalType = type;
   state.kitsModalKey = random(1, 999);
@@ -911,6 +943,16 @@ const initFetch = async () => {
   }
 
   state.loader = false;
+};
+
+/**
+ * @param izd Detal | Cbed | Material
+ * @param type
+ */
+const openNeedsShipmentsToSclad = (izd: any, type: ActionObjectTypes): void => {
+  state.selectIzd = izd;
+  state.typeSelectIzd = type;
+  state.modalNeedShipKey = random(1, 999);
 };
 
 onMounted(async () => {

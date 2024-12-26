@@ -50,10 +50,10 @@ export const useProductStore = defineStore('product', {
         method: 'post',
         body: data
       });
-      if (!res.ok)
-        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       return result;
     },
@@ -183,11 +183,9 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
 
-      if (!result?.id)
-        return showMessage('', 'Произошла ошибка при создании изделия...', 'e');
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       this.updateProductMutation(result);
       return result;

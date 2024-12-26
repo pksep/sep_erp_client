@@ -255,6 +255,7 @@ const emit = defineEmits([
   'unmount_sh_remove',
   'unmount_search'
 ]);
+
 const props = withDefaults(defineProps<ITableKomplectProps>(), {
   fixed_table: 'fixed_table_85',
   is_print: false,

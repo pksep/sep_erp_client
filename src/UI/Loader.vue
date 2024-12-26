@@ -142,6 +142,7 @@ onMounted(() => {
   vertical-align: top;
 }
 .main_svg {
+  z-index: 999;
   display: flex;
   justify-content: center;
   align-items: center;

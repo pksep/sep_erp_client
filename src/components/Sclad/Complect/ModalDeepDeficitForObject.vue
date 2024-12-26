@@ -122,10 +122,15 @@
 
           <h3>Комплектация</h3>
 
-          <table v-if="!state.loader" style="width: 100%">
+          <table v-if="!state.loader" style="width: min-content">
             <thead>
               <tr class="fixed_table">
-                <th class="th_black" rowspan="2" v-if="state.isPrintProcess">
+                <th
+                  class="th_black"
+                  id="first_checkbox"
+                  rowspan="2"
+                  v-if="state.isPrintProcess"
+                >
                   Выбрать для печати
                 </th>
                 <th class="th_black" colspan="2">Принадлежность</th>
@@ -134,32 +139,33 @@
                 <th class="th_black" rowspan="2">Ед.</th>
                 <th class="th_black" rowspan="2">Кол-во на ед.</th>
                 <th class="th_black" rowspan="2">Потребность</th>
+                <th class="th_black" rowspan="2">Дефицит по Комплектации</th>
                 <th class="th_black" rowspan="2">Собрано наборов родителя</th>
                 <th class="th_black" rowspan="2">Общая потребность на склад</th>
-                <th class="th_black" colspan="5">На складе</th>
+                <th class="th_black" rowspan="2">Общий дефицит</th>
+                <th class="th_black" colspan="4">На складе</th>
                 <th class="th_black" rowspan="2">Статус</th>
                 <th class="th_black" rowspan="2">Заказано</th>
-                <th class="th_black" rowspan="2">Операции</th>
+                <th class="th_black" id="operation" rowspan="2">Операции</th>
                 <th class="th_black" rowspan="2">% Готовности</th>
               </tr>
               <tr class="fixed_table_30">
                 <th>Наименование</th>
-                <th>Артикул</th>
+                <th>Обозначение</th>
 
                 <th>Свободное кол-во</th>
                 <th>Кол-во</th>
-                <th>Дефицит</th>
                 <th>В наборах</th>
                 <th>Место</th>
               </tr>
             </thead>
             <tr v-if="state.izdel.cbs.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Сборки</h3>
               </td>
             </tr>
             <tr v-for="item of state.izdel.cbs" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -184,6 +190,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="item?.KOLVO_COLLECTED_PARENT"
@@ -200,6 +210,8 @@
                 {{ commonNeeds(item) }}
               </td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -213,11 +225,12 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+              <td
+                class="center"
+                @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
+              >
+                <span class="href"> {{ item?.in_kit }}</span>
               </td>
-              <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
               <td class="center">-</td>
               <td
@@ -248,12 +261,12 @@
             </tr>
 
             <tr v-if="state.izdel.dets.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Детали</h3>
               </td>
             </tr>
             <tr v-for="item of state.izdel.dets" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -279,6 +292,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.detal) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="item?.KOLVO_COLLECTED_PARENT"
@@ -297,6 +314,8 @@
                 {{ commonNeeds(item) }}
               </td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -310,11 +329,12 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.detal) }}
+              <td
+                class="center"
+                @click="openKitsModal(item.id, ActionObjectTypes.detal)"
+              >
+                <span class="href"> {{ item?.in_kit }}</span>
               </td>
-              <!-- Дефицит -->
-              <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
               <td class="center">-</td>
               <td
@@ -345,12 +365,12 @@
             </tr>
 
             <tr v-if="state.izdel.pds.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Покупные Детали</h3>
               </td>
             </tr>
             <tr v-for="item of state.izdel.pds" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -382,6 +402,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.material) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="
@@ -396,6 +420,8 @@
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -409,10 +435,6 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.material) }}
-              </td>
-              <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
               <td class="center">-</td>
@@ -434,12 +456,12 @@
             </tr>
 
             <tr v-if="state.izdel.mats.length">
-              <td colspan="15" class="center">
+              <td colspan="19" class="center">
                 <h3>Материалы</h3>
               </td>
             </tr>
             <tr v-for="item of state.izdel.mats" :key="item?.id" class="td-row">
-              <td v-if="state.isPrintProcess">
+              <td v-if="state.isPrintProcess" id="first_checkbox">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -471,6 +493,10 @@
               <!-- Кол-во на ед. -->
               <td class="center">{{ item.count_to_needs }}</td>
               <!-- Потребность -->
+              <td class="center">
+                {{ getDeficit(item, ActionObjectTypes.material) }}
+              </td>
+              <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="
@@ -485,6 +511,8 @@
               <!-- Собрано наборов родителя -->
               <td class="center">{{ commonNeeds(item) }}</td>
               <!-- Общая потребность на склад -->
+              <td class="center">{{ item.deficit }}</td>
+              <!-- Общий дефицит -->
               <td class="center">{{ freeQuantity(item) }}</td>
               <!-- Свободное Кол-во -->
               <td
@@ -498,10 +526,6 @@
                 {{ item.quantity }}
               </td>
               <!-- Кол-во -->
-              <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.material) }}
-              </td>
-              <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
               <!-- В наборах -->
               <td class="center">-</td>
@@ -609,6 +633,12 @@
       :key="state.key_worker"
       :acess="state.hasAcess"
     />
+    <AssemblyKitByParent
+      :entity-id="state.entityKitsModalId"
+      :entity-type="state.entityKitsModalType"
+      v-if="state.entityKitsModalId && state.entityKitsModalId"
+      :key="state.kitsModalKey"
+    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -625,7 +655,6 @@ import {
   precentWorksAsOperation,
   IzdType,
   ActionObjectTypes,
-  InstansMaterial,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -642,23 +671,20 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble';
-import { useScladStore } from '@/stores/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const buyerStore = useBuyerStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
-const scladStore = useScladStore();
 
 const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -667,7 +693,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   izdel: null,
-  loader: true,
+  loader: false,
 
   parametrs_detal: null,
   detalModalKey: null,
@@ -724,7 +750,11 @@ const state = reactive({
 
     const reuslt = PATH_TO_FILE_CDN + props.assembly?.cbed?.ava_path;
     return reuslt;
-  })
+  }),
+
+  entityKitsModalId: null,
+  entityKitsModalType: null,
+  kitsModalKey: null
 });
 
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
@@ -736,67 +766,6 @@ const unmountOperationPath = (assemble: any): void =>
 const unmountOperationPathMetal = (metall: any): void =>
   metall?.id && metalWorkingStore.updateProcessMetallworking(metall);
 
-const appendCollectedCountParent = async (
-  item: any,
-  type: ActionObjectTypes
-): Promise<any> => {
-  if (
-    props.assembly.type_izd === ActionObjectTypes.cbed &&
-    item.parent_type === ActionObjectTypes.cbed
-  ) {
-    if (item.parent_id === state.izdel.id) {
-      item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
-      if (type === ActionObjectTypes.cbed || type === ActionObjectTypes.detal) {
-        const { needs_by_parent_scald_orders } =
-          await scladStore.fetchNeedsByParent({
-            type,
-            id: item.id,
-            parent_id: state.izdel.id,
-            parent_type: props.assembly.type_izd
-          });
-
-        item.count_to_needs = needs_by_parent_scald_orders;
-      }
-      return item;
-    }
-  }
-
-  if (item.parent_type === IzdType.product) {
-    item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
-    const { needs_by_parent_scald_orders } =
-      await scladStore.fetchNeedsByParent({
-        type,
-        id: item.id,
-        parent_id: state.izdel.id,
-        parent_type: props.assembly.type_izd
-      });
-    item.count_to_needs = needs_by_parent_scald_orders;
-  } else if (item.parent_type === ActionObjectTypes.cbed) {
-    const find = state.izdel.cbs.find(el => el.id === item.parent_id);
-    if (find) {
-      item.KOLVO_COLLECTED_PARENT = find.collected;
-
-      const { needs_by_parent_scald_orders } =
-        await scladStore.fetchNeedsByParent({
-          type,
-          id: item.id,
-          parent_id: item.parent_id,
-          parent_type: item.parent_type
-        });
-      item.count_to_needs = needs_by_parent_scald_orders;
-    }
-  } else if (item.parent_type === ActionObjectTypes.detal) {
-    const find = state.izdel.dets.find(el => el.id === item.parent_id);
-    if (find) {
-      item.KOLVO_COLLECTED_PARENT = item.KOLVO_COLLECTED_PARENT
-        ? item.KOLVO_COLLECTED_PARENT + find.KOLVO_COLLECTED_PARENT
-        : find.KOLVO_COLLECTED_PARENT;
-    }
-  }
-
-  return item;
-};
-
 const openRevisionPage = (
   entityId: number,
   entityType: ActionObjectTypes
@@ -805,131 +774,16 @@ const openRevisionPage = (
 };
 
 const pushingComplect = async () => {
-  state.izdel.cbs = [];
-  state.izdel.dets = [];
-  state.izdel.pds = [];
-  state.izdel.mats = [];
+  const res = await assembleStore.fethcGetDeepDeficit({
+    id: props.assembly.id,
+    entityId: state.izdel.id,
+    assembleType: props.assembly.type_izd
+  });
 
-  const attributes_cbeds = [
-    'id',
-    'name',
-    'designation',
-    'deficit',
-    'quantity',
-    'in_kit',
-    'shipments_kolvo',
-    'deficit_by_sclad',
-    'production_ordered'
-  ];
-  const attributes_detals = [
-    'id',
-    'name',
-    'designation',
-    'deficit',
-    'quantity',
-    'in_kit',
-    'shipments_kolvo',
-    'deficit_by_sclad',
-    'production_ordered'
-  ];
-  const attributes_materials = [
-    'id',
-    'name',
-    'deficit',
-    'quantity',
-    'in_kit',
-    'shipments_kolvo',
-    'instance_type',
-    'deliveries_kolvo'
-  ];
-  const includes_detals = ['materials'];
-
-  const { detals, cbeds, materials } =
-    props.assembly.type_izd === IzdType.product
-      ? await productStore.getAllChildrensListProduct({
-          product_id: state.izdel.id,
-          is_appended_materials: true,
-          is_appended_parent_attr: true,
-
-          attributes_cbeds: attributes_cbeds,
-          attributes_detals: attributes_detals,
-          attributes_materials: attributes_materials,
-
-          includes_detals: includes_detals
-        })
-      : await cbedStore.getAllChildrensListCbed({
-          cbed_id: state.izdel.id,
-          is_appended_materials: true,
-          is_appended_parent_attr: true,
-
-          attributes: attributes_cbeds,
-          attributes_detals: attributes_detals,
-          attributes_materials: attributes_materials,
-
-          includes_detals: includes_detals
-        });
-
-  for (const part of cbeds) {
-    const cbed = await appendCollectedCountParent(part, ActionObjectTypes.cbed);
-
-    const { assemble } = await cbedStore.fetchIncludesCbed({
-      includes: ['assemble'],
-      id: cbed.id
-    });
-
-    cbed.assemble = assemble?.length
-      ? await assembleStore.fetchAssembleById(assemble[0].id)
-      : null;
-
-    const item = {
-      ...cbed,
-      designation: cbed.designation,
-      name: cbed.name,
-      quantity: cbed.quantity
-    };
-
-    const { collected } = await assembleStore.countValueKitByObj({
-      izd_id: cbed.id,
-      izd_type: 'cbed'
-    });
-    item.collected = collected;
-
-    state.izdel.cbs.push(item);
-  }
-
-  for (const part of detals) {
-    const detal = await appendCollectedCountParent(
-      part,
-      ActionObjectTypes.detal
-    );
-
-    const { metaloworking } = await detalStore.fetchIncludesDetal({
-      id: detal.id,
-      includes: ['metaloworking']
-    });
-
-    detal.metaloworking = null;
-    if (metaloworking?.length && metaloworking[0]?.id)
-      metalWorkingStore.fetchMetaloworkingById(metaloworking[0].id);
-
-    state.izdel.dets.push({
-      designation: detal.designation,
-      name: detal.name,
-      quantity: detal.quantity,
-      ...detal
-    });
-  }
-
-  for (const part of materials) {
-    const material = await appendCollectedCountParent(
-      part,
-      ActionObjectTypes.material
-    );
-
-    if (material.instance_type === InstansMaterial.purchased) {
-      state.izdel.pds.push(material);
-    } else state.izdel.mats.push(material);
-  }
+  state.izdel.cbs = res.cbs;
+  state.izdel.dets = res.dets;
+  state.izdel.pds = res.pds;
+  state.izdel.mats = res.mats;
 };
 
 const setObject = (entity: any, type: ActionObjectTypes): void => {
@@ -978,26 +832,26 @@ const morePlusNums = (nums: number): number => {
 };
 
 const getDeficit = (item: any, type: ActionObjectTypes): number => {
-  let part_count = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
+  let partСount = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
   if (type !== ActionObjectTypes.cbed)
-    part_count = part_count * item.count_to_obj;
+    partСount = partСount * item.count_to_obj;
 
-  return morePlusNums(part_count - item.count_to_needs);
+  return morePlusNums(partСount - item.count_to_needs);
 };
 
 const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
-    state.izdel.cbs = state.izdel.cbs.filter(
-      el => !getDeficit(el, ActionObjectTypes.cbed)
+    state.izdel.cbs = state.izdel.cbs.filter(el =>
+      getDeficit(el, ActionObjectTypes.cbed)
     );
-    state.izdel.dets = state.izdel.dets.filter(
-      el => !getDeficit(el, ActionObjectTypes.detal)
+    state.izdel.dets = state.izdel.dets.filter(el =>
+      getDeficit(el, ActionObjectTypes.detal)
     );
-    state.izdel.pds = state.izdel.pds.filter(
-      el => !getDeficit(el, ActionObjectTypes.material)
+    state.izdel.pds = state.izdel.pds.filter(el =>
+      getDeficit(el, ActionObjectTypes.material)
     );
-    state.izdel.mats = state.izdel.mats.filter(
-      el => !getDeficit(el, ActionObjectTypes.material)
+    state.izdel.mats = state.izdel.mats.filter(el =>
+      getDeficit(el, ActionObjectTypes.material)
     );
   }
 
@@ -1013,7 +867,7 @@ const printInit = async () => {
     documentTitle: 'Полный дефицит на комплектацию',
     font_size: '10pt',
     maxWidth: '100%',
-    ignoreElements: ['btnelement']
+    ignoreElements: ['btnelement', 'first_checkbox', 'operation']
   } as any);
 
   state.isPrintProcess = false;
@@ -1029,15 +883,15 @@ const isPrint = (entity: any, arrType: string): void => {
 
 /**
  * @param izd Detal | Cbed | Material
- * @param type 'cbed' or 'detal'
+ * @param type
  */
-const openNeedsShipmentsToSclad = (izd, type) => {
+const openNeedsShipmentsToSclad = (izd: any, type: ActionObjectTypes): void => {
   state.selectIzd = izd;
   state.typeSelectIzd = type;
   state.modalNeedShipKey = random(1, 999);
 };
 
-const openOperationPathAssembly = async cbed => {
+const openOperationPathAssembly = async (cbed: any): Promise<void> => {
   const { assemble } = cbed;
 
   if (!assemble) return showMessage('', 'СБ не отправлена на сборку', 'i');
@@ -1049,7 +903,7 @@ const openOperationPathAssembly = async cbed => {
   state.keyOperationPathAssembly = random(1, 999);
 };
 
-const openOperationPathMetall = async detal => {
+const openOperationPathMetall = async (detal: any): Promise<void> => {
   const { metaloworking } = detal;
 
   if (metaloworking)
@@ -1091,19 +945,21 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 /**
  * Получаем % готовности
  */
-const getPrecentDone = (item, type) => {
-  const sclad_issue = type == 'cbed' ? item.assemble : item.metaloworking;
-  if (!sclad_issue) return `0%`;
+const getPrecentDone = (item: any, type: ActionObjectTypes): string => {
+  const scladIssue =
+    type === ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
+  if (!scladIssue) return `0%`;
 
-  return precentWorksAsOperation(sclad_issue);
+  const precentCreated = precentWorksAsOperation(scladIssue);
+  return `${precentCreated}%`;
 };
 
-const openShipments = _id => {
+const openShipments = (_id: number): void => {
   state.key_modal_shipments = random(1, 999);
   state.shipments_id = _id;
 };
 
-const getBuyer = buyerId => {
+const getBuyer = (buyerId: number): string => {
   for (const item of state.allBuyer) {
     if (item.id === buyerId) return item?.name;
   }
@@ -1166,6 +1022,12 @@ const initFetch = async () => {
   }
 
   state.loader = false;
+};
+
+const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
+  state.entityKitsModalId = entityId;
+  state.entityKitsModalType = type;
+  state.kitsModalKey = random(1, 999);
 };
 
 onMounted(async () => {

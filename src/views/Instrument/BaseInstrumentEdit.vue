@@ -29,13 +29,13 @@
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
-              :items="state.allTypeInstrument"
+              :items="state.typeInstrument"
               :width="'width-260'"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
-              :items="state.allSubtypeInstrument"
+              :items="state.subTypeInstrument"
               :width="'width-260'"
               @clickMat="clickPTInstrument"
             />
@@ -196,7 +196,6 @@ const state = reactive({
   obj: {
     name: '',
     parentId: null,
-    // edzim: 'Выбериате тип еи',
     deliveryTime: '',
     mountUsed: '',
     min_remaining: '',
@@ -213,8 +212,8 @@ const state = reactive({
   showModalFile: false,
   arrFileGet: [],
   dataMedia: [],
-  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
-  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  typeInstrument: [],
+  subTypeInstrument: [],
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
@@ -320,14 +319,12 @@ const checkedUpdate = async () => {
   if (isEmpty(state.getOneNameInstrument)) return router.push('/basetools');
 
   if (route.params.copy == 'false') {
-    instrumentStore.filterAllInstrumentNyId({
-      type: state.getOneNameInstrument.rootParentId,
-      pType: state.getOneNameInstrument.parent.id
-    });
-
     state.obj.id = state.getOneNameInstrument.id;
     state.obj.parentId = state.getOneNameInstrument.parent.id;
   }
+
+  state.typeInstrument = [state.getOneNameInstrument.instrumentType];
+  state.subTypeInstrument = [state.getOneNameInstrument.parent];
 
   state.obj.name = state.getOneNameInstrument.name;
   state.obj.deliveryTime = state.getOneNameInstrument.deliveryTime;
@@ -358,7 +355,6 @@ const selectUser = () => {
 };
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;
-  instrumentStore.filterAllpInstrument(instrument);
 };
 
 const clickPTInstrument = PTInstrument => {
@@ -384,15 +380,20 @@ const exit = () => {
   navigationStore.delitPathNavigate(route.path);
 };
 
-onUpdated(() => {
-  if (isEmpty(state.getOneNameInstrument)) router.push('/basetools');
+onUpdated(async () => {
+  if (isEmpty(state.getOneNameInstrument)) await initFetch();
 });
-onMounted(async () => {
+
+const initFetch = async () => {
   state.loader = true;
   if (!route.params.id) return exit();
-  await instrumentStore.fetchOneNameInstrument(route.params.id);
+  await instrumentStore.fetchOneNameInstrument(Number(route.params.id));
   await checkedUpdate();
   state.loader = false;
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 <style>

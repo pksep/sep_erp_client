@@ -573,24 +573,22 @@ const saveProduct = async () => {
       JSON.stringify(state.shipmentsToUpdate)
     );
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
-    showMessage('', 'Изделие успешно обновлена.', 's');
     await productStore.updateProduct(state.formData);
     setTimeout(() => {
       state.loader = false;
-      window.location.reload();
+      state.formData = new FormData();
     }, 1000);
   } else {
-    showMessage('', 'Изделие успешно создано.', 's');
     const newProduct = await productStore.createNewProduct(state.formData);
     setTimeout(async () => {
       state.loader = false;
       await router.push(`/product/edit/false/${newProduct.id}`);
-      window.location.reload();
+      state.formData = new FormData();
     }, 1000);
   }
 };

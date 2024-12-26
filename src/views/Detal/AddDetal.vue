@@ -101,6 +101,7 @@
                     {{ state.obj.parametrs.preTime.znach }}
                   </td>
                 </tr>
+
                 <tr>
                   <td>Норма времени вспомогателная</td>
                   <td class="center">
@@ -124,6 +125,7 @@
             <HaracteristicZag
               @unmount_har_zam="unmount_har_zam"
               :acess="state.hasAcess"
+              ref="haracteristicZagRef"
             />
           </div>
 
@@ -200,7 +202,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -263,6 +265,8 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
+const haracteristicZagRef = ref(null);
+
 const setDocs = doc => {
   console.log(doc);
 };
@@ -307,7 +311,6 @@ const unmount_material = mat => {
 
 const routeToBaseDetal = res => {
   if (res.id) showMessage('', 'Деталь усешно создана.', 's');
-  else return showMessage('', 'Произошла ошибка при создании детали...', 'e');
 
   setTimeout(() => {
     router.push({
@@ -334,7 +337,15 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
-const saveDetal = async () => {
+const saveDetal = async (): Promise<void> => {
+  if (!haracteristicZagRef.value.isAllVariableRecord()) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
+
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
@@ -363,7 +374,7 @@ const saveDetal = async () => {
   );
   state.formData.append('attention', state.attention);
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   state.formData.append('mat_zag', state.mat_zag ? state.mat_zag.id : null);
@@ -378,6 +389,7 @@ const saveDetal = async () => {
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
   const res = await detalStore.createNewDetal(state.formData);
+  state.formData = new FormData();
   return routeToBaseDetal(res);
 };
 

@@ -110,14 +110,14 @@
                   ></p>
                 </div>
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.designation }}
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.articl }}
               </td>
               <td
-                class="center"
+                class="center min_width-120"
                 @dblclick="showInformIzdel(product)"
                 npo-copy
                 npo-copy-content
@@ -260,7 +260,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
-import { reactive, watch, computed, onBeforeMount } from 'vue';
+import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
@@ -277,6 +277,7 @@ const authStore = useAuthStore();
 
 const state = reactive({
   page: 0,
+  isAll: false,
   searchString: '',
   productIds: [],
 
@@ -356,6 +357,7 @@ const unmount_start_production = data => {
 const keySearch = async (str: string) => {
   clearPaginationData();
   productStore.clearProduct();
+  state.toProductionArr = [];
   state.searchString = str;
   await updateData();
 };
@@ -454,8 +456,14 @@ const start = () => {
   state.startProductionModalKey = random(1, 999);
 };
 
-const selectAllItem = () => {
+const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allProduct.length) {
+    state.isAll = true;
+    state.toProductionArr = [];
+    state.page = 0;
+    productStore.clearProduct();
+    await updateData();
+    state.isAll = false;
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
       el.classList.add('checkbox_block_select');
@@ -475,6 +483,7 @@ const updateData = async () => {
     statusDeficit: state.selectEnumDeficit,
     productIds: state.productIds,
     page: state.page,
+    isAll: state.isAll,
     searchString: state.searchString
   });
   state.loader = false;
@@ -522,6 +531,10 @@ onBeforeMount(async () => {
 
   state.loader = false;
 });
+
+onBeforeUnmount(() => {
+  productStore.resetState();
+});
 </script>
 <style scoped>
 .table_block {
@@ -545,7 +558,8 @@ td {
 }
 
 .min_width-120 {
-  word-break: normal;
+  word-break: auto;
+  hyphens: auto;
   width: 120px;
 }
 
