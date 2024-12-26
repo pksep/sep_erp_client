@@ -434,18 +434,18 @@
       v-if="state.selectMarkId"
       :key="state.markUpdateKey"
       :update="true"
-      :markId="state.selectMarkId"
-      @unmount="unmount_marks_update"
+      :mark-id="state.selectMarkId"
+      @unmount="unmountMarksUpdate"
     />
 
     <ModalMark
       v-if="state.assembleId"
       :operation-id="state.operationId"
       :key="state.markKey"
-      :tOperationId="state.assembleTOId"
+      :t-operation-id="state.assembleTOId"
       :id="state.assembleId"
-      :typeIzd="ProductionOperationType.assembly"
-      @unmount="unmount_marks"
+      :type-izd="ProductionOperationType.assembly"
+      @unmount="unmountMarks"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -612,13 +612,13 @@ const unmount_operation_path = async assemble => {
   }
 };
 
-const unmount_marks_update = res => {
+const unmountMarksUpdate = (res): void => {
   if (res?.id) {
     assembleStore.updateOneAssembleMark(res);
   }
 };
 
-const unmount_marks = res => {
+const unmountMarks = (res): void | boolean => {
   if (res === 'closed') return false;
   if (res) {
     assembleStore.addMarksForAssembly(res);
