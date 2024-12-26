@@ -1,6 +1,7 @@
 import exp from 'constants';
 
-export const nameProductForOrder = 'Queen';
+export const nameProductForOrder =
+  'Гидравлический пресс 200т. ПГ200Э (Гидроцилиндр 245/200) (электрогидравлический привод)';
 export const placeholder = 'Поиск по Артиклу Артиклу и Наименованию';
 export const categoriesToSkip = [
   'Сборочные Единицы (Тип СБ)',

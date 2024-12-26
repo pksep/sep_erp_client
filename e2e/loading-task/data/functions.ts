@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { categoriesToSkip } from './constants';
 
 type PlaywrightUrl =
@@ -472,6 +472,8 @@ export async function extractDataFromTableNew2(
 ) {
   let currentCarrige = 0; // Инициализация счетчика
 
+  const countRows = await rows.count();
+
   for (let i = 0; i < (await rows.count()); i++) {
     const row = await rows.nth(i);
     const rowData = await row.locator('td');
@@ -510,4 +512,73 @@ export async function extractDataFromTableNew2(
       }
     }
   }
+}
+
+interface ISpetificationData {
+  designation: string;
+  name: string;
+  quantity: number;
+}
+
+interface ISpetificationReturnData {
+  cbeds: ISpetificationData[];
+  detals: ISpetificationData[];
+  listPokDet: ISpetificationData[];
+  materialList: ISpetificationData[];
+}
+
+export async function extractDataSpetification(
+  rows: Locator
+): Promise<ISpetificationReturnData> {
+  const cbedListData: ISpetificationData[] = [];
+  const detalListData: ISpetificationData[] = [];
+  const listPokDetListData: ISpetificationData[] = [];
+  const materialListData: ISpetificationData[] = [];
+
+  let currentCarrige = 0;
+
+  const rowsCount = await rows.count();
+
+  for (let i = 0; i < rowsCount; i++) {
+    const row = await rows.nth(i);
+    const classList = await row.getAttribute('class');
+
+    if (!classList?.includes('td-row')) {
+      currentCarrige++;
+      continue;
+    }
+
+    const rowData = row.locator('td');
+
+    if (!(await rowData.count())) continue;
+
+    const cell2 = await rowData.nth(1).textContent();
+    const cell3 = await rowData.nth(2).textContent();
+    const cell5 = await rowData.nth(4).textContent();
+
+    const designation = cell2?.trim() || '';
+    const name = cell3?.trim() || '';
+    const quantity = Number(cell5?.trim()) || 0;
+
+    if (currentCarrige === 0) {
+      cbedListData.push({ designation, name, quantity });
+    }
+
+    if (currentCarrige === 1) {
+      detalListData.push({ designation, name, quantity });
+    }
+    if (currentCarrige === 2) {
+      listPokDetListData.push({ designation, name, quantity });
+    }
+    if (currentCarrige === 3) {
+      materialListData.push({ designation, name, quantity });
+    }
+  }
+
+  return {
+    cbeds: cbedListData,
+    detals: detalListData,
+    listPokDet: listPokDetListData,
+    materialList: materialListData
+  };
 }

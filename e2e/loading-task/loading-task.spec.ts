@@ -5,7 +5,8 @@ import {
   extractDataFromTable,
   extractDataFromTableNew2,
   checkDeficits,
-  checkDeficitsDetail
+  checkDeficitsDetail,
+  extractDataSpetification
 } from './data/functions';
 import { expect, test } from '@playwright/test';
 
@@ -70,25 +71,21 @@ test.describe.serial('Отгрузка задачи', () => {
       { url: /api\/product\/tech_by_id_product\/\d+/, expectedStatus: 200 }
     ]);
 
-    const rows = page.locator('.tables_bf:nth-child(1) tbody tr.td-row');
-    console.log(rows);
+    const rows = page.locator('.tables_bf:nth-child(1) tbody tr');
     expect(await rows.count()).toBeGreaterThan(0);
 
-    await extractDataFromTableNew2(rows, descendantsCbed, descendantsDetail);
+    const { cbeds, detals, materialList, listPokDet } =
+      await extractDataSpetification(rows);
 
-    console.log(descendantsCbed[0].name);
-    console.log(descendantsDetail);
-
-    // Для проверки
-    // await extractDataFromTable(rows, descendants);
-
-    // console.log(descendants);
-    // console.log(descendants[0].name);
+    console.log('cbeds: ', cbeds);
+    console.log('detals: ', detals);
+    console.log('materialList: ', materialList);
+    console.log('listPokDet: ', listPokDet);
 
     //  Открываем сборки с сохраняем потомков сборок
 
     await page
-      .locator('.tables_bf tbody tr.td-row', { hasText: descendants[0].name })
+      .locator('.tables_bf tbody tr.td-row', { hasText: cbeds[0].name })
       .click();
 
     const modal = page.locator('.content-modal-right-menu');
