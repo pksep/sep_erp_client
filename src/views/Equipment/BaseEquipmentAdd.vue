@@ -112,7 +112,6 @@
         </div>
         <MiniTableDocuments
           :arrFileGet="state.docFiles"
-          @unmount="setDocs"
           :key="state.docFiles.length"
         />
         <div class="pointer-files-to-add">
@@ -167,7 +166,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.docFiles"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -301,10 +300,6 @@ const addEquipment = async () => {
   }, 3000);
 };
 
-const setDocs = doc => {
-  console.log(doc);
-};
-
 const clickEquipment = eq => {
   state.equipmentT = eq;
   equipmentStore.filterAllPTEquipment(eq);
@@ -353,7 +348,7 @@ const exit = () => {
   router.push('/baseequipment');
   navigationStore.delitPathNavigate(route.path);
 };
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.docFiles = res;
 
   state.docFiles.forEach(file =>

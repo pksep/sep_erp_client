@@ -1,12 +1,13 @@
 <template>
   <Creator
     title="Создание сборочной единицы"
-    :is="EditorsEnum.cbed"
+    :is="ActionObjectTypes.cbed"
     :action="ActionsEnum.create"
   />
 </template>
 
 <script setup lang="ts">
 import Creator from '@/layouts/Creator';
-import { ActionsEnum, EditorsEnum } from '@/layouts/enums/enums';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 </script>

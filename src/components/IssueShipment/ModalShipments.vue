@@ -190,7 +190,7 @@
             v-if="state.showModalFile"
             :key="state.fileModalKey"
             :fileArrModal="state.documentsData"
-            @unmount="unmount_filemodal"
+            @unmount="unmountFileModal"
           />
           <ModalShComlit
             v-if="state.showShipmentModal && state.getOneShipments"
@@ -309,7 +309,7 @@ const unmount_sh_remove = sh => {
  * @TODO не реализована функция.
  * @date 22.07.2024
  */
-const unmount_filemodal = data => {
+const unmountFileModal = data => {
   console.log(data);
 };
 

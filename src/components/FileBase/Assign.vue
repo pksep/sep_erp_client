@@ -68,7 +68,7 @@
   <ModalBaseMaterial
     :key="state.generateKeyBFMaterial"
     v-if="state.showBFMaterial"
-    @unmount_material="responsMaterials"
+    @unmount-material ="responsMaterials"
     :getOneMaterial="true"
   />
   <ModalListProvider

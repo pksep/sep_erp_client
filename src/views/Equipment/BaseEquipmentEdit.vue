@@ -189,7 +189,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documents"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -427,7 +427,7 @@ const exit = () => {
   router.push('/baseequipment');
   navigationStore.delitPathNavigate(route.path);
 };
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.documents = res;
 
   state.documents.forEach(file =>

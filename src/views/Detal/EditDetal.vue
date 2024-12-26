@@ -26,11 +26,11 @@
       <div class="content_left_block">
         <div>
           <div>
-            <Specification :tableSpecification="tableDetalSpecification" />
+            <Specification :table-specification="tableDetalSpecification" />
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
+              @unmount-material ="unmountMaterial "
               :instanMaterial="3"
               :getOneMaterial="false"
               :allMaterial="state.materialList"
@@ -193,7 +193,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
       :search="state.getOneSelectDetal.designation"
     />
     <Loader v-if="state.loader" />
@@ -306,7 +306,7 @@ watch(
   }
 );
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -340,7 +340,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial  = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 

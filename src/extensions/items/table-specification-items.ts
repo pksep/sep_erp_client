@@ -1,4 +1,9 @@
-export const useSpecificationItems = ({ entity }) => [
+type specificationItemsType={
+  entities: any[],
+  title: string
+}
+
+export const useSpecificationItems = ({ entity }): specificationItemsType[] => [
   {
     entities: entity.cbed,
     title: 'Сборочная единица (Тип Сб)'
@@ -12,7 +17,7 @@ export const useSpecificationItems = ({ entity }) => [
     title: 'Стандартные или покупные детали (Тип ПД)'
   },
   {
-    title: 'Расходные материалы (Тип РМ)',
-    entities: entity.material
+    entities: entity.material,
+    title: 'Расходные материалы (Тип РМ)'
   }
 ];

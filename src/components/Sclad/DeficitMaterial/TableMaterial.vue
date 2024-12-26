@@ -256,7 +256,7 @@ import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
-const emits = defineEmits(['unmount_material']);
+const emits = defineEmits(['unmount-material']);
 const deficitStore = useDeficitStore();
 const materialStore = useMaterialStore();
 
@@ -300,7 +300,7 @@ const setMaterial = (material, span) => {
 
   state.span_material = eSelectSpan(state.span_material, span);
   state.material = material;
-  emits('unmount_material', state.material);
+  emits('unmount-material', state.material);
 };
 
 const openShipmentsModal = async material => {

@@ -176,7 +176,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.docFiles"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
     <ModalUsersList
@@ -434,7 +434,7 @@ const changeTypeForEdit = () => {
   inventaryStore.clearFilterTypeInventary();
   inventaryStore.clearFilterPTypeInventary();
 };
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.docFiles = res;
 
   state.docFiles.forEach(file =>

@@ -4,7 +4,7 @@
     v-else
     title="Редактирование сборочной единицы"
     v-model="state.obj"
-    :is="EditorsEnum.cbed"
+    :is="ActionObjectTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
@@ -15,10 +15,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import Creator from '@/layouts/Creator';
-import { ActionsEnum, EditorsEnum } from '@/layouts/enums/enums';
+import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
 import { useRoute, useRouter } from 'vue-router';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import Loader from '@/UI/Loader.vue';
 

@@ -1,9 +1,9 @@
-import { EditorsEnum } from './enums/enums';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 export interface ICreatorProps {
   title: string;
-  is: EditorsEnum;
+  is: ActionObjectTypes;
   state?: any;
   action: ActionsEnum;
 }

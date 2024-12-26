@@ -68,7 +68,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
-const emits = defineEmits(['responsDetal']);
+const emits = defineEmits(['unmount-response-detal']);
 
 const state = reactive({
   oneProductListCbed: [],
@@ -116,7 +116,7 @@ const infoModalProduct = product => {
 };
 
 const response = (list: IListType[]): void => {
-  emits('responsDetal', list);
+  emits('unmount-response-detal', list);
 };
 
 const setProduct = async ({ product, e }) => {

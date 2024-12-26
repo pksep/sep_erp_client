@@ -336,7 +336,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <ModalHistoryAction
       v-if="state.actionModalKey && state.numberOrder"
@@ -504,7 +504,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) res.forEach(doc => state.documents.push(doc));
 };
 

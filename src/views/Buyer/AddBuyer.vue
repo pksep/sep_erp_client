@@ -140,7 +140,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
   </div>
 </template>
@@ -303,7 +303,7 @@ const exit = () => {
   navigationStore.delitPathNavigate(route.path);
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.obj.documents = res;
 
   state.obj.documents.forEach(file =>

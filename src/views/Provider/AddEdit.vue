@@ -215,7 +215,7 @@
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
       v-if="state.modalMaterialIsShow"
-      @unmount_material="unmount_material"
+      @unmount-material ="unmountMaterial "
       :instanMaterial="3"
       :getOneMaterial="false"
       :matLightList="true"
@@ -242,7 +242,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
   </div>
 </template>
@@ -326,7 +326,7 @@ const unmount = data => {
   state.obj.contact.push({ ...data });
 };
 
-const unmount_material = res => {
+const unmountMaterial  = res => {
   if (res.materialList) {
     state.obj.materials = res.materialList.map(
       currentMaterial => currentMaterial.id
@@ -494,7 +494,7 @@ const addEquipment = () => {
   state.eqKey = random(10, 999);
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.obj.documents = res;
   state.obj.documents.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })

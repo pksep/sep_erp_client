@@ -210,7 +210,7 @@
       v-if="state.fileModalKey"
       :key="state.fileModalKey"
       :fileArrModal="state.file_base"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -372,7 +372,7 @@ const addInBaseFile = () => {
   state.fileModalKey = random(10, 999);
 };
 
-const unmount_filemodal = file_base => {
+const unmountFileModal = file_base => {
   state.file_base = file_base;
 };
 

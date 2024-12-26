@@ -124,16 +124,6 @@ const returnList = () => {
   state.openModal = false;
 };
 
-/*
-const changeKolvo = (val, cb) => {
-  cb.quantity = Number(val.value);
-};
-
-const changeDesignation = (val, cb) => {
-  cb.designation = val.value;
-};
-*/
-
 watchEffect(() => {
   state.isDisabled = props.isDisabled;
 });

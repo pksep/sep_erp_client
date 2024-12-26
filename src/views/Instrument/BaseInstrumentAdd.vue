@@ -154,7 +154,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <ModalUsersList
       v-if="state.keyModalUser"
@@ -233,7 +233,7 @@ const setDocs = data => {
   console.log(data);
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.arrFileGet = res;
   state.arrFileGet.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })

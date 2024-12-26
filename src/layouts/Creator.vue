@@ -32,7 +32,7 @@
               <label
                 class="editor__information-attention__label"
                 for="attention"
-                >Выделить в поиске
+              >Выделить в поиске
               </label>
               <YCheckbox size="medium" v-model="state.obj.attention" />
             </div>
@@ -104,7 +104,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmountFilemodal"
+      @unmount="unmountFileModal"
       :search="state.obj.designation"
     />
     <Loader v-if="state.loader" />
@@ -117,7 +117,7 @@ import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute, useRouter } from 'vue-router';
 import { sha256 } from 'js-sha256';
-import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
@@ -131,6 +131,8 @@ import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { UserType } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
+import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -218,7 +220,7 @@ const defaultOptionResponsible = ref(null);
 const obj = defineModel();
 const mediaSliderRef = ref(null);
 
-const unmountFilemodal = res => {
+const unmountFileModal = (res): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -228,7 +230,7 @@ const unmountFilemodal = res => {
 const fileUnmount = (res): void =>
   res?.files.map(file => state.obj.documents.push(file));
 
-const unwrapTitle = (objectItems: any[]): any[] =>
+const unwrapTitle = (objectItems: UserType[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const checkDesignationUniq = async () => {
@@ -257,21 +259,22 @@ const checkDesignationUniq = async () => {
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
-    case 'cbed':
+    case ActionObjectTypes.cbed:
       state.obj.list.cbed = responseObj.data;
       break;
-    case 'detal':
+    case ActionObjectTypes.detal:
       state.obj.list.detal = responseObj.data;
       break;
     case 'pokDetal':
       state.obj.list.pokDet = responseObj.data;
       break;
-    case 'material':
+    case ActionObjectTypes.material:
       state.obj.list.material = responseObj.data;
       break;
     default:
       break;
   }
+
   state.tableSpecification = useSpecificationItems({
     entity: {
       cbed: state.obj.list.cbed,
@@ -287,7 +290,7 @@ const filterUsers = (val: string): void => {
     state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
-const saveCbed = async () => {
+const saveCbed = async (): void => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
@@ -344,7 +347,7 @@ const saveCbed = async () => {
   state.formData = null;
 };
 
-const addFileModal = () => {
+const addFileModal = (): void => {
   state.fileModalKey = random(1, 999);
   state.showModalFile = true;
 };

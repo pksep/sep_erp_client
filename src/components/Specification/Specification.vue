@@ -196,11 +196,6 @@ const createDetal = (): void => {
 };
 
 const createMaterial = (id: number): void => {
-  if (id === 3) {
-    state.listMaterials = state.listPokDet;
-  } else {
-    state.listMaterials = state.materialList;
-  }
   state.instanMaterial = id;
   state.parametrs.createMaterialKey = random(1, 999);
   state.show.createMaterial = true;
@@ -230,7 +225,7 @@ const unmountMaterial = (mat): void => {
   }));
 
   emits('unmountResponseList', {
-    type: state.instanMaterial == 2 ? 'pokDetal' : ActionObjectTypes.material,
+    type: state.instanMaterial === 2 ? 'pokDetal' : ActionObjectTypes.material,
     data: mat
   });
 };
@@ -250,16 +245,16 @@ const openCbed = (id: number): void => {
   state.parametrs.cbedKey = random(1, 999);
 };
 
-const openDetal = id => {
+const openDetal = (id: number): void => {
   state.parametrs.detalId = id;
   state.parametrs.detalKey = random(1, 999);
 };
 
 const openFns = [
-  id => openCbed(id),
-  id => openDetal(id),
-  id => openMaterial(id),
-  id => openMaterial(id)
+  (id: number): void => openCbed(id),
+  (id: number): void => openDetal(id),
+  (id: number): void => openMaterial(id),
+  (id: number): void => openMaterial(id)
 ];
 
 watch(

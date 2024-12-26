@@ -37,14 +37,14 @@
           <div class="left-block__wrapper">
             <div>
               <Specification
-                :tableSpecification="tableSpecification"
+                :table-specification="tableSpecification"
                 type-izd="izd"
               />
               <!-- Покупные Детали -->
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
                 v-if="state.modalMaterialIsShow"
-                @unmount_material="unmount_material"
+                @unmount-material ="unmountMaterial "
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
@@ -52,25 +52,10 @@
               <ModalBaseDetal
                 v-if="state.showBFM"
                 :key="state.generateKeyBFM"
-                @responsDetal="responsDetal"
-                :getListDetal="true"
-                :listDetal="state.listDetal"
+                @unmount-response-detal="responsDetal"
+                :get-list-detal="true"
+                :list-detal="state.listDetal"
               />
-              <!--        <div class="btn-control">
-                <select
-                  class="btn-add select-small"
-                  v-model="state.select_model"
-                  @change="changeSelected"
-                >
-                  <option value="1">Добавить</option>
-                  <option value="2">Сборочную единицу (тип СБ)</option>
-                  <option value="3">Деталь (тип Д)</option>
-                  <option value="4">
-                    Стандартную или покупную деталь (тип ПД)
-                  </option>
-                  <option value="5">Расходный материал (тип РМ)</option>
-                </select>
-              </div> -->
               <div>
                 <h3>Параметры</h3>
                 <table class="tables_bf">
@@ -175,7 +160,6 @@
               <h3>Документы</h3>
               <MiniTableDocument
                 :arrFileGet="state.documentsData"
-                @unmount="setDocs"
                 style="margin-top: 50px"
                 :key="state.documentsData.length"
               />
@@ -301,7 +285,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
       :search="state.obj.articl"
     />
     <Loader v-if="state.loader" />
@@ -393,10 +377,6 @@ const tableSpecification = useSpecificationItems({
   }
 });
 
-const setDocs = doc => {
-  console.log(doc);
-};
-
 const file_unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
@@ -411,14 +391,14 @@ const file_unmount = e => {
   }
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const unmount_material = mat => {
+const unmountMaterial  = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };

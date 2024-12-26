@@ -345,7 +345,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -525,7 +525,7 @@ watch(
   }
 );
 
-const unmount_filemodal = res => {
+const unmountFileModal = res => {
   if (res) state.arrFileGet = res;
   state.arrFileGet.forEach(d =>
     state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })
