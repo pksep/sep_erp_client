@@ -125,9 +125,11 @@ import {
   ModelCbed,
   ModelDetal,
   ModelEquipment,
-  ModelInstrument, ModelInventary,
+  ModelInstrument,
+  ModelInventary,
   ModelProduct,
-  ModelProviders, ModelUser
+  ModelProviders,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
 
 const providerStore = useProvidersStore();

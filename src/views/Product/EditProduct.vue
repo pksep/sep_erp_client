@@ -340,7 +340,12 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, IzdType, ModelDetal, ModelDocuments } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  ModelDetal,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';

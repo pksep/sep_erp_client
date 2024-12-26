@@ -174,7 +174,10 @@ import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation, ModelDocuments } from '@sep-erp-server/zod-shared';
+import {
+  isThisExclusionDesignation,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const detalStore = useDetalStore();
