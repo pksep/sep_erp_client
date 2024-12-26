@@ -160,7 +160,8 @@ const state = reactive({
       detal: [],
       pokDet: [],
       cbed: []
-    }
+    },
+    documents: []
   },
   docFiles: [],
   formData: null,
@@ -224,19 +225,8 @@ const unmountFilemodal = res => {
   );
 };
 
-const fileUnmount = e => {
-  if (!e) return 0;
-  state.formData = e.formData;
-  for (const file of state.formData.getAll('document')) {
-    state.documentsData.push(file);
-    const sliderData = {
-      path: file.url,
-      type: file.typefile,
-      name: file.name
-    };
-    state.dataMedia.push(sliderData);
-  }
-};
+const fileUnmount = (res): void =>
+  res?.files.map(file => state.obj.documents.push(file));
 
 const unwrapTitle = (objectItems: any[]): any[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
@@ -293,7 +283,8 @@ const responseList = (responseObj): void => {
 };
 
 const filterUsers = (val: string): void => {
-  state.obj.responsible = state.getUsers.find(item => item.initial === val)?.id || 0;
+  state.obj.responsible =
+    state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
 const saveCbed = async () => {
@@ -380,7 +371,9 @@ watch(
 onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  defaultOptionResponsible.value = state.getUsers.find(val => val.id === state.obj.responsible)?.login;
+  defaultOptionResponsible.value = state.getUsers.find(
+    val => val.id === state.obj.responsible
+  )?.login;
   state.loader = false;
 
   state.tableSpecification = useSpecificationItems({

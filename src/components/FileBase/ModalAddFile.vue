@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="emit('unmount')"
-    class="basefile__modal"
-  >
+  <YModal :open="state.openModal" @close="addFiles()" class="basefile__modal">
     <h3 class="basefile__modal-title">Добавление документа</h3>
     <section class="basefile__modal-section">
       <template v-for="(file, index) of state.arrItemsFile" :key="file">
@@ -164,32 +160,6 @@ const removeFile = (index: number): void => {
   state.arrItemsFile.splice(index, 1);
   if (index == 0) state.openModal = false;
 };
-
-/*
-const getFileType = (file): string =>
-  file.name.slice(
-    0,
-    file.name.length -
-      1 -
-      file.name.split('.')[file.name.split('.').length - 1].length
-  );
-
-const returnZnachName = file_name => {
-  for (const name of state.data_names) {
-    if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase())
-      return false;
-  }
-  return true;
-};
-
-const returnNamesExist = file_name => {
-  const arr_names = [];
-  for (const name of state.data_names) {
-    if (name.name == file_name) arr_names.push(name.name);
-  }
-  return arr_names;
-};
-*/
 
 onMounted(async () => {
   if (props.parametrs.type == 'create') {
