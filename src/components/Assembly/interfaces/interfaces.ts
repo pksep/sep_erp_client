@@ -12,6 +12,7 @@ export interface ITableOperationProps {
     parentType: string | null;
     parentId: number | null;
   };
+  isAssembly?: boolean;
   selectStatusOperation: AssembleStatus;
   starting_print: boolean;
   type_operation_id: string;

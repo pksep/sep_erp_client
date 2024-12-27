@@ -251,7 +251,7 @@
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
             :class="
-              ass.entity.ban || ass.ban === true ? 'delete_operation' : ''
+              ass.entity?.ban || ass?.ban === true ? 'delete_operation' : ''
             "
             @click="setObject(ass)"
           >
@@ -275,7 +275,7 @@
               />
             </td>
             <td :rowspan="tdRowspan(ass)" id="th3" npo-copy>
-              {{ ass.entity.designation }}
+              {{ ass.entity?.designation }}
             </td>
             <td
               id="th4"
@@ -284,7 +284,7 @@
               :rowspan="tdRowspan(ass)"
               @click="openObject(ass.entity, ass.type_izd)"
             >
-              {{ ass.entity.name }}
+              {{ ass.entity?.name }}
             </td>
             <td :rowspan="tdRowspan(ass)" id="th5" class="center">
               {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
@@ -411,7 +411,7 @@
               />
             </td>
             <!-- Дата исполнения -->
-            <td id="th16" class="center hover" @click="updateMark(mark)">
+            <td id="th16" class="center hover" @click="updateMark(ass, mark)">
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
@@ -434,6 +434,7 @@
       v-if="state.selectMarkId"
       :key="state.markUpdateKey"
       :update="true"
+      :max-by-complect="state.maxByComplect"
       :mark-id="state.selectMarkId"
       @unmount="unmountMarksUpdate"
     />
@@ -444,9 +445,11 @@
       :key="state.markKey"
       :t-operation-id="state.assembleTOId"
       :id="state.assembleId"
+      :max-by-complect="state.maxByComplect"
       :type-izd="ProductionOperationType.assembly"
       @unmount="unmountMarks"
     />
+
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -465,7 +468,7 @@
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
-      :assembleId="state.assembleProps.id"
+      :assemble-id="state.assembleProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
     />
@@ -481,6 +484,7 @@ import ModalMark from '@/components/Sclad/ModalMark';
 import { handleScroll } from '@/utils/pagination';
 import {
   EntityTypes,
+  ModelMarks,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -514,6 +518,7 @@ const emit = defineEmits(['unmount_clear_filters']);
 const props = withDefaults(defineProps<ITableOperationProps>(), {
   parentData: () => ({
     parentType: null,
+    isAssembly: false,
     parentId: null
   }),
   selectStatusOperation: () => AssembleStatus.all
@@ -530,6 +535,7 @@ const state = reactive({
   selectMarkId: null,
   markUpdateKey: null,
   loader: true,
+  maxByComplect: null,
   operationId: null,
   assembleId: null,
   assembleTOId: null,
@@ -680,13 +686,37 @@ const returnShipmentsDateModal = ass => {
   state.idForSchipment = ass.entity.id;
 };
 
-const addMark = ass => {
+const addMark = (ass): void => {
+  if (props.isAssembly && ass.current.idx === 1)
+    return showMessage(
+      '',
+      'Вы не можете обновить вручную данную операцию',
+      'w'
+    );
+
+  const createdCount = ass.current.marks.reduce((prev, current) => {
+    prev += moreMinusNum(current.kol - current.quantity_shipped);
+  }, 0);
+
+  if (createdCount >= ass.maxCreateByComplect)
+    return showMessage('', 'Вы не можете добавить отметки о выполнении', 'w');
+
   state.operationId = ass.current.id;
+  state.maxByComplect = ass.maxCreateByComplect;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };
 
-const updateMark = mark => {
+const updateMark = (ass, mark: ModelMarks): void => {
+  if (props.isAssembly && ass.current.idx === 1)
+    return showMessage(
+      '',
+      'Вы не можете обновить вручную данную операцию',
+      'w'
+    );
+
+  state.operationId = ass.current.id;
+  state.maxByComplect = ass.maxCreateByComplect;
   state.selectMarkId = mark.id;
   state.markUpdateKey = random(1, 999);
 };
