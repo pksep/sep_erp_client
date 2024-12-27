@@ -40,20 +40,7 @@
             >
               <td>{{ inx + 1 }}</td>
               <td>
-                <select
-                  class="select-small operation_select"
-                  v-model="operation.name"
-                  style="font-weight: bold"
-                  :disabled="operation.name === 26 && operation.idx === 1"
-                >
-                  <option
-                    v-for="op in state.getTypeOperations"
-                    :key="op"
-                    :value="op.id"
-                  >
-                    {{ op.name }}
-                  </option>
-                </select>
+                {{ operation.full_name }}
               </td>
               <!-- Наименование операции -->
               <td>{{ operation.preTime }}</td>
