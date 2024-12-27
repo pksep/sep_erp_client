@@ -53,7 +53,7 @@
               </label>
               <YInputNumber
                 id="version"
-                class="initial"
+                class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsFile[index].VersionDocument"
               />
             </span>
@@ -234,6 +234,16 @@ onMounted(async () => {
 
   & .button-yui-kit {
     justify-self: end;
+    padding: 2px;
+    & .icon-yui-kit {
+    color: var(--color, #d5d5d6);
+    }
+    &:hover {
+      background-color: transparent;
+      & .icon-yui-kit {
+        --color: var(--red5);
+      }
+    }
   }
 }
 
@@ -245,6 +255,7 @@ onMounted(async () => {
   border-radius: 15px;
   grid-template-columns: 50% 50%;
   column-gap: 20px;
+  row-gap: 12px;
   grid-template-areas:
     'a a'
     'b c';
@@ -271,6 +282,12 @@ onMounted(async () => {
     grid-template-columns: repeat(2, 1fr);
     align-items: center;
     justify-items: start;
+    & .input-yui-kit {
+        width: 100%;
+    }
+    & .basefile__modal-inputs__number {
+        width: 100%;
+    }
   }
   & .basefile__modal-inputs__label {
     margin: 0;
@@ -289,5 +306,9 @@ onMounted(async () => {
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
   gap: 20px;
+}
+
+.select-list-yui-kit {
+    --width: 212px;
 }
 </style>
