@@ -109,7 +109,6 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -127,7 +126,6 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -145,7 +143,6 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -163,7 +160,6 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -181,7 +177,6 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -199,7 +194,6 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -219,7 +213,6 @@
           <td class="center">м.кв</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -252,7 +245,6 @@
           <td class="center">кг</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
               @input="
@@ -269,7 +261,6 @@
           <td class="center">кг</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px; text-align: center"
               class="inputs-small center"
               @input="
@@ -375,14 +366,20 @@ const getMaterialForDetal = (getIsZagZam = false) => {
 
 const validateInputValue = (event: Event, key: string): void => {
   const target = event.target as HTMLInputElement;
-  const newVal = Number(target.value);
-  if (newVal < 0 || !target.value.length) {
-    target.value = state.workpiece_characterization[key];
+  let inputValue = target.value;
+  inputValue = inputValue.replace(',', '.');
+  if (inputValue.startsWith('.')) {
+    inputValue = '0' + inputValue;
+  }
+
+  const regex = /^\d+(\.\d*)?$/;
+
+  if (regex.test(inputValue)) {
+    state.workpiece_characterization[key] = Number(inputValue);
   } else {
-    state.workpiece_characterization[key] = newVal;
+    target.value = `${state.workpiece_characterization[key]}`;
   }
 };
-
 const calcParametr = material => {
   if (!material) {
     return showMessage('', 'Не полный материал', 'i');
