@@ -1435,7 +1435,9 @@ const initFetch = async () => {
   if (complitKits && isArray(complitKits)) {
     for (const item of complitKits) {
       if (item.ban) continue;
-      state.kit_collection += item.kolvo_collected;
+      state.kit_collection += moreMinusNum(
+        item.kolvo_collected - item.quantity_received
+      );
     }
 
     state.me_kolvo = moreMinusNum(meKolvo - state.kit_collection);
