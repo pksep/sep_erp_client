@@ -236,7 +236,7 @@ onMounted(async () => {
     justify-self: end;
     padding: 2px;
     & .icon-yui-kit {
-    color: var(--color, #d5d5d6);
+      color: var(--color, #d5d5d6);
     }
     &:hover {
       background-color: transparent;
@@ -283,10 +283,10 @@ onMounted(async () => {
     align-items: center;
     justify-items: start;
     & .input-yui-kit {
-        width: 100%;
+      width: 100%;
     }
     & .basefile__modal-inputs__number {
-        width: 100%;
+      width: 100%;
     }
   }
   & .basefile__modal-inputs__label {
@@ -309,6 +309,6 @@ onMounted(async () => {
 }
 
 .select-list-yui-kit {
-    --width: 212px;
+  --width: 212px;
 }
 </style>
