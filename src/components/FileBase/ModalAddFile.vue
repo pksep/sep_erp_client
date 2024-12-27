@@ -224,6 +224,7 @@ onMounted(async () => {
 .basefile__modal-file__header {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  margin-right: 25px;
   align-items: center;
   grid-area: a;
   h4 {
@@ -277,15 +278,13 @@ onMounted(async () => {
   display: grid;
   grid-area: c;
   gap: 15px;
+  margin-right: 25px;
   & .basefile__modal-inputs__span {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 0.5fr 1fr;
     align-items: center;
     justify-items: start;
     & .input-yui-kit {
-      width: 100%;
-    }
-    & .basefile__modal-inputs__number {
       width: 100%;
     }
   }
@@ -309,6 +308,9 @@ onMounted(async () => {
 }
 
 .select-list-yui-kit {
-  --width: 212px;
+  --width: 100%;
+  & :deep(.select-list-yui-kit__list) {
+    width: 270px;
+  }
 }
 </style>
