@@ -367,15 +367,27 @@ const getMaterialForDetal = (getIsZagZam = false) => {
 const validateInputValue = (event: Event, key: string): void => {
   const target = event.target as HTMLInputElement;
   let inputValue = target.value;
+
   inputValue = inputValue.replace(',', '.');
+
+  if (inputValue === '.') {
+    target.value = `${state.workpiece_characterization[key]}`;
+    return;
+  }
+
   if (inputValue.startsWith('.')) {
-    inputValue = '0' + inputValue;
+    inputValue = `0${inputValue}`;
+  }
+
+  if (inputValue.includes('..')) {
+    inputValue = inputValue.replace(/\.+/g, '.');
   }
 
   const regex = /^\d+(\.\d*)?$/;
 
   if (regex.test(inputValue)) {
     state.workpiece_characterization[key] = Number(inputValue);
+    target.value = inputValue;
   } else {
     target.value = `${state.workpiece_characterization[key]}`;
   }
