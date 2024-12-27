@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { onBeforeMount, reactive, watchEffect } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { UnitsEnum } from '@/layouts/enums/enums';
 
 const emits = defineEmits(['unmount', 'response']);
 
