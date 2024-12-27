@@ -251,7 +251,7 @@
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
           <tr
             :class="
-              ass.entity.ban || ass.ban === true ? 'delete_operation' : ''
+              ass.entity?.ban || ass?.ban === true ? 'delete_operation' : ''
             "
             @click="setObject(ass)"
           >
@@ -275,7 +275,7 @@
               />
             </td>
             <td :rowspan="tdRowspan(ass)" id="th3" npo-copy>
-              {{ ass.entity.designation }}
+              {{ ass.entity?.designation }}
             </td>
             <td
               id="th4"
@@ -284,7 +284,7 @@
               :rowspan="tdRowspan(ass)"
               @click="openObject(ass.entity, ass.type_izd)"
             >
-              {{ ass.entity.name }}
+              {{ ass.entity?.name }}
             </td>
             <td :rowspan="tdRowspan(ass)" id="th5" class="center">
               {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
@@ -518,6 +518,7 @@ const emit = defineEmits(['unmount_clear_filters']);
 const props = withDefaults(defineProps<ITableOperationProps>(), {
   parentData: () => ({
     parentType: null,
+    isAssembly: false,
     parentId: null
   }),
   selectStatusOperation: () => AssembleStatus.all
@@ -686,7 +687,7 @@ const returnShipmentsDateModal = ass => {
 };
 
 const addMark = (ass): void => {
-  if (props.type_operation_id === `26`)
+  if (props.isAssembly && ass.current.idx === 1)
     return showMessage(
       '',
       'Вы не можете обновить вручную данную операцию',
@@ -707,7 +708,7 @@ const addMark = (ass): void => {
 };
 
 const updateMark = (ass, mark: ModelMarks): void => {
-  if (props.type_operation_id === `26`)
+  if (props.isAssembly && ass.current.idx === 1)
     return showMessage(
       '',
       'Вы не можете обновить вручную данную операцию',

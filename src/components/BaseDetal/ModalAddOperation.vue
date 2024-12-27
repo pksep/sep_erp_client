@@ -9,9 +9,7 @@
             <span>Выберите операцию из списка: </span>
             <select
               class="select-small"
-              :disabled="
-                props?.operation?.name === 26 && props.operation.idx === 1
-              "
+              :disabled="props.operation?.idx === 1"
               v-model="state.name"
             >
               <option

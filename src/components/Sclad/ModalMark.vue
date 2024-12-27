@@ -106,6 +106,7 @@
                   : 'сборочных единиц'
               }}:</span
             >
+
             <input
               type="number"
               :min="state.minDet"
@@ -114,6 +115,7 @@
               @input="changeMarkKol"
             />
           </p>
+
           <p>
             <span style="font-weight: bold"
               >Количество отгруженных
@@ -485,8 +487,10 @@ onBeforeMount(async () => {
         state.izd.current.marks
           .filter(mark => mark.id !== Number(props.markId))
           .reduce((sum, mark) => {
-            if (!mark.brak || !mark.ban)
-              sum += moreMinusNum(mark.kol - mark.quantity_shipped);
+            if (!mark.ban)
+              sum += mark.brak
+                ? 0
+                : moreMinusNum(mark.kol - mark.quantity_shipped);
             return sum;
           }, 0)
     );

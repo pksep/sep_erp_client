@@ -96,7 +96,7 @@
           :key="mark"
           @click.stop="
             e => {
-              if (operation?.name !== 26)
+              if (!props.isAssembly || operation?.idx !== 1)
                 setMark(mark, (e.target as HTMLElement).parentElement);
             }
           "
@@ -128,7 +128,8 @@
               src="@/assets/img/link.jpg"
               @click="
                 () => {
-                  if (operation.name !== 26) openMark(mark.id);
+                  if (!props.isAssembly || operation?.idx !== 1)
+                    openMark(mark.id);
                 }
               "
               class="link_img"
@@ -343,8 +344,10 @@ onMounted(async () => {
   else state.typeIzd = ProductionOperationType.metalworking;
 
   state.operation_list = props.tp.operations;
-  state.complectOperation =
-    state.operation_list.find(operation => operation.name === 26) || null;
+  state.complectOperation = props.isAssembly
+    ? state.operation_list.find(operation => operation.idx === 1) || null
+    : null;
+
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 });
 

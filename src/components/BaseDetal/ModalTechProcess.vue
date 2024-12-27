@@ -26,13 +26,13 @@
               draggable="true"
               @dragstart="
                 e => {
-                  if (operation.name !== 26 && operation.idx !== 1)
+                  if (operation.idx !== 1 || props.entityType === IzdType.detal)
                     dragstartOperation(e);
                 }
               "
               @dragleave="
                 e => {
-                  if (operation.name !== 26 && operation.idx !== 1)
+                  if (operation.idx !== 1 || props.entityType === IzdType.detal)
                     dragleaveOperation(e, inx);
                 }
               "

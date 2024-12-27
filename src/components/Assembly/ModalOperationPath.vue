@@ -58,18 +58,20 @@
               <button class="btn-status btn-black" style="height: 0px">
                 Печать
               </button>
+
               <button
-                v-if="state.markSelected?.id && state.markSelected?.name !== 26"
+                v-if="state.markSelected?.id"
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="deleteMarkChild"
               >
                 В архив
               </button>
+
               <button
                 v-if="
                   state.selectedOperation?.id &&
-                  state.selectedOperation?.name !== 26
+                  state.selectedOperation?.idx !== 1
                 "
                 class="btn-status btn-black"
                 style="height: 0px"
