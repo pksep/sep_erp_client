@@ -26,13 +26,13 @@
               draggable="true"
               @dragstart="
                 e => {
-                  if (operation.name !== 26 && operation.idx === 1)
+                  if (operation.name !== 26 && operation.idx !== 1)
                     dragstartOperation(e);
                 }
               "
               @dragleave="
                 e => {
-                  if (operation.name !== 26 && operation.idx === 1)
+                  if (operation.name !== 26 && operation.idx !== 1)
                     dragleaveOperation(e, inx);
                 }
               "
