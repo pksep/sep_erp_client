@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { UnitsEnum } from '@/layouts/enums/enums';
+import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
