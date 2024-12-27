@@ -90,6 +90,18 @@ export const useUsersStore = defineStore('users', {
       this.updateUsers(result);
       return result;
     },
+
+    /**
+     * Получаем и возвращаем минимальные данные для всех актуальных пользователей
+     */
+    async getAllUsersList() {
+      const res = await Req(`api/users/list`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.updateUsers(result);
+      return result;
+    },
     /**
      * Получаем и возвращаем всех актуальных пользователей с пагинацией
  
