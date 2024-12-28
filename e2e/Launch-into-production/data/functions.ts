@@ -1,4 +1,5 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Page, Locator } from '@playwright/test';
+import { changeDateShipment } from './order-details';
 import { categoriesToSkip } from './constants';
 import { designationProduct } from './create-product';
 
@@ -245,7 +246,6 @@ export const checkDeficits = async (
   await page.waitForSelector('.scroll-table tbody .td-row', {
     state: 'visible'
   });
-  await page.waitForTimeout(1000);
 
   const searchDeficitCbed = page.getByPlaceholder(
     'Поиск СБ по Артиклу и Наименованию'
@@ -280,9 +280,16 @@ export const checkDeficits = async (
   console.log(
     `Дата плановой отгрузки ${dateDeficitCbed} совпадает с датой из модального окна ${modalDate}`
   );
+  console.log(
+    `Дата плановой отгрузки ${dateDeficitCbed} совпадает с датой из модального окна ${changeDateShipment}`
+  );
   expect(dateDeficitCbed).toBe(modalDate);
+  expect(dateDeficitCbed).toBe(changeDateShipment);
 
   await page.mouse.dblclick(1, 1);
+  await page.waitForSelector('.scroll-table tbody .td-row', {
+    state: 'visible'
+  });
 
   const warehouseOrderDemand = page.locator(
     '.scroll-table table tbody .td-row td:nth-child(9)'
@@ -617,3 +624,144 @@ export async function searchPlaceholder(
   await searchCbed.fill(searchName);
   await searchCbed.press('Enter');
 }
+
+interface ISpetificationData {
+  designation: string;
+  name: string;
+  quantity: number;
+}
+
+interface ISpetificationReturnData {
+  cbeds: ISpetificationData[];
+  detals: ISpetificationData[];
+  listPokDet: ISpetificationData[];
+  materialList: ISpetificationData[];
+}
+
+export async function extractDataSpetification(
+  rows: Locator
+): Promise<ISpetificationReturnData> {
+  const cbedListData: ISpetificationData[] = [];
+  const detalListData: ISpetificationData[] = [];
+  const listPokDetListData: ISpetificationData[] = [];
+  const materialListData: ISpetificationData[] = [];
+
+  let currentCarrige = 0;
+
+  const rowsCount = await rows.count();
+
+  for (let i = 0; i < rowsCount; i++) {
+    const row = await rows.nth(i);
+    const classList = await row.getAttribute('class');
+
+    if (!classList?.includes('td-row')) {
+      currentCarrige++;
+      continue;
+    }
+
+    const rowData = row.locator('td');
+
+    if (!(await rowData.count())) continue;
+
+    const cell2 = await rowData.nth(1).textContent();
+    const cell3 = await rowData.nth(2).textContent();
+    const cell5 = await rowData.nth(4).textContent();
+
+    const designation = cell2?.trim() || '';
+    const name = cell3?.trim() || '';
+    const quantity = Number(cell5?.trim()) || 0;
+
+    if (currentCarrige === 0) {
+      cbedListData.push({ designation, name, quantity });
+    }
+
+    if (currentCarrige === 1) {
+      detalListData.push({ designation, name, quantity });
+    }
+    if (currentCarrige === 2) {
+      listPokDetListData.push({ designation, name, quantity });
+    }
+    if (currentCarrige === 3) {
+      materialListData.push({ designation, name, quantity });
+    }
+  }
+
+  return {
+    cbeds: cbedListData,
+    detals: detalListData,
+    listPokDet: listPokDetListData,
+    materialList: materialListData
+  };
+}
+
+export const openingDescendantsOverlay = async (
+  page: Page,
+  index: number,
+  arrayofdescendants: ISpetificationData[]
+) => {
+  await page.waitForSelector(
+    '.content-modal-right-menu .table-scroll table tbody',
+    {
+      state: 'visible'
+    }
+  );
+  await page
+    .locator('.content-modal-right-menu .table-scroll table tbody tr.td-row')
+    .nth(2)
+    .scrollIntoViewIfNeeded();
+
+  await page.locator(
+    '.content-modal-right-menu .table-scroll table tbody tr.td-row',
+    {
+      hasText: arrayofdescendants[index].name
+    }
+  );
+  await page
+    .getByRole('cell', { name: arrayofdescendants[index].name })
+    .dblclick();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/cbed/one', expectedStatus: 201 },
+    { url: /api\/cbed\tech_by_id_cbed\/\d+\//, expectedStatus: 200 }
+  ]);
+
+  await page
+    .getByRole('cell', { name: arrayofdescendants[index].name })
+    .dblclick();
+  await page
+    .getByRole('cell', { name: arrayofdescendants[index].name })
+    .dblclick();
+
+  await checkMultipleResponses(page, [
+    { url: /api\/cbed\tech_by_id_cbed\/\d+/, expectedStatus: 200 },
+    { url: /api\/stock-order\/by_obj_id\/\d+\/cbed/, expectedStatus: 200 },
+    { url: '/api/buyer/light/true', expectedStatus: 200 },
+    {
+      url: /api\/assemble\/complectkit\/getbyassembly\/\d+/,
+      expectedStatus: 200
+    }
+  ]);
+};
+export async function getOrderNumberFromHeader(page: Page) {
+  const headerText = await page
+    .locator('h3')
+    .getByText('Изменить заказ')
+    .innerText();
+
+  const orderNumberPattern = /Изменить заказ № (\d{2}-\d{4})/; // Регулярное выражение для извлечения номера заказа
+  const match = headerText.match(orderNumberPattern);
+
+  let orderNumber; // Объявляем переменную
+
+  if (match && match[1]) {
+    // Проверяем, что есть совпадение и извлекаем номер заказа
+    orderNumber = match[1]; // Извлекаем номер заказа из совпадения
+    console.log('Полученный номер заказа:', orderNumber); // Выводим номер заказа в логи
+  } else {
+    console.error('Не удалось получить номер заказа.');
+  }
+
+  return orderNumber; // Возвращаем номер заказа
+}
+
+// export

@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { categoriesToSkip } from './constants';
+
+import { categoriesToSkip, nameProductForOrder } from './constants';
 
 type PlaywrightUrl =
   | string
@@ -582,3 +583,52 @@ export async function extractDataSpetification(
     materialList: materialListData
   };
 }
+
+export const openingDescendantsOverlay = async (
+  page: Page,
+  index: number,
+  arrayofdescendants: ISpetificationData[]
+) => {
+  await page.waitForSelector(
+    '.content-modal-right-menu .table-scroll table tbody',
+    {
+      state: 'visible'
+    }
+  );
+  await page
+    .locator('.content-modal-right-menu .table-scroll table tbody tr.td-row')
+    .nth(2)
+    .scrollIntoViewIfNeeded();
+
+  await page.locator(
+    '.content-modal-right-menu .table-scroll table tbody tr.td-row',
+    {
+      hasText: arrayofdescendants[index].name
+    }
+  );
+  await page
+    .getByRole('cell', { name: arrayofdescendants[index].name })
+    .dblclick();
+
+  await checkMultipleResponses(page, [
+    { url: '/api/cbed/one', expectedStatus: 201 },
+    { url: /api\/cbed\tech_by_id_cbed\/\d+\//, expectedStatus: 200 }
+  ]);
+
+  await page
+    .getByRole('cell', { name: arrayofdescendants[index].name })
+    .dblclick();
+  await page
+    .getByRole('cell', { name: arrayofdescendants[index].name })
+    .dblclick();
+
+  await checkMultipleResponses(page, [
+    { url: /api\/cbed\tech_by_id_cbed\/\d+/, expectedStatus: 200 },
+    { url: /api\/stock-order\/by_obj_id\/\d+\/cbed/, expectedStatus: 200 },
+    { url: '/api/buyer/light/true', expectedStatus: 200 },
+    {
+      url: /api\/assemble\/complectkit\/getbyassembly\/\d+/,
+      expectedStatus: 200
+    }
+  ]);
+};

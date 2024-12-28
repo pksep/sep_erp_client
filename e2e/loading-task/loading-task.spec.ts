@@ -1,9 +1,8 @@
 import {
   checkResponseStatus,
   checkMultipleResponses,
-  extractDataFromTableNew,
   extractDataFromTable,
-  extractDataFromTableNew2,
+  openingDescendantsOverlay,
   checkDeficits,
   checkDeficitsDetail,
   extractDataSpetification
@@ -21,12 +20,15 @@ import {
   descendantsCbed,
   descendantsDetail,
   descendantsOrder,
-  descendantsProduct
+  descendantsProduct,
+  cbedsTest,
+  detailTest
 } from './data/array';
 const ScladPage = require('../Pages/scladPage');
 const ComplectizdPage = require('../Pages/complectizdPage');
+const BasedetalsPage = require('../Pages/basedetalsPage');
 
-test.setTimeout(20000);
+test.setTimeout(15000);
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
 test.describe.serial('Отгрузка задачи', () => {
   test('Сохраняем данные из созданного изделия и создаем задачу на отгрузку', async ({
@@ -444,15 +446,28 @@ test.describe.serial('Отгрузка задачи', () => {
     }
   });
 
-  test('Проставление отметок и оприходование', async ({ page }) => {
+  test.only('Проставление отметок и оприходование', async ({ page }) => {
+    const basedetals = new BasedetalsPage(page);
     const scladPage = new ScladPage(page);
+    const complectizdPage = new ComplectizdPage(page);
+    const namePTest = 'WH4000';
+
+    await basedetals.open();
+    await basedetals.searchProductAndChoice(namePTest);
+    await basedetals.clickButtonEditProduct();
+    await basedetals.preservingDescendants(cbedsTest, detailTest);
 
     await scladPage.open();
 
     await scladPage.openComplectizdClick();
 
-    const complectizdPage = new ComplectizdPage(page);
+    await complectizdPage.searchTable(namePTest);
 
-    await complectizdPage.searchTable('WH4000');
+    await complectizdPage.dbclickName(namePTest);
+
+    // await complectizdPage.openingAssemblyDescendant();
+    console.log(cbedsTest[0]);
+    console.log(cbedsTest[0]?.name);
+    await openingDescendantsOverlay(page, 0, cbedsTest);
   });
 });

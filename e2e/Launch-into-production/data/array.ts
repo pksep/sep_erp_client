@@ -31,7 +31,15 @@ export const descendantsProduct: Equipment[] = [];
 export const preservingDescendants = [];
 export const descendatsZergs = [];
 export const descandatsQueen = [];
+export const cbedsFromBase = [];
+export const detailFromBase = [];
 
+export const cbedsFromOrder = [];
+export const detailFromOrder = [];
+export const cbedsFromOrderAfterChange = [];
+export const detailFromOrderAfterChange = [];
+export const cbedsAfterChangeProduct = [];
+export const detailAfterChangeProduct = [];
 // Массивы для ранее созданных изделий
 export const details = [
   nameDescendatnsDetail1,

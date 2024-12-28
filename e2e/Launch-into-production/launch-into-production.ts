@@ -4,22 +4,23 @@ import {
   extractDataFromTable,
   checkProductFields,
   checkDeficits,
-  checkDeficitsZerg
-} from './utils/functions.js';
+  checkDeficitsZerg,
+  searchAndArchive
+} from './data/functions.js';
 import { test, expect } from '@playwright/test';
 
 import {
   nameProductFromBase,
   articleProductFromBase,
   designationProductFromBase
-} from './utils/product-from-the-base.js';
+} from './data/product-from-the-base.js';
 import {
   quantityProductOrder,
   changeQuantityProductOrder,
   dateOrder,
   dateShipment,
   changeDateShipment
-} from './utils/order-details.js';
+} from './data/order-details.js';
 import {
   descendantsProduct,
   equipmentOrderChangeQuantity,
@@ -28,70 +29,17 @@ import {
   preservingDescendants,
   descendatsZergs,
   descandatsQueen
-} from './utils/array.js';
+} from './data/array.js';
 
 let orderNumber;
 
-import { placeholder, numberLaunchedProduction } from './utils/constants.js';
+import { placeholder, numberLaunchedProduction } from './data/constants.js';
+
+test.use({ storageState: 'e2e/temp/.auth-state.json' });
 
 test.setTimeout(40000);
 
-// let context;
-// let page;
-// test.beforeAll(async ({ browser }) => {
-//   // Создаем новый контекст и страницу
-//   context = await browser.newContext();
-//   page = await context.newPage();
-
-//   // Выполняем авторизацию
-//   await page.goto('/');
-//   await page.waitForURL('/');
-//   await checkResponseStatus(page, '/api/users/data/true', 200);
-
-//   await page.getByLabel('Пароль').fill('54321');
-//   await page.getByRole('button', { name: 'Войти' }).click();
-
-//   await checkResponseStatus(page, '/api/auth/login', 201);
-//   await checkResponseStatus(page, '/api/issue', 200);
-//   await checkResponseStatus(
-//     page,
-//     '/api/operation/typeoperation/static/metall',
-//     200
-//   );
-
-//   await page.waitForLoadState('domcontentloaded');
-// });
-
-// test.afterAll(async () => {
-//   // Закрываем контекст после всех тестов
-//   await context.close();
-// });
-
 test.describe.serial('Запуск в производство и проверка дефицитов', async () => {
-  test.beforeEach('Авторизация', async ({ page }) => {
-    // <span style={{color: "red"}}>TODO: Не успеваем догрузить данные и загружается только титульная без данных</span>
-    await page.goto('/');
-
-    await page.waitForResponse('/api/users/data/true', {
-      timeout: 10000
-    });
-    await page.waitForLoadState('networkidle');
-    await page.waitForSelector('#tabel');
-
-    await page.getByLabel('Пароль').fill('54321');
-    await page.getByRole('button', { name: 'Войти' }).click();
-
-    await checkResponseStatus(page, '/api/auth/login', 201);
-    await checkResponseStatus(page, '/api/issue', 200);
-    await checkResponseStatus(
-      page,
-      '/api/operation/typeoperation/static/metall',
-      200
-    );
-
-    await page.waitForLoadState('domcontentloaded');
-  });
-
   test('Сохраняем данные из созданного изделия', async ({ page }) => {
     await page.getByRole('list').getByText('База деталей').click();
 
@@ -264,7 +212,7 @@ test.describe.serial('Запуск в производство и проверк
       const match = headerText.match(orderNumberPattern);
 
       if (match && match[1]) {
-        return match[1];
+        return match[1]; // Возвращаем номер заказа
       } else {
         throw new Error('Номер заказа не найден в заголовке');
       }
@@ -997,66 +945,8 @@ test.describe.serial('Запуск в производство и проверк
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
       { url: '/api/assemble/sclad/pagination', expectedStatus: 201 }
     ]);
-    await page.waitForSelector('.scroll-table tbody .td-row', {
-      state: 'visible'
-    });
+    await searchAndArchive(page, designationZerg);
 
-    await page
-      .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .fill(designationZerg);
-    await page
-      .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .press('Enter');
-
-    await checkResponseStatus(page, '/api/assemble/sclad/pagination', 201);
-
-    await page.locator('.scroll-table thead #th15').click();
-
-    await page.getByRole('button', { name: 'Переместить в архив' }).click();
-
-    const miniModal = await page.locator('.mini-modal');
-    await expect(miniModal).toBeVisible();
-
-    await page.getByRole('button', { name: 'Подтвердить' }).click();
-
-    await checkResponseStatus(page, /api\/assemble\/\d+/, 200);
-
-    await page.getByRole('list').getByText('Склад').click();
-    await page.waitForSelector('.type-operation', { state: 'visible' });
-
-    await page
-      .locator('.type-operation', { hasText: 'Заказ склада на Сборку' })
-      .click();
-
-    await checkMultipleResponses(page, [
-      {
-        url: '/api/shipments/shipments-list/pagination/true',
-        expectedStatus: 201
-      },
-      { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
-      { url: '/api/assemble/sclad/pagination', expectedStatus: 201 }
-    ]);
-    await page.waitForSelector('.scroll-table tbody .td-row', {
-      state: 'visible'
-    });
-
-    await page
-      .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .fill(designationProductFromBase);
-    await page
-      .getByPlaceholder('Поиск по Артиклу и Наименованию')
-      .press('Enter');
-
-    await checkResponseStatus(page, '/api/assemble/sclad/pagination', 201);
-
-    await page.locator('.scroll-table thead #th15').click();
-
-    await page.getByRole('button', { name: 'Переместить в архив' }).click();
-
-    await expect(miniModal).toBeVisible();
-
-    await page.getByRole('button', { name: 'Подтвердить' }).click();
-
-    await checkResponseStatus(page, /api\/assemble\/\d+/, 200);
+    await searchAndArchive(page, designationProductFromBase);
   });
 });
