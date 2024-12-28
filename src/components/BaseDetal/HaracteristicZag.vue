@@ -383,6 +383,10 @@ const validateInputValue = (event: Event, key: string): void => {
     inputValue = inputValue.replace(/\.+/g, '.');
   }
 
+  if (!inputValue) {
+    inputValue = '0';
+  }
+
   const regex = /^\d+(\.\d*)?$/;
 
   if (regex.test(inputValue)) {
