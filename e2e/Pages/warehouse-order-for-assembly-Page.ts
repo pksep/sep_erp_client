@@ -2,7 +2,7 @@ import Module from 'module';
 import {
   checkResponseStatus,
   checkMultipleResponses
-} from '../loading-task/data/functions';
+} from '../LoadingTask/Data/functions';
 
 import { Page, expect } from '@playwright/test';
 
@@ -53,6 +53,9 @@ class WarehouseOrderForAssembly {
     );
 
     await this.page.mouse.dblclick(1, 1);
+    await this.page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
   }
 
   async removeOrderSclad() {

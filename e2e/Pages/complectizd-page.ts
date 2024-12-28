@@ -2,7 +2,7 @@ import {
   checkResponseStatus,
   checkMultipleResponses,
   openingDescendantsOverlay
-} from '../loading-task/data/functions';
+} from '../LoadingTask/Data/functions';
 
 import { Page, expect } from '@playwright/test';
 

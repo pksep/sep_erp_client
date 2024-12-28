@@ -6,7 +6,7 @@ import {
   checkDeficits,
   checkDeficitsDetail,
   extractDataSpetification
-} from './data/functions';
+} from './Data/functions';
 import { expect, test } from '@playwright/test';
 
 import {
@@ -14,7 +14,7 @@ import {
   placeholder,
   quantityProductOrder,
   dateShipment
-} from './data/constants';
+} from './Data/constants';
 import {
   descendants,
   descendantsCbed,
@@ -23,7 +23,7 @@ import {
   descendantsProduct,
   cbedsTest,
   detailTest
-} from './data/array';
+} from './Data/array';
 const ScladPage = require('../Pages/scladPage');
 const ComplectizdPage = require('../Pages/complectizdPage');
 const BasedetalsPage = require('../Pages/basedetalsPage');

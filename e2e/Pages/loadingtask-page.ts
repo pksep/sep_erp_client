@@ -3,7 +3,7 @@ import {
   checkMultipleResponses,
   extractDataSpetification,
   getOrderNumberFromHeader
-} from '../Launch-into-production/data/functions';
+} from '../LaunchIntoProduction/Data/functions';
 
 import { Page, expect } from '@playwright/test';
 
@@ -157,7 +157,6 @@ class LoadingtaskPage {
       .getByRole('button', { name: 'Применить изменения' })
       .click();
   }
-
   async checkingCbedsDescendantsAfterChanges(
     cbedsFromOrder,
     cbedsFromOrderAfterChange,

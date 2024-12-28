@@ -1,37 +1,17 @@
-import {
-  checkResponseStatus,
-  checkMultipleResponses,
-  extractDataFromTable,
-  checkProductFields,
-  checkDeficits,
-  checkDeficitsZerg,
-  searchAndArchive,
-  extractDataSpetification,
-  getOrderNumberFromHeader
-} from './data/functions.js';
-import { test, expect, defineConfig } from '@playwright/test';
+import { test } from '@playwright/test';
 
 import {
   nameProductFromBase,
-  articleProductFromBase,
-  designationProductFromBase,
   nameProductChange
-} from './data/product-from-the-base.js';
+} from './Data/product-from-the-base.js';
 import {
   quantityProductOrder,
   changeQuantityProductOrder,
   dateOrder,
   dateShipment,
   changeDateShipment
-} from './data/order-details.js';
+} from './Data/order-details.js';
 import {
-  descendantsProduct,
-  equipmentOrderChangeQuantity,
-  equipmentCheck,
-  equipmentOrder,
-  preservingDescendants,
-  descendatsZergs,
-  descandatsQueen,
   cbedsFromBase,
   detailFromBase,
   cbedsFromOrder,
@@ -40,19 +20,17 @@ import {
   detailFromOrderAfterChange,
   cbedsAfterChangeProduct,
   detailAfterChangeProduct
-} from './data/array.js';
+} from './Data/array.js';
 
 let orderNumber;
 
-import { placeholder, numberLaunchedProduction } from './data/constants.js';
-
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
-const ScladPage = require('../Pages/scladPage.js');
-const BasedetalsPage = require('../Pages/basedetalsPage');
-const LoadingtaskPage = require('../Pages/loadingtaskPage.js');
-const DeficitizdPage = require('../Pages/deficitizdPage.js');
-const DeficitcbedPage = require('../Pages/deficitcbedPage.js');
-const WarehouseOrderForAssembly = require('../Pages/warehouse-order-for-assembly-Page.js');
+const ScladPage = require('../Pages/sclad-page.js');
+const BasedetalsPage = require('../Pages/basedetals-page');
+const LoadingtaskPage = require('../Pages/loadingtask-page.js');
+const DeficitizdPage = require('../Pages/deficitizd-page.js');
+const DeficitcbedPage = require('../Pages/deficitcbed-page.js');
+const WarehouseOrderForAssembly = require('../Pages/warehouse-order-for-assembly-page.js');
 test.setTimeout(40000);
 
 test.describe.serial('Запуск в производство и проверка дефицитов', async () => {

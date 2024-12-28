@@ -1,9 +1,9 @@
-import { nameProduct } from '../Launch-into-production/data/create-product';
+import { nameProduct } from '../LaunchIntoProduction/Data/create-product';
 import {
   checkResponseStatus,
   checkMultipleResponses,
   extractDataSpetification
-} from '../Launch-into-production/data/functions';
+} from '../LoadingTask/Data/functions';
 
 import { Page, expect } from 'playwright/test';
 
