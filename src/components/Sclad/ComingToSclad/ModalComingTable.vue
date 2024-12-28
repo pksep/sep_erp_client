@@ -81,6 +81,7 @@
                   type="number"
                   @input="e => editKol(e, inx, prod.maxCreateKol)"
                   :value="prod.kol"
+                  :disabled="props.typeComing === WaybilTypeComingEnums.cbed"
                 />
               </td>
               <!-- Кол-во/План приход -->
