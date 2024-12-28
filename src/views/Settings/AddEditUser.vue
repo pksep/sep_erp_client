@@ -325,7 +325,7 @@ const saveData = async () => {
   state.file_base.forEach(el => el?.id && documentIds.push(el.id));
   state.formData.append('file_base', JSON.stringify(documentIds));
 
-  if (action === 'edit' && state.newPassword?.length > 5)
+  if (action === 'edit' && state.newPassword?.length >= 5)
     state.formData.append('new_password', state.newPassword);
 
   if (action === 'edit') {
@@ -430,7 +430,7 @@ onMounted(async () => {
     if (!Number(user_id)) router.push('/employee/');
 
     state.loader = true;
-    const user = await usersStore.getUserById(user_id.toString());
+    const user = await usersStore.getUserById(Number(user_id));
     state.loader = false;
 
     updateVariables(user);
