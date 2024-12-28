@@ -236,7 +236,6 @@ onMounted(async () => {
   if (!props.selectStockOrderId) return destroyModalF();
 
   state.loader = true;
-  stockOrderStore.deleteOneStockOrder(props.selectStockOrderId);
   const stokOrder = await stockOrderStore.fetchOneStockOrder(
     props.selectStockOrderId
   );
