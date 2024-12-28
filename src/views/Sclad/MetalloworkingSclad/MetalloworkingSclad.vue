@@ -204,20 +204,7 @@
             >
               <td id="th1">{{ inx + 1 }}</td>
               <td id="th2">
-                <img
-                  v-if="metalowork?.detal?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + metalowork?.detal?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
+                <AvaTable :document-path="metalowork?.detal?.ava_path" />
               </td>
               <td npo-copy npo-copy-contentid="th3">
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
@@ -399,7 +386,6 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { moreMinusNum, returnDificit } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -422,6 +408,7 @@ import {
   eSelectSpan,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
+import AvaTable from '@/UI/AvaTable';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -474,7 +461,6 @@ const state = reactive({
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',

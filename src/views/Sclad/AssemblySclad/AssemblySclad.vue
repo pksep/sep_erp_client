@@ -198,20 +198,7 @@
                 {{ inx + 1 }}
               </td>
               <td class="center" id="th2">
-                <img
-                  v-if="assemble?.cbed?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + assemble?.cbed?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
+                <AvaTable :document-path="assemble?.cbed?.ava_path" />
               </td>
               <td class="center" id="th3">
                 <strong>{{
@@ -388,7 +375,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -412,6 +398,7 @@ import {
 import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import AvaTable from '@/UI/AvaTable';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -465,8 +452,7 @@ const state = reactive({
       'stockOrderAssembly',
       true
     )
-  ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  )
 });
 
 const shipmentListRef = ref(null);

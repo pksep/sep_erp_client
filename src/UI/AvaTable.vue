@@ -1,0 +1,30 @@
+<template>
+  <div>
+    <img
+      v-if="props.documentPath"
+      width="100"
+      height="100"
+      :src="state.cdn + props.documentPath"
+      alt=""
+    />
+    <img
+      v-else
+      width="100"
+      height="100"
+      src="@/assets/img/not_fount_img.jpg"
+      alt=""
+    />
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { reactive } from 'vue';
+import { IAvaTableProps } from './interfaces/ava-table';
+
+const props = withDefaults(defineProps<IAvaTableProps>(), {});
+
+const state = reactive({
+  cdn: PATH_TO_FILE_CDN
+});
+</script>
