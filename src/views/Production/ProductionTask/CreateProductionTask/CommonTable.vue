@@ -13,14 +13,17 @@
         </tr>
         <tr>
           <th>№</th>
-          <th>№ Заказа покупателя</th>
+          <th>Изображение</th>
           <th v-if="props.typeWorking === StockOrderType.ass">
             Изделие/Сборка
           </th>
           <th>Артикул/Обозначение</th>
           <th>Наименование</th>
+          <th>№ Заказа покупателя</th>
           <th>Дата планируемой отгрузки</th>
           <th>Заказано</th>
+          <th>Запланировано по ПЗ</th>
+          <th>Доступно к планированию по ПЗ</th>
           <th>Операции</th>
           <th>Готовность</th>
           <th>Дефицит</th>
@@ -41,22 +44,46 @@
           @dragleave="e => dragleavePriory(e, inx)"
         >
           <td class="center">{{ inx + 1 }}</td>
-          <td class="center">{{ returnNumberOrder(item.entity) }}</td>
+          <td class="center">
+            <AvaTable :document-path="item?.entity?.ava_path" />
+          </td>
+          <!-- Изображение -->
           <td class="center" v-if="props.typeWorking === StockOrderType.ass">
             {{ item.type_izd === IzdType.cbed ? 'Сб.' : 'Изд.' }}
           </td>
+          <!-- Изделие/Сборка -->
           <td class="center" @dblclick="openInformationModal(item)">
             {{
-              item.type_izd === IzdType.cbed
-                ? item.entity?.designation
-                : item.entity?.articl
+              item.type_izd === IzdType.product
+                ? item.entity?.articl
+                : item.entity?.designation
             }}
           </td>
+          <!-- Артикул/Обозначение -->
           <td class="center" @dblclick="openInformationModal(item)">
             {{ item.entity?.name }}
           </td>
-          <td class="center">{{ returnFirstDate(item.entity) }}</td>
-          <td class="center">{{ item.kolvo_shipments }}</td>
+          <!-- Наименование -->
+          <td class="center">
+            {{
+              item?.shipment ? dateToFormat(item?.shipment.date_shipments) : '-'
+            }}
+          </td>
+          <!-- Дата планируемой отгрузки -->
+          <td class="center">
+            {{ item?.shipment?.number_order || '-' }}
+          </td>
+          <!-- № Заказа покупателя -->
+          <td class="center">
+            {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
+          </td>
+          <!-- Заказано -->
+          <td class="center">
+            <span class="href">{{ item.countByProductionTask }}</span>
+          </td>
+          <!-- Запланировано по ПЗ -->
+          <td class="center">{{ item.maxAvailable || 0 }}</td>
+          <!-- Доступно к планированию по ПЗ -->
           <td class="center" id="th10">
             <p>{{ showOperationLength(item.entity) }}</p>
             <img
@@ -110,12 +137,12 @@
     </div>
   </div>
   <ModalOperationPathMetaloworking
-    :metaloworkingId="state.metalloworkingId"
+    :metaloworking-id="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
   />
   <ModalOperationPath
-    :assembleId="state.assemblyId"
+    :assemble-id="state.assemblyId"
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
   />
@@ -136,11 +163,16 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { IzdType, StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  moreMinusNum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import {
   movingPositionsInArray,
   dateToFormat
 } from '@sep-erp-server/zod-shared';
+import AvaTable from '@/UI/AvaTable';
 
 const usersStore = useUsersStore();
 
@@ -173,24 +205,10 @@ const state = reactive({
   screenY: 0
 });
 
-const returnFirstDate = entity => {
-  if (!entity) return '-';
-  const { shipments } = entity;
-
-  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
-};
-
-const returnNumberOrder = entity => {
-  if (!entity) return '-';
-  const { shipments } = entity;
-
-  return shipments?.length ? shipments[0].number_order : '-';
-};
-
-const showOperationLength = entity =>
+const showOperationLength = (entity): void =>
   entity?.techProcesses?.operations?.length || 0;
 
-const openOperationPath = item => {
+const openOperationPath = (item): void => {
   if (!item.entity?.techProcesses.operations)
     return showMessage('', 'Нет Технологического процесса!', 'w');
 
@@ -203,7 +221,7 @@ const openOperationPath = item => {
   }
 };
 
-const changeMyQuntity = (item, element) => {
+const changeMyQuntity = (item, element): void => {
   const keyQuntity = Number(element.innerText);
   if (isNaN(keyQuntity)) {
     element.innerText = item.myQuantity;
@@ -217,10 +235,9 @@ const changeMyQuntity = (item, element) => {
   item.myQuantity = keyQuntity;
 };
 
-const toggleEntity = (item, e) => {
+const toggleEntity = (item, e): void => {
   e.classList.toggle('checkbox_block_select');
 
-  console.log('item: ', item);
   const findItem = state.selectedEntityes.find(el => el.id === item.id);
   if (findItem) {
     state.selectedEntityes = state.selectedEntityes.filter(
@@ -234,7 +251,7 @@ const toggleEntity = (item, e) => {
   changePositionEvent();
 };
 
-const changePositionEvent = () => {
+const changePositionEvent = (): void => {
   emits('unmountChangePosition', {
     items: state.selectedEntityes,
     typeWorking: props.typeWorking
@@ -254,7 +271,7 @@ const showOnlySelected = () => (state.items = state.selectedEntityes);
 
 const showAllItems = () => (state.items = props.items);
 
-const openInformationModal = item => {
+const openInformationModal = (item): void => {
   const { entity } = item;
   if (!entity) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
@@ -270,11 +287,10 @@ const openInformationModal = item => {
   state.randomKeyDetalModal = uuidv4();
 };
 
-const dragstartPriory = event => {
-  if (event.screenY) state.screenY = event.screenY;
-};
+const dragstartPriory = event =>
+  event.screenY && (state.screenY = event.screenY);
 
-const dragleavePriory = (event, inx: number) => {
+const dragleavePriory = (event, inx: number): void => {
   const movingData = {
     items: state.items,
     inx,
@@ -293,6 +309,8 @@ const dragleavePriory = (event, inx: number) => {
 
   state.screenY = 0;
 };
+
+const moreMinNull = (num: number): number => moreMinusNum(num);
 </script>
 
 <style scoped>

@@ -5,7 +5,7 @@
         <h4>Формируем список сборок/Деталей</h4>
         <MiniNavigation
           @unmount="unmountNavOrder"
-          :arrData="[
+          :arr-data="[
             'По плану МО',
             'По плану Сборка',
             'По заказу покупателя',
@@ -16,7 +16,7 @@
         />
 
         <h4>Сортировка по родителям:</h4>
-        <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
+        <SelectObject :select-is-many="true" @unmount="unmountSelectObjects" />
         <Search
           :placeholder="'Поиск по Артиклу и Наименованию'"
           @unmount="str => unmountSearch(str)"
@@ -26,12 +26,12 @@
 
     <ModalShipmentsList
       :musiltiselect="true"
-      :showProductName="true"
-      :showBuyerName="true"
+      :show-product-name="true"
+      :show-buyer-name="true"
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
-      :byCustomer="[OrderTypeEnum.buyer]"
-      @unmountMultiselect="data => unmountMultiselect(data)"
+      :by-customer="[OrderTypeEnum.buyer]"
+      @unmount-multiselect="data => unmountMultiselect(data)"
     />
   </div>
 </template>

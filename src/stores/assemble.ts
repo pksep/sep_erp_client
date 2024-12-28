@@ -10,6 +10,7 @@ import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   ActionObjectTypes,
+  IDeepDeficitResponce,
   IzdType,
   moreMinusNum,
   precentWorksAsOperation,
@@ -59,7 +60,7 @@ export const useAssembleStore = defineStore('assemble', {
       id: number;
       entityId: number;
       assembleType: IzdType;
-    }) {
+    }): Promise<IDeepDeficitResponce> {
       const res = await Req(`api/assemble/deficit/deep`, {
         headers: {
           Accept: 'application/json',
@@ -68,7 +69,7 @@ export const useAssembleStore = defineStore('assemble', {
         method: 'post',
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return;
 
       const result = await res.json();
       return result;
@@ -390,11 +391,36 @@ export const useAssembleStore = defineStore('assemble', {
         const updatedOperations = newAssemble.tech_process.operations.find(
           operation => assembly.current.id === operation.id
         );
+
         assembly.current = {
           ...updatedOperations,
-          createCount: returnKolvoCreateWorking(updatedOperations)
+          createCount: returnKolvoCreateWorking(updatedOperations, false)
         };
       }
+    },
+    updateOneAssembleMark(mark) {
+      this._assembles = this._assembles.map(assemble => {
+        if (assemble.id === mark.assemble_id) {
+          let currentOperation = {
+            ...assemble.current,
+            marks: assemble.current.marks.map(currentMark => {
+              return currentMark.id === mark.id ? mark : currentMark;
+            })
+          };
+
+          currentOperation = {
+            ...currentOperation,
+            createCount: returnKolvoCreateWorking(currentOperation, false)
+          };
+
+          return {
+            ...assemble,
+            current: currentOperation
+          };
+        } else {
+          return assemble;
+        }
+      });
     },
     allAssemblePagination(res) {
       this._assembleCount = res.rows.length ? res.count : 0;

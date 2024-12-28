@@ -52,6 +52,7 @@
           :selectStatusOperation="state.selectStatusOperation"
           :type_operation_id="props.type_operation_id"
           :name_operaiton="props.name_operaiton"
+          :is-assembly="true"
         />
         <div class="btn-control">
           <button
