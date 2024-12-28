@@ -22,6 +22,7 @@
           <th>№ Заказа покупателя</th>
           <th>Дата планируемой отгрузки</th>
           <th>Заказано</th>
+          <th>Запланировано по ПЗ</th>
           <th>Доступно к планированию по ПЗ</th>
           <th>Операции</th>
           <th>Готовность</th>
@@ -77,6 +78,10 @@
             {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
           </td>
           <!-- Заказано -->
+          <td class="center">
+            <span class="href">{{ item.countByProductionTask }}</span>
+          </td>
+          <!-- Запланировано по ПЗ -->
           <td class="center">{{ item.maxAvailable || 0 }}</td>
           <!-- Доступно к планированию по ПЗ -->
           <td class="center" id="th10">
