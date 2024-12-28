@@ -429,6 +429,7 @@ const updateData = async (): Promise<void> => {
   if (state.select_nav <= 2 || state.select_nav === 5) {
     await providerStore.fetchGetDeliveriesPagination({
       dateRange: state.dateRange,
+      searchString: state.searchString,
       page: state.currentPage
     });
   }
