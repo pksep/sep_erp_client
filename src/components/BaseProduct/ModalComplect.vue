@@ -72,7 +72,7 @@
                     />
                   </td>
                   <td>{{ cbed.designation }}</td>
-                  <td @click="showInformIzdel(cbed.id, 'cbed')">
+                  <td @click="showInformIzdel(cbed.id, IzdType.cbed)">
                     {{ cbed.name }}
                   </td>
                   <td class="center">{{ cbed.count_to_obj }}</td>
@@ -85,12 +85,12 @@
               <thead>
                 <tr>
                   <th>№</th>
-                  <th>Изображение СБ</th>
+                  <th>Фото СБ</th>
                   <th>Обозначение СБ</th>
                   <th>Фото</th>
                   <th>Обозначение</th>
-                  <th class="min_width-120">Наименование Детали</th>
-                  <th class="min_width-120">Материал Заготовки</th>
+                  <th>Наименование</th>
+                  <th class="min_width-120">Заготовка</th>
                   <th>Размер заготовки</th>
                   <th>Кол-во</th>
                 </tr>
@@ -106,8 +106,8 @@
                   <td class="center">
                     <img
                       class="img_preload"
-                      v-if="isImage(detal?.ava_path)"
-                      :src="PATH_TO_FILE_CDN + detal.ava_path"
+                      v-if="isImage(detal?.parent_ava)"
+                      :src="PATH_TO_FILE_CDN + detal.parent_ava"
                     />
                     <img
                       class="img_preload"
@@ -119,8 +119,8 @@
                   <td class="center">
                     <img
                       class="img_preload"
-                      v-if="isImage(detal?.parent_ava)"
-                      :src="PATH_TO_FILE_CDN + detal.parent_ava"
+                      v-if="isImage(detal?.ava_path)"
+                      :src="PATH_TO_FILE_CDN + detal.ava_path"
                     />
                     <img
                       class="img_preload"
@@ -142,6 +142,30 @@
               </tbody>
             </table>
 
+            <h3 class="center">
+              Покупные материалы ({{ state.materials.two.length }})
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
+              <tbody
+                v-for="(material, inx) of state.materials.two"
+                :key="material.id"
+                @click="openMaterial(material.id)"
+                class="td-row"
+              >
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material.count_to_obj }}</td>
+                </tr>
+              </tbody>
+            </table>
             <h3 class="center">
               Материалы для деталей ({{ state.materials.one.length }})
             </h3>
@@ -165,30 +189,6 @@
                   <td>{{ material?.name }}</td>
                   <td class="center">{{ material?.mass || 0 }}</td>
                   <td class="center">{{ material?.len || 0 }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <h3 class="center">
-              Покупные материалы ({{ state.materials.two.length }})
-            </h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Наименование</th>
-                  <th>Кол-во</th>
-                </tr>
-              </thead>
-              <tbody
-                v-for="(material, inx) of state.materials.two"
-                :key="material.id"
-                @click="openMaterial(material.id)"
-                class="td-row"
-              >
-                <tr>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ material?.name }}</td>
-                  <td class="center">{{ material.count_to_obj }}</td>
                 </tr>
               </tbody>
             </table>
@@ -222,20 +222,20 @@
     </div>
     <ModalDetal
       :key="state.detalModalKey"
-      v-if="state.parametrs_detal"
-      :id="state.parametrs_detal"
+      v-if="state.parametrsDetal"
+      :id="state.parametrsDetal"
       :is="ModalDetal"
     />
     <ModalCbed
-      :id="state.parametrs_cbed"
+      :id="state.parametrsCbed"
       :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
+      v-if="state.parametrsCbed"
       :is="ModalCbed"
     />
     <ModalMaterialInformation
-      :key="state.material_key"
-      v-if="state.material_id"
-      :id="state.material_id"
+      :key="state.materialKey"
+      v-if="state.materialId"
+      :id="state.materialId"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -271,15 +271,13 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
 const state = reactive({
-  list_cbed_detal: [],
-  list_material: [],
   loader: false,
-  parametrs_cbed: null,
+  parametrsCbed: null,
   cbedModalKey: random(1, 999),
-  parametrs_detal: null,
+  parametrsDetal: null,
   detalModalKey: random(1, 999),
-  material_key: random(1, 999),
-  material_id: null,
+  materialKey: random(1, 999),
+  materialId: null,
 
   materials: {
     one: [],
@@ -299,7 +297,7 @@ const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed')
 );
 
-const printPage = () => {
+const printPage = (): void => {
   print({
     printable: 'spec_table',
     type: 'html',
@@ -311,23 +309,22 @@ const printPage = () => {
   });
 };
 
-const showInformIzdel = (id, type) => {
+const showInformIzdel = (id: number, type: IzdType): void => {
+  if (!id) return;
   if (type === IzdType.cbed) {
-    if (!id) return;
-    state.parametrs_cbed = id;
+    state.parametrsCbed = id;
     state.cbedModalKey = random(1, 999);
   }
 
   if (type === IzdType.detal) {
-    if (!id) return;
-    state.parametrs_detal = id;
+    state.parametrsDetal = id;
     state.detalModalKey = random(1, 999);
   }
 };
 
-const openMaterial = id => {
-  state.material_key = random(1, 999);
-  state.material_id = id;
+const openMaterial = (id: number): void => {
+  state.materialKey = random(1, 999);
+  state.materialId = id;
 };
 
 onBeforeMount(async () => {

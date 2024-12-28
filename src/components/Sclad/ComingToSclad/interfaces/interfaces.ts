@@ -3,6 +3,7 @@ import { ParentType } from '@sep-erp-server/zod-shared';
 
 export interface IModalComingProps {
   parametrs?: number;
+  kolNeed?: { id: number; kolForIzd: number }[];
   serch_in_array_detals?: any[];
   serch_in_array_cbeds?: any[];
   serch_in_array_materials?: any[];
@@ -14,6 +15,7 @@ export interface IModalComingProps {
 
 export interface IModalKitsListProps {
   assemblyId: number | null;
+  maxCreateQuantity?: number;
 }
 
 export interface IModalUpComingProps {
@@ -23,6 +25,7 @@ export interface IModalUpComingProps {
 
 export interface IModalComingTableProps {
   fetchFunction: (data: GetMetaloworkingComingDto) => Promise<void>;
+  kolNeed?: { id: number; kolForIzd: number }[];
   items: any[];
   count: number;
   typeComing: 'Поставщики' | 'Сборка' | 'Металлообработка';

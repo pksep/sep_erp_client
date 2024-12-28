@@ -36,7 +36,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'revision', true)"
               class="type-operation"
-              @click="router.push({ path: '/revision' })"
+              @click="router.push({ path: '/revision/null/null' })"
             >
               {{ $tt('sclad.revision') }}
             </div>
@@ -226,6 +226,18 @@
           @click="router.push({ path: '/complect_kit/0' })"
         >
           {{ $tt('sclad.sets') }}
+        </div>
+      </div>
+
+      <div class="right_control">
+        <h3>{{ $tt('sclad.onlineBoard') }}</h3>
+        <div class="block">
+          <div
+            class="type-operation"
+            @click="router.push({ path: '/online-board' })"
+          >
+            {{ $tt('sclad.onlineBoard') }}
+          </div>
         </div>
       </div>
     </div>

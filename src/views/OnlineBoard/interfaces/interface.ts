@@ -1,9 +1,9 @@
-import { WorkingType } from '@/stores/enums/production-task';
 import { IFiltersByUserProductionTask } from '@/stores/interfaces/production-task';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface IFilterObject {
-  productionWorkType: WorkingType;
+  productionWorkType: StockOrderType;
   typeOperationId: number | null;
   employeId: number;
   searchStr: string;

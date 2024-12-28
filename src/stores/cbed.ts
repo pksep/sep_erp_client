@@ -8,18 +8,23 @@ import {
 } from '@/stores/dto/cbed.dto';
 import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import { showMessage } from '@/utils';
+
+const defaultState = {
+  _cbed: [],
+  _cbedCount: 0,
+  _middleware_state: [],
+  _filterCbed: [],
+  _select_cbed: null,
+
+  _tmp_attention: [],
+  _tmp_operation: [],
+  _tmp_responsible: []
+};
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
-    _cbed: [],
-    _cbedCount: 0,
-    _middleware_state: [],
-    _filterCbed: [],
-    _select_cbed: null,
-
-    _tmp_attention: [],
-    _tmp_operation: [],
-    _tmp_responsible: []
+    ...defaultState
   }),
   getters: {
     allCbed: state => state._cbed,
@@ -36,9 +41,11 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       return result;
     },
     async getAllCbedPagination(data) {
@@ -164,9 +171,11 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.updateCbedMutation(result);
       return result;
     },
@@ -245,7 +254,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns
      */
     async getAllChildrensListCbed(data) {
-      const res = await Reqi(`api/cbed/recursive_childrens`, {
+      const res = await Reqi(`api/cbed/recursive-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -259,8 +268,15 @@ export const useCbedStore = defineStore('cbed', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/cbed/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/cbed/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!result) return false;
 
       this.addDeficit(result);
@@ -296,6 +312,7 @@ export const useCbedStore = defineStore('cbed', {
       this._cbed = cbed;
     },
     clearAllCbed() {
+      this._cbedCount = 0;
       this._cbed = [];
     },
     addAllCbedPagination(cbed: IpaginationReturnData) {
@@ -399,11 +416,20 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     addDeficit(result) {
-      result.map(
-        cbed => (cbed.my_kolvo = myQuantityForDeficit(cbed, IzdType.cbed))
-      );
+      const updatedRows = result.rows.map(cbed => {
+        return {
+          ...cbed,
+          my_kolvo: myQuantityForDeficit(cbed, IzdType.cbed)
+        };
+      });
 
-      this.addAllCbed(result);
+      this.addAllCbedPagination({ count: result.count, rows: updatedRows });
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

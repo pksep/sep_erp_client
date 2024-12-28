@@ -5,7 +5,7 @@
         <h4>Формируем список сборок/Деталей</h4>
         <MiniNavigation
           @unmount="unmountNavOrder"
-          :arrData="[
+          :arr-data="[
             'По плану МО',
             'По плану Сборка',
             'По заказу покупателя',
@@ -16,7 +16,7 @@
         />
 
         <h4>Сортировка по родителям:</h4>
-        <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
+        <SelectObject :select-is-many="true" @unmount="unmountSelectObjects" />
         <Search
           :placeholder="'Поиск по Артиклу и Наименованию'"
           @unmount="str => unmountSearch(str)"
@@ -26,12 +26,12 @@
 
     <ModalShipmentsList
       :musiltiselect="true"
-      :showProductName="true"
-      :showBuyerName="true"
+      :show-product-name="true"
+      :show-buyer-name="true"
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
-      :byCustomer="[OrderTypeEnum.buyer]"
-      @unmountMultiselect="data => unmountMultiselect(data)"
+      :by-customer="[OrderTypeEnum.buyer]"
+      @unmount-multiselect="data => unmountMultiselect(data)"
     />
   </div>
 </template>
@@ -43,8 +43,8 @@ import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
-import { WorkingType } from '@/stores/enums/production-task/';
 import { IProdTaskState } from './interfaces/interface';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
@@ -59,7 +59,7 @@ const state = reactive<IProdTaskState>({
       orderId: []
     },
     onlyDeficit: false,
-    productionOperationType: WorkingType.metall,
+    productionOperationType: StockOrderType.metall,
     searchStr: ''
   },
 
@@ -92,7 +92,7 @@ const unmountNavOrder = result => {
   state.filterObject.onlyDeficit = false;
   if (result < 3) {
     state.filterObject.productionOperationType =
-      result === 1 ? WorkingType.metall : WorkingType.ass;
+      result === 1 ? StockOrderType.metall : StockOrderType.ass;
   } else if (result === 3) {
     return (state.shipmentsModalKey = randomUUID());
   } else if (result === 4) {

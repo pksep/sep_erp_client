@@ -109,10 +109,14 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization['length']"
+              @input="
+                event => {
+                  validateInputValue(event, 'length');
+                }
+              "
+              :value="state.workpiece_characterization['length']"
               :disabled="isDisabled('length')"
             />
           </td>
@@ -122,10 +126,14 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.width"
+              @input="
+                event => {
+                  validateInputValue(event, 'width');
+                }
+              "
+              :value="state.workpiece_characterization['width']"
               :disabled="isDisabled('width')"
             />
           </td>
@@ -135,10 +143,14 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.height"
+              @input="
+                event => {
+                  validateInputValue(event, 'height');
+                }
+              "
+              :value="state.workpiece_characterization['height']"
               :disabled="isDisabled('height')"
             />
           </td>
@@ -148,10 +160,14 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.wallThickness"
+              @input="
+                event => {
+                  validateInputValue(event, 'wallThickness');
+                }
+              "
+              :value="state.workpiece_characterization['wallThickness']"
               :disabled="isDisabled('wallThickness')"
             />
           </td>
@@ -161,10 +177,14 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.outsideDiameter"
+              @input="
+                event => {
+                  validateInputValue(event, 'outsideDiameter');
+                }
+              "
+              :value="state.workpiece_characterization['outsideDiameter']"
               :disabled="isDisabled('outsideDiameter')"
             />
           </td>
@@ -174,10 +194,14 @@
           <td class="center">мм</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.thickness"
+              @input="
+                event => {
+                  validateInputValue(event, 'thickness');
+                }
+              "
+              :value="state.workpiece_characterization['thickness']"
               :disabled="isDisabled('thickness')"
             />
           </td>
@@ -189,10 +213,14 @@
           <td class="center">м.кв</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.areaCrossSectional"
+              @input="
+                event => {
+                  validateInputValue(event, 'areaCrossSectional');
+                }
+              "
+              :value="state.workpiece_characterization['areaCrossSectional']"
               :disabled="isDisabled('areaCrossSectional')"
             />
           </td>
@@ -217,10 +245,14 @@
           <td class="center">кг</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.mass"
+              @input="
+                event => {
+                  validateInputValue(event, 'mass');
+                }
+              "
+              :value="state.workpiece_characterization['mass']"
             />
           </td>
         </tr>
@@ -229,10 +261,14 @@
           <td class="center">кг</td>
           <td class="center">
             <input
-              type="number"
               style="width: 100px; text-align: center"
               class="inputs-small center"
-              v-model="state.workpiece_characterization.trash"
+              @input="
+                event => {
+                  validateInputValue(event, 'trash');
+                }
+              "
+              :value="state.workpiece_characterization['trash']"
             />
           </td>
         </tr>
@@ -328,6 +364,34 @@ const getMaterialForDetal = (getIsZagZam = false) => {
   state.getIsZagZam = getIsZagZam;
 };
 
+const validateInputValue = (event: Event, key: string): void => {
+  const target = event.target as HTMLInputElement;
+  let inputValue = target.value;
+
+  inputValue = inputValue.replace(',', '.');
+
+  if (inputValue === '.') {
+    target.value = `${state.workpiece_characterization[key]}`;
+    return;
+  }
+
+  if (inputValue.startsWith('.')) {
+    inputValue = `0${inputValue}`;
+  }
+
+  if (inputValue.includes('..')) {
+    inputValue = inputValue.replace(/\.+/g, '.');
+  }
+
+  const regex = /^\d+(\.\d*)?$/;
+
+  if (regex.test(inputValue)) {
+    state.workpiece_characterization[key] = Number(inputValue);
+    target.value = inputValue;
+  } else {
+    target.value = `${state.workpiece_characterization[key]}`;
+  }
+};
 const calcParametr = material => {
   if (!material) {
     return showMessage('', 'Не полный материал', 'i');
@@ -413,6 +477,22 @@ const isDisabled = field => {
     : true;
 };
 
+const isAllVariableRecord = () => {
+  if (!state.selectTypeMaterial?.characteristics) return true;
+  const keys = Object.keys(state.workpiece_characterization);
+
+  for (const key of keys) {
+    if (
+      state.selectTypeMaterial?.characteristics[key]?.znach === 'variable' &&
+      (state.workpiece_characterization[key] === 0 ||
+        !state.workpiece_characterization[key])
+    ) {
+      return false;
+    }
+  }
+  return true;
+};
+
 const isShowHaracteristics = key => {
   try {
     const tmCharacteristics = state.selectTypeMaterial?.characteristics;
@@ -445,6 +525,10 @@ onMounted(async () => {
   if (props.mat_zag_zam_props) state.mat_zag_zam = props.mat_zag_zam_props;
 
   state.table_key = random(1, 999);
+});
+
+defineExpose({
+  isAllVariableRecord
 });
 </script>
 

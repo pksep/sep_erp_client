@@ -3,20 +3,23 @@
     <div>
       <div @scroll="callPagination" class="table-scroll">
         <table>
-          <tbody class="fixed_table_10">
+          <tbody class="fixed_table">
             <tr>
-              <th
-                style="cursor: pointer"
-                @click="allItemsAdd(props.items.slice(0, 29))"
-              >
+              <th style="cursor: pointer" @click="allItemsAdd()">
                 <unicon name="check" fill="royalblue" width="20" />
               </th>
               <th>Обозначение</th>
               <th>Наименование</th>
               <th>Заказано/Сделано/Осталось</th>
-              <th>ЕИ</th>
               <th>Тип</th>
               <th>Кол-во/План приход</th>
+              <th>
+                {{
+                  props.typeComing === WaybilTypeComingEnums.cbed
+                    ? 'Макс. доступное к оприходыванию'
+                    : 'Макс. доступное по отметкам'
+                }}
+              </th>
               <th>Заказы</th>
               <th>Процент готовности</th>
               <th>План. дата прихода</th>
@@ -44,7 +47,7 @@
                   class="checkbox_block"
                   @click="
                     () => {
-                      emit('unmountReturnObject', prod);
+                      returnEntity(prod);
                     }
                   "
                 ></p>
@@ -61,8 +64,7 @@
                 {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
-              <td class="center">шт</td>
-              <!-- ЕИ -->
+
               <td class="center">
                 {{
                   prod.type == PositionItemType.cbed
@@ -77,20 +79,13 @@
               <td>
                 <input
                   type="number"
-                  @change="
-                    e =>
-                      editKol(
-                        inx,
-                        (e.target as HTMLInputElement).value,
-                        props.items
-                      )
-                  "
-                  min="0"
+                  @input="e => editKol(e, inx, prod.maxCreateKol)"
                   :value="prod.kol"
-                  :max="getMaxValue(prod)"
                 />
               </td>
               <!-- Кол-во/План приход -->
+              <td class="center">{{ prod.maxCreateKol }}</td>
+              <!-- Макс. Доступное по отметкам -->
               <td class="center">
                 <img
                   src="@/assets/img/link.jpg"
@@ -104,10 +99,10 @@
                 :class="
                   returnAStatus(
                     Number(precentWorksAsOperation(prod)) < 100
-                      ? statusWorkingsEnum.process
+                      ? StatusWorkingsEnum.process
                       : prod?.status,
                     precentWorksAsOperation(prod)
-                  ) + ' tooltip center'
+                  ) + ' center'
                 "
               >
                 {{ precentWorksAsOperation(prod) }}%
@@ -157,7 +152,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, toNumber, debounce } from 'lodash';
+import { random, debounce } from 'lodash';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -166,7 +161,7 @@ import { onMounted, reactive } from 'vue';
 import { IModalComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
   EntityTypes,
-  statusWorkingsEnum,
+  StatusWorkingsEnum,
   compareShipmentWorkingDate,
   moreMinusNum,
   returnStatus,
@@ -181,10 +176,12 @@ import {
 const emit = defineEmits([
   'unmountReturnObject',
   'unmountClearItems',
-  'unmountFetchItems'
+  'unmountFetchItems',
+  'unmountEditKolObject'
 ]);
 const props = withDefaults(defineProps<IModalComingTableProps>(), {
-  items: () => []
+  items: () => [],
+  kolNeed: () => []
 });
 
 const state = reactive({
@@ -223,7 +220,6 @@ const state = reactive({
   idForSchipment: null,
   typeForShipment: null,
   shipmentKey: null,
-
   selectAssembly: null
 });
 
@@ -249,11 +245,32 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const allItemsAdd = async arr => {
+const returnEntity = (entity: any): void => {
+  if (entity.maxCreateKol) emit('unmountReturnObject', entity);
+  else showMessage('', 'Нельзя оприходовать данную сущность', 'w');
+};
+
+const allItemsAdd = async (): Promise<void> => {
   if (state.typeComing === WaybilTypeComingEnums.cbed) return;
 
+  const arr = [];
+
+  for (const entity of props.items) {
+    if (arr.length >= 30) break;
+
+    if (entity.maxCreateKol) arr.push(entity);
+  }
+
   for (const prod of arr) {
-    emit('unmountReturnObject', prod);
+    const findKol = props.kolNeed.find(
+      currentProd => currentProd.id === prod.entityId
+    );
+
+    const findKolForIzd = findKol?.kolForIzd ? findKol.kolForIzd : prod.kol;
+    emit('unmountReturnObject', {
+      ...prod,
+      kol: findKolForIzd > prod.maxCreateKol ? prod.maxCreateKol : findKolForIzd
+    });
   }
 
   if (props.items.length < 40 && props.count) {
@@ -261,11 +278,8 @@ const allItemsAdd = async arr => {
   }
 };
 
-const editKol = (inx, val, arr) => {
-  const check = toNumber(val);
-  if (!check) return (arr[inx].kol = 0);
-
-  arr[inx].kol = toNumber(val);
+const editKol = (event, index, maxValue) => {
+  emit('unmountEditKolObject', { event, index, maxValue });
 };
 
 const showInformIzdel = (item, type) => {
@@ -312,20 +326,6 @@ const returnShipmentsDateModal = async prod => {
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
-};
-
-const getMaxValue = ({
-  type,
-  kolvo_create,
-  collected,
-  kolvo_shipments,
-  kol
-}) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.product) {
-    return moreMinusNum(collected - kolvo_create);
-  }
-
-  return kolvo_shipments || kol || 0;
 };
 
 const updateData = async () => {

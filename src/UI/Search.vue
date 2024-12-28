@@ -9,6 +9,7 @@
             :placeholder="props.placeholder"
             required
             v-model="state.input"
+            ref="inputRef"
             @keyup.enter="e => key((e.target as HTMLInputElement).value)"
           />
         </div>
@@ -37,7 +38,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useGlobalStore } from '@/stores/global';
 import { ISearchProps } from '@/UI/interfaces/interfaces';
 
@@ -56,7 +57,10 @@ const state = reactive({
   getHistorySearch: computed(() => globalStore.getHistorySearch)
 });
 
+const inputRef = ref(null);
+
 const key = val => {
+  inputRef.value.blur();
   emits('unmount', val);
   globalStore.addHistorySearch(val);
 };
@@ -176,7 +180,7 @@ input[type='text']:hover::placeholder {
 }
 
 .tb {
-  position: sticky;
+  position: relative;
 }
 
 .tb > .finds {

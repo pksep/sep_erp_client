@@ -7,138 +7,144 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Производственный путь Детали</h3>
-        <div class="block">
-          <table v-if="state.shipments && state.fetchedMetaloworking">
-            <thead>
-              <tr>
-                <th>№ Заказа</th>
-                <th>Срок отгрузки</th>
-                <th>Изделие</th>
-                <th>Деталь</th>
-                <th>Обозначение</th>
-                <th>Кол-во, шт</th>
-                <th>Готовность %</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  {{
-                    state.fetchedMetaloworking?.shipments?.number_order || ''
-                  }}
-                </td>
-                <td>
-                  {{
-                    dateToFormat(
-                      state.fetchedMetaloworking?.shipments?.date_shipments
-                    ) || ''
-                  }}
-                </td>
-                <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
-                <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
-                <td>
-                  {{ state.fetchedMetaloworking?.detal?.designation || '' }}
-                </td>
-                <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
-                <td class="center">{{ 0 }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-if="!state.loader">
+          <div class="block">
+            <table v-if="state.shipments && state.fetchedMetaloworking">
+              <thead>
+                <tr>
+                  <th>№ Заказа</th>
+                  <th>Срок отгрузки</th>
+                  <th>Изделие</th>
+                  <th>Деталь</th>
+                  <th>Обозначение</th>
+                  <th>Кол-во, шт</th>
+                  <th>Готовность %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    {{
+                      state.fetchedMetaloworking?.shipments?.number_order || ''
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      dateToFormat(
+                        state.fetchedMetaloworking?.shipments?.date_shipments
+                      ) || ''
+                    }}
+                  </td>
+                  <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
+                  <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
+                  <td>
+                    {{ state.fetchedMetaloworking?.detal?.designation || '' }}
+                  </td>
+                  <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
+                  <td class="center">{{ 0 }}</td>
+                </tr>
+              </tbody>
+            </table>
 
-          <table v-if="state.fetchedMetaloworking">
-            <thead>
-              <tr>
-                <th>Материал</th>
-                <th>Тип заготовки</th>
-                <th>Габариты заготовки, мм</th>
-                <!-- Масса заготовки = масса детали + отходы -->
-                <th>Масса заготовки, кг</th>
-                <th>Масса детали, кг</th>
-                <th>Норма расхода итого</th>
-                <th>Кол-во отходов, кг</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  {{
-                    state.fetchedMetaloworking?.detal?.mat_za_obj?.name || ''
-                  }}
-                </td>
-                <td>
-                  {{
-                    state.fetchedMetaloworking?.detal?.mat_za_obj?.material
-                      ?.name || ''
-                  }}
-                </td>
-                <td class="center">
-                  {{
-                    state.characteristic.dxl
-                      ? state.characteristic.dxl.d +
-                        'x' +
-                        state.characteristic.dxl?.l
-                      : ''
-                  }}
-                </td>
-                <td class="center">{{ state.characteristic.mass || '' }}</td>
-                <td class="center">{{ state.mass_detal }}</td>
-                <td class="center">
-                  {{
-                    state.fetchedMetaloworking?.detal
-                      ? (
-                          Number(state.characteristic.trash) *
-                          state.fetchedMetaloworking?.kolvo_shipments
-                        )?.toFixed(3)
-                      : ''
-                  }}
-                </td>
-                <td class="center">
-                  {{
-                    state.fetchedMetaloworking?.detal
-                      ? (
-                          Number(state.characteristic.trash) *
-                          state.fetchedMetaloworking?.kolvo_shipments
-                        )?.toFixed(3)
-                      : ''
-                  }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="operation_table">
-          <OperationTable
-            ref="operationTable"
-            @unmount_mark="unmount_select_mark"
-            @unmount_operation="unmount_select_operation"
-            :tp="state.fetchedMetaloworkingProcess"
-            :izdeles="state.fetchedMetaloworking"
-            v-if="
-              state.fetchedMetaloworkingProcess && state.fetchedMetaloworking
-            "
-          />
-          <h3 v-else>У данной детали нет активного тех процесса</h3>
-        </div>
-        <div class="btn-control out-btn-control">
-          <button class="btn-status btn-black" style="height: 0px">
-            Печать
-          </button>
-          <button
-            v-if="state.markSelected?.id"
-            class="btn-status btn-black"
-            style="height: 0px"
-            @click="deleteMarkChild"
-          >
-            В архив
-          </button>
-          <button
-            v-if="state.selectedOperation?.id"
-            class="btn-status btn-black"
-            style="height: 0px"
-            @click="addMarkChild"
-          >
-            Добавить Отметку для выбранной операции
-          </button>
+            <table v-if="state.fetchedMetaloworking">
+              <thead>
+                <tr>
+                  <th>Материал</th>
+                  <th>Тип заготовки</th>
+                  <th>Габариты заготовки, мм</th>
+                  <!-- Масса заготовки = масса детали + отходы -->
+                  <th>Масса заготовки, кг</th>
+                  <th>Масса детали, кг</th>
+                  <th>Норма расхода итого</th>
+                  <th>Кол-во отходов, кг</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    {{
+                      state.fetchedMetaloworking?.detal?.mat_za_obj?.name || ''
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      state.fetchedMetaloworking?.detal?.mat_za_obj?.material
+                        ?.name || ''
+                    }}
+                  </td>
+                  <td class="center">
+                    {{
+                      state.characteristic.dxl
+                        ? state.characteristic.dxl.d +
+                          'x' +
+                          state.characteristic.dxl?.l
+                        : ''
+                    }}
+                  </td>
+                  <td class="center">{{ state.characteristic.mass || '' }}</td>
+                  <td class="center">{{ state.mass_detal }}</td>
+                  <td class="center">
+                    {{
+                      state.fetchedMetaloworking?.detal
+                        ? (
+                            Number(state.characteristic.trash) *
+                            state.fetchedMetaloworking?.kolvo_shipments
+                          )?.toFixed(3)
+                        : ''
+                    }}
+                  </td>
+                  <td class="center">
+                    {{
+                      state.fetchedMetaloworking?.detal
+                        ? (
+                            Number(state.characteristic.trash) *
+                            state.fetchedMetaloworking?.kolvo_shipments
+                          )?.toFixed(3)
+                        : ''
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="operation_table">
+            <OperationTable
+              ref="operationTable"
+              @unmount_mark="unmountSelectMark"
+              @unmount_operation="unmountSelectOperation"
+              :tp="state.fetchedMetaloworkingProcess"
+              :izdeles="state.fetchedMetaloworking"
+              v-if="
+                state.fetchedMetaloworkingProcess && state.fetchedMetaloworking
+              "
+            />
+            <h3 v-else>У данной детали нет активного тех процесса</h3>
+          </div>
+
+          <div class="btn-control out-btn-control">
+            <button class="btn-status" @click="initialize()">
+              Актуализировать
+            </button>
+            <button class="btn-status btn-black" style="height: 0px">
+              Печать
+            </button>
+            <button
+              v-if="state.markSelected?.id"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="deleteMarkChild"
+            >
+              В архив
+            </button>
+            <button
+              v-if="state.selectedOperation?.id"
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="addMarkChild"
+            >
+              Добавить Отметку для выбранной операции
+            </button>
+          </div>
         </div>
       </div>
       <Loader v-if="state.loader" />
@@ -152,7 +158,6 @@
  * [DiscoveryConditions]:
  * Кликнул на "Операции"
  */
-
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -187,16 +192,17 @@ const state = reactive({
     return state.fetchedMetaloworking?.detal?.workpiece_characterization;
   })
 });
+
 const operationTable = ref();
 
-const unmount_select_operation = operation => {
+const unmountSelectOperation = operation => {
   if (!operation.id) return;
 
   state.markSelected = null;
   state.selectedOperation = operation;
 };
 
-const unmount_select_mark = mark => {
+const unmountSelectMark = mark => {
   if (!mark.id) return;
 
   state.selectedOperation = null;
@@ -226,8 +232,7 @@ const deleteMarkChild = () => {
   }
 };
 
-onMounted(async () => {
-  if (!props.metaloworkingId) return destroyModalF('unmount');
+const initialize = async () => {
   state.loader = true;
   const work = await metalworkingStore.fetchMetaloworkingById(
     props.metaloworkingId
@@ -265,6 +270,11 @@ onMounted(async () => {
     console.error(e);
   }
   state.loader = false;
+};
+
+onMounted(async () => {
+  if (!props.metaloworkingId) return destroyModalF('unmount');
+  await initialize();
 });
 </script>
 

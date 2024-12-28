@@ -72,7 +72,13 @@
               src="@/assets/img/link.jpg"
               class="link_img"
               atl="Показать"
-              v-if="shipments.list_cbed_detal"
+              v-if="
+                organiseListToFormat({
+                  kol: shipments.kol,
+                  listCbed: shipments?.product?.listCbed,
+                  listDetal: shipments?.product?.listDetal
+                }).length
+              "
             />
             <p v-else>Нет комплектации</p>
           </td>
@@ -139,7 +145,7 @@
             {{ dateToFormat(shipments.date_shipments) }}
           </td>
           <td>{{ shipments?.sh_complit?.date_shipments_fakt }}</td>
-          <td class="center fix_size" v-if="!state.description_show">
+          <td class="center fix_size" v-if="!state.descriptionShow">
             <img
               src="@/assets/img/link.jpg"
               @click="openDescription(shipments.description)"
@@ -162,14 +168,14 @@
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalKomplect
-      v-if="state.parametrs_komplect"
-      :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
+      v-if="state.selectShipments?.id"
+      :key="state.komplectGenerateKey"
+      :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
     />
     <ModalShipments
-      :key="state.key_modal_shipments"
-      v-if="state.show_modal_shipments && state.selectShipments.id"
+      :key="state.keyModalShipments"
+      v-if="state.showModalShipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
       :shipment_sclad="props.shipment_sclad"
       @unmount_sh_complit="unmount_sh_complit"
@@ -198,7 +204,8 @@ import {
   eSelectSpan,
   shipmentsNullOne,
   dateToFormat,
-  IzdType
+  IzdType,
+  organiseListToFormat
 } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
@@ -222,13 +229,12 @@ const props = withDefaults(defineProps<ITableComplectScladProps>(), {
 const state = reactive({
   selectShipments: null,
   tr: null,
-  select_tr: null,
-  description_show: false,
+  selectTr: null,
+  descriptionShow: false,
 
   arrShipmentsState: [],
 
-  parametrs_komplect: null,
-  komplect_generate_key: random(1, 999),
+  komplectGenerateKey: random(1, 999),
 
   showDescriptionModal: false,
   descriptionKey: random(1, 999),
@@ -239,8 +245,8 @@ const state = reactive({
 
   loader: false,
 
-  key_modal_shipments: random(1, 999),
-  show_modal_shipments: false,
+  keyModalShipments: random(1, 999),
+  showModalShipments: false,
 
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   keyAddWaybill: random(1, 999),
@@ -252,7 +258,7 @@ watch(
   () => props.is_print,
   val => {
     if (!val) return false;
-    state.description_show = true;
+    state.descriptionShow = true;
 
     setTimeout(() => {
       print({
@@ -263,7 +269,7 @@ watch(
         ignoreElements: ['complect', 'check'],
         font_size: '10pt'
       });
-      state.description_show = false;
+      state.descriptionShow = false;
     });
   }
 );
@@ -295,8 +301,8 @@ const openWaybillModal = async shipments => {
 const shipmentsModal = () => {
   if (state.selectShipments) {
     state.arrShipmentsState = state.getShipments;
-    state.key_modal_shipments = random(1, 999);
-    state.show_modal_shipments = true;
+    state.keyModalShipments = random(1, 999);
+    state.showModalShipments = true;
   }
 };
 
@@ -318,7 +324,7 @@ const toSelect = (shipments, e) => {
 };
 
 const toSetShipments = (shipments, e) => {
-  state.select_tr = eSelectSpan(state.select_tr, e, 'checkbox_block_select');
+  state.selectTr = eSelectSpan(state.selectTr, e, 'checkbox_block_select');
   _select(shipments);
   setTimeout(() => state.tr?.classList.remove('td-row-all'), 0);
 };
@@ -337,10 +343,7 @@ const dateDifferenceHandle = (date1, date2) => {
 };
 
 const openComplectation = sh => {
-  if (!sh.list_cbed_detal) return false;
-
-  state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = sh.list_cbed_detal;
+  state.komplectGenerateKey = random(1, 999);
   state.selectShipments = sh;
 };
 

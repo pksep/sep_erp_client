@@ -28,7 +28,7 @@
           </div>
           <ShipmentList
             ref="shipmentListRef"
-            :modelsInclude="[IzdType.detal]"
+            :models-include="[IzdType.detal]"
             @unmount_set="toSetOrders"
             @unmount_set_work="toSetOrdersMetal"
             @update_data="clearAllMetallworking"
@@ -230,20 +230,7 @@
               >
                 <th id="th1">{{ inx + 1 }}</th>
                 <td class="center" id="th2">
-                  <img
-                    v-if="metalowork?.detal?.ava_path"
-                    width="100"
-                    height="100"
-                    :src="state.pathCDN + metalowork?.detal?.ava_path"
-                    alt=""
-                  />
-                  <img
-                    v-else
-                    width="100"
-                    height="100"
-                    src="@/assets/img/not_fount_img.jpg"
-                    alt=""
-                  />
+                  <AvaTable :document-path="metalowork?.detal?.ava_path" />
                 </td>
                 <td id="th3" npo-copy npo-copy-content>
                   {{ metalowork?.detal?.designation || 'Нет детали' }}
@@ -435,7 +422,6 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   IzdType,
   moreMinusNum,
@@ -469,6 +455,7 @@ import {
   EntityTypes,
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
+import AvaTable from '@/UI/AvaTable';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -515,9 +502,7 @@ const state = reactive({
   ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
-  ),
-
-  pathCDN: PATH_TO_FILE_CDN
+  )
 });
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);

@@ -57,7 +57,7 @@
                 <tbody>
                   <tr
                     v-for="(prod, inx) of state.product"
-                    :key="prod"
+                    :key="inx"
                     class="td-row"
                   >
                     <td
@@ -147,6 +147,7 @@
           <!-- Металл и Сборка -->
           <ModalComingTableMetaloworking
             @unmountReturnObject="toggleSelectMetalloworking"
+            @unmountEditKolObject="unmountChangeKolMetallworking"
             v-if="state.typeComing === WaybilTypeComingEnums.metal"
             :parent-data="props.parentData"
             @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
@@ -155,6 +156,7 @@
                 metalWorkingStore.clearMetallworking();
               }
             "
+            :kol-need="props.kolNeed"
             :fetch-function="metalWorkingStore.fetchMetaloworkingComing"
             :type-coming="state.typeComing"
             :count="state.getMetaloworkingsCount"
@@ -163,6 +165,7 @@
 
           <ModalComingTableAssemble
             @unmountReturnObject="toggleSelectAssembly"
+            @unmountEditKolObject="unmountChangeKolAssembly"
             v-if="state.typeComing === WaybilTypeComingEnums.cbed"
             @unmountClearItems="
               () => {
@@ -247,15 +250,21 @@
                   </th>
                   <th>Артикул</th>
                   <th>Наименование</th>
-                  <th>ЕИ</th>
                   <th>Кол-во</th>
+                  <th>
+                    {{
+                      state.typeComing === WaybilTypeComingEnums.cbed
+                        ? 'Макс. доступное к оприходыванию'
+                        : 'Макс. доступное по отметкам'
+                    }}
+                  </th>
                   <th>План. дата прихода</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
                   v-for="(prod, inx) of state.scladArrSelected"
-                  :key="prod"
+                  :key="inx"
                   class="td-row"
                 >
                   <td
@@ -269,23 +278,18 @@
                   </td>
                   <td>{{ prod.designation }}</td>
                   <td>{{ prod.name }}</td>
-                  <td class="center">шт</td>
                   <td class="center">
                     <input
                       type="number"
-                      @change="
-                        e =>
-                          editKolMoAss(
-                            inx,
-                            (e.target as HTMLInputElement).value,
-                            state.scladArrSelected
-                          )
+                      @input="
+                        event => editKolMoAss(inx, event, prod.maxCreateKol)
                       "
-                      min="0"
+                      :min="1"
                       :value="prod.kol"
-                      :max="getMaxValue(prod)"
                     />
                   </td>
+                  <td class="center">{{ prod.maxCreateKol }}</td>
+                  <!-- Макс. доступное -->
                   <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
                 </tr>
               </tbody>
@@ -367,6 +371,7 @@
     <ModalKitsList
       v-if="state.selectAssembly?.id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.id"
+      :max-create-quantity="state.selectAssembly.maxCreateKol"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
     />
@@ -399,7 +404,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
 import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable';
@@ -413,11 +418,11 @@ import {
   returnEzName,
   posToDeliveries,
   compareShipmentWorkingDate,
-  moreMinusNum,
-  returnTypePosition
+  returnTypePosition,
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -426,7 +431,8 @@ const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalComingProps>(), {
-  parametrs: 0
+  parametrs: 0,
+  kolNeed: () => []
 });
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -488,6 +494,36 @@ watch(
   }
 );
 
+const unmountChangeKolMetallworking = (data: {
+  event: Event;
+  index: number;
+  maxValue: number;
+}): void => {
+  const target = data.event.target as HTMLInputElement;
+  const newVal = Number(target.value);
+
+  if (!newVal || newVal > data.maxValue) {
+    target.value = `${data.maxValue}`;
+    showMessage(
+      '',
+      `Максимальное количество к оприходыванию - ${data.maxValue}`
+    );
+  } else {
+    state.getMetaloworkings[data.index].kol = newVal;
+  }
+};
+
+const unmountChangeKolAssembly = ({ event, index, maxValue }) => {
+  const newVal = Number(event.target.value);
+
+  if (!newVal || newVal > maxValue) {
+    event.target.value = maxValue;
+    showMessage('', `Максимальное количество к оприходыванию - ${maxValue}`);
+  } else {
+    state.getAssembles[index].kol = newVal;
+  }
+};
+
 const unmount_kits_list = data => {
   if (!data?.length) {
     return showMessage(
@@ -526,11 +562,12 @@ const unmount_kits_list = data => {
   state.selectAssembly = 0;
 };
 
-const unmount = e => {
-  if (!e) return 0;
+const unmount = (e: HTMLFormElement): void => {
+  if (!e) return;
+
   state.formData = e.formData;
   if (state.formData.get('document'))
-    state.document = state.formData.get('document').name;
+    state.document = state.formData.get('document')['name'];
 };
 
 const unmount_provider = async provider => {
@@ -568,15 +605,13 @@ const unmount_position = position_list => {
   }
 };
 
-const deleteOneSelectItem = item => {
-  if (item.type === 'detal')
+const deleteOneSelectItem = (item: any): void => {
+  if (item.type === ActionObjectTypes.detal)
     toggleSelectReturn(item, state.getMetaloworkings, state.scladArrSelected);
   else toggleSelectReturn(item, state.getAssembles, state.scladArrSelected);
 };
 
-const returnEzNames = ez => {
-  return returnEzName(ez);
-};
+const returnEzNames = ez => returnEzName(ez);
 
 const addDock = val => {
   if (!val?.target?.files) return (state.docFiles = []);
@@ -616,9 +651,7 @@ const editVariable = () => {
   }
 };
 
-const returnTypePositions = type => {
-  return returnTypePosition(type)[0];
-};
+const returnTypePositions = (type): string => returnTypePosition(type)[0];
 
 const generateProductList = (data): IProductList[] => {
   return data.map(currentElemet => {
@@ -789,25 +822,23 @@ const newPosition = () => {
   state.show_position = true;
 };
 
-const editKolMoAss = (inx, val, arr) => {
-  const check = toNumber(val);
-  if (!check) return (arr[inx].kol = 0);
+const editKolMoAss = (
+  index: number,
+  event: Event,
+  maxCreateKol: number
+): void => {
+  const target = event.target as HTMLInputElement;
+  const newVal = Number(target.value);
 
-  arr[inx].kol = toNumber(val);
-};
-
-const getMaxValue = ({
-  type,
-  kolvo_create,
-  collected,
-  kolvo_shipments,
-  kol
-}) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.product) {
-    return moreMinusNum(collected - kolvo_create);
+  if (!newVal || newVal > maxCreateKol) {
+    target.value = `${maxCreateKol}`;
+    showMessage(
+      '',
+      `Максимальное количество к оприходыванию - ${maxCreateKol}`
+    );
+  } else {
+    state.scladArrSelected[index].kol = newVal;
   }
-
-  return kolvo_shipments || kol || 0;
 };
 
 const editKol = (inx, val, arr) => {
@@ -832,7 +863,7 @@ onMounted(async () => {
   state.loader = true;
   await providerStore.fetchGetDeliveriesComing();
   editVariable();
-  await workingsStore.fetchAllWorkings();
+  await stockOrderStore.fetchAllStockOrders();
   state.loader = false;
 });
 </script>

@@ -1,10 +1,4 @@
-type listItem = {
-  id: number;
-  name: string;
-  designation: string;
-  quantity: number;
-  units: number;
-};
+import { ListItem } from '@sep-erp-server/zod-shared';
 
 export interface IBasePaginationTableProps {
   type: string;
@@ -13,8 +7,8 @@ export interface IBasePaginationTableProps {
   isShowResponsibleFilter?: boolean;
   totalItemsCount?: number;
   withOperationsItemsCount?: number;
-  listCbed?: listItem[];
-  listDetal?: listItem[];
+  listCbed?: ListItem[];
+  listDetal?: ListItem[];
 }
 
 export interface ICheckboxProps {
@@ -56,6 +50,7 @@ export interface ILoaderProps {
 }
 
 export interface IMiniNavigationProps {
+  defaultIndex?: number;
   arrData?: any[];
   pos?: 'x' | 'y';
   default_item?: boolean;

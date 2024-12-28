@@ -21,6 +21,7 @@ export interface IModalEditTreatmentProps {
 }
 
 export interface IModalMarkProps {
+  maxByComplect?: number;
   isHideComplet?: boolean;
   operationId?: number;
   id?: number;
@@ -55,9 +56,9 @@ export interface IModalStartProductionProps {
   };
 }
 
-export interface IModalWorkerProps {
-  select_worker_id: number;
-  type_open?: string;
+export interface IModalStockOrderProps {
+  selectStockOrderId: number;
+  typeOpen?: string;
 }
 
 export interface IModalWorkersForIzdProps {
@@ -74,6 +75,7 @@ export interface IModalWorkingsOperationsProps {
 }
 
 export interface IOperationPathInfoProps {
+  isAssembly?: boolean;
   tp: any;
   izdeles: any;
 }

@@ -37,7 +37,7 @@
           </tbody>
           <tbody>
             <tr
-              class="td-row"
+              :class="{ 'td-row': true }"
               v-for="(waybill, inx) of state.getAllWaybills"
               @dblclick="
                 e =>
@@ -76,6 +76,7 @@
               >
                 {{ waybill.documents.length ? waybill.documents[0].name : '' }}
               </td>
+
               <!-- Основание -->
               <td class="center">{{ getAllSum(waybill.product) }}</td>
               <td @click="OpenDescription(waybill.description)" class="center">
@@ -85,8 +86,21 @@
                   atl="Показать"
                 />
               </td>
-              <td class="center tooltip" @mousemove="getDetals(waybill)">
-                <div class="tooltiptext">
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getDetals(event, waybill);
+                  }
+                "
+              >
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -94,8 +108,8 @@
                         <th>Наименование</th>
                         <th>ЕИ</th>
                         <th>Кол-во</th>
-                        <th>Сумма, руб (за шт.)</th>
                         <th>Примечание</th>
+                        <th>Сумма</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -116,14 +130,22 @@
                           >
                         </td>
                         <td>{{ prod.kol }}</td>
-                        <td class="tooltip">
-                          {{ prod.sum }}
-                          <span class="tooltiptext"
-                            >Общая сумма:
-                            {{ Number(prod.kol) * Number(prod.sum) }}</span
-                          >
-                        </td>
+
                         <td>{{ prod.description }}</td>
+                        <td>
+                          {{ prod.sum }}
+                        </td>
+                      </tr>
+                      <tr colspan="6">
+                        <td colspan="6">
+                          Общая сумма:
+                          {{
+                            state.detals_order[0]?.kol
+                              ? Number(state.detals_order[0].kol) *
+                                Number(state.detals_order[0].sum)
+                              : 0
+                          }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -198,6 +220,9 @@ const state = reactive({
   range: null,
   isScrolling: false,
 
+  top: 0,
+  left: 0,
+
   detals_order: [],
   span: null,
   order: null,
@@ -245,11 +270,15 @@ const keySearch = str => {
   state.loader = false;
 };
 
-const getDetals = order => {
+const getDetals = (event, order) => {
   if (!order.product) return false;
+
   try {
-    const prod = JSON.parse(order.product);
+    const prod = order.product;
     state.detals_order = prod;
+
+    state.top = event.currentTarget.getBoundingClientRect().top + 40;
+    state.left = event.currentTarget.getBoundingClientRect().left;
   } catch (e) {
     console.error(e);
   }
@@ -260,7 +289,7 @@ const getAllSum = product => {
 
   try {
     let count = 0;
-    const pars = JSON.parse(product);
+    const pars = product;
     for (const prod of pars) {
       count = count + Number(prod.kol) * Number(prod.sum);
     }
@@ -341,11 +370,32 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.tooltiptext {
-  margin-top: 40px;
-}
 .table-scroll {
   max-height: 660px;
-  overflow: auto;
+  overflow-y: scroll;
+}
+
+.tooltip {
+  position: relative;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  position: fixed;
+  z-index: 999;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
+.archived {
+  background-color: rgba(130, 35, 35, 0.618);
 }
 </style>

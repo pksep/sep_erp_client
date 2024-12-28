@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import {
   DeleteFileFromUserDto,
   GetUsersDto,
+  ModelUser,
   UpCreateUserDto,
   UserType
 } from '@sep-erp-server/zod-shared';
@@ -90,6 +91,18 @@ export const useUsersStore = defineStore('users', {
       this.updateUsers(result);
       return result;
     },
+
+    /**
+     * Получаем и возвращаем минимальные данные для всех актуальных пользователей
+     */
+    async getAllUsersList() {
+      const res = await Req(`api/users/list`);
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.updateUsers(result);
+      return result;
+    },
     /**
      * Получаем и возвращаем всех актуальных пользователей с пагинацией
  
@@ -159,7 +172,7 @@ export const useUsersStore = defineStore('users', {
         body: JSON.stringify({ ...data })
       });
     },
-    async getUserById(id: number): Promise<UserType | boolean> {
+    async getUserById(id: number): Promise<ModelUser | boolean> {
       const res = await Req(`api/users/${id}`);
       if (!res.ok) return false;
 

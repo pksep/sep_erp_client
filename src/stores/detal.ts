@@ -5,17 +5,22 @@ import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import { IzdType, sortState } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import { showMessage } from '@/utils';
+
+const defaultState = {
+  _detal: [],
+  _filterDetal: [],
+  _middleware_detals: [],
+  _select_detal: null,
+  _detalCount: 0,
+  _tmp_attention: [],
+  _tmp_operation: [],
+  _tmp_responsible: []
+};
 
 export const useDetalStore = defineStore('detal', {
   state: () => ({
-    _detal: [],
-    _filterDetal: [],
-    _middleware_detals: [],
-    _select_detal: null,
-    _detalCount: 0,
-    _tmp_attention: [],
-    _tmp_operation: [],
-    _tmp_responsible: []
+    ...defaultState
   }),
   getters: {
     allDetal: state => state._detal,
@@ -115,9 +120,10 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       return result;
     },
     async deleteDetelyId(id) {
@@ -132,9 +138,11 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.fetchUpdateDetalMutation(result);
       return result;
     },
@@ -228,14 +236,22 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/detal/deficits`);
+    async fetchDeficit(data) {
+      const result = await Reqi(`api/detal/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!result) return false;
 
       this.addDeficit(result);
       return true;
     },
     clearDetal() {
+      this._detalCount = 0;
       this._detal = [];
     },
     reverseMidlevareDetal() {
@@ -412,11 +428,20 @@ export const useDetalStore = defineStore('detal', {
       });
     },
     addDeficit(result) {
-      result.map(
-        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
-      );
+      const updatedRows = result.rows.map(detal => {
+        return {
+          ...detal,
+          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
+        };
+      });
 
-      this.setDetalMutation(result);
+      this.addDetalPagination({ count: result.count, rows: updatedRows });
+    },
+    /**
+     * Очищаем польностью стор
+     */
+    resetState() {
+      Object.assign(this, defaultState);
     }
   }
 });

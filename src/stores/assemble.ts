@@ -9,11 +9,16 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
+  ActionObjectTypes,
+  IDeepDeficitResponce,
+  IzdType,
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
   sortDateShipmentsWorkings
 } from '@sep-erp-server/zod-shared';
+import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
+import { showMessage } from '@/utils';
 
 export interface IFetchAssemblePagination {
   page: number;
@@ -51,7 +56,24 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    async fethcGetDeepDeficit(data: {
+      id: number;
+      entityId: number;
+      assembleType: IzdType;
+    }): Promise<IDeepDeficitResponce> {
+      const res = await Req(`api/assemble/deficit/deep`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return;
 
+      const result = await res.json();
+      return result;
+    },
     async getAssembleKitById(id: number) {
       const res = await Req(`api/assemble/complectkit/${id}`);
       if (!res.ok) return false;
@@ -88,6 +110,23 @@ export const useAssembleStore = defineStore('assemble', {
 
       const result = await res.json();
       this.allAssemble(result, data.sortReadines);
+    },
+
+    async fetchAssembleScladPagination(
+      data: GetAssembleScladPaginationDto
+    ): Promise<boolean | void> {
+      const res = await Req(`api/assemble/sclad/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.allAssemble(result);
     },
     async fetchAssemblePlan(data) {
       const res = await Req(`api/assemble/asstoplan`, {
@@ -165,7 +204,7 @@ export const useAssembleStore = defineStore('assemble', {
       return result;
     },
     async fetchCreateAssembleKit(data) {
-      return await Reqi(`api/assemble/complectkit/create`, {
+      const res = await Req(`api/assemble/complectkit/create`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -173,6 +212,10 @@ export const useAssembleStore = defineStore('assemble', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
+      const result = await res.json();
+
+      if (!res.ok && !result?.id) return showMessage('', result.message, 'e');
+      return result;
     },
     /**
      * @param {*} data : {
@@ -326,6 +369,13 @@ export const useAssembleStore = defineStore('assemble', {
 
       return result;
     },
+    async getKitsByParents(entityId: number, entityType: ActionObjectTypes) {
+      const result = await Reqi(
+        `api/assemble/kits-by-parents/${entityId}/${entityType}`
+      );
+
+      return result;
+    },
     clearAssemble() {
       this._assembles = [];
       this._assembleCount = 0;
@@ -341,11 +391,36 @@ export const useAssembleStore = defineStore('assemble', {
         const updatedOperations = newAssemble.tech_process.operations.find(
           operation => assembly.current.id === operation.id
         );
+
         assembly.current = {
           ...updatedOperations,
-          createCount: returnKolvoCreateWorking(updatedOperations)
+          createCount: returnKolvoCreateWorking(updatedOperations, false)
         };
       }
+    },
+    updateOneAssembleMark(mark) {
+      this._assembles = this._assembles.map(assemble => {
+        if (assemble.id === mark.assemble_id) {
+          let currentOperation = {
+            ...assemble.current,
+            marks: assemble.current.marks.map(currentMark => {
+              return currentMark.id === mark.id ? mark : currentMark;
+            })
+          };
+
+          currentOperation = {
+            ...currentOperation,
+            createCount: returnKolvoCreateWorking(currentOperation, false)
+          };
+
+          return {
+            ...assemble,
+            current: currentOperation
+          };
+        } else {
+          return assemble;
+        }
+      });
     },
     allAssemblePagination(res) {
       this._assembleCount = res.rows.length ? res.count : 0;
@@ -367,9 +442,7 @@ export const useAssembleStore = defineStore('assemble', {
         if (sortReadiness === 'no' && ass.collected > 0) continue;
         arr.push(ass);
       }
-      if (!arr.length) {
-        this._assembleCount = this._assembles.length;
-      }
+
       this._assembles = this._assembles.concat(arr);
     },
     deleteAssemble(id) {

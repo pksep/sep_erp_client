@@ -7,68 +7,79 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Путь сборочной единицы</h3>
-        <div class="block">
-          <table>
-            <thead>
-              <tr>
-                <th>№ Заказа</th>
-                <th>Срок отгрузки</th>
-                <th>Кол-во, шт</th>
-                <th>Готовность %</th>
-                <th>Готовность к сборке</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="ship of state.shipments || []" :key="ship.id">
-                <td>{{ ship?.number_order }}</td>
-                <td>{{ dateToFormat(ship?.date_shipments) }}</td>
-                <td class="center">{{ ship?.kol }}</td>
-                <td class="center">{{ 0 }}</td>
-                <td class="center">{{ 0 }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <ComplectationCbed
-          v-if="state.fetchedAssemble?.cbed"
-          :izdel="state.fetchedAssemble?.cbed"
-        />
-
-        <div class="pb_100">
-          <OperationTable
-            ref="refsOperationTable"
-            @unmount_mark="unmount_select_mark"
-            @unmount_operation="unmount_select_operation"
-            :tp="state.fetchedAssembleTechProcess"
-            :izdeles="state.fetchedAssemble"
-            v-if="state.fetchedAssembleTechProcess"
+        <div v-if="!state.loader">
+          <div class="block">
+            <table>
+              <thead>
+                <tr>
+                  <th>№ Заказа</th>
+                  <th>Срок отгрузки</th>
+                  <th>Кол-во, шт</th>
+                  <th>Готовность %</th>
+                  <th>Готовность к сборке</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="ship of state.shipments || []" :key="ship.id">
+                  <td>{{ ship?.number_order }}</td>
+                  <td>{{ dateToFormat(ship?.date_shipments) }}</td>
+                  <td class="center">{{ ship?.kol }}</td>
+                  <td class="center">{{ 0 }}</td>
+                  <td class="center">{{ 0 }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ComplectationCbed
+            v-if="state.fetchedAssemble?.cbed"
+            :izdel="state.fetchedAssemble?.cbed"
           />
-          <h3 v-else>У данной сборки нет активного тех процесса</h3>
-        </div>
-        <div class="container__out-btn-control">
-          <div
-            class="btn-control out-btn-control"
-            style="position: fixed; bottom: 10px; width: 58%"
-          >
-            <button class="btn-status btn-black" style="height: 0px">
-              Печать
-            </button>
-            <button
-              v-if="state.markSelected?.id"
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="deleteMarkChild"
+
+          <div class="pb_100">
+            <OperationTable
+              ref="refsOperationTable"
+              @unmount_mark="unmountSelectMark"
+              @unmount_operation="unmountSelectOperation"
+              :is-assembly="true"
+              :tp="state.fetchedAssembleTechProcess"
+              :izdeles="state.fetchedAssemble"
+              v-if="state.fetchedAssembleTechProcess"
+            />
+            <h3 v-else>У данной сборки нет активного тех процесса</h3>
+          </div>
+          <div class="container__out-btn-control">
+            <div
+              class="btn-control out-btn-control"
+              style="position: fixed; bottom: 10px; width: 58%"
             >
-              В архив
-            </button>
-            <button
-              v-if="state.selectedOperation?.id"
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="addMarkChild"
-            >
-              Добавить Отметку
-            </button>
+              <button class="btn-status" @click="initialize()">
+                Актуализировать
+              </button>
+              <button class="btn-status btn-black" style="height: 0px">
+                Печать
+              </button>
+
+              <button
+                v-if="state.markSelected?.id"
+                class="btn-status btn-black"
+                style="height: 0px"
+                @click="deleteMarkChild"
+              >
+                В архив
+              </button>
+
+              <button
+                v-if="
+                  state.selectedOperation?.id &&
+                  state.selectedOperation?.idx !== 1
+                "
+                class="btn-status btn-black"
+                style="height: 0px"
+                @click="addMarkChild"
+              >
+                Добавить Отметку
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -120,14 +131,14 @@ const state = reactive({
   selectedOperation: null
 });
 
-const unmount_select_operation = operation => {
+const unmountSelectOperation = operation => {
   if (!operation.id) return;
 
   state.markSelected = null;
   state.selectedOperation = operation;
 };
 
-const unmount_select_mark = mark => {
+const unmountSelectMark = mark => {
   if (!mark.id) return;
 
   state.selectedOperation = null;
@@ -156,8 +167,7 @@ const addMarkChild = () => {
   refsOperationTable.value.addMark(state.selectedOperation);
 };
 
-onMounted(async () => {
-  if (!props.assembleId) return destroyModalF('unmount');
+const initialize = async () => {
   state.loader = true;
 
   const assemble = await assembleStore.fetchAssembleById(props.assembleId);
@@ -178,6 +188,11 @@ onMounted(async () => {
     if (ships) state.shipments.push(ships);
   }
   state.loader = false;
+};
+
+onMounted(async () => {
+  if (!props.assembleId) return destroyModalF('unmount');
+  await initialize();
 });
 </script>
 

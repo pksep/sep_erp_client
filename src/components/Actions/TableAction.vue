@@ -222,20 +222,20 @@
               "
             />
 
-            <WorkingItemTooltip
+            <StockOrderItemTooltip
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.working_item &&
+                item.type_object === ActionObjectTypes.stock_order_item &&
                 index === state.entityTooltipIndex
               "
             />
 
-            <WorkingTooltip
+            <StockOrderTooltip
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.working &&
+                item.type_object === ActionObjectTypes.stock_order &&
                 index === state.entityTooltipIndex
               "
             />
@@ -392,12 +392,11 @@ import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { openInNewTab, ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import MarkTooltip from '@/components/Actions/Tooltips/MarkTooltip';
 import ProductTooltip from '@/components/Actions/Tooltips/ProductTooltip';
@@ -419,13 +418,13 @@ import BuyerTooltip from '@/components/Actions/Tooltips/BuyerTooltip';
 import MetaloworkingTooltip from '@/components/Actions/Tooltips/MetaloworkingTooltip';
 import AssembleTooltip from '@/components/Actions/Tooltips/AssembleTooltip';
 import AssembleKitTooltip from '@/components/Actions/Tooltips/AssembleKitTooltip';
-import WorkingItemTooltip from '@/components/Actions/Tooltips/WorkingItemTooltip';
-import WorkingTooltip from '@/components/Actions/Tooltips/WorkingTooltip';
 import RoleTooltip from '@/components/Actions/Tooltips/RoleTooltip';
 import UserTooltip from '@/components/Actions/Tooltips/UserTooltip';
 import IssueTooltip from '@/components/Actions/Tooltips/IssueTooltip';
 import MovementObjectTooltip from '@/components/Actions/Tooltips/MovementObjectTooltip';
 import DeliveryTooltip from '@/components/Actions/Tooltips/DeliveryTooltip';
+import StockOrderItemTooltip from '@/components/Actions/Tooltips/StockOrderItemTooltip';
+import StockOrderTooltip from '@/components/Actions/Tooltips/StockOrderTooltip';
 
 const actionsStore = useActionsStore();
 const operationStore = useOperationStore();
@@ -464,7 +463,6 @@ watch(
   async () => {
     actionsStore.clearAllActions();
     state.offset = 0;
-    state.searchString = '';
     await fetchActions();
   }
 );
@@ -550,8 +548,8 @@ const getTooltipInfo = (item, index: number) => {
     case ActionObjectTypes.inventary:
       state.entityIdTooltip = item.inventary_id;
       break;
-    case ActionObjectTypes.working:
-      state.entityIdTooltip = item.working_id;
+    case ActionObjectTypes.stock_order:
+      state.entityIdTooltip = item.stock_order_id;
       break;
     case ActionObjectTypes.role:
       state.entityIdTooltip = item.role_id;
@@ -562,8 +560,8 @@ const getTooltipInfo = (item, index: number) => {
     case ActionObjectTypes.assembly_kit:
       state.entityIdTooltip = item.assembly_kit_id;
       break;
-    case ActionObjectTypes.working_item:
-      state.entityIdTooltip = item.working_item_id;
+    case ActionObjectTypes.stock_order_item:
+      state.entityIdTooltip = item.stock_order_item_id;
       break;
     case ActionObjectTypes.document:
       state.entityIdTooltip = item.document_id;
@@ -751,6 +749,8 @@ defineExpose({
 .scroll-table {
   width: 80%;
   height: 80vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
 .scroll-table > table {
   width: 100%;

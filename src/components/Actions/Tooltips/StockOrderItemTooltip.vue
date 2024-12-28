@@ -13,16 +13,16 @@
         <tr class="td-row">
           <td>
             {{
-              state.entity?.type === WorkingType.metall
+              state.entity.stock_order?.type === StockOrderType.metall
                 ? ActionObjTypeRuLang.metaloworking
                 : ActionObjTypeRuLang.ass
             }}
           </td>
           <td>
-            {{ state.entity?.number_order || '-' }}
+            {{ state.entity.stock_order?.number_order || '-' }}
           </td>
           <td>
-            {{ dateToFormat(state.entity?.date_order) }}
+            {{ dateToFormat(state.entity.stock_order?.date_order) }}
           </td>
         </tr>
       </tbody>
@@ -33,27 +33,29 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import {
   ActionObjTypeRuLang,
   dateToFormat,
-  WorkingType
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const workingStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 
 const state = reactive({
   loader: false,
   entity: null
 });
 
-const getWorkingInfo = async (workingId: number): Promise<void | boolean> => {
-  if (!workingId) return false;
+const getStockOrderItemInfo = async (
+  stockOrderItemId: number
+): Promise<void | boolean> => {
+  if (!stockOrderItemId) return false;
   try {
     state.loader = true;
-    state.entity = await workingStore.fetchOneWorking(workingId, true);
+    state.entity = await stockOrderStore.getOneStockOrderItem(stockOrderItemId);
 
     state.loader = false;
   } catch (e) {
@@ -64,7 +66,7 @@ const getWorkingInfo = async (workingId: number): Promise<void | boolean> => {
 onMounted(async () => {
   state.loader = true;
 
-  await getWorkingInfo(props.entityId);
+  await getStockOrderItemInfo(props.entityId);
   state.loader = false;
 });
 </script>

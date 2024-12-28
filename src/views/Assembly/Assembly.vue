@@ -214,20 +214,7 @@
             >
               <td class="center" id="th1">{{ inx + 1 }}</td>
               <td class="center" id="th2">
-                <img
-                  v-if="assemble?.cbed?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + assemble?.cbed?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
+                <AvaTable :document-path="assemble?.cbed?.ava_path" />
               </td>
               <td class="center" id="th3">
                 <strong>{{
@@ -405,7 +392,6 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { moreMinusNum, statusWorkings } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -438,6 +424,7 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import AvaTable from '@/UI/AvaTable';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -494,8 +481,6 @@ const state = reactive({
   starting_print: false,
   keyModalUser: 0,
   responsibleUserId: null,
-
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -843,6 +828,7 @@ td {
   max-height: 800px;
   overflow-y: auto;
 }
+
 .scroll-table {
   user-select: none;
   width: 100%;

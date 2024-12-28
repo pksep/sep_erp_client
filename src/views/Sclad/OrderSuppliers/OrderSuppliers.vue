@@ -29,7 +29,7 @@
       >
         <table>
           <thead>
-            <tr class="fixed_table_10">
+            <tr class="fixed_table">
               <th>№ Заказа</th>
               <th>Дата создания</th>
               <th>Наименование поставщика</th>
@@ -48,29 +48,44 @@
               </td>
             </tr>
           </thead>
-          <tbody v-for="order of state.getAllDeliveries" :key="order">
+          <tbody v-for="item of state.items" :key="item">
             <tr
               class="td-row"
-              v-if="state.show_dev"
+              v-if="
+                state.showDev && item.modelType === ActionObjectTypes.deliveries
+              "
               @click="
-                e => selectOrder(order, (e.target as HTMLElement).parentElement)
+                e => selectOrder(item, (e.target as HTMLElement).parentElement)
               "
             >
-              <td class="center">{{ order.name }}</td>
+              <td class="center">{{ item.name }}</td>
               <td class="center">
-                {{ new Date(order.createdAt).toLocaleDateString('ru-RU') }}
+                {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
               </td>
               <td>
-                {{ order.provider ? order.provider.name : 'Нет поставщика' }}
+                {{ item.provider ? item.provider.name : 'Нет поставщика' }}
               </td>
-              <td class="center">{{ order.number_check }}</td>
-              <td class="center">{{ order.count }}</td>
+              <td class="center">{{ item.number_check }}</td>
+              <td class="center">{{ item.count }}</td>
               <td class="center">
-                {{ new Date(order.date_shipments).toLocaleDateString('ru-RU') }}
+                {{ new Date(item.date_shipments).toLocaleDateString('ru-RU') }}
               </td>
-              <td>{{ order.status }}</td>
-              <td class="center tooltip" @mousemove="getDetals(order)">
-                <div class="tooltiptext">
+              <td>{{ item.status }}</td>
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getDetals(event, item);
+                  }
+                "
+              >
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -98,14 +113,21 @@
                           <span v-if="pos.units_type == 5">м.куб</span>
                         </td>
                         <td class="center">{{ pos.kol }}</td>
-                        <td class="tooltip center">
+                        <td class="center">
                           {{ pos.sum }}
-                          <span class="tooltiptext"
-                            >Общая сумма:
-                            {{ Number(pos.kol) * Number(pos.sum) }}</span
-                          >
                         </td>
                         <td>{{ pos.description }}</td>
+                      </tr>
+                      <tr colspan="6">
+                        <td colspan="6">
+                          Общая сумма:
+                          {{
+                            state.detals_order[0]?.kol
+                              ? Number(state.detals_order[0].kol) *
+                                Number(state.detals_order[0].sum)
+                              : 0
+                          }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -117,22 +139,22 @@
                 />
               </td>
             </tr>
-          </tbody>
-
-          <!-- Workers-->
-          <tbody v-for="work of state.getWorkings" :key="work">
-            <tr class="td-row" @click="openWorkers(work)">
+            <tr
+              v-if="item.modelType === ActionObjectTypes.stock_order"
+              :class="{ 'td-row': true, archived: item.ban }"
+              @click="openWorkers(item)"
+            >
               <td class="center">
-                {{ work.type == 'ass' ? 'C' : 'M' }}{{ work.number_order }}
+                {{ item.type == 'ass' ? 'C' : 'M' }}{{ item.number_order }}
               </td>
               <!-- Номер заказа -->
-              <td class="center">{{ dateToFormat(work.date_order) }}</td>
+              <td class="center">{{ dateToFormat(item.date_order) }}</td>
               <!-- Дата заказа -->
               <td class="center">
-                {{ work.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
+                {{ item.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
               </td>
               <!-- Поставщик -->
-              <td class="center">{{ dateToFormat(work.date_order) }}</td>
+              <td class="center">{{ dateToFormat(item.date_order) }}</td>
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
@@ -140,9 +162,22 @@
               <!-- Дата прихода -->
               <td>В работе</td>
               <!-- Статус -->
-              <td class="center tooltip">
+              <td
+                class="center tooltip"
+                @mousemove="
+                  event => {
+                    getWork(event);
+                  }
+                "
+              >
                 <!-- Подробнее -->
-                <div class="tooltiptext">
+                <div
+                  class="tooltiptext"
+                  :style="{
+                    left: `${state.left}px`,
+                    top: `${state.top}px`
+                  }"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -152,24 +187,27 @@
                         <th>Примечание</th>
                       </tr>
                     </thead>
-                    <tbody v-for="item of work.items" :key="item">
+                    <tbody
+                      v-for="stockOrderItem of item.items"
+                      :key="stockOrderItem"
+                    >
                       <tr>
                         <td>
                           {{
-                            item.detal?.designation ||
-                            item.cbed?.designation ||
-                            item.product?.articl
+                            stockOrderItem.detal?.designation ||
+                            stockOrderItem.cbed?.designation ||
+                            stockOrderItem.product?.articl
                           }}
                         </td>
                         <td>
                           {{
-                            item.detal?.name ||
-                            item.cbed?.name ||
-                            item.product?.name
+                            stockOrderItem.detal?.name ||
+                            stockOrderItem.cbed?.name ||
+                            stockOrderItem.product?.name
                           }}
                         </td>
-                        <td>{{ item.count_shipments }}</td>
-                        <td>{{ item.description }}</td>
+                        <td>{{ stockOrderItem.count_shipments }}</td>
+                        <td>{{ stockOrderItem.description }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -190,18 +228,17 @@
         </button>
       </div>
     </div>
+
     <ModalAddOrder
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
-      @unmount="unmount_order"
-      :order_parametr="state.order_parametr"
+      @unmount="unmountOrder"
     />
     <ModalWorker
-      :select_worker_id="state.select_worker_id"
-      v-if="state.show_worker && state.select_worker_id"
+      :select-stock-order-id="state.selectWorkerId"
+      v-if="state.showWorker && state.selectWorkerId"
       :acess="state.hasAcess"
-      :key="state.key_worker"
-      @unmount_working="unmount_working"
+      :key="state.keyWorker"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -210,19 +247,19 @@
 import { random } from 'lodash';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const providerStore = useProvidersStore();
 const state = reactive({
@@ -238,6 +275,8 @@ const state = reactive({
   },
   select_nav: 1,
   isScrolling: false,
+  top: 0,
+  left: 0,
 
   showAddOrder: false,
   AddOrderKey: random(1, 999),
@@ -245,23 +284,23 @@ const state = reactive({
   detals_order: [],
   span: null,
   order: null,
-  order_parametr: null,
 
   loader: false,
 
-  show_dev: true,
-  show_work: true,
+  showDev: true,
+  showWork: true,
 
-  select_worker_id: null,
-  show_worker: false,
-  key_worker: random(1, 999),
+  selectWorkerId: null,
+  showWorker: false,
+  keyWorker: random(1, 999),
   arhives: false,
 
   update_mini_nav: 0,
   getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
-  getWorkingsCount: computed(() => workingsStore.getWorkingsCount),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
   getAllDeliveries: computed(() => providerStore.getAllDeliveries),
-  getWorkings: computed(() => workingsStore.getWorkings),
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
+  items: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -271,6 +310,7 @@ const state = reactive({
     )
   )
 });
+
 watch(
   () => state.dateRange,
   async (newVal, oldVal) => {
@@ -282,60 +322,84 @@ watch(
       clearPaginationData();
       state.arhives = false;
       providerStore.clearDelivery();
-      workingsStore.clearWorkings();
+      stockOrderStore.clearStockOrders();
       await updateData();
       state.loader = false;
     }
   }
 );
-const unmount_order = async () => {
+
+watch(
+  () => [state.getAllDeliveries, state.getStockOrders],
+  async () => {
+    state.items = calculateItems();
+  }
+);
+
+const unmountOrder = async (): Promise<void> => {
   state.loader = true;
+  clearPaginationData();
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
-  state.order_parametr = null;
   state.loader = false;
 };
 
-const unmount_working = async _id => {
-  if (!_id) return false;
-  workingsStore.deleteOneWorkign(_id);
-  await workingsStore.fetchOneWorking(_id);
+const calculateItems = (): any[] => {
+  return [
+    ...stockOrderStore.getStockOrders.map(stockOrder => {
+      return { ...stockOrder, modelType: ActionObjectTypes.stock_order };
+    }),
+    ...providerStore.getAllDeliveries.map(delivery => {
+      return { ...delivery, modelType: ActionObjectTypes.deliveries };
+    })
+  ].sort((a, b) => {
+    const aDate = a?.date_order || a?.date_shipments;
+    const bDate = b?.date_order || b?.date_shipments;
+    return new Date(bDate).getTime() - new Date(aDate).getTime();
+  });
 };
 
 const addOrder = () => {
   state.showAddOrder = true;
   state.AddOrderKey = random(1, 999);
-
-  state.order_parametr = null;
 };
 
-const getDetals = order => {
-  if (order.delivery_position_list)
+const getWork = event => {
+  state.top = event.currentTarget.getBoundingClientRect().top + 40;
+  state.left = event.currentTarget.getBoundingClientRect().left;
+};
+
+const getDetals = (event, order: any): void => {
+  if (order.delivery_position_list) {
     state.detals_order = order.delivery_position_list;
+
+    state.top = event.currentTarget.getBoundingClientRect().top + 40;
+    state.left = event.currentTarget.getBoundingClientRect().left;
+  }
 };
 
-const selectOrder = (order, span) => {
+const selectOrder = (order, span: HTMLElement): void => {
   state.order = order;
   state.span = eSelectSpan(state.span, span);
 };
 
-const changeDatePicterRange = async val => {
+const changeDatePicterRange = (val: any): void => {
   state.dateRange = {
     start: dateToTimestampFormat(val.start, false),
     end: dateToTimestampFormat(val.end)
   };
 };
 
-const clearPaginationData = () => {
+const clearPaginationData = (): void => {
   state.currentPage = 1;
   state.searchString = '';
 };
 
-const filterType = async number => {
+const filterType = async (number: number): Promise<void> => {
   if (number === state.select_nav && number !== 5) return;
-  state.show_work = false;
-  state.show_dev = false;
+  state.showWork = false;
+  state.showDev = false;
   state.loader = true;
   if (number !== 5) {
     state.arhives = false;
@@ -343,15 +407,15 @@ const filterType = async number => {
   clearPaginationData();
 
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
 
   if (number === 1) {
-    state.show_work = true;
-    state.show_dev = true;
+    state.showWork = true;
+    state.showDev = true;
   } else if (number === 2) {
-    state.show_dev = true;
+    state.showDev = true;
   } else if (number < 5) {
-    state.show_work = true;
+    state.showWork = true;
   } else if (number === 5) {
     state.arhives = !state.arhives;
   }
@@ -359,7 +423,8 @@ const filterType = async number => {
   await updateData();
   state.loader = false;
 };
-const updateData = async () => {
+
+const updateData = async (): Promise<void> => {
   state.loader = true;
   if (state.select_nav <= 2 || state.select_nav === 5) {
     await providerStore.fetchGetDeliveriesPagination({
@@ -370,7 +435,7 @@ const updateData = async () => {
   }
 
   if (state.select_nav === 1 || state.select_nav > 2) {
-    await workingsStore.fetchAllWorkingsWithPagination({
+    await stockOrderStore.fetchAllStockOrdersWithPagination({
       dateRange: state.dateRange,
       page: state.currentPage,
       searchString: state.searchString,
@@ -383,9 +448,9 @@ const updateData = async () => {
 };
 
 const openWorkers = obj => {
-  state.select_worker_id = obj.id;
-  state.show_worker = true;
-  state.key_worker = random(1, 999);
+  state.selectWorkerId = obj.id;
+  state.showWorker = true;
+  state.keyWorker = random(1, 999);
 };
 
 const keySearch = async str => {
@@ -394,7 +459,7 @@ const keySearch = async str => {
   state.arhives = false;
   state.searchString = str;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 };
@@ -411,8 +476,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAllDeliveriesCount + state.getWorkingsCount,
-    allFilesLength: state.getAllDeliveries.length + state.getWorkings.length,
+    filesCount: state.getAllDeliveriesCount + state.getStockOrdersCount,
+    allFilesLength: state.getAllDeliveries.length + state.getStockOrders.length,
     state: state,
     scrollElement: '.scroll-table',
     el: document
@@ -424,21 +489,46 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   providerStore.clearDelivery();
-  workingsStore.clearWorkings();
+  stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
 });
 </script>
 
 <style scoped>
-.tooltiptext {
+.tooltip {
+  position: relative;
   margin-top: 40px;
 }
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  position: fixed;
+  z-index: 999;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
+.fixed_table_10 {
+  z-index: 2;
+}
+
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh;
-  max-height: 650px;
+  height: 80vh;
   overflow-y: scroll;
+}
+
+.archived {
+  background-color: rgb(255 39 39 / 62%);
 }
 </style>

@@ -57,10 +57,10 @@
             <ModalBaseMaterial
               :key="state.modalMaterialKey"
               v-if="state.modalMaterialIsShow"
-              @unmount_material="unmount_material"
-              :instanMaterial="3"
-              :getOneMaterial="false"
-              :allMaterial="state.materialList"
+              @unmount_material="unmountMaterial"
+              :instan-material="3"
+              :get-one-material="false"
+              :all-material="state.materialList"
             />
             <div class="btn-control" v-if="state.hasAcess">
               <button class="btn-small btn-add" @click="addPokMat">
@@ -127,6 +127,7 @@
           <div>
             <HaracteristicZag
               v-if="state.show_harater_zag"
+              ref="haracteristicZagRef"
               @unmount_har_zam="unmount_har_zam"
               :parent="state.obj"
               :mat_zag_props="state.mat_zag"
@@ -244,7 +245,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -323,6 +324,8 @@ const state = reactive({
   )
 });
 
+const haracteristicZagRef = ref(null);
+
 watch(
   () => state.documentsData.length,
   function () {
@@ -364,7 +367,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (mat) state.materialList = mat.materialList;
 };
 
@@ -419,7 +422,15 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
-const saveDetal = async () => {
+const saveDetal = async (): Promise<void> => {
+  if (!haracteristicZagRef.value.isAllVariableRecord()) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
+
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
@@ -456,7 +467,7 @@ const saveDetal = async () => {
   state.formData.append('attention', state.attention);
   state.formData.append('id', state.id);
 
-  const files = state.documentsData.map(file => file.id);
+  const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
   state.formData.append('mat_zag', state.mat_zag ? state.mat_zag.id : '');
@@ -477,10 +488,10 @@ const saveDetal = async () => {
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
     const res = await detalStore.createNewDetal(state.formData);
-    res && showMessage('', 'Деталь успешно создана.', 's');
+    res?.id && showMessage('', 'Деталь успешно создана.', 's');
   } else {
     const res = await detalStore.fetchUpdateDetal(state.formData);
-    res && showMessage('', 'Деталь успешно обновлена.', 's');
+    res?.id && showMessage('', 'Деталь успешно обновлена.', 's');
   }
 
   clearData();
@@ -489,6 +500,7 @@ const saveDetal = async () => {
 const clearData = () => {
   setTimeout(() => {
     state.loader = false;
+    state.formData = new FormData();
     window.location.reload();
   }, 1000);
 

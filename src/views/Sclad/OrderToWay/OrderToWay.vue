@@ -1,11 +1,9 @@
 <template>
   <div class="main">
     <h3>Заказано / в пути</h3>
-    <div v-if="state.getAllMaterials.length || state.getWorkings.length">
-      <div
-        class="scroll-table table_material"
-        v-if="state.getAllMaterials.length"
-      >
+    <div v-if="state.getAllMaterials.length || state.getStockOrders.length">
+      <!-- Не реализовано -->
+      <div class="scroll-table table_material" v-if="false">
         <TableObjects @unmount="unmount_table" />
 
         <table>
@@ -67,10 +65,14 @@
         </table>
       </div>
 
-      <div class="scroll-table" v-if="state.getWorkings.length">
-        <table>
+      <div
+        class="scroll-table"
+        v-if="state.getStockOrders.length"
+        @scroll="callPagination"
+      >
+        <table id="tablebody">
           <thead>
-            <tr class="fixed_table_10">
+            <tr class="fixed_table">
               <th>№</th>
               <th>№ Заказа</th>
               <th>Дата создания</th>
@@ -78,12 +80,11 @@
               <th>Наименование поставщика</th>
               <th>№ счета и Дата</th>
               <th>Сумма, руб.</th>
-              <th>Дата прихода</th>
               <th>Статус</th>
-              <th>Подробнее</th>
+              <th id="th9">Подробнее</th>
             </tr>
           </thead>
-          <tbody v-for="(works, inx) of state.getWorkings" :key="works">
+          <tbody v-for="(works, inx) of state.getStockOrders" :key="works">
             <tr class="td-row" @click="setWorkers(works)">
               <td class="center">
                 {{ (state.inxWork = inx + 1 + state.inxMet) }}
@@ -102,10 +103,9 @@
               <!-- Номер счета и дата -->
               <td class="center">-</td>
               <!-- Сумма -->
-              <!-- Дата прихода -->
               <td>В работе</td>
               <!-- Статус -->
-              <td class="center tooltip">
+              <td id="th9" class="center tooltip">
                 <!-- Подробнее -->
                 <div class="tooltiptext">
                   <table>
@@ -118,21 +118,16 @@
                       </tr>
                     </tbody>
 
-                    <tbody
-                      v-for="obj of works.metall?.length
-                        ? works.metall
-                        : works.assemble"
-                      :key="obj"
-                    >
+                    <tbody v-for="obj of works.items" :key="obj">
                       <tr>
                         <td>
-                          {{
-                            obj?.detal?.designation || obj?.cbed?.designation
-                          }}
+                          {{ returnTypeObj(obj).designation }}
                         </td>
-                        <td>{{ obj?.detal?.name || obj?.cbed?.name }}</td>
-                        <td>{{ obj?.kolvo_shipments }}</td>
-                        <td>{{ obj?.description }}</td>
+                        <td>{{ returnTypeObj(obj)?.name }}</td>
+                        <td>
+                          {{ returnTypeObj(obj)?.shipments_kolvo }}
+                        </td>
+                        <td>{{ returnTypeObj(obj)?.description }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -148,7 +143,7 @@
         </table>
       </div>
       <div class="btn-control">
-        <button class="btn-small">Печать отчета</button>
+        <button class="btn-small" @click="printPage">Печать отчета</button>
       </div>
     </div>
     <div v-else class="center">Ничего не найдено...</div>
@@ -169,13 +164,19 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
-import { useWorkingStore } from '@/stores/working';
-const workingsStore = useWorkingStore();
+import { useStockOrderStore } from '@/stores/stock-order';
+import { handleScroll } from '@/utils/pagination';
+import print from 'print-js';
+import { usePrintTable } from '@/extensions/use-print-table';
+
+const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 
 const state = reactive({
+  currentPage: 0,
+  isScrolling: false,
+
   span: null,
-  instansLet: 0,
 
   material: null,
   span_material: null,
@@ -185,14 +186,16 @@ const state = reactive({
 
   loader: false,
 
-  select_worker: null,
   inxMet: 0,
   inxWork: 0,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getWorkings: computed(() => workingsStore.getWorkings)
+  getStockOrders: computed(() => stockOrderStore.getStockOrders),
+  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount)
 });
+
+const { hide_ths_print } = usePrintTable(['th9']);
 
 /**
  * @TODO функция не реализована.
@@ -239,6 +242,10 @@ const getComing = (mat, type) => {
   }
 };
 
+const returnTypeObj = item => {
+  return item?.detal || item?.cbed || item?.product;
+};
+
 const materialOstat = material => {
   const res = material.shipments_kolvo - getComing(material, 'kol');
   return res < 0 ? -res : res;
@@ -250,11 +257,54 @@ const openCheck = documents => {
   state.keyWhenModalGenerateFileOpen = random(1, 999);
 };
 
+const printPage = () => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Заказано / в пути',
+    ignoreElements: [...hide_ths_print.value],
+    font_size: '10pt'
+  });
+};
+
+const updateData = async () => {
+  state.loader = true;
+  await stockOrderStore.fetchAllStockOrdersToWayPagination({
+    page: state.currentPage
+  });
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.getStockOrders.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getStockOrdersCount,
+    allFilesLength: state.getStockOrders.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
+};
+
 onMounted(async () => {
   state.loader = true;
+
   materialStore.clearCascheMaterial();
   await materialStore.fetchGetAllShipmentsMaterial();
-  await workingsStore.fetchAllWorkings();
+
+  stockOrderStore.clearStockOrders();
+  await updateData();
   state.loader = false;
 });
 </script>
@@ -275,5 +325,12 @@ table {
 .else {
   font-size: 30px;
   margin: 60px;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 90vh !important;
+  overflow-y: scroll;
 }
 </style>

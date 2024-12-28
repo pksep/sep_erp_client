@@ -4,6 +4,7 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Скомплектованные наборы</h3>
+
         <table v-if="state.kits.length" style="width: 100%">
           <thead class="fixed_table">
             <tr>
@@ -43,13 +44,25 @@
                   type="number"
                   :max="item.kolvo_collected - item.quantity_received"
                   :min="1"
-                  v-model="item.count_to_received"
+                  :value="item.count_to_received"
+                  @input="
+                    event => {
+                      changeCountToReceived(
+                        event,
+                        item.kolvo_collected - item.quantity_received,
+                        item
+                      );
+                    }
+                  "
                 />
               </td>
             </tr>
             <tr>
-              <th colspan="8" style="text-align: start">
+              <th colspan="4" style="text-align: start">
                 Итого: {{ maxSelectReceived() }}
+              </th>
+              <th colspan="4" style="text-align: start">
+                Осталось: {{ state.leftByMax }}
               </th>
             </tr>
           </tbody>
@@ -76,7 +89,7 @@
 
 import { showMessage } from '@/utils';
 import { moreMinusNum } from '@sep-erp-server/zod-shared';
-import { onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAssembleStore } from '@/stores/assemble';
 const assembleStore = useAssembleStore();
@@ -86,7 +99,9 @@ import { IModalKitsListProps } from '@/components/Sclad/ComingToSclad/interfaces
 const usersStore = useUsersStore();
 
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalKitsListProps>(), {});
+const props = withDefaults(defineProps<IModalKitsListProps>(), {
+  maxCreateQuantity: 0
+});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
@@ -95,20 +110,32 @@ const state = reactive({
   loader: false,
   kits: [],
   selectKits: [],
-  span_ship: null
+  span_ship: null,
+  leftByMax: computed(
+    () =>
+      props.maxCreateQuantity -
+      state.kits.reduce((acc, cur) => acc + cur.count_to_received, 0)
+  )
 });
 
 const toggleKits = (item, e) => {
-  if (e.classList) e.classList.toggle('checkbox_block_select');
-
   const findKit = state.selectKits.find(el => el.id === item.id);
   if (findKit) {
     findKit.count_to_received = 0;
     state.selectKits = state.selectKits.filter(el => el.id !== item.id);
+    if (e.classList) e.classList.toggle('checkbox_block_select');
   } else {
-    item.count_to_received = moreMinusNum(
-      item.kolvo_collected - item.quantity_received
-    );
+    if (state.leftByMax < 1) return;
+    if (e.classList) e.classList.toggle('checkbox_block_select');
+
+    const kol = moreMinusNum(item.kolvo_collected - item.quantity_received);
+
+    const maxByRelative =
+      props.maxCreateQuantity < kol ? props.maxCreateQuantity : kol;
+
+    item.count_to_received = maxByRelative;
+    if (state.leftByMax < 0)
+      item.count_to_received -= Math.abs(state.leftByMax);
     state.selectKits.push(item);
   }
 };
@@ -130,6 +157,21 @@ const maxSelectReceived = () => {
 
 const isDisabled = kit => {
   return state.selectKits.find(el => el.id === kit.id) ? false : true;
+};
+
+const changeCountToReceived = (event: Event, maxKolvo: number, item): void => {
+  const target = event.target as HTMLInputElement;
+  const newVal = Number(target.value);
+  const maxByRelative =
+    props.maxCreateQuantity < maxKolvo ? props.maxCreateQuantity : maxKolvo;
+
+  if (maxByRelative < newVal || !newVal || newVal <= 0) {
+    target.value = item.count_to_received;
+  } else {
+    item.count_to_received = newVal;
+    if (state.leftByMax <= 0)
+      item.count_to_received -= Math.abs(state.leftByMax);
+  }
 };
 
 onMounted(async () => {

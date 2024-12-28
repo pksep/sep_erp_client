@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="table_block">
-      <div style="width: 400px">
+      <div style="width: auto">
         <ShipmentList
           :modelsInclude="[IzdType.product]"
           @unmount_set="toSetOrders"
@@ -34,9 +34,13 @@
           @update_data="clearAllProducts"
         />
       </div>
-      <div style="margin-left: 5px">
+      <div
+        class="scroll-table"
+        style="margin-left: 4px"
+        @scroll="callPagination"
+      >
         <table id="defizd_table">
-          <tbody class="fixed_table_85">
+          <thead class="fixed_table_85">
             <tr>
               <th colspan="7" class="min_width-120">Изделие</th>
               <th rowspan="3" class="min_width-120">Дефицит</th>
@@ -86,7 +90,7 @@
                 />
               </td>
             </tr>
-          </tbody>
+          </thead>
           <tbody>
             <tr
               v-for="(product, inx) of state.allProduct"
@@ -106,14 +110,14 @@
                   ></p>
                 </div>
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.designation }}
               </td>
-              <td class="center" npo-copy npo-copy-content>
+              <td class="center min_width-120" npo-copy npo-copy-content>
                 {{ product.articl }}
               </td>
               <td
-                class="center"
+                class="center min_width-120"
                 @dblclick="showInformIzdel(product)"
                 npo-copy
                 npo-copy-content
@@ -121,11 +125,7 @@
                 {{ product.name }}
               </td>
               <td class="center">
-                {{
-                  returnFirstDate(product?.shipments) === '-'
-                    ? returnFirstDate(product?.workings)
-                    : returnFirstDate(product?.shipments)
-                }}
+                {{ returnFirstDate(product?.shipments) }}
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(product)">
@@ -164,6 +164,7 @@
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
+              <!-- свое кол-во -->
               <td class="center min_width-100"></td>
               <!-- Общая норма времени -->
               <td class="center min_width-100">
@@ -207,7 +208,7 @@
           </tbody>
         </table>
         <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
             <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
@@ -226,7 +227,7 @@
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
-      :izdelie="state.select_izd"
+      :izdelie="state.selectIzd"
       :type="IzdType.product"
     />
     <ModalShipmentsToIzed
@@ -237,9 +238,9 @@
       :acess="state.hasAcess"
     />
     <ModalProduct
-      :id="state.parametrs_product"
+      :id="state.parametrsProduct"
       :key="state.productModalKey"
-      v-if="state.parametrs_product"
+      v-if="state.parametrsProduct"
     />
     <ModalStartProduction
       v-if="state.parametrs"
@@ -259,19 +260,27 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
-import { onMounted, reactive, watch, computed } from 'vue';
+import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
-  returnShipmentsDate,
   EntityTypes,
-  IzdType
+  IzdType,
+  dateToFormat,
+  enumDeficit,
+  statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
 
 const state = reactive({
+  page: 0,
+  isAll: false,
+  searchString: '',
+  productIds: [],
+
   showDescriptionModal: false,
   descriptionKey: random(1, 999),
   description: '',
@@ -284,7 +293,7 @@ const state = reactive({
   parametrs: null,
   startProductionModalKey: random(1, 888),
 
-  select_izd: null,
+  selectIzd: null,
 
   loader: false,
 
@@ -292,14 +301,23 @@ const state = reactive({
   typeForShipment: null,
   toProductionArr: [],
 
-  selectEnumStatus: 'Все',
-  selectEnumDeficit: 'Все',
-  statusWorkings: ['Все', 'Заказано', 'Не заказано'],
-  enumDeficit: ['Все', 'Общий', 'По заказам покупателя'],
+  selectEnumStatus: statusWorkingsDeficit.all,
+  selectEnumDeficit: enumDeficit.all,
+  statusWorkings: [
+    statusWorkingsDeficit.all,
+    statusWorkingsDeficit.order,
+    statusWorkingsDeficit.notOrder
+  ],
+  enumDeficit: [
+    enumDeficit.all,
+    enumDeficit.common,
+    enumDeficit.customerOrders
+  ],
 
-  parametrs_product: null,
+  parametrsProduct: null,
   productModalKey: random(1, 999),
   allProduct: computed(() => productStore.allProduct),
+  allProductsCount: computed(() => productStore.allProductsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -312,15 +330,19 @@ const state = reactive({
 
 watch(
   () => state.selectEnumStatus,
-  function (val) {
-    productStore.changeStatusDeficitProduct(val);
+  async () => {
+    clearPaginationData();
+    productStore.clearProduct();
+    await updateData();
   }
 );
 
 watch(
   () => state.selectEnumDeficit,
-  function (val) {
-    productStore.changeKolDeficitProduct({ status: val });
+  async () => {
+    clearPaginationData();
+    productStore.clearProduct();
+    await updateData();
   }
 );
 
@@ -332,20 +354,33 @@ const unmount_start_production = data => {
   });
 };
 
-const keySearch = v => {
-  productStore.searchProduct(String(v));
+const keySearch = async (str: string) => {
+  clearPaginationData();
+  productStore.clearProduct();
+  state.toProductionArr = [];
+  state.searchString = str;
+  await updateData();
 };
 
 const showInformIzdel = product => {
   if (!product || !product.id) return false;
-  state.parametrs_product = product.id;
+  state.parametrsProduct = product.id;
   state.productModalKey = random(1, 999);
 };
 
-const toSetOrders = shipments => {
-  productStore.reverseMidlevareProduct();
-  productStore.productToShipmentsSort([shipments.product_id]);
+const toSetOrders = async shipments => {
+  clearPaginationData();
+  state.productIds = [shipments.product_id];
+  productStore.clearProduct();
+  await updateData();
   state.loader = false;
+};
+
+const toSetOrdersAss = async work => {
+  clearPaginationData();
+  productStore.clearProduct();
+  state.productIds = work.product_ids;
+  await updateData();
 };
 
 const openDescription = description => {
@@ -355,15 +390,25 @@ const openDescription = description => {
 };
 
 const normTimeOperation = () => {
-  if (!state.select_izd)
+  if (!state.selectIzd)
     return showMessage('', 'Для начала выберите Изделие', 'w');
 
   state.showNormTimeOperation = true;
   state.normTimeOperationKey = random(1, 999);
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
+const returnFirstDate = shipments => {
+  if (!shipments?.length) return '-';
+  const sortedShipments = shipments.sort((a, b) => {
+    const firstDate = new Date(a?.date_shipments);
+    const secondDate = new Date(b?.date_shipments);
+    return firstDate.getTime() - secondDate.getTime();
+  });
+  if (sortedShipments[0]?.date_shipments) {
+    return dateToFormat(sortedShipments[0]?.date_shipments);
+  } else {
+    return '-';
+  }
 };
 
 const returnShipmentsDateModal = async izd => {
@@ -374,17 +419,17 @@ const returnShipmentsDateModal = async izd => {
 };
 
 const setIzdels = izd => {
-  state.select_izd = izd;
+  state.selectIzd = izd;
 };
 
 const alt = e => {
-  if (!state.select_izd)
+  if (!state.selectIzd)
     return showMessage(
       '',
       'Для начала выберите Изделие, иначе данные не сохранятся!',
       'w'
     );
-  state.select_izd.my_kolvo = e.innerText;
+  state.selectIzd.my_kolvo = e.innerText;
 };
 
 const toProduction = (izd, e) => {
@@ -411,13 +456,14 @@ const start = () => {
   state.startProductionModalKey = random(1, 999);
 };
 
-const toSetOrdersAss = work => {
-  productStore.productToShipmentsSort(work.product_ids);
-  state.loader = false;
-};
-
-const selectAllItem = () => {
+const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allProduct.length) {
+    state.isAll = true;
+    state.toProductionArr = [];
+    state.page = 0;
+    productStore.clearProduct();
+    await updateData();
+    state.isAll = false;
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
       el.classList.add('checkbox_block_select');
@@ -430,18 +476,64 @@ const selectAllItem = () => {
   }
 };
 
-const clearAllProducts = async () => {
+const updateData = async () => {
   state.loader = true;
-  productStore.clearProduct();
-  await productStore.fetchDeficit();
+  await productStore.fetchDeficit({
+    stautsWorking: state.selectEnumStatus,
+    statusDeficit: state.selectEnumDeficit,
+    productIds: state.productIds,
+    page: state.page,
+    isAll: state.isAll,
+    searchString: state.searchString
+  });
   state.loader = false;
 };
 
-onMounted(async () => {
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
+};
+
+const clearAllProducts = async () => {
   state.loader = true;
-  await productStore.fetchDeficit();
+  clearPaginationData();
+  state.productIds = [];
+  productStore.clearProduct();
+  await updateData();
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.allProduct.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.allProductsCount,
+    allFilesLength: state.allProduct.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
+};
+
+onBeforeMount(async () => {
+  state.loader = true;
+  productStore.resetState();
+  await updateData();
 
   state.loader = false;
+});
+
+onBeforeUnmount(() => {
+  productStore.resetState();
 });
 </script>
 <style scoped>
@@ -463,5 +555,25 @@ th {
 }
 td {
   padding: 0px;
+}
+
+.min_width-120 {
+  word-break: auto;
+  hyphens: auto;
+  width: 120px;
+}
+
+.scroll-table {
+  user-select: none;
+  width: 100%;
+  height: 75vh !important;
+  height: 75vh !important;
+  overflow: scroll;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

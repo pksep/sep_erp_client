@@ -29,15 +29,20 @@
           <td class="center">
             {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
           </td>
+          <!--Дата и время создания-->
           <td
             :class="'center ' + (hist.coming ? 'href' : '')"
             @click="openComing(hist)"
           >
             {{ hist.coming || 0 }}
           </td>
+          <!--Приход-->
           <td class="center">{{ hist.consumption || 0 }}</td>
+          <!-- Расход-->
           <td class="center">{{ hist.remainder || 0 }}</td>
+          <!--Остаток-->
           <td class="center">{{ hist.base }}</td>
+          <!--Основание-->
         </tr>
       </tbody>
     </table>

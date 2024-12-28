@@ -527,7 +527,7 @@ export const routes = [
     component: AssemblySclad
   },
   {
-    path: '/revision',
+    path: '/revision/:entityType/:entityId',
     name: 'Ревизия',
     component: Revision
   },

@@ -203,7 +203,7 @@ const tabelSearch = () => {
 };
 
 onMounted(async () => {
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsersList();
 
   if (state.getUsers.length) {
     state.selectLogin = state.getUsers[0].login;

@@ -160,14 +160,12 @@
 .link_img {
   width: 15px;
   cursor: pointer;
-
   border-radius: 4px;
   padding-bottom: 20px;
-
   outline: none;
   cursor: pointer;
   padding: 5px;
-
+  border-top: 1px solid white;
   box-shadow:
     0 2px #b2b1b1,
     0 3px #a5a5a5,
@@ -293,28 +291,21 @@ table th {
   border-radius: 3px;
 }
 
-.tooltip .tooltiptext {
-  visibility: hidden;
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 5px 5px;
-  margin: 10px;
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
-  position: absolute;
-  z-index: 999;
+.tooltip {
+  position: relative;
 }
 
-.tooltiptext {
-  position: absolute;
-  z-index: 999;
-  background-color: #464646;
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646 !important;
   color: #fff;
   text-align: center;
   border-radius: 3px;
   padding: 5px 5px;
-  margin: 10px;
+  position: absolute;
+  z-index: 999;
+  left: -100%;
+  transform: translateX(-80%);
   border-left: 3px solid rgba(61, 150, 34, 0.788);
 }
 
@@ -568,7 +559,6 @@ textarea {
 }
 
 .btn-control>* {
-  z-index: 4;
   margin: 5px;
   padding-left: 5px;
   padding-right: 5px;
@@ -578,6 +568,11 @@ textarea {
   display: flex;
   justify-content: flex-end;
   z-index: 5;
+}
+
+.btn-sub-controll {
+  display: flex;
+  gap: 10px;
 }
 
 .btn-small {
@@ -740,7 +735,9 @@ textarea {
 }
 
 .fixed_table {
+  z-index: 9999;
   position: sticky;
+  z-index: 2;
   background: #b6b6b6;
   top: 0px;
 }

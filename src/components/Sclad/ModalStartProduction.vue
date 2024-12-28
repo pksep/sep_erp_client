@@ -113,12 +113,12 @@
 
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useWorkingStore } from '@/stores/working';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { dateToTimestampFormat, IzdType } from '@sep-erp-server/zod-shared';
 
-const workingsStore = useWorkingStore();
+const stockOrderStore = useStockOrderStore();
 const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -163,27 +163,17 @@ const start = async () => {
     data['my_kolvo'] = komplect.my_kolvo;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
-    if (
-      props.parametrs.type === IzdType.cbed ||
-      props.parametrs.type === IzdType.product
-    ) {
-      working.push({
-        ...data,
-        object_id: komplect.id
-      });
-    } else if (props.parametrs.type === IzdType.detal) {
-      working.push({
-        ...data,
-        object_id: komplect.id
-      });
-    }
+    working.push({
+      ...data,
+      object_id: komplect.id
+    });
   }
 
   if (!working.length)
     return showMessage('', 'Комплектация не определена', 'w');
 
   state.loader = true;
-  const res = await workingsStore.fetchCreateWorking({
+  const res = await stockOrderStore.fetchCreateStockOrder({
     workers_complect: working,
     workers_data
   });
@@ -203,10 +193,12 @@ onMounted(async () => {
 
   state.komplect = props.parametrs.izd;
   for (const item of state.komplect) {
-    if (!item.my_kolvo || item.my_kolvo < 1) item.my_kolvo = item.min_remaining;
+    if (!item.my_kolvo || item.my_kolvo < 1) {
+      item.my_kolvo = item.min_remaining * 3;
+    }
   }
   const count =
-    (await workingsStore.fetchWorkingsCount()) || new Date().getTime();
+    (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
   state.number_order =
     state.date_order.slice(state.date_order.length - 2) +
     '-' +

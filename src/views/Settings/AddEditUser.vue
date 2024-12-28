@@ -53,6 +53,10 @@
         <span>Пароль: </span>
         <input type="text" v-model.trim="obj.password" />
       </p>
+      <p class="flex" v-if="route.params.action === 'edit'">
+        <span>Новый пароль: </span>
+        <input type="text" v-model.trim="state.newPassword" />
+      </p>
       <p class="flex">
         <span>День рождения: </span>
         <DatePicterCustom
@@ -247,6 +251,7 @@ const state = reactive({
   fileModalKe: null,
   loader: false,
   fileModalKey: 0,
+  newPassword: '',
   keyWhenModalGenerateFileOpen: 0,
   allRoles: computed(() => rolesStore.allRoles),
   hasAcess: computed(() =>
@@ -299,6 +304,13 @@ const saveData = async () => {
     return showMessage('', 'Введите инициалы пользователя', 'w');
   if (!Number(obj.tabel))
     return showMessage('', 'Тебель должен быть числом', 'e');
+  if (
+    action === 'edit' &&
+    state.newPassword?.length < 5 &&
+    state.newPassword?.length > 0
+  )
+    return showMessage('', 'Новый пароль не может быть меньше 5 символов', 'w');
+  if (!state.formData) state.formData = new FormData();
 
   for (const dat in obj) {
     const condisions = action === 'edit' && dat === 'password';
@@ -313,11 +325,14 @@ const saveData = async () => {
   state.file_base.forEach(el => el?.id && documentIds.push(el.id));
   state.formData.append('file_base', JSON.stringify(documentIds));
 
+  if (action === 'edit' && state.newPassword?.length > 5)
+    state.formData.append('new_password', state.newPassword);
+
   if (action === 'edit') {
     state.formData.append('id', state.id);
 
     const res: any = await usersStore.updateUser(state.formData);
-
+    state.formData = null;
     setTimeout(() => window.location.reload(), 3000);
     if (res.ok) {
       return showMessage('', 'Данные переданны для обработки на сервер', 'w');
@@ -327,6 +342,7 @@ const saveData = async () => {
   } else {
     state.loader = true;
     const { type, message, result } = await usersStore.saveUser(state.formData);
+    state.formData = null;
     state.loader = false;
     setTimeout(() => {
       router.push({

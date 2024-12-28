@@ -1,9 +1,7 @@
-import {
-  StatusProductionTask,
-  WorkingType
-} from '@/stores/enums/production-task';
+import { StatusProductionTask } from '@/stores/enums/production-task';
 import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface IUpdateStatusProductionTaskData {
   productionTaskId: number;
@@ -29,7 +27,7 @@ export interface IProductionTaskPositions {
 
 export interface ICreateProductionTaskData {
   readonly dueDate: Date;
-  readonly typeWork: WorkingType;
+  readonly typeWork: StockOrderType;
   readonly details_filters: IDescriptionFilters;
   readonly productionOperationPos: IProductionTaskPositions[];
 }
@@ -61,7 +59,7 @@ export interface IFiltersByUserProductionTask {
 }
 
 export interface IOnlineBoardData {
-  workingType: WorkingType;
+  workingType: StockOrderType;
   typeOperationId: number;
   employeId: number;
   searchStr: string;
@@ -71,7 +69,7 @@ export interface IOnlineBoardData {
 }
 
 export interface IPlanProductionTaskData {
-  workingType: WorkingType;
+  workingType: StockOrderType;
   onlyDeficit?: boolean;
   searchStr?: string;
   byParents?: IFiltersByParents;

@@ -14,72 +14,55 @@
       <p class="p_flex">
         <span>Дата заказа:</span>
         <DatePicterCustom
-          :key="dateToFormat(state.date_order)"
+          :key="dateToFormat(state.dateOrder)"
           @unmount="changeDatePicter"
-          :dateStart="dateToFormat(state.date_order)"
+          :dateStart="dateToFormat(state.dateOrder)"
         />
         <span>Выбрать изделие: </span>
         <span
           v-if="state.selectProduct"
           class="select_span_href"
           @click="openIzd(state.selectProduct)"
-          >{{ sliceNameHandle(state.selectProduct.name) }}</span
         >
+          {{ sliceNameHandle(state.selectProduct.name) }}
+        </span>
         <button class="btn-small btn-add" @click="selectProduct">
           Выбрать
         </button>
 
-        <input
-          type="text"
-          v-model="state.nameCustomProduct"
-          v-if="
-            (state.isCustomProduct && route.params.edit !== 'true') ||
-            (state.isCustomProduct && state.isSwitchedProduct)
-          "
-          @blur="checkDesignationUniq"
-          placeholder="Введите название изделия"
-          style="width: 200px"
-        />
-        <label for="is_custom_product">Кастомное изделие ?:</label>
-        <input
-          :disabled="route.params.edit === 'true' && state.isCustomProduct"
-          id="is_custom_product"
-          type="checkbox"
-          @change="
-            () => {
-              state.isSwitchedProduct = true;
-            }
-          "
-          v-model="state.isCustomProduct"
-        />
-
-        <span>Количество:</span>
-        <input
-          type="number"
-          min="1"
-          v-model="state.kol"
-          :disabled="state.isCustomProduct"
-        />
-        <button
-          v-if="
-            state.hasAcess &&
-            state.changeKol &&
-            (route.params?.edit !== 'true' ||
-              state.getOneShipments?.kol !== state.kol)
-          "
-          class="btn-add"
-          @click="changeKolStart"
-        >
-          Применить изменения
-        </button>
+        <span v-if="state.selectProductId">
+          <button class="btn-small" @click="switchCustomProduct">
+            Создать КИ копированием
+          </button>
+          <span>
+            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}</span
+          >
+        </span>
+        <span v-if="state.selectProductId">
+          <span>Количество:</span>
+          <input type="number" min="1" v-model="state.kol" />
+          <button
+            v-if="
+              state.hasAcess &&
+              state.changeKol &&
+              (route.params?.edit !== 'true' ||
+                state.getOneShipments?.kol !== state.kol ||
+                !state.isSwitchedProduct)
+            "
+            class="btn-add"
+            @click="changeKolStart"
+          >
+            Применить изменения
+          </button>
+        </span>
       </p>
 
       <p class="p_flex">
         <span>Дата план. отгрузки:</span>
         <DatePicterCustom
-          :key="dateToFormat(state.date_shipments)"
+          :key="dateToFormat(state.dateShipments)"
           @unmount="changeDatePicterShipments"
-          :dateStart="dateToFormat(state.date_shipments)"
+          :dateStart="dateToFormat(state.dateShipments)"
         />
         <label for="bran">Бронь:</label>
         <input id="bran" type="checkbox" v-model="state.bron" />
@@ -107,107 +90,18 @@
     </div>
 
     <div class="table_block">
-      <div>
-        <h3>Комплектация изделия</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>№</th>
-              <th>Тип</th>
-              <th>Обозначением</th>
-              <th style="width: 400px">Наименование СБ или детали</th>
-              <th>Кол-во</th>
-            </tr>
-          </thead>
-
-          <tbody v-for="(obj, inx) of state.list_cbed_detal" :key="obj">
-            <tr
-              style="position: relative"
-              class="td-row"
-              @click="
-                e => {
-                  selectTr(inx, (e.target as HTMLElement).parentElement);
-                }
-              "
-            >
-              <td>{{ inx + 1 }}</td>
-              <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-              <td>{{ obj.obj.designation }}</td>
-              <td @dblclick="showInformIzdel(obj.obj.id, obj.type)">
-                {{ obj.obj.name }}
-              </td>
-
-              <td class="center">
-                <input
-                  type="number"
-                  :disabled="!state.isCustomProduct"
-                  :value="obj.kol"
-                  class="input_kol center"
-                  min="1"
-                  @change="
-                    e =>
-                      editKolVo(
-                        inx,
-                        (e.target as HTMLInputElement).value,
-                        state.list_cbed_detal
-                      )
-                  "
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="btn-control" v-if="state.hasAcess && state.isCustomProduct">
-          <button
-            class="btn-small btn-add"
-            v-if="state.tr"
-            @click="updateKolvo"
-          >
-            Обновить спетификацию
-          </button>
-          <button class="btn-small" @click="deleteCbEdDetal">Удалить</button>
-          <button class="btn-small" @click="addCbEdDetal">
-            Добавить СБ/деталь
-          </button>
-        </div>
-
-        <!-- Комплектация -->
-        <div class="scroll-table">
-          <div
-            class="card"
-            @click="state.showAllComplect = !state.showAllComplect"
-          >
-            {{ state.showAllComplect ? 'Закрыть' : 'Открыть' }} спетификацию
-            Задачи на отгрузку
-          </div>
-          <table v-if="state.showAllComplect">
-            <thead>
-              <tr>
-                <th>№</th>
-                <th>Тип</th>
-                <th>Обозначение</th>
-                <th style="width: 400px">Наименование СБ или детали</th>
-                <th>Кол-во</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(obj, inx) of state.list_hidden_cbed_detal"
-                :key="obj"
-                class="td-row"
-              >
-                <td>{{ inx + 1 }}</td>
-                <td class="center">{{ obj.type == 'cbed' ? 'СБ' : 'Д' }}</td>
-                <td>{{ obj.obj.designation }}</td>
-                <td @click="showInformIzdel(obj.obj.id, obj.type)">
-                  {{ obj.obj.name }}
-                </td>
-                <td class="center">{{ obj.kol }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="specification">
+        <h3>Комплектация</h3>
+        <TableSpetification
+          :listCbed="state.listCbed"
+          :listDetal="state.listDetal"
+          :listPokDet="state.listPokDet"
+          :materialList="state.materialList"
+          :izd="state.selectProduct"
+          :type_izd="'izd'"
+        />
       </div>
+
       <div>
         <h3>Примечание</h3>
         <textarea maxlength="250" v-model="state.description"></textarea>
@@ -285,9 +179,11 @@
           >
             Добавить новое изделие к заказу
           </button>
+
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            v-if="!state.changeKol"
             @click="saveOrder"
           >
             Сохранить Заказ
@@ -300,12 +196,6 @@
       v-if="state.showProduct"
       :key="state.keyProductModal"
       @unmount="unmount_product"
-    />
-    <ModalBaseProductAll
-      v-if="state.showModalDetalCb"
-      :key="state.keyModalDetalCb"
-      :enum="'two'"
-      @unmount="responseDetalCb"
     />
     <ModalProduct
       :id="state.parametrsProduct"
@@ -368,18 +258,16 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
-import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
+import TableSpetification from '@/components/CbEd/TableSptification';
 import { useShipmentStore } from '@/stores/shipments';
-import { IzdType } from '@sep-erp-server/zod-shared';
-import { sha256 } from 'js-sha256';
+import { openInNewTab } from '@sep-erp-server/zod-shared';
 import {
-  eSelectSpan,
   dateToTimestampFormat,
   dateToFormat,
   sliceName
@@ -399,14 +287,17 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   hashObjet: {},
   showModalDetalCb: false,
-  keyModalDetalCb: random(1, 999),
   isChangeFolderFile: false,
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
 
+  materialList: [],
+  listPokDet: [],
+  listDetal: [],
+  listCbed: [],
+
   loader: false,
 
-  select_tr_inx: null,
   tr: null,
   formData: new FormData(),
   documents: [],
@@ -420,17 +311,16 @@ const state = reactive({
   keyGenerateBuyer: random(1, 999),
   documentsData: [],
 
-  date_order: dateToTimestampFormat(new Date()),
-  date_shipments: dateToTimestampFormat(new Date()),
+  dateOrder: dateToTimestampFormat(`${new Date()}`),
+  dateShipments: dateToTimestampFormat(`${new Date()}`),
   kol: 1,
   bron: false,
   base: '',
   buyer: 0,
   selectProduct: null,
+  selectProductId: null,
   description: '',
   nameCustomProduct: '',
-  list_cbed_detal: [],
-  list_hidden_cbed_detal: [],
   isCustomProduct: false,
   parametrsProduct: false,
   productModalKey: random(1, 999),
@@ -465,20 +355,6 @@ watch(
 );
 
 watch(
-  () => state.isCustomProduct,
-  val => {
-    if (val) {
-      state.selectProduct = null;
-    } else {
-      if (state.isSwitchedProduct) {
-        state.list_cbed_detal = [];
-        state.list_hidden_cbed_detal = [];
-      }
-    }
-  }
-);
-
-watch(
   () => state.getOneShipments,
   val => {
     if (!val) return false;
@@ -505,51 +381,23 @@ const unmount_filemodal = res => {
 const unmount_print = () => {
   state.tablebody = false;
 };
-const organiseListCbedDetal = (obj: any, type: IzdType) => {
-  return {
-    type: type,
-    obj: {
-      id: obj.id,
-      name: obj.name,
-      designation: obj.designation
-    },
-    kol: obj.quantity
-  };
-};
+
 const unmount_product = async product => {
   if (!product) return 0;
-  state.isCustomProduct = false;
-  state.list_cbed_detal = [];
   state.loader = true;
   if (route.params.edit === 'true' && state.isCustomProduct) {
     state.isSwitchedProduct = true;
   }
-  for (const listCbedItem of product.listCbed) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(listCbedItem, IzdType.cbed)
-    );
-  }
-  const cbedDetalCopy = state.list_cbed_detal.slice(0);
-  state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
-    {
-      entity: JSON.stringify(
-        cbedDetalCopy.map(cbedDetalEntity => {
-          return {
-            id: cbedDetalEntity.obj.id,
-            quantity: cbedDetalEntity.kol,
-            type: IzdType.cbed
-          };
-        })
-      )
-    }
-  );
-  for (const listDetalItem of product.listDetal) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(listDetalItem, IzdType.detal)
-    );
-  }
+
+  state.isCustomProduct = product.is_custom;
+
+  state.listCbed = product.listCbed;
+  state.listDetal = product.listDetal;
+  state.listPokDet = product.listPokDet;
+  state.materialList = product.materialList;
 
   state.kol = 1;
+  state.selectProductId = product.id;
   state.selectProduct = product;
   state.changeKol = false;
   state.loader = false;
@@ -570,21 +418,18 @@ const changeKolStart = async () => {
   state.kol = savedKol;
   await nextTick();
 
-  state.list_cbed_detal = state.list_cbed_detal.map(listCbedDetal => {
-    return {
-      ...listCbedDetal,
-      kol: listCbedDetal.kol * state.kol
-    };
+  state.listCbed = state.listCbed.map(cbed => {
+    return { ...cbed, quantity: cbed.quantity * state.kol };
   });
-
-  state.list_hidden_cbed_detal = state.list_hidden_cbed_detal.map(
-    listCbedDetal => {
-      return {
-        ...listCbedDetal,
-        kol: listCbedDetal.kol * state.kol
-      };
-    }
-  );
+  state.listDetal = state.listDetal.map(detal => {
+    return { ...detal, quantity: detal.quantity * state.kol };
+  });
+  state.listPokDet = state.listPokDet.map(pokdet => {
+    return { ...pokdet, quantity: pokdet.quantity * state.kol };
+  });
+  state.materialList = state.materialList.map(material => {
+    return { ...material, quantity: material.quantity * state.kol };
+  });
 
   state.changeKol = false;
   state.loader = false;
@@ -594,34 +439,21 @@ const historyAction = () => {
   state.actionModalKey = random(1, 888);
 };
 
+const switchCustomProduct = () => {
+  state.isSwitchedProduct = true;
+
+  state.selectProductId
+    ? openInNewTab(`/product/edit/true/${state.selectProductId}`)
+    : openInNewTab(`/createproduct`);
+};
+
 const returnObj = () => {
   if (!state.buyer) return 'нет';
   const buyer = state.allBuyer.filter(e => e.id == state.buyer);
   if (!buyer || !buyer.length) return 'нет';
   return buyer[0]?.name || 'нет';
 };
-const checkDesignationUniq = async () => {
-  if (state.nameCustomProduct === '-') {
-    state.idWithThisDesignation = 0;
-    return;
-  }
-  const hash = sha256(state.nameCustomProduct);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisDesignation = state.hashObjet[hash];
-  } else {
-    const result = await productStore.checkDesignationUniq(
-      state.nameCustomProduct
-    );
-    state.idWithThisDesignation = result;
-    state.hashObjet[hash] = result;
-  }
-  if (
-    state.idWithThisDesignation !== Number(route.params.id) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
-};
+
 const printPage = () => {
   state.tablebody = true;
 };
@@ -637,8 +469,8 @@ const selectBuyer = () => {
 };
 
 const editVariable = async () => {
-  state.date_order = state.getOneShipments?.date_order;
-  state.date_shipments = state.getOneShipments?.date_shipments;
+  state.dateOrder = state.getOneShipments?.date_order;
+  state.dateShipments = state.getOneShipments?.date_shipments;
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
@@ -652,6 +484,19 @@ const editVariable = async () => {
     );
     if (res) state.selectProduct = res;
 
+    state.listCbed = res.listCbed.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.listDetal = res.listDetal.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.listPokDet = res.listPokDet.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+    state.materialList = res.materialList.map(item => {
+      return { ...item, quantity: item.quantity * state.kol };
+    });
+
     if (state.isCustomProduct && state.selectProduct) {
       const { name } = state.selectProduct;
       const chank = name?.split('№')[0];
@@ -660,20 +505,13 @@ const editVariable = async () => {
   }
   if (state.getOneShipments?.documents)
     state.documents = state.getOneShipments.documents;
-  try {
-    if (state.getOneShipments?.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(state.getOneShipments.list_cbed_detal);
-    if (state.getOneShipments?.list_hidden_cbed_detal)
-      state.list_hidden_cbed_detal = JSON.parse(
-        state.getOneShipments.list_hidden_cbed_detal
-      );
-  } catch (e) {
-    console.error(e);
-  }
   state.description = state.getOneShipments.description;
+
+  await nextTick();
+  state.changeKol = false;
 };
 
-const updateData = async (id = route.params.id) => {
+const updateData = async (id = Number(route.params.id)) => {
   const shipments = await shipmentsStore.fetchAllShipmentsById({
     id,
     light: true
@@ -685,10 +523,12 @@ const updateData = async (id = route.params.id) => {
   shipmentsStore.setOneShipment(shipments);
   editVariable();
 
-  const ship_id_for_children = shipments.parent_id || shipments.id;
+  state.selectProductId = shipments.productId;
+
+  const shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: ship_id_for_children,
+    id: shipIdForChildren,
     includes: ['childrens']
   });
   if (childrens)
@@ -717,109 +557,18 @@ const addNewPositionProduct = async () => {
   router.push(`/addorder/false/${id}/${0}`);
 };
 
-const addCbEdDetal = () => {
-  state.showModalDetalCb = true;
-  state.keyModalDetalCb = random(1, 999);
-};
-
 const changeDatePicter = date => {
-  state.date_order = dateToTimestampFormat(date);
+  state.dateOrder = dateToTimestampFormat(date);
 };
 
 const changeDatePicterShipments = date => {
-  state.date_shipments = dateToTimestampFormat(date);
+  state.dateShipments = dateToTimestampFormat(date);
 };
 
 const selectProduct = () => {
   state.kol = 1;
   state.showProduct = true;
   state.keyProductModal = random(1, 999);
-};
-
-/**
- * Добавляем СБ или Д
- */
-const responseDetalCb = async (res, kolvo = 1) => {
-  if (!res) return false;
-  state.loader = true;
-  let isChange = false;
-
-  state.list_cbed_detal = state.list_cbed_detal.map(listItem => {
-    if (listItem.obj.id === res.obj.id && listItem.type === res.type) {
-      isChange = true;
-      return {
-        ...listItem,
-        kol: listItem.kol + kolvo
-      };
-    } else {
-      return listItem;
-    }
-  });
-
-  if (!isChange) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(
-        { ...res.obj, quantity: kolvo },
-        IzdType.cbed === res.type ? IzdType.cbed : IzdType.detal
-      )
-    );
-  }
-  if (res.type === IzdType.cbed) {
-    state.list_hidden_cbed_detal =
-      await shipmentsStore.fetchOrganiseChildrenList({
-        entity: JSON.stringify([
-          {
-            id: res.obj.id,
-            quantity: kolvo,
-            type: IzdType.cbed
-          }
-        ]),
-        listHidden: JSON.stringify(state.list_hidden_cbed_detal)
-      });
-  }
-
-  state.loader = false;
-};
-
-// ТО DO: Изменение работает только для определенного элемента на детей оно не распростроняется!!!
-const editKolVo = (inx, val, arr) => {
-  if (!arr[inx].kol) return false;
-
-  const new_kol = Number(val);
-  arr[inx].kol = new_kol;
-};
-
-const updateKolvo = async () => {
-  state.loader = true;
-
-  const difference_array = state.list_cbed_detal;
-  state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
-  for (const item of difference_array) {
-    await responseDetalCb(item, item.kol);
-  }
-
-  state.tr = null;
-  state.loader = false;
-};
-
-const deleteCbEdDetal = () => {
-  if (state.select_tr_inx == null) return 0;
-
-  state.list_cbed_detal = state.list_cbed_detal.filter(
-    (_, inx) => inx != state.select_tr_inx
-  );
-  state.select_tr_inx = null;
-};
-
-const selectTr = (inx, e) => {
-  if (state.select_tr_inx == inx && state.tr) {
-    state.tr.classList.remove('td-row-all');
-    return (state.select_tr_inx = null);
-  }
-
-  state.tr = eSelectSpan(state.tr, e);
-  state.select_tr_inx = inx;
 };
 
 const saveOrder = async () => {
@@ -844,16 +593,14 @@ const saveOrder = async () => {
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
   const data = {
-    date_order: state.date_order,
-    date_shipments: state.date_shipments,
+    date_order: state.dateOrder,
+    date_shipments: state.dateShipments,
     kol: state.kol,
     bron: state.bron,
     base: state.base,
     buyer: state.buyer,
     is_custom_product: state.isCustomProduct,
     description: state.description,
-    list_cbed_detal: JSON.stringify(state.list_cbed_detal),
-    list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
     name_custom_product: state.nameCustomProduct
   };
 
@@ -917,21 +664,6 @@ const saveOrder = async () => {
   }
 };
 
-const showInformIzdel = (id, type) => {
-  if (type == 'cbed') {
-    if (id) {
-      state.parametrsCbed = id;
-      state.cbedModalKey = random(1, 999);
-    }
-  }
-  if (type == 'detal') {
-    if (id) {
-      state.parametrsDetal = id;
-      state.detalModalKey = random(1, 999);
-    }
-  }
-};
-
 const openIzd = izd => {
   if (!izd || !izd.id) return false;
   state.parametrsProduct = izd.id;
@@ -952,17 +684,18 @@ onMounted(async () => {
   state.loader = true;
 
   await buyerStore.fetchAllBuyers(true);
+  state.loader = false;
 
-  state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
+  state.listCbed = [];
+  state.listDetal = [];
+  state.listPokDet = [];
+  state.materialList = [];
 
   if (edit === 'true') {
     await updateData();
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
   }
-
-  state.loader = false;
 });
 </script>
 
@@ -1028,5 +761,11 @@ textarea {
 }
 .hover {
   text-decoration: underline;
+}
+
+.specification {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 </style>

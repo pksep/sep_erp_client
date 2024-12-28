@@ -15,9 +15,7 @@ import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
-import Ylibrary from 'sep-yui';
 import 'v-calendar/style.css';
-// import 'sep-yui/styles';
 
 const app = createApp(App);
 const piniaStore = createPinia();
@@ -34,11 +32,12 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   return translite;
 };
 
+document.documentElement.setAttribute('lang', i18n.global.locale);
+
 app
   .use(piniaStore)
   .use(i18n)
   .use(router)
-  .use(Ylibrary)
   .use(setupCalendar, {})
   // @ts-ignore
   .use(Unicon, {
@@ -56,5 +55,4 @@ app
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
   .component('Pagination', Pagination)
-  // .component('Unicon', Unicon)
   .mount('#app');

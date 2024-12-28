@@ -27,7 +27,7 @@ const state = reactive({
   customerOptions: [
     { key: 'all', value: 'Все' },
     { key: ActionObjectTypes.buyer, value: 'Покупатель' },
-    { key: ActionObjectTypes.working, value: 'Склад' }
+    { key: ActionObjectTypes.stock_order, value: 'Склад' }
   ],
   customerSelectOptions: 'all'
 });

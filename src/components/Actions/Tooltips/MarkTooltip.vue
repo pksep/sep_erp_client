@@ -39,7 +39,9 @@
             {{ state.entity?.userName }}
           </td>
           <td>
-            <span style="font-weight: bold">{{ state.entity.kol }} </span>
+            <span style="font-weight: bold"
+              >{{ moreMinusNum(state.entity.kol) }}
+            </span>
           </td>
           <td>{{ state.entity?.dateBuild || '-' }}</td>
         </tr>
@@ -49,7 +51,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ProductionOperationType } from '@sep-erp-server/zod-shared';
+import {
+  moreMinusNum,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
 import { onMounted, reactive } from 'vue';
@@ -70,14 +75,18 @@ const getMarkInfo = async (markId: number): Promise<void | boolean> => {
     state.loader = true;
     const entity = await marksStore.fetchOneMark(markId, true);
     if (!entity) {
-      return showMessage('', 'Информация по отметке не доступна', 'w');
+      return showMessage(
+        'Информация недоступна',
+        'Отметка находится в архиве',
+        'w'
+      );
     }
     const mark = entity?.current?.marks.find(mark => mark.id === markId);
 
     state.entity = {
       ...entity,
       userName: mark.user?.login || '-',
-      kol: mark.kol
+      kol: mark.kol - mark.quantity_shipped
     };
     state.loader = false;
   } catch (e) {
