@@ -279,14 +279,7 @@
                   <td>{{ prod.designation }}</td>
                   <td>{{ prod.name }}</td>
                   <td class="center">
-                    <input
-                      type="number"
-                      @input="
-                        event => editKolMoAss(inx, event, prod.maxCreateKol)
-                      "
-                      :min="1"
-                      :value="prod.kol"
-                    />
+                    {{ prod.kol }}
                   </td>
                   <td class="center">{{ prod.maxCreateKol }}</td>
                   <!-- Макс. доступное -->
@@ -820,25 +813,6 @@ const allItemsDel = (type, arr) => {
 const newPosition = () => {
   state.key_position = random(1, 999);
   state.show_position = true;
-};
-
-const editKolMoAss = (
-  index: number,
-  event: Event,
-  maxCreateKol: number
-): void => {
-  const target = event.target as HTMLInputElement;
-  const newVal = Number(target.value);
-
-  if (!newVal || newVal > maxCreateKol) {
-    target.value = `${maxCreateKol}`;
-    showMessage(
-      '',
-      `Максимальное количество к оприходыванию - ${maxCreateKol}`
-    );
-  } else {
-    state.scladArrSelected[index].kol = newVal;
-  }
 };
 
 const editKol = (inx, val, arr) => {
