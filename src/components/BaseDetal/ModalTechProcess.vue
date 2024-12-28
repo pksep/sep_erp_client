@@ -8,7 +8,7 @@
           <thead>
             <tr>
               <th>№</th>
-              <th>Нименование операции</th>
+              <th>Наименование операции</th>
               <th>Подготовительное время, н.м.</th>
               <th>Вспомогательное время, н.м.</th>
               <th>Основное время, н.м.</th>
@@ -24,26 +24,25 @@
               :key="operation"
               class="td-row"
               draggable="true"
-              @dragstart="e => dragstartOperation(e)"
-              @dragleave="e => dragleaveOperation(e, inx)"
+              @dragstart="
+                e => {
+                  if (operation.idx !== 1 || props.entityType === IzdType.detal)
+                    dragstartOperation(e);
+                }
+              "
+              @dragleave="
+                e => {
+                  if (operation.idx !== 1 || props.entityType === IzdType.detal)
+                    dragleaveOperation(e, inx);
+                }
+              "
               @click="e => selectTr(e.target, operation)"
             >
               <td>{{ inx + 1 }}</td>
               <td>
-                <select
-                  class="select-small operation_select"
-                  v-model="operation.name"
-                  style="font-weight: bold"
-                >
-                  <option
-                    v-for="op in state.getTypeOperations"
-                    :key="op"
-                    :value="op.id"
-                  >
-                    {{ op.name }}
-                  </option>
-                </select>
+                {{ operation.full_name }}
               </td>
+              <!-- Наименование операции -->
               <td>{{ operation.preTime }}</td>
               <td>{{ operation.helperTime }}</td>
               <td>{{ operation.mainTime }}</td>
@@ -150,10 +149,18 @@
           <button class="btn-small btn-add" @click="addNewOperation">
             Добавить операцию
           </button>
-          <button class="btn-small" @click="editOperation">
-            Редактировать
-          </button>
-          <button class="btn-small" @click="bannedOperation">В архив</button>
+          <div class="btn-sub-controll" v-if="state.operationSelect?.id">
+            <button class="btn-small" @click="editOperation">
+              Редактировать
+            </button>
+            <button
+              class="btn-small"
+              v-if="state.operationSelect?.idx !== 1"
+              @click="bannedOperation"
+            >
+              В архив
+            </button>
+          </div>
         </div>
         <div class="file_container">
           <div class="slider">
@@ -287,7 +294,11 @@
 
 import { showMessage } from '@/utils/';
 import { random, isEmpty } from 'lodash';
-import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  IzdType,
+  photoPreloadUrl
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -356,7 +367,7 @@ const file_unmount = e => {
   }
 };
 
-const addNewOperation = () => {
+const addNewOperation = (): void => {
   state.operationSelect = null;
   state.operationPanelShow = true;
   state.operationKey = random(10, 999);
@@ -367,7 +378,7 @@ const selectTr = (e, operation) => {
   state.operationSelect = operation;
 };
 
-const editOperation = () => {
+const editOperation = (): void | number => {
   if (!state.operationSelect) return 0;
   state.operationPanelShow = true;
   state.operationKey = random(10, 999);
@@ -393,9 +404,11 @@ const changeOperation = (val, operation, type) => {
   });
 };
 
-const bannedOperation = () => {
-  if (!state.operationSelect) return 0;
-
+const bannedOperation = (): void => {
+  if (!state.operationSelect) return;
+  if (state.operationSelect.idx === 1) {
+    return showMessage('', 'Вы не можете удалить данную операцию', 'w');
+  }
   operationStore.banOperation(state.operationSelect.id);
 };
 
@@ -461,12 +474,13 @@ const dragstartOperation = position => {
 };
 
 const dragleaveOperation = (position, inx) => {
-  if (state.screenY && position.screenY) {
-    if (state.screenY > position.screenY)
-      operationStore.movingOperation({ inx, positionTo: 'top' });
-    if (state.screenY < position.screenY)
-      operationStore.movingOperation({ inx, positionTo: 'bottom' });
-  }
+  if (inx !== 1 || props.entityType === IzdType.detal)
+    if (state.screenY && position.screenY) {
+      if (state.screenY > position.screenY)
+        operationStore.movingOperation({ inx, positionTo: 'top' });
+      if (state.screenY < position.screenY)
+        operationStore.movingOperation({ inx, positionTo: 'bottom' });
+    }
   state.screenY = 0;
 };
 

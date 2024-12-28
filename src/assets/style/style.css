@@ -570,6 +570,11 @@ textarea {
   z-index: 5;
 }
 
+.btn-sub-controll {
+  display: flex;
+  gap: 10px;
+}
+
 .btn-small {
   /* border: none; */
   border-radius: 4px;

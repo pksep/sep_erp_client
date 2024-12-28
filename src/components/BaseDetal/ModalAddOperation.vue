@@ -7,7 +7,11 @@
         <div class="block">
           <div class="title_p">
             <span>Выберите операцию из списка: </span>
-            <select class="select-small" v-model="state.name">
+            <select
+              class="select-small"
+              :disabled="props.operation?.idx === 1"
+              v-model="state.name"
+            >
               <option
                 v-for="operation in state.getTypeOperations"
                 :key="operation"

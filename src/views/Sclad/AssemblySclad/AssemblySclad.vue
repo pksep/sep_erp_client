@@ -263,11 +263,11 @@
               <td
                 v-if="assemble.precentCreated >= 100"
                 id="th13"
-                :class="'success_operation tooltip center'"
+                :class="'success_operation   center'"
               >
                 <span>{{ assemble.precentCreated }}%</span>
               </td>
-              <td v-else id="th13" :class="'work_operation tooltip center'">
+              <td v-else id="th13" :class="'work_operation   center'">
                 <span>{{ assemble.precentCreated }}%</span>
               </td>
               <!-- Готовность -->
