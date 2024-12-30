@@ -49,7 +49,8 @@ const updateForEdit = async () => {
       cbed: state.getOneSelectCbEd.listCbed,
       detal: state.getOneSelectCbEd.listDetal,
       pokDet: state.getOneSelectCbEd.listPokDet,
-      material: state.getOneSelectCbEd.materialList
+      material: state.getOneSelectCbEd.materialList,
+      products: state.getOneSelectCbEd.products
     },
     documents: state.getOneSelectCbEd.documents
   };

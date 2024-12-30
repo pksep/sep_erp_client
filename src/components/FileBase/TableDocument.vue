@@ -10,9 +10,9 @@
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
                 class="table-document__checkbox"
-                :checked="getCheckAll(Object.values(state.checked))"
                 :disabled="!Object.values(state.checked).length"
                 @change="checkAll"
+                :modelValue="getCheckAll(Object.values(state.checked))"
                 size="small"
               />
             </th>
@@ -43,7 +43,7 @@
               <td class="table-yui-kit__td">
                 <YCheckbox
                   size="small"
-                  :checked="state.checked[doc.id]"
+                  :modelValue="state.checked[doc.id]"
                   :disabled="checkExtenstion(doc.name)"
                   class="table-document__checkbox"
                   @change="val => setDocs(doc, val)"

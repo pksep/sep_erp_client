@@ -25,7 +25,7 @@
               class="editor__information-responsible"
               :options="unwrapTitle(state.getUsers)"
               :default-option="defaultOptionResponsible"
-              title="Отвественный:"
+              title="Ответственный:"
               @change="filterUsers"
             />
             <div class="editor__information-attention">
@@ -40,7 +40,11 @@
         </div>
         <div class="editor__information-btns">
           <template v-for="item in state.informationButtons" :key="item.text">
-            <YButton disabled type="outline">
+            <YButton
+              :disabled="item.isDisabled"
+              type="outline"
+              @click="item.clickFn"
+            >
               {{ item.text }}
             </YButton>
           </template>
@@ -100,10 +104,20 @@
       </div>
     </section>
     <ButtonSaveAndCancel @save="saveCbed" exit-path="/basedetals" />
+    <YDialog
+      v-if="accessoryObject()"
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.parametrs.accessoryModal"
+      :key="state.parametrs.accessoryKey"
+    >
+      <NodeTable :file="accessoryObject()" />
+    </YDialog>
     <ModalBaseFiles
-      v-if="state.showModalFile"
-      :key="state.fileModalKey"
-      :fileArrModal="state.documentsData"
+      v-if="state.parametrs.fileModal"
+      :key="state.parametrs.fileKey"
+      :fileArrModal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
     />
@@ -137,6 +151,7 @@ import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { UserType } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
+import NodeTable from '@/components/FileBase/NodeTable';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -169,53 +184,42 @@ const state = reactive({
     },
     documents: []
   },
-  docFiles: [],
   formData: null,
-  modalMaterialKey: random(10, 999),
-  modalMaterialIsShow: false,
   informationButtons: [
     {
-      text: 'Технологический процесс'
+      text: 'Технологический процесс',
+      isDisabled: true
     },
     {
-      text: 'Себестоимость'
+      text: 'Себестоимость',
+      isDisabled: true
     },
     {
-      text: 'Принадлежность'
+      text: 'Принадлежность',
+      isDisabled: props.action != ActionsEnum.update,
+      clickFn: () => openAccessoryDialog()
     },
     {
-      text: 'История изменений'
+      text: 'История изменений',
+      isDisabled: true
     }
   ],
-
-  listMaterials: [],
-
-  selectHaracteristic: null,
-  selectParametrs: null,
+  parametrs: {
+    accessoryModal: false,
+    accessoryKey: random(1, 9999),
+    fileModal: false,
+    fileKey: random(1, 999)
+  },
   idWithThisDesignation: -1,
-  techProcessIsShow: false,
-  techProcessKey: random(10, 999),
-  variableDensity: 0,
-  documentsData: [],
-
-  select_model: 1,
-
-  showBFM: false,
-  generateKeyBFM: random(1, 999),
   hashObjet: {},
-  showCbed: false,
-  generateKeyCbed: random(1, 999),
+  tableSpecification: null,
 
-  showModalFile: false,
-  fileModalKey: random(1, 999),
   loader: false,
   dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
   ),
-  tableSpecification: null,
-  instanMaterial: 1,
   ...props.state
 });
 
@@ -225,8 +229,8 @@ const obj = defineModel();
 const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
-  if (res) state.documentsData = res;
-  state.documentsData.forEach(file =>
+  if (res) state.obj.documents = res;
+  state.obj.documents.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
@@ -261,6 +265,24 @@ const checkDesignationUniq = async () => {
   }
 };
 
+const accessoryObject = (): any =>
+  ({
+    cbeds: state.obj.list?.cbed || [],
+    detals: state.obj.list?.detal || [],
+    materials: state.obj.list?.material || [],
+    products: state.obj.list?.products || [],
+    users: state.getAllUsers || [],
+    equipments: [],
+    providers: [],
+    instrument: [],
+    inventary: [],
+    shipments: [],
+    deliveries: [],
+    issues: [],
+    waybills: [],
+    buyers: []
+  }) || undefined;
+
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
     case ActionObjectTypes.cbed:
@@ -287,6 +309,11 @@ const responseList = (responseObj): void => {
       material: state.obj.list.material
     }
   });
+};
+
+const openAccessoryDialog = (): void => {
+  state.parametrs.accessoryModal = true;
+  state.parametrs.accessoryKey = random(1, 100);
 };
 
 const filterUsers = (val: string): void => {
@@ -352,8 +379,8 @@ const saveCbed = async (): void => {
 };
 
 const addFileModal = (): void => {
-  state.fileModalKey = random(1, 999);
-  state.showModalFile = true;
+  state.parametrs.fileModal = true;
+  state.parametrs.fileKey = random(1, 999);
 };
 
 const changeSlide = (id: number): void => {
@@ -397,6 +424,8 @@ onMounted(async () => {
 <style scoped>
 :global(.container) {
   margin-bottom: 0;
+  padding-right: 0;
+  margin-right: 24px;
 }
 
 .complectaion {
@@ -433,7 +462,7 @@ onMounted(async () => {
 
 .editor__specification {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr) 0.9fr;
   gap: 20px;
 
   & > div {
@@ -467,7 +496,7 @@ onMounted(async () => {
 
 .editor__left {
   display: grid;
-  grid-template-columns: 2.4fr 1fr;
+  grid-template-columns: 2.53fr 1fr;
   column-gap: 20px;
   min-height: 15vh;
 }
@@ -503,6 +532,7 @@ onMounted(async () => {
   grid-auto-flow: column;
   align-items: center;
   align-self: center;
+  margin-top: 10px;
   gap: 5px;
   grid-area: b;
 }
@@ -527,12 +557,17 @@ onMounted(async () => {
 .editor__information-description {
   .editor__specification-headings {
     align-self: center;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
+  }
+  .editor__specification-textarea :deep(.input-yui-kit__input) {
+    border: inherit;
+    border-radius: 0;
+    height: 102px;
   }
 }
 
 .editor__information-responsible {
-  --width: 225px;
+  --width: 215px;
   grid-area: a;
 
   & :deep(.filter__options) {
@@ -566,6 +601,15 @@ onMounted(async () => {
 
 .editor__information-description {
   display: grid;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+        display: block !important;
+        padding: 0 !important;
+    }
 }
 
 :global(.dnd-yui-kit__label) {

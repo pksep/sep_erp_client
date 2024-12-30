@@ -5,9 +5,9 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="50%">Наименование</th>
+            <th class="table-yui-kit__th colored" width="45%">Наименование</th>
             <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
-            <th class="table-yui-kit__th colored" width="20%">Значение</th>
+            <th class="table-yui-kit__th colored" width="25%">Значение</th>
             <th class="table-yui-kit__th colored" width="10%"></th>
           </tr>
         </thead>
@@ -17,7 +17,7 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
           >
-            <td class="table-yui-kit__td" width="40%">
+            <td class="table-yui-kit__td" width="45%">
               <YInput class="initial table-input" v-model="har.name" />
             </td>
             <td class="table-yui-kit__td" width="20%">
@@ -28,7 +28,7 @@
                 :default-option="har.ez"
               />
             </td>
-            <td class="table-yui-kit__td" width="20%">
+            <td class="table-yui-kit__td" width="25%">
               <YInputNumber class="initial table-input" v-model="har.znach" />
             </td>
             <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
