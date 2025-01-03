@@ -121,6 +121,11 @@
       @unmount="unmountFileModal"
       :search="state.obj.designation"
     />
+    <ModalTechProcess
+      v-if="state.parametrs.techProcessesModal"
+      :key="state.parametrs.techProcessesKey"
+      :tech-process-id="state.obj.techProcesses.id"
+    />
     <Loader v-if="state.loader" />
   </main>
 </template>
@@ -152,6 +157,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { UserType } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import NodeTable from '@/components/FileBase/NodeTable';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -188,7 +194,8 @@ const state = reactive({
   informationButtons: [
     {
       text: 'Технологический процесс',
-      isDisabled: true
+      isDisabled: props.action != ActionsEnum.update,
+      clickFn: () => openTechnologyProcess()
     },
     {
       text: 'Себестоимость',
@@ -263,6 +270,11 @@ const checkDesignationUniq = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
+};
+
+const openTechnologyProcess = (): any => {
+  state.parametrs.techProcessesModal = true;
+  state.parametrs.techProcessesKey = random(1, 100);
 };
 
 const accessoryObject = (): any =>
@@ -607,9 +619,9 @@ onMounted(async () => {
   --background: var(--white);
 
   &:deep(.dialog-yui-kit__dialog-content) {
-        display: block !important;
-        padding: 0 !important;
-    }
+    display: block !important;
+    padding: 0 !important;
+  }
 }
 
 :global(.dnd-yui-kit__label) {

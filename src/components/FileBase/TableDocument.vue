@@ -60,17 +60,29 @@
       :key="state.keyWhenModalGenerateFileOpen"
       @unmount_ava="unmountAva"
     />
-    <YButton
-      class="table-document__btn"
-      size="small"
-      @click="printDoc"
-      :disabled="!Object.values(state.checked).includes(true)"
-    >
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="printer" />
-      </template>
-      Печать
-    </YButton>
+    <div class="table-document__btns">
+      <YButton
+        size="small"
+        @click="printDoc"
+        :disabled="!Object.values(state.checked).includes(true)"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+      <YButton
+        v-if="props.enableDelete"
+        size="small"
+        @click="deleteDoc"
+        :disabled="!Object.values(state.checked).includes(true)"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="delete-small" />
+        </template>
+        Удалить
+      </YButton>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -179,6 +191,14 @@ const printDoc = (): void => {
   }
 };
 
+const deleteDoc = (): void => {
+  if (getCheckAll(Object.values(state.checked))) {
+    state.whiteDocuments = [];
+  } else {
+    state.itemFiles = [];
+  }
+};
+
 onMounted(async () => {
   if (!props.documents) return false;
 
@@ -235,15 +255,18 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
   margin-bottom: 5px;
 }
 
-.table-document__btn {
-  justify-self: end;
-}
-
 .table-document__checkbox {
   margin: 0;
   padding: 0;
   &:hover {
     cursor: pointer;
   }
+}
+
+.table-document__btns {
+  display: grid;
+  grid-auto-flow: column;
+  justify-self: end;
+  gap: 10px;
 }
 </style>

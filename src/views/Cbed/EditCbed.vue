@@ -66,7 +66,7 @@ const updateForEdit = async () => {
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       state.getOneSelectCbEd.id
     );
-    if (techProcesses) state.techProcesses = techProcesses;
+    if (techProcesses) state.obj.techProcesses = techProcesses;
   }
 };
 
