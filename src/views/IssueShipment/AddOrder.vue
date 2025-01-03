@@ -342,8 +342,8 @@
       v-if="state.actionModalKey && state.numberOrder"
       :key="state.actionModalKey"
       :type="'shipment'"
-      :object_id="state.getOneShipments.id"
-      :name="`Номер заказа: ${state.numberOrder}`"
+      :object-id="state.getOneShipments.id"
+      :name="state.historyActionName"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -361,7 +361,7 @@ import PrintComplect from '@/components/IssueShipment/PrintComplect';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -444,7 +444,12 @@ const state = reactive({
   childrens: [],
 
   showAllComplect: false,
-
+  historyActionName: computed(() => [
+    {
+      key: 'Номер заказа:',
+      value: state.numberOrder
+    }
+  ]),
   changeKol: false,
   actionModalKey: null,
   hasAcess: computed(() =>

@@ -324,7 +324,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';

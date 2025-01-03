@@ -126,6 +126,13 @@
       :key="state.parametrs.techProcessesKey"
       :tech-process-id="state.obj.techProcesses.id"
     />
+    <ModalHistoryAction
+      v-if="state.parametrs.historyModal"
+      :key="state.parametrs.historyKey"
+      :type="props.is"
+      :object-id="state.obj.id"
+      :name="state.parametrs.historyActionName"
+    />
     <Loader v-if="state.loader" />
   </main>
 </template>
@@ -158,6 +165,7 @@ import { UserType } from '@sep-erp-server/zod-shared/dist/user/schemas/user.sche
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
@@ -208,14 +216,24 @@ const state = reactive({
     },
     {
       text: 'История изменений',
-      isDisabled: true
+      isDisabled: props.action != ActionsEnum.update,
+      clickFn: () => openHistoryChanges()
     }
   ],
   parametrs: {
     accessoryModal: false,
     accessoryKey: random(1, 9999),
     fileModal: false,
-    fileKey: random(1, 999)
+    fileKey: random(1, 999),
+    historyModal: false,
+    historyKey: random(1, 999),
+    historyActionName: computed(() => [
+      {
+        key: 'Тип обьекта:',
+        value: getTypeObject(props.is)
+      },
+      { key: 'Обозначение:', value: state.obj.designation }
+    ])
   },
   idWithThisDesignation: -1,
   hashObjet: {},
@@ -323,6 +341,17 @@ const responseList = (responseObj): void => {
   });
 };
 
+const getTypeObject = (is: string): string => {
+  switch (is) {
+    case ActionObjectTypes.product:
+      return 'Продукт';
+    case ActionObjectTypes.cbed:
+      return 'Сборочная единица';
+    case ActionObjectTypes.detal:
+      return 'Деталь';
+  }
+};
+
 const openAccessoryDialog = (): void => {
   state.parametrs.accessoryModal = true;
   state.parametrs.accessoryKey = random(1, 100);
@@ -331,6 +360,11 @@ const openAccessoryDialog = (): void => {
 const filterUsers = (val: string): void => {
   state.obj.responsible =
     state.getUsers.find(item => item.initial === val)?.id || 0;
+};
+
+const openHistoryChanges = (): void => {
+  state.parametrs.historyModal = true;
+  state.parametrs.historyKey = random(1, 100);
 };
 
 const saveCbed = async (): void => {

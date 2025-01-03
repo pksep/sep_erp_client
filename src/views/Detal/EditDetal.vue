@@ -186,7 +186,7 @@
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'detal'"
-      :object_id="state.getOneSelectDetal.id"
+      :object-id="state.getOneSelectDetal.id"
       :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
     />
     <ModalBaseFiles
@@ -205,7 +205,7 @@ import { showMessage } from '@/utils/';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import HaracteristicZag from '@/components/BaseDetal/HaracteristicZag';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
