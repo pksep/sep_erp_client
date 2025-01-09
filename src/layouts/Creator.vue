@@ -81,6 +81,7 @@
             :documents="state.obj.documents"
             :key="state.obj.id"
             :change-slide="changeSlide"
+            show-all
           />
         </template>
 
@@ -603,7 +604,7 @@ onMounted(async () => {
 .editor__information-description {
   .editor__specification-headings {
     align-self: center;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
   .editor__specification-textarea :deep(.input-yui-kit__input) {
     border: inherit;

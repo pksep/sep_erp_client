@@ -37,6 +37,7 @@ export interface ITableDocumentProps {
   enableDelete?: boolean;
   title?: string;
   changeSlide?: (id: number) => void;
+  showAll?: boolean;
 }
 
 export interface ITablesProps {

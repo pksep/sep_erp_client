@@ -19,7 +19,7 @@
           </tr>
         </thead>
         <tbody>
-          <template v-for="(doc, inx) in state.sortDocuments" :key="doc">
+          <template v-for="(doc, inx) in (props.showAll ? props.documents : state.sortDocuments)" :key="doc">
             <tr
               :class="[
                 `table-yui-kit__tr`,
