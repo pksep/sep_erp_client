@@ -177,7 +177,7 @@ onBeforeMount(async () => {
 
 <style scoped>
 .base-modal {
-  width: 63%;
+  width: 64%;
 }
 
 :deep(.table-yui-kit__border) {
