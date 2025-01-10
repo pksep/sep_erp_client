@@ -104,7 +104,7 @@
         </YButton>
       </div>
     </section>
-    <ButtonSaveAndCancel @save="saveCbed" exit-path="/basedetals" />
+    <ButtonSaveAndCancel @save="save" exit-path="/basedetals" />
     <YDialog
       v-if="accessoryObject()"
       width="655px"
@@ -142,7 +142,7 @@ import { onMounted, ref, reactive, computed, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { sha256 } from 'js-sha256';
 import {
   ActionObjectTypes,
@@ -150,7 +150,6 @@ import {
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
-import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
@@ -169,9 +168,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const usersStore = useUsersStore();
-const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const router = useRouter();
 const route = useRoute();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
@@ -249,6 +246,8 @@ const state = reactive({
   ...props.state
 });
 
+const emits = defineEmits(['save']);
+
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
@@ -277,7 +276,7 @@ const checkDesignationUniq = async () => {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
     state.loader = true;
-    const result = await cbedStore.checkDesignationUniq(state.obj.designation);
+    const result = [props.store].checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
     state.loader = false;
@@ -368,7 +367,7 @@ const openHistoryChanges = (): void => {
   state.parametrs.historyKey = random(1, 100);
 };
 
-const saveCbed = async (): Promise<void> => {
+const save = async (): Promise<void> => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
     return showMessage(
@@ -410,17 +409,11 @@ const saveCbed = async (): Promise<void> => {
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
-    await cbedStore.updateCbed(state.formData);
-    showMessage('', 'Сборочная единица усешно Обновлена.', 's');
+    emits('save', state.formData);
+    showMessage('', `${getTypeObject(props.is)} успешно Обновлена.`, 's');
   } else {
-    showMessage('', 'Сборочная единица усешно Создана.', 's');
-    const res = await cbedStore.createNewCbEd(state.formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/cbed/edit/false/${res.id}`
-      });
-    }, 1000);
+    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
+    emits('save', state.formData);
   }
   state.formData = null;
 };

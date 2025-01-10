@@ -6,6 +6,7 @@ export interface ICreatorProps {
   is: ActionObjectTypes;
   state?: any;
   action: ActionsEnum;
+  store: string;
 }
 
 export interface IListType {

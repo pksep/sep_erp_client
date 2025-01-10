@@ -9,6 +9,8 @@
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     :state="state"
+    @save="saveCbed"
+    :store="cbedStore"
   />
 </template>
 
@@ -69,6 +71,8 @@ const updateForEdit = async () => {
     if (techProcesses) state.obj.techProcesses = techProcesses;
   }
 };
+
+const saveCbed = async formData => await cbedStore.updateCbed(formData);
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();

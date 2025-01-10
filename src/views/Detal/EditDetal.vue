@@ -8,6 +8,8 @@
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
+    @save="saveDetal"
+    :store="detalStore"
     :state="state"
   />
 </template>
@@ -26,7 +28,7 @@ import Loader from '@/UI/Loader.vue';
 const state = reactive({
   loader: false,
   obj: {},
-  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
+  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal)
 });
 
 const route = useRoute();
@@ -43,15 +45,16 @@ const updateForEditDetal = async () => {
     parametrs: state.getOneSelectDetal.parametrs,
     attention: state.getOneSelectDetal.attention,
     characteristic: state.getOneSelectDetal.characteristic,
-    workpiece_characterization: state.getOneSelectDetal.workpiece_characterization,
+    workpiece_characterization:
+      state.getOneSelectDetal.workpiece_characterization,
     documents: state.getOneSelectDetal.documents,
     list: {
-        cbed: [],
-        detal: [],
-        pokDet: [],
-        material: []
+      cbed: [],
+      detal: [],
+      pokDet: [],
+      material: []
     }
-  }
+  };
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectDetal.documents;
@@ -66,13 +69,14 @@ const updateForEditDetal = async () => {
     );
     if (techProcesses) state.obj.techProcesses = techProcesses;
   }
-
 };
+
+const saveDetal = async formData => await detalStore.fecthUpdateCbed(formData);
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
   state.loader = true;
-    const res = await detalStore.getOneDetal({
+  const res = await detalStore.getOneDetal({
     id: Number(route.params.id),
     modelsInclude: [
       ModuleInclude.user,
