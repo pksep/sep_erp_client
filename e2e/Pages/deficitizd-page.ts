@@ -1,4 +1,3 @@
-import { nameProduct } from '../LaunchIntoProduction/Data/create-product';
 import {
   checkResponseStatus,
   checkMultipleResponses,

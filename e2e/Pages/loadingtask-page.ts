@@ -3,7 +3,7 @@ import {
   checkMultipleResponses,
   extractDataSpetification,
   getOrderNumberFromHeader
-} from '../LaunchIntoProduction/Data/functions';
+} from '../LaunchIntoProduction/Data/functions.ts';
 
 import { Page, expect } from '@playwright/test';
 

@@ -89,6 +89,58 @@ class BasedetalsPage {
       { url: '/api/detal/operation/include', expectedStatus: 200 }
     ]);
   }
+
+  // Доделать: Функция должна захватывать потомков сборки в отдельный массив
+  async processDescendantsCbed(descendantsCbed: any) {
+    const results = {
+      cbedData: {},
+      detailData: {}
+    };
+
+    for (const cbed of descendantsCbed) {
+      await this.page.waitForSelector('.tables_bf tbody tr.td-row', {
+        state: 'visible'
+      });
+
+      await this.page
+        .locator('.tables_bf tbody tr.td-row', { hasText: cbed.name })
+        .nth(0)
+        .click();
+
+      const modal = this.page.locator('.content-modal-right-menu');
+      await checkMultipleResponses(this.page, [
+        { url: '/api/cbed/one', expectedStatus: 201 },
+        { url: /api\/cbed\/tech_by_id_cbed\/\d+/, expectedStatus: 200 }
+      ]);
+      await expect(modal).toBeVisible();
+
+      const rows = this.page.locator(
+        '.right_info_block .tables_bf:nth-child(1) tbody tr'
+      );
+
+      if ((await rows.count()) > 0) {
+        const { cbeds, detals } = await extractDataSpetification(rows);
+
+        if (cbeds.length > 0) {
+          results.cbedData[cbed.name] = cbeds;
+        }
+        if (detals.length > 0) {
+          results.detailData[cbed.name] = detals;
+        }
+
+        console.log(`cbeds for ${cbed.name}: `, results.cbedData[cbed.name]);
+        console.log(`detals for ${cbed.name}: `, results.detailData[cbed.name]);
+      }
+
+      await this.page.mouse.dblclick(1, 1);
+      await this.page.waitForSelector('.tables_bf tbody tr.td-row', {
+        state: 'visible'
+      });
+      await expect(modal).not.toBeVisible();
+    }
+
+    return results;
+  }
 }
 
 module.exports = BasedetalsPage;

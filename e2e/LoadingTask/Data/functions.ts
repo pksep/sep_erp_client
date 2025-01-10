@@ -287,19 +287,19 @@ export const checkDeficitsDetail = async (
   });
   await page.waitForTimeout(1000);
 
-  const searchDeficitCbed = page.getByPlaceholder(
+  const checkDeficitsDetail = page.getByPlaceholder(
     'Поиск по Артиклу и Наименованию'
   );
-  await searchDeficitCbed.fill(arrayofdescendants[index].name);
-  await searchDeficitCbed.press('Enter');
+  await checkDeficitsDetail.fill(arrayofdescendants[index].name);
+  await checkDeficitsDetail.press('Enter');
 
   await checkResponseStatus(page, '/api/detal/deficits', 201);
 
-  const dateDeficitCbed = await page
+  const dateDeficitDetail = await page
     .locator('.scroll-table table tbody .td-row > td:nth-child(5)')
     .textContent();
 
-  console.log(`Дата плановой отгрузки: ${dateDeficitCbed}`);
+  console.log(`Дата плановой отгрузки: ${dateDeficitDetail}`);
   await page
     .locator('.scroll-table table tbody .td-row td:nth-child(6)')
     .click();
@@ -318,9 +318,9 @@ export const checkDeficitsDetail = async (
     .textContent();
 
   console.log(
-    `Дата плановой отгрузки ${dateDeficitCbed} совпадает с датой из модального окна ${modalDate}`
+    `Дата плановой отгрузки ${dateDeficitDetail} совпадает с датой из модального окна ${modalDate}`
   );
-  expect(dateDeficitCbed).toBe(modalDate);
+  expect(dateDeficitDetail).toBe(modalDate);
 
   await page.mouse.dblclick(1, 1);
 

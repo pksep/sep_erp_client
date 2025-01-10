@@ -6,21 +6,21 @@ import {
   checkDeficits,
   checkDeficitsZerg,
   searchAndArchive
-} from './data/functions.js';
+} from './Data/functions.js';
 import { test, expect } from '@playwright/test';
 
 import {
   nameProductFromBase,
   articleProductFromBase,
   designationProductFromBase
-} from './data/product-from-the-base.js';
+} from './Data/product-from-the-base.ts';
 import {
   quantityProductOrder,
   changeQuantityProductOrder,
   dateOrder,
   dateShipment,
   changeDateShipment
-} from './data/order-details.js';
+} from './Data/order-details.js';
 import {
   descendantsProduct,
   equipmentOrderChangeQuantity,
@@ -29,11 +29,11 @@ import {
   preservingDescendants,
   descendatsZergs,
   descandatsQueen
-} from './data/array.js';
+} from './Data/array.ts';
 
 let orderNumber;
 
-import { placeholder, numberLaunchedProduction } from './data/constants.js';
+import { placeholder, numberLaunchedProduction } from './Data/constants.js';
 
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
 

@@ -12,7 +12,7 @@ class WarehouseOrderForAssembly {
     this.page = page;
   }
 
-  async searchProduct(nameProduct) {
+  async searchProduct(nameProduct: string) {
     await this.page
       .getByPlaceholder('Поиск по Артиклу и Наименованию')
       .fill(nameProduct);
@@ -21,6 +21,32 @@ class WarehouseOrderForAssembly {
       .press('Enter');
 
     await checkResponseStatus(this.page, '/api/assemble/sclad/pagination', 201);
+  }
+
+  // Поиск деталей в массиве + проставление отметок
+  async searchCbed(arrayCbed: any) {
+    // Перебор деталей из массива
+    for (const cbed of arrayCbed) {
+      await this.page
+        .getByPlaceholder('Поиск по Артиклу и Наименованию')
+        .fill(cbed.name);
+      await this.page
+        .getByPlaceholder('Поиск по Артиклу и Наименованию')
+        .press('Enter');
+
+      await checkResponseStatus(
+        this.page,
+        '/api/assemble/sclad/pagination',
+        201
+      );
+
+      // Проставление отметки
+      await this.page
+        .locator(
+          'body > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(4) > div:nth-child(2) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(1) > td:nth-child(12) > img:nth-child(2)'
+        )
+        .click();
+    }
   }
 
   async checkDate(dateCheck: string) {
@@ -66,6 +92,25 @@ class WarehouseOrderForAssembly {
     await this.page
       .locator('.scroll-table tbody .td-row td:nth-child(15)')
       .click();
+
+    await this.page
+      .getByRole('button', { name: 'Переместить в архив' })
+      .click();
+
+    const miniModal = await this.page.locator('.mini-modal');
+    await expect(miniModal).toBeVisible();
+
+    await this.page.getByRole('button', { name: 'Подтвердить' }).click();
+
+    await checkResponseStatus(this.page, /api\/assemble\/\d+/, 200);
+  }
+
+  async removeAllOrderSclad() {
+    await this.page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+
+    await this.page.locator('.scroll-table thead tr th:nth-child(15)').click();
 
     await this.page
       .getByRole('button', { name: 'Переместить в архив' })

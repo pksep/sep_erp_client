@@ -10,12 +10,15 @@ class ScladPage {
   constructor(page) {
     this.page = page;
   }
+
+  // Склад
   async open() {
     await this.page.goto('/sclad');
     await checkResponseStatus(this.page, '/api/roles/one/1', 200);
     await this.page.waitForSelector('.type-operation', { state: 'visible' });
   }
 
+  // Сборка Склад
   async openWarhouseOrderForAssembly() {
     await this.page
       .locator('.type-operation', { hasText: 'Заказ склада на Сборку' })
@@ -34,6 +37,29 @@ class ScladPage {
     });
   }
 
+  // Металлообработка склад
+  async openWarehouseOrderForParts() {
+    await this.page
+      .locator('.type-operation', {
+        hasText: 'Заказ склада на Металлообработку'
+      })
+      .click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
+      { url: '/api/metaloworking/pagination', expectedStatus: 201 }
+    ]);
+    await this.page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+  }
+
+  // Дефицит Сборочных Едениц
   async openDeficitCbedPage() {
     await this.page
       .locator('.type-operation', { hasText: 'Дефицит Сборочных Единиц' })
@@ -53,6 +79,7 @@ class ScladPage {
     });
   }
 
+  // Дефицит Продукции
   async openDeficitizdPage() {
     await this.page
       .locator('.type-operation', { hasText: 'Дефицит Продукции' })
@@ -70,6 +97,25 @@ class ScladPage {
       state: 'visible'
     });
   }
+
+  // Дефицит Деталей
+  async openDeficitDetailPage() {
+    await this.page
+      .locator('.type-operation', { hasText: 'Дефицит Деталей' })
+      .click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/detal/deficits', expectedStatus: 201 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 }
+    ]);
+  }
+
+  // Комплектация Изделий на план
   async openComplectizdClick() {
     await this.page
       .locator('.type-operation', { hasText: 'Комплектация Изделей на план' })
@@ -84,11 +130,6 @@ class ScladPage {
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
       { url: '/api/assemble/asstoplan', expectedStatus: 201 }
     ]);
-  }
-
-  async checkButtonExists() {
-    const button = this.page.locator('#add-btn');
-    await expect(button).toBeVisible();
   }
 }
 

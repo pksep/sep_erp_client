@@ -1,7 +1,6 @@
 import exp from 'constants';
 
-export const nameProductForOrder =
-  'Гидравлический пресс 200т. ПГ200Э (Гидроцилиндр 245/200) (электрогидравлический привод)';
+export const nameProductForOrder = '0Т3';
 export const placeholder = 'Поиск по Артиклу Артиклу и Наименованию';
 export const categoriesToSkip = [
   'Сборочные Единицы (Тип СБ)',
@@ -13,5 +12,6 @@ export const categoriesToSkip = [
 
 export const quantityProductOrder = '1';
 export const dateShipment = '31.12.2024';
+export const dateOrder = '07.01.2025';
 // export const quantityLaunchProduct = '1';
 // export const quantityLaunchCbed = '2';
