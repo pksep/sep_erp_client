@@ -14,12 +14,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import Creator from '@/layouts/Creator';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
 import { useRoute, useRouter } from 'vue-router';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
