@@ -143,7 +143,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
   </div>
 </template>
@@ -162,6 +162,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 import { sha256 } from 'js-sha256';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 const router = useRouter();
@@ -345,7 +346,7 @@ const exit = () => {
   navigationStore.delitPathNavigate(route.path);
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.obj.documents = res;
   state.obj.documents.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })

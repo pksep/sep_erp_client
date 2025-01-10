@@ -1,10 +1,15 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+    v-if="!props.noFilter"
+  />
   <div class="switch">
     <YSwitch
       class="switch__block"
       :items="state.materialCategory"
       @change="({ value }) => instansMaterial(value)"
+      :defaultValue="switchDefaultValue"
     />
   </div>
   <div class="tables">
@@ -56,6 +61,7 @@
       :instans="state.instansLet"
       @unmount-clear-items="clearMaterial"
       @change="change"
+      @dbchange="dbChange"
       @pagination-function="paginationFunction.material"
     />
     <ModalMaterialInformation
@@ -125,6 +131,10 @@ const state = reactive({
     () => materialStore.getSubtypeMaterialsCount
   )
 });
+
+const switchDefaultValue = computed(
+  () => state.materialCategory[props.defaultInstans]
+);
 
 const unmountFilterParams = async filter => (state.filterParams = filter);
 
@@ -260,11 +270,16 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
       }
-      state.showModal = true;
       state.keyModal = random(10, 999);
+      state.showModal = false;
       emits('set', state.material, PaginationTableTypes.item);
     }
   }
+};
+
+const dbChange = (): void => {
+  state.showModal = true;
+  state.keyModal = random(10, 999);
 };
 
 onMounted(async () => {

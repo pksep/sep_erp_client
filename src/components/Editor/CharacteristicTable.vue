@@ -1,0 +1,167 @@
+<template>
+  <div class="editor__specification-characteristic__table">
+    <h3 class="editor__specification-headings">{{ props.title }}</h3>
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="45%">Наименование</th>
+            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
+            <th class="table-yui-kit__th colored" width="25%">Значение</th>
+            <th class="table-yui-kit__th colored" width="10%"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="table-yui-kit__tr"
+            v-for="(har, inx) in state.characteristic"
+            :key="inx"
+          >
+            <td class="table-yui-kit__td" width="45%">
+              <YInput class="initial table-input" v-model="har.name" />
+            </td>
+            <td class="table-yui-kit__td" width="20%">
+              <YDropdown
+                class="characteristic__dropdown"
+                :options="state.units"
+                @change="val => (har.ez = state.units.indexOf(val) + 1)"
+                :default-option="har.ez"
+              />
+            </td>
+            <td class="table-yui-kit__td" width="25%">
+              <YInputNumber class="initial table-input" v-model="har.znach" />
+            </td>
+            <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
+              <YButton
+                type="ghost"
+                @click="removeCharacteristic(inx)"
+                size="small"
+                :disabled="har.disabled"
+              >
+                <YIcon name="delete-small" />
+              </YButton>
+            </td>
+          </tr>
+          <tr class="table-yui-kit__tr">
+            <td class="table-yui-kit__td_buttons" colspan="4">
+              <div class="characteristic__buttons">
+                <YButton type="ghost" @click="addHaracteristic" size="small">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus" />
+                  </template>
+                  Добавить
+                </YButton>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive, watch } from 'vue';
+import type { ICharacteristicTableProps } from './interfaces/interfaces';
+import { UnitsEnum } from '@sep-erp-server/zod-shared';
+
+const props = defineProps<ICharacteristicTableProps>();
+
+const state = reactive({
+  characteristic: props.modelValue,
+  units: Object.values(UnitsEnum)
+});
+
+const addHaracteristic = () => {
+  state.characteristic.push({ name: '', ez: '', znach: 0, disabled: false });
+};
+
+const removeCharacteristic = (inx): void => {
+  state.characteristic.splice(inx, 1);
+};
+
+watch(
+  () => props.modelValue,
+  () => {
+    state.characteristic = props.modelValue;
+    state.characteristic = state.characteristic.map(
+      (item, key) => key == 0 && { ...item, disabled: true }
+    );
+  }
+);
+</script>
+
+<style scoped>
+div.table-yui-kit__border {
+  margin-top: 15px;
+}
+
+table.table-yui-kit {
+  margin: 0;
+  border: none;
+  font-size: 14px;
+  table-layout: fixed;
+  width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 3px 8px;
+  & button.button-yui-kit {
+    padding: 2px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
+  }
+  & .disabled-yui-kit {
+    background-color: transparent;
+    & .icon-yui-kit {
+      --color: #d5d5d6;
+    }
+  }
+}
+
+.table-input {
+  width: 100%;
+  font-size: 14px;
+  & :deep(.input-yui-kit__input) {
+    font-size: 14px !important;
+  }
+}
+
+:global(input) {
+  border-radius: 0;
+  padding: 0;
+  border: none;
+}
+
+.table-yui-kit__td_buttons {
+  border: none;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.editor__specification-characteristic__table {
+  & h3 {
+    margin: 0 0 15px;
+    font-size: 18px;
+  }
+}
+
+.characteristic__buttons {
+  display: grid;
+  justify-items: center;
+}
+
+.characteristic__dropdown {
+  --width: 75px;
+  & :deep(.select-list-yui-kit__list) {
+    display: grid;
+  }
+}
+</style>

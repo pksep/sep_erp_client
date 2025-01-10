@@ -12,10 +12,9 @@
         <tr class="table-yui-kit__tr">
           <td colspan="5" class="table-yui-kit__td table-yui-kit__td-search">
             <YSearch
-              :placeholder="'Поиск по Наименованию'"
-              @input="keySearch"
+              placeholder="Поиск по Наименованию"
+              v-model="state.searchData"
               :show-history="true"
-              :search-value="props.search_data"
             />
           </td>
         </tr>
@@ -63,7 +62,8 @@ const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch', 'pagination']);
 
 const state = reactive({
-  td: null
+  td: null,
+  searchData: ''
 });
 
 const tableRef = ref<HTMLTableElement | null>(null);
@@ -83,9 +83,12 @@ const dbEvent = file => {
   emit('dbPushFile', file);
 };
 
-const keySearch = str => {
-  emit('keySearch', String(str));
-};
+watch(
+  () => state.searchData,
+  str => {
+    emit('keySearch', String(str));
+  }
+);
 
 const getScrollValue = () => {
   if (!tbodyRef.value) return;
@@ -165,7 +168,7 @@ div.table-yui-kit__border {
   margin-bottom: 15px;
 }
 
-table.table-yui-kit td.table-yui-kit__td {
+tqable.table-yui-kit td.table-yui-kit__td {
   padding: 11px 8px;
 }
 

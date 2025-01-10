@@ -85,7 +85,7 @@
               :id_product="state.id_product"
               :key="state.table_key"
               :is_empty="state.is_empty"
-              @unmount_material="selectDeficitMaterial"
+              @unmount-material="selectDeficitMaterial"
             />
           </div>
 

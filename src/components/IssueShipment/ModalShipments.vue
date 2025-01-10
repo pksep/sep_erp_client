@@ -190,7 +190,7 @@
             v-if="state.showModalFile"
             :key="state.fileModalKey"
             :fileArrModal="state.documentsData"
-            @unmount="unmount_filemodal"
+            @unmount="unmountFileModal"
           />
           <ModalShComlit
             v-if="state.showShipmentModal && state.getOneShipments"
@@ -202,8 +202,8 @@
             v-if="state.action_modal_key && state.getOneShipments?.number_order"
             :key="state.action_modal_key"
             :type="'shipment'"
-            :object_id="state.getOneShipments?.id"
-            :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
+            :object-id="state.getOneShipments?.id"
+            :name="state.historyActionName"
           />
           <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
@@ -227,7 +227,7 @@ import ComplectIzd from '@/components/IssueShipment/ComplectIzd';
 import { differencesShipments, eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
@@ -264,6 +264,12 @@ const state = reactive({
   parametrs_detal: false,
   parametrs_cbed: null,
   cbedModalKey: random(1, 999),
+  historyActionName: computed(() => [
+    {
+      key: 'Номер заказа:',
+      value: state.getOneShipments?.number_order
+    }
+  ]),
   documentsData: [],
 
   is_not_product: false,
@@ -309,7 +315,7 @@ const unmount_sh_remove = sh => {
  * @TODO не реализована функция.
  * @date 22.07.2024
  */
-const unmount_filemodal = data => {
+const unmountFileModal = data => {
   console.log(data);
 };
 

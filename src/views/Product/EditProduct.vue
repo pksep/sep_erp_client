@@ -32,21 +32,17 @@
     <div class="content_block">
       <div class="left_content">
         <div class="content_left_block">
-          <div class="content_left_block_left">
+          <div>
             <div>
-              <h3>Комплектация</h3>
-              <TableSpetification
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
+              <Specification
+                :table-specification="tableSpecification"
                 :izd="state.getOneSelectProduct"
-                :type_izd="'izd'"
+                type-izd="izd"
               />
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
                 v-if="state.modalMaterialIsShow"
-                @unmount_material="unmount_material"
+                @unmount-material="unmountMaterial"
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
@@ -54,25 +50,10 @@
               <ModalBaseDetal
                 v-if="state.showBFM"
                 :key="state.generateKeyBFM"
-                @responsDetal="responsDetal"
-                :getListDetal="true"
-                :listDetal="state.listDetal"
+                @unmount-response-detal="responsDetal"
+                :get-list-detal="true"
+                :list-detal="state.listDetal"
               />
-              <div class="btn-control">
-                <select
-                  class="btn-add select-small"
-                  v-model="state.select_model"
-                  @change="changeSelected"
-                >
-                  <option value="1">Добавить</option>
-                  <option value="2">Сборочную единицу (тип СБ)</option>
-                  <option value="3">Деталь (тип Д)</option>
-                  <option value="4">
-                    Стандартную или покупную деталь (тип ПД)
-                  </option>
-                  <option value="5">Расходный материал (тип РМ)</option>
-                </select>
-              </div>
               <div>
                 <h3>Параметры</h3>
                 <table class="tables_bf">
@@ -309,7 +290,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
       :search="state.obj.articl"
     />
     <ModalTechProcess
@@ -343,7 +324,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
@@ -351,7 +332,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import Specification from '@/components/Specification/Specification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
@@ -359,9 +340,15 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  ModelDetal,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated';
 
@@ -441,6 +428,15 @@ const state = reactive({
   instanMaterial: 2
 });
 
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
+});
+
 watch(
   () => state.documentsData.length,
   function () {
@@ -472,7 +468,7 @@ const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
   await saveProduct();
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
@@ -494,7 +490,7 @@ const file_unmount = e => {
   }
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) {
     state.listPokDet = mat.materialList;
   }
@@ -600,33 +596,7 @@ const saveProduct = async () => {
   }, 1000);
 };
 
-const changeSelected = () => {
-  switch (Number(state.select_model)) {
-    case 2:
-      state.showCbed = true;
-      state.generateKeyCbed = random(1, 999);
-      break;
-    case 3:
-      state.showBFM = true;
-      state.generateKeyBFM = random(1, 999);
-      break;
-    case 4:
-      state.instanMaterial = 2;
-      state.listMaterials = state.listPokDet;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-    case 5:
-      state.instanMaterial = 3;
-      state.listMaterials = state.materialList;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-  }
-  state.select_model = 1;
-};
-
-const responsDetal = detal => {
+const responsDetal = (detal: ModelDetal): void => {
   if (!state.isSpecificationChanged) {
     state.isSpecificationChanged = !isListsEquial(
       state.listDetalInitial,

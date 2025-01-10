@@ -345,7 +345,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -367,7 +367,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useNavigationStore } from '@/stores/navigation';
 import { sha256 } from 'js-sha256';
-import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import { InstansMaterial, ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -525,7 +525,7 @@ watch(
   }
 );
 
-const unmount_filemodal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.arrFileGet = res;
   state.arrFileGet.forEach(d =>
     state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path })

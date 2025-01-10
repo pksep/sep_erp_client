@@ -10,16 +10,21 @@
             <th class="table-yui-kit__th colored" width="4%">
               <YCheckbox
                 class="table-document__checkbox"
-                :checked="getCheckAll(Object.values(state.checked))"
                 :disabled="!Object.values(state.checked).length"
                 @change="checkAll"
+                :modelValue="getCheckAll(Object.values(state.checked))"
                 size="small"
               />
             </th>
           </tr>
         </thead>
         <tbody>
-          <template v-for="(doc, inx) in state.sortDocuments" :key="doc">
+          <template
+            v-for="(doc, inx) in props.showAll
+              ? props.documents
+              : state.sortDocuments"
+            :key="doc"
+          >
             <tr
               :class="[
                 `table-yui-kit__tr`,
@@ -43,7 +48,7 @@
               <td class="table-yui-kit__td">
                 <YCheckbox
                   size="small"
-                  :checked="state.checked[doc.id]"
+                  :modelValue="state.checked[doc.id]"
                   :disabled="checkExtenstion(doc.name)"
                   class="table-document__checkbox"
                   @change="val => setDocs(doc, val)"
@@ -60,17 +65,29 @@
       :key="state.keyWhenModalGenerateFileOpen"
       @unmount_ava="unmountAva"
     />
-    <YButton
-      class="table-document__btn"
-      size="small"
-      @click="printDoc"
-      :disabled="!Object.values(state.checked).includes(true)"
-    >
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="printer" />
-      </template>
-      Печать
-    </YButton>
+    <div class="table-document__btns">
+      <YButton
+        size="small"
+        @click="printDoc"
+        :disabled="!Object.values(state.checked).includes(true)"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+      <YButton
+        v-if="props.enableDelete"
+        size="small"
+        @click="deleteDoc"
+        :disabled="!Object.values(state.checked).includes(true)"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="delete-small" />
+        </template>
+        Удалить
+      </YButton>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -179,6 +196,14 @@ const printDoc = (): void => {
   }
 };
 
+const deleteDoc = (): void => {
+  if (getCheckAll(Object.values(state.checked))) {
+    state.whiteDocuments = [];
+  } else {
+    state.itemFiles = [];
+  }
+};
+
 onMounted(async () => {
   if (!props.documents) return false;
 
@@ -235,15 +260,18 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
   margin-bottom: 5px;
 }
 
-.table-document__btn {
-  justify-self: end;
-}
-
 .table-document__checkbox {
   margin: 0;
   padding: 0;
   &:hover {
     cursor: pointer;
   }
+}
+
+.table-document__btns {
+  display: grid;
+  grid-auto-flow: column;
+  justify-self: end;
+  gap: 10px;
 }
 </style>

@@ -12,6 +12,7 @@
       :with-operations-items-count="state.withOperationsProductsCount.length"
       @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
+      :light="props.light"
     >
       <template v-slot:header>
         <tr class="table-yui-kit__tr">

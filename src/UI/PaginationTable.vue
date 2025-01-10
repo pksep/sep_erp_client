@@ -34,6 +34,7 @@
                 { passive: isPassiveRow(mat).value }
               ]"
               @click="() => handleClick(mat, type)"
+              @dblclick="dbHandle"
             >
               <td class="table-yui-kit__td">
                 {{ mat.name }}
@@ -63,7 +64,12 @@ import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
-const emit = defineEmits(['unmountClearItems', 'paginationFunction', 'change']);
+const emit = defineEmits([
+  'unmountClearItems',
+  'paginationFunction',
+  'change',
+  'dbchange'
+]);
 
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
   items: () => [],
@@ -128,6 +134,10 @@ const handleClick = async (entity, type) => {
     type,
     active: isActiveRow(entity).value
   });
+};
+
+const dbHandle = () => {
+  emit('dbchange');
 };
 
 const clearSelectedTypes = (): void => {
@@ -256,7 +266,7 @@ defineExpose({
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  background: white;
+  background: var(--background, var(--white));
   border-radius: 10px;
   align-content: start;
 }
@@ -264,7 +274,7 @@ defineExpose({
 .base-pagination-table__heading {
   display: grid;
   justify-items: center;
-  background: var(--white);
+  background: var(--background, var(--white));
   width: 100%;
   z-index: 1;
 }

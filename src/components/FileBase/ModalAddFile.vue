@@ -1,187 +1,81 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3 v-if="props.parametrs.length > 1">
-          Добавление документов всего: {{ props.parametrs.length }} шт
-        </h3>
-        <h3 v-else>Добавление документа</h3>
-        <div class="block scroll-table">
-          <div v-for="(file, index) of state.arrItemsFile" :key="file">
+  <YModal :open="state.openModal" @close="addFiles()" class="basefile__modal">
+    <h3 class="basefile__modal-title">Добавление документа</h3>
+    <section class="basefile__modal-section">
+      <template v-for="(file, index) of state.arrItemsFile" :key="file">
+        <div class="basefile__modal-file">
+          <div class="basefile__modal-file__header">
             <h4>Файл {{ index + 1 }}</h4>
-            <div class="main_info">
-              <div class="fb-img-block">
-                <span class="span-type-files" v-if="file.typefile != 'img'"
-                  >.{{ file.typename }}</span
-                >
-                <div class="imgShow-modal-div" v-if="file.typefile == 'img'">
-                  <img class="imgShow-modal" :src="file.url" alt="" />
-                </div>
-              </div>
-              <div class="main-fb-modal-block">
-                <div>
-                  <span>Файл: </span>
-                  <div class="tooltip">
-                    <input
-                      type="text"
-                      :placeholder="file.name"
-                      :class="
-                        returnZnachName(file.name) && !file.newVersion
-                          ? 'succsess_border'
-                          : 'del_border'
-                      "
-                    />
-                    <span
-                      class="tooltiptext"
-                      v-if="returnNamesExist(file.name).length"
-                    >
-                      <strong>Список похожих файлов: </strong>
-                      <span
-                        v-for="(name, inx) of returnNamesExist(file.name)"
-                        :key="name"
-                        >{{ inx + 1 + ' . ' + name }}</span
-                      >
-                    </span>
-                  </div>
-                  <span>Тип:</span>
-                  <select
-                    class="select-small"
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'TypeDocument',
-                          index
-                        )
-                    "
-                  >
-                    <option value="">Изменить тип</option>
-                    <option value="МД">Медиа (тип МД)</option>
-                    <option value="КД">
-                      Конструкторская документация (тип КД)
-                    </option>
-                    <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
-                    <option value="СД">Сопутствующие документы (тип СД)</option>
-                    <option value="DXF">Резка листа (тип DXF)</option>
-                  </select>
-                </div>
-                <div>
-                  <span>Переименовать: </span>
-                  <input
-                    type="text"
-                    :value="
-                      file.name.slice(
-                        0,
-                        file.name.length -
-                          1 -
-                          file.name.split('.')[file.name.split('.').length - 1]
-                            .length
-                      )
-                    "
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'NameDocument',
-                          index
-                        )
-                    "
-                  />
-                  <p v-if="!returnZnachName(file.name)">
-                    <label for="newVersion" class="newVersion_label"
-                      >Новая версия</label
-                    >
-                    <input
-                      type="checkbox"
-                      id="newVersion"
-                      :value="file.newVersion"
-                      @click="
-                        e => fileRead(!file.newVersion, 'newVersion', index)
-                      "
-                    />
-                  </p>
-                </div>
-                <p>
-                  <span>Версия: </span
-                  ><input
-                    type="text"
-                    disabled
-                    placeholder="1"
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'VersionDocument',
-                          index
-                        )
-                    "
-                  />
-                  <span>
-                    <label class="label" for="base">Главный: </label>
-                    <span>
-                      <input
-                        id="base"
-                        type="checkbox"
-                        @change="e => fileRead(!file.ava, 'ava', index)"
-                      />
-                    </span>
-                  </span>
-                </p>
-                <p class="right-menu-p">
-                  <span>Примечание: </span
-                  ><input
-                    type="text"
-                    placeholder="Описание файла"
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'DescriptionDocument',
-                          index
-                        )
-                    "
-                  />
-                </p>
-              </div>
-            </div>
+            <YButton type="ghost" size="small" @click="removeFile(index)">
+              <YIcon name="delete-small" />
+            </YButton>
+          </div>
+          <div class="basefile__modal-image">
+            <span v-if="file.typefile != 'img'">.{{ file.typename }}</span>
+            <template v-if="file.typefile == 'img'">
+              <img :src="file.url" :alt="file.typename" />
+            </template>
+          </div>
+          <div class="basefile__modal-inputs">
+            <YTextarea placeholder="Введите примечание" class="initial" />
+            <span class="basefile__modal-inputs__span">
+              <label for="base" class="basefile__modal-inputs__label"
+                >Главный:
+              </label>
+              <YCheckbox id="base" v-model="state.arrItemsFile[index].ava" />
+            </span>
+            <span class="basefile__modal-inputs__span">
+              <label class="basefile__modal-inputs__label" for="file"
+                >Файл:
+              </label>
+              <YInput
+                id="file"
+                type="text"
+                placeholder="Введите наименование"
+                class="initial"
+                v-model="state.arrItemsFile[index].name"
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
+              <label for="type" class="basefile__modal-inputs__label"
+                >Тип:</label
+              >
+              <YDropdown
+                id="type"
+                :options="Object.values(state.fileTypeMap)"
+                @change="item => item"
+                :default-option="state.dropdownDefaultValue"
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
+              <label for="version" class="basefile__modal-inputs__label"
+                >Версия:
+              </label>
+              <YInputNumber
+                id="version"
+                class="initial basefile__modal-inputs__number"
+                v-model="state.arrItemsFile[index].VersionDocument"
+              />
+            </span>
           </div>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-            >
-              Отменить
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="addFiles('getfile')"
-              v-if="props.typeGetFile == 'getfile'"
-            >
-              Загрузить файлы
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="
-                async () => {
-                  await addFiles();
-                }
-              "
-              v-if="props.typeGetFile !== 'getfile'"
-            >
-              Загрузить все файлы
-            </button>
-          </div>
-        </div>
-      </div>
+      </template>
+    </section>
+    <div class="basefile__modal-btns" v-if="state.hasAcess">
+      <YButton @click="state.openModal = false" type="outline">
+        Отменить
+      </YButton>
+      <YButton
+        @click="
+          async () => {
+            await addFiles();
+          }
+        "
+      >
+        Загрузить все файлы
+      </YButton>
     </div>
-  </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -192,24 +86,29 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
+  fileTypeMap: {
+    '': 'Изменить тип',
+    [FileType.MD]: 'Медиа (тип МД)',
+    [FileType.KD]: 'Конструкторская документация (тип КД)',
+    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+    [FileType.DXF]: 'DXF',
+    [FileType.SD]: 'Сопутствующие документы (тип СД)'
+  },
   urlImg: '',
   imgShow: false,
+  openModal: false,
   showDocType: false,
   docType: '',
   arrItemsFile: [],
@@ -244,7 +143,7 @@ const addFiles = async (getFormData = 'pushfile') => {
       formData
     });
 
-    destroyModalF();
+    state.openModal = false;
     return 0;
   }
 
@@ -254,33 +153,19 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
-  destroyModalF();
+  state.openModal = false;
 };
 
-const fileRead = (val, folder, index) => {
-  state.arrItemsFile[index][folder] = val;
-};
-
-const returnZnachName = file_name => {
-  for (const name of state.data_names) {
-    if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase())
-      return false;
-  }
-  return true;
-};
-
-const returnNamesExist = file_name => {
-  const arr_names = [];
-  for (const name of state.data_names) {
-    if (name.name == file_name) arr_names.push(name.name);
-  }
-  return arr_names;
+const removeFile = (index: number): void => {
+  state.arrItemsFile.splice(index, 1);
+  if (index == 0) state.openModal = false;
 };
 
 onMounted(async () => {
   if (props.parametrs.type == 'create') {
     return 0;
   }
+  state.openModal = true;
 
   const arr = props.parametrs;
   arr.forEach((doc, index) => {
@@ -312,150 +197,120 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.newVersion_label {
-  color: rgb(49, 201, 36);
-  margin: 0px;
-  font-size: 12px;
-  user-select: none;
-  cursor: pointer;
+.basefile__modal {
+  width: 50%;
+  min-height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
-.main_info {
-  display: flex;
-  align-items: center;
-}
-.tooltiptext {
-  margin-top: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.main-fb-modal-block p,
-.main-fb-modal-block div {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.main-fb-modal-block {
-  display: flex;
-  flex-wrap: wrap;
-  width: 64%;
-  justify-content: space-between;
-}
-.main-fb-modal-block > p *,
-.main-fb-modal-block > div * {
-  margin-left: 10px;
-}
-.fb-img-block {
-  width: 36%;
-  float: left;
-  height: 190px;
-}
-.scroll-table {
-  width: 98%;
-  height: 78vh;
-}
-.out-btn-control {
-  margin-top: 10px;
-}
-.span-type-files {
-  width: 100%;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-  align-items: center;
-  font-size: 70px;
-  color: #606060;
-  background: #a4a4a4;
-}
-.imgShow-modal {
-  height: 100%;
-  max-width: 100%;
-}
-.imgShow-modal-div {
-  display: flex;
-  justify-content: center;
-  widows: 100%;
-  height: 100%;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
 
-  width: 40vw;
+:deep(.modal-yui-kit__modal-content) {
+  padding: 30px;
 }
-.left-block-modal {
-  width: 60vw;
-  animation: width-right 1s 1 ease;
+
+.basefile__modal-section {
+  display: grid;
+  min-height: calc(100vh - 190px);
+  gap: 20px;
 }
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
+
+.basefile__modal-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 20px;
 }
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
+
+.basefile__modal-file__header {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-right: 25px;
+  align-items: center;
+  grid-area: a;
+  h4 {
+    color: var(--text-blue);
+    font-size: 20px;
+    margin: 0;
   }
-  to {
-    width: 40vw;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 60vw;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 60vw;
-  }
-  to {
-    width: 00vw;
+
+  & .button-yui-kit {
+    justify-self: end;
+    padding: 2px;
+    & .icon-yui-kit {
+      color: var(--color, #d5d5d6);
+    }
+    &:hover {
+      background-color: transparent;
+      & .icon-yui-kit {
+        --color: var(--red5);
+      }
+    }
   }
 }
-@keyframes width-right-replace {
-  from {
-    width: 50vw;
-  }
-  to {
-    width: 0vw;
+
+.basefile__modal-file {
+  display: grid;
+  background: #f2f7ff;
+  align-self: start;
+  padding: 25px;
+  border-radius: 15px;
+  grid-template-columns: 50% 50%;
+  column-gap: 20px;
+  row-gap: 12px;
+  grid-template-areas:
+    'a a'
+    'b c';
+}
+
+.basefile__modal-image {
+  display: grid;
+  grid-area: b;
+  border-radius: 15px;
+  background-image: url('@/assets/img/transparent.png');
+  place-items: center;
+  & img {
+    width: 100%;
+    height: 80%;
   }
 }
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
+
+.basefile__modal-inputs {
+  display: grid;
+  grid-area: c;
+  gap: 15px;
+  margin-right: 25px;
+  & .basefile__modal-inputs__span {
+    display: grid;
+    grid-template-columns: 0.5fr 1fr;
+    align-items: center;
+    justify-items: start;
+    & .input-yui-kit {
+      width: 100%;
+    }
   }
-  20% {
-    opacity: 0;
+  & .basefile__modal-inputs__label {
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--text-grey);
   }
-  to {
-    opacity: 0;
+}
+
+.basefile__modal-btns {
+  display: grid;
+  place-content: center;
+  align-self: end;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0px 0px 22px 0px #00000012;
+  padding: 15px;
+  gap: 20px;
+}
+
+.select-list-yui-kit {
+  --width: 100%;
+  & :deep(.select-list-yui-kit__list) {
+    width: 270px;
   }
 }
 </style>

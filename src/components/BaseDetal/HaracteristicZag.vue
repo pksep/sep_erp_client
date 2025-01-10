@@ -241,7 +241,7 @@
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
       v-if="state.modalMaterialKey"
-      @unmount_material="unmount_material"
+      @unmount-material="unmountMaterial"
       :instanMaterial="1"
       :getOneMaterial="true"
     />
@@ -308,7 +308,7 @@ watch(
   { deep: true }
 );
 
-const unmount_material = ({ material }) => {
+const unmountMaterial = ({ material }) => {
   if (state.getIsZagZam) {
     state.mat_zag_zam = material;
   } else {

@@ -387,7 +387,7 @@ export const useProductStore = defineStore('product', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.rows.map(product => {
+      result.rows.map(product => {
         return {
           ...product,
           my_kolvo: myQuantityForDeficit(product, IzdType.product)

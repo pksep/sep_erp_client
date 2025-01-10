@@ -520,6 +520,10 @@ textarea {
   width: 99%;
 }
 
+textarea.input-yui-kit__input {
+    height: initial;
+}
+
 /* Button 3 */
 .button-3 .knobs:before {
   content: '';
@@ -1279,9 +1283,13 @@ table {
   font-size: 16px;
 }
 
+button.button-yui-kit {
+    height: initial;
+}
+
 .button-yui-kit {
   border: none;
-  height: 40px;
+  min-height: 40px;
   font-size: 14px;
   &.small {
     gap: 10px !important;
@@ -1302,4 +1310,14 @@ table {
 
 .icon-yui-kit > .active  {
      color: inherit;
+}
+
+input.input-yui-kit {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+}
+
+.button-yui-kit.medium {
+  padding: 16.5px 13px;
 }

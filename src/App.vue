@@ -6,11 +6,7 @@
       <UserActionNotificationsVue />
       <PushNotification />
       <div class="container">
-        <YBreadCrumbs
-          :items="routes"
-          :key="routes.length"
-          @click="routesSelect"
-        />
+        <YBreadCrumbs :items="routes" :key="route.path" @click="routesSelect" />
         <Suspense>
           <template #default>
             <router-view />

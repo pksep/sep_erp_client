@@ -22,7 +22,6 @@ export interface ITableProviderProps {
   materialProviders?: any[];
 }
 
-
 export interface IGeneralTableProviderProps {
   allProvider: any[];
 }

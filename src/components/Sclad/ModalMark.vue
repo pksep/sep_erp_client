@@ -206,8 +206,8 @@
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
       :type="'mark'"
-      :object_id="props.markId"
-      :name="`Отметка о выполнении от ${state.date}`"
+      :object-id="props.markId"
+      :name="``"
     />
   </div>
 </template>
@@ -222,7 +222,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import { computed, onBeforeMount, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useOperationStore } from '@/stores/operation';
@@ -275,6 +275,12 @@ const state = reactive({
   operation_id: null,
   userOptaions: [],
   objDesignation: '',
+  historyActionName: computed(() => [
+    {
+      key: 'Отметка о выполнении от',
+      value: state.date
+    }
+  ]),
   operationExecutionTime: {
     preTime: 0,
     helperTime: 0,

@@ -5,6 +5,7 @@
       <YButton
         v-if="props.typeIzd"
         class="specification__btns-full"
+        disabled
         size="small"
         type="outline"
         @click="openModalComplect"
@@ -43,7 +44,13 @@
         >
           <YCard class="specification-dialog__card" @click="element.clickFn">
             <YIcon
-              class="specification-dialog__icon"
+              :class="[
+                'specification-dialog__icon',
+                {
+                  'specification-dialog__icon-standart':
+                    element.text === 'Cтандартную или покупную деталь'
+                }
+              ]"
               :name="element.icon"
               color="#77A6FF"
             />
@@ -52,16 +59,37 @@
         </template>
       </div>
     </YDialog>
+    <ModalBaseCbed
+      v-if="state.show.createCbed"
+      :key="state.parametrs.createCbedKey"
+      @respons-cbed="responsCbed"
+      :get-list-cbed="true"
+      :list-cbed="state.listCbed"
+    />
+    <ModalBaseDetal
+      v-if="state.show.createDetal"
+      :key="state.parametrs.createDetalKey"
+      @respons-detal="responsDetal"
+      :get-list-detal="true"
+      :list-detal="state.listDetal"
+    />
+    <ModalBaseMaterial
+      v-if="state.show.createMaterial"
+      :key="state.parametrs.createMaterialKey"
+      @respons-material="unmountMaterial"
+      :instan-material="state.instanMaterial"
+      :get-one-material="false"
+      :list-material="state.listMaterial"
+    />
+    <ModalCbed
+      v-if="state.parametrs.cbedId"
+      :key="state.parametrs.cbedKey"
+      :id="state.parametrs.cbedId"
+    />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
       :key="state.keyComplectModal"
-      :id="Number(props.izd?.id)"
-      :type="props.typeIzd"
-    />
-    <ModalCbed
-      :id="state.parametrs.cbedId"
-      :key="state.parametrs.cbedKey"
-      v-if="state.parametrs.cbedId"
+      :parametrs="{ type: props.typeIzd, obj: props.izd }"
     />
     <ModalDetal
       :key="state.parametrs.detalKey"
@@ -69,29 +97,35 @@
       :id="state.parametrs.detalId"
     />
     <ModalMaterialInformation
-      v-if="state.parametrs.showMaterials"
       :key="state.parametrs.materialKey"
-      :id="Number(state.parametrs.materialId)"
+      v-if="state.parametrs.materialId"
+      :id="state.parametrs.materialId"
     />
-    <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, reactive, watchEffect } from 'vue';
+import { ref, reactive, watch } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
-import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+
+import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
   isShortInformation: false,
   title: 'Спецификация'
 });
+
+const emits = defineEmits(['unmountResponseList']);
 
 const refTableSpecification = ref(null);
 
@@ -100,86 +134,151 @@ const state = reactive({
   showComplectModal: false,
   tableSpecification: [],
   keyComplectModal: 0,
-  loader: false,
+  listDetal: [],
+  listCbed: [],
+  listPokDet: [],
+  listMaterial: [],
+  instanMaterial: 0,
   parametrs: {
     materialId: null,
     materialKey: random(1, 999),
-    showMaterials: false,
+    createMaterialKey: random(1, 999),
     detalId: null,
+    createDetalKey: random(1, 999),
     detalKey: random(1, 999),
     cbedId: null,
-    cbedKey: random(1, 999)
+    cbedKey: random(1, 999),
+    createCbedKey: random(1, 999)
+  },
+  show: {
+    createDetal: false,
+    createCbed: false,
+    createMaterial: false
   },
   specificationDialogElements: [
     {
       text: 'Сборочную единицу',
       icon: 'baseOfAssemblyUnits',
       modal: refTableSpecification.value?.cbed(),
-      clickFn: id => openCbed(id)
+      clickFn: () => createCbed()
     },
     {
       text: 'Деталь',
       icon: 'baseDetail',
       modal: refTableSpecification.value?.detal(),
-      clickFn: id => openDetal(id)
+      clickFn: () => createDetal()
     },
     {
       text: 'Cтандартную или покупную деталь',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
-      clickFn: id => openMaterial(id)
+      clickFn: () => createMaterial(2)
     },
     {
       text: 'Расходный материал',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
-      clickFn: id => openMaterial(id)
+      clickFn: () => createMaterial(3)
     }
   ]
 });
 
-const openModalComplect = () => {
+const createCbed = (): void => {
+  state.show.createCbed = true;
+  state.parametrs.createCbedKey = random(1, 999);
+  state.specificationDialog = false;
+};
+
+const createDetal = (): void => {
+  state.show.createDetal = true;
+  state.parametrs.createDetalKey = random(1, 999);
+  state.specificationDialog = false;
+};
+
+const createMaterial = (id: number): void => {
+  state.instanMaterial = id;
+  state.parametrs.createMaterialKey = random(1, 999);
+  state.show.createMaterial = true;
+  state.specificationDialog = false;
+};
+
+const responsCbed = (res): void => {
+  state.listCbed = res;
+  emits('unmountResponseList', {
+    type: ActionObjectTypes.cbed,
+    data: res
+  });
+};
+
+const responsDetal = (detal): void => {
+  state.listDetal = detal;
+  emits('unmountResponseList', {
+    type: ActionObjectTypes.detal,
+    data: detal
+  });
+};
+
+const unmountMaterial = (mat): void => {
+  state.listMaterial = mat.map(itm => ({
+    ...itm,
+    instan: state.instanMaterial
+  }));
+
+  emits('unmountResponseList', {
+    type: state.instanMaterial === 2 ? 'pokDetal' : ActionObjectTypes.material,
+    data: mat
+  });
+};
+
+const openModalComplect = (): void => {
   state.showComplectModal = true;
   state.keyComplectModal = random(1, 999);
-  console.log('specification-object:', props.izd.id);
 };
 
-const openMaterial = id => {
-  state.loader = true;
-  state.parametrs.materialKey = random(1, 999);
+const openMaterial = (id: number): void => {
   state.parametrs.materialId = id;
-  state.parametrs.showMaterials = true;
-  state.loader = false;
+  state.parametrs.materialKey = random(1, 999);
 };
 
-const openCbed = id => {
-  state.parametrs.cbedKey = random(1, 999);
+const openCbed = (id: number): void => {
   state.parametrs.cbedId = id;
+  state.parametrs.cbedKey = random(1, 999);
 };
 
-const openDetal = id => {
+const openDetal = (id: number): void => {
   state.parametrs.detalId = id;
   state.parametrs.detalKey = random(1, 999);
 };
 
 const openFns = [
-  id => openCbed(id),
-  id => openDetal(id),
-  id => openMaterial(id),
-  id => openMaterial(id)
+  (id: number): void => openCbed(id),
+  (id: number): void => openDetal(id),
+  (id: number): void => openMaterial(id),
+  (id: number): void => openMaterial(id)
 ];
 
-watchEffect(() => (state.tableSpecification = props.tableSpecification));
+watch(
+  () => props.tableSpecification,
+  () => {
+    state.tableSpecification = props.tableSpecification;
+    state.listCbed = state.tableSpecification[0]?.entities;
+    state.listDetal = state.tableSpecification[1]?.entities;
+    state.listMaterial = [
+      { entries: state.tableSpecification[2]?.entities, instan: 2 },
+      { entries: state.tableSpecification[3]?.entities, instan: 3 }
+    ];
+  }
+);
 </script>
 
 <style scoped>
 .specification {
   display: grid;
-  justify-content: var(--justify, start);
+  place-content: start;
   border-radius: 5px;
   background: var(--white);
-  padding-left: var(--padding-left, 15px);
-  padding-right: var(--padding-right, 0px);
+  justify-content: var(--justify, start);
+  padding: var(--padding, 0 15px);
   gap: 15px;
 }
 
@@ -216,11 +315,13 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
 }
 
 .specification-dialog__icon {
-  width: 40px;
-  height: 40px;
+  width: 2.85rem;
+  height: 2.85rem;
   margin-right: 5px;
-  &.assembly {
-    width: 58px;
-  }
+}
+
+.specification-dialog__icon-standart {
+  width: 4.5rem;
+  height: 4.5rem;
 }
 </style>

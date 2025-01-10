@@ -10,7 +10,6 @@
       />
 
       <YDropdown
-        width="354px"
         class="file-window__dropdown"
         :default-option="state.dropdownDefaultValue"
         :options="Object.values(state.fileTypeMap)"
@@ -23,7 +22,6 @@
         ref="refTable"
         class="file-window__table"
         :documents="state.filesByParams"
-        search_data=""
         @push-file="getFilesToClick"
         @db-push-file="dbPushFile"
         @key-search="keySearch"
@@ -208,7 +206,8 @@ onMounted(async (): Promise<void> => {
   margin-bottom: 15px;
 }
 
-.dropdown-yui-kit {
+.file-window__dropdown {
+  --width: 354px;
   margin-left: 15px;
   font-size: 14px;
 }

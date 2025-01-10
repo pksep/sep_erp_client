@@ -2,6 +2,7 @@ import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 export interface IMaterialTableListProps {
   defaultInstans?: InstansMaterial;
+  noFilter?: boolean;
 }
 
 export interface IModalAddEditMatProps {
@@ -14,7 +15,7 @@ export interface IModalBaseMaterialProps {
   getOneMaterial?: boolean;
   matLightList?: boolean;
   instanMaterial?: InstansMaterial;
-  allMaterial?: any[];
+  listMaterial?: any[];
 }
 
 export interface IModalMaterialInformationProps {

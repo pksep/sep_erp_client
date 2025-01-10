@@ -12,6 +12,7 @@
       :total-items-count="cbedStore.totalCbedCount"
       :with-operations-items-count="state.withOperationsCbedCount.length"
       :list-cbed="props.listCbed"
+      :light="props.light"
     >
       <template v-slot:header>
         <tr class="table-yui-kit__tr">

@@ -1,3 +1,3 @@
 export interface IAccessoryProps {
-    items?: any
+  items?: any;
 }

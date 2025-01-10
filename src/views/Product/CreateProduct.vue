@@ -34,21 +34,17 @@
     <div class="content_block">
       <div class="left_content">
         <div class="content_left_block">
-          <div class="content_left_block_left">
+          <div class="left-block__wrapper">
             <div>
-              <h3>Комплектация</h3>
-              <TableSpetification
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
-                :type_izd="'izd'"
+              <Specification
+                :table-specification="tableSpecification"
+                type-izd="izd"
               />
               <!-- Покупные Детали -->
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"
                 v-if="state.modalMaterialIsShow"
-                @unmount_material="unmount_material"
+                @unmount-material="unmountMaterial"
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
@@ -56,25 +52,10 @@
               <ModalBaseDetal
                 v-if="state.showBFM"
                 :key="state.generateKeyBFM"
-                @responsDetal="responsDetal"
-                :getListDetal="true"
-                :listDetal="state.listDetal"
+                @unmount-response-detal="responsDetal"
+                :get-list-detal="true"
+                :list-detal="state.listDetal"
               />
-              <div class="btn-control">
-                <select
-                  class="btn-add select-small"
-                  v-model="state.select_model"
-                  @change="changeSelected"
-                >
-                  <option value="1">Добавить</option>
-                  <option value="2">Сборочную единицу (тип СБ)</option>
-                  <option value="3">Деталь (тип Д)</option>
-                  <option value="4">
-                    Стандартную или покупную деталь (тип ПД)
-                  </option>
-                  <option value="5">Расходный материал (тип РМ)</option>
-                </select>
-              </div>
               <div>
                 <h3>Параметры</h3>
                 <table class="tables_bf">
@@ -179,7 +160,6 @@
               <h3>Документы</h3>
               <MiniTableDocument
                 :arrFileGet="state.documentsData"
-                @unmount="setDocs"
                 style="margin-top: 50px"
                 :key="state.documentsData.length"
               />
@@ -305,7 +285,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
       :search="state.obj.articl"
     />
     <Loader v-if="state.loader" />
@@ -317,7 +297,7 @@ import { showMessage } from '@/utils/';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import TableSpetification from '@/components/CbEd/TableSptification';
+import Specification from '@/components/Specification/Specification';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import MiniTableDocument from '@/components/FileBase/MiniTable';
 import MediaSlider from '@/components/FileBase/MediaSlider';
@@ -329,7 +309,12 @@ import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
-import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import {
+  isThisExclusionDesignation,
+  ModelDetal,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -337,6 +322,7 @@ const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
+
 const state = reactive({
   obj: {
     articl: '',
@@ -386,9 +372,14 @@ const state = reactive({
   )
 });
 
-const setDocs = doc => {
-  console.log(doc);
-};
+const tableSpecification = useSpecificationItems({
+  entity: {
+    cbed: state.listCbed,
+    detal: state.listDetal,
+    pokDet: state.listPokDet,
+    material: state.materialList
+  }
+});
 
 const file_unmount = e => {
   if (!e) return 0;
@@ -404,14 +395,14 @@ const file_unmount = e => {
   }
 };
 
-const unmount_filemodal = res => {
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );
 };
 
-const unmount_material = mat => {
+const unmountMaterial = mat => {
   if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
   if (state.instanMaterial == 3) state.materialList = mat.materialList;
 };
@@ -489,45 +480,19 @@ const saveProduct = async () => {
   }, 3000);
 };
 
-const changeSelected = () => {
-  switch (Number(state.select_model)) {
-    case 2:
-      state.showCbed = true;
-      state.generateKeyCbed = random(1, 999);
-      break;
-    case 3:
-      state.showBFM = true;
-      state.generateKeyBFM = random(1, 11999);
-      break;
-    case 4:
-      state.instanMaterial = 2;
-      state.listMaterials = state.listPokDet;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-    case 5:
-      state.instanMaterial = 3;
-      state.listMaterials = state.materialList;
-      state.modalMaterialKey = random(10, 999);
-      state.modalMaterialIsShow = true;
-      break;
-  }
-  state.select_model = 1;
-};
-
-const responsDetal = detal => {
+const responsDetal = (detal: ModelDetal): void => {
   state.listDetal = detal;
 };
 
-const addHaracteristic = () => {
+const addHaracteristic = (): void => {
   state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
 };
 
-const addParametrs = () => {
+const addParametrs = (): void => {
   state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
 };
 
-const removeHaracteristic = () => {
+const removeHaracteristic = (): void => {
   if (state.selectHaracteristic.inx < 2) return false;
   if (state.selectHaracteristic) {
     state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);
@@ -578,65 +543,83 @@ onMounted(async () => {
 .sle {
   background-color: white;
 }
+
 .content_block {
   display: flex;
 }
+
 .absolute_znach {
   position: absolute;
   margin-left: 90px;
   margin-top: -21px;
   user-select: none;
 }
+
 .control-save {
   width: 60%;
   position: fixed;
   bottom: 10px;
   background-color: white;
 }
+
 .small {
   width: 120px;
 }
+
 .tr_haracteristic td {
   height: 10px;
 }
+
 .td_center {
   text-align: center;
 }
+
 .title_block {
   display: flex;
   align-items: center;
 }
+
 .title_block * {
   margin-left: 5px;
 }
+
 .title_block input[type='text'] {
   width: 190px;
 }
+
 .content_left_block {
   width: 100%;
   display: flex;
 }
+
 .content_left_block > div {
   margin: 10px;
 }
+
 .tables_bf th {
   width: 100%;
 }
+
 .content_left_block_left {
   width: 50%;
 }
+
 .content_left_block_right {
   width: 50%;
 }
+
 .left_content {
   width: 1050px;
 }
+
 textarea {
   width: 100%;
 }
+
 .right_content {
   padding: 10px;
 }
+
 .td_link {
   cursor: pointer;
   user-select: none;
@@ -646,9 +629,11 @@ textarea {
   text-align: center;
   font-weight: bold;
 }
+
 .td_link:hover {
   color: rgb(36, 140, 189);
 }
+
 .select-small {
   width: 110px;
 }

@@ -1,5 +1,5 @@
 export enum InventaryEntitiesTypes {
-  inventaryType = "inventaryType",
-  inventarySubType = "inventarySubType",
-  inventary = "inventary"
+  inventaryType = 'inventaryType',
+  inventarySubType = 'inventarySubType',
+  inventary = 'inventary'
 }

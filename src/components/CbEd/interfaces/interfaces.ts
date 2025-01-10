@@ -1,16 +1,11 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { IListType } from '@/layouts/interfaces/interfaces';
 
-interface listCbedType {
-  id: number;
-  name: string;
-  units: number;
-  designation: string;
-  quantity: number;
-}
+export interface IListCbedType extends IListType {}
 
 export interface IModalBaseCbedProps {
   getListCbed?: boolean;
-  listCbed?: listCbedType[];
+  listCbed?: IListCbedType[];
   get_one?: boolean;
   relativeCbedId?: number;
 }
@@ -20,17 +15,9 @@ export interface IModalCbedProps {
 }
 
 export interface ITableCbedProps {
-  listCbed?: listCbedType[];
+  listCbed?: IListCbedType[];
   idsToIgnore?: number[];
   width?: string;
   filterParams?: IFilterBaseDetal;
-}
-
-export interface ITableSptificationProps {
-  listCbed?: listCbedType[];
-  listDetal?: listCbedType[];
-  listPokDet?: listCbedType[];
-  materialList?: listCbedType[];
-  izd?: any;
-  type_izd?: 'cbed' | 'izd';
+  light?: boolean;
 }

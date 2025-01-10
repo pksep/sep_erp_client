@@ -176,7 +176,7 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.docFiles"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
     />
     <Loader v-if="state.loader" />
     <ModalUsersList
@@ -206,6 +206,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 const router = useRouter();
@@ -434,7 +435,8 @@ const changeTypeForEdit = () => {
   inventaryStore.clearFilterTypeInventary();
   inventaryStore.clearFilterPTypeInventary();
 };
-const unmount_filemodal = res => {
+
+const unmountFileModal = (res: ModelDocuments): void => {
   if (res) state.docFiles = res;
 
   state.docFiles.forEach(file =>

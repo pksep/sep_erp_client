@@ -28,7 +28,7 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
 
 table.table-yui-kit tbody.table-yui-kit__tbody {
   display: block;
-  width: calc(26.9vw + 10px);
+  width: calc(var(--width,26.9vw) + 10px);
   height: calc(58vh - 120px);
   overflow-y: hidden;
 
@@ -43,7 +43,7 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 
   & tr.table-yui-kit__tr {
     display: table;
-    width: 26.9vw;
+    width: var(--width,26.9vw);
     table-layout: fixed;
 
     &:last-child {

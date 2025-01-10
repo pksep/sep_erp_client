@@ -34,11 +34,13 @@ export interface INodeTableProps {
 
 export interface ITableDocumentProps {
   documents: any[];
+  enableDelete?: boolean;
   title?: string;
   changeSlide?: (id: number) => void;
+  showAll?: boolean;
 }
 
 export interface ITablesProps {
   documents: any[];
-  search_data?: string;
+  searchData?: string;
 }
