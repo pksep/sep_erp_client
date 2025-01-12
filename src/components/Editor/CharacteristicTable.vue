@@ -18,7 +18,7 @@
             :key="inx"
           >
             <td class="table-yui-kit__td" width="45%">
-              <YInput class="initial table-input" v-model="har.name" />
+              <YInput class="initial table-input" v-model="har.name" :disabled="har.disabled" />
             </td>
             <td class="table-yui-kit__td" width="20%">
               <YDropdown
@@ -26,6 +26,7 @@
                 :options="state.units"
                 @change="val => (har.ez = state.units.indexOf(val) + 1)"
                 :default-option="har.ez"
+                :disabled="har.disabled"
               />
             </td>
             <td class="table-yui-kit__td" width="25%">
@@ -156,12 +157,25 @@ table.table-yui-kit td.table-yui-kit__td {
 .characteristic__buttons {
   display: grid;
   justify-items: center;
+
+  &>button{
+    width: 241px;
+    justify-content: center;
+  }
 }
 
 .characteristic__dropdown {
   --width: 75px;
   & :deep(.select-list-yui-kit__list) {
     display: grid;
+  }
+
+  & :deep(.select-list-yui-kit__current){
+    height: 44px;
+  }
+
+  &:disabled{
+    background-color: red;
   }
 }
 </style>

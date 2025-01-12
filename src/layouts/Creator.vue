@@ -20,7 +20,7 @@
               placeholder="Введите наименование"
             />
           </div>
-          <div class="editor__information-search__block">
+          <div>
             <YSelectFilter
               class="editor__information-responsible"
               :options="unwrapTitle(state.getUsers)"
@@ -28,14 +28,14 @@
               title="Ответственный:"
               @change="filterUsers"
             />
-            <div class="editor__information-attention">
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox size="medium" v-model="state.obj.attention" />
-            </div>
+          </div>
+          <div class="editor__information-attention">
+            <label
+              class="editor__information-attention__label"
+              for="attention"
+            >Выделить в поиске
+            </label>
+            <YCheckbox size="medium" v-model="state.obj.attention" />
           </div>
         </div>
         <div class="editor__information-btns">
@@ -77,12 +77,14 @@
         <h3 class="editor__specification-headings">Медиа файлы</h3>
         <template v-if="state.obj.documents?.length">
           <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-          <TableDocument
-            :documents="state.obj.documents"
-            :key="state.obj.id"
-            :change-slide="changeSlide"
-            show-all
-          />
+          <div class="editor__table-document">
+            <TableDocument
+              :documents="state.obj.documents"
+              :key="state.obj.id"
+              :change-slide="changeSlide"
+              show-all
+            />
+          </div>
         </template>
 
         <div class="editor__specification-media__dnd">
@@ -161,7 +163,7 @@ import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { UserType } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
+import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
@@ -263,7 +265,7 @@ const unmountFileModal = (res): void => {
 const fileUnmount = (res: ModelDocuments): void =>
   res?.files.map(file => state.obj.documents.push(file));
 
-const unwrapTitle = (objectItems: UserType[]): OptionsObject[] =>
+const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const checkDesignationUniq = async () => {
@@ -276,7 +278,7 @@ const checkDesignationUniq = async () => {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
     state.loader = true;
-    const result = [props.store].checkDesignationUniq(state.obj.designation);
+    // const result = [props.store].checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
     state.loader = false;
@@ -311,7 +313,7 @@ const accessoryObject = (): any =>
     issues: [],
     waybills: [],
     buyers: []
-  }) || undefined;
+  });
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
@@ -368,20 +370,20 @@ const openHistoryChanges = (): void => {
 };
 
 const save = async (): Promise<void> => {
-  await checkDesignationUniq();
-  if (state.obj.name.length < 3)
-    return showMessage(
-      '',
-      'Наименование должно быть длинее или равно 3-м символам',
-      'w'
-    );
-  if (
-    state.idWithThisDesignation &&
-    (Number(route.params.id) !== state.idWithThisDesignation ||
-      props.action === ActionsEnum.copy)
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
+  // await checkDesignationUniq();
+  // if (state.obj.name.length < 3)
+  //   return showMessage(
+  //     '',
+  //     'Наименование должно быть длинее или равно 3-м символам',
+  //     'w'
+  //   );
+  // if (
+  //   state.idWithThisDesignation &&
+  //   (Number(route.params.id) !== state.idWithThisDesignation ||
+  //     props.action === ActionsEnum.copy)
+  // ) {
+  //   return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  // }
 
   state.formData = new FormData();
   state.formData.append('techProcessID', state.techProcesses?.id || null);
@@ -412,8 +414,8 @@ const save = async (): Promise<void> => {
     emits('save', state.formData);
     showMessage('', `${getTypeObject(props.is)} успешно Обновлена.`, 's');
   } else {
-    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
     emits('save', state.formData);
+    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
   }
   state.formData = null;
 };
@@ -500,6 +502,10 @@ onMounted(async () => {
   gap: 20px;
 }
 
+.editor__table-document{
+  margin-block: 5px;
+}
+
 .editor__specification {
   display: grid;
   grid-template-columns: repeat(2, 1fr) 0.9fr;
@@ -549,8 +555,8 @@ onMounted(async () => {
 }
 
 .editor__information-top {
-  display: inline-grid;
-  grid-auto-flow: column;
+  display: flex;
+  align-items: end;
   gap: 20px;
 }
 
@@ -571,10 +577,8 @@ onMounted(async () => {
   display: inline-grid;
   grid-auto-flow: column;
   align-items: center;
-  align-self: center;
-  margin-top: 10px;
   gap: 5px;
-  grid-area: b;
+  height: 44px;
 }
 
 .editor__information-attention__label {
@@ -607,8 +611,9 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-  --width: 215px;
-  grid-area: a;
+  & :deep(.filter__header) {
+    max-height: 44px;
+  }
 
   & :deep(.filter__options) {
     max-height: 250px;
@@ -619,17 +624,9 @@ onMounted(async () => {
   }
 }
 
-.editor__information-search__block {
-  display: grid;
-  align-items: end;
-  gap: 10px;
-  grid-template-areas:
-    'c c'
-    'a b';
-}
-
 .editor__information-input {
   --background: #f8f9fd !important;
+  width: 261px;
 }
 
 .editor__headings {

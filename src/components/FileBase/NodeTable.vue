@@ -50,6 +50,7 @@ const state = reactive({
   background: white;
   &:has(.node-table__no-accessory) {
     align-items: center;
+    height: 100%;
     font-size: 18px;
   }
   & .node-table__btns {
@@ -67,6 +68,9 @@ const state = reactive({
   padding: 0 20px 20px;
   border-radius: 5px;
   overflow: auto;
+  &:has(.node-table__no-accessory) {
+    padding: 0;
+  }
   & :global(h3.accessory__headings) {
     justify-self: center;
     color: #181818;

@@ -26,9 +26,12 @@ import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
+  id: null,
+  dataMedia: [],
   loader: false,
   obj: {},
-  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal)
+  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
+  techProcesses: {}
 });
 
 const route = useRoute();
@@ -64,7 +67,7 @@ const updateForEditDetal = async () => {
     );
     state.id = state.getOneSelectDetal.id;
 
-    const { techProcesses } = await detalStore.getOneCbedTechProcess(
+    const { techProcesses } = await detalStore.getOneDetalTechProcess(
       state.getOneSelectDetal.id
     );
     if (techProcesses) state.obj.techProcesses = techProcesses;
