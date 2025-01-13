@@ -13,7 +13,8 @@ import {
   comparison,
   shipmentsNull,
   dateToFormat,
-  ShipmentsType
+  ChangeDateUrgencyDto,
+  ModelShipments
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -283,7 +284,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsById(obj: {
       id: number;
       light: boolean;
-    }): Promise<ShipmentsType | boolean> {
+    }): Promise<ModelShipments | boolean> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 
@@ -356,6 +357,20 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
+      const res = await Req(`api/shipments/urgency`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
       return result;
     },
     async fetchAllShipmentsMetaloworking({ light = false }) {

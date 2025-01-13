@@ -280,7 +280,9 @@
                   />
                 </td>
                 <!-- Операции -->
-                <td class="center">{{ getPrecentDone(item, 'detal') }}</td>
+                <td class="center">
+                  {{ getPrecentDone(item, ActionObjectTypes.detal) }}
+                </td>
                 <!-- % Готовности -->
               </tr>
 

@@ -14,8 +14,7 @@ import {
   IzdType,
   moreMinusNum,
   precentWorksAsOperation,
-  returnKolvoCreateWorking,
-  sortDateShipmentsWorkings
+  returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
 import { showMessage } from '@/utils';
@@ -463,18 +462,7 @@ export const useAssembleStore = defineStore('assemble', {
 
       this._assembles = arr;
     },
-    filterAssemblByShipments(cbeds) {
-      const new_arr = [];
-      for (const ass of this._assembles) {
-        for (const { id } of cbeds) {
-          if (!ass.cbed) continue;
-          if (id == ass.cbed.id && ass.type_izd == 'cbed') new_arr.push(ass);
-        }
-      }
-      if (this._filterAssembl.length == 0)
-        this._filterAssembl = this._assembles;
-      this._assembles = sortDateShipmentsWorkings(new_arr, 'cbed');
-    },
+
     breackFIlterAssembl() {
       if (this._filterAssembl.length) this._assembles = this._filterAssembl;
     },

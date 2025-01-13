@@ -20,6 +20,7 @@
           <th>Артикул/Обозначение</th>
           <th>Наименование</th>
           <th>№ Заказа покупателя</th>
+          <th>Срочность по дате</th>
           <th>Дата планируемой отгрузки</th>
           <th>Заказано</th>
           <th>Запланировано по ПЗ</th>
@@ -65,15 +66,24 @@
           </td>
           <!-- Наименование -->
           <td class="center">
+            {{ item?.shipment?.number_order || '-' }}
+          </td>
+          <!-- № Заказа покупателя -->
+          <td class="center">
+            {{
+              item?.shipment
+                ? dateToFormat(item?.shipment.date_by_urgency)
+                : '-'
+            }}
+          </td>
+          <!-- Срочность по дате -->
+          <td class="center">
             {{
               item?.shipment ? dateToFormat(item?.shipment.date_shipments) : '-'
             }}
           </td>
           <!-- Дата планируемой отгрузки -->
-          <td class="center">
-            {{ item?.shipment?.number_order || '-' }}
-          </td>
-          <!-- № Заказа покупателя -->
+
           <td class="center">
             {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
           </td>

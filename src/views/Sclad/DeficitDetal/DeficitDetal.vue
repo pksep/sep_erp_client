@@ -41,7 +41,7 @@
           <table id="defdet_table">
             <tbody class="fixed_table">
               <tr>
-                <th colspan="6" class="min_width-100">
+                <th colspan="7" class="min_width-100">
                   Детали для сборок из комплектации
                 </th>
                 <th rowspan="3" class="min_width-120">Дефицит</th>
@@ -93,12 +93,13 @@
                 </th>
                 <th>Обозначение</th>
                 <th>Наименование</th>
-                <th>Дата планируемой отгрузки</th>
+                <th>Срочность по дате</th>
+                <th>Дата план. отгрузки</th>
                 <th style="word-break: break-all">Заказы</th>
               </tr>
               <tr>
                 <td colspan="1">Поиск:</td>
-                <td colspan="5">
+                <td colspan="6">
                   <Search
                     :placeholder="'Поиск по Артиклу и Наименованию'"
                     @unmount="keySearch"
@@ -137,7 +138,11 @@
                   {{ detal.name }}
                 </td>
                 <td class="center">
-                  {{ returnFirstDate(detal.shipments) }}
+                  {{ returnFirstDate(detal.shipments, 'date_by_urgency') }}
+                </td>
+                <!-- Срочность по дате -->
+                <td class="center">
+                  {{ returnFirstDate(detal.shipments, 'date_shipments') }}
                 </td>
                 <td class="center" @click="returnShipmentsDateModal(detal)">
                   <img
@@ -318,6 +323,7 @@ import { useDetalStore } from '@/stores/detal';
 import {
   enumDeficit,
   IzdType,
+  ModelShipments,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import {
@@ -486,15 +492,18 @@ const selectAllItem = async () => {
   }
 };
 
-const returnFirstDate = shipments => {
+const returnFirstDate = (
+  shipments: Array<ModelShipments>,
+  key: string
+): string => {
   if (!shipments?.length) return '-';
   const sortedShipments = shipments.sort((a, b) => {
-    const firstDate = new Date(a?.date_shipments);
-    const secondDate = new Date(b?.date_shipments);
+    const firstDate = new Date(a?.[key]);
+    const secondDate = new Date(b?.[key]);
     return firstDate.getTime() - secondDate.getTime();
   });
-  if (sortedShipments[0]?.date_shipments) {
-    return dateToFormat(sortedShipments[0]?.date_shipments);
+  if (sortedShipments[0]?.[key]) {
+    return dateToFormat(sortedShipments[0]?.[key]);
   } else {
     return '-';
   }

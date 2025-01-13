@@ -83,6 +83,16 @@
                   @change="thToggleShow('th5')"
                 />
               </th>
+              <th id="th16">
+                Срочность по дате
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th16')"
+                  @change="thToggleShow('th16')"
+                />
+              </th>
               <th id="th6">
                 Дата план. отгрузки
                 <input
@@ -227,6 +237,10 @@
                 }}
               </td>
               <!-- Заказано -->
+              <td id="th16" class="center">
+                {{ returnUrgencyDate(metalowork) }}
+              </td>
+              <!-- Срочность по дате -->
               <td id="th6" class="center">
                 {{ compareShipmentWorkingDate(metalowork) }}
               </td>
@@ -385,7 +399,11 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum, returnDificit } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  moreMinusNum,
+  returnDificit
+} from '@sep-erp-server/zod-shared';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -483,6 +501,11 @@ const shipmentListRef = ref(null);
 const selectUser = () => {
   state.keyModalUser = random(1, 999);
 };
+
+const returnUrgencyDate = metall =>
+  metall?.shipment?.date_by_urgency
+    ? dateToFormat(metall?.shipment?.date_by_urgency)
+    : '-';
 
 const unmount_user = async user => {
   if (user?.id) {
