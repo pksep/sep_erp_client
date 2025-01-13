@@ -312,6 +312,10 @@ export const useShipmentStore = defineStore('shipments', {
     },
 
     /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
+    /**
      * Получаемм атрибуты для задачи на отгрузку по ID
      * @param shipmentsId
      * @param attributes
@@ -373,6 +377,10 @@ export const useShipmentStore = defineStore('shipments', {
       const result = await res.json();
       return result;
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     async fetchAllShipmentsMetaloworking({ light = false }) {
       const res = await Req(`api/shipments/metaloworking/${light}`);
       if (!res.ok) return false;
@@ -452,6 +460,11 @@ export const useShipmentStore = defineStore('shipments', {
     deleteComplit(id) {
       this._shComplits = this._shComplits.filter(el => el.id !== id);
     },
+
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     filterShComplitData(range) {
       if (!this._dateSortShcomplit.length)
         this._dateSortShcomplit = this._shComplits;
@@ -467,6 +480,10 @@ export const useShipmentStore = defineStore('shipments', {
           return el;
       });
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     searchComplitSh(str) {
       if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
 
