@@ -31,7 +31,11 @@ const state = reactive({
   loader: false,
   obj: {},
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
-  techProcesses: {}
+  techProcesses: {},
+  zag: {
+    general: null,
+    zam: null
+  }
 });
 
 const route = useRoute();
@@ -45,19 +49,104 @@ const updateForEditDetal = async () => {
     designation: state.getOneSelectDetal.designation,
     description: state.getOneSelectDetal.description,
     responsible: state.getOneSelectDetal.responsibleId,
-    parametrs: state.getOneSelectDetal.parametrs,
     attention: state.getOneSelectDetal.attention,
     characteristic: state.getOneSelectDetal.characteristic,
-    workpiece_characterization:
-      state.getOneSelectDetal.workpiece_characterization,
+    characteristicTitle: 'Характеристики детали',
     documents: state.getOneSelectDetal.documents,
     list: {
-      cbed: [],
-      detal: [],
-      pokDet: [],
-      material: []
+      material: state.getOneSelectDetal.materials
     }
   };
+
+  const parametrs = [
+    {
+      name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
+      ...state.getOneSelectDetal.parametrs.preTime
+    },
+    {
+      name: 'Норма времени вспомогательная',
+      ...state.getOneSelectDetal.parametrs.helperTime
+    },
+    {
+      name: 'Норма времени основная',
+      ...state.getOneSelectDetal.parametrs.mainTime
+    }
+  ];
+
+  state.getOneSelectDetal.materials.map(item => {
+    if (state.getOneSelectDetal.mat_zag == item.id) state.zag.general = item;
+    if (state.getOneSelectDetal.mat_zag_zam == item.id) state.zag.zam = item;
+  });
+
+  const workpieceCharacterization = [
+    {
+      name: 'Материал заготовки',
+      ez: 'шт',
+      znach: {
+        showModal: true,
+        name: state.zag.general?.name
+      }
+    },
+    {
+      name: 'Материал заготовки(Заменитель)',
+      ez: 'шт',
+      znach: {
+        showModal: true,
+        name: state.zag.zam?.name
+      }
+    },
+    {
+      name: 'Длина (Д)',
+      ez: 'мм',
+      znach: state.getOneSelectDetal.workpiece_characterization.length
+    },
+    {
+      name: 'Ширина (Ш)',
+      ez: 'мм',
+      znach: state.getOneSelectDetal.workpiece_characterization.width
+    },
+    {
+      name: 'Высота (В)',
+      ez: 'мм',
+      znach: state.getOneSelectDetal.workpiece_characterization.height
+    },
+    {
+      name: 'Толщина стенки (ТС)',
+      ez: 'мм',
+      znach: state.getOneSelectDetal.workpiece_characterization.wallThickness
+    },
+    {
+      name: 'Диаметр (НД)',
+      ez: 'мм',
+      znach: state.getOneSelectDetal.workpiece_characterization.outsideDiameter
+    },
+    {
+      name: 'Толщина (Т)',
+      ez: 'мм',
+      znach: state.getOneSelectDetal.workpiece_characterization.thickness
+    },
+    {
+      name: 'Площадь сечения (ПС)',
+      ez: 'м.кв',
+      znach:
+        state.getOneSelectDetal.workpiece_characterization.areaCrossSectional
+    },
+    {
+      name: 'Плотность (П)',
+      ez: 'кг/м.куб',
+      znach: state.getOneSelectDetal.workpiece_characterization.density
+    },
+    {
+      name: 'Расчетная масса заготовки',
+      ez: 'кг',
+      znach: state.getOneSelectDetal.workpiece_characterization.mass
+    },
+    {
+      name: 'Отходы',
+      ez: 'кг',
+      znach: state.getOneSelectDetal.workpiece_characterization.trash
+    }
+  ];
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectDetal.documents;
@@ -72,6 +161,10 @@ const updateForEditDetal = async () => {
     );
     if (techProcesses) state.obj.techProcesses = techProcesses;
   }
+
+  state.obj.workpieceCharacterization = workpieceCharacterization;
+  state.obj.parametrs = parametrs;
+  state.obj.parametrsTitle = 'Параметры детали';
 };
 
 const saveDetal = async formData => await detalStore.fecthUpdateCbed(formData);

@@ -68,10 +68,25 @@
       />
       <div class="editor__characteristic">
         <CharacteristicTable
-          title="Характеристики"
+          :title="
+            state.obj.characteristicTitle
+              ? state.obj.characteristicTitle
+              : Характеристики
+          "
           v-model="state.obj.characteristic"
         />
-        <CharacteristicTable title="Параметры" v-model="state.obj.parametrs" />
+        <CharacteristicTable
+          title="Характеристики заготовки"
+          v-if="state.obj.workpieceCharacterization"
+          v-model="state.obj.workpieceCharacterization"
+          no-added-btn
+        />
+        <CharacteristicTable
+          :title="
+            state.obj.parametrsTitle ? state.obj.parametrsTitle : Параметры
+          "
+          v-model="state.obj.parametrs"
+        />
       </div>
       <div class="editor__specification-media">
         <h3 class="editor__specification-headings">Медиа файлы</h3>

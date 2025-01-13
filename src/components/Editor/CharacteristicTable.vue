@@ -30,7 +30,18 @@
               />
             </td>
             <td class="table-yui-kit__td" width="25%">
-              <YInputNumber class="initial table-input" v-model="har.znach" />
+              <template v-if="har.znach?.showModal">
+                <YButton
+                  type="secondary"
+                  size="small"
+                  class="characteristic__table-td__button"
+                >
+                  Задать
+                </YButton>
+              </template>
+              <template v-else>
+                <YInputNumber class="initial table-input" v-model="har.znach" />
+              </template>
             </td>
             <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
               <YButton
@@ -43,7 +54,7 @@
               </YButton>
             </td>
           </tr>
-          <tr class="table-yui-kit__tr">
+          <tr class="table-yui-kit__tr" v-if="!props.noAddedBtn">
             <td class="table-yui-kit__td_buttons" colspan="4">
               <div class="characteristic__buttons">
                 <YButton type="ghost" @click="addHaracteristic" size="small">
@@ -177,5 +188,10 @@ table.table-yui-kit td.table-yui-kit__td {
   &:disabled{
     background-color: red;
   }
+}
+
+.characteristic__table-td__button {
+  width: 100%;
+  justify-content: center;
 }
 </style>
