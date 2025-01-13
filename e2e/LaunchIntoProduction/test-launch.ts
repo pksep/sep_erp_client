@@ -52,19 +52,6 @@ test.describe.serial('Запуск в производство и проверк
     await loadingtaskPage.changeDateInOrder(dateOrder, dateShipment);
     await loadingtaskPage.clickButtonSaveOrder();
     await loadingtaskPage.saveNumberOrder();
-
-    // for (let i = 0; i < equipmentOrder.length; i++) {
-    //   const initialQuantity = Number(equipmentOrder[i].quantity);
-    //   const expectedQuantity = initialQuantity * Number(quantityProductOrder);
-
-    //   const updatedQuantity = Number(equipmentOrderChangeQuantity[i].quantity);
-
-    //   // Проверка, что обновленное значение равно ожидаемому
-    //   expect(updatedQuantity).toBe(expectedQuantity);
-    //   console.log(
-    //     `Значение в первом массиве ${expectedQuantity} совпадает со значнение после изменения ${updatedQuantity}`
-    //   );
-    // }
   });
 
   test('Проверка дефицитов изделия и запуск в производство', async ({
