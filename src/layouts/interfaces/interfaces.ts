@@ -4,7 +4,6 @@ import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 export interface ICreatorProps {
   title: string;
   is: ActionObjectTypes;
-  state?: any;
   action: ActionsEnum;
   store: any;
 }

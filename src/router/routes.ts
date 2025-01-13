@@ -329,8 +329,7 @@ export const routes = [
   {
     path: '/detal/edit/:editAndCopt/:id',
     name: 'Редактировать Деталь',
-    component: EditDetal,
-    props: true
+    component: EditDetal
   },
   {
     path: '/detal/add',

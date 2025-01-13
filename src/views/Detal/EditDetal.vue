@@ -10,28 +10,39 @@
     "
     @save="saveDetal"
     :store="detalStore"
-    :state="state"
+  />
+  <ModalBaseMaterial
+    v-if="state.material.show"
+    :key="state.material.key"
+    @respons-material="unmountMaterial"
+    :instan-material="1"
+    get-one-material
+    :list-material="state.obj.list.material"
   />
 </template>
 
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
-  id: null,
-  dataMedia: [],
   loader: false,
   obj: {},
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
-  techProcesses: {},
+  material: {
+    id: null,
+    show: false,
+    key: random(1, 100)
+  },
   zag: {
     general: null,
     zam: null
@@ -41,6 +52,11 @@ const state = reactive({
 const route = useRoute();
 const router = useRouter();
 const detalStore = useDetalStore();
+
+const unmountMaterial = (mat): void => {
+  state.material.show = false;
+  state.zag.general = mat;
+};
 
 const updateForEditDetal = async () => {
   state.obj = {
@@ -84,7 +100,11 @@ const updateForEditDetal = async () => {
       ez: 'шт',
       znach: {
         showModal: true,
-        name: state.zag.general?.name
+        name: state.zag.general?.name,
+        modalFn: () => {
+          state.material.show = true;
+          state.material.key = random(1, 100);
+        }
       }
     },
     {
@@ -92,7 +112,11 @@ const updateForEditDetal = async () => {
       ez: 'шт',
       znach: {
         showModal: true,
-        name: state.zag.zam?.name
+        name: state.zag.zam?.name,
+        modalFn: () => {
+          state.material.show = true;
+          state.material.key = random(1, 100);
+        }
       }
     },
     {
@@ -167,7 +191,7 @@ const updateForEditDetal = async () => {
   state.obj.parametrsTitle = 'Параметры детали';
 };
 
-const saveDetal = async formData => await detalStore.fecthUpdateCbed(formData);
+const saveDetal = async formData => await detalStore.fetchUpdateDetal(formData);
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();

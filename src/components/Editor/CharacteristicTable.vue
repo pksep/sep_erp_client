@@ -18,7 +18,11 @@
             :key="inx"
           >
             <td class="table-yui-kit__td" width="45%">
-              <YInput class="initial table-input" v-model="har.name" :disabled="har.disabled" />
+              <YInput
+                class="initial table-input"
+                v-model="har.name"
+                :disabled="har.disabled"
+              />
             </td>
             <td class="table-yui-kit__td" width="20%">
               <YDropdown
@@ -35,6 +39,7 @@
                   type="secondary"
                   size="small"
                   class="characteristic__table-td__button"
+                  @click="har.znach.modalFn"
                 >
                   Задать
                 </YButton>
@@ -169,7 +174,7 @@ table.table-yui-kit td.table-yui-kit__td {
   display: grid;
   justify-items: center;
 
-  &>button{
+  & > button {
     width: 241px;
     justify-content: center;
   }
@@ -181,11 +186,11 @@ table.table-yui-kit td.table-yui-kit__td {
     display: grid;
   }
 
-  & :deep(.select-list-yui-kit__current){
+  & :deep(.select-list-yui-kit__current) {
     height: 44px;
   }
 
-  &:disabled{
+  &:disabled {
     background-color: red;
   }
 }

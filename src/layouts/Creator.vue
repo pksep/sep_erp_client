@@ -30,10 +30,8 @@
             />
           </div>
           <div class="editor__information-attention">
-            <label
-              class="editor__information-attention__label"
-              for="attention"
-            >Выделить в поиске
+            <label class="editor__information-attention__label" for="attention"
+              >Выделить в поиске
             </label>
             <YCheckbox size="medium" v-model="state.obj.attention" />
           </div>
@@ -71,7 +69,7 @@
           :title="
             state.obj.characteristicTitle
               ? state.obj.characteristicTitle
-              : Характеристики
+              : 'Характеристики'
           "
           v-model="state.obj.characteristic"
         />
@@ -83,7 +81,7 @@
         />
         <CharacteristicTable
           :title="
-            state.obj.parametrsTitle ? state.obj.parametrsTitle : Параметры
+            state.obj.parametrsTitle ? state.obj.parametrsTitle : 'Параметры'
           "
           v-model="state.obj.parametrs"
         />
@@ -98,6 +96,7 @@
               :key="state.obj.id"
               :change-slide="changeSlide"
               show-all
+              enable-delete
             />
           </div>
         </template>
@@ -160,12 +159,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
-import { sha256 } from 'js-sha256';
-import {
-  ActionObjectTypes,
-  isThisExclusionDesignation,
-  ModelDocuments
-} from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, ModelDocuments } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
@@ -188,9 +182,7 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const route = useRoute();
 
-const props = withDefaults(defineProps<ICreatorProps>(), {
-  state: {}
-});
+const props = withDefaults(defineProps<ICreatorProps>(), {});
 
 const state = reactive({
   obj: {
@@ -259,8 +251,7 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  ),
-  ...props.state
+  )
 });
 
 const emits = defineEmits(['save']);
@@ -283,6 +274,7 @@ const fileUnmount = (res: ModelDocuments): void =>
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
+/*
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -306,29 +298,29 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+*/
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
   state.parametrs.techProcessesKey = random(1, 100);
 };
 
-const accessoryObject = (): any =>
-  ({
-    cbeds: state.obj.list?.cbed || [],
-    detals: state.obj.list?.detal || [],
-    materials: state.obj.list?.material || [],
-    products: state.obj.list?.products || [],
-    users: state.getAllUsers || [],
-    equipments: [],
-    providers: [],
-    instrument: [],
-    inventary: [],
-    shipments: [],
-    deliveries: [],
-    issues: [],
-    waybills: [],
-    buyers: []
-  });
+const accessoryObject = (): any => ({
+  cbeds: state.obj.list?.cbed || [],
+  detals: state.obj.list?.detal || [],
+  materials: state.obj.list?.material || [],
+  products: state.obj.list?.products || [],
+  users: state.getAllUsers || [],
+  equipments: [],
+  providers: [],
+  instrument: [],
+  inventary: [],
+  shipments: [],
+  deliveries: [],
+  issues: [],
+  waybills: [],
+  buyers: []
+});
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
@@ -386,19 +378,21 @@ const openHistoryChanges = (): void => {
 
 const save = async (): Promise<void> => {
   // await checkDesignationUniq();
-  // if (state.obj.name.length < 3)
-  //   return showMessage(
-  //     '',
-  //     'Наименование должно быть длинее или равно 3-м символам',
-  //     'w'
-  //   );
-  // if (
-  //   state.idWithThisDesignation &&
-  //   (Number(route.params.id) !== state.idWithThisDesignation ||
-  //     props.action === ActionsEnum.copy)
-  // ) {
-  //   return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  // }
+  /*
+  if (state.obj.name.length < 3)
+    return showMessage(
+      '',
+      'Наименование должно быть длинее или равно 3-м символам',
+      'w'
+    );
+  if (
+    state.idWithThisDesignation &&
+    (Number(route.params.id) !== state.idWithThisDesignation ||
+      props.action === ActionsEnum.copy)
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+  */
 
   state.formData = new FormData();
   state.formData.append('techProcessID', state.techProcesses?.id || null);
@@ -467,6 +461,8 @@ onMounted(async () => {
   )?.login;
   state.loader = false;
 
+  state.obj = obj.value;
+
   state.tableSpecification = useSpecificationItems({
     entity: {
       cbed: state.obj.list?.cbed,
@@ -517,7 +513,7 @@ onMounted(async () => {
   gap: 20px;
 }
 
-.editor__table-document{
+.editor__table-document {
   margin-block: 5px;
 }
 
