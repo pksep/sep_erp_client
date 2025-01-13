@@ -157,9 +157,14 @@
 import { onMounted, ref, reactive, computed, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
+import { sha256 } from 'js-sha256';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
-import { ActionObjectTypes, ModelDocuments } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  ModelDocuments,
+  isThisExclusionDesignation
+} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
@@ -274,7 +279,6 @@ const fileUnmount = (res: ModelDocuments): void =>
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-/*
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -285,7 +289,7 @@ const checkDesignationUniq = async () => {
     state.idWithThisDesignation = state.hashObjet[hash];
   } else {
     state.loader = true;
-    // const result = [props.store].checkDesignationUniq(state.obj.designation);
+    const result = props.store.checkDesignationUniq(state.obj.designation);
     state.idWithThisDesignation = result;
     state.hashObjet[hash] = result;
     state.loader = false;
@@ -298,7 +302,6 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
-*/
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
@@ -377,7 +380,7 @@ const openHistoryChanges = (): void => {
 };
 
 const save = async (): Promise<void> => {
-  // await checkDesignationUniq();
+  await checkDesignationUniq();
   /*
   if (state.obj.name.length < 3)
     return showMessage(
