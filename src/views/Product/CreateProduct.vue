@@ -38,7 +38,7 @@
             <div>
               <Specification
                 :table-specification="tableSpecification"
-                type-izd="izd"
+                :type-izd="IzdType.product"
               />
               <!-- Покупные Детали -->
               <ModalBaseMaterial
@@ -315,6 +315,7 @@ import {
   ModelDetal,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@sep-erp-server/zod-shared/dist/utils/enums';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();

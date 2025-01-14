@@ -61,7 +61,7 @@
     <section class="editor__specification">
       <Specification
         :table-specification="state.tableSpecification"
-        type-izd="cbed"
+        :type="props.is"
         @unmount-response-list="responseList"
       />
       <div class="editor__characteristic">

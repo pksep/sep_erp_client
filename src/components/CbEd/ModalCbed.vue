@@ -70,7 +70,7 @@
         :key="state.selectedCbEd.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedCbEd"
-        type-izd="cbed"
+        :type="IzdType.cbed"
       />
       <div class="short-information__category">
         <h4 class="short-information__category-title">Характеристики</h4>
@@ -161,6 +161,7 @@ import { useSpecificationItems } from '@/extensions/items/table-specification-it
 import { onMounted, reactive, ref, watchEffect } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
+  ActionObjectTypes,
   IzdType,
   ModuleInclude,
   openInNewTab

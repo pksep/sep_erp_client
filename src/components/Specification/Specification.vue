@@ -3,7 +3,7 @@
     <h3 class="specification__heading">{{ props.title }}</h3>
     <div class="specification__btns">
       <YButton
-        v-if="props.typeIzd"
+        v-if="props.type !== IzdType.detal"
         class="specification__btns-full"
         disabled
         size="small"
@@ -16,7 +16,7 @@
         class="specification__btns-adding"
         v-if="!props.isShortInformation"
         size="small"
-        @click="state.specificationDialog = true"
+        @click="handleClickAddButton"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -27,7 +27,7 @@
     <TableSpecification
       ref="refTableSpecification"
       :table-specification="state.tableSpecification"
-      :type-izd="props.typeIzd"
+      :type="props.type"
       @click-function="(inx, id) => openFns[inx](id)"
     />
     <YDialog
@@ -106,7 +106,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { ref, reactive, watch } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
@@ -117,7 +117,7 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, IzdType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -250,6 +250,14 @@ const openDetal = (id: number): void => {
   state.parametrs.detalKey = random(1, 999);
 };
 
+const handleClickAddButton = (): void => {
+  if (props.type === IzdType.detal) {
+    createMaterial(3);
+  } else {
+    state.specificationDialog = true;
+  }
+};
+
 const openFns = [
   (id: number): void => openCbed(id),
   (id: number): void => openDetal(id),
@@ -298,6 +306,10 @@ watch(
   }
 
   gap: 10px;
+}
+
+.specification__btns-adding {
+  width: max-content;
 }
 
 .specification-dialog__wrapper {

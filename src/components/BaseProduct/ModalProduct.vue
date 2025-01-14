@@ -62,7 +62,7 @@
         :key="state.selectedProduct.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedProduct"
-        type-izd="izd"
+        :type="IzdType.product"
       />
       <div class="short-information__category">
         <h4 class="short-information__category-title">Характеристики</h4>
