@@ -22,6 +22,7 @@
           <th v-if="props.isShowKitRemnants">Комплектация по остаткам</th>
           <th>Готовность к отгрузке в %</th>
           <th>Статус</th>
+          <th>Срочность по дате</th>
           <th>Дата план. отгрузки</th>
           <th>Дата Факт. отгрузки</th>
           <th>Примечание</th>
@@ -33,7 +34,7 @@
               @unmount="keySearch"
             />
           </th>
-          <th colspan="13"></th>
+          <th colspan="14"></th>
         </tr>
       </thead>
       <tbody>
@@ -136,6 +137,18 @@
             {{ shipments.status }}
           </td>
           <td>
+            <DatePicterCustom
+              v-if="shipments.date_by_urgency"
+              @unmount="
+                data => {
+                  changeDatePicter(data, shipments.id);
+                }
+              "
+              :key="shipments.date_by_urgency"
+              :dateStart="dateToFormat(shipments.date_by_urgency)"
+            />
+          </td>
+          <td>
             {{ dateToFormat(shipments.date_shipments) }}
           </td>
 
@@ -197,6 +210,14 @@
         }
       "
     />
+    <ModalPromptMini
+      v-if="state.keyPromptModal"
+      :key="state.keyPromptModal"
+      :text="
+        'Изменить дату по срочности заказа на: ' + state.selectedData + ' ?'
+      "
+      @unmount="unmount_prompt"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -215,6 +236,8 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment, shipmentsNullOne } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import DatePicterCustom from '@/UI/DatePicter';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -226,6 +249,9 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
 });
 
 const state = reactive({
+  keyPromptModal: null,
+  selectedIdToUpdate: null,
+  selectedData: null,
   selectShipments: null,
   tr: null,
   select_tr: null,
@@ -320,6 +346,23 @@ watch(
 
 const unmount_sh_complit = () => {};
 
+const unmount_prompt = async (data: boolean): Promise<void> => {
+  state.loader = true;
+  state.keyPromptModal = null;
+  let result = false;
+  if (data) {
+    result = await shipmentsStore.fetchUpdateDateUrgency({
+      shipmentId: state.selectedIdToUpdate,
+      newDateUrgency: state.selectedData
+    });
+  }
+
+  state.loader = false;
+  result
+    ? showMessage('', 'Заказ успешно изменен')
+    : showMessage('', 'Произошла ошибка при обновлении заказа');
+};
+
 const unmount_shpment = async () => {
   emit('unmount');
   shipmentsStore.pushAddShipments(state.arrShipmentsState);
@@ -329,6 +372,12 @@ const updateClearPagination = async () => {
   state.loader = true;
   state.currentPage = 0;
   await updateData();
+};
+
+const changeDatePicter = (date: string, id: number): void => {
+  state.selectedData = date;
+  state.selectedIdToUpdate = id;
+  state.keyPromptModal = random(1, 999);
 };
 
 const keySearch = async str => {

@@ -73,8 +73,8 @@ const shipmentForIzd = state => {
       for (const ship2 in state.shipmentsList) {
         if (
           comparisonTimestamp(
-            state.shipmentsList[ship1]?.date_shipments,
-            state.shipmentsList[ship2]?.date_shipments,
+            state.shipmentsList[ship1]?.date_by_urgency,
+            state.shipmentsList[ship2]?.date_by_urgency,
             '<'
           )
         ) {

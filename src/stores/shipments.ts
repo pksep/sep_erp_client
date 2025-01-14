@@ -13,7 +13,8 @@ import {
   comparison,
   shipmentsNull,
   dateToFormat,
-  ShipmentsType
+  ChangeDateUrgencyDto,
+  ModelShipments
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -283,7 +284,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsById(obj: {
       id: number;
       light: boolean;
-    }): Promise<ShipmentsType | boolean> {
+    }): Promise<ModelShipments | boolean> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 
@@ -310,6 +311,10 @@ export const useShipmentStore = defineStore('shipments', {
       return result;
     },
 
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     /**
      * Получаемм атрибуты для задачи на отгрузку по ID
      * @param shipmentsId
@@ -358,6 +363,24 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipments(result);
       return result;
     },
+    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
+      const res = await Req(`api/shipments/urgency`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     async fetchAllShipmentsMetaloworking({ light = false }) {
       const res = await Req(`api/shipments/metaloworking/${light}`);
       if (!res.ok) return false;
@@ -437,6 +460,11 @@ export const useShipmentStore = defineStore('shipments', {
     deleteComplit(id) {
       this._shComplits = this._shComplits.filter(el => el.id !== id);
     },
+
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     filterShComplitData(range) {
       if (!this._dateSortShcomplit.length)
         this._dateSortShcomplit = this._shComplits;
@@ -452,6 +480,10 @@ export const useShipmentStore = defineStore('shipments', {
           return el;
       });
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     searchComplitSh(str) {
       if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
 

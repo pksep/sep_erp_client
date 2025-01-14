@@ -22,7 +22,8 @@
             <th>Обозначение</th>
             <th>Наименование</th>
             <th>Заказано</th>
-            <th>Срок отгрузки</th>
+            <th>Срочность по дате</th>
+            <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th>Операции</th>
             <th>Статус</th>
@@ -42,7 +43,7 @@
                 @unmount="keySearch"
               />
             </th>
-            <th colspan="13"></th>
+            <th colspan="14"></th>
           </tr>
         </thead>
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
@@ -111,6 +112,15 @@
               {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
             </td>
             <!-- Заказано -->
+            <td
+              :rowspan="
+                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
+              "
+              class="center"
+            >
+              {{ returnUrgencyDate(ass) }}
+            </td>
+            <!-- Срочность по дате -->
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -293,7 +303,8 @@ import {
   moreMinusNum,
   statusWorkings,
   returnStatus,
-  IzdType
+  IzdType,
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -451,6 +462,11 @@ const toUnmountSetOrdersAss = async work => {
 const returnFirstDate = ass => {
   return compareShipmentWorkingDate(ass);
 };
+
+const returnUrgencyDate = metall =>
+  metall?.shipment?.date_by_urgency
+    ? dateToFormat(metall?.shipment?.date_by_urgency)
+    : '-';
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
