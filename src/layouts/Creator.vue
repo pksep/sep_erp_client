@@ -464,7 +464,9 @@ onMounted(async () => {
   )?.login;
   state.loader = false;
 
-  state.obj = obj.value;
+  if (props.action !== ActionsEnum.create) {
+    state.obj = obj.value;
+  }
 
   state.tableSpecification = useSpecificationItems({
     entity: {
@@ -617,6 +619,7 @@ onMounted(async () => {
     align-self: center;
     margin-bottom: 4px;
   }
+
   .editor__specification-textarea :deep(.input-yui-kit__input) {
     border: inherit;
     border-radius: 0;

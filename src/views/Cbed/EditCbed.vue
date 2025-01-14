@@ -72,7 +72,10 @@ const updateForEdit = async () => {
   }
 };
 
-const saveCbed = async formData => await cbedStore.updateCbed(formData);
+const saveCbed = async formData =>
+  route.params.copy === 'false'
+    ? await cbedStore.updateCbed(formData)
+    : await cbedStore.createNewCbEd(formData);
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
