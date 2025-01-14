@@ -161,7 +161,6 @@ import { useSpecificationItems } from '@/extensions/items/table-specification-it
 import { onMounted, reactive, ref, watchEffect } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
-  ActionObjectTypes,
   IzdType,
   ModuleInclude,
   openInNewTab

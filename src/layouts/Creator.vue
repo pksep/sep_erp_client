@@ -120,7 +120,13 @@
         </YButton>
       </div>
     </section>
-    <ButtonSaveAndCancel @save="save" exit-path="/basedetals" />
+    <ButtonSaveAndCancel
+      @save="save"
+      exit-path="/basedetals"
+      :type="props.is"
+      :action="props.action"
+      :name="state.obj.name"
+    />
     <YDialog
       v-if="accessoryObject()"
       width="655px"
@@ -157,7 +163,6 @@
 import { onMounted, ref, reactive, computed, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import { sha256 } from 'js-sha256';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {

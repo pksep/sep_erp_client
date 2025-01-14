@@ -8,7 +8,6 @@
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
-    :state="state"
     @save="saveCbed"
     :store="cbedStore"
   />

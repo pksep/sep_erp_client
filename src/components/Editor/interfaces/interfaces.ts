@@ -1,3 +1,6 @@
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+
 export interface ICharacteristicTableProps {
   title: string;
   modelValue?: any[];
@@ -6,6 +9,9 @@ export interface ICharacteristicTableProps {
 
 export interface IButtonSaveAndCancelProps {
   exitPath: string;
+  type?: ActionObjectTypes;
+  name?: string;
+  action?: ActionsEnum;
 }
 
 interface IModalHistoryActionName {
