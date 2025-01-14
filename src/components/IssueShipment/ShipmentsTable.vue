@@ -196,7 +196,7 @@
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
       :shipment_sclad="props.shipment_sclad"
-      @unmount_sh_complit="unmount_sh_complit"
+      @unmount_sh_complit="unmountShComplit"
       @unmount_shpment="unmount_shpment"
     />
     <ModalAddWaybill
@@ -216,7 +216,7 @@
       :text="
         'Изменить дату по срочности заказа на: ' + state.selectedData + ' ?'
       "
-      @unmount="unmount_prompt"
+      @unmount="unmountPrompt"
     />
   </div>
 </template>
@@ -344,9 +344,13 @@ watch(
   }
 );
 
-const unmount_sh_complit = () => {};
+/**
+ * @fix функция не реализована. реализовать
+ * @date 14.01.2025
+ */
+const unmountShComplit = () => {};
 
-const unmount_prompt = async (data: boolean): Promise<void> => {
+const unmountPrompt = async (data: boolean): Promise<void> => {
   state.loader = true;
   state.keyPromptModal = null;
   let result = false;

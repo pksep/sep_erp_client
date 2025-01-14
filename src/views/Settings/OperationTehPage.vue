@@ -221,7 +221,11 @@ const editTO = () => {
 onMounted(async () => {
   state.loader = true;
   await operationStore.getAllTypeOperations();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false, includeRole: true });
+  await usersStore.getAllUsers({
+    light: true,
+    checked_caсhе: false,
+    includeRole: true
+  });
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 
   for (const el of state.operations) {
