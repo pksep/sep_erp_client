@@ -117,19 +117,7 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbed(result);
       return result;
     },
-    async getAllCbedDesignation() {
-      const res = await Req(`api/cbed/designation`);
-      if (!res.ok) return false;
 
-      return await res.json();
-    },
-
-    async fetchCbedAva(id) {
-      const res = await Req(`api/cbed/ava/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
-    },
     /**
      * using
      * @param {*} data
@@ -219,24 +207,7 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getOneCbEdSpetification(data) {
-      const res = await Req(
-        `api/cbed/one/spetification/${data.id}/${data.is_full}`
-      );
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      return result;
-    },
-    /**
-     *  @todo нигде не используется
-     * @date 17.05.2024
-     */
-    async fetchAllCbedOperation() {
-      const res = await Req(`api/cbed/operation`);
-      if (!res.ok) return [];
-      return await res.json();
-    },
     /**
      * 
      * @param {*} data : {
@@ -290,24 +261,6 @@ export const useCbedStore = defineStore('cbed', {
     clearCbed() {
       this._cbed = [];
     },
-    cbedToShipmentsSort(cbed) {
-      if (this._middleware_state.length == 0) {
-        this._middleware_state = this._cbed;
-        this._cbed = [];
-      }
-
-      for (const id of cbed) {
-        let check = true;
-        for (const cb_two of this._cbed) {
-          if (cb_two.id == id) check = false;
-        }
-        if (check) {
-          for (const item of this._middleware_state) {
-            if (item.id == id) this._cbed.push(item);
-          }
-        } else check = false;
-      }
-    },
     addAllCbed(cbed) {
       this._cbed = cbed;
     },
@@ -342,72 +295,11 @@ export const useCbedStore = defineStore('cbed', {
           prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
       );
     },
-    getAllCbEdByProduct(product) {
-      if (!this._middleware_state.length) this._middleware_state = this._cbed;
-
-      this._cbed = this._middleware_state;
-
-      const newCB = [];
-      for (const cb of this._cbed) {
-        for (const prod of product.cbeds) {
-          let pars = null;
-          try {
-            if (product.listCbed) pars = product.listCbed;
-          } catch (e) {
-            console.error(e);
-          }
-          if (prod.id == cb.id) {
-            const cbed_new = cb;
-            if (pars) {
-              for (const uu of pars) {
-                if (uu.id == cb.id) cbed_new['kolvo_for_product'] = uu.quantity;
-              }
-            }
-            newCB.push(cbed_new);
-          }
-        }
-      }
-      this._cbed = newCB;
-    },
     clearFilterCbedByProduct() {
       this._cbed = this._middleware_state.map(e => {
         if (e.kolvo_for_product) e.kolvo_for_product = 0;
         return e;
       });
-    },
-    changeStatusDeficitCbed(status) {
-      if (this._middleware_state.length < 1)
-        this._middleware_state = this._cbed;
-
-      this._cbed = this._middleware_state;
-      if (status == 'Все') return false;
-
-      this._cbed = this._cbed.filter(el => {
-        if (status == 'Заказано' && isShipments(el)) return el;
-        else if (status == 'Не заказано' && !isShipments(el)) return el;
-      });
-
-      function isShipments(izd) {
-        return (
-          izd.quantity + izd.production_ordered - izd.deficit_by_sclad >=
-          izd.min_remaining
-        );
-      }
-    },
-    changeDeficitCbed(props) {
-      if (this._middleware_state.length < 1)
-        this._middleware_state = this._cbed;
-
-      this._cbed = this._middleware_state;
-      if (props.status == 'Все') return false;
-
-      this._cbed = this._cbed.filter(el => {
-        if (props.status == 'Общий' && el.deficit < 0) return el;
-        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
-          return el;
-      });
-
-      this._cbed = this._cbed.sort((a, b) => a - b);
     },
     resetInKitsCbed() {
       this._cbed = this._cbed.map(el => {

@@ -27,7 +27,6 @@ export const useBuyerStore = defineStore('buyer', {
       this.setAllBuyer(result);
       return result;
     },
-
     async checkNameUniq(name: string) {
       const res = await Req(`api/buyer/name/check`, {
         method: 'post',

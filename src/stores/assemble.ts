@@ -1,18 +1,13 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import {
-  GetAllAssembleKitDto,
-  GetByTypeOperationDto
-} from '@/stores/dto/assembly/get-by-typeoperation.dto';
+import { GetAllAssembleKitDto } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
-import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   ActionObjectTypes,
   IDeepDeficitResponce,
   IzdType,
-  moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
@@ -42,13 +37,6 @@ export const useAssembleStore = defineStore('assemble', {
     getAssemblesCount: state => state._assembleCount
   },
   actions: {
-    async fetchAssemble(isBan = false) {
-      const res = await Req(`api/assemble/all/${isBan}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allAssemble(result);
-    },
     async fetchAssembleByIdLight(id: number) {
       const res = await Req(`api/assemble/light/${id}`);
       if (!res.ok) return false;
@@ -171,18 +159,7 @@ export const useAssembleStore = defineStore('assemble', {
       this.deleteAssemble(id);
       return result;
     },
-    async fetchAllAssembleTypeOperation(data: GetByTypeOperationDto) {
-      const result = await Reqi(`api/assemble/typeoperation`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (result) this.allAssembleOperation(result);
-      return result;
-    },
+
     async fetchAllAssembleTypeOperationPagination(
       data: GetAssembleByOperationPaginationDto
     ) {
@@ -242,65 +219,7 @@ export const useAssembleStore = defineStore('assemble', {
 
       this.allAssemble(result);
     },
-    /**
-     *
-     * @param {*} data : {
-     *  status: string
-     *  date_rande: { start: date, end: date }
-     *  search_str: string | null
-     *  sort_kit_count: string
-     *  responsible_user: number
-     * }
-     * @returns
-     */
 
-    /**
-     * @todo удалить. нигде не используется
-     * @date 17.05.2024
-     */
-    async countAssembleKit(
-      data = {
-        status: 'Собрано',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        search_str: null,
-        responsible_user: 0
-      }
-    ) {
-      const res = await Req(`api/assemble/count_kit/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      return result;
-    },
-    /**
-     * получает сборку с учетом фильтрации по родителю
-     */
-    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
-      const res = await Req(`api/assemble/relative`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.setFIlterAssembly();
-      this.allAssemble(result);
-      return result;
-    },
     async fetchAssembleKitByAssId(assembly_id) {
       const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`
@@ -447,58 +366,9 @@ export const useAssembleStore = defineStore('assemble', {
     deleteAssemble(id) {
       this._assembles = this._assembles.filter(ass => ass.id != id);
     },
-    allAssembleOperation(result) {
-      this._assembles = [];
-      const arr = [];
-
-      for (const r of result) {
-        r.work.tech_process = [];
-        if (r.work.cbed && r.work.cbed?.techProcesses)
-          r.work.tech_process = r.work.cbed.techProcesses;
-
-        const { description, id, ...operation } = r.operation;
-        arr.push({ ...operation, ...r.work, description, operation_id: id });
-      }
-
-      this._assembles = arr;
-    },
 
     breackFIlterAssembl() {
       if (this._filterAssembl.length) this._assembles = this._filterAssembl;
-    },
-    setFIlterAssembly() {
-      this._filterAssembl = this._assembles;
-      this.clearAssemble();
-    },
-    sortAssemply(str) {
-      if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
-      if (!str) return (this._assembles = this._filterAssembl);
-
-      this._assembles = this._filterAssembl.filter(
-        ass =>
-          ass?.cbed?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1 ||
-          ass?.cbed?.designation.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
-            -1
-      );
-    },
-    sortAssemblyType(type) {
-      if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
-      if (type === 'all') return (this._assembles = this._filterAssembl);
-
-      this._assembles = this._filterAssembl.filter(
-        ass => ass.type_izd === type
-      );
-    },
-    sortAssemblyReadiness(val) {
-      if (!this._filterAssReadiness.length)
-        this._filterAssReadiness = this._assembles;
-      if (val === 'any') return (this._assembles = this._filterAssReadiness);
-
-      this._assembles = this._filterAssReadiness.filter(ass => {
-        const actualCollected = moreMinusNum(ass?.collected - ass.kolvo_create);
-        if (val === 'yes' && actualCollected) return ass;
-        if (val === 'no' && !actualCollected) return ass;
-      });
     },
     kitUpdateResponsible(updKit) {
       for (const item of this._assembles) {

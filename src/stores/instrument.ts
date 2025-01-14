@@ -69,18 +69,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstrumentsType();
       this.addOneTInstrument(result);
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchRemoveTInstrument(id) {
-      const res = await Req(`api/instrument/${id}`, {
-        method: 'delete'
-      });
 
-      if (!res.ok) return false;
-      this.removeTInstrument(id);
-    },
     async updateTInstrument(data) {
       const res = await Req(`api/instrument/update`, {
         method: 'post',
@@ -147,19 +136,6 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.addOnePTInstrument(result);
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchRemovePTInstrument(id) {
-      const res = await Req(`api/instrument/pt/${id}`, {
-        method: 'delete'
-      });
-
-      if (!res.ok) return false;
-      this.removePTInstrument(id);
-      this.fetchAllInstrumentsType();
-    },
     async updatePTInstryment(data) {
       const res = await Req(`api/instrument/pt/update`, {
         method: 'post',
@@ -182,7 +158,6 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.getAllName(result);
     },
-
     async fetchAllInstrumentsSubtype() {
       const res = await Req(`api/instrument/pt/`);
       const result = await res.json();
@@ -248,21 +223,6 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return false;
       const result = await res.json();
       return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchGetAllDeficitInsrument() {
-      const res = await Req(`api/instrument/instrumentdeficit`);
-
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.sortInstrumentToParent(result);
-      return result;
-    },
-    sortInstrumentToParent(result) {
-      console.log(result);
     },
     pushAllNameInstrument(data) {
       this._instrument = data;
@@ -347,20 +307,6 @@ export const useInstrumentStore = defineStore('instrument', {
         pt.id == result.id ? result : pt
       );
     },
-    filterAllInstrumentNyId(id) {
-      this._InstrumentType = this._InstrumentType.filter(
-        pI => pI.id == id.type
-      );
-      this._subtypeIntstrument = this._subtypeIntstrument.filter(
-        p => p.id == id.pType
-      );
-    },
-    throwInstansInstruments() {
-      this._instansTInstrument = [];
-      this._instansPTInstrument = [];
-      this._instrument = [];
-      this._linkId = 0;
-    },
     getInstansTools(instance_type) {
       this._searchTypeInst = [];
       this._searchPTypeInst = [];
@@ -440,14 +386,6 @@ export const useInstrumentStore = defineStore('instrument', {
       this._instrument = [];
       this._InstrumentType = [];
       this._subtypeIntstrument = [];
-    },
-    filterToAttentionTools() {
-      if (this.tmpAttention.length == 0) this.tmpAttention = this._instrument;
-      else {
-        this._instrument = this.tmpAttention;
-        return (this.tmpAttention = []);
-      }
-      this._instrument = this._instrument.filter(detal => detal.attention);
     }
   }
 });

@@ -1,5 +1,4 @@
 import Req from '@/utils/req';
-import { sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useEquipmentStore = defineStore('equipment', {
@@ -46,7 +45,7 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       this.pushAllEquipmentTypePagination(result);
     },
-    async fetchEquipmentSubypePagination(data) {
+    async fetchEquipmentSubtypePagination(data) {
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -217,15 +216,6 @@ export const useEquipmentStore = defineStore('equipment', {
       this.pushAllEquipment(result);
       return result;
     },
-    /**
-     *  @todo удалить. нигде не используется
-     *  @date 18.05.2024
-     */
-    async removeFileEquipment(id) {
-      await Req(`api/equipment/file/${id}`, {
-        method: 'delete'
-      });
-    },
     async updateEquipment(data) {
       const res = await Req(`api/equipment/eq/update`, {
         method: 'post',
@@ -243,7 +233,6 @@ export const useEquipmentStore = defineStore('equipment', {
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
     },
-
     async attachFileToEquipment(data) {
       const res = await Req(
         `api/equipment/files/${data.eq_id}/${data.file_id}`
@@ -345,28 +334,6 @@ export const useEquipmentStore = defineStore('equipment', {
 
       this._equipments = this._equipments.filter(
         t => t.name.slice(0, eq.length).toLowerCase() == eq.toLowerCase()
-      );
-    },
-    filterToAttentionEq() {
-      if (this._tmpAttention.length == 0) this._tmpAttention = this._equipments;
-      else {
-        this._equipments = this._tmpAttention;
-        return (this._tmpAttention = []);
-      }
-      this._equipments = this._equipments.filter(detal => detal.attention);
-    },
-    filterEquipmentToDate() {
-      this._dateIs = sortState(this._equipments, this._dateIs);
-    },
-    filterEquipmentToMyObject(user_id) {
-      if (this._tmpResponsible.length == 0)
-        this._tmpResponsible = this._equipments;
-      else {
-        this._equipments = this._tmpResponsible;
-        return (this._tmpResponsible = []);
-      }
-      this._equipments = this._equipments.filter(
-        eq => eq.responsibleId == user_id
       );
     },
     clearCascheEquipment() {

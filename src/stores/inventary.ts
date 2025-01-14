@@ -175,28 +175,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       this.removePTInventaryMutation(id);
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchUpdatePTInventary(data) {
-      const res = await Req(`api/inventary/pt/`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
 
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.updatePTInventary(result);
-      return result;
-    },
     async fetchOneInventary(id: number) {
       const res = await Req(`api/inventary/name/${id}`);
       if (!res.ok) return false;
@@ -383,14 +362,6 @@ export const useInventaryStore = defineStore('inventary', {
       if (this._instansInventary.length == 0)
         this._instansInventary = this._inventary;
       this._inventary = inventary.filter(inv => !inv.ban);
-    },
-    filterToAttentionInventary() {
-      if (this._tmpAttention.length == 0) this._tmpAttention = this._inventary;
-      else {
-        this._inventary = this._tmpAttention;
-        return (this._tmpAttention = []);
-      }
-      this._inventary = this._inventary.filter(detal => detal.attention);
     },
     clearCascheInventary() {
       this._inventary = [];

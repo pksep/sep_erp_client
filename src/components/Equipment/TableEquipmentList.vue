@@ -21,7 +21,7 @@
       :typeId="state.typeId"
       :title="'Подтип'"
       :type="'subtypeEquipment'"
-      @paginationfunction="equipmentStore.fetchEquipmentSubypePagination"
+      @paginationfunction="equipmentStore.fetchEquipmentSubtypePagination"
       @unmount_clear_items="clearEquipmentSubtype"
       @clickItem="clickItem"
     />
