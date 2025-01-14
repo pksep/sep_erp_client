@@ -7,7 +7,11 @@
       :masks="state.masks"
     >
       <template #default="{ inputValue, inputEvents }">
-        <input :value="inputValue" v-on="inputEvents" />
+        <input
+          :disabled="props.isDisabled"
+          :value="inputValue"
+          v-on="inputEvents"
+        />
       </template>
     </DatePicker>
   </div>
@@ -17,7 +21,9 @@ import { onMounted, reactive, watch } from 'vue';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
 import { toFormatString } from '@sep-erp-server/zod-shared';
 
-const props = withDefaults(defineProps<IDatePicterProps>(), {});
+const props = withDefaults(defineProps<IDatePicterProps>(), {
+  isDisabled: false
+});
 
 const emits = defineEmits(['unmount']);
 

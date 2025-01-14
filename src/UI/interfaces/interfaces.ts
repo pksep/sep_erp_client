@@ -21,6 +21,7 @@ export interface IDatePicterProps {
   // Формат DD.MM.YYYY
   dateStart?: string;
   noFormat?: boolean;
+  isDisabled?: boolean;
 }
 
 export interface IDatePicterRangeProps {

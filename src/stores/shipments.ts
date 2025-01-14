@@ -399,6 +399,9 @@ export const useShipmentStore = defineStore('shipments', {
     clearShipments() {
       this._shipments = [];
     },
+    setAllShipments(shipments) {
+      this._shipments = shipments;
+    },
     allShipments(result) {
       if (result?.rows) {
         this._shipments = this._shipments.concat(
