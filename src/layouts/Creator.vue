@@ -248,7 +248,6 @@ const state = reactive({
     ])
   },
   idWithThisDesignation: -1,
-  hashObjet: {},
   tableSpecification: null,
 
   loader: false,
@@ -273,7 +272,7 @@ const unmountFileModal = (res): void => {
   );
 };
 
-const fileUnmount = (res: ModelDocuments): void =>
+const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
@@ -284,23 +283,10 @@ const checkDesignationUniq = async () => {
     state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.designation);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisDesignation = state.hashObjet[hash];
-  } else {
-    state.loader = true;
-    const result = props.store.checkDesignationUniq(state.obj.designation);
-    state.idWithThisDesignation = result;
-    state.hashObjet[hash] = result;
-    state.loader = false;
-  }
-  if (
-    (state.idWithThisDesignation !== Number(route.params.id) ||
-      state.isEditAndCopt) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
+  state.loader = true;
+  const result = await props.store.checkDesignationUniq(state.obj.designation);
+  state.idWithThisDesignation = result;
+  state.loader = false;
 };
 
 const openTechnologyProcess = (): any => {
@@ -380,22 +366,20 @@ const openHistoryChanges = (): void => {
 };
 
 const save = async (): Promise<void> => {
-  await checkDesignationUniq();
-  /*
   if (state.obj.name.length < 3)
     return showMessage(
       '',
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  await checkDesignationUniq();
   if (
     state.idWithThisDesignation &&
     (Number(route.params.id) !== state.idWithThisDesignation ||
-      props.action === ActionsEnum.copy)
+      props.action !== ActionsEnum.update)
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-  */
 
   state.formData = new FormData();
   state.formData.append('techProcessID', state.techProcesses?.id || null);

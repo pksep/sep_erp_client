@@ -37,6 +37,7 @@ import Loader from '@/UI/Loader.vue';
 const state = reactive({
   loader: false,
   obj: {},
+  dataMedia: [],
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
