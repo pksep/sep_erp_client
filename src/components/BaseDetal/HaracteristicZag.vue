@@ -390,13 +390,25 @@ const validateInputValue = (event: Event, key: string): void => {
   }
 
   const regex = /^\d+(\.\d*)?$/;
-
-  if (regex.test(inputValue)) {
-    state.workpiece_characterization[key] = Number(inputValue);
-    target.value = inputValue;
-  } else {
+  if (!regex.test(inputValue)) {
     target.value = `${state.workpiece_characterization[key]}`;
+    return;
   }
+
+  const [integerPart, fractionalPart = ''] = inputValue.split('.');
+
+  if (integerPart.length > 10) {
+    target.value = `${state.workpiece_characterization[key]}`;
+    return showMessage('', 'Целая часть не может быть длиннее 10 цифр', 'w');
+  }
+
+  if (fractionalPart.length > 7) {
+    target.value = `${state.workpiece_characterization[key]}`;
+    return showMessage('', 'Дробная часть не может быть длиннее 7 цифр', 'w');
+  }
+
+  state.workpiece_characterization[key] = inputValue;
+  target.value = inputValue;
 };
 const calcParametr = material => {
   if (!material) {
