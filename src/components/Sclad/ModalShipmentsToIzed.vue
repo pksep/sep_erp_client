@@ -150,7 +150,6 @@ const state = reactive({
   shipmentsId: null,
   stockOrders: [],
   shipmentsList: [],
-
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
