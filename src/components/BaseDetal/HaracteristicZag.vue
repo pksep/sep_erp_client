@@ -395,7 +395,8 @@ const validateInputValue = (event: Event, key: string): void => {
     return;
   }
 
-  const [integerPart, fractionalPart = ''] = inputValue.split('.');
+  // eslint-disable-next-line prefer-const
+  let [integerPart, fractionalPart = ''] = inputValue.split('.');
 
   if (integerPart.length > 10) {
     target.value = `${state.workpiece_characterization[key]}`;
@@ -403,8 +404,8 @@ const validateInputValue = (event: Event, key: string): void => {
   }
 
   if (fractionalPart.length > 7) {
-    target.value = `${state.workpiece_characterization[key]}`;
-    return showMessage('', 'Дробная часть не может быть длиннее 7 цифр', 'w');
+    fractionalPart = fractionalPart.slice(0, 7);
+    inputValue = [integerPart, fractionalPart].join('.');
   }
 
   state.workpiece_characterization[key] = inputValue;
