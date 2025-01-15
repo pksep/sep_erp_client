@@ -492,15 +492,8 @@ const selectAllItem = async () => {
   }
 };
 
-const returnFirstDate = (shipment: ModelShipments, key: string): string => {
-  if (!shipment) return '-';
-
-  if (shipment?.[key]) {
-    return dateToFormat(shipment?.[key]);
-  } else {
-    return '-';
-  }
-};
+const returnFirstDate = (shipment: ModelShipments, key: string): string =>
+  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
 
 const getTimming = (param, kol = 1) => {
   if (!param) return 0;

@@ -374,15 +374,8 @@ const unmount_start_production = data => {
   });
 };
 
-const returnFirstDate = (shipment: ModelShipments, key: string): string => {
-  if (!shipment) return '-';
-
-  if (shipment?.[key]) {
-    return dateToFormat(shipment?.[key]);
-  } else {
-    return '-';
-  }
-};
+const returnFirstDate = (shipment: ModelShipments, key: string): string =>
+  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
 
 const keySearch = async (str: string) => {
   clearPaginationData();

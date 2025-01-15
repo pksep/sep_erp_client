@@ -415,15 +415,8 @@ const normTimeOperation = () => {
   state.normTimeOperationKey = random(1, 999);
 };
 
-const returnFirstDate = (shipment: ModelShipments, key: string): string => {
-  if (!shipment) return '-';
-
-  if (shipment?.[key]) {
-    return dateToFormat(shipment?.[key]);
-  } else {
-    return '-';
-  }
-};
+const returnFirstDate = (shipment: ModelShipments, key: string): string =>
+  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
 
 const returnShipmentsDateModal = async izd => {
   if (!izd?.id) return false;
