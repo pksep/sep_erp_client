@@ -4,7 +4,8 @@
       <thead>
         <tr>
           <th>Артикул изделия</th>
-          <th>Планируемая дата отгрузки</th>
+          <th>Дата по срочности</th>
+          <th>Дата план. отгрузки</th>
           <th>Статус</th>
           <th>Покупатель</th>
         </tr>
@@ -14,6 +15,9 @@
         <tr class="td-row">
           <td>
             {{ state.entity?.product?.articl }}
+          </td>
+          <td>
+            {{ dateToFormat(state.entity?.date_by_urgency) }}
           </td>
           <td>
             {{ dateToFormat(state.entity?.date_shipments) }}

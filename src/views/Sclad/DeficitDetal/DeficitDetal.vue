@@ -635,11 +635,6 @@ th {
   font-size: 11px;
 }
 
-.min_width-100 {
-  width: 100px;
-  word-break: normal;
-}
-
 .defdet_table {
   overflow: scroll;
   width: 100%;
@@ -654,9 +649,15 @@ th {
   overflow: scroll;
 }
 
+.min_width-100 {
+  width: 100px;
+  overflow: hidden;
+  word-break: normal;
+}
+
 .min_width-120 {
-  word-break: auto;
-  hyphens: auto;
+  word-break: normal;
+  overflow: hidden;
   width: 120px;
 }
 </style>

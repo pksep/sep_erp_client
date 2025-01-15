@@ -582,7 +582,7 @@ th {
 }
 
 .min_width-120 {
-  word-break: auto;
+  word-break: normal;
   hyphens: auto;
   width: 120px;
 }

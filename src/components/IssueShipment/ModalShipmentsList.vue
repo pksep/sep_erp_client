@@ -70,7 +70,7 @@ const closeModal = () => {
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
-  width: 40%;
+  width: 70%;
 }
 .left-block-modal {
   width: 60%;
@@ -88,7 +88,7 @@ const closeModal = () => {
     width: 1%;
   }
   to {
-    width: 40%;
+    width: 45%;
   }
 }
 @keyframes width-right {

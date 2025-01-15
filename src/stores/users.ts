@@ -79,13 +79,15 @@ export const useUsersStore = defineStore('users', {
      * }
      * @returns users[]
      */
-    async getAllUsers(data = { light: false, checked_caсhе: false, includeRole: false }) {
+    async getAllUsers(
+      data = { light: false, checked_caсhе: false, includeRole: false }
+    ) {
       // Если пользователи уже есть - возвращаем созраненный результат
       const { light, checked_caсhе, includeRole } = data;
       if (checked_caсhе && this._users.length) return this._users;
 
-      const res = await Req(`api/users/data/${light}`,{
-        query : includeRole ? {include_role: true} : null
+      const res = await Req(`api/users/data/${light}`, {
+        query: includeRole ? { include_role: true } : null
       });
       if (!res.ok) return false;
 

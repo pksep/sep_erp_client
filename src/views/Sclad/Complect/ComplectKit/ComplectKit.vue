@@ -710,7 +710,11 @@ onMounted(async () => {
   state.currentPage = 1;
   await updateData();
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({
+    light: true,
+    checked_caсhе: false,
+    includeRole: false
+  });
 
   state.loader = false;
   scrollRef.value = document.querySelector('.table-scroll__listener');

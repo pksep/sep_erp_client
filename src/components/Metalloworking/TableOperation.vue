@@ -61,8 +61,18 @@
                 @change="thToggleShow('th5')"
               />
             </th>
+            <th id="th28">
+              Дата по срочности
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th28')"
+                @change="thToggleShow('th28')"
+              />
+            </th>
             <th id="th6">
-              Срок отгрузки
+              Дата план. отгрузки
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -342,7 +352,11 @@
             <td id="th5" class="center">
               {{ moreMinusNum(metal.kolvo_shipments - metal.kolvo_create) }}
             </td>
-            <!--  Срок отгрузки  -->
+            <!--  Дата по срочности  -->
+            <td id="th28" class="center">
+              {{ returnDateByUrgency(metal) }}
+            </td>
+            <!--  Дата план. отгрузки  -->
             <td id="th6" class="center">
               {{ returnDateShipments(metal) }}
             </td>
@@ -546,6 +560,7 @@ import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
+  dateToFormat,
   moreMinusNum,
   OperationTime,
   workingForMarks
@@ -755,6 +770,11 @@ const returnDateShipments = metall => {
   return compareShipmentWorkingDate(metall);
 };
 
+const returnDateByUrgency = (metall): string =>
+  metall?.shipment?.date_by_urgency
+    ? dateToFormat(metall.shipment.date_by_urgency)
+    : '-';
+
 const openDetal = detal => {
   if (!detal?.id) return showMessage('', 'Нет детали!', 'w');
 
@@ -932,7 +952,11 @@ onMounted(async () => {
 
 onUnmounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({
+    light: true,
+    checked_caсhе: false,
+    includeRole: false
+  });
   metalWorkingStore.clearMetallworking();
   state.loader = false;
 });

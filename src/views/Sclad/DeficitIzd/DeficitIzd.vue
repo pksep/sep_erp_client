@@ -127,12 +127,10 @@
               </td>
               <td class="center">
                 {{ returnFirstDate(product?.shipment, 'date_by_urgency') }}
-                1
               </td>
               <!-- Срочность по дате -->
               <td class="center">
                 {{ returnFirstDate(product?.shipment, 'date_shipments') }}
-                2
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(product)">
@@ -566,7 +564,7 @@ td {
 }
 
 .min_width-120 {
-  word-break: auto;
+  word-break: normal;
   hyphens: auto;
   width: 120px;
 }

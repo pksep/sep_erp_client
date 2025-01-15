@@ -628,12 +628,17 @@ onUnmounted(() => {
 
 <style scoped>
 .table-scroll__listener {
-  overflow-y: scroll;
+  overflow: scroll;
+  width: 100%;
   max-height: 700px;
 }
 .fixed_table_85 {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+.table_block {
+  display: flex;
+  position: relative;
 }
 </style>
