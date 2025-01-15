@@ -129,7 +129,7 @@
             >
               {{ returnFirstDate(ass) }}
             </td>
-            <!-- Срок отгрузки-->
+            <!-- Дата план. отгрузки-->
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
