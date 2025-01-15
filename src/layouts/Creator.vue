@@ -446,16 +446,16 @@ watch(
 );
 
 onMounted(async () => {
+  if (props.action !== ActionsEnum.create) {
+    state.obj = obj.value;
+  }
+
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;
   state.loader = false;
-
-  if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
-  }
 
   state.tableSpecification = useSpecificationItems({
     entity: {
