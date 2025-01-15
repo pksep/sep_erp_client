@@ -98,6 +98,7 @@ onMounted(async () => {
 }
 
 :deep(.base-modal__section__tables) {
+  display: grid;
   grid-template-columns: initial;
 }
 </style>

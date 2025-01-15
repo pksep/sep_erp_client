@@ -76,12 +76,13 @@ const saveCbed = () => emits('save');
 <style>
 .editor-buttons {
   display: grid;
-  grid-auto-flow: column;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding-right: 25px;
   align-content: center;
   width: calc(100vw - 265px);
   height: 80px;
   background: var(--white);
-  box-shadow: 0px 0px 22px 0px #00000012;
+  box-shadow: 0 0 22px 0 #00000012;
   position: fixed;
   bottom: 20px;
   right: 20px;
@@ -90,7 +91,7 @@ const saveCbed = () => emits('save');
 
 .editor-button__center {
   display: grid;
-  gap: 20px;
+  gap: 15px;
   grid-auto-flow: column;
   grid-column-start: 2;
   justify-self: center;

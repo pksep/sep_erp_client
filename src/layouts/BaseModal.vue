@@ -167,11 +167,7 @@ onBeforeMount(async () => {
 }
 
 .base-modal__section__tables {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(calc(1 / 3 * 100vw - 60px), 0.1fr)
-  );
+  display: flex;
   column-gap: 20px;
   & :deep(.data-items) {
     --primary: #f8f9fd;
