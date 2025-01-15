@@ -148,6 +148,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.left-div-bfp{
+  width: 48vw;
+}
+
 .delete_span {
   padding-top: 2px;
 }
