@@ -35,11 +35,19 @@
             </td>
             <td class="table-yui-kit__td" width="25%">
               <template v-if="har.znach?.showModal">
+                <span
+                  v-if="har.znach.name"
+                  class="characteristic__table-span"
+                  @click="har.znach.openInformationModal"
+                >
+                  {{ har.znach.name }}
+                </span>
                 <YButton
+                  v-else
                   type="secondary"
                   size="small"
                   class="characteristic__table-td__button"
-                  @click="har.znach.modalFn"
+                  @click="har.znach.openChooseModal"
                 >
                   Задать
                 </YButton>
@@ -50,6 +58,16 @@
             </td>
             <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
               <YButton
+                v-if="har.znach?.name"
+                size="small"
+                class="characteristic__button-choose-modal"
+                type="ghost"
+                @click="har.znach?.openChooseModal"
+              >
+                <YIcon name="reset" />
+              </YButton>
+              <YButton
+                v-else
                 type="ghost"
                 @click="removeCharacteristic(inx)"
                 size="small"
@@ -198,5 +216,15 @@ table.table-yui-kit td.table-yui-kit__td {
 .characteristic__table-td__button {
   width: 100%;
   justify-content: center;
+}
+span.characteristic__table-span {
+  color: var(--text-blue);
+  text-decoration: underline;
+}
+
+.characteristic__button-choose-modal {
+  & .icon-yui-kit {
+    --color: var(--blue1);
+  }
 }
 </style>

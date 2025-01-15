@@ -17,19 +17,26 @@
     @respons-material="unmountMaterial"
     :instan-material="1"
     get-one-material
-    :list-material="state.obj.list.material"
+    :list-material="state.listMaterial"
+  />
+  <ModalMaterialInformation
+    v-if="state.material.showInformation"
+    :key="state.material.keyInformation"
+    :id="state.material.id"
   />
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
@@ -42,7 +49,9 @@ const state = reactive({
   material: {
     id: null,
     show: false,
-    key: random(1, 100)
+    key: random(1, 100),
+    showInformation: false,
+    keyInformation: random(1, 100)
   },
   zag: {
     general: null,
@@ -56,7 +65,20 @@ const detalStore = useDetalStore();
 
 const unmountMaterial = (mat): void => {
   state.material.show = false;
-  state.zag.general = mat;
+  if (state.listMaterial) {
+  } else {
+    if (state.zag.zam) {
+        state.zag.general = {...mat[0], instance_type: 1};
+    } else {
+        state.zag.zam = {...mat[0], instance_type: 1};
+    }
+  }
+};
+
+const chooseModal = (zag): void => {
+  state.material.show = true;
+  state.material.key = random(1, 100);
+  state.listMaterial = zag && [zag];
 };
 
 const updateForEditDetal = async () => {
@@ -95,83 +117,31 @@ const updateForEditDetal = async () => {
     if (state.getOneSelectDetal.mat_zag_zam == item.id) state.zag.zam = item;
   });
 
-  const workpieceCharacterization = [
-    {
-      name: 'Материал заготовки',
-      ez: 'шт',
-      znach: {
+  const workpieceCharacterization = useWorkpieceCharacterizationItems({
+    state: state.getOneSelectDetal,
+    znach: [
+      {
         showModal: true,
         name: state.zag.general?.name,
-        modalFn: () => {
-          state.material.show = true;
-          state.material.key = random(1, 100);
+        openChooseModal: () => chooseModal(state.zag.general),
+        openInformationModal: () => {
+          state.material.showInformation = true;
+          state.material.keyInformation = random(1, 100);
+          state.material.id = state.zag.general.id;
         }
-      }
-    },
-    {
-      name: 'Материал заготовки(Заменитель)',
-      ez: 'шт',
-      znach: {
+      },
+      {
         showModal: true,
         name: state.zag.zam?.name,
-        modalFn: () => {
-          state.material.show = true;
-          state.material.key = random(1, 100);
+        openChooseModal: () => chooseModal(state.zag.zam),
+        openInformationModal: () => {
+          state.material.showInformation = true;
+          state.material.showKey = random(1, 100);
+          state.material.id = state.zag.zam.id;
         }
       }
-    },
-    {
-      name: 'Длина (Д)',
-      ez: 'мм',
-      znach: state.getOneSelectDetal.workpiece_characterization.length
-    },
-    {
-      name: 'Ширина (Ш)',
-      ez: 'мм',
-      znach: state.getOneSelectDetal.workpiece_characterization.width
-    },
-    {
-      name: 'Высота (В)',
-      ez: 'мм',
-      znach: state.getOneSelectDetal.workpiece_characterization.height
-    },
-    {
-      name: 'Толщина стенки (ТС)',
-      ez: 'мм',
-      znach: state.getOneSelectDetal.workpiece_characterization.wallThickness
-    },
-    {
-      name: 'Диаметр (НД)',
-      ez: 'мм',
-      znach: state.getOneSelectDetal.workpiece_characterization.outsideDiameter
-    },
-    {
-      name: 'Толщина (Т)',
-      ez: 'мм',
-      znach: state.getOneSelectDetal.workpiece_characterization.thickness
-    },
-    {
-      name: 'Площадь сечения (ПС)',
-      ez: 'м.кв',
-      znach:
-        state.getOneSelectDetal.workpiece_characterization.areaCrossSectional
-    },
-    {
-      name: 'Плотность (П)',
-      ez: 'кг/м.куб',
-      znach: state.getOneSelectDetal.workpiece_characterization.density
-    },
-    {
-      name: 'Расчетная масса заготовки',
-      ez: 'кг',
-      znach: state.getOneSelectDetal.workpiece_characterization.mass
-    },
-    {
-      name: 'Отходы',
-      ez: 'кг',
-      znach: state.getOneSelectDetal.workpiece_characterization.trash
-    }
-  ];
+    ]
+  });
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectDetal.documents;
@@ -204,6 +174,16 @@ const saveDetal = async (formData: FormData): Promise<void> =>{
     }, 1000);
   }
 }
+
+watch([() => state.zag.zam, () => state.zag.general], () => {
+  if (state.zag.general)
+    state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name
+    state.listMaterial = [state.zag.general]
+  if (state.zag.zam) {
+    state.obj.workpieceCharacterization[1].znach.name = state.zag.zam.name
+    state.listMaterial = [state.zag.zam]
+  }
+});
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();

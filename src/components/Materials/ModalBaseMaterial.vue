@@ -62,6 +62,7 @@ const getListMaterial = (): Array =>
 onMounted(async () => {
   if (props.listMaterial) {
     for (const item of props.listMaterial) {
+          console.log(item)
       if (item.entries) {
         for (const el of item.entries) {
           if (item.instan == 2) {
@@ -75,9 +76,9 @@ onMounted(async () => {
           id: item?.id,
           light: true
         });
-        if (item.instan == 2) {
+        if (item.instance_type == 2) {
           state.pokDetList.push(item);
-        } else if (item.instan == 3) {
+        } else if (item.instance_type == 3 || item.instance_type == 1) {
           state.materialList.push(item);
         }
       }
