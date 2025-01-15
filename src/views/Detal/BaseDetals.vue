@@ -91,7 +91,6 @@
     :id="state.parametrs_product"
     :key="state.productModalKey"
   />
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -155,7 +154,6 @@ const state = reactive({
   detalOperation: [],
   oneProductListCbed: [],
   oneProductListDetal: [],
-  loader: false,
   isDisabled: true,
 
   filterParams: {

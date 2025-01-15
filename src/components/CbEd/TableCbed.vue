@@ -1,6 +1,5 @@
 <template>
   <div>
-    <Loader v-if="state.loader" />
     <BasePaginationTable
       ref="basePaginationTable"
       title="Сборочная единица (Тип СБ)"
@@ -68,7 +67,6 @@ const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const basePaginationTable = ref(null);
 
 const state = reactive({
-  loader: false,
   withOperationsCbedCount: [],
   allCbed: computed(() => cbedStore.allCbed),
   unmountPaginationData: null
@@ -101,9 +99,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 };
 
 onMounted(async () => {
-  state.loader = true;
   state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
-  state.loader = false;
 });
 </script>
 
