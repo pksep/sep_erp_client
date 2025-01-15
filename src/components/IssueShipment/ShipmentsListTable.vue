@@ -34,7 +34,7 @@
               <tr>
                 <th><unicon name="check" fill="royalblue" /></th>
                 <th>Заказ покупателя из задач на отгрузку</th>
-                <th>Дата отгрузки покупателю</th>
+                <th>Дата план. отгрузки</th>
                 <th v-if="props.showProductName">Наименование Изделия</th>
                 <th v-if="props.showBuyerName">Наименование Покупателя</th>
               </tr>

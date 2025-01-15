@@ -136,7 +136,7 @@
           >
             {{ shipments.status }}
           </td>
-          <td @click.stop @dblclick.stop>
+          <td @click.stop @dblclick.stop v-if="!props.isSclad">
             <DatePicterCustom
               v-if="shipments.date_by_urgency"
               :is-disabled="true"
@@ -152,6 +152,13 @@
               :key="shipments.date_by_urgency"
               :dateStart="dateToFormat(shipments.date_by_urgency)"
             />
+          </td>
+          <td v-else>
+            {{
+              shipments?.date_by_urgency
+                ? dateToFormat(shipments.date_by_urgency)
+                : '-'
+            }}
           </td>
           <td>
             {{ dateToFormat(shipments.date_shipments) }}
@@ -255,7 +262,8 @@ const assembleStore = useAssembleStore();
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
-  buyer_id: 0
+  buyer_id: 0,
+  isSclad: false
 });
 
 const state = reactive({
