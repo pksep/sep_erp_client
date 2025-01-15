@@ -126,11 +126,13 @@
                 {{ product.name }}
               </td>
               <td class="center">
-                {{ returnFirstDate(product?.shipments, 'date_by_urgency') }}
+                {{ returnFirstDate(product?.shipment, 'date_by_urgency') }}
+                1
               </td>
               <!-- Срочность по дате -->
               <td class="center">
-                {{ returnFirstDate(product?.shipments, 'date_shipments') }}
+                {{ returnFirstDate(product?.shipment, 'date_shipments') }}
+                2
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(product)">
@@ -265,7 +267,14 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  watch,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  nextTick
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
@@ -319,11 +328,11 @@ const state = reactive({
     enumDeficit.common,
     enumDeficit.customerOrders
   ],
-
   parametrsProduct: null,
   productModalKey: random(1, 999),
   allProduct: computed(() => productStore.allProduct),
   allProductsCount: computed(() => productStore.allProductsCount),
+
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -336,22 +345,25 @@ const state = reactive({
 
 watch(
   () => state.selectEnumStatus,
-  async () => {
-    clearPaginationData();
-    productStore.clearProduct();
-    await updateData();
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+      clearPaginationData();
+      productStore.clearProduct();
+      await updateData();
+    }
   }
 );
 
 watch(
   () => state.selectEnumDeficit,
-  async () => {
-    clearPaginationData();
-    productStore.clearProduct();
-    await updateData();
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+      clearPaginationData();
+      productStore.clearProduct();
+      await updateData();
+    }
   }
 );
-
 // Меняем параметры с учетом заказа
 const unmount_start_production = data => {
   if (!data) return;
@@ -403,22 +415,8 @@ const normTimeOperation = () => {
   state.normTimeOperationKey = random(1, 999);
 };
 
-const returnFirstDate = (
-  shipments: Array<ModelShipments>,
-  key: string
-): string => {
-  if (!shipments?.length) return '-';
-  const sortedShipments = shipments.sort((a, b) => {
-    const firstDate = new Date(a?.[key]);
-    const secondDate = new Date(b?.[key]);
-    return firstDate.getTime() - secondDate.getTime();
-  });
-  if (sortedShipments[0]?.[key]) {
-    return dateToFormat(sortedShipments[0]?.[key]);
-  } else {
-    return '-';
-  }
-};
+const returnFirstDate = (shipment: ModelShipments, key: string): string =>
+  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
 
 const returnShipmentsDateModal = async izd => {
   if (!izd?.id) return false;
@@ -495,6 +493,7 @@ const updateData = async () => {
     isAll: state.isAll,
     searchString: state.searchString
   });
+  await nextTick();
   state.loader = false;
 };
 
@@ -521,8 +520,8 @@ const paginationFetch = async () => {
   }
 };
 
-const callPagination = event => {
-  handleScroll({
+const callPagination = async event => {
+  await handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.allProductsCount,
@@ -535,14 +534,14 @@ const callPagination = event => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  productStore.resetState();
+  productStore.clearProduct();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  productStore.resetState();
+  productStore.clearProduct();
 });
 </script>
 <style scoped>
