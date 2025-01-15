@@ -192,10 +192,18 @@ const updateForEditDetal = async () => {
   state.obj.parametrsTitle = 'Параметры детали';
 };
 
-const saveDetal = async formData =>
-  route.params.copy === 'false'
-    ? await detalStore.fetchUpdateDetal(formData)
-    : await detalStore.createNewDetal(formData);
+const saveDetal = async (formData: FormData): Promise<void> =>{
+  if(route.params.copy === 'false'){
+    await detalStore.fetchUpdateDetal(formData)
+  } else {
+    const res = await detalStore.createNewDetal(formData);
+    setTimeout(() => {
+      router.push({
+        path: `/detal/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
+}
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();

@@ -17,7 +17,7 @@ import { useRouter } from 'vue-router';
 const detalStore = useDetalStore();
 const router = useRouter();
 
-const saveDetal = async formData => {
+const saveDetal = async (formData: FormData): Promise<void> => {
   const res = await detalStore.createNewDetal(formData);
 
   setTimeout(() => {

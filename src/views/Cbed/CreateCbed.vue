@@ -18,7 +18,7 @@ import { useRouter } from 'vue-router';
 const cbedStore = useCbedStore();
 const router = useRouter();
 
-const saveCbed = async formData => {
+const saveCbed = async (formData: FormData): Promise<void> => {
   const res = await cbedStore.createNewCbEd(formData);
 
   setTimeout(() => {
