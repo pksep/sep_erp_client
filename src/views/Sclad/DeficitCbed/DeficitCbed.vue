@@ -127,11 +127,11 @@
                 {{ cbed.name }}
               </td>
               <td class="center">
-                {{ returnFirstDate(cbed?.shipments, 'date_by_urgency') }}
+                {{ returnFirstDate(cbed?.shipment, 'date_by_urgency') }}
               </td>
               <!-- Срочность по дате -->
               <td class="center">
-                {{ returnFirstDate(cbed?.shipments, 'date_shipments') }}
+                {{ returnFirstDate(cbed?.shipment, 'date_shipments') }}
               </td>
               <!-- Дата план. отгрузки -->
               <td class="center" @click="returnShipmentsDateModal(cbed)">
@@ -374,18 +374,11 @@ const unmount_start_production = data => {
   });
 };
 
-const returnFirstDate = (
-  shipments: Array<ModelShipments>,
-  key: string
-): string => {
-  if (!shipments?.length) return '-';
-  const sortedShipments = shipments.sort((a, b) => {
-    const firstDate = new Date(a?.[key]);
-    const secondDate = new Date(b?.[key]);
-    return firstDate.getTime() - secondDate.getTime();
-  });
-  if (sortedShipments[0]?.[key]) {
-    return dateToFormat(sortedShipments[0]?.[key]);
+const returnFirstDate = (shipment: ModelShipments, key: string): string => {
+  if (!shipment) return '-';
+
+  if (shipment?.[key]) {
+    return dateToFormat(shipment?.[key]);
   } else {
     return '-';
   }

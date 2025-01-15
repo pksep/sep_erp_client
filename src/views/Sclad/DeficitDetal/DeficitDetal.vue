@@ -138,11 +138,11 @@
                   {{ detal.name }}
                 </td>
                 <td class="center">
-                  {{ returnFirstDate(detal.shipments, 'date_by_urgency') }}
+                  {{ returnFirstDate(detal.shipment, 'date_by_urgency') }}
                 </td>
                 <!-- Срочность по дате -->
                 <td class="center">
-                  {{ returnFirstDate(detal.shipments, 'date_shipments') }}
+                  {{ returnFirstDate(detal.shipment, 'date_shipments') }}
                 </td>
                 <td class="center" @click="returnShipmentsDateModal(detal)">
                   <img
@@ -492,18 +492,11 @@ const selectAllItem = async () => {
   }
 };
 
-const returnFirstDate = (
-  shipments: Array<ModelShipments>,
-  key: string
-): string => {
-  if (!shipments?.length) return '-';
-  const sortedShipments = shipments.sort((a, b) => {
-    const firstDate = new Date(a?.[key]);
-    const secondDate = new Date(b?.[key]);
-    return firstDate.getTime() - secondDate.getTime();
-  });
-  if (sortedShipments[0]?.[key]) {
-    return dateToFormat(sortedShipments[0]?.[key]);
+const returnFirstDate = (shipment: ModelShipments, key: string): string => {
+  if (!shipment) return '-';
+
+  if (shipment?.[key]) {
+    return dateToFormat(shipment?.[key]);
   } else {
     return '-';
   }
