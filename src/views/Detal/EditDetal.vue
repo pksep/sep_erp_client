@@ -3,7 +3,7 @@
   <Creator
     v-else
     v-model="state.obj"
-    title="Редактирование детали"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`"
     :is="ActionObjectTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
