@@ -8,7 +8,7 @@
           <th>Обозначение</th>
           <th>Наименование</th>
           <th v-if="props.workingType === 'ass'">Тип</th>
-          <th>Срочность по дате</th>
+          <th>Дата по срочности</th>
           <th>Дата план. отгрузки</th>
           <th>Заказано</th>
           <th :colspan="getMaxLengthOperation">Операции</th>

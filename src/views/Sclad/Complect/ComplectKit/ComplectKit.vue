@@ -57,7 +57,7 @@
               <th rowspan="3">Обозначение</th>
               <th rowspan="3">Наименование</th>
               <th rowspan="3">Заказано</th>
-              <th rowspan="3">Срочность по дате</th>
+              <th rowspan="3">Дата по срочности</th>
               <th rowspan="3">Дата план. отгрузки</th>
               <th colspan="17">Наборы</th>
             </tr>
@@ -144,7 +144,7 @@
               <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ returnFirstDate(ass, 'date_by_urgency') }}
               </td>
-              <!-- Срочность по дате -->
+              <!-- Дата по срочности -->
               <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ returnFirstDate(ass, 'date_shipments') }}
               </td>

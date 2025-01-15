@@ -78,7 +78,7 @@
               <th>Обозначение</th>
               <th>Артикул</th>
               <th>Наименование</th>
-              <th>Срочность по дате</th>
+              <th>Дата по срочности</th>
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
             </tr>
@@ -128,7 +128,7 @@
               <td class="center">
                 {{ returnFirstDate(product?.shipment, 'date_by_urgency') }}
               </td>
-              <!-- Срочность по дате -->
+              <!-- Дата по срочности -->
               <td class="center">
                 {{ returnFirstDate(product?.shipment, 'date_shipments') }}
               </td>

@@ -22,7 +22,7 @@
             <th>Обозначение</th>
             <th>Наименование</th>
             <th>Заказано</th>
-            <th>Срочность по дате</th>
+            <th>Дата по срочности</th>
             <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th>Операции</th>
@@ -120,7 +120,7 @@
             >
               {{ returnUrgencyDate(ass) }}
             </td>
-            <!-- Срочность по дате -->
+            <!-- Дата по срочности -->
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
