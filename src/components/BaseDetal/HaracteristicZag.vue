@@ -247,6 +247,7 @@
             <input
               style="width: 100px"
               class="inputs-small center"
+              :disabled="true"
               @input="
                 event => {
                   validateInputValue(event, 'mass');
@@ -268,6 +269,7 @@
                   validateInputValue(event, 'trash');
                 }
               "
+              :disabled="true"
               :value="state.workpiece_characterization['trash']"
             />
           </td>
@@ -388,13 +390,26 @@ const validateInputValue = (event: Event, key: string): void => {
   }
 
   const regex = /^\d+(\.\d*)?$/;
-
-  if (regex.test(inputValue)) {
-    state.workpiece_characterization[key] = Number(inputValue);
-    target.value = inputValue;
-  } else {
+  if (!regex.test(inputValue)) {
     target.value = `${state.workpiece_characterization[key]}`;
+    return;
   }
+
+  // eslint-disable-next-line prefer-const
+  let [integerPart, fractionalPart = ''] = inputValue.split('.');
+
+  if (integerPart.length > 10) {
+    target.value = `${state.workpiece_characterization[key]}`;
+    return showMessage('', 'Целая часть не может быть длиннее 10 цифр', 'w');
+  }
+
+  if (fractionalPart.length > 7) {
+    fractionalPart = fractionalPart.slice(0, 7);
+    inputValue = [integerPart, fractionalPart].join('.');
+  }
+
+  state.workpiece_characterization[key] = inputValue;
+  target.value = inputValue;
 };
 const calcParametr = material => {
   if (!material) {

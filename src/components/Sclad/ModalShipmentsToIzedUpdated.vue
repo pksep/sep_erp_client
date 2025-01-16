@@ -90,8 +90,7 @@ const state = reactive({
   loader: true,
   izdels: null
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
-  useShipmentsForIzd(state);
+const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
 const openShipments = id => {
   state.keyModalShipments = random(1, 999);
@@ -126,7 +125,6 @@ const computedShipments = async () => {
       return { ...shipment };
     }) || [];
 
-  counAllKolvoIzd({ izd: state.izdels, type: props.type });
   sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
   if (!state.shipmentsArr.length) return destroyModalF('unmount', []);
   state.loader = false;

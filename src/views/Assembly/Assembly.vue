@@ -107,6 +107,16 @@
                   @change="thToggleShow('th6')"
                 />
               </th>
+              <th id="th16">
+                Дата по срочности
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th16')"
+                  @change="thToggleShow('th16')"
+                />
+              </th>
               <th id="th7">
                 Дата план. отгрузки
                 <input
@@ -233,6 +243,10 @@
                 }}
               </td>
               <!-- Заказано -->
+              <td id="th16" class="center">
+                {{ returnUrgencyDate(assemble) }}
+              </td>
+              <!-- Дата по срочности -->
               <td class="center" id="th7">
                 {{ returnFirstDate(assemble) }}
               </td>
@@ -392,7 +406,11 @@ import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum, statusWorkings } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  moreMinusNum,
+  statusWorkings
+} from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -698,6 +716,11 @@ const exportToExcel = async () => {
 const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
   return moreMinusNum(submitted - kolvo_create);
 };
+
+const returnUrgencyDate = assembly =>
+  assembly?.shipment?.date_by_urgency
+    ? dateToFormat(assembly?.shipment?.date_by_urgency)
+    : '-';
 
 const toSetOrders = async shipments => {
   state.loader = true;

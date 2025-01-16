@@ -55,11 +55,8 @@ const shipmentForIzd = state => {
         izd.izd,
         izd.type
       );
-      if (state.shipmentsList[item].status !== 'Отгружено') {
-        state.allKolvo +=
-          state.shipmentsList[item].kolvoIzd || state.shipmentsList[item].kol;
-      }
     }
+    state.allKolvo = izd?.izd?.shipments_kolvo || 0;
   };
 
   const sortedShipmentsAndWorkings = (
@@ -73,8 +70,8 @@ const shipmentForIzd = state => {
       for (const ship2 in state.shipmentsList) {
         if (
           comparisonTimestamp(
-            state.shipmentsList[ship1]?.date_shipments,
-            state.shipmentsList[ship2]?.date_shipments,
+            state.shipmentsList[ship1]?.date_by_urgency,
+            state.shipmentsList[ship2]?.date_by_urgency,
             '<'
           )
         ) {

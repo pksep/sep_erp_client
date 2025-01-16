@@ -8,6 +8,7 @@
           <th>Обозначение</th>
           <th>Наименование</th>
           <th v-if="props.workingType === 'ass'">Тип</th>
+          <th>Дата по срочности</th>
           <th>Дата план. отгрузки</th>
           <th>Заказано</th>
           <th :colspan="getMaxLengthOperation">Операции</th>
@@ -42,6 +43,7 @@
           <td class="center" v-if="props.workingType === 'ass'">
             <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
           </td>
+          <td class="center">{{ returnUrgencyDate(item.entity) }}</td>
           <td class="center">{{ returnFirstDate(item.entity) }}</td>
           <td class="center">{{ item.actualCount }}</td>
           <td
@@ -161,6 +163,11 @@ const returnFirstDate = entity => {
   const { shipments } = entity;
 
   return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
+};
+
+const returnUrgencyDate = entity => {
+  const { shipments } = entity;
+  return shipments?.length ? dateToFormat(shipments[0]?.date_by_urgency) : '-';
 };
 
 const openModal = item => {

@@ -2,7 +2,8 @@
   <div>
     <h3>Задачи на отгрузку</h3>
     <ShipmentsTableBlock
-      :isShowPlus="false"
+      :is-show-plus="false"
+      :is-sclad="false"
       :is_print="state.is_print"
       :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"

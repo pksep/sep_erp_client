@@ -79,6 +79,16 @@
                   @change="thToggleShow('th6')"
                 />Заказано
               </th>
+              <th id="th16">
+                Дата по срочности
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.startingPrint"
+                  :checked="showOrHiddenTh('th16')"
+                  @change="thToggleShow('th16')"
+                />
+              </th>
               <th id="th7">
                 <input
                   type="checkbox"
@@ -219,6 +229,10 @@
                 }}
               </td>
               <!-- Заказано -->
+              <td id="th16" class="center">
+                {{ returnUrgencyDate(assemble) }}
+              </td>
+              <!-- Дата по срочности -->
               <td class="center" id="th7">
                 {{ compareShipmentWorkingDate(assemble) }}
               </td>
@@ -390,6 +404,7 @@ import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
   compareShipmentWorkingDate,
+  dateToFormat,
   EntityTypes,
   eSelectSpan,
   IzdType,
@@ -470,6 +485,11 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
+
+const returnUrgencyDate = metall =>
+  metall?.shipment?.date_by_urgency
+    ? dateToFormat(metall?.shipment?.date_by_urgency)
+    : '-';
 
 const unmountSelectObject = async (data: any): Promise<void> => {
   state.cbedIds = [];
