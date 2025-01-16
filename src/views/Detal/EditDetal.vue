@@ -92,7 +92,7 @@ const updateForEditDetal = async () => {
     characteristic: state.getOneSelectDetal.characteristic,
     documents: state.getOneSelectDetal.documents,
     list: {
-      material: state.getOneSelectDetal.materials
+      material: state.getOneSelectDetal.materialList
     }
   };
 
@@ -197,7 +197,6 @@ onMounted(async () => {
     ]
   });
 
-  console.log(state);
   detalStore.addOneSelectDetal(res);
   await updateForEditDetal();
   state.loader = false;

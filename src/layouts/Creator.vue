@@ -458,8 +458,6 @@ onMounted(async () => {
     state.obj = obj.value;
   }
 
-  console.log(state.obj.parametrs);
-
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
