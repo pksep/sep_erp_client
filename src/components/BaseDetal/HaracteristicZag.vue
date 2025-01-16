@@ -247,6 +247,7 @@
             <input
               style="width: 100px"
               class="inputs-small center"
+              :disabled="true"
               @input="
                 event => {
                   validateInputValue(event, 'mass');
@@ -268,6 +269,7 @@
                   validateInputValue(event, 'trash');
                 }
               "
+              :disabled="true"
               :value="state.workpiece_characterization['trash']"
             />
           </td>
@@ -381,6 +383,10 @@ const validateInputValue = (event: Event, key: string): void => {
 
   if (inputValue.includes('..')) {
     inputValue = inputValue.replace(/\.+/g, '.');
+  }
+
+  if (!inputValue) {
+    inputValue = '0';
   }
 
   const regex = /^\d+(\.\d*)?$/;

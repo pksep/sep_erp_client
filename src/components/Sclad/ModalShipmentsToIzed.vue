@@ -23,7 +23,8 @@
               <tr>
                 <th>№ Заказа</th>
                 <th>Дата Заказа</th>
-                <th>Планируемая дата отгрузки</th>
+                <th>Дата по срочности</th>
+                <th>Дата план. отгрузки</th>
                 <th>Кол-во Изделий на Заказ</th>
               </tr>
             </thead>
@@ -37,6 +38,9 @@
               >
                 <td>{{ shipment.number_order }}</td>
                 <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
+                <td class="center">
+                  {{ dateToFormat(shipment?.date_by_urgency) }}
+                </td>
                 <td class="center">
                   {{ dateToFormat(shipment?.date_shipments) }}
                 </td>

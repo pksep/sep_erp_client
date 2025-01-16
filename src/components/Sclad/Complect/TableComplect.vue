@@ -22,7 +22,8 @@
             <th>Обозначение</th>
             <th>Наименование</th>
             <th>Заказано</th>
-            <th>Срок отгрузки</th>
+            <th>Дата по срочности</th>
+            <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th>Операции</th>
             <th>Статус</th>
@@ -42,7 +43,7 @@
                 @unmount="keySearch"
               />
             </th>
-            <th colspan="13"></th>
+            <th colspan="14"></th>
           </tr>
         </thead>
         <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
@@ -117,9 +118,18 @@
               "
               class="center"
             >
+              {{ returnUrgencyDate(ass) }}
+            </td>
+            <!-- Дата по срочности -->
+            <td
+              :rowspan="
+                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
+              "
+              class="center"
+            >
               {{ returnFirstDate(ass) }}
             </td>
-            <!-- Срок отгрузки-->
+            <!-- Дата план. отгрузки-->
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -293,7 +303,8 @@ import {
   moreMinusNum,
   statusWorkings,
   returnStatus,
-  IzdType
+  IzdType,
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -451,6 +462,11 @@ const toUnmountSetOrdersAss = async work => {
 const returnFirstDate = ass => {
   return compareShipmentWorkingDate(ass);
 };
+
+const returnUrgencyDate = metall =>
+  metall?.shipment?.date_by_urgency
+    ? dateToFormat(metall?.shipment?.date_by_urgency)
+    : '-';
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
@@ -612,12 +628,17 @@ onUnmounted(() => {
 
 <style scoped>
 .table-scroll__listener {
-  overflow-y: scroll;
+  overflow: scroll;
+  width: 100%;
   max-height: 700px;
 }
 .fixed_table_85 {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+.table_block {
+  display: flex;
+  position: relative;
 }
 </style>

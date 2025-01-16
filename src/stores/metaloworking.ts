@@ -5,7 +5,6 @@ import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/g
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 import {
-  sortDateShipmentsWorkings,
   comparison,
   toFormatString,
   returnKolvoCreateWorking,
@@ -244,19 +243,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
      * @param {*} state
      * @param {*} detal_ids
      */
-    filterMetaloworkingByShipments(detal_ids) {
-      const new_arr = [];
-      for (const met of this._metaloworkings) {
-        for (const id of detal_ids) {
-          if (!met.detal) continue;
-          if (id === met.detal.id) new_arr.push(met);
-        }
-      }
-      if (this._filterMetal.length == 0)
-        this._filterMetal = this._metaloworkings;
 
-      this._metaloworkings = sortDateShipmentsWorkings(new_arr);
-    },
     breackFIlterMetal() {
       if (this._filterMetal.length) {
         this._metaloworkings = this._filterMetal;

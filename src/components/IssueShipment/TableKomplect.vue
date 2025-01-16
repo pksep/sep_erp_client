@@ -24,6 +24,7 @@
           <th class="fix_size">Ур. комплектации</th>
           <th class="fix_size">Готовность к отгрузке в %</th>
           <th>Статус</th>
+          <th>Дата по срочности</th>
           <th>Дата план. отгрузки</th>
           <th>Дата Факт. отгрузки</th>
           <th>Н/Ч требуется</th>
@@ -167,6 +168,7 @@
             {{ shipments.status }}
           </td>
           <!-- Статус -->
+          <td class="center">{{ dateToFormat(shipments.date_by_urgency) }}</td>
           <td class="center">{{ dateToFormat(shipments.date_shipments) }}</td>
           <!-- Дата отгрузки -->
           <td class="center">

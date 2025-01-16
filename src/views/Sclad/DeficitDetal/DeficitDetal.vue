@@ -41,7 +41,7 @@
           <table id="defdet_table">
             <tbody class="fixed_table">
               <tr>
-                <th colspan="6" class="min_width-100">
+                <th colspan="7" class="min_width-100">
                   Детали для сборок из комплектации
                 </th>
                 <th rowspan="3" class="min_width-120">Дефицит</th>
@@ -93,12 +93,13 @@
                 </th>
                 <th>Обозначение</th>
                 <th>Наименование</th>
-                <th>Дата планируемой отгрузки</th>
+                <th>Дата по срочности</th>
+                <th>Дата план. отгрузки</th>
                 <th style="word-break: break-all">Заказы</th>
               </tr>
               <tr>
                 <td colspan="1">Поиск:</td>
-                <td colspan="5">
+                <td colspan="6">
                   <Search
                     :placeholder="'Поиск по Артиклу и Наименованию'"
                     @unmount="keySearch"
@@ -137,7 +138,11 @@
                   {{ detal.name }}
                 </td>
                 <td class="center">
-                  {{ returnFirstDate(detal.shipments) }}
+                  {{ returnFirstDate(detal.shipment, 'date_by_urgency') }}
+                </td>
+                <!-- Дата по срочности -->
+                <td class="center">
+                  {{ returnFirstDate(detal.shipment, 'date_shipments') }}
                 </td>
                 <td class="center" @click="returnShipmentsDateModal(detal)">
                   <img
@@ -318,6 +323,7 @@ import { useDetalStore } from '@/stores/detal';
 import {
   enumDeficit,
   IzdType,
+  ModelShipments,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import {
@@ -486,19 +492,8 @@ const selectAllItem = async () => {
   }
 };
 
-const returnFirstDate = shipments => {
-  if (!shipments?.length) return '-';
-  const sortedShipments = shipments.sort((a, b) => {
-    const firstDate = new Date(a?.date_shipments);
-    const secondDate = new Date(b?.date_shipments);
-    return firstDate.getTime() - secondDate.getTime();
-  });
-  if (sortedShipments[0]?.date_shipments) {
-    return dateToFormat(sortedShipments[0]?.date_shipments);
-  } else {
-    return '-';
-  }
-};
+const returnFirstDate = (shipment: ModelShipments, key: string): string =>
+  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
 
 const getTimming = (param, kol = 1) => {
   if (!param) return 0;
@@ -640,11 +635,6 @@ th {
   font-size: 11px;
 }
 
-.min_width-100 {
-  width: 100px;
-  word-break: normal;
-}
-
 .defdet_table {
   overflow: scroll;
   width: 100%;
@@ -659,9 +649,15 @@ th {
   overflow: scroll;
 }
 
+.min_width-100 {
+  width: 100px;
+  overflow: hidden;
+  word-break: normal;
+}
+
 .min_width-120 {
-  word-break: auto;
-  hyphens: auto;
+  word-break: normal;
+  overflow: hidden;
   width: 120px;
 }
 </style>

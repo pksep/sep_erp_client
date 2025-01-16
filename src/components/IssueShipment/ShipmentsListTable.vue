@@ -34,7 +34,8 @@
               <tr>
                 <th><unicon name="check" fill="royalblue" /></th>
                 <th>Заказ покупателя из задач на отгрузку</th>
-                <th>Дата отгрузки покупателю</th>
+                <th>Дата по срочности</th>
+                <th>Дата план. отгрузки</th>
                 <th v-if="props.showProductName">Наименование Изделия</th>
                 <th v-if="props.showBuyerName">Наименование Покупателя</th>
               </tr>
@@ -73,6 +74,9 @@
                   class="td-row"
                 >
                   {{ order.number_order }}
+                </td>
+                <td @click="openShipments(order.id)" class="td-row">
+                  {{ dateToFormat(order.date_by_urgency) }}
                 </td>
                 <td @click="openShipments(order.id)" class="td-row">
                   {{ dateToFormat(order.date_shipments) }}
@@ -175,7 +179,7 @@ const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
   showBuyerName: false,
   showProductName: false,
   musiltiselect: false,
-  width: '300px'
+  width: '350px'
 });
 
 const emit = defineEmits([

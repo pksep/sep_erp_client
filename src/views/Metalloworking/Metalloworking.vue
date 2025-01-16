@@ -83,6 +83,7 @@
                     @change="thToggleShow('th4')"
                   />
                 </th>
+
                 <th id="th5">
                   Заказано
                   <input
@@ -91,6 +92,16 @@
                     v-if="state.starting_print"
                     :checked="showOrHiddenTh('th5')"
                     @change="thToggleShow('th5')"
+                  />
+                </th>
+                <th id="th16">
+                  Дата по срочности
+                  <input
+                    type="checkbox"
+                    id="checbox_th"
+                    v-if="state.starting_print"
+                    :checked="showOrHiddenTh('th16')"
+                    @change="thToggleShow('th16')"
                   />
                 </th>
                 <th id="th6">
@@ -103,6 +114,7 @@
                     @change="thToggleShow('th6')"
                   />
                 </th>
+
                 <th id="th7">
                   Заказы
                   <input
@@ -252,10 +264,15 @@
                   }}
                 </td>
                 <!-- Заказано -->
+                <td id="th16" class="center">
+                  {{ returnUrgencyDate(metalowork) }}
+                </td>
+                <!-- Дата по срочности -->
                 <td id="th6" class="center">
                   {{ returnFirstDate(metalowork) }}
                 </td>
                 <!-- Дата план отгрузки -->
+
                 <td id="th7" class="center">
                   <img
                     src="@/assets/img/link.jpg"
@@ -423,6 +440,7 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
+  dateToFormat,
   IzdType,
   moreMinusNum,
   statusWorkings
@@ -589,6 +607,11 @@ const showInformIzdel = id => {
 const returnFirstDate = metall => {
   return compareShipmentWorkingDate(metall);
 };
+
+const returnUrgencyDate = metall =>
+  metall?.shipment?.date_by_urgency
+    ? dateToFormat(metall?.shipment?.date_by_urgency)
+    : '-';
 
 const combackArchive = async () => {
   if (!state.selectMetalloworking)

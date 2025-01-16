@@ -58,6 +58,7 @@
               <thead>
                 <tr>
                   <th class="th_black">№ Заказа</th>
+                  <th class="th_black">Дата по срочности</th>
                   <th class="th_black">Дата</th>
                   <th class="th_black" style="width: 200px">Заказчик</th>
                   <th class="th_black">Кол-во</th>
@@ -71,6 +72,13 @@
               >
                 <td class="center" @click="openShipments(item.id)">
                   {{ item.number_order }}
+                </td>
+                <td class="center" @click="openShipments(item.id)">
+                  {{
+                    item.date_by_urgency
+                      ? dateToFormat(item.date_by_urgency)
+                      : '-'
+                  }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
                   {{ item.date_order ? dateToFormat(item.date_order) : '-' }}

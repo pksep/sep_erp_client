@@ -57,7 +57,8 @@
               <th rowspan="3">Обозначение</th>
               <th rowspan="3">Наименование</th>
               <th rowspan="3">Заказано</th>
-              <th rowspan="3">Планируемая отгрузка</th>
+              <th rowspan="3">Дата по срочности</th>
+              <th rowspan="3">Дата план. отгрузки</th>
               <th colspan="17">Наборы</th>
             </tr>
             <tr class="fixed_table_85-1">
@@ -141,9 +142,13 @@
               </td>
               <!-- Заказано -->
               <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ returnFirstDate(ass) }}
+                {{ returnFirstDate(ass, 'date_by_urgency') }}
               </td>
-              <!-- Планируемая отгрузка -->
+              <!-- Дата по срочности -->
+              <td :rowspan="kitsLength(ass) + 1" class="center">
+                {{ returnFirstDate(ass, 'date_shipments') }}
+              </td>
+              <!-- Дата план. отгрузки -->
               <td :rowspan="kitsLength(ass) + 1" class="center">
                 {{ needCollect(ass) }}
               </td>
@@ -567,11 +572,11 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
   state.keyModalUser = random(1, 999);
 };
 
-const returnFirstDate = ass => {
+const returnFirstDate = (ass, key: string): string => {
   const { shipments } = ass?.cbed;
 
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
+  return shipments && shipments.length && shipments[0]?.[key]
+    ? dateToFormat(shipments[0][key])
     : '-';
 };
 
@@ -705,7 +710,11 @@ onMounted(async () => {
   state.currentPage = 1;
   await updateData();
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({
+    light: true,
+    checked_caсhе: false,
+    includeRole: false
+  });
 
   state.loader = false;
   scrollRef.value = document.querySelector('.table-scroll__listener');

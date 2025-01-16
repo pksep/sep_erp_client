@@ -22,6 +22,7 @@
           <th v-if="props.isShowKitRemnants">Комплектация по остаткам</th>
           <th>Готовность к отгрузке в %</th>
           <th>Статус</th>
+          <th>Дата по срочности</th>
           <th>Дата план. отгрузки</th>
           <th>Дата Факт. отгрузки</th>
           <th>Примечание</th>
@@ -33,7 +34,7 @@
               @unmount="keySearch"
             />
           </th>
-          <th colspan="13"></th>
+          <th colspan="14"></th>
         </tr>
       </thead>
       <tbody>
@@ -135,6 +136,30 @@
           >
             {{ shipments.status }}
           </td>
+          <td @click.stop @dblclick.stop v-if="!props.isSclad">
+            <DatePicterCustom
+              v-if="shipments.date_by_urgency"
+              :is-disabled="true"
+              @unmount="
+                data => {
+                  changeDatePicter(
+                    data,
+                    shipments.id,
+                    shipments.date_by_urgency
+                  );
+                }
+              "
+              :key="shipments.date_by_urgency"
+              :dateStart="dateToFormat(shipments.date_by_urgency)"
+            />
+          </td>
+          <td v-else>
+            {{
+              shipments?.date_by_urgency
+                ? dateToFormat(shipments.date_by_urgency)
+                : '-'
+            }}
+          </td>
           <td>
             {{ dateToFormat(shipments.date_shipments) }}
           </td>
@@ -183,7 +208,7 @@
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :id_shipments="state.selectShipments.id"
       :shipment_sclad="props.shipment_sclad"
-      @unmount_sh_complit="unmount_sh_complit"
+      @unmount_sh_complit="unmountShComplit"
       @unmount_shpment="unmount_shpment"
     />
     <ModalAddWaybill
@@ -197,13 +222,26 @@
         }
       "
     />
+    <ModalPromptMini
+      v-if="state.keyPromptModal"
+      :key="state.keyPromptModal"
+      :text="
+        'Изменить дату по срочности заказа на: ' + state.selectedData + ' ?'
+      "
+      @unmount="unmountPrompt"
+    />
   </div>
 </template>
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan, dateToFormat, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  dateToFormat,
+  IzdType,
+  DateMethods
+} from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -215,6 +253,8 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment, shipmentsNullOne } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import DatePicterCustom from '@/UI/DatePicter';
+import ModalPromptMini from '@/UI/ModalPromptMini';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -222,10 +262,15 @@ const assembleStore = useAssembleStore();
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
-  buyer_id: 0
+  buyer_id: 0,
+  isSclad: false
 });
 
 const state = reactive({
+  keyPromptModal: null,
+  selectedIdToUpdate: null,
+  selectedData: null,
+  lastSelectData: null,
   selectShipments: null,
   tr: null,
   select_tr: null,
@@ -318,7 +363,41 @@ watch(
   }
 );
 
-const unmount_sh_complit = () => {};
+/**
+ * @fix функция не реализована. реализовать
+ * @date 14.01.2025
+ */
+const unmountShComplit = () => {};
+
+const unmountPrompt = async (data: boolean): Promise<void> => {
+  state.loader = true;
+  const DM = new DateMethods();
+  state.keyPromptModal = null;
+  let result = false;
+  if (data) {
+    result = await shipmentsStore.fetchUpdateDateUrgency({
+      shipmentId: state.selectedIdToUpdate,
+      newDateUrgency: state.selectedData
+    });
+    result
+      ? showMessage('', 'Заказ успешно изменен')
+      : showMessage('', 'Произошла ошибка при обновлении заказа');
+  }
+  shipmentsStore.setAllShipments(
+    state.getShipments.map(shipment =>
+      shipment.id === state.selectedIdToUpdate
+        ? {
+            ...shipment,
+            date_by_urgency: data
+              ? DM.toJsDateFormat(state.selectedData)
+              : state.lastSelectData
+          }
+        : shipment
+    )
+  );
+
+  state.loader = false;
+};
 
 const unmount_shpment = async () => {
   emit('unmount');
@@ -329,6 +408,13 @@ const updateClearPagination = async () => {
   state.loader = true;
   state.currentPage = 0;
   await updateData();
+};
+
+const changeDatePicter = (date: string, id: number, lastDate: string): void => {
+  state.selectedData = date;
+  state.selectedIdToUpdate = id;
+  state.lastSelectData = lastDate;
+  state.keyPromptModal = random(1, 999);
 };
 
 const keySearch = async str => {
