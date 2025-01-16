@@ -101,14 +101,17 @@ const updateForEditDetal = async () => {
   const parametrs = [
     {
       name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
+      disabled: true,
       ...state.getOneSelectDetal.parametrs.preTime
     },
     {
       name: 'Норма времени вспомогательная',
+      disabled: true,
       ...state.getOneSelectDetal.parametrs.helperTime
     },
     {
       name: 'Норма времени основная',
+      disabled: true,
       ...state.getOneSelectDetal.parametrs.mainTime
     }
   ];
