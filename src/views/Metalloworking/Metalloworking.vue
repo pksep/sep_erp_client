@@ -95,7 +95,7 @@
                   />
                 </th>
                 <th id="th16">
-                  Срочность по дате
+                  Дата по срочности
                   <input
                     type="checkbox"
                     id="checbox_th"
@@ -267,7 +267,7 @@
                 <td id="th16" class="center">
                   {{ returnUrgencyDate(metalowork) }}
                 </td>
-                <!-- Срочность по дате -->
+                <!-- Дата по срочности -->
                 <td id="th6" class="center">
                   {{ returnFirstDate(metalowork) }}
                 </td>

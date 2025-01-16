@@ -104,7 +104,7 @@
                 <thead>
                   <tr>
                     <th class="th_black">№ Заказа</th>
-                    <th class="th_black">Срочность по дате</th>
+                    <th class="th_black">Дата по срочности</th>
                     <th class="th_black">Дата план. отгрузки</th>
                     <th class="th_black" style="width: 200px">Заказчик</th>
                     <th class="th_black">Кол-во</th>

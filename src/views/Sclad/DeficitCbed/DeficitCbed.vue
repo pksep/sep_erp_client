@@ -81,7 +81,7 @@
               <th>Тип</th>
               <th>Обозначение</th>
               <th>Наименование</th>
-              <th>Срочность по дате</th>
+              <th>Дата по срочности</th>
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
             </tr>
@@ -129,7 +129,7 @@
               <td class="center">
                 {{ returnFirstDate(cbed?.shipment, 'date_by_urgency') }}
               </td>
-              <!-- Срочность по дате -->
+              <!-- Дата по срочности -->
               <td class="center">
                 {{ returnFirstDate(cbed?.shipment, 'date_shipments') }}
               </td>
@@ -582,7 +582,7 @@ th {
 }
 
 .min_width-120 {
-  word-break: auto;
+  word-break: normal;
   hyphens: auto;
   width: 120px;
 }

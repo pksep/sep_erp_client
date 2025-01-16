@@ -64,7 +64,7 @@
           @unmount="changeDatePicterShipments"
           :dateStart="dateToFormat(state.dateShipments)"
         />
-        <span>Срочность по дате :</span>
+        <span>Дата по срочности :</span>
         <DatePicterCustom
           :key="dateToFormat(state.dateUrgency)"
           @unmount="changeDateUrgency"

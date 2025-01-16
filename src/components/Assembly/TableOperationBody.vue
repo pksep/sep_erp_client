@@ -347,7 +347,7 @@ th {
 }
 .shipments_block {
   width: min-content;
-  margin-right: 21px;
+  margin-right: 3px;
 }
 .body_container {
   display: flex;

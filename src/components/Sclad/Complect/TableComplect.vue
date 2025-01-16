@@ -22,7 +22,7 @@
             <th>Обозначение</th>
             <th>Наименование</th>
             <th>Заказано</th>
-            <th>Срочность по дате</th>
+            <th>Дата по срочности</th>
             <th>Дата план. отгрузки</th>
             <th>Заказы</th>
             <th>Операции</th>
@@ -120,7 +120,7 @@
             >
               {{ returnUrgencyDate(ass) }}
             </td>
-            <!-- Срочность по дате -->
+            <!-- Дата по срочности -->
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -129,7 +129,7 @@
             >
               {{ returnFirstDate(ass) }}
             </td>
-            <!-- Срок отгрузки-->
+            <!-- Дата план. отгрузки-->
             <td
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
@@ -628,12 +628,17 @@ onUnmounted(() => {
 
 <style scoped>
 .table-scroll__listener {
-  overflow-y: scroll;
+  overflow: scroll;
+  width: 100%;
   max-height: 700px;
 }
 .fixed_table_85 {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+.table_block {
+  display: flex;
+  position: relative;
 }
 </style>

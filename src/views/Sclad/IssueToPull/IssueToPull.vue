@@ -2,10 +2,11 @@
   <div>
     <h3>Склад: Задачи на отгрузку</h3>
     <ShipmentsTableBlock
-      :isShowPlus="true"
-      :isShowKitRemnants="true"
+      :is-sclad="true"
+      :is-show-plus="true"
+      :is-show-kit-remnants="true"
       ref="shipmentsTableBlockRef"
-      :isPrint="state.is_print"
+      :is-print="state.is_print"
       @unmount_select_shipment="unmount_select_shipment"
     />
     <div class="container__out-btn-control">

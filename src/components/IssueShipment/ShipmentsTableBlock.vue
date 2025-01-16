@@ -22,12 +22,13 @@
     <div>
       <div style="width: 100%">
         <ShipmentsTable
-          :isShowPlus="props.isShowPlus"
-          :isShowKitRemnants="props.isShowKitRemnants"
+          :is-sclad="props.isSclad"
+          :is-show-plus="props.isShowPlus"
+          :is-show-kit-remnants="props.isShowKitRemnants"
           ref="shipmentsTableRef"
           :range="state.rangeToTable"
           :is_print="props.is_print"
-          :shipmentStatus="state.status"
+          :shipment-status="state.status"
           :shipment_sclad="true"
           :buyer_id="state.buyerId"
           @unmount_sh_complit="unmount_sh_complit"
@@ -52,6 +53,7 @@ import { statusShipment } from '@sep-erp-server/zod-shared';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
+  isSclad: false,
   is_print: false,
   isShowKitRemnants: false,
   isShowPlus: false

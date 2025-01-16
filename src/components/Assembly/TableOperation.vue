@@ -65,7 +65,7 @@
               </p>
             </th>
             <th id="th6">
-              Срок отгрузки
+              Дата план. отгрузки
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -293,7 +293,7 @@
             <td :rowspan="tdRowspan(ass)" id="th6" class="center">
               {{ returnDateShipments(ass) }}
             </td>
-            <!-- Актуальная дата -->
+            <!-- Дата план. отгрузки -->
             <td :rowspan="tdRowspan(ass)" id="th7" class="center">
               <img
                 src="@/assets/img/link.jpg"

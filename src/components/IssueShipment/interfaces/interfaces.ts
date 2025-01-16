@@ -41,6 +41,7 @@ export interface IShipmentsListTableProps {
 }
 
 export interface IShipmentsTableProps {
+  isSclad?: boolean;
   range?: {
     start: string;
     end: string;
@@ -54,6 +55,7 @@ export interface IShipmentsTableProps {
 }
 
 export interface IShipmentsTableBlockProps {
+  isSclad?: boolean;
   is_print?: boolean;
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;
