@@ -84,8 +84,6 @@
           v-if="props.is === ActionObjectTypes.detal"
           title="Параметры детали"
           v-model="state.obj.parametrs"
-          no-added-btn
-          no-deleted-btn
         />
 
         <CharacteristicTable
