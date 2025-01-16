@@ -8,7 +8,11 @@
             <th class="table-yui-kit__th colored" width="45%">Наименование</th>
             <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
             <th class="table-yui-kit__th colored" width="25%">Значение</th>
-            <th v-if="!props.noDeletedBtn" class="table-yui-kit__th colored" width="10%"></th>
+            <th
+              v-if="!props.noDeletedBtn"
+              class="table-yui-kit__th colored"
+              width="10%"
+            ></th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +60,11 @@
                 <YInputNumber class="initial table-input" v-model="har.znach" />
               </template>
             </td>
-            <td v-if="!props.noDeletedBtn" class="table-yui-kit__td table-yui-kit__td_button" width="15%">
+            <td
+              v-if="!props.noDeletedBtn"
+              class="table-yui-kit__td table-yui-kit__td_button"
+              width="15%"
+            >
               <YButton
                 v-if="har.znach?.name"
                 size="small"

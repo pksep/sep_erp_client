@@ -88,7 +88,7 @@
 
         <CharacteristicTable
           v-else
-          title='Параметры'
+          title="Параметры"
           v-model="state.obj.parametrs"
         />
       </div>

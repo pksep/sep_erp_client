@@ -9,6 +9,7 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored"></th>
             <th class="table-yui-kit__th colored">№</th>
             <th class="table-yui-kit__th colored">Наименование операции</th>
             <th class="table-yui-kit__th colored">
@@ -34,119 +35,40 @@
             @dragleave="e => dragleaveOperation(e, inx)"
             @click="e => selectTr(e.target, operation)"
           >
+            <td class="table-yui-kit__td"><YIcon name="move" /></td>
             <td class="table-yui-kit__td">{{ inx + 1 }}</td>
             <td class="table-yui-kit__td">
-              <select
-                class="select-small operation_select"
-                v-model="operation.name"
-                style="font-weight: bold"
-              >
-                <option
-                  v-for="op in state.getTypeOperations"
-                  :key="op"
-                  :value="op.id"
-                >
-                  {{ op.name }}
-                </option>
-              </select>
+              {{ getName(state.getTypeOperations, operation.name) }}
             </td>
             <td class="table-yui-kit__td">{{ operation.preTime }}</td>
             <td class="table-yui-kit__td">{{ operation.helperTime }}</td>
             <td class="table-yui-kit__td">{{ operation.mainTime }}</td>
             <td class="table-yui-kit__td">
-              <select
-                v-if="operation.eqList"
-                class="select-small operation_select"
-                v-model="operation.eqID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'eq'
-                    )
-                "
-              >
-                <option
-                  v-for="eq in JSON.parse(operation.eqList)"
-                  :key="eq"
-                  :value="eq.id"
-                >
-                  {{ eq.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
+              {{ getName(JSON.parse(operation.eqList), operation.eqID) }}
             </td>
             <td class="table-yui-kit__td">
-              <select
-                v-if="operation.instrumentList"
-                class="select-small operation_select"
-                v-model="operation.instrumentID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'inst'
-                    )
-                "
-              >
-                <option
-                  v-for="inst in JSON.parse(operation.instrumentList)"
-                  :key="inst"
-                  :value="inst.id"
-                >
-                  {{ inst.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
+              {{
+                getName(
+                  JSON.parse(operation.instrumentList),
+                  operation.instrumentID
+                )
+              }}
             </td>
             <td class="table-yui-kit__td">
-              <select
-                v-if="operation.instrumentOsnList"
-                class="select-small operation_select"
-                v-model="operation.instrumentOsnID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'osn'
-                    )
-                "
-              >
-                <option
-                  v-for="inst in JSON.parse(operation.instrumentOsnList)"
-                  :key="inst"
-                  :value="inst.id"
-                >
-                  {{ inst.name }}
-                </option>
-              </select>
-              <span v-else>-</span>
+              {{
+                getName(
+                  JSON.parse(operation.instrumentOsnList),
+                  operation.instrumentOsnID
+                )
+              }}
             </td>
             <td class="table-yui-kit__td">
-              <select
-                v-if="operation.instrumentMerList"
-                class="select-small operation_select"
-                v-model="operation.instrumentMerID"
-                @change="
-                  e =>
-                    changeOperation(
-                      (e.target as HTMLInputElement).value,
-                      operation,
-                      'mer'
-                    )
-                "
-              >
-                <option
-                  v-for="inst in JSON.parse(operation.instrumentMerList)"
-                  :key="inst"
-                  :value="inst.id"
-                >
-                  {{ inst.name }}
-                </option>
-              </select>
+              {{
+                getName(
+                  JSON.parse(operation.instrumentMerList),
+                  operation.instrumentMerID
+                )
+              }}
             </td>
           </tr>
         </tbody>
@@ -285,12 +207,23 @@ const selectTr = (e, operation) => {
   state.operationSelect = operation;
 };
 
+const getName = (arr: Array, id: number): string => {
+  let str = '-';
+  if (arr) {
+    arr.map(item => {
+      if (item.id == id) str = item.name;
+    });
+  }
+  return str;
+};
+
 // const editOperation = () => {
 //   if (!state.operationSelect) return 0;
 //   state.operationPanelShow = true;
 //   state.operationKey = random(10, 999);
 // };
 
+/*
 const changeOperation = (val, operation, type) => {
   let eqID = operation.eqID;
   let instrumentID = operation.instrumentID;
@@ -310,6 +243,7 @@ const changeOperation = (val, operation, type) => {
     id: operation.id
   });
 };
+*/
 
 /*
 const bannedOperation = () => {
