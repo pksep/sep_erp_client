@@ -102,23 +102,27 @@ import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
+const model = defineModel();
+
 const state = reactive({
-  characteristic: props.modelValue,
+  characteristic: model.value,
   units: Object.values(UnitsEnum)
 });
 
 const addHaracteristic = () => {
   state.characteristic.push({ name: '', ez: '', znach: 0, disabled: false });
+  model.value = state.characteristic;
 };
 
 const removeCharacteristic = (inx): void => {
   state.characteristic.splice(inx, 1);
+  model.value = state.characteristic;
 };
 
 watch(
   () => props.modelValue,
   () => {
-    state.characteristic = props.modelValue.map((item, key) => {
+    state.characteristic = model.value.map((item, key) => {
       return key == 0 && !item.znach?.showModal
         ? { ...item, disabled: item.disabled || true, znach: item.znach || 0 }
         : item;
