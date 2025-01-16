@@ -55,11 +55,8 @@ const shipmentForIzd = state => {
         izd.izd,
         izd.type
       );
-      if (state.shipmentsList[item].status !== 'Отгружено') {
-        state.allKolvo +=
-          state.shipmentsList[item].kolvoIzd || state.shipmentsList[item].kol;
-      }
     }
+    state.allKolvo = izd?.izd?.shipments_kolvo || 0;
   };
 
   const sortedShipmentsAndWorkings = (
