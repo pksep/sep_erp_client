@@ -19,6 +19,7 @@ export interface IListType {
 export interface IBaseModalProps {
   openModal?: boolean;
   list?: IListType[];
+  getOne?: boolean;
   isDisabled?: boolean;
   title: string;
 }

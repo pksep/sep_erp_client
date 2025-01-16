@@ -6,6 +6,7 @@
     :list="getListMaterial()"
     v-model="state.material"
     @response="response"
+    :getOne="props.getOneMaterial"
   >
     <MaterialTableList
       @set="unmountSetMaterial"
@@ -21,7 +22,6 @@
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-// import { showMessage } from '@/utils/';
 import { reactive, computed, onMounted } from 'vue';
 import BaseModal from '@/layouts/BaseModal';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
@@ -52,9 +52,7 @@ const unmountSetMaterial = (newMaterial): void => {
   state.isDisabled = !(typeof state.material === 'object');
 };
 
-const response = (list): void => {
-  emits('responsMaterial', list);
-};
+const response = (list): void => emits('responsMaterial', list);
 
 const getListMaterial = (): Array =>
   props.instanMaterial == 2 ? state.pokDetList : state.materialList;
@@ -62,7 +60,6 @@ const getListMaterial = (): Array =>
 onMounted(async () => {
   if (props.listMaterial) {
     for (const item of props.listMaterial) {
-          console.log(item)
       if (item.entries) {
         for (const el of item.entries) {
           if (item.instan == 2) {

@@ -1,5 +1,5 @@
 <template>
-  <Loader v-if="state.loader" />
+  <YLoader v-if="state.loader" />
   <Creator
     v-else
     v-model="state.obj"
@@ -35,11 +35,10 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 
 import Creator from '@/layouts/Creator';
-import Loader from '@/UI/Loader.vue';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 
 const state = reactive({
   loader: false,
@@ -65,13 +64,16 @@ const detalStore = useDetalStore();
 
 const unmountMaterial = (mat): void => {
   state.material.show = false;
-  if (state.listMaterial) {
-  } else {
-    if (state.zag.zam) {
-        state.zag.general = {...mat[0], instance_type: 1};
-    } else {
-        state.zag.zam = {...mat[0], instance_type: 1};
-    }
+  if (
+    state.zag.general === null ||
+    state.zag.general === state.listMaterial?.[0]
+  ) {
+    state.zag.general = { ...mat[0], instance_type: 1 };
+  } else if (
+    state.zag.zam === null ||
+    state.zag.zam === state.listMaterial?.[0]
+  ) {
+    state.zag.zam = { ...mat[0], instance_type: 1 };
   }
 };
 
@@ -126,7 +128,7 @@ const updateForEditDetal = async () => {
         openInformationModal: () => {
           state.material.showInformation = true;
           state.material.keyInformation = random(1, 100);
-          state.material.id = state.zag.general.id;
+          state.material.id = state.listMaterial[0].id;
         }
       },
       {
@@ -136,7 +138,7 @@ const updateForEditDetal = async () => {
         openInformationModal: () => {
           state.material.showInformation = true;
           state.material.showKey = random(1, 100);
-          state.material.id = state.zag.zam.id;
+          state.material.id = state.listMaterial[0].id;
         }
       }
     ]
@@ -160,9 +162,9 @@ const updateForEditDetal = async () => {
   state.obj.parametrs = parametrs;
 };
 
-const saveDetal = async (formData: FormData): Promise<void> =>{
-  if(route.params.copy === 'false'){
-    await detalStore.fetchUpdateDetal(formData)
+const saveDetal = async (formData: FormData): Promise<void> => {
+  if (route.params.copy === 'false') {
+    await detalStore.fetchUpdateDetal(formData);
   } else {
     const res = await detalStore.createNewDetal(formData);
     setTimeout(() => {
@@ -171,15 +173,16 @@ const saveDetal = async (formData: FormData): Promise<void> =>{
       });
     }, 1000);
   }
-}
+};
 
 watch([() => state.zag.zam, () => state.zag.general], () => {
-  if (state.zag.general)
-    state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name
-    state.listMaterial = [state.zag.general]
-  if (state.zag.zam) {
-    state.obj.workpieceCharacterization[1].znach.name = state.zag.zam.name
-    state.listMaterial = [state.zag.zam]
+  if (state.zag.general && state.obj.workpieceCharacterization) {
+    state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name;
+    state.listMaterial = [state.zag.general];
+  }
+  if (state.zag.zam && state.obj.workpieceCharacterization) {
+    state.obj.workpieceCharacterization[1].znach.name = state.zag.zam.name;
+    state.listMaterial = [state.zag.zam];
   }
 });
 

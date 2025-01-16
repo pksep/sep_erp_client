@@ -148,7 +148,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.left-div-bfp{
+.left-div-bfp {
   width: 48vw;
 }
 

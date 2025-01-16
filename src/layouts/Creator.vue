@@ -404,6 +404,12 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.characteristic)
   );
   state.formData.append('attention', state.obj.attention);
+  // TODO передавать только значение
+  // console.log('workpieceCharacterization', state.obj.workpieceCharacterization)
+  state.formData.append(
+    'workpieceCharacterization',
+    state.obj.workpieceCharacterization
+  );
 
   state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
   state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
