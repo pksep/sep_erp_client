@@ -1,8 +1,7 @@
 import {
   moreMinusNum,
   comparisonTimestamp,
-  ActionObjectTypes,
-  EntityTypes
+  ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
@@ -56,15 +55,8 @@ const shipmentForIzd = state => {
         izd.izd,
         izd.type
       );
-      if (state.shipmentsList[item].status !== 'Отгружено') {
-        if (izd.type === EntityTypes.product) {
-          state.allKolvo +=
-            state.shipmentsList[item].kolvoIzd || state.shipmentsList[item].kol;
-        } else {
-          state.allKolvo = izd?.izd?.shipments_kolvo || 0;
-        }
-      }
     }
+    state.allKolvo = izd?.izd?.shipments_kolvo || 0;
   };
 
   const sortedShipmentsAndWorkings = (
