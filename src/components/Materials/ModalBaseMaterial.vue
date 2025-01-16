@@ -6,6 +6,7 @@
     :list="getListMaterial()"
     v-model="state.material"
     @response="response"
+    :getOne="props.getOneMaterial"
   >
     <MaterialTableList
       @set="unmountSetMaterial"
@@ -21,7 +22,6 @@
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-// import { showMessage } from '@/utils/';
 import { reactive, computed, onMounted } from 'vue';
 import BaseModal from '@/layouts/BaseModal';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
@@ -52,9 +52,7 @@ const unmountSetMaterial = (newMaterial): void => {
   state.isDisabled = !(typeof state.material === 'object');
 };
 
-const response = (list): void => {
-  emits('responsMaterial', list);
-};
+const response = (list): void => emits('responsMaterial', list);
 
 const getListMaterial = (): Array =>
   props.instanMaterial == 2 ? state.pokDetList : state.materialList;
@@ -75,9 +73,9 @@ onMounted(async () => {
           id: item?.id,
           light: true
         });
-        if (item.instan == 2) {
+        if (item.instance_type == 2) {
           state.pokDetList.push(item);
-        } else if (item.instan == 3) {
+        } else if (item.instance_type == 3 || item.instance_type == 1) {
           state.materialList.push(item);
         }
       }
@@ -89,7 +87,8 @@ onMounted(async () => {
 
 <style scoped>
 .base-modal {
-  width: 87%;
+  width: 95%;
+  max-width: min-content;
 }
 
 :deep(.switch) {
@@ -98,6 +97,7 @@ onMounted(async () => {
 }
 
 :deep(.base-modal__section__tables) {
+  display: grid;
   grid-template-columns: initial;
 }
 </style>

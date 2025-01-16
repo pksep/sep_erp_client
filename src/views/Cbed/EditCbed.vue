@@ -2,24 +2,25 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    title="Редактирование сборочной единицы"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} сборочной единицы`"
     v-model="state.obj"
     :is="ActionObjectTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
-    :state="state"
+    @save="saveCbed"
+    :store="cbedStore"
   />
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import Creator from '@/layouts/Creator';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
 import { useRoute, useRouter } from 'vue-router';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
@@ -70,6 +71,19 @@ const updateForEdit = async () => {
   }
 };
 
+const saveCbed = async (formData: FormData): Promise<void> => {
+  if (route.params.copy === 'false') {
+    await cbedStore.updateCbed(formData);
+  } else {
+    const res = await cbedStore.createNewCbEd(formData);
+
+    setTimeout(() => {
+      router.push({
+        path: `/cbed/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
+};
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 

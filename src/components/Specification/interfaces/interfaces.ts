@@ -1,4 +1,5 @@
 import { IListCbedType } from '@/components/CbEd/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared/dist/utils/enums';
 
 interface ITableSpecification {
   entity: IListCbedType[];
@@ -9,6 +10,6 @@ export interface ISpecificationProps {
   title?: string;
   tableSpecification?: ITableSpecification[];
   izd?: any;
-  typeIzd?: 'cbed' | 'izd';
+  type?: IzdType;
   isShortInformation?: boolean;
 }

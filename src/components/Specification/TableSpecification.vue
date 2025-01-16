@@ -14,7 +14,7 @@
         v-for="(columns, index) of state.tableSpecification"
         :key="columns.title"
       >
-        <thead>
+        <thead v-if="columns.entities">
           <tr class="table-yui-kit__tr">
             <th
               class="table-yui-kit__th table-specification__colored-th"
@@ -24,7 +24,7 @@
             </th>
           </tr>
         </thead>
-        <tbody v-if="columns.entities.length">
+        <tbody v-if="columns.entities?.length">
           <tr
             v-for="(column, inx) in columns.entities"
             class="table-yui-kit__tr"

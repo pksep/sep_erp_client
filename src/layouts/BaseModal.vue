@@ -63,7 +63,7 @@
         </table>
       </div>
     </section>
-    <div class="base-modal__section-button-return" v-if="!props.getOne">
+    <div class="base-modal__section-button-return">
       <YButton @click="state.openModal = false" type="outline">
         Отменить
       </YButton>
@@ -105,14 +105,18 @@ const respons = () => {
   if (!selected.value) return 0;
   const add = !state.list.some(item => item.id === selected.value.id);
 
-  if (add) {
-    state.list.push({
-      designation: selected.value.designation,
-      name: selected.value.name,
-      id: selected.value.id,
-      quantity: 1,
-      units: 1
-    });
+  const defaultList = {
+    designation: selected.value.designation,
+    name: selected.value.name,
+    id: selected.value.id,
+    quantity: 1,
+    units: 1
+  };
+  if (add && !props.getOne) {
+    state.list.push(defaultList);
+    return 0;
+  } else if (add && props.getOne) {
+    state.list = [defaultList];
     return 0;
   }
   emits('response', state.list);
@@ -167,11 +171,7 @@ onBeforeMount(async () => {
 }
 
 .base-modal__section__tables {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(calc(1 / 3 * 100vw - 60px), 0.1fr)
-  );
+  display: flex;
   column-gap: 20px;
   & :deep(.data-items) {
     --primary: #f8f9fd;

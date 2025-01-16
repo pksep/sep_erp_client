@@ -327,10 +327,9 @@ export const routes = [
     component: Sclad
   },
   {
-    path: '/detal/edit/:editAndCopt/:id',
+    path: '/detal/edit/:copy/:id',
     name: 'Редактировать Деталь',
-    component: EditDetal,
-    props: true
+    component: EditDetal
   },
   {
     path: '/detal/add',

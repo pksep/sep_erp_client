@@ -1,6 +1,5 @@
 <template>
   <div>
-    <Loader v-if="state.loader" />
     <BasePaginationTable
       ref="basePaginationTable"
       title="Изделие"
@@ -77,7 +76,6 @@ const basePaginationTable = ref(null);
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 
 const state = reactive({
-  loader: false,
   withOperationsProductsCount: [],
   allProduct: computed(() => productStore.allProduct),
   unmountPaginationData: null
@@ -109,10 +107,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 };
 
 onMounted(async () => {
-  state.loader = true;
   state.withOperationsProductsCount =
     await productStore.fetchAllProductOperation();
-  state.loader = false;
 });
 </script>
 

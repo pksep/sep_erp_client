@@ -8,7 +8,7 @@
             <th class="table-yui-kit__th colored" width="45%">Наименование</th>
             <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
             <th class="table-yui-kit__th colored" width="25%">Значение</th>
-            <th class="table-yui-kit__th colored" width="10%"></th>
+            <th v-if="!props.noDeletedBtn" class="table-yui-kit__th colored" width="10%"></th>
           </tr>
         </thead>
         <tbody>
@@ -18,7 +18,11 @@
             :key="inx"
           >
             <td class="table-yui-kit__td" width="45%">
-              <YInput class="initial table-input" v-model="har.name" />
+              <YInput
+                class="initial table-input"
+                v-model="har.name"
+                :disabled="har.disabled"
+              />
             </td>
             <td class="table-yui-kit__td" width="20%">
               <YDropdown
@@ -26,13 +30,44 @@
                 :options="state.units"
                 @change="val => (har.ez = state.units.indexOf(val) + 1)"
                 :default-option="har.ez"
+                :disabled="har.disabled"
               />
             </td>
             <td class="table-yui-kit__td" width="25%">
-              <YInputNumber class="initial table-input" v-model="har.znach" />
+              <template v-if="har.znach?.showModal">
+                <span
+                  v-if="har.znach.name"
+                  class="characteristic__table-span"
+                  @click="har.znach.openInformationModal"
+                >
+                  {{ har.znach.name }}
+                </span>
+                <YButton
+                  v-else
+                  type="secondary"
+                  size="small"
+                  class="characteristic__table-td__button"
+                  @click="har.znach.openChooseModal"
+                >
+                  Задать
+                </YButton>
+              </template>
+              <template v-else>
+                <YInputNumber class="initial table-input" v-model="har.znach" />
+              </template>
             </td>
-            <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
+            <td v-if="!props.noDeletedBtn" class="table-yui-kit__td table-yui-kit__td_button" width="15%">
               <YButton
+                v-if="har.znach?.name"
+                size="small"
+                class="characteristic__button-choose-modal"
+                type="ghost"
+                @click="har.znach?.openChooseModal"
+              >
+                <YIcon name="reset" />
+              </YButton>
+              <YButton
+                v-else
                 type="ghost"
                 @click="removeCharacteristic(inx)"
                 size="small"
@@ -42,7 +77,7 @@
               </YButton>
             </td>
           </tr>
-          <tr class="table-yui-kit__tr">
+          <tr class="table-yui-kit__tr" v-if="!props.noAddedBtn">
             <td class="table-yui-kit__td_buttons" colspan="4">
               <div class="characteristic__buttons">
                 <YButton type="ghost" @click="addHaracteristic" size="small">
@@ -83,8 +118,7 @@ const removeCharacteristic = (inx): void => {
 watch(
   () => props.modelValue,
   () => {
-    state.characteristic = props.modelValue;
-    state.characteristic = state.characteristic.map(
+    state.characteristic = props.modelValue.map(
       (item, key) => key == 0 && { ...item, disabled: true }
     );
   }
@@ -156,12 +190,40 @@ table.table-yui-kit td.table-yui-kit__td {
 .characteristic__buttons {
   display: grid;
   justify-items: center;
+
+  & > button {
+    width: 241px;
+    justify-content: center;
+  }
 }
 
 .characteristic__dropdown {
   --width: 75px;
   & :deep(.select-list-yui-kit__list) {
     display: grid;
+  }
+
+  & :deep(.select-list-yui-kit__current) {
+    height: 44px;
+  }
+
+  &:disabled {
+    background-color: red;
+  }
+}
+
+.characteristic__table-td__button {
+  width: 100%;
+  justify-content: center;
+}
+span.characteristic__table-span {
+  color: var(--text-blue);
+  text-decoration: underline;
+}
+
+.characteristic__button-choose-modal {
+  & .icon-yui-kit {
+    --color: var(--blue1);
   }
 }
 </style>

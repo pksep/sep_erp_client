@@ -185,7 +185,6 @@ onMounted(async (): Promise<void> => {
   justify-items: center;
   align-items: center;
   min-width: calc((100vw - 240px) / 2);
-  border-radius: 5px;
   background-color: white;
   border-radius: 15px;
 }

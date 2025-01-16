@@ -37,7 +37,7 @@
               <Specification
                 :table-specification="tableSpecification"
                 :izd="state.getOneSelectProduct"
-                type-izd="izd"
+                :type="IzdType.product"
               />
               <ModalBaseMaterial
                 :key="state.modalMaterialKey"

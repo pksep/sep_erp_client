@@ -20,7 +20,7 @@
               placeholder="Введите наименование"
             />
           </div>
-          <div class="editor__information-search__block">
+          <div>
             <YSelectFilter
               class="editor__information-responsible"
               :options="unwrapTitle(state.getUsers)"
@@ -28,14 +28,12 @@
               title="Ответственный:"
               @change="filterUsers"
             />
-            <div class="editor__information-attention">
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox size="medium" v-model="state.obj.attention" />
-            </div>
+          </div>
+          <div class="editor__information-attention">
+            <label class="editor__information-attention__label" for="attention"
+              >Выделить в поиске
+            </label>
+            <YCheckbox size="medium" v-model="state.obj.attention" />
           </div>
         </div>
         <div class="editor__information-btns">
@@ -63,26 +61,50 @@
     <section class="editor__specification">
       <Specification
         :table-specification="state.tableSpecification"
-        type-izd="cbed"
+        :type="props.is"
         @unmount-response-list="responseList"
       />
       <div class="editor__characteristic">
         <CharacteristicTable
-          title="Характеристики"
+          :title="
+            props.is === ActionObjectTypes.detal
+              ? 'Характеристики детали'
+              : 'Характеристики'
+          "
           v-model="state.obj.characteristic"
         />
-        <CharacteristicTable title="Параметры" v-model="state.obj.parametrs" />
+        <CharacteristicTable
+          title="Характеристики заготовки"
+          v-if="props.is === ActionObjectTypes.detal"
+          v-model="state.obj.workpieceCharacterization"
+          no-added-btn
+        />
+
+        <CharacteristicTable
+          v-if="props.is === ActionObjectTypes.detal"
+          title="Параметры детали"
+          v-model="state.obj.parametrs"
+        />
+
+        <CharacteristicTable
+          v-else
+          title='Параметры'
+          v-model="state.obj.parametrs"
+        />
       </div>
       <div class="editor__specification-media">
         <h3 class="editor__specification-headings">Медиа файлы</h3>
         <template v-if="state.obj.documents?.length">
           <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-          <TableDocument
-            :documents="state.obj.documents"
-            :key="state.obj.id"
-            :change-slide="changeSlide"
-            show-all
-          />
+          <div class="editor__table-document">
+            <TableDocument
+              :documents="state.obj.documents"
+              :key="state.obj.id"
+              :change-slide="changeSlide"
+              show-all
+              enable-delete
+            />
+          </div>
         </template>
 
         <div class="editor__specification-media__dnd">
@@ -104,7 +126,13 @@
         </YButton>
       </div>
     </section>
-    <ButtonSaveAndCancel @save="saveCbed" exit-path="/basedetals" />
+    <ButtonSaveAndCancel
+      @save="save"
+      exit-path="/basedetals"
+      :type="props.is"
+      :action="props.action"
+      :name="state.obj.name"
+    />
     <YDialog
       v-if="accessoryObject()"
       width="655px"
@@ -138,19 +166,17 @@
   </main>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, reactive, computed, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { useRoute, useRouter } from 'vue-router';
-import { sha256 } from 'js-sha256';
+import { useRoute } from 'vue-router';
 import {
   ActionObjectTypes,
   isThisExclusionDesignation,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
-import { useCbedStore } from '@/stores/cbed';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
@@ -162,21 +188,17 @@ import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { UserType } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
+import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const usersStore = useUsersStore();
-const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const router = useRouter();
 const route = useRoute();
 
-const props = withDefaults(defineProps<ICreatorProps>(), {
-  state: {}
-});
+const props = withDefaults(defineProps<ICreatorProps>(), {});
 
 const state = reactive({
   obj: {
@@ -193,9 +215,9 @@ const state = reactive({
     ],
     list: {
       material: [],
-      detal: [],
-      pokDet: [],
-      cbed: []
+      detal: props.is === ActionObjectTypes.detal ? null : [],
+      pokDet: props.is === ActionObjectTypes.detal ? null : [],
+      cbed: props.is === ActionObjectTypes.detal ? null : []
     },
     documents: []
   },
@@ -237,7 +259,6 @@ const state = reactive({
     ])
   },
   idWithThisDesignation: -1,
-  hashObjet: {},
   tableSpecification: null,
 
   loader: false,
@@ -245,9 +266,10 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  ),
-  ...props.state
+  )
 });
+
+const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
 
@@ -261,10 +283,10 @@ const unmountFileModal = (res): void => {
   );
 };
 
-const fileUnmount = (res: ModelDocuments): void =>
+const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
-const unwrapTitle = (objectItems: UserType[]): OptionsObject[] =>
+const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const checkDesignationUniq = async () => {
@@ -272,23 +294,10 @@ const checkDesignationUniq = async () => {
     state.idWithThisDesignation = 0;
     return;
   }
-  const hash = sha256(state.obj.designation);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisDesignation = state.hashObjet[hash];
-  } else {
-    state.loader = true;
-    const result = await cbedStore.checkDesignationUniq(state.obj.designation);
-    state.idWithThisDesignation = result;
-    state.hashObjet[hash] = result;
-    state.loader = false;
-  }
-  if (
-    (state.idWithThisDesignation !== Number(route.params.id) ||
-      state.isEditAndCopt) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
+  state.loader = true;
+  const result = await props.store.checkDesignationUniq(state.obj.designation);
+  state.idWithThisDesignation = result;
+  state.loader = false;
 };
 
 const openTechnologyProcess = (): any => {
@@ -296,23 +305,22 @@ const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesKey = random(1, 100);
 };
 
-const accessoryObject = (): any =>
-  ({
-    cbeds: state.obj.list?.cbed || [],
-    detals: state.obj.list?.detal || [],
-    materials: state.obj.list?.material || [],
-    products: state.obj.list?.products || [],
-    users: state.getAllUsers || [],
-    equipments: [],
-    providers: [],
-    instrument: [],
-    inventary: [],
-    shipments: [],
-    deliveries: [],
-    issues: [],
-    waybills: [],
-    buyers: []
-  }) || undefined;
+const accessoryObject = (): any => ({
+  cbeds: state.obj.list?.cbed || [],
+  detals: state.obj.list?.detal || [],
+  materials: state.obj.list?.material || [],
+  products: state.obj.list?.products || [],
+  users: state.getAllUsers || [],
+  equipments: [],
+  providers: [],
+  instrument: [],
+  inventary: [],
+  shipments: [],
+  deliveries: [],
+  issues: [],
+  waybills: [],
+  buyers: []
+});
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
@@ -368,18 +376,18 @@ const openHistoryChanges = (): void => {
   state.parametrs.historyKey = random(1, 100);
 };
 
-const saveCbed = async (): Promise<void> => {
-  await checkDesignationUniq();
+const save = async (): Promise<void> => {
   if (state.obj.name.length < 3)
     return showMessage(
       '',
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
+  await checkDesignationUniq();
   if (
     state.idWithThisDesignation &&
     (Number(route.params.id) !== state.idWithThisDesignation ||
-      props.action === ActionsEnum.copy)
+      props.action !== ActionsEnum.update)
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
@@ -396,6 +404,12 @@ const saveCbed = async (): Promise<void> => {
     JSON.stringify(state.obj.characteristic)
   );
   state.formData.append('attention', state.obj.attention);
+  // TODO передавать только значение
+  // console.log('workpieceCharacterization', state.obj.workpieceCharacterization)
+  state.formData.append(
+    'workpieceCharacterization',
+    state.obj.workpieceCharacterization
+  );
 
   state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
   state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
@@ -410,17 +424,11 @@ const saveCbed = async (): Promise<void> => {
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
-    await cbedStore.updateCbed(state.formData);
-    showMessage('', 'Сборочная единица усешно Обновлена.', 's');
+    emits('save', state.formData);
+    showMessage('', `${getTypeObject(props.is)} успешно Обновлена.`, 's');
   } else {
-    showMessage('', 'Сборочная единица усешно Создана.', 's');
-    const res = await cbedStore.createNewCbEd(state.formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/cbed/edit/false/${res.id}`
-      });
-    }, 1000);
+    emits('save', state.formData);
+    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
   }
   state.formData = null;
 };
@@ -450,6 +458,10 @@ watch(
 );
 
 onMounted(async () => {
+  if (props.action !== ActionsEnum.create) {
+    state.obj = obj.value;
+  }
+
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
@@ -507,6 +519,10 @@ onMounted(async () => {
   gap: 20px;
 }
 
+.editor__table-document {
+  margin-block: 5px;
+}
+
 .editor__specification {
   display: grid;
   grid-template-columns: repeat(2, 1fr) 0.9fr;
@@ -556,8 +572,8 @@ onMounted(async () => {
 }
 
 .editor__information-top {
-  display: inline-grid;
-  grid-auto-flow: column;
+  display: flex;
+  align-items: end;
   gap: 20px;
 }
 
@@ -578,10 +594,8 @@ onMounted(async () => {
   display: inline-grid;
   grid-auto-flow: column;
   align-items: center;
-  align-self: center;
-  margin-top: 10px;
   gap: 5px;
-  grid-area: b;
+  height: 44px;
 }
 
 .editor__information-attention__label {
@@ -606,6 +620,7 @@ onMounted(async () => {
     align-self: center;
     margin-bottom: 4px;
   }
+
   .editor__specification-textarea :deep(.input-yui-kit__input) {
     border: inherit;
     border-radius: 0;
@@ -614,8 +629,9 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-  --width: 215px;
-  grid-area: a;
+  & :deep(.filter__header) {
+    max-height: 44px;
+  }
 
   & :deep(.filter__options) {
     max-height: 250px;
@@ -626,17 +642,9 @@ onMounted(async () => {
   }
 }
 
-.editor__information-search__block {
-  display: grid;
-  align-items: end;
-  gap: 10px;
-  grid-template-areas:
-    'c c'
-    'a b';
-}
-
 .editor__information-input {
   --background: #f8f9fd !important;
+  width: 261px;
 }
 
 .editor__headings {

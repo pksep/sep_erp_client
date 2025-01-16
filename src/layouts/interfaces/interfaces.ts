@@ -4,8 +4,8 @@ import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 export interface ICreatorProps {
   title: string;
   is: ActionObjectTypes;
-  state?: any;
   action: ActionsEnum;
+  store: any;
 }
 
 export interface IListType {
@@ -19,6 +19,7 @@ export interface IListType {
 export interface IBaseModalProps {
   openModal?: boolean;
   list?: IListType[];
+  getOne?: boolean;
   isDisabled?: boolean;
   title: string;
 }

@@ -3,6 +3,8 @@
     title="Создание сборочной единицы"
     :is="ActionObjectTypes.cbed"
     :action="ActionsEnum.create"
+    :store="cbedStore"
+    @save="saveCbed"
   />
 </template>
 
@@ -10,4 +12,19 @@
 import Creator from '@/layouts/Creator';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { useCbedStore } from '@/stores/cbed';
+import { useRouter } from 'vue-router';
+
+const cbedStore = useCbedStore();
+const router = useRouter();
+
+const saveCbed = async (formData: FormData): Promise<void> => {
+  const res = await cbedStore.createNewCbEd(formData);
+
+  setTimeout(() => {
+    router.push({
+      path: `/cbed/edit/false/${res.id}`
+    });
+  }, 1000);
+};
 </script>
