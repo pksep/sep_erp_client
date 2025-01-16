@@ -8,7 +8,7 @@
             <th class="table-yui-kit__th colored" width="45%">Наименование</th>
             <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
             <th class="table-yui-kit__th colored" width="25%">Значение</th>
-            <th class="table-yui-kit__th colored" width="10%"></th>
+            <th v-if="!props.noDeletedBtn" class="table-yui-kit__th colored" width="10%"></th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +56,7 @@
                 <YInputNumber class="initial table-input" v-model="har.znach" />
               </template>
             </td>
-            <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
+            <td v-if="!props.noDeletedBtn" class="table-yui-kit__td table-yui-kit__td_button" width="15%">
               <YButton
                 v-if="har.znach?.name"
                 size="small"
@@ -118,8 +118,7 @@ const removeCharacteristic = (inx): void => {
 watch(
   () => props.modelValue,
   () => {
-    state.characteristic = props.modelValue;
-    state.characteristic = state.characteristic.map(
+    state.characteristic = props.modelValue.map(
       (item, key) => key == 0 && { ...item, disabled: true }
     );
   }

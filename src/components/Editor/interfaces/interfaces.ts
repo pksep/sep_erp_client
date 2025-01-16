@@ -5,6 +5,7 @@ export interface ICharacteristicTableProps {
   title: string;
   modelValue?: any[];
   noAddedBtn?: boolean;
+  noDeletedBtn?: boolean;
 }
 
 export interface IButtonSaveAndCancelProps {

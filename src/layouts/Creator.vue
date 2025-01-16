@@ -67,22 +67,30 @@
       <div class="editor__characteristic">
         <CharacteristicTable
           :title="
-            state.obj.characteristicTitle
-              ? state.obj.characteristicTitle
+            props.is === ActionObjectTypes.detal
+              ? 'Характеристики детали'
               : 'Характеристики'
           "
           v-model="state.obj.characteristic"
         />
         <CharacteristicTable
           title="Характеристики заготовки"
-          v-if="state.obj.workpieceCharacterization"
+          v-if="props.is === ActionObjectTypes.detal"
           v-model="state.obj.workpieceCharacterization"
           no-added-btn
         />
+
         <CharacteristicTable
-          :title="
-            state.obj.parametrsTitle ? state.obj.parametrsTitle : 'Параметры'
-          "
+          v-if="props.is === ActionObjectTypes.detal"
+          title="Параметры детали"
+          v-model="state.obj.parametrs"
+          no-added-btn
+          no-deleted-btn
+        />
+
+        <CharacteristicTable
+          v-else
+          title='Параметры'
           v-model="state.obj.parametrs"
         />
       </div>
@@ -160,15 +168,15 @@
   </main>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, reactive, computed, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
   ActionObjectTypes,
-  ModelDocuments,
-  isThisExclusionDesignation
+  isThisExclusionDesignation,
+  ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -209,9 +217,9 @@ const state = reactive({
     ],
     list: {
       material: [],
-      detal: [],
-      pokDet: [],
-      cbed: []
+      detal: props.is === ActionObjectTypes.detal ? null : [],
+      pokDet: props.is === ActionObjectTypes.detal ? null : [],
+      cbed: props.is === ActionObjectTypes.detal ? null : []
     },
     documents: []
   },
@@ -449,6 +457,8 @@ onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
     state.obj = obj.value;
   }
+
+  console.log(state.obj.parametrs);
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });

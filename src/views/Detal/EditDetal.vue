@@ -90,7 +90,6 @@ const updateForEditDetal = async () => {
     responsible: state.getOneSelectDetal.responsibleId,
     attention: state.getOneSelectDetal.attention,
     characteristic: state.getOneSelectDetal.characteristic,
-    characteristicTitle: 'Характеристики детали',
     documents: state.getOneSelectDetal.documents,
     list: {
       material: state.getOneSelectDetal.materials
@@ -159,7 +158,6 @@ const updateForEditDetal = async () => {
 
   state.obj.workpieceCharacterization = workpieceCharacterization;
   state.obj.parametrs = parametrs;
-  state.obj.parametrsTitle = 'Параметры детали';
 };
 
 const saveDetal = async (formData: FormData): Promise<void> =>{
@@ -198,6 +196,8 @@ onMounted(async () => {
       ModuleInclude.material
     ]
   });
+
+  console.log(state);
   detalStore.addOneSelectDetal(res);
   await updateForEditDetal();
   state.loader = false;
