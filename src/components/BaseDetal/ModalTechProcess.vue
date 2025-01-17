@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="deleteStorage(true)"
-    class="modal-tech-process"
-  >
+  <YModal :open="state.openModal" class="modal-tech-process">
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
     <div class="table-yui-kit__border">
       <table class="table-yui-kit">
@@ -35,7 +31,9 @@
             @dragleave="e => dragleaveOperation(e, inx)"
             @click="e => selectTr(e.target, operation)"
           >
-            <td class="table-yui-kit__td"><YIcon name="move" /></td>
+            <td class="table-yui-kit__td">
+              <YIcon name="move" color="var(--grey4)" />
+            </td>
             <td class="table-yui-kit__td">{{ inx + 1 }}</td>
             <td class="table-yui-kit__td">
               {{ getName(state.getTypeOperations, operation.name) }}
@@ -101,7 +99,6 @@
         :key="state.parametrs.fileKey"
         :fileArrModal="state.documentsData"
         @unmount="unmountFileModal"
-        :search="state.obj.designation"
       />
       <div class="modal-tech-process__textarea">
         <h4 class="modal-tech-process__heading">Описание / примечание</h4>
@@ -112,7 +109,7 @@
 
     <div class="modal-tech-process__section-btns">
       <YButton @click="deleteStorage(true)" type="outline">Отменить</YButton>
-      <YButton>
+      <YButton @click="deleteStorage(true)">
         <template #left-icon>
           <YIcon width="16" height="16" name="printer" />
         </template>
@@ -146,17 +143,17 @@ import { showMessage } from '@/utils/';
 import { random, isEmpty } from 'lodash';
 import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-// import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import TableDocument from '@/components/FileBase/TableDocument';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interfaces';
 import DragAndDrop from '@/UI/DragDropFile';
+import TableDocument from '@/components/FileBase/TableDocument';
+import MediaSlider from '@/components/FileBase/MediaSlider';
+import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -196,12 +193,6 @@ const state = reactive({
   )
 });
 
-// const addNewOperation = () => {
-//   state.operationSelect = null;
-//   state.operationPanelShow = true;
-//   state.operationKey = random(10, 999);
-// };
-
 const selectTr = (e, operation) => {
   state.tr = eSelectSpan(state.tr, e.parentElement);
   state.operationSelect = operation;
@@ -215,6 +206,20 @@ const getName = (arr: Array, id: number): string => {
     });
   }
   return str;
+};
+
+const fileUnmount = (res): Promise<void> =>
+  res?.files.map(f =>
+    state.dataMedia.push({ name: f.name, path: f.url, ban: f.ban })
+  );
+
+const addFileModal = (): void => {
+  state.parametrs.fileModal = true;
+  state.parametrs.fileKey = random(1, 999);
+};
+
+const unmountFileModal = (res): void => {
+  if (res) state.dataMedia.push({ ...res, path: PATH_TO_FILE_CDN + res.path });
 };
 
 // const editOperation = () => {
@@ -351,16 +356,6 @@ const updateVarilables = async () => {
 };
 
 onMounted(async () => {
-  if (!props.techProcessId) {
-    if (!props.entityId) {
-      deleteStorage(true);
-      return showMessage(
-        '',
-        'Для того чтобы создать тех процесс, сначала создайте объект к которому он будет принадлежать',
-        'w'
-      );
-    }
-  }
   await operationStore.getAllTypeOperations();
   // Добавляем документы
   if (props?.documents?.length) {

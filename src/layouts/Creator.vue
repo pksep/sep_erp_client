@@ -153,7 +153,10 @@
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
       :key="state.parametrs.techProcessesKey"
-      :tech-process-id="state.obj.techProcesses.id"
+      @unmount="unmountTechProcess"
+      :tech-process-id="state.obj.techProcesses?.id"
+      :entity-id="state.obj.id"
+      :entity-type="props.is"
     />
     <ModalHistoryAction
       v-if="state.parametrs.historyModal"
@@ -219,7 +222,8 @@ const state = reactive({
       pokDet: props.is === ActionObjectTypes.detal ? null : [],
       cbed: props.is === ActionObjectTypes.detal ? null : []
     },
-    documents: []
+    documents: [],
+    techProcesses: {}
   },
   formData: null,
   informationButtons: [
@@ -288,6 +292,35 @@ const fileUnmount = (res: ModelDocuments): Promise<void> =>
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
+
+const unmountTechProcess = (techProcesses): void => {
+  if (!techProcesses?.id) return;
+  state.obj.techProcesses = techProcesses;
+  /*
+  if (techProcesses.opers.length) {
+    state.obj.parametrs.preTime.znach = 0;
+    state.obj.parametrs.helperTime.znach = 0;
+    state.obj.parametrs.mainTime.znach = 0;
+    techProcesses.opers.forEach(op => {
+      state.obj.parametrs.preTime.znach =
+        Number(state.obj.parametrs.preTime.znach) + Number(op.preTime);
+      state.obj.parametrs.helperTime.znach =
+        Number(state.obj.parametrs.helperTime.znach) + Number(op.helperTime);
+      state.obj.parametrs.mainTime.znach =
+        Number(state.obj.parametrs.mainTime.znach) + Number(op.mainTime);
+    });
+    state.obj.parametrs.preTime.znach = parseFloat(
+      (state.obj.parametrs.preTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.helperTime.znach = parseFloat(
+      (state.obj.parametrs.helperTime.znach / 60).toFixed(2)
+    );
+    state.obj.parametrs.mainTime.znach = parseFloat(
+      (state.obj.parametrs.mainTime.znach / 60).toFixed(2)
+    );
+  }
+  */
+};
 
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
@@ -393,7 +426,7 @@ const save = async (): Promise<void> => {
   }
 
   state.formData = new FormData();
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
+  state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
