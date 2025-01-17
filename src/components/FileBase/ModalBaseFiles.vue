@@ -1,65 +1,51 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="returmFileSelectList"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div class="nav-base-file-page">
-          <div class="left-div-bfp">
-            <h3>База файлов</h3>
+  <YModal :open="state.openModal" class="modal-files right-menu-modal">
+    <div class="modal-files-content">
+      <h3>База файлов</h3>
 
-            <FileWindow
-              @getFilesToClick="getFilesToClick"
-              @dbPushFile="dbPushFile"
-            />
+      <FileWindow @getFilesToClick="getFilesToClick" @dbPushFile="dbPushFile" />
 
-            <div class="btn-control wh_100p" v-if="state.hasAcess">
-              <button class="btn-small btn-add" @click="addFile">
-                Выбрать
-              </button>
-            </div>
+      <div class="btn-control" v-if="state.hasAcess">
+        <YButton @click="addFile">Выбрать</YButton>
+      </div>
 
-            <!-- File List -->
-            <div class="table_select" v-if="state.modalArrFiles.length > 0">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Выбранное</th>
-                    <th>Действие</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="file of state.modalArrFiles" :key="file">
-                    <td>{{ file.name }}</td>
-                    <td class="delete_span" @click="delFile(file.id)">
-                      удалить
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control" v-if="state.hasAcess">
-                <button
-                  class="btn-status btn-black"
-                  style="height: 0px"
-                  @click="returmFileSelectList"
-                  v-if="state.modalArrFiles"
-                >
-                  Добавить выбранное
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <ModalOpenFile
-          :parametrs="state.itemFiles"
-          v-if="state.WhenModalGenerateFileOpenShow"
-          @unmount="unmount"
-          :key="state.keyWhenModalGenerateFileOpen"
-        />
+      <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
+        <thead class="table-yui-kit__thead">
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="100%">Выбранное</th>
+            <th class="table-yui-kit__th colored"></th>
+          </tr>
+        </thead>
+        <tbody class="table-yui-kit__tbody">
+          <tr
+            class="table-yui-kit__tr"
+            v-for="file of state.modalArrFiles"
+            :key="file.id"
+          >
+            <td class="table-yui-kit__td">{{ file.name }}</td>
+            <td class="table-yui-kit__td table-yui-kit__td_button">
+              <YButton type="ghost" @click="deleteFile(file.id)" size="small">
+                <YIcon name="delete-small" />
+              </YButton>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="base-modal__section-button-return">
+        <YButton @click="state.openModal = false" type="outline">
+          Отменить
+        </YButton>
+        <YButton @click="returnFileSelectList"> Добавить </YButton>
       </div>
     </div>
-  </div>
+    <ModalOpenFile
+      :parametrs="state.itemFile"
+      v-if="state.WhenModalGenerateFileOpenShow"
+      @unmount="unmount"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -73,7 +59,6 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
@@ -82,11 +67,10 @@ const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
 const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 
 const state = reactive({
-  itemFiles: null,
+  itemFile: null,
+  openModal: false,
 
   keyWhenModalGenerate: random(10, 99),
   keyWhenModalGenerateFileOpen: random(10, 99),
@@ -107,83 +91,96 @@ const unmount = data => {
 };
 
 const getFilesToClick = file => {
-  state.itemFiles = file;
+  state.itemFile = file;
 };
 
 const addFile = () => {
-  if (!state.itemFiles) return false;
+  if (!state.itemFile) return false;
 
   let change = true;
   for (const file of state.modalArrFiles) {
-    if (file.id == state.itemFiles.id) change = false;
+    if (file.id == state.itemFile.id) change = false;
   }
-  if (change) state.modalArrFiles.push(state.itemFiles);
+  if (change) state.modalArrFiles = [...state.modalArrFiles, state.itemFile];
 };
 
-const delFile = id => {
+const deleteFile = id => {
   state.modalArrFiles = state.modalArrFiles.filter(file => file.id != id);
 };
 
 const dbPushFile = file => {
-  if (state.itemFiles) {
+  if (state.itemFile) {
     state.keyWhenModalGenerateFileOpen = random(5, 99);
     state.WhenModalGenerateFileOpenShow = true;
   } else {
     filesStore.fetchFileById(file.id).then(res => {
-      state.itemFiles = res;
+      state.itemFile = res;
       state.keyWhenModalGenerateFileOpen = random(5, 99);
       state.WhenModalGenerateFileOpenShow = true;
     });
   }
 };
 
-const returmFileSelectList = () => {
+const returnFileSelectList = () => {
   emit('unmount', state.modalArrFiles);
-  destroyModalF();
+  state.openModal = false;
 };
 
 onMounted(async () => {
   if (props.fileArrModal) state.modalArrFiles = props.fileArrModal;
+  state.openModal = true;
 });
 </script>
 
 <style scoped>
-.left-div-bfp {
-  width: 48vw;
+.modal-files {
+  width: 50%;
+
+  & .modal-files-content {
+    padding: 30px;
+
+    & > h3 {
+      margin: 0 0 10px 0;
+    }
+  }
+
+  & :deep(.file-window__switch) {
+    padding: 0;
+  }
+
+  & :deep(.file-window__table) {
+    margin: 0;
+  }
 }
 
-.delete_span {
-  padding-top: 2px;
-}
-
-.table_select {
-  margin-bottom: 100px;
-}
-table {
-  max-width: 97%;
-}
-
-.out-btn-control {
-  width: 48%;
+table.table-yui-kit {
   margin-top: 20px;
+
+  & td.table-yui-kit__td {
+    padding: 3px 8px;
+
+    & button.button-yui-kit {
+      padding: 2px;
+
+      & .icon-yui-kit {
+        color: var(--color, var(--red5));
+      }
+    }
+  }
 }
 
-.table-base-detal {
-  float: left;
-  width: 400px;
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 20px;
 }
 
 .table-base-detal tr {
   height: 65px;
-}
-
-.scroll-table {
-  height: 600px;
-}
-
-.tb-title {
-  height: 50px;
-  text-align: center;
 }
 
 .btn-control {
@@ -198,14 +195,6 @@ table {
 
 table {
   font-size: 14px;
-}
-
-.main_table_control {
-  display: flex;
-}
-
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
 }
 
 .content-modal-right-menu-hidden > div {

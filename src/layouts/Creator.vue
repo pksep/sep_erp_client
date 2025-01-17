@@ -102,7 +102,8 @@
               :key="state.obj.id"
               :change-slide="changeSlide"
               show-all
-              enable-delete
+              enable-change
+              @unmount="unmountFileModal"
             />
           </div>
         </template>
@@ -149,6 +150,7 @@
       :fileArrModal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
+      show-all
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
@@ -278,6 +280,7 @@ const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
   if (res) state.obj.documents = res;
+  state.dataMedia = []
   state.obj.documents.forEach(file =>
     state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
   );

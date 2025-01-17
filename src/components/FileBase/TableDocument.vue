@@ -20,9 +20,7 @@
         </thead>
         <tbody>
           <template
-            v-for="(doc, inx) in props.showAll
-              ? props.documents
-              : state.sortDocuments"
+            v-for="(doc, inx) in props.documents"
             :key="doc"
           >
             <tr
@@ -49,7 +47,7 @@
                 <YCheckbox
                   size="small"
                   :modelValue="state.checked[doc.id]"
-                  :disabled="checkExtenstion(doc.name)"
+                  :disabled="!props.enableChange && checkExtenstion(doc.name)"
                   class="table-document__checkbox"
                   @change="val => setDocs(doc, val)"
                 />
@@ -77,7 +75,7 @@
         Печать
       </YButton>
       <YButton
-        v-if="props.enableDelete"
+        v-if="props.enableChange"
         size="small"
         @click="deleteDoc"
         :disabled="!Object.values(state.checked).includes(true)"
@@ -112,19 +110,10 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   whiteDocuments: [],
-  arhiveDocuments: [],
   sortDocuments: [],
-  isArchiveShow: false
 });
 
-watch(
-  () => state.isArchiveShow,
-  val => {
-    val
-      ? (state.sortDocuments = state.arhiveDocuments)
-      : (state.sortDocuments = state.whiteDocuments);
-  }
-);
+const emit = defineEmits(['unmount']);
 
 const unmountAva = doc => {
   state.sortDocuments = state.sortDocuments.map(el => {
@@ -197,26 +186,32 @@ const printDoc = (): void => {
 };
 
 const deleteDoc = (): void => {
-  if (getCheckAll(Object.values(state.checked))) {
-    state.whiteDocuments = [];
-  } else {
-    state.itemFiles = [];
-  }
+  const filteredFiles = props.documents.filter(doc => !state.checked[doc.id])
+  emit('unmount', [...filteredFiles]);
 };
 
 onMounted(async () => {
   if (!props.documents) return false;
 
   for (const doc of props.documents) {
-    if (!checkExtenstion(doc.name)) {
+    if (!checkExtenstion(doc.name) || props.enableChange) {
       state.checked[doc.id] = false;
     }
-    if (doc.name.indexOf('_archive_v', 1) !== -1)
-      state.arhiveDocuments.push(doc);
-    else state.whiteDocuments.push(doc);
   }
   state.sortDocuments = state.whiteDocuments;
 });
+
+watch(
+  () => props.documents,
+  () => {
+    state.checked = {}
+    for (const doc of props.documents) {
+      if (!checkExtenstion(doc.name) || props.enableChange) {
+        state.checked[doc.id] = false;
+      }
+    }
+  }
+);
 </script>
 
 <style scoped>
@@ -224,6 +219,7 @@ div.table-yui-kit__border {
   margin-bottom: 0px;
   overflow-x: hidden;
 }
+
 table.table-yui-kit {
   border: none;
   margin-top: 0;
@@ -263,6 +259,7 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
 .table-document__checkbox {
   margin: 0;
   padding: 0;
+
   &:hover {
     cursor: pointer;
   }

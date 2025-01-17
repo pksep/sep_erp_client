@@ -156,7 +156,7 @@
       <div class="modal-tech-process__documents-media">
         <h4 class="modal-tech-process__heading">Фото и видео</h4>
         <MediaSlider v-if="state.dataMedia" static :data="state.dataMedia" />
-        <TableDocument enable-delete :documents="state.documentsData" />
+        <TableDocument enable-change :documents="state.documentsData" />
         <div class="modal-tech-process__documents-dnd">
           <DragAndDrop
             title="Прикрепить документ"
