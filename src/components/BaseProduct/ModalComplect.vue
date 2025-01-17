@@ -1,70 +1,75 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div
-          class="table_block"
-          v-if="!state.loader && state.deepSpetification"
-        >
-          <div id="spec_table">
-            <div class="head_block">
-              <div class="img_main_bloc">
-                <img
-                  class="img_main"
-                  v-if="state.deepSpetification?.ava_path"
-                  :src="PATH_TO_FILE_CDN + state.deepSpetification?.ava_path"
-                />
-                <img
-                  class="img_main"
-                  v-else
-                  src="@/assets/img/not_fount_img.jpg"
-                />
-              </div>
-              <div class="description_main_bloc">
-                <div>
-                  <h3>
-                    Наименование:
-                    <strong npo-copy>{{ state.deepSpetification.name }}</strong>
-                  </h3>
-                  <h3>
-                    Обозначение:
-                    <strong npo-copy>{{
-                      state.deepSpetification.designation
-                    }}</strong>
-                  </h3>
-                </div>
-                <button
-                  style="width: 100%"
-                  class="btn"
-                  id="button"
-                  @click="printPage"
-                >
-                  На печать
-                </button>
-              </div>
-            </div>
-            <hr />
+  <YModal :open="state.openModal" class="modal">
+    <div v-if="!state.loader && state.deepSpetification">
+      <div id="modal_complect">
+        <h3 class="modal-complect__title">Технологический процесс</h3>
 
-            <h3 class="center">Сборочная единицы ({{ state.cbeds.length }})</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Фото</th>
-                  <th>Обозначение</th>
-                  <th>Наименование СБ</th>
-                  <th>Кол-во</th>
+        <div class="head_block">
+          <img
+            class="img_main"
+            v-if="state.deepSpetification?.ava_path"
+            :src="PATH_TO_FILE_CDN + state.deepSpetification?.ava_path"
+          />
+          <img class="img_main" v-else src="@/assets/img/no-content.png" />
+          <div class="description_main_block">
+            <div>
+              <span class="short-information__information-title"
+                >Наименование:
+              </span>
+              <h3>
+                <span>{{ state.deepSpetification.name }}</span>
+                <YCopyIcon :content="state.deepSpetification.name" />
+              </h3>
+            </div>
+
+            <div>
+              <span class="short-information__information-title">
+                Обозначение:
+              </span>
+              <h3>
+                <span> {{ state.deepSpetification.designation }}</span>
+                <YCopyIcon :content="state.deepSpetification.designation" />
+              </h3>
+            </div>
+
+            <YButton @click="printPage" type="primary">
+              <template #left-icon>
+                <YIcon width="16" height="16" name="printer" />
+              </template>
+              Печать
+            </YButton>
+          </div>
+        </div>
+
+        <YAccordion open class="modal_complect_accordion">
+          <template v-slot:summary>
+            <h3>Сборочная единица</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="5%">№</th>
+                  <th class="table-yui-kit__th colored" width="25%">Фото</th>
+                  <th class="table-yui-kit__th colored" width="25%">
+                    Обозначение
+                  </th>
+                  <th class="table-yui-kit__th colored" width="35%">
+                    Наименование СБ
+                  </th>
+                  <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody class="table-yui-kit__tbody">
                 <tr
+                  class="table-yui-kit__tr"
                   v-for="(cbed, inx) of state.cbeds"
                   :key="cbed.id"
-                  class="td-row"
+                  @click="showInformIzdel(cbed.id, IzdType.cbed)"
                 >
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td class="center">
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td">
                     <img
                       class="img_preload"
                       v-if="isImage(cbed?.ava_path)"
@@ -76,39 +81,60 @@
                       src="@/assets/img/not_fount_img.jpg"
                     />
                   </td>
-                  <td>{{ cbed.designation }}</td>
-                  <td @click="showInformIzdel(cbed.id, 'cbed')">
+                  <td class="table-yui-kit__td left">{{ cbed.designation }}</td>
+                  <td
+                    class="table-yui-kit__td left"
+                  >
                     {{ cbed.name }}
                   </td>
-                  <td class="center">{{ cbed.count_to_obj }}</td>
+                  <td class="table-yui-kit__td">{{ cbed.count_to_obj }}</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+        </YAccordion>
 
-            <h3 class="center">Детали ({{ state.detals.length }})</h3>
-            <table>
-              <thead>
+        <YAccordion open class="modal_complect_accordion">
+          <template v-slot:summary>
+            <h3>Детали</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
                 <tr>
-                  <th>№</th>
-                  <th>Фото СБ</th>
-                  <th>Обозначение СБ</th>
-                  <th>Фото</th>
-                  <th>Обозначение</th>
-                  <th>Наименование</th>
-                  <th class="min_width-120">Заготовка</th>
-                  <th>Размер заготовки</th>
-                  <th>Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="10%">№</th>
+                  <th class="table-yui-kit__th colored" width="10%">
+                    Изображение СБ
+                  </th>
+                  <th class="table-yui-kit__th colored" width="10%">
+                    Обозначение СБ
+                  </th>
+                  <th class="table-yui-kit__th colored" width="10%">Фото</th>
+                  <th class="table-yui-kit__th colored" width="10%">
+                    Обозначение
+                  </th>
+                  <th class="table-yui-kit__th colored" width="10%">
+                    Наименование детали
+                  </th>
+                  <th class="table-yui-kit__th colored" width="10%">
+                    Материал заготовки
+                  </th>
+                  <th class="table-yui-kit__th colored" width="25%">
+                    Размер заготовки
+                  </th>
+                  <th class="table-yui-kit__th colored" width="5%">Кол-во</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody class="table-yui-kit__tbody">
                 <tr
                   v-for="(detal, inx) of state.detals"
                   :key="detal.id"
-                  class="td-row"
+                  class="table-yui-kit__tr"
                   @click="showInformIzdel(detal.id, IzdType.detal)"
                 >
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td class="center">
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td center">
                     <img
                       class="img_preload"
                       v-if="isImage(detal?.parent_ava)"
@@ -117,11 +143,13 @@
                     <img
                       class="img_preload"
                       v-else
-                      src="@/assets/img/not_fount_img.jpg"
+                      src="@/assets/img/no-content-middle.png"
                     />
                   </td>
-                  <td>{{ detal?.parent_designation || 'нет' }}</td>
-                  <td class="center">
+                  <td class="table-yui-kit__td left">
+                    {{ detal?.parent_designation || 'нет' }}
+                  </td>
+                  <td class="table-yui-kit__td">
                     <img
                       class="img_preload"
                       v-if="isImage(detal?.ava_path)"
@@ -133,96 +161,123 @@
                       src="@/assets/img/not_fount_img.jpg"
                     />
                   </td>
-                  <td class="min_width-120">{{ detal.designation }}</td>
-                  <td class="min_width-120">{{ detal.name }}</td>
-                  <td>{{ detal?.zag?.name }}</td>
-                  <td class="center">
+                  <td class="table-yui-kit__td left">{{ detal.designation }}</td>
+                  <td class="table-yui-kit__td left">{{ detal.name }}</td>
+                  <td class="table-yui-kit__td left">{{ detal?.zag?.name }}</td>
+                  <td class="table-yui-kit__td center">
                     <TableZag
                       :characteristics="detal?.workpiece_characterization"
                       :key="detal.id"
                     />
                   </td>
-                  <td class="center">{{ detal.count_to_obj }}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <h3 class="center">
-              Материалы для деталей ({{ state.materials.one.length }})
-            </h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Наименование</th>
-                  <th>кг</th>
-                  <th>м</th>
-                </tr>
-              </thead>
-              <tbody
-                v-for="(material, inx) of state.materials.one"
-                :key="material.id"
-                @click="openMaterial(material.id)"
-                class="td-row"
-              >
-                <tr>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ material?.name }}</td>
-                  <td class="center">{{ material?.mass || 0 }}</td>
-                  <td class="center">{{ material?.len || 0 }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <h3 class="center">
-              Покупные материалы ({{ state.materials.two.length }})
-            </h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Наименование</th>
-                  <th>Кол-во</th>
-                </tr>
-              </thead>
-              <tbody
-                v-for="(material, inx) of state.materials.two"
-                :key="material.id"
-                @click="openMaterial(material.id)"
-                class="td-row"
-              >
-                <tr>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ material?.name }}</td>
-                  <td class="center">{{ material.count_to_obj }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <h3 class="center">
-              Расходные материалы ({{ state.materials.three.length }})
-            </h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Наименование</th>
-                  <th>Кол-во</th>
-                </tr>
-              </thead>
-              <tbody
-                v-for="(material, inx) of state.materials.three"
-                :key="material.id"
-                @click="openMaterial(material.id)"
-                class="td-row"
-              >
-                <tr>
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ material?.name }}</td>
-                  <td class="center">{{ material.count_to_obj }}</td>
+                  <td class="table-yui-kit__td center">
+                    {{ detal.count_to_obj }}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </div>
+        </YAccordion>
+
+        <YAccordion open class="modal_complect_accordion">
+          <template v-slot:summary>
+            <h3>Материалы для деталей</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="5%">№</th>
+                  <th class="table-yui-kit__th colored" width="85%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="5%">кг</th>
+                  <th class="table-yui-kit__th colored" width="5%">м</th>
+                </tr>
+              </thead>
+
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(material, inx) of state.materials.one"
+                  :key="material.id"
+                  @click="openMaterial(material.id)"
+                >
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
+                  <td class="table-yui-kit__td">{{ material?.mass || 0 }}</td>
+                  <td
+                    class="table-yui-kit__td"
+                    @click="showInformIzdel(material.id, IzdType.cbed)"
+                  >
+                    {{ material?.len || 0 }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </YAccordion>
+
+        <YAccordion open class="modal_complect_accordion">
+          <template v-slot:summary>
+            <h3>Покупные материалы</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="5%">№</th>
+                  <th class="table-yui-kit__th colored" width="85%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
+                </tr>
+              </thead>
+
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(material, inx) of state.materials.two"
+                  :key="material.id"
+                  @click="openMaterial(material.id)"
+                >
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
+                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </YAccordion>
+
+        <YAccordion open class="modal_complect_accordion">
+          <template v-slot:summary>
+            <h3>Расходные материалы</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="5%">№</th>
+                  <th class="table-yui-kit__th colored" width="85%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
+                </tr>
+              </thead>
+
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(material, inx) of state.materials.two"
+                  :key="material.id"
+                  @click="openMaterial(material.id)"
+                >
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
+                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </YAccordion>
       </div>
     </div>
     <ModalDetal
@@ -243,7 +298,7 @@
       :id="state.materialId"
     />
     <Loader v-if="state.loader" />
-  </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -272,12 +327,12 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const emits = defineEmits(['unmount']);
 
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+const { destroyModalF } = useModal(emits);
 
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
 const state = reactive({
+  openModal: false,
   loader: false,
   parametrsCbed: null,
   cbedModalKey: random(1, 999),
@@ -300,7 +355,7 @@ const state = reactive({
 
 const printPage = (): void => {
   print({
-    printable: 'spec_table',
+    printable: 'modal_complect',
     type: 'html',
     targetStyles: ['*'],
     ignoreElements: ['button'],
@@ -400,88 +455,125 @@ onBeforeMount(async () => {
     material => material.instance_type == 3
   );
 
+  state.openModal = true;
   state.loader = false;
 });
 </script>
 
 <style scoped>
-.head_block {
-  height: 300px;
-  display: flex;
+.modal {
   width: 100%;
-  flex-direction: row;
+  height: 100%;
 }
-.img_main_bloc {
-  width: 50%;
+
+#modal_complect {
+  width: 100%;
+  padding: 30px;
 }
-.description_main_bloc {
-  width: 45%;
-  overflow: hidden;
+
+.modal-complect__title {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.head_block {
+  margin-top: 20px;
   display: flex;
-  flex-direction: column;
-  z-index: 1;
-  margin-left: 50px;
-  justify-content: space-between;
-  margin-bottom: 4px;
+  gap: 30px;
 }
-.description_main_bloc h3 {
-  font-size: 18px;
-  background: white;
-  padding: 1px;
+
+.description_main_block {
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+
+    & h3 {
+      margin: 0;
+      color: var(--text-blue);
+
+      & svg {
+        vertical-align: middle;
+        margin-left: 10px;
+      }
+    }
+
+    & span {
+      font-size: 18px;
+    }
+  }
+
+  & :deep(.button-yui-kit) {
+    gap: 10px;
+  }
 }
+
+.modal_complect_accordion {
+  background-color: #f8f9fd !important;
+  margin-top: 20px;
+
+  & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
+    background-color: #f8f9fd;
+  }
+
+  h3 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 19.36px;
+  }
+
+  .modal_complect_accordion__content {
+    width: 100%;
+    padding: 0 15px 15px 15px;
+
+    & table {
+      width: 100%;
+      overflow: hidden;
+
+      & thead {
+        position: static;
+      }
+
+      & tr {
+        background: var(--white);
+
+        &>td.left{
+          text-align: left;
+        }
+
+        & :deep(.table-yui-kit__th) {
+          border-radius: 0;
+        }
+
+        &:hover {
+          background: var(--blue11);
+
+          & :deep(.table-yui-kit__tr),
+          & :deep(.table-yui-kit__tr),
+          & :deep(.table-yui-kit__tr td) {
+            background-color: var(--white);
+          }
+        }
+      }
+    }
+  }
+}
+
 .img_main {
-  height: 300px;
-  position: absolute;
-  top: 0;
-  left: 0;
+  width: 266px;
+  height: 220px;
+  border-radius: 15px;
+  object-fit: contain;
 }
-table,
-.table_block {
-  width: 99%;
-}
-.table_block {
-  flex-direction: column;
-}
+
 .img_preload {
   max-width: 100px;
   max-height: 100px;
   border-radius: 2px;
   margin-right: 10px;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 60%;
-}
-.left-block-modal {
-  width: 40%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1%;
-  }
-  to {
-    width: 60%;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 40%;
-  }
-}
-
-.flex {
-  align-items: center;
 }
 </style>

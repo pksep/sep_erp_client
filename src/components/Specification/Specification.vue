@@ -5,7 +5,6 @@
       <YButton
         v-if="props.type !== IzdType.detal"
         class="specification__btns-full"
-        disabled
         size="small"
         type="outline"
         @click="openModalComplect"
@@ -89,7 +88,8 @@
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
       :key="state.keyComplectModal"
-      :parametrs="{ type: props.typeIzd, obj: props.izd }"
+      :type="props.type"
+      :id="props.izd.id"
     />
     <ModalDetal
       :key="state.parametrs.detalKey"
