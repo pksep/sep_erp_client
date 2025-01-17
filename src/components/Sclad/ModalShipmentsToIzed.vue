@@ -39,7 +39,11 @@
                 <td>{{ shipment.number_order }}</td>
                 <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
                 <td class="center">
-                  {{ dateToFormat(shipment?.date_by_urgency) }}
+                  {{
+                    shipment?.date_by_urgency
+                      ? dateToFormat(shipment?.date_by_urgency)
+                      : '-'
+                  }}
                 </td>
                 <td class="center">
                   {{ dateToFormat(shipment?.date_shipments) }}

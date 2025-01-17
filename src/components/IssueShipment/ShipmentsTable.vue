@@ -137,8 +137,18 @@
             {{ shipments.status }}
           </td>
           <td @click.stop @dblclick.stop v-if="!props.isSclad">
-            <DatePicterCustom
+            <button
               v-if="shipments.date_by_urgency"
+              class="btn-del"
+              @click="
+                () => {
+                  changeDatePicter('', shipments.id, shipments.date_by_urgency);
+                }
+              "
+            >
+              X
+            </button>
+            <DatePicterCustom
               :is-disabled="true"
               @unmount="
                 data => {
@@ -153,18 +163,14 @@
               :dateStart="dateToFormat(shipments.date_by_urgency)"
             />
           </td>
-          <td v-else>
-            {{
-              shipments?.date_by_urgency
-                ? dateToFormat(shipments.date_by_urgency)
-                : '-'
-            }}
+          <td class="center" v-else>
+            {{ dateToFormat(shipments.date_by_urgency) }}
           </td>
           <td>
             {{ dateToFormat(shipments.date_shipments) }}
           </td>
 
-          <td class="centerтам">
+          <td class="center">
             {{
               shipments?.sh_complit?.date_shipments_fakt
                 ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
@@ -226,7 +232,9 @@
       v-if="state.keyPromptModal"
       :key="state.keyPromptModal"
       :text="
-        'Изменить дату по срочности заказа на: ' + state.selectedData + ' ?'
+        state.selectedData
+          ? 'Изменить дату по срочности заказа на: ' + state.selectedData + ' ?'
+          : 'Вы желаете удалить дату по срочности?'
       "
       @unmount="unmountPrompt"
     />

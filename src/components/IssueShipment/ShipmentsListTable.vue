@@ -6,17 +6,17 @@
           <thead>
             <tr>
               <th
-                colspan="3"
+                colspan="4"
                 class="hide_td"
                 @click="state.show_is = !state.show_is"
-                style="width: 150px; height: 20px"
+                style="width: 162px; height: 20px"
               >
                 {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
               </th>
               <th
                 @click="cleanSelectedShipments"
                 class="hide_td"
-                style="width: 150px; height: 20px"
+                style="width: 162px; height: 20px"
               >
                 Сбросить все фильтры
               </th>
@@ -40,7 +40,7 @@
                 <th v-if="props.showBuyerName">Наименование Покупателя</th>
               </tr>
               <tr>
-                <th colspan="3">
+                <th colspan="4">
                   <Search
                     :placeholder="'Поиск по Номеру заказа'"
                     @unmount="keySearch"
@@ -111,6 +111,7 @@
                   </div>
                 </td>
                 <td class="td-row">{{ work.number_order }}</td>
+                <td class="td-row">{{ '-' }}</td>
                 <td class="td-row">{{ '-' }}</td>
               </tr>
             </tbody>
