@@ -70,6 +70,7 @@
           @unmount="changeDateUrgency"
           :dateStart="dateToFormat(state.dateUrgency)"
         />
+        <button class="btn-del" @click="clearUrgencyDate">X</button>
         <label for="bran">Бронь:</label>
         <input id="bran" type="checkbox" v-model="state.bron" />
 
@@ -319,7 +320,7 @@ const state = reactive({
 
   dateOrder: dateToTimestampFormat(`${new Date()}`),
   dateShipments: dateToTimestampFormat(`${new Date()}`),
-  dateUrgency: dateToTimestampFormat(`${new Date()}`),
+  dateUrgency: '',
   kol: 1,
   bron: false,
   base: '',
@@ -475,10 +476,15 @@ const selectBuyer = () => {
   state.keyGenerateBuyer = random(1, 999);
 };
 
+const clearUrgencyDate = () => {
+  state.dateUrgency = '';
+};
+
 const editVariable = async () => {
   state.dateOrder = state.getOneShipments?.date_order;
   state.dateShipments = state.getOneShipments?.date_shipments;
-  state.dateUrgency = state.getOneShipments?.date_by_urgency;
+  if (state.getOneShipments?.date_by_urgency)
+    state.dateUrgency = state.getOneShipments.date_by_urgency;
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
@@ -604,10 +610,9 @@ const saveOrder = async () => {
   if (!state.buyer)
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
-  const data = {
+  const data: any = {
     date_order: state.dateOrder,
     date_shipments: state.dateShipments,
-    date_by_urgency: state.dateUrgency,
     kol: state.kol,
     bron: state.bron,
     base: state.base,
@@ -616,6 +621,8 @@ const saveOrder = async () => {
     description: state.description,
     name_custom_product: state.nameCustomProduct
   };
+
+  if (state.dateUrgency) data.date_by_urgency = state.dateUrgency;
 
   if (state.documentsData.length) {
     const new_arr = [];

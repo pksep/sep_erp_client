@@ -25,7 +25,7 @@
                   <th class="th_black">Изображение</th>
                   <th class="th_black">Обозначение сборки</th>
                   <th class="th_black">Наименование сборки</th>
-                  <th class="th_black">Дата отгрузки</th>
+                  <th class="th_black">Дата план. отгрузки</th>
                   <th class="th_black">Заказано</th>
                   <th class="th_black">Собрано наборов</th>
                   <th class="th_black">

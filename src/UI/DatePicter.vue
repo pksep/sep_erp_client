@@ -46,9 +46,9 @@ watch(
     if (compar) return false;
 
     const dFormat = new Date(newVal).toLocaleDateString('ru-RU');
-
     if (!state.notWatch) {
       const date = props.noFormat ? newVal : dFormat;
+
       emits('unmount', date);
     } else state.notWatch = false;
   }

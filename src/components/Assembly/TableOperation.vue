@@ -64,6 +64,16 @@
                 Нужно собрать | Собрано | Осталось | Передано | Осталось
               </p>
             </th>
+            <th id="th21">
+              Дата по срочности
+              <input
+                type="checkbox"
+                id="checbox_th"
+                v-if="props.starting_print"
+                :checked="showOrHiddenTh('th21')"
+                @change="thToggleShow('th21')"
+              />
+            </th>
             <th id="th6">
               Дата план. отгрузки
               <input
@@ -291,6 +301,9 @@
             </td>
             <!-- Кол-во, шт -->
             <td :rowspan="tdRowspan(ass)" id="th6" class="center">
+              {{ returnDateByUrgency(ass) }}
+            </td>
+            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
               {{ returnDateShipments(ass) }}
             </td>
             <!-- Дата план. отгрузки -->
@@ -483,6 +496,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { handleScroll } from '@/utils/pagination';
 import {
+  dateToFormat,
   EntityTypes,
   ModelMarks,
   ProductionOperationType
@@ -654,6 +668,11 @@ const returnDateShipments = ass => {
   return compareShipmentWorkingDate(ass);
 };
 
+const returnDateByUrgency = (assemble): string =>
+  assemble?.shipment?.date_by_urgency
+    ? dateToFormat(assemble.shipment.date_by_urgency)
+    : '-';
+
 const openObject = (cbed, type) => {
   if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
 
@@ -811,7 +830,11 @@ onBeforeMount(async () => {
   if (!props.type_operation_id) return router.back();
   state.loader = true;
   clearPaginationData();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({
+    light: true,
+    checked_caсhе: false,
+    includeRole: false
+  });
   await initialAssembleTypeOperation();
   state.loader = false;
 });
@@ -827,9 +850,9 @@ defineExpose({
 <style scoped>
 .scroll-table {
   user-select: none;
-  width: 100%;
+  width: 90%;
   height: 90vh !important;
-  overflow-y: scroll;
+  overflow: scroll;
 }
 th {
   word-break: break-all;

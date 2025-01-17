@@ -1,6 +1,6 @@
 import {
   moreMinusNum,
-  comparisonTimestamp,
+  // comparisonTimestamp,
   ActionObjectTypes
 } from '@sep-erp-server/zod-shared';
 import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
@@ -65,21 +65,21 @@ const shipmentForIzd = state => {
   ): null | void => {
     // sorted by date
 
-    let variables;
+    // let variables;
     for (const ship1 in state.shipmentsList) {
-      for (const ship2 in state.shipmentsList) {
-        if (
-          comparisonTimestamp(
-            state.shipmentsList[ship1]?.date_by_urgency,
-            state.shipmentsList[ship2]?.date_by_urgency,
-            '<'
-          )
-        ) {
-          variables = state.shipmentsList[ship1];
-          state.shipmentsList[ship1] = state.shipmentsList[ship2];
-          state.shipmentsList[ship2] = variables;
-        }
-      }
+      // for (const ship2 in state.shipmentsList) {
+      //   if (
+      //     comparisonTimestamp(
+      //       state.shipmentsList[ship1]?.date_by_urgency,
+      //       state.shipmentsList[ship2]?.date_by_urgency,
+      //       '<'
+      //     )
+      //   ) {
+      //     variables = state.shipmentsList[ship1];
+      //     state.shipmentsList[ship1] = state.shipmentsList[ship2];
+      //     state.shipmentsList[ship2] = variables;
+      //   }
+      // }
 
       if (!state.shipmentsList[ship1]) continue;
       state.shipmentsList = state.shipmentsList.filter(
