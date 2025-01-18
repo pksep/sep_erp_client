@@ -47,6 +47,7 @@ const state = reactive({
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
+    entity: null,
     show: false,
     key: random(1, 100),
     showInformation: false,
@@ -121,7 +122,7 @@ const updateForEditDetal = async () => {
     if (state.getOneSelectDetal.mat_zag_zam == item.id) state.zag.zam = item;
   });
 
-  const workpieceCharacterization = useWorkpieceCharacterizationItems({
+  let workpieceCharacterization = useWorkpieceCharacterizationItems({
     state: state.getOneSelectDetal,
     znach: [
       {
@@ -131,7 +132,7 @@ const updateForEditDetal = async () => {
         openInformationModal: () => {
           state.material.showInformation = true;
           state.material.keyInformation = random(1, 100);
-          state.material.id = state.listMaterial[0].id;
+          state.material.id = state.zag.general?.id;
         }
       },
       {
@@ -141,11 +142,25 @@ const updateForEditDetal = async () => {
         openInformationModal: () => {
           state.material.showInformation = true;
           state.material.showKey = random(1, 100);
-          state.material.id = state.listMaterial[0].id;
+          state.material.id = state.zag.zam?.id;
         }
       }
     ]
   });
+
+  if (state.zag.general) {
+    workpieceCharacterization = workpieceCharacterization.map(item =>
+      item.key
+        ? {
+            ...item,
+            disabled: state.zag.general.characteristics[item.key].used,
+            show:
+              state.zag.general.characteristics[item.key].znach > 0 ||
+              item.znach > 0
+          }
+        : item
+    );
+  }
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectDetal.documents;
@@ -178,10 +193,23 @@ const saveDetal = async (formData: FormData): Promise<void> => {
   }
 };
 
-watch([() => state.zag.zam, () => state.zag.general], () => {
+watch([() => state.zag.zam, () => state.zag.general], async () => {
   if (state.zag.general && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name;
     state.listMaterial = [state.zag.general];
+    state.obj.workpieceCharacterization =
+      state.obj.workpieceCharacterization.map(item =>
+        item.key
+          ? {
+              ...item,
+              znach: state.zag.general.characteristics[item.key].znach,
+              disabled: state.zag.general.characteristics[item.key].used,
+              show:
+                state.zag.general.characteristics[item.key].znach > 0 ||
+                item.znach > 0
+            }
+          : item
+      );
   }
   if (state.zag.zam && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[1].znach.name = state.zag.zam.name;

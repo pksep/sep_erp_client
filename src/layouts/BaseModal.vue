@@ -110,7 +110,8 @@ const respons = () => {
     name: selected.value.name,
     id: selected.value.id,
     quantity: 1,
-    units: 1
+    units: 1,
+    characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
     state.list.push(defaultList);

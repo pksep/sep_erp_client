@@ -17,65 +17,73 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
           >
-            <td class="table-yui-kit__td" width="45%">
-              <YInput
-                class="initial table-input"
-                v-model="har.name"
-                :disabled="har.disabled"
-              />
-            </td>
-            <td class="table-yui-kit__td" width="20%">
-              <YDropdown
-                class="characteristic__dropdown"
-                :options="state.units"
-                @change="val => (har.ez = state.units.indexOf(val) + 1)"
-                :default-option="har.ez"
-                :disabled="har.disabled"
-              />
-            </td>
-            <td class="table-yui-kit__td" width="25%">
-              <template v-if="har.znach?.showModal">
-                <span
-                  v-if="har.znach.name"
-                  class="characteristic__table-span"
-                  @click="har.znach.openInformationModal"
+            <template v-if="har.show !== false">
+              <td class="table-yui-kit__td" width="45%">
+                <YInput
+                  class="initial table-input"
+                  v-model="har.name"
+                  :disabled="har.disabled"
+                />
+              </td>
+              <td class="table-yui-kit__td" width="20%">
+                <YDropdown
+                  class="characteristic__dropdown"
+                  :options="state.units"
+                  @change="val => (har.ez = state.units.indexOf(val) + 1)"
+                  :default-option="har.ez"
+                  :disabled="har.disabled"
+                />
+              </td>
+              <td class="table-yui-kit__td" width="25%">
+                <template v-if="har.znach?.showModal">
+                  <span
+                    v-if="har.znach.name"
+                    class="characteristic__table-span"
+                    @click="har.znach.openInformationModal"
+                  >
+                    {{ har.znach.name }}
+                  </span>
+                  <YButton
+                    v-else
+                    type="secondary"
+                    size="small"
+                    class="characteristic__table-td__button"
+                    @click="har.znach.openChooseModal"
+                  >
+                    Задать
+                  </YButton>
+                </template>
+                <template v-else>
+                  <YInputNumber
+                    class="initial table-input"
+                    v-model="har.znach"
+                  />
+                </template>
+              </td>
+              <td
+                class="table-yui-kit__td table-yui-kit__td_button"
+                width="15%"
+              >
+                <YButton
+                  v-if="har.znach?.name"
+                  size="small"
+                  class="characteristic__button-choose-modal"
+                  type="ghost"
+                  @click="har.znach?.openChooseModal"
                 >
-                  {{ har.znach.name }}
-                </span>
+                  <YIcon name="reset" />
+                </YButton>
                 <YButton
                   v-else
-                  type="secondary"
+                  type="ghost"
+                  @click="removeCharacteristic(inx)"
                   size="small"
-                  class="characteristic__table-td__button"
-                  @click="har.znach.openChooseModal"
+                  :disabled="har.disabled"
                 >
-                  Задать
+                  <YIcon name="delete-small" />
                 </YButton>
-              </template>
-              <template v-else>
-                <YInputNumber class="initial table-input" v-model="har.znach" />
-              </template>
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td_button" width="15%">
-              <YButton
-                v-if="har.znach?.name"
-                size="small"
-                class="characteristic__button-choose-modal"
-                type="ghost"
-                @click="har.znach?.openChooseModal"
-              >
-                <YIcon name="reset" />
-              </YButton>
-              <YButton
-                v-else
-                type="ghost"
-                @click="removeCharacteristic(inx)"
-                size="small"
-                :disabled="har.disabled"
-              >
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
+              </td>
+            </template>
           </tr>
           <tr class="table-yui-kit__tr" v-if="!props.noAddedBtn">
             <td class="table-yui-kit__td_buttons" colspan="4">
