@@ -123,7 +123,7 @@
                       {{ item.number_order }}
                     </td>
                     <td class="center" @click="openShipments(item.id)">
-                      {{ dateToFormat(item.date_by_urgency) }}
+                      {{ dateToFormat(item?.date_by_urgency) }}
                     </td>
                     <td class="center" @click="openShipments(item.id)">
                       {{ dateToFormat(item.date_shipments) }}

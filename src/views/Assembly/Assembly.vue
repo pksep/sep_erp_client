@@ -717,10 +717,8 @@ const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
   return moreMinusNum(submitted - kolvo_create);
 };
 
-const returnUrgencyDate = assembly =>
-  assembly?.shipment?.date_by_urgency
-    ? dateToFormat(assembly?.shipment?.date_by_urgency)
-    : '-';
+const returnUrgencyDate = (assembly): string =>
+  dateToFormat(assembly?.shipment?.date_by_urgency);
 
 const toSetOrders = async shipments => {
   state.loader = true;

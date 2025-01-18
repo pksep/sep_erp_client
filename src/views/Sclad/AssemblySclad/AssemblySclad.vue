@@ -487,9 +487,7 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
 };
 
 const returnUrgencyDate = metall =>
-  metall?.shipment?.date_by_urgency
-    ? dateToFormat(metall?.shipment?.date_by_urgency)
-    : '-';
+  dateToFormat(metall?.shipment?.date_by_urgency);
 
 const unmountSelectObject = async (data: any): Promise<void> => {
   state.cbedIds = [];

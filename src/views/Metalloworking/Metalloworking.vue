@@ -609,9 +609,7 @@ const returnFirstDate = metall => {
 };
 
 const returnUrgencyDate = metall =>
-  metall?.shipment?.date_by_urgency
-    ? dateToFormat(metall?.shipment?.date_by_urgency)
-    : '-';
+  dateToFormat(metall?.shipment?.date_by_urgency);
 
 const combackArchive = async () => {
   if (!state.selectMetalloworking)

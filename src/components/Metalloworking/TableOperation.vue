@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :style="{ width: '100%' }">
     <div
       @scroll="callPagination"
       class="scroll-table"
@@ -771,9 +771,7 @@ const returnDateShipments = metall => {
 };
 
 const returnDateByUrgency = (metall): string =>
-  metall?.shipment?.date_by_urgency
-    ? dateToFormat(metall.shipment.date_by_urgency)
-    : '-';
+  dateToFormat(metall.shipment.date_by_urgency);
 
 const openDetal = detal => {
   if (!detal?.id) return showMessage('', 'Нет детали!', 'w');
@@ -973,7 +971,7 @@ defineExpose({
 <style scoped>
 .scroll-table {
   user-select: none;
-  width: 70%;
+  width: 80%;
   max-height: 95vh;
   overflow: scroll;
 }
