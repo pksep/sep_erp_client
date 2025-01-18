@@ -242,11 +242,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import {
-  differencesShipments,
-  dateToFormat,
-  organiseListToFormat
-} from '@sep-erp-server/zod-shared';
+import { dateToFormat, organiseListToFormat } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -370,9 +366,9 @@ const childrenSord = async id => {
     });
     if (childrens) {
       const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = differencesShipments(child);
+      state.childrens = child;
     }
-    const res = differencesShipments([result]);
+    const res = [result];
     state.childrens.push(res[0]);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');

@@ -372,13 +372,12 @@ const validateInputValue = (event: Event, key: string): void => {
 
   inputValue = inputValue.replace(',', '.');
 
-  if (inputValue === '.') {
-    target.value = `${state.workpiece_characterization[key]}`;
-    return;
-  }
-
   if (inputValue.startsWith('.')) {
     inputValue = `0${inputValue}`;
+  }
+
+  if (inputValue.startsWith('0') && !inputValue.startsWith('0.')) {
+    inputValue = inputValue.replace(/^0+/, '');
   }
 
   if (inputValue.includes('..')) {

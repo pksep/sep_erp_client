@@ -503,9 +503,7 @@ const selectUser = () => {
 };
 
 const returnUrgencyDate = metall =>
-  metall?.shipment?.date_by_urgency
-    ? dateToFormat(metall?.shipment?.date_by_urgency)
-    : '-';
+  dateToFormat(metall?.shipment?.date_by_urgency);
 
 const unmount_user = async user => {
   if (user?.id) {

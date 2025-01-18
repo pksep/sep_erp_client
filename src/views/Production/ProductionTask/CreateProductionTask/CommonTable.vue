@@ -70,11 +70,7 @@
           </td>
           <!-- № Заказа покупателя -->
           <td class="center">
-            {{
-              item?.shipment
-                ? dateToFormat(item?.shipment.date_by_urgency)
-                : '-'
-            }}
+            {{ dateToFormat(item?.shipment.date_by_urgency) }}
           </td>
           <!-- Дата по срочности -->
           <td class="center">

@@ -140,6 +140,7 @@
             <button
               v-if="shipments.date_by_urgency"
               class="btn-del"
+              :style="{ marginBottom: '8px' }"
               @click="
                 () => {
                   changeDatePicter('', shipments.id, shipments.date_by_urgency);

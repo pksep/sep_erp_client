@@ -236,11 +236,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ShComplit from '@/components/IssueShipment/ShComplit';
 import TableSpetification from '@/components/CbEd/TableSptification';
-import {
-  ActionObjectTypes,
-  differencesShipments,
-  eSelectSpan
-} from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
@@ -390,10 +386,10 @@ const childrenSord = async id => {
 
     if (childrens) {
       const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = differencesShipments(child);
+      state.childrens = child;
     }
 
-    const res = differencesShipments([result]);
+    const res = [result];
     state.childrens.push(res[0]);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');

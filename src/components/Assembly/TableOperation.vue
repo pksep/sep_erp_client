@@ -669,9 +669,7 @@ const returnDateShipments = ass => {
 };
 
 const returnDateByUrgency = (assemble): string =>
-  assemble?.shipment?.date_by_urgency
-    ? dateToFormat(assemble.shipment.date_by_urgency)
-    : '-';
+  dateToFormat(assemble.shipment.date_by_urgency);
 
 const openObject = (cbed, type) => {
   if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
