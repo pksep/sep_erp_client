@@ -25,6 +25,7 @@
                   <th class="th_black">Изображение</th>
                   <th class="th_black">Обозначение сборки</th>
                   <th class="th_black">Наименование сборки</th>
+                  <th class="th_black">Дата по срочонсти</th>
                   <th class="th_black">Дата план. отгрузки</th>
                   <th class="th_black">Заказано</th>
                   <th class="th_black">Собрано наборов</th>
@@ -50,13 +51,13 @@
                   <td class="center" npo-copy npo-copy-content>
                     {{ state.izdel?.name }}
                   </td>
-
                   <td class="center">
                     {{
-                      returnFirstDate(state.izdel?.shipments) == '-'
-                        ? returnFirstDate(state.izdel?.workings)
-                        : returnFirstDate(state.izdel?.shipments)
+                      dateToFormat(state.assembly?.shipment?.date_by_urgency)
                     }}
+                  </td>
+                  <td class="center">
+                    {{ dateToFormat(state.assembly?.shipment?.date_shipments) }}
                   </td>
                   <td class="center">
                     {{
@@ -516,7 +517,7 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { openInNewTab, returnShipmentsDate } from '@sep-erp-server/zod-shared';
+import { dateToFormat, openInNewTab } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -776,9 +777,6 @@ const setObject = (obj, type) => {
     state.cbedModalKey = random(1, 999);
   }
 };
-
-const returnFirstDate = (shipments): string =>
-  returnShipmentsDate(shipments, 1);
 
 /**
  * Отображает сколько осталось собрать с учетом уже собранных наборов

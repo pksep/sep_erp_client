@@ -135,7 +135,6 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import {
   sliceName,
-  differencesShipments,
   shipmentsNullOne,
   dateToFormat,
   ActionObjectTypes
@@ -242,9 +241,9 @@ const childrenSord = async id => {
     });
     if (childrens) {
       const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = differencesShipments(child);
+      state.childrens = child;
     }
-    const res = differencesShipments([result]);
+    const res = [result];
     state.childrens.push(res[0]);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');

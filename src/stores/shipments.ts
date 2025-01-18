@@ -360,7 +360,7 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.allShipments(result);
+      this.allShipmentsPagination(result);
       return result;
     },
     async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {

@@ -328,6 +328,7 @@ th {
   margin-right: 3px;
 }
 .body_container {
+  position: relative;
   display: flex;
 }
 .select-responsible {

@@ -463,10 +463,8 @@ const returnFirstDate = ass => {
   return compareShipmentWorkingDate(ass);
 };
 
-const returnUrgencyDate = metall =>
-  metall?.shipment?.date_by_urgency
-    ? dateToFormat(metall?.shipment?.date_by_urgency)
-    : '-';
+const returnUrgencyDate = (metall): string =>
+  dateToFormat(metall?.shipment?.date_by_urgency);
 
 const showOperationLength = obj => {
   return obj?.tech_process?.operations?.length || 0;
