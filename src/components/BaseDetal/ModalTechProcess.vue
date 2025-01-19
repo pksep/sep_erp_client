@@ -155,7 +155,10 @@
             </button>
             <button
               class="btn-small"
-              v-if="state.operationSelect?.idx !== 1"
+              v-if="
+                state.operationSelect?.idx !== 1 ||
+                props.entityType === IzdType.detal
+              "
               @click="bannedOperation"
             >
               В архив
@@ -406,7 +409,7 @@ const changeOperation = (val, operation, type) => {
 
 const bannedOperation = (): void => {
   if (!state.operationSelect) return;
-  if (state.operationSelect.idx === 1) {
+  if (state.operationSelect.idx === 1 && props.entityType !== IzdType.detal) {
     return showMessage('', 'Вы не можете удалить данную операцию', 'w');
   }
   operationStore.banOperation(state.operationSelect.id);
