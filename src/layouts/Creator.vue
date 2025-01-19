@@ -404,12 +404,17 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.characteristic)
   );
   state.formData.append('attention', state.obj.attention);
-  // TODO передавать только значение
-  // console.log('workpieceCharacterization', state.obj.workpieceCharacterization)
-  state.formData.append(
-    'workpieceCharacterization',
-    state.obj.workpieceCharacterization
-  );
+
+  if (state.obj.workpieceCharacterization) {
+    const workpieceCharacterizationValues = state.obj.workpieceCharacterization
+      .map(item => item.key && { [item.key]: item.znach })
+      .reduce((acc, obj) => ({ ...acc, ...obj }));
+
+    state.formData.append(
+      'workpiece_characterization',
+      JSON.stringify(workpieceCharacterizationValues)
+    );
+  }
 
   state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
   state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));

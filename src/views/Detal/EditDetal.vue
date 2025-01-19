@@ -33,7 +33,11 @@ import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import {
+  ActionObjectTypes,
+  ModuleInclude,
+  moreMinusNum
+} from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 
 import Creator from '@/layouts/Creator';
@@ -56,7 +60,8 @@ const state = reactive({
   zag: {
     general: null,
     zam: null
-  }
+  },
+  characteristicsLength: 0
 });
 
 const route = useRoute();
@@ -82,6 +87,49 @@ const chooseModal = (zag): void => {
   state.material.show = true;
   state.material.key = random(1, 100);
   state.listMaterial = zag && [zag];
+};
+
+const calculateMass = characteristics => {
+  if (state.getOneSelectDetal.workpiece_characterization.mass) {
+    return state.getOneSelectDetal.workpiece_characterization.mass;
+  } else {
+    return (
+      characteristics.density?.znach *
+      (characteristics.areaCrossSectional?.znach *
+        characteristics.length?.znach)
+    );
+  }
+};
+
+const getCharacteristics = (characteristics, item) => {
+  if (item.key in characteristics) {
+    return {
+      ...item,
+      disabled: characteristics[item.key].used,
+      show:
+        item.key === 'length' ||
+        characteristics[item.key].znach > 0 ||
+        item.znach > 0,
+      znach: characteristics[item.key].znach
+    };
+  } else if (item.key === 'mass') {
+    return {
+      ...item,
+      znach: calculateMass(characteristics)
+    };
+  } else if (item.key === 'trash') {
+    return {
+      ...item,
+      znach:
+        state.getOneSelectDetal.workpiece_characterization.trash ||
+        moreMinusNum(
+          calculateMass(characteristics) -
+            Number(characteristics.areaCrossSectional?.znach)
+        )
+    };
+  } else {
+    return item;
+  }
 };
 
 const updateForEditDetal = async () => {
@@ -149,19 +197,12 @@ const updateForEditDetal = async () => {
   });
 
   if (state.zag.general) {
+    state.zag.general.characteristics['length'].znach =
+      state.getOneSelectDetal.workpiece_characterization.length || 0;
     workpieceCharacterization = workpieceCharacterization.map(item =>
-      item.key
-        ? {
-            ...item,
-            disabled: state.zag.general.characteristics[item.key].used,
-            show:
-              state.zag.general.characteristics[item.key].znach > 0 ||
-              item.znach > 0
-          }
-        : item
+      getCharacteristics(state.zag.general.characteristics, item)
     );
   }
-
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectDetal.documents;
 
@@ -181,8 +222,12 @@ const updateForEditDetal = async () => {
 };
 
 const saveDetal = async (formData: FormData): Promise<void> => {
+  const detalFormData = formData;
   if (route.params.copy === 'false') {
-    await detalStore.fetchUpdateDetal(formData);
+    if (state.zag.general)
+      detalFormData.append('mat_zag', state.zag.general.id);
+    if (state.zag.zam) detalFormData.append('mat_zag_zam', state.zag.zam.id);
+    await detalStore.fetchUpdateDetal(detalFormData);
   } else {
     const res = await detalStore.createNewDetal(formData);
     setTimeout(() => {
@@ -197,18 +242,11 @@ watch([() => state.zag.zam, () => state.zag.general], async () => {
   if (state.zag.general && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name;
     state.listMaterial = [state.zag.general];
+    state.zag.general.characteristics.length.znach =
+      state.obj.workpieceCharacterization.length;
     state.obj.workpieceCharacterization =
       state.obj.workpieceCharacterization.map(item =>
-        item.key
-          ? {
-              ...item,
-              znach: state.zag.general.characteristics[item.key].znach,
-              disabled: state.zag.general.characteristics[item.key].used,
-              show:
-                state.zag.general.characteristics[item.key].znach > 0 ||
-                item.znach > 0
-            }
-          : item
+        getCharacteristics(state.zag.general.characteristics, item)
       );
   }
   if (state.zag.zam && state.obj.workpieceCharacterization) {
