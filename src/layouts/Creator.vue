@@ -450,21 +450,28 @@ const changeSlide = (id: number): void => {
 watch(
   () => obj.value,
   () => {
-    state.obj = obj.value;
+    if (props.action !== ActionsEnum.create) {
+      state.obj = obj.value;
+    } else {
+      state.obj = { ...state.obj, ...obj.value };
+    }
     state.tableSpecification = useSpecificationItems({
       entity: {
-        cbed: state.obj.list.cbed,
-        detal: state.obj.list.detal,
-        pokDet: state.obj.list.pokDet,
-        material: state.obj.list.material
+        cbed: state.obj.list?.cbed,
+        detal: state.obj.list?.detal,
+        pokDet: state.obj.list?.pokDet,
+        material: state.obj.list?.material
       }
     });
-  }
+  },
+  { deep: true }
 );
 
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
     state.obj = obj.value;
+  } else if (obj.value) {
+    state.obj = { ...obj.value, ...state.obj };
   }
 
   state.loader = true;

@@ -60,8 +60,7 @@ const state = reactive({
   zag: {
     general: null,
     zam: null
-  },
-  characteristicsLength: 0
+  }
 });
 
 const route = useRoute();
@@ -171,7 +170,7 @@ const updateForEditDetal = async () => {
   });
 
   let workpieceCharacterization = useWorkpieceCharacterizationItems({
-    state: state.getOneSelectDetal,
+    state: state.getOneSelectDetal.workpiece_characterization,
     znach: [
       {
         showModal: true,

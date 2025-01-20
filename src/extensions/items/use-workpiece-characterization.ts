@@ -17,70 +17,70 @@ export const useWorkpieceCharacterizationItems = entity => [
     name: 'Длина (Д)',
     key: 'length',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization['length'],
+    znach: entity.state['length'],
     show: false
   },
   {
     name: 'Ширина (Ш)',
     key: 'width',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.width,
+    znach: entity.state.width,
     show: false
   },
   {
     name: 'Высота (В)',
     key: 'height',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.height,
+    znach: entity.state.height,
     show: false
   },
   {
     name: 'Толщина стенки (ТС)',
     key: 'wallThickness',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.wallThickness,
+    znach: entity.state.wallThickness,
     show: false
   },
   {
     name: 'Диаметр (НД)',
     key: 'outsideDiameter',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.outsideDiameter,
+    znach: entity.state.outsideDiameter,
     show: false
   },
   {
     name: 'Толщина (Т)',
     key: 'thickness',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.thickness,
+    znach: entity.state.thickness,
     show: false
   },
   {
     name: 'Площадь сечения (ПС)',
     key: 'areaCrossSectional',
     ez: 'м.кв',
-    znach: entity.state.workpiece_characterization.areaCrossSectional,
+    znach: entity.state.areaCrossSectional,
     show: false
   },
   {
     name: 'Плотность (П)',
     key: 'density',
     ez: 'кг/м.куб',
-    znach: entity.state.workpiece_characterization.density,
+    znach: entity.state.density,
     show: false
   },
   {
     name: 'Расчетная масса заготовки',
     ez: 'кг',
     key: 'mass',
-    znach: entity.state.workpiece_characterization.mass,
+    znach: entity.state.mass,
     disabled: true
   },
   {
     name: 'Отходы',
     key: 'trash',
     ez: 'кг',
-    znach: entity.state.workpiece_characterization.trash,
+    znach: entity.state.trash,
     disabled: true
   }
 ];
