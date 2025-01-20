@@ -28,6 +28,10 @@ class WarehouseOrderForParts {
   async searchDetails(arrayDetails: any) {
     // Перебор деталей из массива
     for (const detail of arrayDetails) {
+      await this.page.waitForSelector('.scroll-table table tbody', {
+        state: 'visible'
+      });
+
       await this.page
         .getByPlaceholder('Поиск по Артиклу, Наименованию и Заготовки')
         .fill(detail.name);
@@ -42,11 +46,50 @@ class WarehouseOrderForParts {
       );
 
       // Проставление отметки
+      await this.page.locator('//tbody/tr[1]/td[12]/img[1]').click();
+
+      await checkMultipleResponses(this.page, [
+        { url: /api\/metaloworking\/\d+/, expectedStatus: 200 },
+        { url: '/api/users/data/true', expectedStatus: 200 }
+      ]);
+
+      await this.page.locator('.content-modal-right-menu').isVisible();
+
+      const quantityRemaining = await this.page.locator(
+        '.table-end tbody .td-row td:nth-child(8)'
+      );
+
+      const quantityText = await quantityRemaining.textContent();
+
+      console.log('Количество которое осталось сделать:', quantityText);
+
+      await this.page.locator(".work_operation[rowspan='1']").click();
+
       await this.page
-        .locator(
-          'body > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(4) > div:nth-child(2) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(1) > td:nth-child(11) > img:nth-child(2)'
-        )
+        .getByRole('button', {
+          name: ' Добавить Отметку для выбранной операции '
+        })
         .click();
+
+      await checkMultipleResponses(this.page, [
+        { url: 'api/users/data/true', expectedStatus: 200 },
+        { url: '/api/marks/marks/operations', expectedStatus: 201 },
+        { url: '/api/operation/typeoperation', expectedStatus: 200 }
+      ]);
+
+      await this.page.locator('.content-modal-right-menu').nth(1).isVisible();
+
+      const trimmedQuantityText = quantityText ? quantityText.trim() : '0'; // Default to '0' if null
+      // Убедитесь, что поле ввода доступно
+      await this.page.locator("input[value='1']").fill(trimmedQuantityText);
+
+      await this.page
+        .getByRole('button', { name: ' Сохранить Отметку ' })
+        .click();
+
+      await checkResponseStatus(this.page, '/api/marks/mark', 201);
+
+      await this.page.mouse.dblclick(1, 1);
     }
   }
 

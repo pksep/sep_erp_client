@@ -116,7 +116,7 @@ class ScladPage {
   }
 
   // Комплектация Изделий на план
-  async openComplectizdClick() {
+  async openComplectizdToPlan() {
     await this.page
       .locator('.type-operation', { hasText: 'Комплектация Изделей на план' })
       .click();
@@ -130,6 +130,26 @@ class ScladPage {
       { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
       { url: '/api/assemble/asstoplan', expectedStatus: 201 }
     ]);
+  }
+
+  // Комплектация сборок на план
+  async openCompletcbedToPlan() {
+    await this.page
+      .locator('.type-operation', { hasText: 'Комплектация сборок на план' })
+      .click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
+      { url: '/api/assemble/asstoplan', expectedStatus: 201 }
+    ]);
+    await this.page.waitForSelector('.table-scroll table tbody', {
+      state: 'visible'
+    });
   }
 }
 

@@ -41,11 +41,11 @@ class WarehouseOrderForAssembly {
       );
 
       // Проставление отметки
-      await this.page
-        .locator(
-          'body > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(4) > div:nth-child(2) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(1) > td:nth-child(12) > img:nth-child(2)'
-        )
-        .click();
+      await this.page.locator('//tbody/tr[1]/td[13]/img[1]').click();
+
+      await this.page.locator('.content-modal-right-menu').isVisible();
+
+      await this.page.mouse.dblclick(1, 1);
     }
   }
 

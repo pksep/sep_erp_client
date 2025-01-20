@@ -34,8 +34,9 @@ const DeficitcbedPage = require('../Pages/deficitcbed-page.js');
 const DeficitdetailPage = require('../Pages/deficitdetail-page.js');
 const WarehouseOrderForAssembly = require('../Pages/warehouse-order-for-assembly-Page');
 const WarehouseOrderForParts = require('../Pages/warehouse-order-for-parts-page');
+const ComplectcbedPage = require('../Pages/complectcbed-page');
 
-test.setTimeout(50000);
+test.setTimeout(15000);
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
 test.describe.serial('Отгрузка задачи', () => {
   test('Сохраняем данные из созданного изделия и создаем задачу на отгрузку', async ({
@@ -75,13 +76,32 @@ test.describe.serial('Отгрузка задачи', () => {
     await deficitcbedPage.launchIntoCbeds(descendantsCbed);
 
     // Запуск в производство Деталей
-    const deficitdetail = new DeficitdetailPage(page);
+    const complectcbed = new ComplectcbedPage(page);
     await scladPage.open();
     await scladPage.openDeficitDetailPage();
-    await deficitdetail.launchIntoDetail(descendantsDetail);
+    await complectcbed.launchIntoDetail(descendantsDetail);
   });
 
-  test.only('Проставление отметок и оприходование', async ({ page }) => {
+  test('Проставление отметок деталей', async ({ page }) => {
+    // Проставляем отметки о выполнении Деталям
+    // Допилить проставление отметок у деталей
+    const scladPage = new ScladPage(page);
+    const warehouseOrderForParts = new WarehouseOrderForParts(page);
+    await scladPage.open();
+    await scladPage.openWarehouseOrderForParts();
+    await warehouseOrderForParts.searchDetails(descendantsDetail);
+  });
+
+  test('Комплектация пустых сборочных единиц', async ({ page }) => {
+    // Комплектация пустых сборочных единиц
+    const scladPage = new ScladPage(page);
+    const complectcbed = new ComplectcbedPage(page);
+    await scladPage.open();
+    await scladPage.openCompletcbedToPlan();
+    await complectcbed.searchCbedAndCheckMark(descendantsCbed);
+  });
+
+  test.only('Комплектуем изделие', async ({ page }) => {
     // Сохраняем из базы потомков изделия
     // Удалить после написания теста
     const basedetals = new BasedetalsPage(page);
@@ -91,17 +111,17 @@ test.describe.serial('Отгрузка задачи', () => {
     await basedetals.preservingDescendants(descendantsCbed, descendantsDetail);
     await basedetals.clickButtonReturnBase();
 
-    // Проставляем отметки о выполнении Деталям
+    // Комплектуем изделие
     const scladPage = new ScladPage(page);
-    const warehouseOrderForParts = new WarehouseOrderForParts(page);
+    const complectizd = new ComplectizdPage(page);
     await scladPage.open();
-    await scladPage.openWarehouseOrderForParts();
-    await warehouseOrderForParts.searchDetails(descendantsDetail);
+    await scladPage.openComplectizdToPlan();
+    await complectizd.searchName(nameProductForOrder);
+    await complectizd.openDeliveryNote();
+    await complectizd.createArrivalAssembly(descendantsCbed);
   });
 
-  test('Удаление задачи на отгрузку, удаление заданий склада', async ({
-    page
-  }) => {
+  test('Приход изделия', async ({ page }) => {
     const scladPage = new ScladPage(page);
     await scladPage.open();
     await scladPage.openWarhouseOrderForAssembly();
