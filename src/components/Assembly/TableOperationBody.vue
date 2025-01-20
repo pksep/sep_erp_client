@@ -3,11 +3,7 @@
     <div class="block header_block">
       <p class="p_select_header">
         <label for="statusOperation">Сортировать по Статусу</label>
-        <select
-          id=""
-          class="select-small"
-          v-model="state.selectStatusOperation"
-        >
+        <select class="select-small" v-model="state.selectStatusOperation">
           <option v-for="stat of state.statusOperation" :key="stat">
             {{ stat }}
           </option>
@@ -36,6 +32,7 @@
       <div class="shipments_block">
         <ShipmentList
           ref="shipmentListRef"
+          :width="'100%'"
           :modelsInclude="[IzdType.cbed, IzdType.product]"
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersWork"
@@ -43,7 +40,7 @@
         />
       </div>
 
-      <div>
+      <div :style="{ flex: '66%' }">
         <TableOperation
           @unmount_clear_filters="unmount_clear_filters"
           ref="tableOperationRef"
@@ -346,7 +343,8 @@ th {
   width: 100px;
 }
 .shipments_block {
-  width: min-content;
+  flex: 33%;
+
   margin-right: 3px;
 }
 .body_container {
