@@ -102,7 +102,12 @@
       />
       <div class="modal-tech-process__textarea">
         <h4 class="modal-tech-process__heading">Описание / примечание</h4>
-        <YTextarea maxlength="250" v-model="state.description" />
+        <YTextarea
+          maxlength="250"
+          v-model="state.description"
+          disabled
+          placeholder="Введите примечание"
+        />
         <YButton type="outline">История изменений</YButton>
       </div>
     </section>
