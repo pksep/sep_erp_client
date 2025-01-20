@@ -17,7 +17,7 @@
             </template>
           </div>
           <div class="basefile__modal-inputs">
-            <YTextarea placeholder="Введите примечание" class="initial" />
+            <YTextarea placeholder="Введите примечание" class="initial" v-model="state.arrItemsFile[index].DescriptionDocument"/>
             <span class="basefile__modal-inputs__span">
               <label for="base" class="basefile__modal-inputs__label"
                 >Главный:
@@ -33,7 +33,7 @@
                 type="text"
                 placeholder="Введите наименование"
                 class="initial"
-                v-model="state.arrItemsFile[index].name"
+                v-model="state.arrItemsFile[index].NameDocument"
               />
             </span>
             <span class="basefile__modal-inputs__span">
@@ -43,7 +43,7 @@
               <YDropdown
                 id="type"
                 :options="Object.values(state.fileTypeMap)"
-                @change="item => item"
+                @change="item => state.arrItemsFile[index].TypeDocument = item"
                 :default-option="state.dropdownDefaultValue"
               />
             </span>
@@ -99,7 +99,6 @@ const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
   fileTypeMap: {
-    '': 'Изменить тип',
     [FileType.MD]: 'Медиа (тип МД)',
     [FileType.KD]: 'Конструкторская документация (тип КД)',
     [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
@@ -128,7 +127,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     formData.append('document', currentFileItem);
 
     dataArr.push({
-      type: currentFileItem.TypeDocument,
+      type: currentFileItem.type,
       version: currentFileItem.VersionDocument,
       description: currentFileItem.DescriptionDocument,
       name: currentFileItem.NameDocument,
@@ -136,6 +135,7 @@ const addFiles = async (getFormData = 'pushfile') => {
       ava: currentFileItem.ava
     });
   }
+
   formData.append('docs', JSON.stringify(dataArr));
 
   if (getFormData == 'getfile') {
@@ -170,25 +170,18 @@ onMounted(async () => {
   const arr = props.parametrs;
   arr.forEach((doc, index) => {
     photoPreloadUrl(doc, res => {
+
+      arr[index].VersionDocument = 1;
+      arr[index].DescriptionDocument = '';
+      arr[index].typefile = res.type;
+      arr[index].NameDocument = doc.name.split('.')[0];
+
       if (res.type == 'img') {
-        arr[index].TypeDocument = '';
-        arr[index].VersionDocument = 1;
-        arr[index].DescriptionDocument = '';
         arr[index].url = res.url;
-        arr[index].NameDocument = '';
-        arr[index].newVersion = false;
-        arr[index].typefile = res.type;
-        state.arrItemsFile.push(...[arr[index]]);
       } else {
-        arr[index].TypeDocument = '';
-        arr[index].VersionDocument = 1;
-        arr[index].DescriptionDocument = '';
-        arr[index].NameDocument = '';
         arr[index].typename = res.typename;
-        arr[index].newVersion = false;
-        arr[index].typefile = res.type;
-        state.arrItemsFile.push(...[arr[index]]);
       }
+      state.arrItemsFile.push(...[arr[index]]);
     });
   });
 
