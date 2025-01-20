@@ -526,14 +526,20 @@ onMounted(async () => {
 
 .editor__specification {
   display: grid;
-  grid-template-columns: repeat(2, 1fr) 0.9fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+
+  :deep(.table-yui-kit__border) {
+    width: var(--width, inherit);
+  }
 
   & > div {
     min-height: 60vh;
     padding-bottom: 10vh;
   }
 }
+
+
 
 .editor__specification-headings {
   margin: 0;
@@ -560,12 +566,13 @@ onMounted(async () => {
 
 .editor__left {
   display: grid;
-  grid-template-columns: 2.53fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   column-gap: 20px;
   min-height: 15vh;
 }
 
 .editor__information {
+  grid-column: 1 / span 2;
   display: grid;
   row-gap: 15px;
   padding: 20px;
