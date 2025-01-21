@@ -3,7 +3,19 @@
     <h3 class="editor__headings">{{ props.title }}</h3>
     <div class="editor__left">
       <section class="editor__information">
+        <!-- row 1 -->
         <div class="editor__information-top">
+          <div
+            v-if="props.is === ActionObjectTypes.product"
+            class="editor__information-inputs"
+          >
+            <span>Заводской номер: </span>
+            <YInput
+              class="initial editor__information-input"
+              v-model="state.obj.articl"
+              placeholder="Введите заводской номер"
+            />
+          </div>
           <div class="editor__information-inputs">
             <span>Обозначение: </span>
             <YInput
@@ -12,13 +24,99 @@
               placeholder="Введите обозначение"
             />
           </div>
-          <div class="editor__information-inputs">
+          <div
+            :class="`editor__information-inputs ${
+              props.is === ActionObjectTypes.product &&
+              props.action === ActionsEnum.copy
+                ? 'w-full'
+                : ''
+            }`"
+          >
             <span>Наименование: </span>
             <YInput
-              class="initial editor__information-input"
+              :class="`initial editor__information-input  ${
+                props.is === ActionObjectTypes.product &&
+                props.action === ActionsEnum.copy
+                  ? 'w-full'
+                  : ''
+              }`"
               v-model="state.obj.name"
               placeholder="Введите наименование"
             />
+          </div>
+          <div
+            v-if="
+              props.is !== ActionObjectTypes.product ||
+              props.action !== ActionsEnum.copy
+            "
+          >
+            <YSelectFilter
+              class="editor__information-responsible"
+              :options="unwrapTitle(state.getUsers)"
+              :default-option="defaultOptionResponsible"
+              title="Ответственный:"
+              @change="filterUsers"
+            />
+          </div>
+          <div
+            v-if="props.is !== ActionObjectTypes.product"
+            class="editor__information-attention"
+          >
+            <label class="editor__information-attention__label" for="attention"
+            >Выделить в поиске
+            </label>
+            <YCheckbox size="big" v-model="state.obj.attention" />
+          </div>
+        </div>
+        <!-- row 2 -->
+        <div class="editor__information-btns">
+          <template v-for="item in state.informationButtons" :key="item.text">
+            <YButton
+              v-if="!item.isHide"
+              :disabled="item.isDisabled"
+              type="outline"
+              @click="item.clickFn"
+            >
+              {{ item.text }}
+            </YButton>
+          </template>
+
+          <div
+            v-if="
+              props.is === ActionObjectTypes.product &&
+              props.action !== ActionsEnum.copy
+            "
+            class="editor__information-attention"
+          >
+            <label class="editor__information-attention__label" for="attention"
+            >Выделить в поиске
+            </label>
+            <YCheckbox size="big" v-model="state.obj.attention" />
+          </div>
+        </div>
+        <!-- row 3 -->
+        <div
+          v-if="
+            props.is === ActionObjectTypes.product &&
+            props.action === ActionsEnum.copy
+          "
+          class="editor__information-btns"
+        >
+          <div class="editor__information-attention">
+            <label class="editor__information-attention__label" for="attention"
+            >Кастомное изделие
+            </label>
+            <YCheckbox
+              size="big"
+              v-model="state.obj.is_custom"
+              @change="handleChangeIsCustom"
+            />
+          </div>
+          <div class="editor__information-attention">
+            <label class="editor__information-attention__label" for="attention"
+            >Выделить в поиске
+            </label>
+            <YCheckbox size="big" v-model="state.obj.attention" />
           </div>
           <div>
             <YSelectFilter
@@ -29,23 +127,6 @@
               @change="filterUsers"
             />
           </div>
-          <div class="editor__information-attention">
-            <label class="editor__information-attention__label" for="attention"
-              >Выделить в поиске
-            </label>
-            <YCheckbox size="medium" v-model="state.obj.attention" />
-          </div>
-        </div>
-        <div class="editor__information-btns">
-          <template v-for="item in state.informationButtons" :key="item.text">
-            <YButton
-              :disabled="item.isDisabled"
-              type="outline"
-              @click="item.clickFn"
-            >
-              {{ item.text }}
-            </YButton>
-          </template>
         </div>
       </section>
       <section class="editor__information-description">
@@ -150,7 +231,6 @@
       :fileArrModal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
-      show-all
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
@@ -195,7 +275,6 @@ import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interfac
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -206,7 +285,9 @@ const props = withDefaults(defineProps<ICreatorProps>(), {});
 const state = reactive({
   obj: {
     attention: false,
+    is_custom: false,
     designation: '',
+    articl: '',
     name: '',
     responsible: 0,
     description: '',
@@ -244,6 +325,11 @@ const state = reactive({
       text: 'История изменений',
       isDisabled: props.action != ActionsEnum.update,
       clickFn: () => openHistoryChanges()
+    },
+    {
+      text: 'Публикация',
+      isDisabled: true,
+      isHide: props.is !== ActionObjectTypes.product
     }
   ],
   parametrs: {
@@ -265,6 +351,7 @@ const state = reactive({
   tableSpecification: null,
 
   loader: false,
+  dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
@@ -399,6 +486,15 @@ const save = async (): Promise<void> => {
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
+  if (props.is === ActionObjectTypes.product) {
+    state.formData.append('articl', state.obj.articl);
+  }
+  if (
+    props.is === ActionObjectTypes.product &&
+    props.action === ActionsEnum.copy
+  ) {
+    state.formData.append('is_custom', state.obj.is_custom);
+  }
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
@@ -422,7 +518,7 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.list.material)
   );
 
-  const files = state.obj.documents.map(file => file.id);
+  const files = state.dataMedia.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
   if (props.action === ActionsEnum.update) {
@@ -459,6 +555,12 @@ watch(
     });
   }
 );
+
+const handleChangeIsCustom = (checked: boolean): void => {
+  state.obj.name = checked
+    ? `КИ ${state.obj.name}`
+    : state.obj.name.replace(/^КИ/, '').trim();
+};
 
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
@@ -540,8 +642,6 @@ onMounted(async () => {
     padding-bottom: 10vh;
   }
 }
-
-
 
 .editor__specification-headings {
   margin: 0;
@@ -683,5 +783,9 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
+}
+
+.w-full {
+  width: 100%;
 }
 </style>
