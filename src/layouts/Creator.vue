@@ -88,7 +88,7 @@
 
         <CharacteristicTable
           v-else
-          title='Параметры'
+          title="Параметры"
           v-model="state.obj.parametrs"
         />
       </div>
@@ -102,7 +102,8 @@
               :key="state.obj.id"
               :change-slide="changeSlide"
               show-all
-              enable-delete
+              enable-change
+              @unmount="unmountFileModal"
             />
           </div>
         </template>
@@ -149,6 +150,7 @@
       :fileArrModal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
+      show-all
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
@@ -262,7 +264,6 @@ const state = reactive({
   tableSpecification: null,
 
   loader: false,
-  dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
@@ -277,10 +278,11 @@ const obj = defineModel();
 const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
-  if (res) state.obj.documents = res;
-  state.obj.documents.forEach(file =>
-    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-  );
+  if (res)
+    state.obj.documents = res.map(file => ({
+      ...file,
+      path: PATH_TO_FILE_CDN + file.path
+    }));
 };
 
 const fileUnmount = (res: ModelDocuments): Promise<void> =>
@@ -419,7 +421,7 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.list.material)
   );
 
-  const files = state.dataMedia.map(file => file.id);
+  const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
   if (props.action === ActionsEnum.update) {
