@@ -5,20 +5,20 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored"></th>
-            <th class="table-yui-kit__th colored">№</th>
-            <th class="table-yui-kit__th colored">Наименование операции</th>
-            <th class="table-yui-kit__th colored">
+            <th class="table-yui-kit__th colored" width="5%"></th>
+            <th class="table-yui-kit__th colored" width="5%">№</th>
+            <th class="table-yui-kit__th colored" width="20%">Наименование операции</th>
+            <th class="table-yui-kit__th colored" width="15%">
               Подготовительное время, н.м.
             </th>
-            <th class="table-yui-kit__th colored">
+            <th class="table-yui-kit__th colored" width="15%">
               Вспомогательное время, н.м.
             </th>
-            <th class="table-yui-kit__th colored">Основное время, н.м.</th>
-            <th class="table-yui-kit__th colored">Требуемое оборудование</th>
-            <th class="table-yui-kit__th colored">Требуемый инструмент</th>
-            <th class="table-yui-kit__th colored">Оснастка</th>
-            <th class="table-yui-kit__th colored">Мерительный инструмент</th>
+            <th class="table-yui-kit__th colored" width="15%">Основное время, н.м.</th>
+            <th class="table-yui-kit__th colored" width="15%">Требуемое оборудование</th>
+            <th class="table-yui-kit__th colored" width="15%">Требуемый инструмент</th>
+            <th class="table-yui-kit__th colored" width="10%">Оснастка</th>
+            <th class="table-yui-kit__th colored" width="15%">Мерительный инструмент</th>
           </tr>
         </thead>
         <tbody>
@@ -31,10 +31,10 @@
             @dragleave="e => dragleaveOperation(e, inx)"
             @click="e => selectTr(e.target, operation)"
           >
-            <td class="table-yui-kit__td">
+            <td class="table-yui-kit__td table-yui-kit__td-center">
               <YIcon name="move" color="var(--grey4)" />
             </td>
-            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+            <td class="table-yui-kit__td table-yui-kit__td-center">{{ inx + 1 }}</td>
             <td class="table-yui-kit__td">
               {{ getName(state.getTypeOperations, operation.name) }}
             </td>
@@ -74,7 +74,7 @@
     </div>
     <section class="modal-tech-process__documents">
       <div class="modal-tech-process__documents-media">
-        <h4 class="modal-tech-process__heading">Фото и видео</h4>
+        <h4 class="modal-tech-process__heading">Медиа файлы</h4>
         <MediaSlider v-if="state.dataMedia" static :data="state.dataMedia" />
         <TableDocument enable-delete :documents="state.documentsData" />
         <div class="modal-tech-process__documents-dnd">
@@ -103,6 +103,7 @@
       <div class="modal-tech-process__textarea">
         <h4 class="modal-tech-process__heading">Описание / примечание</h4>
         <YTextarea
+          class="initial"
           maxlength="250"
           v-model="state.description"
           disabled
@@ -387,11 +388,22 @@ onMounted(async () => {
 table.table-yui-kit {
   width: 100%;
   border: 0;
+  table-layout: fixed;
+}
+
+td.table-yui-kit__td:not(.table-yui-kit__td-center) {
+  text-align: left;
+}
+
+th.table-yui-kit__th {
+    font-size: 14px;
+    padding: 19px 15px !important;
 }
 
 .modal-tech-process {
   min-height: 100vh;
   padding: 10px;
+  width: 80%;
   overflow-x: hidden;
   & :deep(.modal-yui-kit__modal-content) {
     padding: 30px;
@@ -417,6 +429,7 @@ table.table-yui-kit {
   font-size: 20px;
   font-weight: bold;
   margin: 0;
+  margin-bottom: 15px;
 }
 
 .modal-tech-process__documents {
