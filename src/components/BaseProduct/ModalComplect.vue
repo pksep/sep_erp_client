@@ -2,7 +2,7 @@
   <YModal :open="state.openModal" class="modal">
     <div v-if="!state.loader && state.deepSpetification">
       <div id="modal_complect">
-        <h3 class="modal-complect__title">Технологический процесс</h3>
+        <h3 class="modal-complect__title">Полная спецификация</h3>
 
         <div class="head_block">
           <img
@@ -32,7 +32,7 @@
               </h3>
             </div>
 
-            <YButton @click="printPage" type="primary">
+            <YButton @click="printPage" type="primary" class="no-print">
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
               </template>
@@ -464,6 +464,7 @@ onBeforeMount(async () => {
 .modal {
   width: 100%;
   height: 100%;
+  max-width: 1500px;
 }
 
 #modal_complect {
@@ -490,9 +491,12 @@ onBeforeMount(async () => {
     gap: 15px;
     margin-bottom: 10px;
 
+    & > span {
+      color: var(--text-blue);
+    }
+
     & h3 {
       margin: 0;
-      color: var(--text-blue);
 
       & svg {
         vertical-align: middle;
@@ -528,7 +532,7 @@ onBeforeMount(async () => {
 
   .modal_complect_accordion__content {
     width: 100%;
-    padding: 0 15px 15px 15px;
+    padding: 0 15px;
 
     & table {
       width: 100%;
@@ -576,4 +580,15 @@ onBeforeMount(async () => {
   border-radius: 2px;
   margin-right: 10px;
 }
+
+@media print {
+  .modal_complect_accordion  {
+    margin-bottom: 200px;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
 </style>
