@@ -135,6 +135,7 @@ onMounted(async () => {
 <style scoped>
 .modal-files {
   width: 50%;
+  height: 100%;
 
   & .modal-files-content {
     padding: 30px;
@@ -177,6 +178,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
+  margin-top: 20px;
 }
 
 .table-base-detal tr {
