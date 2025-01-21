@@ -43,22 +43,22 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Сборочная единица</h3>
+            <h3>Сборочная единица ({{state.cbeds.length}})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
             <table class="table-yui-kit">
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="25%">Фото</th>
-                  <th class="table-yui-kit__th colored" width="25%">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="325px">Фото</th>
+                  <th class="table-yui-kit__th colored" width="325px">
                     Обозначение
                   </th>
-                  <th class="table-yui-kit__th colored" width="35%">
+                  <th class="table-yui-kit__th colored" width="475px">
                     Наименование СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="255px">Кол-во</th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -94,37 +94,37 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Детали</h3>
+            <h3>Детали ({{state.detals.length}})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
             <table class="table-yui-kit">
               <thead class="table-yui-kit__thead">
                 <tr>
-                  <th class="table-yui-kit__th colored" width="10%">№</th>
-                  <th class="table-yui-kit__th colored" width="10%">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="170px">
                     Изображение СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">
+                  <th class="table-yui-kit__th colored" width="140px">
                     Обозначение СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">Фото</th>
-                  <th class="table-yui-kit__th colored" width="10%">
+                  <th class="table-yui-kit__th colored" width="170px">Фото</th>
+                  <th class="table-yui-kit__th colored" width="120px">
                     Обозначение
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">
+                  <th class="table-yui-kit__th colored" width="205px">
                     Наименование детали
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">
+                  <th class="table-yui-kit__th colored" width="220px">
                     Материал заготовки
                   </th>
                   <th
                     class="table-yui-kit__th colored table-in-column"
-                    width="25%"
+                    width="270px"
                   >
                     Размер заготовки
                   </th>
-                  <th class="table-yui-kit__th colored" width="5%">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="85px">Кол-во</th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -184,19 +184,19 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Материалы для деталей</h3>
+            <h3>Материалы для деталей ({{state.materials.one.length}})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
             <table class="table-yui-kit">
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="85%">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="1118px">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="5%">кг</th>
-                  <th class="table-yui-kit__th colored" width="5%">м</th>
+                  <th class="table-yui-kit__th colored" width="130px">кг</th>
+                  <th class="table-yui-kit__th colored" width="130px">м</th>
                 </tr>
               </thead>
 
@@ -224,18 +224,18 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Покупные материалы</h3>
+            <h3>Покупные материалы ({{state.materials.two.length}})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
             <table class="table-yui-kit">
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="85%">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="1118px">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="260px">Кол-во</th>
                 </tr>
               </thead>
 
@@ -257,25 +257,25 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Расходные материалы</h3>
+            <h3>Расходные материалы ({{state.materials.three.length}})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
             <table class="table-yui-kit">
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="85%">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="1118px">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="260px">Кол-во</th>
                 </tr>
               </thead>
 
               <tbody class="table-yui-kit__tbody">
                 <tr
                   class="table-yui-kit__tr"
-                  v-for="(material, inx) of state.materials.two"
+                  v-for="(material, inx) of state.materials.three"
                   :key="material.id"
                   @click="openMaterial(material.id)"
                 >
@@ -466,7 +466,7 @@ onBeforeMount(async () => {
 .modal {
   width: 100%;
   height: 100%;
-  max-width: 1500px;
+  max-width: max-content;
 }
 
 #modal_complect {
@@ -542,6 +542,11 @@ onBeforeMount(async () => {
 
       & thead {
         position: static;
+
+        & th {
+          font-size: 14px;
+          height: 66px;
+        }
       }
 
       & tr {
