@@ -18,7 +18,7 @@
               </span>
               <h3>
                 <span>{{ state.deepSpetification.name }}</span>
-                <YCopyIcon :content="state.deepSpetification.name" />
+                <YCopyIcon :content="state.deepSpetification.name" class="no-print"/>
               </h3>
             </div>
 
@@ -28,11 +28,11 @@
               </span>
               <h3>
                 <span> {{ state.deepSpetification.designation }}</span>
-                <YCopyIcon :content="state.deepSpetification.designation" />
+                <YCopyIcon :content="state.deepSpetification.designation" class="no-print"/>
               </h3>
             </div>
 
-            <YButton @click="printPage" type="primary" class="no-print">
+            <YButton @click="handlePrint" type="primary" class="no-print">
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
               </template>
@@ -82,9 +82,7 @@
                     />
                   </td>
                   <td class="table-yui-kit__td left">{{ cbed.designation }}</td>
-                  <td
-                    class="table-yui-kit__td left"
-                  >
+                  <td class="table-yui-kit__td left">
                     {{ cbed.name }}
                   </td>
                   <td class="table-yui-kit__td">{{ cbed.count_to_obj }}</td>
@@ -120,7 +118,10 @@
                   <th class="table-yui-kit__th colored" width="10%">
                     Материал заготовки
                   </th>
-                  <th class="table-yui-kit__th colored" width="25%">
+                  <th
+                    class="table-yui-kit__th colored table-in-column"
+                    width="25%"
+                  >
                     Размер заготовки
                   </th>
                   <th class="table-yui-kit__th colored" width="5%">Кол-во</th>
@@ -161,7 +162,9 @@
                       src="@/assets/img/not_fount_img.jpg"
                     />
                   </td>
-                  <td class="table-yui-kit__td left">{{ detal.designation }}</td>
+                  <td class="table-yui-kit__td left">
+                    {{ detal.designation }}
+                  </td>
                   <td class="table-yui-kit__td left">{{ detal.name }}</td>
                   <td class="table-yui-kit__td left">{{ detal?.zag?.name }}</td>
                   <td class="table-yui-kit__td center">
@@ -189,7 +192,9 @@
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="85%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="85%">
+                    Наименование
+                  </th>
                   <th class="table-yui-kit__th colored" width="5%">кг</th>
                   <th class="table-yui-kit__th colored" width="5%">м</th>
                 </tr>
@@ -227,7 +232,9 @@
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="85%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="85%">
+                    Наименование
+                  </th>
                   <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
                 </tr>
               </thead>
@@ -258,7 +265,9 @@
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="5%">№</th>
-                  <th class="table-yui-kit__th colored" width="85%">Наименование</th>
+                  <th class="table-yui-kit__th colored" width="85%">
+                    Наименование
+                  </th>
                   <th class="table-yui-kit__th colored" width="10%">Кол-во</th>
                 </tr>
               </thead>
@@ -308,7 +317,6 @@
  * Кликнул на ячейку со сборочной единицей в модальном окне на кнопку -> "Полная спецификация"
  */
 
-import print from 'print-js';
 import { showMessage } from '@/utils';
 import _, { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -322,6 +330,7 @@ import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfa
 import { isImage, IzdType } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
+import { printPage } from '@/utils/print';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -353,17 +362,10 @@ const state = reactive({
   entity: null
 });
 
-const printPage = (): void => {
-  print({
-    printable: 'modal_complect',
-    type: 'html',
-    targetStyles: ['*'],
-    ignoreElements: ['button'],
-    documentTitle:
-      'Комплектация для "' + state.deepSpetification.name + '"' || '-',
-    font_size: '10pt'
-  });
+const handlePrint = (): void => {
+  printPage('#modal_complect')
 };
+
 
 const showInformIzdel = (id: number, type: IzdType): void => {
   if (!id) return;
@@ -409,13 +411,13 @@ onBeforeMount(async () => {
   state.deepSpetification =
     props.type === IzdType.cbed
       ? await cbedStore.getAllChildrensListCbed({
-          cbed_id: props.id,
-          ...incldes
-        })
+        cbed_id: props.id,
+        ...incldes
+      })
       : await productStore.getAllChildrensListProduct({
-          product_id: props.id,
-          ...incldes
-        });
+        product_id: props.id,
+        ...incldes
+      });
 
   if (!state.deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
@@ -545,7 +547,7 @@ onBeforeMount(async () => {
       & tr {
         background: var(--white);
 
-        &>td.left{
+        & > td.left {
           text-align: left;
         }
 
@@ -582,13 +584,12 @@ onBeforeMount(async () => {
 }
 
 @media print {
-  .modal_complect_accordion  {
-    margin-bottom: 200px;
-  }
-
   .no-print {
     display: none !important;
   }
-}
 
+  .table-in-column {
+    min-width: 250px;
+  }
+}
 </style>
