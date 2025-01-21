@@ -1,6 +1,7 @@
 import exp from 'constants';
 
 export const nameProductForOrder = '0Т3';
+export const nameProduct = 'Династия Цин';
 export const placeholder = 'Поиск по Артиклу Артиклу и Наименованию';
 export const categoriesToSkip = [
   'Сборочные Единицы (Тип СБ)',

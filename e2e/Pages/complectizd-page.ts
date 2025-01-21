@@ -12,7 +12,7 @@ class ComplectizdPage {
     this.page = page;
   }
 
-  async searchName(searchName) {
+  async searchName(searchName: string) {
     await this.page.waitForSelector('.table-scroll table tbody', {
       state: 'visible'
     });
@@ -123,35 +123,35 @@ class ComplectizdPage {
       state: 'visible'
     });
 
-    // await this.page.getByRole('button', { name: ' Создать приход ' }).click();
+    await this.page.getByRole('button', { name: ' Создать приход ' }).click();
 
-    // await checkMultipleResponses(this.page, [
-    //   { url: '/api/waybill/deliveriedcoming', expectedStatus: 200 },
-    //   { url: '/api/stock-order/all/false', expectedStatus: 200 }
-    // ]);
+    await checkMultipleResponses(this.page, [
+      { url: '/api/waybill/deliveriedcoming', expectedStatus: 200 },
+      { url: '/api/stock-order/all/false', expectedStatus: 200 }
+    ]);
 
-    // await this.page
-    //   .locator('.type-operation', { hasText: ' Металлообработка ' })
-    //   .click();
+    await this.page
+      .locator('.type-operation', { hasText: ' Металлообработка ' })
+      .click();
 
-    // await checkResponseStatus(
-    //   this.page,
-    //   'api/metaloworking/coming/pagination',
-    //   201
-    // );
+    await checkResponseStatus(
+      this.page,
+      'api/metaloworking/coming/pagination',
+      201
+    );
 
-    // await this.page.locator('.fixed_table tr th div.unicon').first().click();
+    await this.page.locator('.fixed_table tr th div.unicon').first().click();
 
-    // await this.page
-    //   .getByRole('button', { name: ' Создать приход ' })
-    //   .nth(1)
-    //   .click();
+    await this.page
+      .getByRole('button', { name: ' Создать приход ' })
+      .nth(1)
+      .click();
 
-    // await checkMultipleResponses(this.page, [
-    //   { url: '/api/waybill/create', expectedStatus: 201 },
-    //   { url: /api\/waybill\/\d+/, expectedStatus: 200 },
-    //   { url: /api\/sclad\/complitass\/\d+\/product/, expectedStatus: 200 }
-    // ]);
+    await checkMultipleResponses(this.page, [
+      { url: '/api/waybill/create', expectedStatus: 201 },
+      { url: /api\/waybill\/\d+/, expectedStatus: 200 },
+      { url: /api\/sclad\/complitass\/\d+\/product/, expectedStatus: 200 }
+    ]);
 
     await this.page.waitForSelector('.table-scroll table tbody', {
       state: 'visible'
@@ -210,6 +210,24 @@ class ComplectizdPage {
       { url: '/api/waybill/create', expectedStatus: 201 },
       { url: /api\/waybill\/\d+/, expectedStatus: 200 },
       { url: /api\/sclad\/complitass\/\d+\/product/, expectedStatus: 200 }
+    ]);
+  }
+
+  async assembleSetProduct() {
+    await this.page.locator('.content-modal-right-menu').isVisible();
+    await this.page.waitForSelector('.table-scroll table tbody', {
+      state: 'visible'
+    });
+
+    await this.page.locator('.checkbox_block_shipments').first().click();
+
+    await this.page
+      .getByRole('button', { name: ' Скомплектовать в набор ' })
+      .click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/assemble/complectkit/create', expectedStatus: 201 },
+      { url: '/api/assemble/asstoplan', expectedStatus: 201 }
     ]);
   }
 }

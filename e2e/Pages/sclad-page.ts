@@ -151,6 +151,36 @@ class ScladPage {
       state: 'visible'
     });
   }
+
+  async openWarehouseShippingTasks() {
+    await this.page
+      .locator('.type-operation', { hasText: 'Задачи на отгрузку' })
+      .click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      {
+        url: '/api/shipments/pagination',
+        expectedStatus: 201
+      }
+    ]);
+  }
+
+  async openArrialAtTheWarehouse() {
+    await this.page
+      .locator('.type-operation', {
+        hasText: 'Приход на склад от поставщиков и производства'
+      })
+      .click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      {
+        url: '/api/waybill/pagination',
+        expectedStatus: 201
+      }
+    ]);
+  }
 }
 
 module.exports = ScladPage;

@@ -217,12 +217,12 @@ export const checkDeficits = async (
   await checkResponseStatus(page, '/api/cbed/deficits', 201);
 
   const dateDeficitCbed = await page
-    .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+    .locator('.scroll-table table tbody .td-row > td:nth-child(7)')
     .textContent();
 
   console.log(`Дата плановой отгрузки: ${dateDeficitCbed}`);
   await page
-    .locator('.scroll-table table tbody .td-row td:nth-child(7)')
+    .locator('.scroll-table table tbody .td-row td:nth-child(8)')
     .click();
 
   await checkMultipleResponses(page, [
@@ -234,7 +234,7 @@ export const checkDeficits = async (
   await expect(modal).toBeVisible();
 
   const modalDate = await modal
-    .locator('.block tbody tr:first-child td:nth-child(3)')
+    .locator('.block tbody tr:first-child td:nth-child(4)')
     .first()
     .textContent();
 
@@ -246,7 +246,7 @@ export const checkDeficits = async (
   await page.mouse.dblclick(1, 1);
 
   const warehouseOrderDemand = page.locator(
-    '.scroll-table table tbody .td-row td:nth-child(9)'
+    '.scroll-table table tbody .td-row td:nth-child(10)'
   );
 
   const quantityWarehouseOrderDemand = await warehouseOrderDemand.textContent();
@@ -296,12 +296,12 @@ export const checkDeficitsDetail = async (
   await checkResponseStatus(page, '/api/detal/deficits', 201);
 
   const dateDeficitDetail = await page
-    .locator('.scroll-table table tbody .td-row > td:nth-child(5)')
+    .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
     .textContent();
 
   console.log(`Дата плановой отгрузки: ${dateDeficitDetail}`);
   await page
-    .locator('.scroll-table table tbody .td-row td:nth-child(6)')
+    .locator('.scroll-table table tbody .td-row td:nth-child(7)')
     .click();
 
   await checkMultipleResponses(page, [
@@ -313,7 +313,7 @@ export const checkDeficitsDetail = async (
   await expect(modal).toBeVisible();
 
   const modalDate = await modal
-    .locator('.block tbody tr:first-child td:nth-child(3)')
+    .locator('.block tbody tr:first-child td:nth-child(4)')
     .first()
     .textContent();
 
@@ -325,7 +325,7 @@ export const checkDeficitsDetail = async (
   await page.mouse.dblclick(1, 1);
 
   const warehouseOrderDemand = page.locator(
-    '.scroll-table table tbody .td-row td:nth-child(8)'
+    '.scroll-table table tbody .td-row td:nth-child(9)'
   );
 
   const quantityWarehouseOrderDemand = await warehouseOrderDemand.textContent();

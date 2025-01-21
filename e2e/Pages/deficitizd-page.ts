@@ -24,18 +24,14 @@ class DeficitizdPage {
   }
 
   async checkOrderDate(dateOrder: string) {
-    console.log(
-      await this.page
-        .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
-        .textContent()
-    );
-
     const dateDeficit = await this.page
-      .locator('.scroll-table table tbody .td-row > td:nth-child(6)')
+      .locator('.scroll-table table tbody .td-row > td:nth-child(7)')
       .textContent();
 
+    console.log('Дата плановой отгрузки:', dateDeficit);
+
     await this.page
-      .locator('.scroll-table table tbody .td-row td:nth-child(7)')
+      .locator('.scroll-table table tbody .td-row td:nth-child(8)')
       .click();
 
     await checkMultipleResponses(this.page, [
@@ -47,7 +43,7 @@ class DeficitizdPage {
     await expect(modal).toBeVisible();
 
     const modalDate = await modal
-      .locator('.block tbody tr:first-child td:nth-child(3)')
+      .locator('.block tbody tr:first-child td:nth-child(4)')
       .first()
       .textContent();
 
