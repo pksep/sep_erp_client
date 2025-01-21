@@ -25,7 +25,7 @@
                 <th>Дата Заказа</th>
                 <th>Дата по срочности</th>
                 <th>Дата план. отгрузки</th>
-                <th>Кол-во Изделий на Заказ</th>
+                <th>Кол-во сущностей на заказ</th>
               </tr>
             </thead>
 
@@ -44,7 +44,7 @@
                 <td class="center">
                   {{ dateToFormat(shipment?.date_shipments) }}
                 </td>
-                <td class="center">{{ shipment.kolvoIzd || shipment.kol }}</td>
+                <td class="center">{{ shipment?.countPerShipment }}</td>
               </tr>
             </tbody>
           </table>
@@ -218,6 +218,7 @@ const computedShipments = async (): Promise<void> => {
         const { shipments, stock_orders_items } =
           await cbedStore.fetchIncludesCbed({
             id: props.id,
+            isCount: true,
             includes: ['shipments', 'stock_orders_items']
           });
         WI = stock_orders_items || [];
