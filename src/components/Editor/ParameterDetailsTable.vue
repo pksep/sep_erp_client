@@ -5,9 +5,9 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="55%">Наименование</th>
-            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
-            <th class="table-yui-kit__th colored" width="25%">Значение</th>
+            <th class="table-yui-kit__th colored" width="67%">Наименование</th>
+            <th class="table-yui-kit__th colored" width="15%">Еи</th>
+            <th class="table-yui-kit__th colored" width="18%">Значение</th>
           </tr>
         </thead>
         <tbody>
@@ -71,6 +71,9 @@ table.table-yui-kit th.table-yui-kit__th {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16.94px;
 }
 
 table.table-yui-kit td.table-yui-kit__td {
