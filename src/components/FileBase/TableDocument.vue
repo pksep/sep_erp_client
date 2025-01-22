@@ -1,7 +1,7 @@
 <template>
   <div class="table-document" v-if="props.documents && props.documents.length">
     <h4 class="table-document__title" v-if="props.title">{{ props.title }}</h4>
-    <div class="table-yui-kit__border">
+    <div class="table-yui-kit__border" v-if="state.sortDocuments.length">
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
@@ -65,7 +65,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
       @unmount_ava="unmountAva"
     />
-    <div class="table-document__btns">
+    <div class="table-document__btns" v-if="state.sortDocuments.length">
       <YButton
         size="small"
         @click="printDoc"
@@ -199,8 +199,11 @@ const printDoc = (): void => {
 const deleteDoc = (): void => {
   if (getCheckAll(Object.values(state.checked))) {
     state.whiteDocuments = [];
+    state.sortDocuments = [];
   } else {
-    state.itemFiles = [];
+    state.sortDocuments = state.sortDocuments.filter(
+      item => !state.itemFiles.map(fil => fil.id).includes(item.id)
+    );
   }
 };
 

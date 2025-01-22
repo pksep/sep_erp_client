@@ -1,5 +1,5 @@
 <template>
-  <YModal open class="modal-history-action">
+  <YModal :open="state.openShow" class="modal-history-action">
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
       class="modal-history-action__information"
@@ -65,6 +65,7 @@ const props = withDefaults(defineProps<IModalHistoryActionProps>(), {});
 
 const state = reactive({
   loader: false,
+  openShow: false,
   responsible_id: null,
   offset: 0,
   isScrolling: false,
@@ -110,7 +111,9 @@ const callPagination = event => {
 onMounted(async () => {
   actionsStore.clearAllActions();
   fetchActions();
+  state.openShow = props.open;
 });
+
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
 };

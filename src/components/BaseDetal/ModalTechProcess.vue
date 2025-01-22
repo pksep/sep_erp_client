@@ -1,77 +1,96 @@
 <template>
   <YModal :open="state.openModal" class="modal-tech-process">
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
-    <div class="table-yui-kit__border">
-      <table class="table-yui-kit">
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="5%"></th>
-            <th class="table-yui-kit__th colored" width="5%">№</th>
-            <th class="table-yui-kit__th colored" width="20%">Наименование операции</th>
-            <th class="table-yui-kit__th colored" width="15%">
-              Подготовительное время, н.м.
-            </th>
-            <th class="table-yui-kit__th colored" width="15%">
-              Вспомогательное время, н.м.
-            </th>
-            <th class="table-yui-kit__th colored" width="15%">Основное время, н.м.</th>
-            <th class="table-yui-kit__th colored" width="15%">Требуемое оборудование</th>
-            <th class="table-yui-kit__th colored" width="15%">Требуемый инструмент</th>
-            <th class="table-yui-kit__th colored" width="10%">Оснастка</th>
-            <th class="table-yui-kit__th colored" width="15%">Мерительный инструмент</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(operation, inx) in state.allOperationNewList"
-            :key="operation"
-            class="table-yui-kit__tr"
-            draggable="true"
-            @dragstart="e => dragstartOperation(e)"
-            @dragleave="e => dragleaveOperation(e, inx)"
-            @click="e => selectTr(e.target, operation)"
-          >
-            <td class="table-yui-kit__td table-yui-kit__td-center">
-              <YIcon name="move" color="var(--grey4)" />
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td-center">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td">
-              {{ getName(state.getTypeOperations, operation.name) }}
-            </td>
-            <td class="table-yui-kit__td">{{ operation.preTime }}</td>
-            <td class="table-yui-kit__td">{{ operation.helperTime }}</td>
-            <td class="table-yui-kit__td">{{ operation.mainTime }}</td>
-            <td class="table-yui-kit__td">
-              {{ getName(JSON.parse(operation.eqList), operation.eqID) }}
-            </td>
-            <td class="table-yui-kit__td">
-              {{
-                getName(
-                  JSON.parse(operation.instrumentList),
-                  operation.instrumentID
-                )
-              }}
-            </td>
-            <td class="table-yui-kit__td">
-              {{
-                getName(
-                  JSON.parse(operation.instrumentOsnList),
-                  operation.instrumentOsnID
-                )
-              }}
-            </td>
-            <td class="table-yui-kit__td">
-              {{
-                getName(
-                  JSON.parse(operation.instrumentMerList),
-                  operation.instrumentMerID
-                )
-              }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="modal-tech-process__table">
+      <div class="table-yui-kit__border">
+        <table class="table-yui-kit">
+          <thead>
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="5%"></th>
+              <th class="table-yui-kit__th colored" width="5%">№</th>
+              <th class="table-yui-kit__th colored" width="20%">
+                Наименование операции
+              </th>
+              <th class="table-yui-kit__th colored" width="15%">
+                Подготовительное время, н.м.
+              </th>
+              <th class="table-yui-kit__th colored" width="15%">
+                Вспомогательное время, н.м.
+              </th>
+              <th class="table-yui-kit__th colored" width="15%">
+                Основное время, н.м.
+              </th>
+              <th class="table-yui-kit__th colored" width="15%">
+                Требуемое оборудование
+              </th>
+              <th class="table-yui-kit__th colored" width="15%">
+                Требуемый инструмент
+              </th>
+              <th class="table-yui-kit__th colored" width="10%">Оснастка</th>
+              <th class="table-yui-kit__th colored" width="15%">
+                Мерительный инструмент
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(operation, inx) in state.allOperationNewList"
+              :key="operation"
+              class="table-yui-kit__tr"
+              draggable="true"
+              @dragstart="e => dragstartOperation(e)"
+              @dragleave="e => dragleaveOperation(e, inx)"
+              @click="e => selectTr(e.target, operation)"
+            >
+              <td class="table-yui-kit__td table-yui-kit__td-center">
+                <YIcon name="move" color="var(--grey4)" />
+              </td>
+              <td class="table-yui-kit__td table-yui-kit__td-center">
+                {{ inx + 1 }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ getName(state.getTypeOperations, operation.name) }}
+              </td>
+              <td class="table-yui-kit__td">{{ operation.preTime }}</td>
+              <td class="table-yui-kit__td">{{ operation.helperTime }}</td>
+              <td class="table-yui-kit__td">{{ operation.mainTime }}</td>
+              <td class="table-yui-kit__td">
+                {{ getName(JSON.parse(operation.eqList), operation.eqID) }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{
+                  getName(
+                    JSON.parse(operation.instrumentList),
+                    operation.instrumentID
+                  )
+                }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{
+                  getName(
+                    JSON.parse(operation.instrumentOsnList),
+                    operation.instrumentOsnID
+                  )
+                }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{
+                  getName(
+                    JSON.parse(operation.instrumentMerList),
+                    operation.instrumentMerID
+                  )
+                }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <YButton @click="openCreateInformation" size="small">
+        <YIcon width="16" height="16" name="plus" />
+        Добавить операцию
+      </YButton>
+    </section>
+
     <section class="modal-tech-process__documents">
       <div class="modal-tech-process__documents-media">
         <h4 class="modal-tech-process__heading">Медиа файлы</h4>
@@ -87,6 +106,7 @@
         <YButton
           @click="addFileModal"
           class="modal-tech-process__documents-media__btn"
+          size="small"
         >
           <template #left-icon>
             <YIcon width="16" height="16" name="plus" />
@@ -109,7 +129,9 @@
           disabled
           placeholder="Введите примечание"
         />
-        <YButton type="outline">История изменений</YButton>
+        <YButton @click="openHistory" type="outline" size="small"
+          >История изменений</YButton
+        >
       </div>
     </section>
 
@@ -126,14 +148,19 @@
       </YButton>
     </div>
     <ModalAddOperation
-      v-if="state.operationPanelShow"
-      :key="state.operationKey"
+      v-if="state.parametrs.operationShow"
+      :key="state.parametrs.operationKey"
       :operation="state.operationSelect"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
+    />
+    <ModalHistoryAction
+      v-if="state.parametrs.historyShow"
+      :key="state.parametrs.historyKey"
+      :open="state.parametrs.historyShow"
     />
   </YModal>
 </template>
@@ -160,6 +187,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -173,7 +201,11 @@ const state = reactive({
   docFiles: [],
   parametrs: {
     fileModal: false,
-    fileKey: random(10, 999)
+    fileKey: random(10, 999),
+    operationShow: false,
+    operationKey: random(10, 999),
+    historyShow: false,
+    historyKey: random(10, 999)
   },
   openModal: false,
   keyWhenModalGenerate: random(10, 999),
@@ -181,8 +213,6 @@ const state = reactive({
   formData: null,
   dataMedia: [],
   randomDataMedia: random(10, 999),
-  operationPanelShow: false,
-  operationKey: random(10, 999),
   tr: null,
   operationSelect: null,
   description: '',
@@ -228,11 +258,15 @@ const unmountFileModal = (res): void => {
   if (res) state.dataMedia.push({ ...res, path: PATH_TO_FILE_CDN + res.path });
 };
 
-// const editOperation = () => {
-//   if (!state.operationSelect) return 0;
-//   state.operationPanelShow = true;
-//   state.operationKey = random(10, 999);
-// };
+const openCreateInformation = (): void => {
+  state.parametrs.operationShow = true;
+  state.parametrs.operationKey = random(10, 999);
+};
+
+const openHistory = (): void => {
+  state.parametrs.historyShow = true;
+  state.parametrs.historyKey = random(10, 999);
+};
 
 /*
 const changeOperation = (val, operation, type) => {
@@ -396,8 +430,8 @@ td.table-yui-kit__td:not(.table-yui-kit__td-center) {
 }
 
 th.table-yui-kit__th {
-    font-size: 14px;
-    padding: 19px 15px !important;
+  font-size: 14px;
+  padding: 19px 15px !important;
 }
 
 .modal-tech-process {
@@ -470,5 +504,11 @@ th.table-yui-kit__th {
 
 .modal-tech-process__documents-media__btn {
   justify-self: end;
+}
+
+.modal-tech-process__table {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
 }
 </style>
