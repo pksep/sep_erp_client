@@ -32,10 +32,8 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
-
 import Creator from '@/layouts/Creator';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
