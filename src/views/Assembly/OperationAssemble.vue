@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :style="{ position: 'relative' }">
     <h3>Операция: {{ state.name_operaiton }}</h3>
 
     <TableOperationBody

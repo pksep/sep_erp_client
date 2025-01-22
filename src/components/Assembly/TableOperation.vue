@@ -669,7 +669,7 @@ const returnDateShipments = ass => {
 };
 
 const returnDateByUrgency = (assemble): string =>
-  dateToFormat(assemble.shipment.date_by_urgency);
+  dateToFormat(assemble?.shipment?.date_by_urgency);
 
 const openObject = (cbed, type) => {
   if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
@@ -848,7 +848,7 @@ defineExpose({
 <style scoped>
 .scroll-table {
   user-select: none;
-  width: 90%;
+  width: 100%;
   height: 90vh !important;
   overflow: scroll;
 }
