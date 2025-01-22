@@ -12,4 +12,5 @@ export interface ISpecificationProps {
   izd?: any;
   type?: IzdType;
   isShortInformation?: boolean;
+  disabled?: boolean;
 }

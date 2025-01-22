@@ -5,7 +5,7 @@
       <YButton
         v-if="props.type !== IzdType.detal"
         class="specification__btns-full"
-        disabled
+        :disabled="props.disabled"
         size="small"
         type="outline"
         @click="openModalComplect"
@@ -118,11 +118,13 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 import { ActionObjectTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
   isShortInformation: false,
-  title: 'Спецификация'
+  title: 'Спецификация',
+  disabled: false
 });
 
 const emits = defineEmits(['unmountResponseList']);

@@ -25,6 +25,7 @@ onMounted(async () => {
   if (!props.data) return 0;
 
   // Принимает параметры name, path, (ban*)
+  state.show = false;
   state.files = [];
   let ava;
   for (const file of props.data) {

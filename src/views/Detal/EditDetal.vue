@@ -3,7 +3,7 @@
   <Creator
     v-else
     v-model="state.obj"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
     :is="ActionObjectTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -43,7 +43,6 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 const state = reactive({
   loader: false,
   obj: {},
-  dataMedia: [],
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
@@ -148,11 +147,6 @@ const updateForEditDetal = async () => {
   });
 
   if (route.params.copy == 'false') {
-    state.documentsData = state.getOneSelectDetal.documents;
-
-    state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-    );
     state.id = state.getOneSelectDetal.id;
 
     const { techProcesses } = await detalStore.getOneDetalTechProcess(

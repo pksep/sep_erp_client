@@ -63,7 +63,7 @@
             class="editor__information-attention"
           >
             <label class="editor__information-attention__label" for="attention"
-            >Выделить в поиске
+              >Выделить в поиске
             </label>
             <YCheckbox size="big" v-model="state.obj.attention" />
           </div>
@@ -89,7 +89,7 @@
             class="editor__information-attention"
           >
             <label class="editor__information-attention__label" for="attention"
-            >Выделить в поиске
+              >Выделить в поиске
             </label>
             <YCheckbox size="big" v-model="state.obj.attention" />
           </div>
@@ -104,7 +104,7 @@
         >
           <div class="editor__information-attention">
             <label class="editor__information-attention__label" for="attention"
-            >Кастомное изделие
+              >Кастомное изделие
             </label>
             <YCheckbox
               size="big"
@@ -114,7 +114,7 @@
           </div>
           <div class="editor__information-attention">
             <label class="editor__information-attention__label" for="attention"
-            >Выделить в поиске
+              >Выделить в поиске
             </label>
             <YCheckbox size="big" v-model="state.obj.attention" />
           </div>
@@ -143,6 +143,7 @@
       <Specification
         :table-specification="state.tableSpecification"
         :type="props.is"
+        :disabled="props.action !== ActionsEnum.update"
         @unmount-response-list="responseList"
       />
       <div class="editor__characteristic">
@@ -351,7 +352,6 @@ const state = reactive({
   tableSpecification: null,
 
   loader: false,
-  dataMedia: [],
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseCbed', 'changeEverything')
@@ -518,7 +518,7 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.list.material)
   );
 
-  const files = state.dataMedia.map(file => file.id);
+  const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
   if (props.action === ActionsEnum.update) {
@@ -630,7 +630,7 @@ onMounted(async () => {
 
 .editor__specification {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr 0.936fr;
   gap: 20px;
 
   :deep(.table-yui-kit__border) {
@@ -668,7 +668,7 @@ onMounted(async () => {
 
 .editor__left {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 0.936fr;
   column-gap: 20px;
   min-height: 15vh;
 }
@@ -693,10 +693,19 @@ onMounted(async () => {
   justify-content: start;
   gap: 15px;
 
+  & .editor__information-responsible {
+    margin-left: 13px;
+  }
+
   & button.button-yui-kit {
     padding: 11.5px 13px;
     text-align: center;
     justify-content: center;
+    letter-spacing: 0.08px;
+  }
+
+  & .editor__information-attention {
+    margin-left: 5px;
   }
 }
 
@@ -734,7 +743,7 @@ onMounted(async () => {
   .editor__specification-textarea :deep(.input-yui-kit__input) {
     border: inherit;
     border-radius: 0;
-    height: 102px;
+    height: 100%;
   }
 }
 

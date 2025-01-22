@@ -2,7 +2,7 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} изделия`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
     v-model="state.obj"
     :is="ActionObjectTypes.product"
     :action="
