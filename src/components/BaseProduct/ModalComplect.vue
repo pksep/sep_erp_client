@@ -552,6 +552,10 @@ onBeforeMount(async () => {
       & tr {
         background: var(--white);
 
+        td {
+          padding: 8px;
+        }
+
         & > td.left {
           text-align: left;
         }
@@ -585,7 +589,6 @@ onBeforeMount(async () => {
   max-width: 100px;
   max-height: 100px;
   border-radius: 2px;
-  margin-right: 10px;
 }
 
 @media print {
