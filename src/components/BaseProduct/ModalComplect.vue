@@ -18,7 +18,11 @@
               </span>
               <h3>
                 <span>{{ state.deepSpetification.name }}</span>
-                <YCopyIcon :content="state.deepSpetification.name" class="no-print"/>
+                <YCopyIcon
+                  v-if="state.deepSpetification.name"
+                  :content="state.deepSpetification.name"
+                  class="no-print"
+                />
               </h3>
             </div>
 
@@ -28,7 +32,11 @@
               </span>
               <h3>
                 <span> {{ state.deepSpetification.designation }}</span>
-                <YCopyIcon :content="state.deepSpetification.designation" class="no-print"/>
+                <YCopyIcon
+                  v-if="state.deepSpetification.designation"
+                  :content="state.deepSpetification.designation"
+                  class="no-print"
+                />
               </h3>
             </div>
 
@@ -43,7 +51,7 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Сборочная единица ({{state.cbeds.length}})</h3>
+            <h3>Сборочная единица ({{ state.cbeds.length }})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
@@ -58,7 +66,9 @@
                   <th class="table-yui-kit__th colored" width="475px">
                     Наименование СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="255px">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="255px">
+                    Кол-во
+                  </th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -70,16 +80,18 @@
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td">
-                    <img
-                      class="img_preload"
-                      v-if="isImage(cbed?.ava_path)"
-                      :src="PATH_TO_FILE_CDN + cbed.ava_path"
-                    />
-                    <img
-                      class="img_preload"
-                      v-else
-                      src="@/assets/img/not_fount_img.jpg"
-                    />
+                    <div>
+                      <img
+                        class="img_preload"
+                        v-if="isImage(cbed?.ava_path)"
+                        :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                      />
+                      <img
+                        class="img_preload"
+                        v-else
+                        src="@/assets/img/not_fount_img.jpg"
+                      />
+                    </div>
                   </td>
                   <td class="table-yui-kit__td left">{{ cbed.designation }}</td>
                   <td class="table-yui-kit__td left">
@@ -94,7 +106,7 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Детали ({{state.detals.length}})</h3>
+            <h3>Детали ({{ state.detals.length }})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
@@ -136,38 +148,42 @@
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td center">
-                    <img
-                      class="img_preload"
-                      v-if="isImage(detal?.parent_ava)"
-                      :src="PATH_TO_FILE_CDN + detal.parent_ava"
-                    />
-                    <img
-                      class="img_preload"
-                      v-else
-                      src="@/assets/img/no-content-middle.png"
-                    />
+                    <div>
+                      <img
+                        class="img_preload"
+                        v-if="isImage(detal?.parent_ava)"
+                        :src="PATH_TO_FILE_CDN + detal.parent_ava"
+                      />
+                      <img
+                        class="img_preload"
+                        v-else
+                        src="@/assets/img/no-content-middle.png"
+                      />
+                    </div>
                   </td>
                   <td class="table-yui-kit__td left">
                     {{ detal?.parent_designation || 'нет' }}
                   </td>
                   <td class="table-yui-kit__td">
-                    <img
-                      class="img_preload"
-                      v-if="isImage(detal?.ava_path)"
-                      :src="PATH_TO_FILE_CDN + detal.ava_path"
-                    />
-                    <img
-                      class="img_preload"
-                      v-else
-                      src="@/assets/img/not_fount_img.jpg"
-                    />
+                    <div>
+                      <img
+                        class="img_preload"
+                        v-if="isImage(detal?.ava_path)"
+                        :src="PATH_TO_FILE_CDN + detal.ava_path"
+                      />
+                      <img
+                        class="img_preload"
+                        v-else
+                        src="@/assets/img/not_fount_img.jpg"
+                      />
+                    </div>
                   </td>
                   <td class="table-yui-kit__td left">
                     {{ detal.designation }}
                   </td>
                   <td class="table-yui-kit__td left">{{ detal.name }}</td>
                   <td class="table-yui-kit__td left">{{ detal?.zag?.name }}</td>
-                  <td class="table-yui-kit__td center">
+                  <td class="table-yui-kit__td center small-padding">
                     <TableZag
                       :characteristics="detal?.workpiece_characterization"
                       :key="detal.id"
@@ -184,7 +200,7 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Материалы для деталей ({{state.materials.one.length}})</h3>
+            <h3>Материалы для деталей ({{ state.materials.one.length }})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
@@ -224,7 +240,7 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Покупные материалы ({{state.materials.two.length}})</h3>
+            <h3>Покупные материалы ({{ state.materials.two.length }})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
@@ -235,7 +251,9 @@
                   <th class="table-yui-kit__th colored" width="1118px">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="260px">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="260px">
+                    Кол-во
+                  </th>
                 </tr>
               </thead>
 
@@ -257,7 +275,7 @@
 
         <YAccordion open class="modal_complect_accordion">
           <template v-slot:summary>
-            <h3>Расходные материалы ({{state.materials.three.length}})</h3>
+            <h3>Расходные материалы ({{ state.materials.three.length }})</h3>
           </template>
 
           <div class="modal_complect_accordion__content">
@@ -268,7 +286,9 @@
                   <th class="table-yui-kit__th colored" width="1118px">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="260px">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="260px">
+                    Кол-во
+                  </th>
                 </tr>
               </thead>
 
@@ -363,9 +383,8 @@ const state = reactive({
 });
 
 const handlePrint = (): void => {
-  printPage('#modal_complect')
+  printPage('#modal_complect');
 };
-
 
 const showInformIzdel = (id: number, type: IzdType): void => {
   if (!id) return;
@@ -411,13 +430,13 @@ onBeforeMount(async () => {
   state.deepSpetification =
     props.type === IzdType.cbed
       ? await cbedStore.getAllChildrensListCbed({
-        cbed_id: props.id,
-        ...incldes
-      })
+          cbed_id: props.id,
+          ...incldes
+        })
       : await productStore.getAllChildrensListProduct({
-        product_id: props.id,
-        ...incldes
-      });
+          product_id: props.id,
+          ...incldes
+        });
 
   if (!state.deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
@@ -553,7 +572,16 @@ onBeforeMount(async () => {
         background: var(--white);
 
         td {
-          padding: 8px;
+
+          &.small-padding{
+            padding: 8px;
+          }
+
+          & > div{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          }
         }
 
         & > td.left {
