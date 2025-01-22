@@ -34,7 +34,7 @@ export interface INodeTableProps {
 
 export interface ITableDocumentProps {
   documents: any[];
-  enableDelete?: boolean;
+  enableChange?: boolean;
   title?: string;
   changeSlide?: (id: number) => void;
   showAll?: boolean;
