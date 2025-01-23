@@ -5,6 +5,7 @@
     :is="ActionObjectTypes.detal"
     :action="ActionsEnum.create"
     :store="detalStore"
+    :style="styleObject"
     @save="saveDetal"
   />
   <ModalBaseMaterial
@@ -69,6 +70,29 @@ const unmountMaterial = (mat): void => {
     state.zag.zam === state.listMaterial?.[0]
   ) {
     state.zag.zam = { ...mat[0], instance_type: 1 };
+  }
+};
+
+const styleObject = {
+  characteristics: {
+    tdStyle: {
+      name: ['left']
+    }
+  },
+  parametrs: {
+    tdStyle: {
+      name: ['left']
+    },
+    thWidth: {
+      name: 60,
+      ez: 20,
+      znach: 20
+    }
+  },
+  characteristicsZag: {
+    tdStyle: {
+      name: ['left']
+    }
   }
 };
 

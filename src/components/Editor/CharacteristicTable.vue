@@ -9,7 +9,7 @@
               class="table-yui-kit__th colored"
               :width="
                 (props.style?.thWidth?.name &&
-                  `${props.style?.thWidth?.mame}%`) ||
+                  `${props.style?.thWidth?.name}%`) ||
                 '45%'
               "
             >
@@ -52,14 +52,11 @@
             :key="inx"
           >
             <template v-if="har.show !== false">
-              <td :class="['table-yui-kit__td', props.style?.tdWidth?.name]">
+              <td :class="['table-yui-kit__td', props.style?.tdStyle?.name]">
                 <span v-if="har.disabled"> {{ har.name }} </span>
                 <YInput v-else class="initial table-input" v-model="har.name" />
               </td>
-              <td
-                :class="['table-yui-kit__td', props.style?.tdWidth?.ez]"
-                width="20%"
-              >
+              <td :class="['table-yui-kit__td', props.style?.tdStyle?.ez]">
                 <span v-if="har.disabled"> {{ har.ez }} </span>
                 <YDropdown
                   v-else
@@ -70,10 +67,7 @@
                   :disabled="har.disabled"
                 />
               </td>
-              <td
-                :class="['table-yui-kit__td', props.style?.tdWidth?.znach]"
-                width="25%"
-              >
+              <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
                 <template v-if="har.znach?.showModal">
                   <span
                     v-if="har.znach.name"
@@ -107,7 +101,6 @@
                   'table-yui-kit__td_button',
                   props.style?.tdStyle?.deleteBtn
                 ]"
-                width="15%"
                 v-if="!props.noDeletedBtn"
               >
                 <YButton

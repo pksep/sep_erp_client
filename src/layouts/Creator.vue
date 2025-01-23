@@ -72,12 +72,14 @@
               : 'Характеристики'
           "
           v-model="state.obj.characteristic"
+          :style="props.style?.characteristics"
         />
         <CharacteristicTable
           title="Характеристики заготовки"
           v-if="props.is === ActionObjectTypes.detal"
           v-model="state.obj.workpieceCharacterization"
           no-added-btn
+          :style="props.style?.characteristicsZag"
         />
         <CharacteristicTable
           :title="
@@ -86,9 +88,9 @@
               : 'Параметры'
           "
           v-model="state.obj.parametrs"
-          no-added-btn
-          no-deleted-btn
-          :style="props.style.parametrs"
+          :no-added-btn="props.is === ActionObjectTypes.detal"
+          :no-deleted-btn="props.is === ActionObjectTypes.detal"
+          :style="props.style?.parametrs"
         />
       </div>
       <div class="editor__specification-media">
@@ -209,10 +211,22 @@ const state = reactive({
     responsible: 0,
     description: '',
     parametrs: [
-      { name: 'Норма времени на сборку', ez: 'ч', znach: 0, disabled: true }
+      {
+        name: 'Норма времени на сборку',
+        ez: 'ч',
+        znach: 0,
+        disabled: true,
+        notEditable: props.is === ActionObjectTypes.detal
+      }
     ],
     characteristic: [
-      { name: 'Масса детали', ez: 'кг', znach: 0, disabled: true }
+      {
+        name: 'Масса детали',
+        ez: 'кг',
+        znach: 0,
+        disabled: true,
+        notEditable: props.is === ActionObjectTypes.detal
+      }
     ],
     list: {
       material: [],

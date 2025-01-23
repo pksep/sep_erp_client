@@ -90,6 +90,11 @@ const chooseModal = (zag): void => {
 };
 
 const styleObject = {
+  characteristics: {
+    tdStyle: {
+      name: ['left']
+    }
+  },
   parametrs: {
     tdStyle: {
       name: ['left']
