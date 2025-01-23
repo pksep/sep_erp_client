@@ -79,7 +79,7 @@
                   @click="showInformIzdel(cbed.id, IzdType.cbed)"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td">
+                  <td class="table-yui-kit__td extra-small-padding">
                     <div>
                       <img
                         class="img_preload"
@@ -147,7 +147,7 @@
                   @click="showInformIzdel(detal.id, IzdType.detal)"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td center">
+                  <td class="table-yui-kit__td center extra-small-padding">
                     <div>
                       <img
                         class="img_preload"
@@ -164,7 +164,7 @@
                   <td class="table-yui-kit__td left">
                     {{ detal?.parent_designation || 'нет' }}
                   </td>
-                  <td class="table-yui-kit__td">
+                  <td class="table-yui-kit__td extra-small-padding">
                     <div>
                       <img
                         class="img_preload"
@@ -575,6 +575,10 @@ onBeforeMount(async () => {
 
           &.small-padding{
             padding: 8px;
+          }
+
+          &.extra-small-padding{
+            padding: 3.9px;
           }
 
           & > div{
