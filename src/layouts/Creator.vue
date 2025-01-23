@@ -634,10 +634,6 @@ onMounted(async () => {
   grid-template-columns: 1fr 1fr 0.936fr;
   gap: 20px;
 
-  :deep(.table-yui-kit__border) {
-    width: var(--width, inherit);
-  }
-
   & > div {
     min-height: 60vh;
     padding-bottom: 10vh;
