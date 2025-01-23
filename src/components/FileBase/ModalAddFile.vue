@@ -17,7 +17,11 @@
             </template>
           </div>
           <div class="basefile__modal-inputs">
-            <YTextarea placeholder="Введите примечание" class="initial" v-model="state.arrItemsFile[index].DescriptionDocument"/>
+            <YTextarea
+              placeholder="Введите примечание"
+              class="initial"
+              v-model="state.arrItemsFile[index].DescriptionDocument"
+            />
             <span class="basefile__modal-inputs__span">
               <label for="base" class="basefile__modal-inputs__label"
                 >Главный:
@@ -43,7 +47,9 @@
               <YDropdown
                 id="type"
                 :options="Object.values(state.fileTypeMap)"
-                @change="item => state.arrItemsFile[index].TypeDocument = item"
+                @change="
+                  item => (state.arrItemsFile[index].TypeDocument = item)
+                "
                 :default-option="state.dropdownDefaultValue"
               />
             </span>
@@ -170,7 +176,6 @@ onMounted(async () => {
   const arr = props.parametrs;
   arr.forEach((doc, index) => {
     photoPreloadUrl(doc, res => {
-
       arr[index].VersionDocument = 1;
       arr[index].DescriptionDocument = '';
       arr[index].typefile = res.type;

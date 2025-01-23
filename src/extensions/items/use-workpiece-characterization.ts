@@ -74,6 +74,7 @@ export const useWorkpieceCharacterizationItems = entity => [
     ez: 'кг',
     key: 'mass',
     znach: entity.state.mass,
+    notEditable: true,
     disabled: true
   },
   {
@@ -81,6 +82,7 @@ export const useWorkpieceCharacterizationItems = entity => [
     key: 'trash',
     ez: 'кг',
     znach: entity.state.trash,
+    notEditable: true,
     disabled: true
   }
 ];

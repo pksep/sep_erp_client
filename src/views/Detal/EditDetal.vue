@@ -9,6 +9,7 @@
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     @save="saveDetal"
+    :style="styleObject"
     :store="detalStore"
   />
   <ModalBaseMaterial
@@ -88,6 +89,24 @@ const chooseModal = (zag): void => {
   state.listMaterial = zag && [zag];
 };
 
+const styleObject = {
+  parametrs: {
+    tdStyle: {
+      name: ['left']
+    },
+    thWidth: {
+      name: 60,
+      ez: 20,
+      znach: 20
+    }
+  },
+  characteristicsZag: {
+    tdStyle: {
+      name: ['left']
+    }
+  }
+};
+
 const calculateMass = characteristics => {
   if (state.getOneSelectDetal.workpiece_characterization.mass) {
     return state.getOneSelectDetal.workpiece_characterization.mass;
@@ -145,22 +164,31 @@ const updateForEditDetal = async () => {
       material: state.getOneSelectDetal.materialList
     }
   };
-
+  const detalParameters = state.getOneSelectDetal.parametrs;
   const parametrs = [
     {
       name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
+      styleName: ['left'],
       disabled: true,
-      ...state.getOneSelectDetal.parametrs.preTime
+      notEditable: true,
+      ez: detalParameters.preTime?.ez || 'ч',
+      znach: detalParameters.preTime?.znach || 0
     },
     {
       name: 'Норма времени вспомогательная',
+      styleName: ['left'],
       disabled: true,
-      ...state.getOneSelectDetal.parametrs.helperTime
+      notEditable: true,
+      ez: detalParameters.helperTime?.ez || 'ч',
+      znach: detalParameters.helperTime?.znach || 0
     },
     {
       name: 'Норма времени основная',
+      styleName: ['left'],
       disabled: true,
-      ...state.getOneSelectDetal.parametrs.mainTime
+      notEditable: true,
+      ez: detalParameters.mainTime?.ez || 'ч',
+      znach: detalParameters.mainTime?.znach || 0
     }
   ];
 

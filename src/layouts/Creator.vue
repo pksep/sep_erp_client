@@ -79,17 +79,16 @@
           v-model="state.obj.workpieceCharacterization"
           no-added-btn
         />
-
-        <ParameterDetailsTable
-          v-if="props.is === ActionObjectTypes.detal"
-          title="Параметры детали"
-          v-model="obj.parametrs"
-        />
-
         <CharacteristicTable
-          v-else
-          title="Параметры"
+          :title="
+            props.is === ActionObjectTypes.detal
+              ? 'Параметры детали'
+              : 'Параметры'
+          "
           v-model="state.obj.parametrs"
+          no-added-btn
+          no-deleted-btn
+          :style="props.style.parametrs"
         />
       </div>
       <div class="editor__specification-media">
@@ -195,7 +194,6 @@ import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interfac
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -552,8 +550,6 @@ onMounted(async () => {
     padding-bottom: 10vh;
   }
 }
-
-
 
 .editor__specification-headings {
   margin: 0;

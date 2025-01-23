@@ -1,11 +1,22 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 
+interface ITableStyles {
+  name?: string;
+  ez?: string;
+  znach?: string;
+  deleteBtn?: string;
+}
+
 export interface ICharacteristicTableProps {
   title: string;
   modelValue?: any[];
   noAddedBtn?: boolean;
   noDeletedBtn?: boolean;
+  style?: {
+    thWidth?: ITableStyles;
+    tdStyle?: ITableStyles;
+  };
 }
 
 export interface IButtonSaveAndCancelProps {
