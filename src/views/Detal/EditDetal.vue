@@ -156,6 +156,10 @@ const getCharacteristics = (characteristics, item) => {
 };
 
 const updateForEditDetal = async () => {
+  const characteristic = state.getOneSelectDetal.characteristic.map(item => ({
+    ...item,
+    notEditable: true
+  }));
   state.obj = {
     id: state.getOneSelectDetal.id,
     name: state.getOneSelectDetal.name,
@@ -163,7 +167,7 @@ const updateForEditDetal = async () => {
     description: state.getOneSelectDetal.description,
     responsible: state.getOneSelectDetal.responsibleId,
     attention: state.getOneSelectDetal.attention,
-    characteristic: state.getOneSelectDetal.characteristic,
+    characteristic: characteristic,
     documents: state.getOneSelectDetal.documents,
     list: {
       material: state.getOneSelectDetal.materialList
