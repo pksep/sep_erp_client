@@ -1,3 +1,4 @@
+import exp from 'constants';
 import {
   checkResponseStatus,
   checkMultipleResponses,
@@ -15,22 +16,33 @@ class LoadingtaskPage {
 
   async open() {
     await this.page.goto('/issueshipment');
+
     await checkMultipleResponses(this.page, [
       { url: '/api/roles/one/1', expectedStatus: 200 },
       { url: '/api/shipments/pagination', expectedStatus: 201 }
     ]);
+
+    await this.page
+      .locator('h3', { hasText: 'Задачи на отгрузку' })
+      .isVisible();
+
     await this.page.waitForSelector('.scroll-table tbody .td-row', {
       state: 'visible'
     });
   }
 
   async clickButtonCreate() {
-    await this.page.getByRole('button', { name: 'Создать заказ' }).click();
+    const buttonCreate = this.page.getByRole('button', {
+      name: 'Создать заказ'
+    });
+    expect(buttonCreate).toBeVisible();
+    await buttonCreate.click();
 
     await checkResponseStatus(this.page, '/api/buyer/light/true', 200);
   }
 
-  async choiceOrderProduct(name) {
+  // Выбор изделия целая операция
+  async choiceOrderProduct(name: string) {
     await this.page.getByRole('button', { name: 'Выбрать' }).click();
 
     await checkMultipleResponses(this.page, [
@@ -54,6 +66,60 @@ class LoadingtaskPage {
     await this.page.getByRole('button', { name: 'Выбрать' }).nth(1).click();
   }
 
+  // Выбор изделия Разбиваем на составляющие
+  async clickSelectButton() {
+    const selectButton = this.page.getByRole('button', { name: 'Выбрать' });
+    expect(selectButton).toBeVisible();
+    await selectButton.click();
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/product/operation', expectedStatus: 200 },
+      { url: '/api/product/pagination', expectedStatus: 201 }
+    ]);
+  }
+
+  async searchProductInModal(name: string) {
+    const modalWindow = this.page.locator('.content-modal-right-menu');
+    expect(modalWindow).toBeVisible();
+
+    await modalWindow.locator('h3', { hasText: 'Выбрать изделие' }).isVisible();
+
+    await this.page.waitForSelector('.product tbody .td-row', {
+      state: 'visible'
+    });
+
+    const searchProduct = this.page
+      .locator('.product')
+      .getByPlaceholder('Поиск по Артиклу Артиклу и Наименованию');
+
+    expect(searchProduct).toBeVisible();
+    await searchProduct.fill(name);
+    await searchProduct.press('Enter');
+
+    await checkResponseStatus(this.page, '/api/product/pagination', 201);
+  }
+
+  async choiceProductInModal(name: string) {
+    await this.page.waitForSelector('.product tbody .td-row', {
+      state: 'visible'
+    });
+
+    await this.page.getByRole('cell', { name: name }).nth(1).click();
+
+    await checkResponseStatus(this.page, '/api/product/one', 201);
+  }
+
+  async clickSelectButtonModalWindow() {
+    const selectButtonModalWindow = this.page.locator('.btn-status', {
+      hasText: 'Выбрать'
+    });
+    expect(selectButtonModalWindow).toBeVisible();
+    await selectButtonModalWindow.click();
+
+    const modalWindow = this.page.locator('.content-modal-right-menu');
+    await expect(modalWindow).toBeHidden();
+  }
+
   async preservingDescendants(descendantsCbedArray, descendantsDetailArray) {
     const rows = this.page.locator('.tables_bf:nth-child(1) tbody tr');
     expect(await rows.count()).toBeGreaterThan(0);
@@ -71,7 +137,12 @@ class LoadingtaskPage {
   }
 
   async choiceBuyer(number: string) {
-    await this.page.getByRole('combobox').selectOption(number);
+    const dropdownBuyer = this.page.getByRole('combobox');
+    await expect(dropdownBuyer).toBeVisible();
+    console.log('dropdownBuyer', dropdownBuyer);
+
+    await dropdownBuyer.selectOption(number);
+    // .select-small.buyer_select
   }
 
   async quantityInOrder(number: string) {
@@ -124,12 +195,11 @@ class LoadingtaskPage {
   }
 
   async choiceProduct(name: string) {
-    await this.page
-      .getByPlaceholder('Поиск по Номеру заказа, артиклу или наименованию')
-      .fill(name);
-    await this.page
-      .getByPlaceholder('Поиск по Номеру заказа, артиклу или наименованию')
-      .press('Enter');
+    const search = this.page.getByPlaceholder(
+      'Поиск по Номеру заказа, артиклу или наименованию'
+    );
+    await search.fill(name);
+    await search.press('Enter');
 
     await checkResponseStatus(this.page, '/api/shipments/pagination', 201);
     await this.page.waitForSelector('.scroll-table tbody .td-row', {
