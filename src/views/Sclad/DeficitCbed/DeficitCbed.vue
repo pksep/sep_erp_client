@@ -25,15 +25,29 @@
         </div>
       </div>
     </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.is_show_shipments = !state.is_show_shipments"
+      >
+        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
-      <div style="width: auto">
-        <ShipmentList
-          :modelsInclude="[IzdType.cbed]"
-          @unmount_set="toSetOrders"
-          @update_data="clearAllCbed"
-          @unmount_set_work="toSetOrdersAss"
-        />
-      </div>
+      <ShipmentList
+        v-if="state.is_show_shipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.cbed]"
+        @unmount_set="toSetOrders"
+        @update_data="clearAllCbed"
+        @unmount_set_work="toSetOrdersAss"
+      />
       <div
         class="scroll-table"
         @scroll="callPagination"
@@ -282,7 +296,14 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  watch,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  ref
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
@@ -346,8 +367,11 @@ const state = reactive({
   allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-  )
+  ),
+  is_show_shipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.selectEnumStatus,
@@ -541,6 +565,11 @@ const callPagination = event => {
   });
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllCbed();
+};
+
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.resetState();
@@ -557,16 +586,20 @@ onBeforeUnmount(() => {
 .table_block {
   display: flex;
 }
+
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 .header_block {
   display: flex;
   align-items: center;
 }
+
 th {
   font-size: 11px;
 }

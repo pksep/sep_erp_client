@@ -25,15 +25,29 @@
         </div>
       </div>
     </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.is_show_shipments = !state.is_show_shipments"
+      >
+        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
-      <div style="width: auto">
-        <ShipmentList
-          :modelsInclude="[IzdType.product]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersAss"
-          @update_data="clearAllProducts"
-        />
-      </div>
+      <ShipmentList
+        v-if="state.is_show_shipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.product]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersAss"
+        @update_data="clearAllProducts"
+      />
       <div
         class="scroll-table"
         style="margin-left: 4px"
@@ -271,7 +285,8 @@ import {
   computed,
   onBeforeMount,
   onBeforeUnmount,
-  nextTick
+  nextTick,
+  ref
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
@@ -338,8 +353,11 @@ const state = reactive({
       'deficitProduction',
       true
     )
-  )
+  ),
+  is_show_shipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.selectEnumStatus,
@@ -530,6 +548,10 @@ const callPagination = async event => {
   });
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllProducts();
+};
 onBeforeMount(async () => {
   state.loader = true;
   productStore.clearProduct();

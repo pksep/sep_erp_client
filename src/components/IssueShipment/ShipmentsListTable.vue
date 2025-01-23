@@ -1,38 +1,17 @@
 <template>
-  <div>
+  <div v-if="state.is_show_shipments">
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
-        <table>
-          <thead>
-            <tr>
-              <th
-                colspan="4"
-                class="hide_td"
-                @click="state.show_is = !state.show_is"
-                style="width: 162px; height: 20px"
-              >
-                {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-              </th>
-              <th
-                @click="cleanSelectedShipments"
-                class="hide_td"
-                style="width: 162px; height: 20px"
-              >
-                Сбросить все фильтры
-              </th>
-            </tr>
-          </thead>
-        </table>
-        <div
-          ref="scrollRef"
-          class="scroll_right shipment_container"
-          v-if="state.show_is"
-        >
-          <MiniLoader v-if="state.loader" />
+        <div ref="scrollRef" class="scroll_right shipment_container">
+          <div style="width: 333px" v-if="state.loader">
+            <MiniLoader />
+          </div>
           <table v-else>
             <tbody>
               <tr>
-                <th><unicon name="check" fill="royalblue" /></th>
+                <th>
+                  <unicon name="check" fill="royalblue" />
+                </th>
                 <th>Заказ покупателя из задач на отгрузку</th>
                 <th>Дата по срочности</th>
                 <th>Дата план. отгрузки</th>
@@ -203,7 +182,7 @@ const state = reactive({
   ship_id: null,
 
   varShipment: [],
-  show_is: true,
+  is_show_shipments: true,
   shipments_info: null,
   miniData: false,
 
@@ -344,11 +323,6 @@ const clearFilter = async () => {
   state.loader = false;
 };
 
-const cleanSelectedShipments = async () => {
-  await clearFilter();
-  emit('update_data');
-};
-
 const openScladShipments = work => {
   if (!work?.id) return false;
   state.select_worker_id = work.id;
@@ -410,21 +384,9 @@ defineExpose({
   top: 85px;
   position: sticky;
 }
-.float_btn {
-  position: fixed;
-  top: 30px;
-}
-.botton {
-  position: absolute;
-}
+
 .scroll_right {
   height: 75vh;
-}
-.hide_td {
-  cursor: pointer;
-  font-size: 10px;
-  padding: 1px !important;
-  user-select: none;
 }
 
 .tooltiptext {

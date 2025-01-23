@@ -28,10 +28,24 @@
         />
       </div>
     </div>
-
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.is_show_shipments = !state.is_show_shipments"
+      >
+        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
       <div>
         <ShipmentList
+          v-if="state.is_show_shipments"
           ref="shipmentListRef"
           :modelsInclude="[IzdType.product, IzdType.cbed]"
           @unmount_set="toSetOrders"
@@ -504,7 +518,8 @@ const state = reactive({
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
-  )
+  ),
+  is_show_shipments: false
 });
 const shipmentListRef = ref(null);
 
@@ -567,7 +582,7 @@ const keySearch = async str => {
   state.responsibleUserId = null;
   assembleStore.clearAssemble();
   if (state.cbedIds.length || state.productIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   state.cbedIds = [];
@@ -792,6 +807,11 @@ const callPagination = event => {
     scrollElement: '.scroll-table',
     el: document
   });
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllAssemble();
 };
 
 onMounted(async () => {

@@ -1,298 +1,343 @@
 <template>
-  <div class="table_block">
-    <ShipmentList
-      @unmount_set="toUnmountSetOrders"
-      @unmount_set_work="toUnmountSetOrdersAss"
-      @clear_sets="clearSets"
-      @update_data="clearFetchAssemble"
-      :modelsInclude="props.modelsInclude"
-      ref="shipmentListRef"
-    />
-
-    <div
-      class="table-scroll table-scroll__listener"
-      ref="scrollRef"
-      style="margin-left: 4px"
-    >
-      <table>
-        <thead>
-          <tr class="fixed_table_85">
-            <th>№</th>
-            <th>Изображение</th>
-            <th>Обозначение</th>
-            <th>Наименование</th>
-            <th>Заказано</th>
-            <th>Дата по срочности</th>
-            <th>Дата план. отгрузки</th>
-            <th>Заказы</th>
-            <th>Операции</th>
-            <th>Статус</th>
-            <th>Дефициты</th>
-            <th>Ур. готовности к комплектации</th>
-            <th>Сделано, шт</th>
-            <th>Осталось, шт</th>
-            <th>Дата исполнения</th>
-            <th>Кол-во собрано</th>
-            <th>Исполнитель</th>
-            <th>Примечание</th>
-          </tr>
-          <tr>
-            <th colspan="4">
-              <Search
-                :placeholder="'Поиск по Обозначению и Наименованию'"
-                @unmount="keySearch"
-              />
-            </th>
-            <th colspan="14"></th>
-          </tr>
-        </thead>
-        <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
-          <tr
-            @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
-            class="td-row"
-          >
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              {{ inx + 1 }}
-            </td>
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-              @dblclick="addWaybill()"
-            >
-              <img
-                v-if="ass?.cbed?.ava_path"
-                width="100"
-                height="100"
-                :src="state.pathCDN + ass?.cbed?.ava_path"
-                alt=""
-              />
-              <img
-                v-else
-                width="100"
-                height="100"
-                src="@/assets/img/not_fount_img.jpg"
-                alt=""
-              />
-            </td>
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-              @dblclick="addWaybill()"
-            >
-              {{
-                props.type === IzdType.product
-                  ? ass.cbed?.articl
-                  : ass.cbed?.designation
-              }}
-            </td>
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-              @dblclick="showInformIzdel(ass.cbed)"
-            >
-              {{ ass.cbed?.name }}
-            </td>
-            <td
-              class="center"
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-            >
-              {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
-            </td>
-            <!-- Заказано -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              {{ returnUrgencyDate(ass) }}
-            </td>
-            <!-- Дата по срочности -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              {{ returnFirstDate(ass) }}
-            </td>
-            <!-- Дата план. отгрузки-->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="returnShipmentsDateModal(ass)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Заказы -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-              id="operation"
-            >
-              <p>{{ showOperationLength(ass) }}</p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(ass)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Операции -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              :class="
-                returnStatusHandle(ass.status, ass.precentCreated) + ' center'
-              "
-            >
-              <p>{{ ass.precentCreated }}%</p>
-            </td>
-            <!-- Статус -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDeficitForObject(ass)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Дефициты -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              {{ precentComplect(ass) }}
-            </td>
-            <!-- Ур. готовности к комплектации -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              {{ ass?.collected }}
-            </td>
-            <!-- Сделано, шт -->
-            <td
-              :rowspan="
-                ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
-              "
-              class="center"
-            >
-              {{ leftToDo(ass) }}
-            </td>
-            <!-- Осталось, шт -->
-            <td
-              v-if="!ass?.assembly_kits?.length"
-              :colspan="5"
-              id="th16"
-              class="center hover"
-            >
-              Нет собранных наборов
-            </td>
-          </tr>
-          <tr v-for="kit of ass?.assembly_kits" :key="kit.id">
-            <td class="center">
-              {{ new Date(kit?.createdAt).toLocaleDateString('ru-RU') }}
-            </td>
-            <!-- Дата исполнения -->
-            <td class="center">{{ kit.kolvo_collected }}</td>
-            <!-- Кол-во собрано -->
-            <td class="center">{{ getUserById(kit?.responsible_id) }}</td>
-            <!-- Исполнитель  {{ getUserById(mark.user_id) }} -->
-            <td class="center">
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-                @click="openDescription(kit.description)"
-              />
-
-              <!-- Примечание -->
-            </td>
-
-            <!-- Дата исполнения -->
-          </tr>
-        </tbody>
-      </table>
+  <div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.is_show_shipments = !state.is_show_shipments"
+      >
+        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
     </div>
+    <div class="table_block">
+      <ShipmentList
+        v-if="state.is_show_shipments"
+        @unmount_set="toUnmountSetOrders"
+        @unmount_set_work="toUnmountSetOrdersAss"
+        @clear_sets="clearSets"
+        @update_data="clearFetchAssemble"
+        :modelsInclude="props.modelsInclude"
+        ref="shipmentListRef"
+      />
 
-    <ModalAddWaybill
-      v-if="state.keyAddWaybill && state.selectedAss?.id"
-      :key="state.keyAddWaybill"
-      :type_open="state.type_open"
-      :assemblyId="state.selectedAss?.id"
-      @unmount="clearFetchAssemble"
-    />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
-    <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :id="state.idForSchipment"
-      :type="state.typeForShipment"
-    />
-    <ModalOperationPath
-      @unmount="unmount_operation_path"
-      :assembleId="state.ass_props.id"
-      v-if="state.ass_props"
-      :key="state.keyOperationPathModal"
-    />
-    <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
-      :parametrs="state.description"
-    />
-    <ModalCbed
-      :id="state.parametrs_cbed"
-      :key="state.informModalKey"
-      v-if="state.parametrs_cbed"
-    />
-    <ModalDeficitForObject
-      :assemblyIdProps="state.selectedAss.id"
-      :key="state.keyDefKomplectObject"
-      :prev-izd="[]"
-      v-if="state.selectedAss && state.keyDefKomplectObject"
-    />
-    <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.informModalKey"
-      v-if="state.parametrs_product"
-    />
-    <Loader v-if="state.loader" />
+      <div
+        class="table-scroll table-scroll__listener"
+        ref="scrollRef"
+        style="margin-left: 4px"
+      >
+        <table>
+          <thead>
+            <tr class="fixed_table_85">
+              <th>№</th>
+              <th>Изображение</th>
+              <th>Обозначение</th>
+              <th>Наименование</th>
+              <th>Заказано</th>
+              <th>Дата по срочности</th>
+              <th>Дата план. отгрузки</th>
+              <th>Заказы</th>
+              <th>Операции</th>
+              <th>Статус</th>
+              <th>Дефициты</th>
+              <th>Ур. готовности к комплектации</th>
+              <th>Сделано, шт</th>
+              <th>Осталось, шт</th>
+              <th>Дата исполнения</th>
+              <th>Кол-во собрано</th>
+              <th>Исполнитель</th>
+              <th>Примечание</th>
+            </tr>
+            <tr>
+              <th colspan="4">
+                <Search
+                  :placeholder="'Поиск по Обозначению и Наименованию'"
+                  @unmount="keySearch"
+                />
+              </th>
+              <th colspan="14"></th>
+            </tr>
+          </thead>
+          <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
+            <tr
+              @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
+              class="td-row"
+            >
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                {{ inx + 1 }}
+              </td>
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+                @dblclick="addWaybill()"
+              >
+                <img
+                  v-if="ass?.cbed?.ava_path"
+                  width="100"
+                  height="100"
+                  :src="state.pathCDN + ass?.cbed?.ava_path"
+                  alt=""
+                />
+                <img
+                  v-else
+                  width="100"
+                  height="100"
+                  src="@/assets/img/not_fount_img.jpg"
+                  alt=""
+                />
+              </td>
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+                @dblclick="addWaybill()"
+              >
+                {{
+                  props.type === IzdType.product
+                    ? ass.cbed?.articl
+                    : ass.cbed?.designation
+                }}
+              </td>
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+                @dblclick="showInformIzdel(ass.cbed)"
+              >
+                {{ ass.cbed?.name }}
+              </td>
+              <td
+                class="center"
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+              >
+                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
+              </td>
+              <!-- Заказано -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                {{ returnUrgencyDate(ass) }}
+              </td>
+              <!-- Дата по срочности -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                {{ returnFirstDate(ass) }}
+              </td>
+              <!-- Дата план. отгрузки-->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="returnShipmentsDateModal(ass)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Заказы -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+                id="operation"
+              >
+                <p>{{ showOperationLength(ass) }}</p>
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openOperationPath(ass)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Операции -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                :class="
+                  returnStatusHandle(ass.status, ass.precentCreated) + ' center'
+                "
+              >
+                <p>{{ ass.precentCreated }}%</p>
+              </td>
+              <!-- Статус -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                <img
+                  src="@/assets/img/link.jpg"
+                  @click="openDeficitForObject(ass)"
+                  class="link_img"
+                  atl="Показать"
+                />
+              </td>
+              <!-- Дефициты -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                {{ precentComplect(ass) }}
+              </td>
+              <!-- Ур. готовности к комплектации -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                {{ ass?.collected }}
+              </td>
+              <!-- Сделано, шт -->
+              <td
+                :rowspan="
+                  ass?.assembly_kits?.length
+                    ? ass?.assembly_kits?.length + 2
+                    : 1
+                "
+                class="center"
+              >
+                {{ leftToDo(ass) }}
+              </td>
+              <!-- Осталось, шт -->
+              <td
+                v-if="!ass?.assembly_kits?.length"
+                :colspan="5"
+                id="th16"
+                class="center hover"
+              >
+                Нет собранных наборов
+              </td>
+            </tr>
+            <tr v-for="kit of ass?.assembly_kits" :key="kit.id">
+              <td class="center">
+                {{ new Date(kit?.createdAt).toLocaleDateString('ru-RU') }}
+              </td>
+              <!-- Дата исполнения -->
+              <td class="center">{{ kit.kolvo_collected }}</td>
+              <!-- Кол-во собрано -->
+              <td class="center">{{ getUserById(kit?.responsible_id) }}</td>
+              <!-- Исполнитель  {{ getUserById(mark.user_id) }} -->
+              <td class="center">
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                  @click="openDescription(kit.description)"
+                />
+
+                <!-- Примечание -->
+              </td>
+
+              <!-- Дата исполнения -->
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ModalAddWaybill
+        v-if="state.keyAddWaybill && state.selectedAss?.id"
+        :key="state.keyAddWaybill"
+        :type_open="state.type_open"
+        :assemblyId="state.selectedAss?.id"
+        @unmount="clearFetchAssemble"
+      />
+      <ModalOpenFile
+        :parametrs="state.itemFiles"
+        v-if="state.itemFiles.length"
+        :key="state.keyWhenModalGenerateFileOpen"
+      />
+      <ModalShipmentsToIzed
+        v-if="state.shipmentKey"
+        :key="state.shipmentKey"
+        :id="state.idForSchipment"
+        :type="state.typeForShipment"
+      />
+      <ModalOperationPath
+        @unmount="unmount_operation_path"
+        :assembleId="state.ass_props.id"
+        v-if="state.ass_props"
+        :key="state.keyOperationPathModal"
+      />
+      <ModalDescription
+        v-if="state.descriptionKey"
+        :key="state.descriptionKey"
+        :parametrs="state.description"
+      />
+      <ModalCbed
+        :id="state.parametrs_cbed"
+        :key="state.informModalKey"
+        v-if="state.parametrs_cbed"
+      />
+      <ModalDeficitForObject
+        :assemblyIdProps="state.selectedAss.id"
+        :key="state.keyDefKomplectObject"
+        :prev-izd="[]"
+        v-if="state.selectedAss && state.keyDefKomplectObject"
+      />
+      <ModalProduct
+        :id="state.parametrs_product"
+        :key="state.informModalKey"
+        v-if="state.parametrs_product"
+      />
+      <Loader v-if="state.loader" />
+    </div>
   </div>
 </template>
 
@@ -386,7 +431,8 @@ const state = reactive({
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  is_show_shipments: false
 });
 const shipmentListRef = ref(null);
 const scrollRef = ref(null);
@@ -395,7 +441,7 @@ watch(
   () => props.parentType,
   async newParentType => {
     state.parentTypeFromProp = newParentType;
-    await shipmentListRef.value.clearFilter();
+    await shipmentListRef.value?.clearFilter();
     state.loader = true;
     await updateAssemble();
     state.loader = false;
@@ -515,7 +561,7 @@ const setTr = (ass, span) => {
 const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
   emit('unmountClearSelectedObject');
-  await shipmentListRef.value.clearFilter();
+  await shipmentListRef.value?.clearFilter();
   state.assemblesSearchString = str.trim();
   state.assemblesCurrentPage = 1;
   state.parentTypeFromProp = null;
@@ -601,6 +647,11 @@ const callPagination = event => {
   });
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearFetchAssemble();
+};
+
 onMounted(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
@@ -630,11 +681,13 @@ onUnmounted(() => {
   width: 100%;
   max-height: 700px;
 }
+
 .fixed_table_85 {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
 }
+
 .table_block {
   display: flex;
   position: relative;

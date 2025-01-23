@@ -27,19 +27,29 @@
       ref="selectObjectRef"
       :is-show-detal="false"
     />
-
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.is_show_shipments = !state.is_show_shipments"
+      >
+        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="body_container">
-      <div class="shipments_block">
-        <ShipmentList
-          ref="shipmentListRef"
-          :width="'100%'"
-          :modelsInclude="[IzdType.cbed, IzdType.product]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersWork"
-          @update_data="clearAllAssembly"
-        />
-      </div>
-
+      <ShipmentList
+        v-if="state.is_show_shipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.cbed, IzdType.product]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersWork"
+        @update_data="clearAllAssembly"
+      />
       <div :style="{ flex: '66%' }">
         <TableOperation
           @unmount_clear_filters="unmount_clear_filters"
@@ -145,7 +155,8 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  selectedUsers: []
+  selectedUsers: [],
+  is_show_shipments: false
 });
 
 const selectObjectRef = ref(null);
@@ -160,7 +171,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
     parentId: obj.id
@@ -169,7 +180,7 @@ const unmountSelectObject = async data => {
 };
 const unmount_clear_filters = async () => {
   state.loader = true;
-  await shipmentListRef.value.clearFilter();
+  await shipmentListRef.value?.clearFilter();
   await selectObjectRef.value.clearObject();
   state.loader = false;
 };
@@ -288,6 +299,12 @@ const clearAllAssembly = async () => {
   state.loader = true;
   await tableOperationRef.value.clearAllAssembly();
   state.loader = false;
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllAssembly();
+  await unmount_clear_filters();
 };
 
 onBeforeMount(async () => {

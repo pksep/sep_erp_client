@@ -4,19 +4,33 @@
 
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
-
+    <div class="filter-resp">
+      <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+      <img
+        src="@/assets/img/link.jpg"
+        @click="selectUser()"
+        class="link_img"
+        atl="Показать"
+      />
+    </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.is_show_shipments = !state.is_show_shipments"
+      >
+        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
       <div class="filters">
-        <div class="filter-resp">
-          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
-          <img
-            src="@/assets/img/link.jpg"
-            @click="selectUser()"
-            class="link_img"
-            atl="Показать"
-          />
-        </div>
         <ShipmentList
+          v-if="state.is_show_shipments"
           ref="shipmentListRef"
           :modelsInclude="[IzdType.detal]"
           @unmount_set="toSetOrders"
@@ -486,7 +500,8 @@ const state = reactive({
       'stockOrderMetalworking',
       true
     )
-  )
+  ),
+  is_show_shipments: false
 });
 const { showOrHiddenTh, thToggleShow } = usePrintTable(state.hide_ths_print);
 const unmount_operation_path_metal = async metall => {
@@ -524,7 +539,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
@@ -589,7 +604,7 @@ const keySearch = async str => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   if (state.detalIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   if (state.parentData.parentType) {
@@ -755,6 +770,12 @@ const callPagination = event => {
     el: document
   });
 };
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
+};
+
 onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
