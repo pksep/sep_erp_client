@@ -276,6 +276,7 @@ import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interfac
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
