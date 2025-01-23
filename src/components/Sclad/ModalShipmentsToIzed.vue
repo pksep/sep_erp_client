@@ -44,7 +44,13 @@
                 <td class="center">
                   {{ dateToFormat(shipment?.date_shipments) }}
                 </td>
-                <td class="center">{{ shipment?.countPerShipment }}</td>
+                <td class="center">
+                  {{
+                    props?.type === EntityTypes.product
+                      ? shipment.kol
+                      : shipment?.countPerShipment
+                  }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -205,6 +211,7 @@ const computedShipments = async (): Promise<void> => {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, stock_orders_items } =
           await detalStore.fetchIncludesDetal({
+            isCount: true,
             id: props.id,
             includes: ['shipments', 'stock_orders_items']
           });

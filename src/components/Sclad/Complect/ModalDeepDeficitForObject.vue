@@ -926,7 +926,8 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
     parent_type === IzdType.cbed
       ? await cbedStore.fetchIncludesCbed({
           id: parent_id,
-          includes: ['assemble']
+          includes: ['assemble'],
+          isCount: false
         })
       : await productStore.fetchIncludesProduct({
           id: parent_id,
@@ -988,7 +989,8 @@ const initFetch = async () => {
       props.assembly.type_izd === ActionObjectTypes.cbed
         ? await cbedStore.fetchIncludesCbed({
             includes: ['shipments'],
-            id: state.izdel.id
+            id: state.izdel.id,
+            isCount: false
           })
         : await productStore.fetchIncludesProduct({
             includes: ['shipments'],
