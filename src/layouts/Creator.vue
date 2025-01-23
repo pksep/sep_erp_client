@@ -641,6 +641,7 @@ onMounted(async () => {
   & > div {
     min-height: 60vh;
     padding-bottom: 10vh;
+    justify-content: stretch;
   }
 }
 
