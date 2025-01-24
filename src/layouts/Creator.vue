@@ -63,6 +63,8 @@
         :table-specification="state.tableSpecification"
         :type="props.is"
         @unmount-response-list="responseList"
+        :izd="state.obj"
+        :key="state.obj.id"
       />
       <div class="editor__characteristic">
         <CharacteristicTable
@@ -175,7 +177,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
   ActionObjectTypes,
-  isThisExclusionDesignation,
+  isThisExclusionDesignation, IzdType,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
