@@ -90,28 +90,15 @@ const updateForEditDetal = async () => {
     attention: state.getOneSelectDetal.attention,
     characteristic: state.getOneSelectDetal.characteristic,
     documents: state.getOneSelectDetal.documents,
+    parametrs: state.getOneSelectDetal.parametrs,
     list: {
       material: state.getOneSelectDetal.materialList
+    },
+    accessory: {
+      products: state.getOneSelectDetal.products,
+      cbeds: state.getOneSelectDetal.cbed,
     }
   };
-
-  const parametrs = [
-    {
-      name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
-      disabled: true,
-      ...state.getOneSelectDetal.parametrs.preTime
-    },
-    {
-      name: 'Норма времени вспомогательная',
-      disabled: true,
-      ...state.getOneSelectDetal.parametrs.helperTime
-    },
-    {
-      name: 'Норма времени основная',
-      disabled: true,
-      ...state.getOneSelectDetal.parametrs.mainTime
-    }
-  ];
 
   state.getOneSelectDetal.materials.map(item => {
     if (state.getOneSelectDetal.mat_zag == item.id) state.zag.general = item;
@@ -154,7 +141,6 @@ const updateForEditDetal = async () => {
   }
 
   state.obj.workpieceCharacterization = workpieceCharacterization;
-  state.obj.parametrs = parametrs;
 };
 
 const saveDetal = async (formData: FormData): Promise<void> => {

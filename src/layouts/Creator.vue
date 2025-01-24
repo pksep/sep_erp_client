@@ -165,7 +165,7 @@
         <ParameterDetailsTable
           v-if="props.is === ActionObjectTypes.detal"
           title="Параметры детали"
-          v-model="obj.parametrs"
+          v-model="state.obj.parametrs"
         />
 
         <CharacteristicTable
@@ -217,14 +217,14 @@
       :name="state.obj.name"
     />
     <YDialog
-      v-if="accessoryObject()"
+      v-if="state.obj.accessory"
       width="655px"
       height="649px"
       class="editor__information-accessory"
       :open="state.parametrs.accessoryModal"
       :key="state.parametrs.accessoryKey"
     >
-      <NodeTable :file="accessoryObject()" />
+      <NodeTable :file="state.obj.accessory" />
     </YDialog>
     <ModalBaseFiles
       v-if="state.parametrs.fileModal"
@@ -305,7 +305,8 @@ const state = reactive({
       pokDet: props.is === ActionObjectTypes.detal ? null : [],
       cbed: props.is === ActionObjectTypes.detal ? null : []
     },
-    documents: []
+    documents: [],
+    accessory: {}
   },
   formData: null,
   informationButtons: [
@@ -395,23 +396,6 @@ const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
   state.parametrs.techProcessesKey = random(1, 100);
 };
-
-const accessoryObject = (): any => ({
-  cbeds: state.obj.list?.cbed || [],
-  detals: state.obj.list?.detal || [],
-  materials: state.obj.list?.material || [],
-  products: state.obj.list?.products || [],
-  users: state.getAllUsers || [],
-  equipments: [],
-  providers: [],
-  instrument: [],
-  inventary: [],
-  shipments: [],
-  deliveries: [],
-  issues: [],
-  waybills: [],
-  buyers: []
-});
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
@@ -683,6 +667,7 @@ onMounted(async () => {
   display: flex;
   align-items: end;
   gap: 20px;
+  flex-wrap: wrap;
 }
 
 .editor__information-btns {
@@ -696,6 +681,7 @@ onMounted(async () => {
   }
 
   & button.button-yui-kit {
+    height: 40px;
     padding: 11.5px 13px;
     text-align: center;
     justify-content: center;
@@ -738,10 +724,14 @@ onMounted(async () => {
     margin-bottom: 4px;
   }
 
-  .editor__specification-textarea :deep(.input-yui-kit__input) {
-    border: inherit;
-    border-radius: 0;
-    height: 100%;
+  .editor__specification-textarea {
+    height: 137px;
+    margin-top: 6px;
+    & :deep(.input-yui-kit__input) {
+      border: inherit;
+      border-radius: 0;
+      height: 100%;
+    }
   }
 }
 

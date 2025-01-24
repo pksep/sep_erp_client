@@ -1321,3 +1321,10 @@ input.input-yui-kit {
 .button-yui-kit.medium {
   padding: 16.5px 13px;
 }
+
+.input-yui-kit {
+  .button-yui-kit.medium{
+    padding: 0 6px;
+  }
+}
+
