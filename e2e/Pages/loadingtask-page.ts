@@ -7,6 +7,7 @@ import {
 } from '../LaunchIntoProduction/Data/functions.ts';
 
 import { Page, expect } from '@playwright/test';
+import { exec } from 'child_process';
 
 class LoadingtaskPage {
   private page: Page;
@@ -38,7 +39,10 @@ class LoadingtaskPage {
     expect(buttonCreate).toBeVisible();
     await buttonCreate.click();
 
-    await checkResponseStatus(this.page, '/api/buyer/light/true', 200);
+    await checkMultipleResponses(this.page, [
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      { url: '/api/buyer/light/true', expectedStatus: 200 }
+    ]);
   }
 
   // Выбор изделия целая операция
@@ -137,12 +141,11 @@ class LoadingtaskPage {
   }
 
   async choiceBuyer(number: string) {
-    const dropdownBuyer = this.page.getByRole('combobox');
+    const dropdownBuyer = this.page.locator('.buyer_select');
+    expect(await dropdownBuyer.locator('option').count()).toBeGreaterThan(0);
     await expect(dropdownBuyer).toBeVisible();
-    console.log('dropdownBuyer', dropdownBuyer);
 
     await dropdownBuyer.selectOption(number);
-    // .select-small.buyer_select
   }
 
   async quantityInOrder(number: string) {
@@ -167,14 +170,22 @@ class LoadingtaskPage {
     const date2 = await this.dateCheck(1);
 
     await date1.fill(dateOrder);
-    console.log(await date1.inputValue());
+    const dateInputValue1 = await date1.inputValue();
+    console.log(dateInputValue1);
+    expect(dateInputValue1).toBe(dateOrder);
 
     await date2.fill(dateShipment);
-    console.log(await date2.inputValue());
+    const dateInputValue2 = await date2.inputValue();
+    console.log(dateInputValue2);
+    expect(dateInputValue2).toBe(dateShipment);
   }
 
   async clickButtonSaveOrder() {
-    await this.page.getByRole('button', { name: 'Сохранить Заказ' }).click();
+    const buttonSaveOrder = this.page.getByRole('button', {
+      name: 'Сохранить Заказ'
+    });
+    expect(buttonSaveOrder).toBeVisible();
+    await buttonSaveOrder.click();
 
     await checkMultipleResponses(this.page, [
       { url: '/api/users/data/true', expectedStatus: 200 },
@@ -189,6 +200,7 @@ class LoadingtaskPage {
 
   async saveNumberOrder() {
     const orderNumber = await getOrderNumberFromHeader(this.page);
+    expect(orderNumber).toBeVisible();
     if (orderNumber) {
       console.log('Номер заказа: ', orderNumber);
     }

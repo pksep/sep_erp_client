@@ -24,7 +24,7 @@ const WarehouseShippingTasksPage = require('../Pages/warehouse-shipping-tasks');
 test.setTimeout(15000);
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
 test.describe.serial('Отгрузка задачи', () => {
-  test.only('Создание задачи на отгрузку', async ({ page }) => {
+  test('Создание задачи на отгрузку', async ({ page }) => {
     // // Создание задачи на отгрузку
     const loadingtaskPage = new LoadingtaskPage(page);
     await loadingtaskPage.open();
@@ -47,25 +47,46 @@ test.describe.serial('Отгрузка задачи', () => {
 
   test('Запуск в производство Изд.', async ({ page }) => {
     // // Запуск в производство Изделия и проверка даты
-    const scladPage = new ScladPage(page);
+
     const deficitizdPage = new DeficitizdPage(page);
-    await scladPage.open();
-    await scladPage.openDeficitizdPage();
+    await deficitizdPage.open();
     await deficitizdPage.searchProduct(nameProductForOrder);
-    await deficitizdPage.checkOrderDate(dateShipment);
-    await deficitizdPage.launchIntoProduction(quantityProductOrder);
+
+    await deficitizdPage.compareShipmentDate(dateShipment);
+    await deficitizdPage.clickOnOrderIcon(dateShipment);
+    await deficitizdPage.closeModalWindow();
+
+    await deficitizdPage.markCheckbox();
+    await deficitizdPage.clickButtonLaunchIntoProduct();
+    await deficitizdPage.enterQuantityModalWindow(quantityProductOrder);
+    await deficitizdPage.clickButtonIntoProductModalWindow();
+    await deficitizdPage.successMessage();
+  });
+
+  test.only('Запуск в производство потомков СБ', async ({ page }) => {
+    // Удалить после реализации
+    const loadingtaskPage = new LoadingtaskPage(page);
+    await loadingtaskPage.open();
+    await loadingtaskPage.clickButtonCreate();
+
+    await loadingtaskPage.clickSelectButton();
+    await loadingtaskPage.searchProductInModal(nameProductForOrder);
+    await loadingtaskPage.choiceProductInModal(nameProductForOrder);
+    await loadingtaskPage.clickSelectButtonModalWindow();
+    await loadingtaskPage.preservingDescendants(
+      descendantsCbed,
+      descendantsDetail
+    );
 
     // Запуск в производство Потомков Сборок
     const deficitcbedPage = new DeficitcbedPage(page);
-    await scladPage.open();
-    await scladPage.openDeficitCbedPage();
+    await deficitcbedPage.open();
     await deficitcbedPage.launchIntoCbeds(descendantsCbed);
+    await deficitcbedPage.checkDateShipment(descendantsCbed);
 
-    // Запуск в производство Деталей
-    const deficitdetailPage = new DeficitdetailPage(page);
-    await scladPage.open();
-    await scladPage.openDeficitDetailPage();
-    await deficitdetailPage.launchIntoDetail(descendantsDetail);
+    // // Запуск в производство Деталей
+    // const deficitdetailPage = new DeficitdetailPage(page);
+    // await deficitdetailPage.launchIntoDetail(descendantsDetail);
   });
 
   test('Проставление отметок деталей', async ({ page }) => {
