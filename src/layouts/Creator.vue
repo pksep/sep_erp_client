@@ -482,7 +482,9 @@ const save = async (): Promise<void> => {
   }
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
-  state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+  if (props.is !== ActionObjectTypes.detal) {
+    state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+  }
   state.formData.append(
     'characteristic',
     JSON.stringify(state.obj.characteristic)
