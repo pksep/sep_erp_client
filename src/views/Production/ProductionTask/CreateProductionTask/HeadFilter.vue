@@ -1,8 +1,10 @@
 <template>
-  <div>
-    <div class="filter">
-      <div>
-        <h4>Формируем список сборок/Деталей</h4>
+  <div data-testid="HeadFilter-Container">
+    <div class="filter" data-testid="HeadFilter-Filter-Container">
+      <div data-testid="HeadFilter-Filter-Content">
+        <h4 data-testid="HeadFilter-Filter-Title-FormList">
+          Формируем список сборок/Деталей
+        </h4>
         <MiniNavigation
           @unmount="unmountNavOrder"
           :arr-data="[
@@ -13,13 +15,21 @@
           ]"
           :default_item="false"
           :key="randomUUID"
+          data-testid="HeadFilter-Filter-MiniNavigation"
         />
 
-        <h4>Сортировка по родителям:</h4>
-        <SelectObject :select-is-many="true" @unmount="unmountSelectObjects" />
+        <h4 data-testid="HeadFilter-Filter-Title-SortByParents">
+          Сортировка по родителям:
+        </h4>
+        <SelectObject
+          :select-is-many="true"
+          @unmount="unmountSelectObjects"
+          data-testid="HeadFilter-Filter-SelectObject"
+        />
         <Search
           :placeholder="'Поиск по Артиклу и Наименованию'"
           @unmount="str => unmountSearch(str)"
+          data-testid="HeadFilter-Filter-Search"
         />
       </div>
     </div>
@@ -32,6 +42,7 @@
       v-if="state.shipmentsModalKey"
       :by-customer="[OrderTypeEnum.buyer]"
       @unmount-multiselect="data => unmountMultiselect(data)"
+      data-testid="HeadFilter-ModalShipmentsList"
     />
   </div>
 </template>

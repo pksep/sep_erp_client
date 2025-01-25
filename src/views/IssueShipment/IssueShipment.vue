@@ -1,7 +1,10 @@
 <template>
   <div>
-    <h3>Задачи на отгрузку</h3>
+    <h3 data-testid="IssueShipment-Title-Задачи на отгрузку">
+      Задачи на отгрузку
+    </h3>
     <ShipmentsTableBlock
+      data-testid="IssueShipment-ShipmentsTableBlock-ShipmentsTableBlock"
       :is-show-plus="false"
       :is-sclad="false"
       :is_print="state.is_print"
@@ -12,22 +15,37 @@
       <div class="btn-control out-btn-control wh_70p">
         <div class="btn-sub-group" v-if="state.hasAcess">
           <button
+            data-testid="IssueShipment-Button-В Архив"
             class="btn-small btn-del"
             @click="() => (state.promtKeys = random(1, 999))"
           >
             В Архив</button
-          ><button class="btn-small" @click="edit">Изменить</button>
+          ><button
+            data-testid="IssueShipment-Button-Изменить"
+            class="btn-small"
+            @click="edit"
+          >
+            Изменить
+          </button>
           <button
+            data-testid="IssueShipment-Button-Создать заказ"
             class="btn-small btn-add"
             @click="router.push(`/addorder/false/false/${0}`)"
           >
             Создать заказ
           </button>
         </div>
-        <button class="btn-small" @click="printPage">Печать</button>
+        <button
+          data-testid="IssueShipment-Button-Печать"
+          class="btn-small"
+          @click="printPage"
+        >
+          Печать
+        </button>
       </div>
     </div>
     <ModalPromptMini
+      data-testid="IssueShipment-ModalPromptMini-Перенести в архив"
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"

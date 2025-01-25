@@ -1,6 +1,7 @@
+`
 <template>
   <div>
-    <h3>
+    <h3 data-testid="AddEditUser-Title-UserAction">
       {{ $route.params.action == 'edit' ? 'Редактировать' : 'Добавить' }}
       сотрудника
     </h3>
@@ -8,11 +9,17 @@
     <div class="block">
       <p class="flex">
         <span>ФИО: </span>
-        <input type="text" style="width: 200px" v-model="obj.initial" />
+        <input
+          data-testid="AddEditUser-Input-Initial"
+          type="text"
+          style="width: 200px"
+          v-model="obj.initial"
+        />
       </p>
       <p class="flex">
         <span>Должность: </span>
         <select
+          data-testid="AddEditUser-Select-Roles"
           class="select-small"
           v-if="state.allRoles.length > 0"
           v-model="obj.roles"
@@ -21,17 +28,26 @@
             {{ role.name }}
           </option>
         </select>
-        <select class="select-small" v-else>
+        <select
+          data-testid="AddEditUser-Select-NoRoles"
+          class="select-small"
+          v-else
+        >
           <option>Нет Ролей</option>
         </select>
       </p>
       <p class="flex">
         <span>Табельный номер: </span>
-        <input type="text" v-model="obj.tabel" />
+        <input
+          data-testid="AddEditUser-Input-Tabel"
+          type="text"
+          v-model="obj.tabel"
+        />
       </p>
       <p class="flex">
         <span>Дата приема на работу: </span>
         <DatePicterCustom
+          data-testid="AddEditUser-Component-DatePicterCustom-DateWork"
           :key="obj.dateWork"
           @unmount="result => (obj.dateWork = result)"
           :dateStart="obj.dateWork"
@@ -40,6 +56,7 @@
       <p class="flex">
         <span>Дата увольнения: </span>
         <DatePicterCustom
+          data-testid="AddEditUser-Component-DatePicterCustom-DateUnWork"
           :key="obj.dateUnWork"
           @unmount="result => (obj.dateUnWork = result)"
           :dateStart="obj.dateUnWork"
@@ -47,19 +64,32 @@
       </p>
       <p class="flex">
         <span>Логин: </span>
-        <input type="text" v-model.trim="obj.login" />
+        <input
+          data-testid="AddEditUser-Input-Login"
+          type="text"
+          v-model.trim="obj.login"
+        />
       </p>
       <p class="flex" v-if="route.params.action !== 'edit'">
         <span>Пароль: </span>
-        <input type="text" v-model.trim="obj.password" />
+        <input
+          data-testid="AddEditUser-Input-Password"
+          type="text"
+          v-model.trim="obj.password"
+        />
       </p>
       <p class="flex" v-if="route.params.action === 'edit'">
         <span>Новый пароль: </span>
-        <input type="text" v-model.trim="state.newPassword" />
+        <input
+          data-testid="AddEditUser-Input-NewPassword"
+          type="text"
+          v-model.trim="state.newPassword"
+        />
       </p>
       <p class="flex">
         <span>День рождения: </span>
         <DatePicterCustom
+          data-testid="AddEditUser-Component-DatePicterCustom-Birthday"
           :key="obj.birthday"
           @unmount="result => (obj.birthday = result)"
           :dateStart="obj.birthday"
@@ -68,6 +98,7 @@
       <p class="p-3 flex">
         <label for="remote_work"> Удаленное подключение </label>
         <input
+          data-testid="AddEditUser-Checkbox-RemoteWork"
           id="remote_work"
           type="checkbox"
           v-model="obj.remote_work"
@@ -87,25 +118,41 @@
                   Постоянный адрес проживания
                 </th>
                 <td style="width: 260px">
-                  <input type="text" v-model="obj.adress" />
+                  <input
+                    data-testid="AddEditUser-Input-Adress"
+                    type="text"
+                    v-model="obj.adress"
+                  />
                 </td>
               </tr>
               <tr>
                 <th rowspan="1" scope="row">Адрес по прописке</th>
                 <td>
-                  <input type="text" v-model="obj.adressProps" />
+                  <input
+                    data-testid="AddEditUser-Input-AdressProps"
+                    type="text"
+                    v-model="obj.adressProps"
+                  />
                 </td>
               </tr>
               <tr>
                 <th rowspan="1" scope="row">Моб. телефон</th>
                 <td>
-                  <input type="text" v-model="obj.phone" />
+                  <input
+                    data-testid="AddEditUser-Input-Phone"
+                    type="text"
+                    v-model="obj.phone"
+                  />
                 </td>
               </tr>
               <tr>
                 <th rowspan="1" scope="row">Эл. почта</th>
                 <td>
-                  <input type="text" v-model="obj.email" />
+                  <input
+                    data-testid="AddEditUser-Input-Email"
+                    type="text"
+                    v-model="obj.email"
+                  />
                 </td>
               </tr>
             </thead>
@@ -121,6 +168,7 @@
             </thead>
             <tbody>
               <tr
+                data-testid="AddEditUser-TableRow-File"
                 v-for="file in state.file_base"
                 class="td-row"
                 @click="setDocs(file)"
@@ -132,6 +180,7 @@
           </table>
           <div style="height: 50px">
             <FileLoader
+              data-testid="AddEditUser-Component-FileLoader"
               :typeGetFile="'getfile'"
               :return_form_data="'false'"
               @unmount="file_unmount"
@@ -142,7 +191,11 @@
             style="margin-top: 100px"
             v-if="state.hasAcess"
           >
-            <button class="btn-small" @click="addInBaseFile">
+            <button
+              data-testid="AddEditUser-Button-AddInBaseFile"
+              class="btn-small"
+              @click="addInBaseFile"
+            >
               Добавить из базы
             </button>
           </div>
@@ -156,6 +209,7 @@
           cols="30"
           rows="10"
           v-model="obj.haracteristic"
+          data-testid="AddEditUser-Textarea-Characteristic"
         ></textarea>
         <h3>Примечание</h3>
         <textarea
@@ -163,12 +217,18 @@
           cols="30"
           rows="10"
           v-model="obj.primetch"
+          data-testid="AddEditUser-Textarea-Primetch"
         ></textarea>
         <h3>Роль пользователя</h3>
         <h3>История изменений</h3>
       </div>
       <div class="img-ava-block">
-        <img :src="state.urlImg" alt="avatar" v-if="state.imgShow" />
+        <img
+          :src="state.urlImg"
+          alt="avatar"
+          v-if="state.imgShow"
+          data-testid="AddEditUser-Image-Avatar"
+        />
         <div v-if="!state.imgShow">
           <label for="avatarFile" class="toltip"
             >Нажмите чтобы загрузить фото</label
@@ -194,29 +254,42 @@
 
     <div class="edit-save-block block" v-if="state.hasAcess">
       <button
+        data-testid="AddEditUser-Button-BannedUser"
         class="btn-status"
         v-if="route.params.action == 'edit'"
         @click="bannedUser"
       >
         В архив
       </button>
-      <button class="btn-status" @click="$router.push('/employee')">
+      <button
+        data-testid="AddEditUser-Button-Cancel"
+        class="btn-status"
+        @click="$router.push('/employee')"
+      >
         Отменить
       </button>
-      <button class="btn-status btn-black" @click="saveData">Сохранить</button>
+      <button
+        data-testid="AddEditUser-Button-Save"
+        class="btn-status btn-black"
+        @click="saveData"
+      >
+        Сохранить
+      </button>
     </div>
     <ModalOpenFile
+      data-testid="AddEditUser-Component-ModalOpenFile"
       :parametrs="state.itemFiles"
       v-if="state.keyWhenModalGenerateFileOpen"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalBaseFiles
+      data-testid="AddEditUser-Component-ModalBaseFiles"
       v-if="state.fileModalKey"
       :key="state.fileModalKey"
       :fileArrModal="state.file_base"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="AddEditUser-Component-Loader" v-if="state.loader" />
   </div>
 </template>
 

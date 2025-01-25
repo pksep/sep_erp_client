@@ -1,17 +1,22 @@
 <template>
-  <div class="main_block_content">
-    <div class="left_content">
-      <h3>Создать сборочную единицу</h3>
-      <div class="block title_block">
-        <p>
+  <div class="main_block_content" data-testid="CreateCbed-main-container">
+    <div class="left_content" data-testid="CreateCbed-left-content">
+      <h3 data-testid="CreateCbed-title">Создать сборочную единицу</h3>
+      <div class="block title_block" data-testid="CreateCbed-title-block">
+        <p data-testid="CreateCbed-title-inputs">
           <span>Обозначение: </span
           ><input
             type="text"
             @blur="checkDesignationUniq"
             v-model.trim="state.obj.designation"
+            data-testid="CreateCbed-input-designation"
           />
           <span>Наименование: </span
-          ><input type="text" v-model.trim="state.obj.name" />
+          ><input
+            type="text"
+            v-model.trim="state.obj.name"
+            data-testid="CreateCbed-input-name"
+          />
           <span>Ответственный: </span>
           <select class="select-small sle" v-model="state.obj.responsible">
             <option v-for="user in state.getUsers" :key="user" :value="user.id">

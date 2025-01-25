@@ -1,53 +1,85 @@
 <template>
-  <div>
-    <h3>Сборка</h3>
+  <div data-testid="Assembly-Container">
+    <h3 data-testid="Assembly-Title">Сборка</h3>
 
-    <div class="block">
-      <button class="btn" @click="openOperation">Сборка по операциям</button>
+    <div class="block" data-testid="Assembly-Block">
+      <button
+        class="btn"
+        @click="openOperation"
+        data-testid="Assembly-Button-Сборка-по-операциям"
+      >
+        Сборка по операциям
+      </button>
 
-      <strong style="margin-left: 20px">Сортировка по типу:</strong>
-      <select class="btn-small select-small" v-model="state.sort_type">
+      <strong
+        style="margin-left: 20px"
+        data-testid="Assembly-Label-Сортировка-по-типу"
+        >Сортировка по типу:</strong
+      >
+      <select
+        class="btn-small select-small"
+        v-model="state.sort_type"
+        data-testid="Assembly-Select-Сортировка-по-типу"
+      >
         <option :value="AssembleFilterTypeIzd.all">Все</option>
         <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
         <option :value="AssembleFilterTypeIzd.product">Изделия</option>
       </select>
 
-      <strong style="margin-left: 20px">Готовность к сборке:</strong>
-      <select class="btn-small select-small" v-model="state.sort_readiness">
+      <strong
+        style="margin-left: 20px"
+        data-testid="Assembly-Label-Готовность-к-сборке"
+        >Готовность к сборке:</strong
+      >
+      <select
+        class="btn-small select-small"
+        v-model="state.sort_readiness"
+        data-testid="Assembly-Select-Готовность-к-сборке"
+      >
         <option value="any">Любая</option>
         <option value="yes">Да</option>
         <option value="no">Нет</option>
       </select>
-      <div class="filter-resp">
-        <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+      <div class="filter-resp" data-testid="Assembly-Filter-Resp">
+        <strong
+          style="margin-left: 20px"
+          data-testid="Assembly-Label-Фильтрация-по-сборщикам"
+          >Фильтрация по сборщикам:</strong
+        >
         <img
           src="@/assets/img/link.jpg"
           @click="selectUser()"
           class="link_img"
           atl="Показать"
+          data-testid="Assembly-Image-Фильтрация-по-сборщикам"
         />
       </div>
     </div>
 
-    <div class="table_block">
-      <div>
+    <div class="table_block" data-testid="Assembly-TableBlock">
+      <div data-testid="Assembly-TableBlock-Div">
         <ShipmentList
           ref="shipmentListRef"
           :modelsInclude="[IzdType.product, IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllAssemble"
           @unmount_set_work="toSetOrdersAss"
+          data-testid="Assembly-ShipmentList"
         />
       </div>
       <div
         class="scroll-table"
         @scroll="callPagination"
         style="margin-left: 5px"
+        data-testid="Assembly-ScrollTable"
       >
-        <table id="tablebody">
-          <thead>
-            <tr class="fixed_table">
-              <th id="th1">
+        <table id="tablebody" data-testid="Assembly-Table">
+          <thead data-testid="Assembly-Table-Head">
+            <tr
+              class="fixed_table"
+              data-testid="Assembly-Table-Head-FixedTable"
+            >
+              <th id="th1" data-testid="Assembly-Table-Head-FixedTable-Th1">
                 №
                 <input
                   type="checkbox"
@@ -55,9 +87,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th1')"
                   @change="thToggleShow('th1')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th1-Checkbox"
                 />
               </th>
-              <th id="th2">
+              <th id="th2" data-testid="Assembly-Table-Head-FixedTable-Th2">
                 Изображение
                 <input
                   type="checkbox"
@@ -65,9 +98,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th2')"
                   @change="thToggleShow('th2')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th2-Checkbox"
                 />
               </th>
-              <th id="th3">
+              <th id="th3" data-testid="Assembly-Table-Head-FixedTable-Th3">
                 Тип
                 <input
                   type="checkbox"
@@ -75,9 +109,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th3')"
                   @change="thToggleShow('th3')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th3-Checkbox"
                 />
               </th>
-              <th id="th4">
+              <th id="th4" data-testid="Assembly-Table-Head-FixedTable-Th4">
                 Обозначение
                 <input
                   type="checkbox"
@@ -85,9 +120,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th4-Checkbox"
                 />
               </th>
-              <th id="th5">
+              <th id="th5" data-testid="Assembly-Table-Head-FixedTable-Th5">
                 Наименование
                 <input
                   type="checkbox"
@@ -95,9 +131,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th5')"
                   @change="thToggleShow('th5')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th5-Checkbox"
                 />
               </th>
-              <th id="th6">
+              <th id="th6" data-testid="Assembly-Table-Head-FixedTable-Th6">
                 Заказано
                 <input
                   type="checkbox"
@@ -105,9 +142,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th6')"
                   @change="thToggleShow('th6')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th6-Checkbox"
                 />
               </th>
-              <th id="th16">
+              <th id="th16" data-testid="Assembly-Table-Head-FixedTable-Th16">
                 Дата по срочности
                 <input
                   type="checkbox"
@@ -115,9 +153,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th16')"
                   @change="thToggleShow('th16')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th16-Checkbox"
                 />
               </th>
-              <th id="th7">
+              <th id="th7" data-testid="Assembly-Table-Head-FixedTable-Th7">
                 Дата план. отгрузки
                 <input
                   type="checkbox"
@@ -125,9 +164,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th7')"
                   @change="thToggleShow('th7')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th7-Checkbox"
                 />
               </th>
-              <th id="th8">
+              <th id="th8" data-testid="Assembly-Table-Head-FixedTable-Th8">
                 Заказы
                 <input
                   type="checkbox"
@@ -135,9 +175,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th8-Checkbox"
                 />
               </th>
-              <th id="th9">
+              <th id="th9" data-testid="Assembly-Table-Head-FixedTable-Th9">
                 Операции
                 <input
                   type="checkbox"
@@ -145,9 +186,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th9-Checkbox"
                 />
               </th>
-              <th id="th10">
+              <th id="th10" data-testid="Assembly-Table-Head-FixedTable-Th10">
                 Готовность
                 <input
                   type="checkbox"
@@ -155,12 +197,16 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th10')"
                   @change="thToggleShow('th10')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th10-Checkbox"
                 />
               </th>
-              <th id="th11">
+              <th id="th11" data-testid="Assembly-Table-Head-FixedTable-Th11">
                 Готовность к сборке
-                <span style="font-size: 10px; font-weight: normal"
-                  >Кол-во на складе | Кол-во на сборке
+                <span
+                  style="font-size: 10px; font-weight: normal"
+                  data-testid="Assembly-Table-Head-FixedTable-Th11-Span"
+                >
+                  Кол-во на складе | Кол-во на сборке
                 </span>
                 <input
                   type="checkbox"
@@ -168,9 +214,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th11')"
                   @change="thToggleShow('th11')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th11-Checkbox"
                 />
               </th>
-              <th id="th12">
+              <th id="th12" data-testid="Assembly-Table-Head-FixedTable-Th12">
                 Документы
                 <input
                   type="checkbox"
@@ -178,9 +225,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th12')"
                   @change="thToggleShow('th12')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th12-Checkbox"
                 />
               </th>
-              <th id="th13">
+              <th id="th13" data-testid="Assembly-Table-Head-FixedTable-Th13">
                 Время на сборку, ч
                 <input
                   type="checkbox"
@@ -188,9 +236,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th13')"
                   @change="thToggleShow('th13')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th13-Checkbox"
                 />
               </th>
-              <th id="th14">
+              <th id="th14" data-testid="Assembly-Table-Head-FixedTable-Th14">
                 Примечание
                 <input
                   type="checkbox"
@@ -198,20 +247,25 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th14')"
                   @change="thToggleShow('th14')"
+                  data-testid="Assembly-Table-Head-FixedTable-Th14-Checkbox"
                 />
               </th>
             </tr>
-            <tr id="search_th">
-              <th colspan="5">
+            <tr id="search_th" data-testid="Assembly-Table-Head-SearchTh">
+              <th colspan="5" data-testid="Assembly-Table-Head-SearchTh-Th">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount="keySearch"
+                  data-testid="Assembly-Table-Head-SearchTh-Th-Search"
                 />
               </th>
-              <th colspan="13"></th>
+              <th
+                colspan="13"
+                data-testid="Assembly-Table-Head-SearchTh-Th-Colspan"
+              ></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="Assembly-Table-Body">
             <tr
               v-for="(assemble, inx) of state.getAssembles"
               :key="assemble"
@@ -221,63 +275,121 @@
               "
               @dblclick="openIzd(assemble)"
               class="td-row"
+              data-testid="Assembly-Table-Body-Tr"
             >
-              <td class="center" id="th1">{{ inx + 1 }}</td>
-              <td class="center" id="th2">
-                <AvaTable :document-path="assemble?.cbed?.ava_path" />
+              <td
+                class="center"
+                id="th1"
+                data-testid="Assembly-Table-Body-Tr-Td1"
+              >
+                {{ inx + 1 }}
               </td>
-              <td class="center" id="th3">
-                <strong>{{
+              <td
+                class="center"
+                id="th2"
+                data-testid="Assembly-Table-Body-Tr-Td2"
+              >
+                <AvaTable
+                  :document-path="assemble?.cbed?.ava_path"
+                  data-testid="Assembly-Table-Body-Tr-Td2-AvaTable"
+                />
+              </td>
+              <td
+                class="center"
+                id="th3"
+                data-testid="Assembly-Table-Body-Tr-Td3"
+              >
+                <strong data-testid="Assembly-Table-Body-Tr-Td3-Strong">{{
                   assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
                 }}</strong>
               </td>
-              <td npo-copy npo-copy-content id="th4">
-                {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
+              <td
+                npo-copy
+                npo-copy-content
+                id="th4"
+                data-testid="Assembly-Table-Body-Tr-Td4"
+              >
+                <span data-testid="Assembly-Table-Body-Tr-Td4-Span">{{
+                  assemble?.cbed?.designation || 'Нет Обозначения'
+                }}</span>
               </td>
-              <td npo-copy npo-copy-content id="th5">
-                {{ assemble?.cbed?.name || 'Нет наименования' }}
+              <td
+                npo-copy
+                npo-copy-content
+                id="th5"
+                data-testid="Assembly-Table-Body-Tr-Td5"
+              >
+                <span data-testid="Assembly-Table-Body-Tr-Td5-Span">{{
+                  assemble?.cbed?.name || 'Нет наименования'
+                }}</span>
               </td>
-              <td class="center tooltip" id="th6">
-                {{
+              <td
+                class="center tooltip"
+                id="th6"
+                data-testid="Assembly-Table-Body-Tr-Td6"
+              >
+                <span data-testid="Assembly-Table-Body-Tr-Td6-Span">{{
                   moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
-                }}
+                }}</span>
               </td>
-              <!-- Заказано -->
-              <td id="th16" class="center">
-                {{ returnUrgencyDate(assemble) }}
+              <td
+                id="th16"
+                class="center"
+                data-testid="Assembly-Table-Body-Tr-Td16"
+              >
+                <span data-testid="Assembly-Table-Body-Tr-Td16-Span">{{
+                  returnUrgencyDate(assemble)
+                }}</span>
               </td>
-              <!-- Дата по срочности -->
-              <td class="center" id="th7">
-                {{ returnFirstDate(assemble) }}
+              <td
+                class="center"
+                id="th7"
+                data-testid="Assembly-Table-Body-Tr-Td7"
+              >
+                <span data-testid="Assembly-Table-Body-Tr-Td7-Span">{{
+                  returnFirstDate(assemble)
+                }}</span>
               </td>
-              <!-- Дата план. отгрузки -->
-              <td class="center" id="th8">
+              <td
+                class="center"
+                id="th8"
+                data-testid="Assembly-Table-Body-Tr-Td8"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
-                    returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
+                    returnShipmentsDateModal(assemble?.cbed, assemble.type_2)
                   "
                   class="link_img"
                   atl="Показать"
+                  data-testid="Assembly-Table-Body-Tr-Td8-Image"
                 />
               </td>
-              <!-- Заказы -->
-              <td class="center" id="th9">
-                <p>{{ showOperationLength(assemble) }}</p>
+              <td
+                class="center"
+                id="th9"
+                data-testid="Assembly-Table-Body-Tr-Td9"
+              >
+                <p data-testid="Assembly-Table-Body-Tr-Td9-Paragraph">
+                  {{ showOperationLength(assemble) }}
+                </p>
                 <img
                   src="@/assets/img/link.jpg"
                   @click="openOperationPath(assemble)"
                   class="link_img"
                   atl="Показать"
+                  data-testid="Assembly-Table-Body-Tr-Td9-Image"
                 />
               </td>
-              <!-- Операции -->
               <td
                 id="th10"
                 v-if="assemble.precentCreated >= 100"
                 :class="'success_operation tooltip center'"
+                data-testid="Assembly-Table-Body-Tr-Td10"
               >
-                <span>{{ assemble.precentCreated }}%</span>
+                <span data-testid="Assembly-Table-Body-Tr-Td10-Span"
+                  >{{ assemble.precentCreated }}%</span
+                >
               </td>
               <td v-else id="th13" :class="'work_operation tooltip center'">
                 <span>{{ assemble.precentCreated }}%</span>

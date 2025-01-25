@@ -1,92 +1,148 @@
 <template>
-  <h3>База техники и инвентаря</h3>
+  <h3 data-testid="BaseInventary-Title-InventoryBase">
+    База техники и инвентаря
+  </h3>
   <div class="main_content">
     <div class="body_table">
-      <TableInventaryList />
+      <TableInventaryList data-testid="BaseInventary-Table-InventoryList" />
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
         v-if="state.hasAcess"
+        data-testid="BaseInventary-Div-ButtonControls"
       >
         <button
           class="btn-small btn-add"
           @click="$router.push({ path: '/inventary/create/' })"
+          data-testid="BaseInventary-Button-Create"
         >
           Создать
         </button>
-        <button class="btn-small btn-add" @click="copy">
+        <button
+          class="btn-small btn-add"
+          @click="copy"
+          data-testid="BaseInventary-Button-CreateCopy"
+        >
           Создать копированием
         </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
+        <button
+          class="btn-small"
+          @click="edit"
+          data-testid="BaseInventary-Button-Edit"
+        >
+          Редактировать
+        </button>
       </div>
-      <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
+      <div
+        class="btn-control btn-control-tools-w"
+        v-if="state.hasAcess"
+        data-testid="BaseInventary-Div-ArchiveButton"
+      >
+        <button
+          class="btn-small"
+          @click="banned"
+          data-testid="BaseInventary-Button-Archive"
+        >
+          В архив
+        </button>
       </div>
     </div>
 
-    <div class="right_info_block" v-if="state.getOneInventary?.name">
-      <div class="block">
-        <h3>Краткая Информация</h3>
-        <p>
-          <span class="title_span">Наименование: </span
-          ><span npo-copy>{{ state.getOneInventary.name }}</span>
+    <div
+      class="right_info_block"
+      v-if="state.getOneInventary?.name"
+      data-testid="BaseInventary-Div-RightInfoBlock"
+    >
+      <div class="block" data-testid="BaseInventary-Div-Block">
+        <h3 data-testid="BaseInventary-Title-ShortInfo">Краткая Информация</h3>
+        <p data-testid="BaseInventary-Paragraph-ShortInfo">
+          <span class="title_span" data-testid="BaseInventary-Span-NameTitle"
+            >Наименование: </span
+          ><span npo-copy data-testid="BaseInventary-Span-Name">{{
+            state.getOneInventary.name
+          }}</span>
         </p>
         <MediaSlider
           v-if="state.getOneInventary?.documents?.length"
           :data="state.getOneInventary.documents"
           :key="state.getOneInventary.documents"
+          data-testid="BaseInventary-MediaSlider-Documents"
         />
-        <div>
-          <span>Описание / Примечание</span>
+        <div data-testid="BaseInventary-Div-Description">
+          <span data-testid="BaseInventary-Span-DescriptionTitle"
+            >Описание / Примечание</span
+          >
           <textarea
             maxlength="250"
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
             :value="state.getOneInventary.description"
+            data-testid="BaseInventary-Textarea-Description"
           >
           </textarea>
         </div>
-        <div v-if="state.getOneInventary?.documents?.length">
-          <h3>Документы</h3>
-          <table style="width: 100%">
+        <div
+          v-if="state.getOneInventary?.documents?.length"
+          data-testid="BaseInventary-Div-Documents"
+        >
+          <h3 data-testid="BaseInventary-Title-Documents">Документы</h3>
+          <table
+            style="width: 100%"
+            data-testid="BaseInventary-Table-Documents"
+          >
             <thead>
-              <tr>
-                <th>Файл</th>
+              <tr data-testid="BaseInventary-TableHeader-Documents">
+                <th data-testid="BaseInventary-TableHeader-File">Файл</th>
               </tr>
             </thead>
-            <tbody>
-              <tr></tr>
+            <tbody data-testid="BaseInventary-TableBody-Documents">
+              <tr data-testid="BaseInventary-TableRow-Empty"></tr>
               <tr
                 class="td-row"
                 v-for="doc in state.getOneInventary.documents"
                 :key="doc"
                 @click="setDocs(doc)"
+                data-testid="BaseInventary-TableRow-Document"
               >
-                <td>{{ doc.name }}</td>
+                <td data-testid="BaseInventary-TableCell-DocumentName">
+                  {{ doc.name }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
+          <div class="btn-control" data-testid="BaseInventary-Div-OpenButton">
+            <button
+              class="btn-small"
+              @click="openDock"
+              data-testid="BaseInventary-Button-Open"
+            >
+              Открыть
+            </button>
           </div>
           <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
+            data-testid="BaseInventary-Modal-OpenFile"
           />
         </div>
-        <h3 @click="providershow" style="cursor: pointer">
+        <h3
+          @click="providershow"
+          style="cursor: pointer"
+          data-testid="BaseInventary-Title-Providers"
+        >
           Поставищики {{ state.getOneInventary?.providers?.length }}
         </h3>
         <ModalProvider
           :allProvider="state.getOneInventary.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
+          data-testid="BaseInventary-Modal-Providers"
         />
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="BaseInventary-Loader" />
   </div>
 </template>
 

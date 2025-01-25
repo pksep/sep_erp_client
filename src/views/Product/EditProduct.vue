@@ -1,6 +1,6 @@
 <template>
   <div class="main_block_content">
-    <h3>{{ $route.name }}</h3>
+    <h3 data-testid="EditProduct-Title-RouteName">{{ $route.name }}</h3>
     <div class="block title_block">
       <p>
         <span>Обозначение: </span
@@ -8,29 +8,67 @@
           type="text"
           @blur="checkDesignationUniq"
           v-model.trim="state.obj.designation"
+          data-testid="EditProduct-Input-Designation"
         />
       </p>
       <p>
         <span>Артикул: </span
-        ><input type="text" v-model.trim="state.obj.articl" />
+        ><input
+          type="text"
+          v-model.trim="state.obj.articl"
+          data-testid="EditProduct-Input-Articl"
+        />
       </p>
       <p>
         <span>Наименование: </span
-        ><input type="text" v-model.trim="state.obj.name" />
+        ><input
+          type="text"
+          v-model.trim="state.obj.name"
+          data-testid="EditProduct-Input-Name"
+        />
       </p>
       <span>Ответственный: </span>
-      <select class="select-small sle" v-model="state.obj.responsible">
-        <option v-for="user in state.getUsers" :key="user" :value="user.id">
+      <select
+        class="select-small sle"
+        v-model="state.obj.responsible"
+        data-testid="EditProduct-Select-Responsible"
+      >
+        <option
+          v-for="user in state.getUsers"
+          :key="user"
+          :value="user.id"
+          data-testid="EditProduct-Option-User"
+        >
           {{ user.login }}
         </option>
       </select>
       <p>
-        <label class="label" for="attention">Выделить</label>
-        <input type="checkbox" id="attention" v-model="state.attention" />
+        <label
+          class="label"
+          for="attention"
+          data-testid="EditProduct-Label-Attention"
+          >Выделить</label
+        >
+        <input
+          type="checkbox"
+          id="attention"
+          v-model="state.attention"
+          data-testid="EditProduct-Checkbox-Attention"
+        />
       </p>
       <p>
-        <label class="label" for="is_custom">Кастомное изделие</label>
-        <input type="checkbox" id="is_custom" v-model="state.customProduct" />
+        <label
+          class="label"
+          for="is_custom"
+          data-testid="EditProduct-Label-CustomProduct"
+          >Кастомное изделие</label
+        >
+        <input
+          type="checkbox"
+          id="is_custom"
+          v-model="state.customProduct"
+          data-testid="EditProduct-Checkbox-CustomProduct"
+        />
       </p>
     </div>
     <div class="content_block">
@@ -38,7 +76,7 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3>Комплектация</h3>
+              <h3 data-testid="EditProduct-Title-Комплектация">Комплектация</h3>
               <TableSpetification
                 :listCbed="state.listCbed"
                 :listDetal="state.listDetal"
@@ -67,18 +105,36 @@
                   class="btn-add select-small"
                   v-model="state.select_model"
                   @change="changeSelected"
+                  data-testid="EditProduct-Select-SelectModel"
                 >
-                  <option value="1">Добавить</option>
-                  <option value="2">Сборочную единицу (тип СБ)</option>
-                  <option value="3">Деталь (тип Д)</option>
-                  <option value="4">
+                  <option value="1" data-testid="EditProduct-Option-Добавить">
+                    Добавить
+                  </option>
+                  <option
+                    value="2"
+                    data-testid="EditProduct-Option-СборочнаяЕдиница"
+                  >
+                    Сборочную единицу (тип СБ)
+                  </option>
+                  <option value="3" data-testid="EditProduct-Option-Деталь">
+                    Деталь (тип Д)
+                  </option>
+                  <option
+                    value="4"
+                    data-testid="EditProduct-Option-СтандартнаяПокупнаяДеталь"
+                  >
                     Стандартную или покупную деталь (тип ПД)
                   </option>
-                  <option value="5">Расходный материал (тип РМ)</option>
+                  <option
+                    value="5"
+                    data-testid="EditProduct-Option-РасходныйМатериал"
+                  >
+                    Расходный материал (тип РМ)
+                  </option>
                 </select>
               </div>
               <div>
-                <h3>Параметры</h3>
+                <h3 data-testid="EditProduct-Title-Параметры">Параметры</h3>
                 <table class="tables_bf">
                   <thead>
                     <tr>
@@ -93,6 +149,7 @@
                       v-for="(par, inx) in state.obj.parametrs"
                       :key="inx"
                       @click="state.selectParametrs = { par, inx }"
+                      data-testid="EditProduct-TableRow-Parameter"
                     >
                       <td>
                         <input

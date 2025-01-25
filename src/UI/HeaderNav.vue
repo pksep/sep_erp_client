@@ -1,45 +1,45 @@
 <template>
-  <div class="header-nav">
-    <div class="logo-block">
-      <img src="@/assets/logo2.png" alt="logo" class="logo-po" />
-      <div class="name_sep_conteiner">
-        <span class="title-logo">Система</span>
-        <span class="title-logo">Эффективного</span>
-        <span class="title-logo">Производства</span>
+    <div class="header-nav" data-testid="HeaderNav-HeaderNav-root">
+      <div class="logo-block">
+        <img src="@/assets/logo2.png" alt="logo" class="logo-po" />
+        <div class="name_sep_conteiner">
+          <span class="title-logo">Система</span>
+          <span class="title-logo">Эффективного</span>
+          <span class="title-logo">Производства</span>
+        </div>
       </div>
-    </div>
-    <div class="clock">
-      <DatePicker v-model="state.date" color="gray">
-        <template v-slot="{ inputEvents }">
-          <span class="data" v-on="inputEvents">{{ state.clocks }}</span>
-        </template>
-      </DatePicker>
-    </div>
-    <div class="profile">
-      <div @click="$router.push('/')">
-        <unicon name="user" fill="white" />
-        <p style="padding-right: 15px; padding-left: 10px">
-          <span class="initial">
-            {{ state.getAuth ? state.getAuth.login : '' }}
-            <span class="status_online_circle tooltip">
-              <span class="tooltiptext">Сотрудник в системе</span>
+      <div class="clock">
+        <DatePicker v-model="state.date" color="gray">
+          <template v-slot="{ inputEvents }">
+            <span class="data" v-on="inputEvents">{{ state.clocks }}</span>
+          </template>
+        </DatePicker>
+      </div>
+      <div class="profile">
+        <div @click="$router.push('/')">
+          <unicon name="user" fill="white" />
+          <p style="padding-right: 15px; padding-left: 10px">
+            <span class="initial">
+              {{ state.getAuth ? state.getAuth.login : '' }}
+              <span class="status_online_circle tooltip">
+                <span class="tooltiptext">Сотрудник в системе</span>
+              </span>
             </span>
-          </span>
-          <span class="role" npo-copy>
-            {{ state.getAuth?.role?.name || '' }}
-          </span>
-        </p>
+            <span class="role" npo-copy>
+              {{ state.getAuth?.role?.name || '' }}
+            </span>
+          </p>
+        </div>
+        <a @click="emits('exit')">
+          <unicon name="power" fill="white" />
+        </a>
       </div>
-      <a @click="emits('exit')">
-        <unicon name="power" fill="white" />
-      </a>
+      <router-link to="/settings">
+        <span class="setting-po">
+          <unicon name="setting" fill="white" />
+        </span>
+      </router-link>
     </div>
-    <router-link to="/settings">
-      <span class="setting-po">
-        <unicon name="setting" fill="white" />
-      </span>
-    </router-link>
-  </div>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive } from 'vue';

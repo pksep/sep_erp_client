@@ -1,11 +1,17 @@
 <template>
-  <div>
+  <div data-testid="Metalloworking-Title">
     <h3>Металлообработка</h3>
 
     <div class="block open_operations">
-      <button class="btn" @click="openOperation">Детали по операциям</button>
+      <button
+        class="btn"
+        @click="openOperation"
+        data-testid="Metalloworking-OpenOperationButton"
+      >
+        Детали по операциям
+      </button>
 
-      <span class="sort_span"> </span>
+      <span class="sort_span" data-testid="Metalloworking-SortSpan"> </span>
     </div>
 
     <h4>Сортировка по родителю:</h4>
@@ -13,17 +19,31 @@
       @unmount="unmountSelectObject"
       ref="selectObjectRef"
       :is-show-detal="false"
+      data-testid="Metalloworking-SelectObject-Metalloworking-SelectObject"
     />
-    <div class="table_block_relative">
-      <div class="table_block">
-        <div class="filters">
-          <div class="filter-resp">
+    <div
+      class="table_block_relative"
+      data-testid="Metalloworking-TableBlockRelative-Metalloworking-TableBlockRelative"
+    >
+      <div
+        class="table_block"
+        data-testid="Metalloworking-TableBlock-Metalloworking-TableBlock"
+      >
+        <div
+          class="filters"
+          data-testid="Metalloworking-Filters-Metalloworking-Filters"
+        >
+          <div
+            class="filter-resp"
+            data-testid="Metalloworking-FilterResp-Metalloworking-FilterResp"
+          >
             <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
             <img
               src="@/assets/img/link.jpg"
               @click="selectUser('filter_responsible')"
               class="link_img"
               atl="Показать"
+              data-testid="Metalloworking-FilterResp-LinkImg-Metalloworking-FilterResp-LinkImg"
             />
           </div>
           <ShipmentList
@@ -32,6 +52,7 @@
             @unmount_set="toSetOrders"
             @unmount_set_work="toSetOrdersMetal"
             @update_data="clearAllMetallworking"
+            data-testid="Metalloworking-ShipmentList-Metalloworking-ShipmentList"
           />
         </div>
 
@@ -39,11 +60,23 @@
           class="scroll-table"
           @scroll="callPagination"
           style="margin-left: 5px"
+          data-testid="Metalloworking-ScrollTable-Metalloworking-ScrollTable"
         >
-          <table id="tablebody">
-            <tbody class="fixed_table">
-              <tr>
-                <th id="th1">
+          <table
+            id="tablebody"
+            data-testid="Metalloworking-TableBody-Metalloworking-TableBody"
+          >
+            <tbody
+              class="fixed_table"
+              data-testid="Metalloworking-FixedTable-Metalloworking-FixedTable"
+            >
+              <tr
+                data-testid="Metalloworking-TableHeaderRow-Metalloworking-TableHeaderRow"
+              >
+                <th
+                  id="th1"
+                  data-testid="Metalloworking-TableHeader-Number-Metalloworking-TableHeader-Number"
+                >
                   №
                   <input
                     type="checkbox"
@@ -53,7 +86,10 @@
                     @change="thToggleShow('th1')"
                   />
                 </th>
-                <th id="th2">
+                <th
+                  id="th2"
+                  data-testid="Metalloworking-TableHeader-Image-Metalloworking-TableHeader-Image"
+                >
                   Изображение
                   <input
                     type="checkbox"
@@ -63,7 +99,10 @@
                     @change="thToggleShow('th2')"
                   />
                 </th>
-                <th id="th3">
+                <th
+                  id="th3"
+                  data-testid="Metalloworking-TableHeader-Designation-Metalloworking-TableHeader-Designation"
+                >
                   Обозначение Детали
                   <input
                     type="checkbox"
@@ -73,7 +112,10 @@
                     @change="thToggleShow('th3')"
                   />
                 </th>
-                <th id="th4">
+                <th
+                  id="th4"
+                  data-testid="Metalloworking-TableHeader-Name-Metalloworking-TableHeader-Name"
+                >
                   Наименование Детали
                   <input
                     type="checkbox"
@@ -84,7 +126,10 @@
                   />
                 </th>
 
-                <th id="th5">
+                <th
+                  id="th5"
+                  data-testid="Metalloworking-TableHeader-Ordered-Metalloworking-TableHeader-Ordered"
+                >
                   Заказано
                   <input
                     type="checkbox"
@@ -94,7 +139,10 @@
                     @change="thToggleShow('th5')"
                   />
                 </th>
-                <th id="th16">
+                <th
+                  id="th16"
+                  data-testid="Metalloworking-TableHeader-UrgencyDate-Metalloworking-TableHeader-UrgencyDate"
+                >
                   Дата по срочности
                   <input
                     type="checkbox"
@@ -104,7 +152,10 @@
                     @change="thToggleShow('th16')"
                   />
                 </th>
-                <th id="th6">
+                <th
+                  id="th6"
+                  data-testid="Metalloworking-TableHeader-PlanDate-Metalloworking-TableHeader-PlanDate"
+                >
                   Дата план. отгрузки
                   <input
                     type="checkbox"
@@ -115,7 +166,10 @@
                   />
                 </th>
 
-                <th id="th7">
+                <th
+                  id="th7"
+                  data-testid="Metalloworking-TableHeader-Orders-Metalloworking-TableHeader-Orders"
+                >
                   Заказы
                   <input
                     type="checkbox"
@@ -129,6 +183,7 @@
                   id="th8"
                   class="th_showZagParam"
                   @click="state.showZagParam = !state.showZagParam"
+                  data-testid="Metalloworking-TableHeader-ZagParam-Metalloworking-TableHeader-ZagParam"
                 >
                   <input
                     type="checkbox"
@@ -144,7 +199,10 @@
                     >
                   </p>
                 </th>
-                <th id="th9">
+                <th
+                  id="th9"
+                  data-testid="Metalloworking-TableHeader-Material-Metalloworking-TableHeader-Material"
+                >
                   Материал
                   <input
                     type="checkbox"
@@ -154,7 +212,10 @@
                     @change="thToggleShow('th9')"
                   />
                 </th>
-                <th id="th10">
+                <th
+                  id="th10"
+                  data-testid="Metalloworking-TableHeader-Operations-Metalloworking-TableHeader-Operations"
+                >
                   Операции
                   <input
                     type="checkbox"
@@ -164,7 +225,10 @@
                     @change="thToggleShow('th10')"
                   />
                 </th>
-                <th id="th11">
+                <th
+                  id="th11"
+                  data-testid="Metalloworking-TableHeader-Readiness-Metalloworking-TableHeader-Readiness"
+                >
                   Готовность
                   <input
                     type="checkbox"
@@ -174,7 +238,10 @@
                     @change="thToggleShow('th11')"
                   />
                 </th>
-                <th id="th12">
+                <th
+                  id="th12"
+                  data-testid="Metalloworking-TableHeader-Documents-Metalloworking-TableHeader-Documents"
+                >
                   Документы
                   <input
                     type="checkbox"
@@ -184,7 +251,10 @@
                     @change="thToggleShow('th12')"
                   />
                 </th>
-                <th id="th13">
+                <th
+                  id="th13"
+                  data-testid="Metalloworking-TableHeader-ManufacturingTime-Metalloworking-TableHeader-ManufacturingTime"
+                >
                   Время на изготовление, ч
                   <input
                     type="checkbox"
@@ -194,7 +264,10 @@
                     @change="thToggleShow('th13')"
                   />
                 </th>
-                <th id="th14">
+                <th
+                  id="th14"
+                  data-testid="Metalloworking-TableHeader-Waste-Metalloworking-TableHeader-Waste"
+                >
                   Отходы (стружка), кг
                   <input
                     type="checkbox"
@@ -204,7 +277,10 @@
                     @change="thToggleShow('th14')"
                   />
                 </th>
-                <th id="th15">
+                <th
+                  id="th15"
+                  data-testid="Metalloworking-TableHeader-Note-Metalloworking-TableHeader-Note"
+                >
                   Примечание
                   <input
                     type="checkbox"
@@ -215,17 +291,28 @@
                   />
                 </th>
               </tr>
-              <tr id="search_th">
-                <th colspan="4">
+              <tr
+                id="search_th"
+                data-testid="Metalloworking-SearchRow-Metalloworking-SearchRow"
+              >
+                <th
+                  colspan="4"
+                  data-testid="Metalloworking-SearchInput-Metalloworking-SearchInput"
+                >
                   <Search
                     :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                     @unmount="keySearch"
                   />
                 </th>
-                <th colspan="13"></th>
+                <th
+                  colspan="13"
+                  data-testid="Metalloworking-SearchEmptyColumns-Metalloworking-SearchEmptyColumns"
+                ></th>
               </tr>
             </tbody>
-            <tbody>
+            <tbody
+              data-testid="Metalloworking-TableBodyData-Metalloworking-TableBodyData"
+            >
               <tr
                 v-for="(metalowork, inx) of state.getMetaloworkings"
                 :key="metalowork"
@@ -239,12 +326,27 @@
                 :class="
                   metalowork?.detal?.ban ? 'delete_operation td-row' : 'td-row'
                 "
+                data-testid="Metalloworking-TableRow-Metalloworking-TableRow"
               >
-                <th id="th1">{{ inx + 1 }}</th>
-                <td class="center" id="th2">
+                <th
+                  id="th1"
+                  data-testid="Metalloworking-TableData-Number-Metalloworking-TableData-Number"
+                >
+                  {{ inx + 1 }}
+                </th>
+                <td
+                  class="center"
+                  id="th2"
+                  data-testid="Metalloworking-TableData-Image-Metalloworking-TableData-Image"
+                >
                   <AvaTable :document-path="metalowork?.detal?.ava_path" />
                 </td>
-                <td id="th3" npo-copy npo-copy-content>
+                <td
+                  id="th3"
+                  npo-copy
+                  npo-copy-content
+                  data-testid="Metalloworking-TableData-Designation-Metalloworking-TableData-Designation"
+                >
                   {{ metalowork?.detal?.designation || 'Нет детали' }}
                 </td>
                 <!-- Обозначение Детали -->
@@ -252,11 +354,16 @@
                   id="th4"
                   @dblclick="showInformIzdel(metalowork?.detal.id)"
                   npo-copy
+                  data-testid="Metalloworking-TableData-Name-Metalloworking-TableData-Name"
                 >
                   {{ metalowork?.detal?.name || 'Нет детали' }}
                 </td>
                 <!-- Наименование Детали -->
-                <td id="th5" class="center">
+                <td
+                  id="th5"
+                  class="center"
+                  data-testid="Metalloworking-TableData-Ordered-Metalloworking-TableData-Ordered"
+                >
                   {{
                     moreMinusNum(
                       metalowork.kolvo_shipments - metalowork.kolvo_create
@@ -264,11 +371,20 @@
                   }}
                 </td>
                 <!-- Заказано -->
-                <td id="th16" class="center">
+                <td
+                  id="th16"
+                  class="center"
+                  data-testid="Metalloworking-TableData-UrgencyDate-Metalloworking-TableData-UrgencyDate"
+                >
                   {{ returnUrgencyDate(metalowork) }}
                 </td>
                 <!-- Дата по срочности -->
-                <td id="th6" class="center">
+                <td id="th6" class="center"></td>
+                <td
+                  id="th6"
+                  class="center"
+                  data-testid="Metalloworking-TableData-PlanDate-Metalloworking-TableData-PlanDate"
+                >
                   {{ returnFirstDate(metalowork) }}
                 </td>
                 <!-- Дата план отгрузки -->

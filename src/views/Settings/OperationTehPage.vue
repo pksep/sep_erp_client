@@ -1,30 +1,76 @@
 <template>
-  <div class="main-dive">
-    <h3>6. Операции технологического процесса</h3>
-    <div class="cont">
-      <div class="cont scroll-table scrolls-type-490">
-        <table class="type-table" v-if="!state.loader">
-          <thead>
-            <tr>
-              <th rowspan="2" scope="rowgroup">№</th>
-              <th rowspan="2" scope="rowgroup">Наименование операции</th>
-              <th colspan="3" scope="colgroup">
+  <div class="main-dive" data-testid="OperationTehPage-Container">
+    <h3 data-testid="OperationTehPage-Title">
+      6. Операции технологического процесса
+    </h3>
+    <div class="cont" data-testid="OperationTehPage-Content">
+      <div
+        class="cont scroll-table scrolls-type-490"
+        data-testid="OperationTehPage-ScrollTable"
+      >
+        <table
+          class="type-table"
+          v-if="!state.loader"
+          data-testid="OperationTehPage-Table"
+        >
+          <thead data-testid="OperationTehPage-TableHead">
+            <tr data-testid="OperationTehPage-TableHeadRow1">
+              <th
+                rowspan="2"
+                scope="rowgroup"
+                data-testid="OperationTehPage-TableHead-Number"
+              >
+                №
+              </th>
+              <th
+                rowspan="2"
+                scope="rowgroup"
+                data-testid="OperationTehPage-TableHead-OperationName"
+              >
+                Наименование операции
+              </th>
+              <th
+                colspan="3"
+                scope="colgroup"
+                data-testid="OperationTehPage-TableHead-WorkHours"
+              >
                 Учет выработки сотрудником в нормо-часах
               </th>
-              <th colspan="4" scope="colgroup">Прочие параметры</th>
+              <th
+                colspan="4"
+                scope="colgroup"
+                data-testid="OperationTehPage-TableHead-OtherParams"
+              >
+                Прочие параметры
+              </th>
             </tr>
-            <tr>
-              <th>Подготовительное</th>
-              <th>Вспомогательное</th>
-              <th>Основное</th>
-              <th>С ЧПУ</th>
-              <th>Резка круга / профиля</th>
-              <th>Листовая резка</th>
-              <th width="400px">Ответственные лица</th>
+            <tr data-testid="OperationTehPage-TableHeadRow2">
+              <th data-testid="OperationTehPage-TableHead-PreparationTime">
+                Подготовительное
+              </th>
+              <th data-testid="OperationTehPage-TableHead-HelperTime">
+                Вспомогательное
+              </th>
+              <th data-testid="OperationTehPage-TableHead-MainTime">
+                Основное
+              </th>
+              <th data-testid="OperationTehPage-TableHead-CPU">С ЧПУ</th>
+              <th data-testid="OperationTehPage-TableHead-Square">
+                Резка круга / профиля
+              </th>
+              <th data-testid="OperationTehPage-TableHead-List">
+                Листовая резка
+              </th>
+              <th
+                width="400px"
+                data-testid="OperationTehPage-TableHead-ResponsiblePersons"
+              >
+                Ответственные лица
+              </th>
             </tr>
           </thead>
-          <tbody>
-            <tr></tr>
+          <tbody data-testid="OperationTehPage-TableBody">
+            <tr data-testid="OperationTehPage-TableBody-PlaceholderRow"></tr>
             <tr
               class="td-row"
               v-for="(operation, inx) in state.operations"
@@ -41,6 +87,7 @@
                   class="name_input"
                   v-model="operation.name"
                   style="font-size: 16px"
+                  data-testid="OperationTehPage-Input-OperationName"
                 />
               </td>
               <td class="checkeds">
@@ -48,6 +95,7 @@
                   type="checkbox"
                   :checked="operation.preTime"
                   v-model="operation.preTime"
+                  data-testid="OperationTehPage-Checkbox-PreparationTime"
                 />
               </td>
               <td class="checkeds">
@@ -55,6 +103,7 @@
                   type="checkbox"
                   :checked="operation.helperTime"
                   v-model="operation.helperTime"
+                  data-testid="OperationTehPage-Checkbox-HelperTime"
                 />
               </td>
               <td class="checkeds">
@@ -62,6 +111,7 @@
                   type="checkbox"
                   :checked="operation.mainTime"
                   v-model="operation.mainTime"
+                  data-testid="OperationTehPage-Checkbox-MainTime"
                 />
               </td>
               <td class="checkeds">
@@ -69,6 +119,7 @@
                   type="checkbox"
                   :checked="operation.cpu"
                   v-model="operation.cpu"
+                  data-testid="OperationTehPage-Checkbox-CPU"
                 />
               </td>
               <td class="checkeds">
@@ -77,6 +128,7 @@
                   name="square"
                   :checked="operation.square"
                   v-model="operation.square"
+                  data-testid="OperationTehPage-Radio-Square"
                 />
               </td>
               <td class="checkeds">
@@ -85,6 +137,7 @@
                   name="list"
                   :checked="operation.list"
                   v-model="operation.list"
+                  data-testid="OperationTehPage-Radio-List"
                 />
               </td>
               <td class="tooltip">
@@ -95,6 +148,7 @@
                   mode="multiple"
                   :close-on-select="false"
                   @change="console.log"
+                  data-testid="OperationTehPage-Multiselect-ResponsiblePersons"
                 />
                 <p class="tooltiptext">
                   {{ returnUsersLogin(operation.users) }}

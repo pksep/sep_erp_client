@@ -1,29 +1,38 @@
 <template>
-  <div>
-    <h3>11. Учет рабочего времени</h3>
+  <div data-testid="UthetWorkTimePage-Container">
+    <h3 data-testid="UthetWorkTimePage-Title-Рабочее время">
+      11. Учет рабочего времени
+    </h3>
     <div class="cont">
-      <span>Установка количества рабочих дней</span>
-      <div class="block">
+      <span data-testid="UthetWorkTimePage-Description"
+        >Установка количества рабочих дней</span
+      >
+      <div class="block" data-testid="UthetWorkTimePage-YearSelection">
         <p>
           <span>Выбор года: </span>
           <input
             type="text"
             value="2021"
             style="margin-left: 10px; text-align: end"
+            data-testid="UthetWorkTimePage-YearInput"
           />
         </p>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>№</th>
-            <th>Месяц</th>
-            <th>Кол-во раб. дней</th>
-            <th>Рабочие часы</th>
+      <table data-testid="UthetWorkTimePage-WorkTimeTable-Component">
+        <thead data-testid="UthetWorkTimePage-TableHead">
+          <tr data-testid="UthetWorkTimePage-TableHeadRow">
+            <th data-testid="UthetWorkTimePage-TableHead-Number">№</th>
+            <th data-testid="UthetWorkTimePage-TableHead-Month">Месяц</th>
+            <th data-testid="UthetWorkTimePage-TableHead-WorkDays">
+              Кол-во раб. дней
+            </th>
+            <th data-testid="UthetWorkTimePage-TableHead-WorkHours">
+              Рабочие часы
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody data-testid="UthetWorkTimePage-TableBody">
           <tr
             v-for="(i, index) in [
               `Январь`,
@@ -40,17 +49,39 @@
               `Декабрь`
             ]"
             :key="i"
+            data-testid="UthetWorkTimePage-TableBodyRow"
           >
-            <td>{{ index + 1 }}</td>
-            <td>{{ i }}</td>
-            <td style="text-align: end">21</td>
-            <td style="text-align: end">{{ index + 198 }}</td>
+            <td data-testid="UthetWorkTimePage-TableBody-Number">
+              {{ index + 1 }}
+            </td>
+            <td data-testid="UthetWorkTimePage-TableBody-Month">{{ i }}</td>
+            <td
+              data-testid="UthetWorkTimePage-TableBody-WorkDays"
+              style="text-align: end"
+            >
+              21
+            </td>
+            <td
+              data-testid="UthetWorkTimePage-TableBody-WorkHours"
+              style="text-align: end"
+            >
+              {{ index + 198 }}
+            </td>
           </tr>
         </tbody>
       </table>
 
-      <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small">Обновить</button>
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="UthetWorkTimePage-ButtonControl"
+      >
+        <button
+          class="btn-add btn-small"
+          data-testid="UthetWorkTimePage-Button-Обновить"
+        >
+          Обновить
+        </button>
       </div>
     </div>
   </div>

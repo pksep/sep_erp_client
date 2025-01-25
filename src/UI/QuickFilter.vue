@@ -1,6 +1,13 @@
 <template>
-  <div class="main_filter exclamation">
-    <span class="tooltip" @click="emits('attention')">
+  <div
+    class="main_filter exclamation"
+    data-testid="QuickFilter-FilterContainer-Container"
+  >
+    <span
+      class="tooltip"
+      @click="emits('attention')"
+      data-testid="QuickFilter-AttentionTooltip-Container"
+    >
       <unicon name="exclamation" fill="red" />
       <span class="tooltiptext">Соритировать по отметке</span>
     </span>

@@ -1,46 +1,72 @@
 <template>
-  <div>
-    <h4 v-if="Number(route.params.parent)">Прикрепить к заказу</h4>
+  <div data-testid="AddOrder-Root">
+    <h4
+      v-if="Number(route.params.parent)"
+      data-testid="AddOrder-AttachToOrderTitle"
+    >
+      Прикрепить к заказу
+    </h4>
     <TableShipments
       v-if="state.getParentsShipments.length && Number(route.params.parent)"
       :shipmentsArr="state.getParentsShipments"
       :no_set="true"
+      data-testid="AddOrder-ParentsShipmentsTable"
     />
-    <h3>
+    <h3 data-testid="AddOrder-OrderTitle">
       {{ route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
       {{ state.numberOrder }}
     </h3>
-    <div class="block">
-      <p class="p_flex">
+    <div class="block" data-testid="AddOrder-Block">
+      <p class="p_flex" data-testid="AddOrder-OrderDateSection">
         <span>Дата заказа:</span>
         <DatePicterCustom
           :key="dateToFormat(state.dateOrder)"
           @unmount="changeDatePicter"
           :dateStart="dateToFormat(state.dateOrder)"
+          data-testid="AddOrder-OrderDateInput"
         />
         <span>Выбрать изделие: </span>
         <span
           v-if="state.selectProduct"
           class="select_span_href"
           @click="openIzd(state.selectProduct)"
+          data-testid="AddOrder-SelectProductLink"
         >
           {{ sliceNameHandle(state.selectProduct.name) }}
         </span>
-        <button class="btn-small btn-add" @click="selectProduct">
+        <button
+          class="btn-small btn-add"
+          @click="selectProduct"
+          data-testid="AddOrder-SelectProductButton"
+        >
           Выбрать
         </button>
-
-        <span v-if="state.selectProductId">
-          <button class="btn-small" @click="switchCustomProduct">
+        <span
+          v-if="state.selectProductId"
+          data-testid="AddOrder-CustomProductSection"
+        >
+          <button
+            class="btn-small"
+            @click="switchCustomProduct"
+            data-testid="AddOrder-CreateCustomProductButton"
+          >
             Создать КИ копированием
           </button>
-          <span>
-            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}</span
-          >
+          <span data-testid="AddOrder-CustomProductLabel">
+            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}
+          </span>
         </span>
-        <span v-if="state.selectProductId">
+        <span
+          v-if="state.selectProductId"
+          data-testid="AddOrder-QuantitySection"
+        >
           <span>Количество:</span>
-          <input type="number" min="1" v-model="state.kol" />
+          <input
+            type="number"
+            min="1"
+            v-model="state.kol"
+            data-testid="AddOrder-QuantityInput"
+          />
           <button
             v-if="
               state.hasAcess &&
@@ -51,13 +77,13 @@
             "
             class="btn-add"
             @click="changeKolStart"
+            data-testid="AddOrder-ApplyChangesButton"
           >
             Применить изменения
           </button>
         </span>
       </p>
-
-      <p class="p_flex">
+      <p class="p_flex" data-testid="AddOrder-ShipmentDateSection">
         <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="dateToFormat(state.dateShipments)"

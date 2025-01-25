@@ -1,25 +1,35 @@
 <template>
   <div>
-    <h3>Действия пользователей</h3>
+    <h3 data-testid="Actions-Title-UserActions">Действия пользователей</h3>
     <div class="main-block">
       <div class="filters">
         <div class="filter-resp">
-          <button class="btn-small btn-del" @click="clearFilters">
+          <button
+            data-testid="Actions-Button-ClearFilters"
+            class="btn-small btn-del"
+            @click="clearFilters"
+          >
             Сбросить фильтры
           </button>
         </div>
         <div class="filter-resp-body">
           <div class="filter-resp">
-            <strong style="margin-left: 20px">Сотрудник:</strong>
+            <strong
+              data-testid="Actions-Label-ResponsibleUser"
+              style="margin-left: 20px"
+              >Сотрудник:</strong
+            >
             <img
+              data-testid="Actions-Image-SelectUser"
               src="@/assets/img/link.jpg"
               @click="selectUser('filter_responsible')"
               class="link_img"
-              atl="Показать"
+              alt="Показать"
             />
           </div>
         </div>
         <MiniNavigation
+          data-testid="Actions-Component-MiniNavigation"
           v-if="state.objectActionTypesValues.length"
           @unmount="filterType"
           :arrData="state.objectActionTypesValues"
@@ -28,6 +38,7 @@
       </div>
 
       <TableAction
+        data-testid="Actions-Component-TableAction"
         ref="tableActionRef"
         :responsibleUserId="state.responsibleUserId"
         :actions="state.actions"
@@ -36,12 +47,13 @@
       />
     </div>
     <ModalUsersList
+      data-testid="Actions-Component-ModalUsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
