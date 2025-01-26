@@ -102,14 +102,17 @@ export const useDetalStore = defineStore('detal', {
      * @returns
      */
     async fetchIncludesDetal(data) {
-      const res = await Req(`api/detal/getinclude/${data.id}/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      const res = await Req(
+        `api/detal/getinclude/${data.id}/${Boolean(data?.isCount)}`,
+        {
+          method: 'post',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        }
+      );
       if (!res.ok) return false;
 
       const result = res.json();

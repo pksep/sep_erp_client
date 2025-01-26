@@ -641,7 +641,8 @@ const pushingComplect = async (): Promise<void> => {
 
       const { assemble } = await cbedStore.fetchIncludesCbed({
         includes: ['assemble'],
-        id: cbed.id
+        id: cbed.id,
+        isCount: false
       });
 
       cbed.assemble = assemble?.length
@@ -680,6 +681,7 @@ const pushingComplect = async (): Promise<void> => {
       detal.collected = state.assembly.collected;
 
       const { metaloworking } = await detalStore.fetchIncludesDetal({
+        isCount: false,
         id: detal.id,
         includes: ['metaloworking']
       });
@@ -822,7 +824,8 @@ const openDefitObj = async ({ id: objId }, type, isForChild) => {
     type === ActionObjectTypes.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['assemble'],
-          id: objId
+          id: objId,
+          isCount: false
         })
       : await productStore.fetchIncludesProduct({
           includes: ['assemble'],

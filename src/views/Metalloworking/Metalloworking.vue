@@ -686,6 +686,7 @@ const openDocuments = async detal => {
   // Получить документы
   state.loader = true;
   const res = await detalStore.fetchIncludesDetal({
+    isCount: false,
     id: detal.id,
     includes: ['documents']
   });
@@ -748,7 +749,7 @@ const exportToExcel = () => {
     bookSST: false,
     type: 'base64'
   };
-  const wbout = XLSX.write(workbook, wopts);
+  const wbout = XLSX.write(workbook, wopts as any);
   const mediaType =
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;

@@ -64,7 +64,7 @@ export const useProductStore = defineStore('product', {
      * @returns {documents: [], id}
      */
     async fetchIncludesProduct(data: GetIncludeProductDto) {
-      const res = await Req(`api/product/getinclude/${data.id}/`, {
+      const res = await Req(`api/product/getinclude/${data.id} `, {
         method: 'post',
         headers: {
           Accept: 'application/json',
