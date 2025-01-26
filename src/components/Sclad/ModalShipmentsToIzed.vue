@@ -15,6 +15,18 @@
         </p>
         Обозначение:
         <strong npo-copy>{{ state.izdels?.designation }}</strong>
+        <p v-if="props.type !== EntityTypes.product">
+          Потребность по заказам склада:
+          <strong class="href hover" @click="openNeedsShipmentsToSclad">{{
+            state.izdels.deficit_by_sclad
+          }}</strong>
+        </p>
+
+        <p>
+          Количество на складе:
+          <strong>{{ state.izdels.quantity }}</strong>
+        </p>
+
         <br /><span class="title_block">Заказы покупателей:</span>
 
         <div class="block">
@@ -26,6 +38,7 @@
                 <th>Дата по срочности</th>
                 <th>Дата план. отгрузки</th>
                 <th>Кол-во сущностей на заказ</th>
+                <th>Дефицит на заказ</th>
               </tr>
             </thead>
 
@@ -33,7 +46,10 @@
               <tr
                 v-for="shipment of state.shipmentsList"
                 :key="shipment?.id"
-                class="td-row"
+                :class="{
+                  'td-row': true,
+                  'not-deficit': shipment?.deficitByShipments === 0
+                }"
                 @click="openShipments(shipment.id)"
               >
                 <td>{{ shipment.number_order }}</td>
@@ -45,11 +61,10 @@
                   {{ dateToFormat(shipment?.date_shipments) }}
                 </td>
                 <td class="center">
-                  {{
-                    props?.type === EntityTypes.product
-                      ? shipment.kol
-                      : shipment?.countPerShipment
-                  }}
+                  {{ shipment?.countPerShipment }}
+                </td>
+                <td class="center">
+                  {{ shipment?.deficitByShipments }}
                 </td>
               </tr>
             </tbody>
@@ -121,6 +136,12 @@
     @unmount-delete-treatment="unmountDeleteTreatment"
     @unmount-delete-stock-order="unmountDeleteStockOrder"
   />
+  <ModalNeedShipmentsToSclad
+    :id="props.id"
+    :key="state.modalNeedShipKey"
+    :type="props.type"
+    v-if="state.modalNeedShipKey && props.id"
+  />
 </template>
 <script setup lang="ts">
 /**
@@ -138,6 +159,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useModal } from '@/extensions/use-modal';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
 import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
@@ -164,7 +186,8 @@ const state = reactive({
   keyScladOrder: random(1, 999),
   loader: true,
 
-  izdels: null
+  izdels: null,
+  modalNeedShipKey: null
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
   useShipmentsForIzd(state);
@@ -190,6 +213,9 @@ const unmountDeleteStockOrder = (stockOrderId: number): void => {
 
   recalculateScladOrders(state.stockOrders);
 };
+
+const openNeedsShipmentsToSclad = (): void =>
+  (state.modalNeedShipKey = random(1, 999));
 
 const openShipments = (id: number): void => {
   state.keyModalShipments = random(1, 999);
@@ -288,5 +314,9 @@ textarea {
 .title_block {
   margin-top: 10px;
   margin-bottom: 10px;
+}
+.not-deficit {
+  background: #a7a7a7;
+  opacity: 0.6;
 }
 </style>
