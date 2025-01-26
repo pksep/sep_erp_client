@@ -1,3 +1,4 @@
+import { exec } from 'child_process';
 import {
   checkResponseStatus,
   checkMultipleResponses
@@ -12,32 +13,59 @@ class WarehouseOrderForParts {
     this.page = page;
   }
 
+  async open() {
+    await this.page.goto('/metalloworkingsclad');
+
+    await checkMultipleResponses(this.page, [
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      { url: '/api/stock-order/pagination/false', expectedStatus: 201 },
+      { url: '/api/metaloworking/pagination', expectedStatus: 201 }
+    ]);
+
+    await this.page
+      .locator('h3', { hasText: 'Металлообработка склад' })
+      .isVisible();
+
+    await this.page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+  }
+
   // Поиск детали по имени
   async searchDetail(nameDetail: string) {
-    await this.page
-      .getByPlaceholder('Поиск по Артиклу, Наименованию и Заготовки')
-      .fill(nameDetail);
-    await this.page
-      .getByPlaceholder('Поиск по Артиклу, Наименованию и Заготовки')
-      .press('Enter');
+    await this.page.waitForSelector('.scroll-table table tbody', {
+      state: 'visible'
+    });
+
+    const searchDetail = this.page.getByPlaceholder(
+      'Поиск по Артиклу, Наименованию и Заготовки'
+    );
+    await searchDetail.fill(nameDetail);
+    expect(await searchDetail.inputValue()).toBe(nameDetail);
+    await searchDetail.press('Enter');
 
     await checkResponseStatus(this.page, '/api/metaloworking/pagination', 201);
   }
 
   // Поиск деталей в массиве + проставление отметок
-  async searchDetails(arrayDetails: any) {
+  async searchDetails(arrayDetails: any[]) {
     // Перебор деталей из массива
     for (const detail of arrayDetails) {
       await this.page.waitForSelector('.scroll-table table tbody', {
         state: 'visible'
       });
 
-      await this.page
-        .getByPlaceholder('Поиск по Артиклу, Наименованию и Заготовки')
-        .fill(detail.name);
-      await this.page
-        .getByPlaceholder('Поиск по Артиклу, Наименованию и Заготовки')
-        .press('Enter');
+      const searchDetail = this.page.getByPlaceholder(
+        'Поиск по Артиклу, Наименованию и Заготовки'
+      );
+      await searchDetail.fill(detail.name);
+      expect(await searchDetail.inputValue()).toBe(detail.name);
+      await searchDetail.press('Enter');
 
       await checkResponseStatus(
         this.page,
@@ -45,52 +73,145 @@ class WarehouseOrderForParts {
         201
       );
 
-      // Проставление отметки
-      await this.page.locator('//tbody/tr[1]/td[12]/img[1]').click();
+      // Нажимаем на иконку в столбце Операции
+      await this.clickOperatonIcon();
 
-      await checkMultipleResponses(this.page, [
-        { url: /api\/metaloworking\/\d+/, expectedStatus: 200 },
-        { url: '/api/users/data/true', expectedStatus: 200 }
-      ]);
+      // Проверка отображения модального окна Производственного пути
+      await this.modalWindowProductionPathVisible();
 
-      await this.page.locator('.content-modal-right-menu').isVisible();
+      // Получение количества которое осталось сделать
+      await this.fetchRemainingCount(0);
 
-      const quantityRemaining = await this.page.locator(
-        '.table-end tbody .td-row td:nth-child(8)'
-      );
+      // Выбираем первую технологическую операцию
+      await this.selectTechnologicalOperation(0);
 
-      const quantityText = await quantityRemaining.textContent();
+      // Нажимаем на конпку добавления отметки
+      await this.clickButtonAddCheckMark();
 
-      console.log('Количество которое осталось сделать:', quantityText);
+      // Проверяем, что модальное окно Отметки о выполнении отображается
+      await this.modalWindowCherMarkVisible();
 
-      await this.page.locator(".work_operation[rowspan='1']").click();
+      // Вводим количество которое осталось сделать в поле инпута количество для выполненных деталей
+      await this.setCompletedPartsCount();
 
-      await this.page
-        .getByRole('button', {
-          name: ' Добавить Отметку для выбранной операции '
-        })
-        .click();
+      // Нажимаем на кнопку сохранить отметку
+      await this.clickButtonSaveMark();
 
-      await checkMultipleResponses(this.page, [
-        { url: 'api/users/data/true', expectedStatus: 200 },
-        { url: '/api/marks/marks/operations', expectedStatus: 201 },
-        { url: '/api/operation/typeoperation', expectedStatus: 200 }
-      ]);
-
-      await this.page.locator('.content-modal-right-menu').nth(1).isVisible();
-
-      const trimmedQuantityText = quantityText ? quantityText.trim() : '0'; // Default to '0' if null
-      // Убедитесь, что поле ввода доступно
-      await this.page.locator("input[value='1']").fill(trimmedQuantityText);
-
-      await this.page
-        .getByRole('button', { name: ' Сохранить Отметку ' })
-        .click();
-
-      await checkResponseStatus(this.page, '/api/marks/mark', 201);
-
-      await this.page.mouse.dblclick(1, 1);
+      // Закрываем модальное окно производтвенного пути детали
+      await this.closeModalWindow();
     }
+  }
+
+  // Нажимаем на иконку в столбце Операции
+  async clickOperatonIcon() {
+    const iconOperation = this.page.locator('//tbody/tr[1]/td[12]/img[1]');
+    await iconOperation.isVisible();
+    await iconOperation.click();
+
+    await checkMultipleResponses(this.page, [
+      { url: /api\/metaloworking\/\d+/, expectedStatus: 200 },
+      { url: '/api/users/data/true', expectedStatus: 200 }
+    ]);
+  }
+
+  // Проверяем, что модальное окно Производвенного пути отображается
+  private async modalWindowProductionPathVisible() {
+    const modalWidow = this.page.locator('.content-modal-right-menu', {
+      hasText: 'Производственный путь Детали'
+    });
+    await modalWidow.isVisible();
+  }
+
+  // Переменная для получения значения из ячейки осталось сделать модального окна Производственного пути fetchRemainingCount
+  private quantityLeftToDo: string | null = null;
+
+  // Сохраняем данные из ячейки Осталось сделать
+  private async fetchRemainingCount(numberProcess: number) {
+    const quantityRemaining = this.page
+      .locator('.table-end tbody .td-row td:nth-child(8)')
+      .nth(numberProcess);
+
+    this.quantityLeftToDo = await quantityRemaining.textContent();
+
+    console.log('Количество которое осталось сделать:', this.quantityLeftToDo);
+  }
+
+  // Вводим количество которое осталось сделать в поле инпута количество для выполненных деталей
+  private async setCompletedPartsCount() {
+    const trimmedQuantity = this.quantityLeftToDo
+      ? this.quantityLeftToDo.trim()
+      : '0';
+
+    const inputQuantityDetails = this.page
+      .locator("input[type='number']")
+      .nth(0);
+
+    expect(await inputQuantityDetails.inputValue()).toBe('1');
+    await inputQuantityDetails.fill(trimmedQuantity);
+    expect(await inputQuantityDetails.inputValue()).toBe(trimmedQuantity);
+  }
+
+  // Нажимаем на ячейку статуса технелогической операции для того чтобы выделить операцию
+  private async selectTechnologicalOperation(numberProcess: number) {
+    await this.page
+      .locator("td[class='work_operation']")
+      .nth(numberProcess)
+      .click();
+  }
+
+  // Нажимаем на кнопку Добавить отметку для выбранной операции
+  private async clickButtonAddCheckMark() {
+    const buttonMark = this.page.getByRole('button', {
+      name: ' Добавить Отметку для выбранной операции '
+    });
+    await buttonMark.isVisible();
+    await buttonMark.click();
+
+    await checkMultipleResponses(this.page, [
+      { url: 'api/users/data/true', expectedStatus: 200 },
+      { url: '/api/marks/marks/operations', expectedStatus: 201 },
+      { url: '/api/operation/typeoperation', expectedStatus: 200 }
+    ]);
+  }
+
+  // Проверка, что модальное окно Отметка о выполнении отображается
+  private async modalWindowCherMarkVisible() {
+    const modalWindowCheckMark = this.page.locator(
+      '.content-modal-right-menu h3',
+      {
+        hasText: 'Отметка о выполнении'
+      }
+    );
+    await modalWindowCheckMark.isVisible();
+  }
+
+  // Проверка, что модальное окно Отметка о выполнении закрылось
+  private async modalWindowCherMarkHidden() {
+    const modalWindowCheckMark = this.page.locator(
+      '.content-modal-right-menu h3',
+      {
+        hasText: 'Отметка о выполнении'
+      }
+    );
+    await modalWindowCheckMark.isHidden();
+  }
+
+  // Нажатие на кнопку Сохранить отметку модального окна Отметка о выполнении
+  private async clickButtonSaveMark() {
+    const buttonSaveMark = this.page.getByRole('button', {
+      name: ' Сохранить Отметку '
+    });
+
+    expect(buttonSaveMark).toBeVisible();
+    await buttonSaveMark.click();
+
+    await checkResponseStatus(this.page, '/api/marks/mark', 201);
+    await this.modalWindowCherMarkHidden();
+  }
+
+  // Закрытие модального окна
+  private async closeModalWindow() {
+    await this.page.mouse.dblclick(1, 1);
   }
 
   async removeAllOrderSclad() {

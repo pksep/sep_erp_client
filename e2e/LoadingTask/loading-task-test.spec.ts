@@ -63,7 +63,21 @@ test.describe.serial('Отгрузка задачи', () => {
     await deficitizdPage.successMessage();
   });
 
-  test.only('Запуск в производство потомков СБ', async ({ page }) => {
+  test('Запуск в производство потомков СБ', async ({ page }) => {
+    // Запуск в производство Потомков Сборок
+    const deficitcbedPage = new DeficitcbedPage(page);
+    await deficitcbedPage.open();
+    await deficitcbedPage.launchIntoCbeds(descendantsCbed);
+    await deficitcbedPage.checkDateShipment(descendantsCbed);
+
+    // Запуск в производство Деталей
+    const deficitdetailPage = new DeficitdetailPage(page);
+    await deficitdetailPage.open();
+    await deficitdetailPage.launchIntoDetail(descendantsDetail);
+    await deficitdetailPage.checkDateShipment(descendantsDetail);
+  });
+
+  test.only('Проставление отметок деталей', async ({ page }) => {
     // Удалить после реализации
     const loadingtaskPage = new LoadingtaskPage(page);
     await loadingtaskPage.open();
@@ -78,24 +92,10 @@ test.describe.serial('Отгрузка задачи', () => {
       descendantsDetail
     );
 
-    // Запуск в производство Потомков Сборок
-    const deficitcbedPage = new DeficitcbedPage(page);
-    await deficitcbedPage.open();
-    await deficitcbedPage.launchIntoCbeds(descendantsCbed);
-    await deficitcbedPage.checkDateShipment(descendantsCbed);
-
-    // // Запуск в производство Деталей
-    // const deficitdetailPage = new DeficitdetailPage(page);
-    // await deficitdetailPage.launchIntoDetail(descendantsDetail);
-  });
-
-  test('Проставление отметок деталей', async ({ page }) => {
     // Проставляем отметки о выполнении Деталям
     // Допилить проставление отметок у деталей
-    const scladPage = new ScladPage(page);
     const warehouseOrderForParts = new WarehouseOrderForParts(page);
-    await scladPage.open();
-    await scladPage.openWarehouseOrderForParts();
+    await warehouseOrderForParts.open();
     await warehouseOrderForParts.searchDetails(descendantsDetail);
   });
 

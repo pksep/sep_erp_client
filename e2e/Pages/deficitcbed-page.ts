@@ -35,10 +35,10 @@ class DeficitcbedPage {
     });
   }
 
-  // Полный цикл запуска в производство потомков
+  // Полный цикл запуска в производство сборочных единиц
   async launchIntoCbeds(arrayDescendatsCbeds) {
     for (let i = 0; i < arrayDescendatsCbeds.length; i++) {
-      // Поиск по имени потомков
+      // Поиск по имени сборочных единиц
       await this.page.waitForSelector('.scroll-table tbody .td-row', {
         state: 'visible'
       });
