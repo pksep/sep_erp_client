@@ -1,214 +1,217 @@
 <template>
   <main class="editor">
     <h3 class="editor__headings">{{ props.title }}</h3>
-    <div class="editor__left">
-      <section class="editor__information">
-        <!-- row 1 -->
-        <div class="editor__information-top">
-          <div
-            v-if="props.is === ActionObjectTypes.product"
-            class="editor__information-inputs"
-          >
-            <span>Заводской номер: </span>
-            <YInput
-              class="initial editor__information-input"
-              v-model="state.obj.articl"
-              placeholder="Введите заводской номер"
-            />
-          </div>
-          <div class="editor__information-inputs">
-            <span>Обозначение: </span>
-            <YInput
-              class="initial editor__information-input"
-              v-model="state.obj.designation"
-              placeholder="Введите обозначение"
-            />
-          </div>
-          <div
-            :class="`editor__information-inputs ${
-              props.is === ActionObjectTypes.product &&
-              props.action === ActionsEnum.copy
+    <div class="editor__layout">
+
+
+      <div class="editor__left">
+        <section class="editor__information">
+          <!-- row 1 -->
+          <div class="editor__information-top">
+            <div
+              v-if="props.is === ActionObjectTypes.product"
+              class="editor__information-inputs"
+            >
+              <span>Заводской номер: </span>
+              <YInput
+                class="initial editor__information-input"
+                v-model="state.obj.articl"
+                placeholder="Введите заводской номер"
+              />
+            </div>
+            <div class="editor__information-inputs">
+              <span>Обозначение: </span>
+              <YInput
+                class="initial editor__information-input"
+                v-model="state.obj.designation"
+                placeholder="Введите обозначение"
+              />
+            </div>
+            <div
+              :class="`editor__information-inputs ${
+              props.is === ActionObjectTypes.product
                 ? 'w-full'
                 : ''
             }`"
-          >
-            <span>Наименование: </span>
-            <YInput
-              :class="`initial editor__information-input  ${
-                props.is === ActionObjectTypes.product &&
-                props.action === ActionsEnum.copy
+            >
+              <span>Наименование: </span>
+              <YInput
+                :class="`initial editor__information-input  ${
+                props.is === ActionObjectTypes.product
                   ? 'w-full'
                   : ''
               }`"
-              v-model="state.obj.name"
-              placeholder="Введите наименование"
-            />
-          </div>
-          <div
-            v-if="
-              props.is !== ActionObjectTypes.product ||
-              props.action !== ActionsEnum.copy
-            "
-          >
-            <YSelectFilter
-              class="editor__information-responsible"
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
-              title="Ответственный:"
-              @change="filterUsers"
-            />
-          </div>
-          <div
-            v-if="props.is !== ActionObjectTypes.product"
-            class="editor__information-attention"
-          >
-            <label class="editor__information-attention__label" for="attention"
-              >Выделить в поиске
-            </label>
-            <YCheckbox size="big" v-model="state.obj.attention" />
-          </div>
-        </div>
-        <!-- row 2 -->
-        <div class="editor__information-btns">
-          <template v-for="item in state.informationButtons" :key="item.text">
-            <YButton
-              v-if="!item.isHide"
-              :disabled="item.isDisabled"
-              type="outline"
-              @click="item.clickFn"
+                v-model="state.obj.name"
+                placeholder="Введите наименование"
+              />
+            </div>
+            <div
+              v-if="
+              props.is !== ActionObjectTypes.product"
             >
-              {{ item.text }}
-            </YButton>
-          </template>
+              <YSelectFilter
+                class="editor__information-responsible"
+                :options="unwrapTitle(state.getUsers)"
+                :default-option="defaultOptionResponsible"
+                title="Ответственный:"
+                @change="filterUsers"
+              />
+            </div>
+            <div
+              v-if="props.is !== ActionObjectTypes.product"
+              class="editor__information-attention"
+            >
+              <label class="editor__information-attention__label" for="attention"
+              >Выделить в поиске
+              </label>
+              <YCheckbox size="big" v-model="state.obj.attention" />
+            </div>
+          </div>
+          <!-- row 2 -->
+          <div class="editor__information-btns">
+            <template v-for="item in state.informationButtons" :key="item.text">
+              <YButton
+                v-if="!item.isHide"
+                :disabled="item.isDisabled"
+                type="outline"
+                @click="item.clickFn"
+              >
+                {{ item.text }}
+              </YButton>
+            </template>
 
+            <div
+              v-if="
+              props.is === ActionObjectTypes.product
+            "
+              class="editor__information-attention"
+            >
+              <label class="editor__information-attention__label" for="attention"
+              >Выделить в поиске
+              </label>
+              <YCheckbox size="big" v-model="state.obj.attention" />
+            </div>
+          </div>
+          <!-- row 3 -->
           <div
             v-if="
-              props.is === ActionObjectTypes.product &&
-              props.action !== ActionsEnum.copy
-            "
-            class="editor__information-attention"
-          >
-            <label class="editor__information-attention__label" for="attention"
-              >Выделить в поиске
-            </label>
-            <YCheckbox size="big" v-model="state.obj.attention" />
-          </div>
-        </div>
-        <!-- row 3 -->
-        <div
-          v-if="
-            props.is === ActionObjectTypes.product &&
-            props.action === ActionsEnum.copy
+            props.is === ActionObjectTypes.product
           "
-          class="editor__information-btns"
-        >
-          <div class="editor__information-attention">
-            <label class="editor__information-attention__label" for="attention"
+            class="editor__information-btns"
+          >
+            <div class="editor__information-attention">
+              <label class="editor__information-attention__label" for="attention"
               >Кастомное изделие
-            </label>
-            <YCheckbox
-              size="big"
-              v-model="state.obj.is_custom"
-              @change="handleChangeIsCustom"
-            />
-          </div>
-          <div class="editor__information-attention">
-            <label class="editor__information-attention__label" for="attention"
+              </label>
+              <YCheckbox
+                size="big"
+                v-model="state.obj.is_custom"
+                @change="handleChangeIsCustom"
+              />
+            </div>
+            <div class="editor__information-attention">
+              <label class="editor__information-attention__label" for="attention"
               >Выделить в поиске
-            </label>
-            <YCheckbox size="big" v-model="state.obj.attention" />
+              </label>
+              <YCheckbox size="big" v-model="state.obj.attention" />
+            </div>
+            <div>
+              <YSelectFilter
+                class="editor__information-responsible"
+                :options="unwrapTitle(state.getUsers)"
+                :default-option="defaultOptionResponsible"
+                title="Ответственный:"
+                @change="filterUsers"
+              />
+            </div>
           </div>
-          <div>
-            <YSelectFilter
-              class="editor__information-responsible"
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
-              title="Ответственный:"
-              @change="filterUsers"
-            />
-          </div>
-        </div>
-      </section>
-      <section class="editor__information-description">
-        <h3 class="editor__specification-headings">Описание / Примечание</h3>
-        <YTextarea
-          class="initial editor__specification-textarea"
-          placeholder="Введите описание / примечание"
-          maxlength="250"
-          v-model.trim="state.obj.description"
-        />
-      </section>
-    </div>
-    <section class="editor__specification">
-      <Specification
-        :table-specification="state.tableSpecification"
-        :type="props.is"
-        :disabled="props.action !== ActionsEnum.update"
-        @unmount-response-list="responseList"
-      />
-      <div class="editor__characteristic">
-        <CharacteristicTable
-          :title="
+        </section>
+        <section class="editor__specification">
+          <Specification
+            :table-specification="state.tableSpecification"
+            :type="props.is"
+            :disabled="props.action !== ActionsEnum.update"
+            @unmount-response-list="responseList"
+          />
+        </section>
+        <section class="editor__characteristic">
+          <CharacteristicTable
+            :title="
             props.is === ActionObjectTypes.detal
               ? 'Характеристики детали'
               : 'Характеристики'
           "
-          v-model="state.obj.characteristic"
-        />
-        <CharacteristicTable
-          title="Характеристики заготовки"
-          v-if="props.is === ActionObjectTypes.detal"
-          v-model="state.obj.workpieceCharacterization"
-          no-added-btn
-        />
+            v-model="state.obj.characteristic"
+          />
+          <CharacteristicTable
+            title="Характеристики заготовки"
+            v-if="props.is === ActionObjectTypes.detal"
+            v-model="state.obj.workpieceCharacterization"
+            no-added-btn
+          />
 
-        <ParameterDetailsTable
-          v-if="props.is === ActionObjectTypes.detal"
-          title="Параметры детали"
-          v-model="state.obj.parametrs"
-        />
+          <ParameterDetailsTable
+            v-if="props.is === ActionObjectTypes.detal"
+            title="Параметры детали"
+            v-model="state.obj.parametrs"
+          />
 
-        <CharacteristicTable
-          v-else
-          title="Параметры"
-          v-model="state.obj.parametrs"
-        />
+          <CharacteristicTable
+            v-else
+            title="Параметры"
+            v-model="state.obj.parametrs"
+          />
+        </section>
       </div>
-      <div class="editor__specification-media">
-        <h3 class="editor__specification-headings">Медиа файлы</h3>
-        <template v-if="state.obj.documents?.length">
-          <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-          <div class="editor__table-document">
-            <TableDocument
-              :documents="state.obj.documents"
-              :key="state.obj.id"
-              :change-slide="changeSlide"
-              show-all
-              enable-change
-              @unmount="unmountFileModal"
+
+      <div class="editor__right">
+        <section class="editor__description">
+          <h3 class="editor__specification-headings">Описание / Примечание</h3>
+          <YTextarea
+            class="initial editor__specification-textarea"
+            placeholder="Введите описание / примечание"
+            maxlength="250"
+            v-model.trim="state.obj.description"
+          />
+        </section>
+        <section class="editor__specification-media">
+          <h3 class="editor__specification-headings">Медиа файлы</h3>
+          <template v-if="state.obj.documents?.length">
+            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
+            <div class="editor__table-document">
+              <TableDocument
+                :documents="state.obj.documents"
+                :key="state.obj.id"
+                :change-slide="changeSlide"
+                show-all
+                enable-change
+                @unmount="unmountFileModal"
+              />
+            </div>
+          </template>
+
+          <div class="editor__specification-media__dnd">
+            <DragAndDrop
+              title="Прикрепить документ"
+              type-get-file="getfile"
+              @unmount="fileUnmount"
             />
           </div>
-        </template>
-
-        <div class="editor__specification-media__dnd">
-          <DragAndDrop
-            title="Прикрепить документ"
-            type-get-file="getfile"
-            @unmount="fileUnmount"
-          />
-        </div>
-        <YButton
-          @click="addFileModal"
-          class="editor__specification-media__btn"
-          size="small"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
-          </template>
-          Добавить из базы
-        </YButton>
+          <YButton
+            @click="addFileModal"
+            class="editor__specification-media__btn"
+            size="small"
+          >
+            <template v-slot:left-icon>
+              <YIcon width="16" height="16" name="plus" />
+            </template>
+            Добавить из базы
+          </YButton>
+        </section>
       </div>
-    </section>
+
+
+    </div>
     <ButtonSaveAndCancel
       @save="save"
       exit-path="/basedetals"
@@ -321,12 +324,13 @@ const state = reactive({
     },
     {
       text: 'Принадлежность',
-      isDisabled: props.action != ActionsEnum.update,
-      clickFn: () => openAccessoryDialog()
+      isDisabled: props.action !== ActionsEnum.update,
+      clickFn: () => openAccessoryDialog(),
+      isHide: props.is === ActionObjectTypes.product
     },
     {
       text: 'История изменений',
-      isDisabled: props.action != ActionsEnum.update,
+      isDisabled: props.action !== ActionsEnum.update,
       clickFn: () => openHistoryChanges()
     },
     {
@@ -616,10 +620,6 @@ onMounted(async () => {
 }
 
 .editor__specification {
-  display: grid;
-  grid-template-columns: 1fr 1fr 0.936fr;
-  gap: 20px;
-
   & > div {
     min-height: 60vh;
     padding-bottom: 10vh;
@@ -632,14 +632,6 @@ onMounted(async () => {
   font-size: 18px;
 }
 
-.editor__specification-media {
-  display: grid;
-  align-content: start;
-  padding: 15px;
-  gap: 10px;
-  background: var(--white);
-}
-
 .editor__specification-media__btn {
   justify-self: end;
 }
@@ -650,11 +642,50 @@ onMounted(async () => {
   border-radius: 5px;
 }
 
-.editor__left {
+.editor__layout {
   display: grid;
-  grid-template-columns: 1fr 1fr 0.936fr;
-  column-gap: 20px;
-  min-height: 15vh;
+  align-items: start;
+  grid-template-columns: 2fr 0.922fr;
+  gap: 20px;
+  margin-bottom: 100px;
+
+  & .editor__left{
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+
+    & .editor__information-inputs {
+      display: grid;
+      gap: 12px;
+
+      & span{
+        height: 18px;
+      }
+    }
+  }
+
+  & .editor__right {
+    .editor__description {
+      .editor__specification-textarea {
+        height: 137px;
+        margin-top: 10px;
+        & :deep(.input-yui-kit__input) {
+          border: inherit;
+          border-radius: 0;
+          height: 100%;
+        }
+      }
+    }
+
+    .editor__specification-media {
+      margin-top: 20px;
+      display: grid;
+      align-content: start;
+      padding: 15px;
+      gap: 10px;
+      background: var(--white);
+    }
+  }
 }
 
 .editor__information {
@@ -669,7 +700,6 @@ onMounted(async () => {
   display: flex;
   align-items: end;
   gap: 20px;
-  flex-wrap: wrap;
 }
 
 .editor__information-btns {
@@ -700,7 +730,7 @@ onMounted(async () => {
   grid-auto-flow: column;
   align-items: center;
   gap: 5px;
-  height: 44px;
+  height: 40px;
 }
 
 .editor__information-attention__label {
@@ -710,31 +740,9 @@ onMounted(async () => {
   font-weight: normal;
 }
 
-.editor__information-inputs {
-  display: grid;
-  gap: 12px;
-}
-
 :deep(.specification-dialog__card) {
   width: 220px;
   margin-right: 0;
-}
-
-.editor__information-description {
-  .editor__specification-headings {
-    align-self: center;
-    margin-bottom: 4px;
-  }
-
-  .editor__specification-textarea {
-    height: 137px;
-    margin-top: 6px;
-    & :deep(.input-yui-kit__input) {
-      border: inherit;
-      border-radius: 0;
-      height: 100%;
-    }
-  }
 }
 
 .editor__information-responsible {
@@ -761,10 +769,6 @@ onMounted(async () => {
   margin-top: 10px;
   margin-bottom: -5px;
   font-size: 18px;
-}
-
-.editor__information-description {
-  display: grid;
 }
 
 .editor__information-accessory {
