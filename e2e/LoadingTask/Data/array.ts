@@ -1,6 +1,11 @@
 import { expect, Page } from '@playwright/test';
-export const descendantsCbed = [];
-export const descendantsDetail = [];
+interface Descendant {
+  designation: string;
+  name: string;
+  quantity: string;
+}
+export const descendantsCbed: Descendant[] = [];
+export const descendantsDetail: Descendant[] = [];
 export const descendants = [];
 export const descendantsOrder = [];
 export const descendantsProduct = [];

@@ -77,7 +77,15 @@ test.describe.serial('Отгрузка задачи', () => {
     await deficitdetailPage.checkDateShipment(descendantsDetail);
   });
 
-  test.only('Проставление отметок деталей', async ({ page }) => {
+  test('Проставление отметок деталей', async ({ page }) => {
+    // Проставляем отметки о выполнении Деталям
+    // Допилить проставление отметок у деталей
+    const warehouseOrderForParts = new WarehouseOrderForParts(page);
+    await warehouseOrderForParts.open();
+    await warehouseOrderForParts.searchDetails(descendantsDetail);
+  });
+
+  test.only('Оприходование деталей на склад', async ({ page }) => {
     // Удалить после реализации
     const loadingtaskPage = new LoadingtaskPage(page);
     await loadingtaskPage.open();
@@ -92,11 +100,17 @@ test.describe.serial('Отгрузка задачи', () => {
       descendantsDetail
     );
 
-    // Проставляем отметки о выполнении Деталям
-    // Допилить проставление отметок у деталей
-    const warehouseOrderForParts = new WarehouseOrderForParts(page);
-    await warehouseOrderForParts.open();
-    await warehouseOrderForParts.searchDetails(descendantsDetail);
+    // Оприходование деталей
+    const arrialAtTheWarehouse = new ArrialAtTheWarehousePage(page);
+    await arrialAtTheWarehouse.open();
+    await arrialAtTheWarehouse.buttonCreateArrialClick();
+    for (const descendant of descendantsDetail) {
+      await arrialAtTheWarehouse.selectAdmissionMetalworking();
+      await arrialAtTheWarehouse.searchNameProductArrayModalWindow(
+        descendant.designation
+      );
+      await arrialAtTheWarehouse.createComing();
+    }
   });
 
   test('Комплектация пустых сборочных единиц', async ({ page }) => {
