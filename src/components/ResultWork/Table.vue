@@ -242,7 +242,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   state.loader = false;
 });

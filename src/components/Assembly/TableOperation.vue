@@ -830,7 +830,7 @@ onBeforeMount(async () => {
   clearPaginationData();
   await usersStore.getAllUsers({
     light: true,
-    checked_caсhе: false,
+    checkedCaсhе: false,
     includeRole: false
   });
   await initialAssembleTypeOperation();

@@ -223,7 +223,7 @@ onMounted(async () => {
   await operationStore.getAllTypeOperations();
   await usersStore.getAllUsers({
     light: true,
-    checked_caсhе: false,
+    checkedCaсhе: false,
     includeRole: true
   });
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
