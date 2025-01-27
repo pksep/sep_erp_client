@@ -113,7 +113,7 @@ onMounted(async () => {
   await productionTaskStore.fetchGetProductionTaskPagination({
     page: 1
   });
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 });
 </script>
