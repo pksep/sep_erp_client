@@ -1,29 +1,35 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Номер заказа</th>
-          <th>Дата заказа</th>
-          <th>Дата отгрузки</th>
+  <div class="tooltiptext" data-testid="ShComplitTooltip-tooltiptext-container">
+    <table data-testid="ShComplitTooltip-table">
+      <thead data-testid="ShComplitTooltip-thead">
+        <tr data-testid="ShComplitTooltip-thead-row">
+          <th data-testid="ShComplitTooltip-thead-row-number-order">
+            Номер заказа
+          </th>
+          <th data-testid="ShComplitTooltip-thead-row-date-order">
+            Дата заказа
+          </th>
+          <th data-testid="ShComplitTooltip-thead-row-date-shipments-fakt">
+            Дата отгрузки
+          </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="ShComplitTooltip-tbody">
+        <tr class="td-row" data-testid="ShComplitTooltip-tbody-row">
+          <td data-testid="ShComplitTooltip-tbody-row-number-order">
             {{ state.entity.number_order }}
           </td>
-          <td>
+          <td data-testid="ShComplitTooltip-tbody-row-date-order">
             {{ dateToFormat(state.entity.date_order) }}
           </td>
-          <td>
+          <td data-testid="ShComplitTooltip-tbody-row-date-shipments-fakt">
             {{ dateToFormat(state.entity.date_shipments_fakt) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ShComplitTooltip-loader" />
   </div>
 </template>
 <script setup lang="ts">

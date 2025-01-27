@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" data-testid="ModalAddEdit-Container">
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -8,7 +8,11 @@
           <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="state.inputs" />
+              <input
+                type="text"
+                v-model.trim="state.inputs"
+                data-testid="ModalAddEdit-Input-Name"
+              />
             </p>
           </div>
         </div>
@@ -31,6 +35,7 @@
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
               @click="create"
+              data-testid="ModalAddEdit-Button-Save"
             >
               Сохранить
             </button>
@@ -38,6 +43,7 @@
               class="btn-status btn-black"
               v-if="parametrs.type == 'edit'"
               @click="update"
+              data-testid="ModalAddEdit-Button-Save"
             >
               Сохранить
             </button>
@@ -48,6 +54,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddEdit-Button-Cancel"
             >
               Отменить
             </button>

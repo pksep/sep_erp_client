@@ -1,40 +1,68 @@
 <template>
-  <table class="table-base-detal">
-    <thead>
-      <tr>
-        <th colspan="2" style="font-size: 12px">
+  <table class="table-base-detal" data-testid="TableInstument-table">
+    <thead data-testid="TableInstument-thead">
+      <tr data-testid="TableInstument-thead-row-count">
+        <th
+          data-testid="TableInstument-thead-count"
+          colspan="2"
+          style="font-size: 12px"
+        >
           Кол-во: {{ state.allInstruments.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="2" scope="col">Инструмент</th>
+    <tbody class="fixed_table_10" data-testid="TableInstument-tbody-header">
+      <tr data-testid="TableInstument-tbody-header-title">
+        <th
+          data-testid="TableInstument-tbody-header-title-text"
+          colspan="2"
+          scope="col"
+        >
+          Инструмент
+        </th>
       </tr>
-      <tr>
-        <th>Тип</th>
-        <th>Наименование</th>
+      <tr data-testid="TableInstument-tbody-header-columns">
+        <th data-testid="TableInstument-tbody-header-type">Тип</th>
+        <th data-testid="TableInstument-tbody-header-name">Наименование</th>
       </tr>
-      <tr>
-        <td colspan="2">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
+      <tr data-testid="TableInstument-tbody-header-search">
+        <td data-testid="TableInstument-tbody-header-search-input" colspan="2">
+          <Search
+            data-testid="TableInstument-tbody-header-search-component"
+            :placeholder="'Поиск по Наименованию'"
+            @unmount="keySearch"
+          />
         </td>
       </tr>
     </tbody>
-    <tbody>
+    <tbody data-testid="TableInstument-tbody-data">
       <tr
+        data-testid="TableInstument-tbody-data-row"
         v-for="instr in state.allInstruments"
         :key="instr"
         class="td-row"
         @click="e => setObject(instr, (e.target as HTMLElement).parentElement)"
       >
-        <td v-if="instr?.instrumentType?.instance_type == 1">Инструмент</td>
-        <td v-else-if="instr?.instrumentType?.instance_type == 2">Оснастка</td>
-        <td v-else-if="instr?.instrumentType?.instance_type == 3">
+        <td
+          data-testid="TableInstument-tbody-data-type"
+          v-if="instr?.instrumentType?.instance_type == 1"
+        >
+          Инструмент
+        </td>
+        <td
+          data-testid="TableInstument-tbody-data-type"
+          v-else-if="instr?.instrumentType?.instance_type == 2"
+        >
+          Оснастка
+        </td>
+        <td
+          data-testid="TableInstument-tbody-data-type"
+          v-else-if="instr?.instrumentType?.instance_type == 3"
+        >
           Мерительный инструмент
         </td>
-        <td v-else>-</td>
-        <td>{{ instr.name }}</td>
+        <td data-testid="TableInstument-tbody-data-type" v-else>-</td>
+        <td data-testid="TableInstument-tbody-data-name">{{ instr.name }}</td>
       </tr>
     </tbody>
   </table>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="main">
+    <div class="main" data-testid="ShipmentsListTable-main">
       <div class="main_container" :style="`width: ${props.width};`">
         <table>
           <thead>
@@ -10,6 +10,7 @@
                 class="hide_td"
                 @click="state.show_is = !state.show_is"
                 style="width: 162px; height: 20px"
+                data-testid="ShipmentsListTable-showTasksButton"
               >
                 {{ state.show_is ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
               </th>
@@ -17,6 +18,7 @@
                 @click="cleanSelectedShipments"
                 class="hide_td"
                 style="width: 162px; height: 20px"
+                data-testid="ShipmentsListTable-resetFiltersButton"
               >
                 Сбросить все фильтры
               </th>
@@ -28,7 +30,10 @@
           class="scroll_right shipment_container"
           v-if="state.show_is"
         >
-          <MiniLoader v-if="state.loader" />
+          <MiniLoader
+            v-if="state.loader"
+            data-testid="ShipmentsListTable-loader"
+          />
           <table v-else>
             <tbody>
               <tr>
@@ -44,6 +49,7 @@
                   <Search
                     :placeholder="'Поиск по Номеру заказа'"
                     @unmount="keySearch"
+                    data-testid="ShipmentsListTable-searchInput"
                   />
                 </th>
               </tr>
@@ -56,8 +62,9 @@
                 :key="order.number_order"
                 class="tooltip"
                 @mouseleave="mouseLeave"
+                data-testid="ShipmentsListTable-orderRow"
               >
-                <td>
+                <td data-testid="ShipmentsListTable-orderCheckbox">
                   <div
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -65,6 +72,7 @@
                     <p
                       class="checkbox_block"
                       @click="e => toSetOrders(order, e.target)"
+                      data-testid="ShipmentsListTable-orderCheckboxBlock"
                     ></p>
                   </div>
                 </td>
@@ -72,19 +80,36 @@
                   @mouseover="tooltipInfo(order)"
                   @click="openShipments(order.id)"
                   class="td-row"
+                  data-testid="ShipmentsListTable-orderNumber"
                 >
                   {{ order.number_order }}
                 </td>
-                <td @click="openShipments(order.id)" class="td-row">
+                <td
+                  @click="openShipments(order.id)"
+                  class="td-row"
+                  data-testid="ShipmentsListTable-orderUrgencyDate"
+                >
                   {{ dateToFormat(order.date_by_urgency) }}
                 </td>
-                <td @click="openShipments(order.id)" class="td-row">
+                <td
+                  @click="openShipments(order.id)"
+                  class="td-row"
+                  data-testid="ShipmentsListTable-orderPlanDate"
+                >
                   {{ dateToFormat(order.date_shipments) }}
                 </td>
-                <td v-if="props.showProductName">
+                <td
+                  v-if="props.showProductName"
+                  data-testid="ShipmentsListTable-orderProductName"
+                >
                   {{ order?.product?.name }}
                 </td>
-                <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
+                <td
+                  v-if="props.showBuyerName"
+                  data-testid="ShipmentsListTable-orderBuyerName"
+                >
+                  {{ order?.buyer?.name }}
+                </td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
                 <td colspan="3" class="center">
@@ -98,8 +123,9 @@
                   : []"
                 :key="work.id"
                 @click="openScladShipments(work)"
+                data-testid="ShipmentsListTable-stockOrderRow"
               >
-                <td>
+                <td data-testid="ShipmentsListTable-stockOrderCheckbox">
                   <div
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -107,12 +133,28 @@
                     <p
                       class="checkbox_block"
                       @click.stop="e => toSetWorks(work, e.target)"
+                      data-testid="ShipmentsListTable-stockOrderCheckboxBlock"
                     ></p>
                   </div>
                 </td>
-                <td class="td-row">{{ work.number_order }}</td>
-                <td class="td-row">{{ '-' }}</td>
-                <td class="td-row">{{ '-' }}</td>
+                <td
+                  class="td-row"
+                  data-testid="ShipmentsListTable-stockOrderNumber"
+                >
+                  {{ work.number_order }}
+                </td>
+                <td
+                  class="td-row"
+                  data-testid="ShipmentsListTable-stockOrderUrgencyDate"
+                >
+                  {{ '-' }}
+                </td>
+                <td
+                  class="td-row"
+                  data-testid="ShipmentsListTable-stockOrderPlanDate"
+                >
+                  {{ '-' }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -141,18 +183,24 @@
       v-if="state.ship_id"
       :id_shipments="state.ship_id"
       @unmount_shpment="unmount_shpment"
+      data-testid="ShipmentsListTable-modalShipments"
     />
     <ModalWorker
       :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
+      data-testid="ShipmentsListTable-modalWorker"
     />
     <div
       class="container__out-btn-control"
       v-if="props.musiltiselect && state.multiSelectShipments.length"
     >
       <div class="btn-control out-btn-control wh_20p">
-        <button class="btn-status btn-black" @click="sendEmitMultiselect">
+        <button
+          class="btn-status btn-black"
+          @click="sendEmitMultiselect"
+          data-testid="ShipmentsListTable-applySelectedButton"
+        >
           Применить выбранные
         </button>
       </div>

@@ -1,15 +1,19 @@
 <template>
-    <div class="main" v-if="state.messages.length" data-testid="InformFolder-InformFolder-root">
-      <div v-for="(msg, inx) of state.messages" :key="inx">
-        <div class="message-folder-block" :class="getMessageType(msg.type)">
-          <div>
-            <span class="message-block-title">{{ msg.title }}</span>
-            <div @click="destroyInformFolder(msg.id)">
-              <unicon name="times" fill="black" width="25px" />
-            </div>
+  <div
+    class="main"
+    v-if="state.messages.length"
+    data-testid="InformFolder-InformFolder-root"
+  >
+    <div v-for="(msg, inx) of state.messages" :key="inx">
+      <div class="message-folder-block" :class="getMessageType(msg.type)">
+        <div>
+          <span class="message-block-title">{{ msg.title }}</span>
+          <div @click="destroyInformFolder(msg.id)">
+            <unicon name="times" fill="black" width="25px" />
           </div>
-          <p v-html="msg.message"></p>
         </div>
+        <p v-html="msg.message"></p>
+      </div>
     </div>
   </div>
 </template>

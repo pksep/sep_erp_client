@@ -1,15 +1,27 @@
 <template>
   <div class="select_type_coming" v-if="!state.tc">
-    <div class="type-operation" @click="state.tc = 'Поставщики'">
+    <div
+      class="type-operation"
+      @click="state.tc = 'Поставщики'"
+      data-testid="SelectTypeObject-Operation-Поставщики"
+    >
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
       Поставщик
     </div>
     <div>
-      <div class="type-operation" @click="state.tc = 'Детали'">
+      <div
+        class="type-operation"
+        @click="state.tc = 'Детали'"
+        data-testid="SelectTypeObject-Operation-Детали"
+      >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
         Детали
       </div>
-      <div class="type-operation" @click="state.tc = 'Сборки'">
+      <div
+        class="type-operation"
+        @click="state.tc = 'Сборки'"
+        data-testid="SelectTypeObject-Operation-Сборки"
+      >
         <img
           src="@/assets/icons/AssemblyUnitsBase.png"
           alt=""
@@ -17,7 +29,11 @@
         />
         Сборка
       </div>
-      <div class="type-operation" @click="state.tc = 'Изделии'">
+      <div
+        class="type-operation"
+        @click="state.tc = 'Изделии'"
+        data-testid="SelectTypeObject-Operation-Изделии"
+      >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
         Изделии
       </div>

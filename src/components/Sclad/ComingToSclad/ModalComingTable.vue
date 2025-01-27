@@ -1,31 +1,52 @@
 <template>
-  <div v-if="state.typeComing !== WaybilTypeComingEnums.provider">
+  <div
+    v-if="state.typeComing !== WaybilTypeComingEnums.provider"
+    data-testid="ModalComingTable-Container-TypeComing"
+  >
     <div>
-      <div @scroll="callPagination" class="table-scroll">
-        <table>
-          <tbody class="fixed_table">
-            <tr>
-              <th style="cursor: pointer" @click="allItemsAdd()">
+      <div
+        @scroll="callPagination"
+        class="table-scroll"
+        data-testid="ModalComingTable-TableScroll"
+      >
+        <table data-testid="ModalComingTable-Table">
+          <tbody class="fixed_table" data-testid="ModalComingTable-FixedTable">
+            <tr data-testid="ModalComingTable-HeaderRow">
+              <th
+                style="cursor: pointer"
+                @click="allItemsAdd()"
+                data-testid="ModalComingTable-Header-AllItemsAdd"
+              >
                 <unicon name="check" fill="royalblue" width="20" />
               </th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Заказано/Сделано/Осталось</th>
-              <th>Тип</th>
-              <th>Кол-во/План приход</th>
-              <th>
+              <th data-testid="ModalComingTable-Header-Designation">
+                Обозначение
+              </th>
+              <th data-testid="ModalComingTable-Header-Name">Наименование</th>
+              <th data-testid="ModalComingTable-Header-OrderMadeLeft">
+                Заказано/Сделано/Осталось
+              </th>
+              <th data-testid="ModalComingTable-Header-Type">Тип</th>
+              <th data-testid="ModalComingTable-Header-QuantityPlan">
+                Кол-во/План приход
+              </th>
+              <th data-testid="ModalComingTable-Header-MaxAvailable">
                 {{
                   props.typeComing === WaybilTypeComingEnums.cbed
                     ? 'Макс. доступное к оприходыванию'
                     : 'Макс. доступное по отметкам'
                 }}
               </th>
-              <th>Заказы</th>
-              <th>Процент готовности</th>
-              <th>План. дата прихода</th>
+              <th data-testid="ModalComingTable-Header-Orders">Заказы</th>
+              <th data-testid="ModalComingTable-Header-ReadinessPercentage">
+                Процент готовности
+              </th>
+              <th data-testid="ModalComingTable-Header-PlannedArrivalDate">
+                План. дата прихода
+              </th>
             </tr>
-            <tr id="search">
-              <th colspan="10">
+            <tr id="search" data-testid="ModalComingTable-SearchRow">
+              <th colspan="10" data-testid="ModalComingTable-SearchInput">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount="keySearch"
@@ -38,10 +59,12 @@
               v-for="(prod, inx) of props.items"
               :key="prod"
               :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
+              data-testid="ModalComingTable-ProductRow"
             >
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                data-testid="ModalComingTable-Product-Checkbox"
               >
                 <p
                   class="checkbox_block"
@@ -50,22 +73,30 @@
                       returnEntity(prod);
                     }
                   "
+                  data-testid="ModalComingTable-Product-CheckboxBlock"
                 ></p>
               </td>
-              <td>
+              <td data-testid="ModalComingTable-Product-Designation">
                 {{ prod.designation || '-' }}
               </td>
               <!-- Обозначение -->
-              <td class="td-row" @click="showInformIzdel(prod, prod.type)">
+              <td
+                class="td-row"
+                @click="showInformIzdel(prod, prod.type)"
+                data-testid="ModalComingTable-Product-Name"
+              >
                 {{ prod.name || '-' }}
               </td>
-              <td class="center">
+              <td
+                class="center"
+                data-testid="ModalComingTable-Product-OrderMadeLeft"
+              >
                 {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
                 {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
 
-              <td class="center">
+              <td class="center" data-testid="ModalComingTable-Product-Type">
                 {{
                   prod.type == PositionItemType.cbed
                     ? 'СБ'
@@ -76,7 +107,7 @@
                         : '-'
                 }}
               </td>
-              <td>
+              <td data-testid="ModalComingTable-Product-QuantityInput">
                 <input
                   type="number"
                   @input="e => editKol(e, inx, prod.maxCreateKol)"
@@ -85,9 +116,17 @@
                 />
               </td>
               <!-- Кол-во/План приход -->
-              <td class="center">{{ prod.maxCreateKol }}</td>
+              <td
+                class="center"
+                data-testid="ModalComingTable-Product-MaxAvailable"
+              >
+                {{ prod.maxCreateKol }}
+              </td>
               <!-- Макс. Доступное по отметкам -->
-              <td class="center">
+              <td
+                class="center"
+                data-testid="ModalComingTable-Product-OrdersLink"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(prod)"
@@ -105,11 +144,17 @@
                     precentWorksAsOperation(prod)
                   ) + ' center'
                 "
+                data-testid="ModalComingTable-Product-ReadinessPercentage"
               >
                 {{ precentWorksAsOperation(prod) }}%
               </td>
               <!-- процент готовности -->
-              <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+              <td
+                class="center"
+                data-testid="ModalComingTable-Product-PlannedArrivalDate"
+              >
+                {{ compareShipmentWorkingDate(prod) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -119,28 +164,33 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      data-testid="ModalComingTable-ModalDetal"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      data-testid="ModalComingTable-ModalCbed"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      data-testid="ModalComingTable-ModalProduct"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
+      data-testid="ModalComingTable-ModalShipmentsToIzed"
     />
 
     <Loader
       v-if="state.loader"
       :key="state.description_loader"
       :description="state.description_loader"
+      data-testid="ModalComingTable-Loader"
     />
   </div>
 </template>

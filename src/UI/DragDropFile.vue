@@ -1,33 +1,33 @@
 <template>
-    <div
-data-testid="DragDropFile-DragDropFile-root"
-      class="pointer-files-to-add"
-      @dragover="dragover"
-      @dragleave="dragleave"
-      @drop="drop"
+  <div
+    data-testid="DragDropFile-DragDropFile-root"
+    class="pointer-files-to-add"
+    @dragover="dragover"
+    @dragleave="dragleave"
+    @drop="drop"
+  >
+    <label for="docsFileSelected"
+      >Перенесите сюда файлы или кликните для добавления с вашего
+      компьютера.</label
     >
-      <label for="docsFileSelected"
-        >Перенесите сюда файлы или кликните для добавления с вашего
-        компьютера.</label
-      >
-      <input
-        id="docsFileSelected"
-        @change="e => addDock()"
-        type="file"
-        style="display: none"
-        required
-        :multiple="!props.is_one"
-        ref="fileRef"
-      />
-    </div>
-    <ModalAddFile
-      :parametrs="state.docFiles"
-      v-if="state.keyWhenModalGenerate"
-      @unmount="unmount"
-      :return_files="'push'"
-      :typeGetFile="props.typeGetFile"
-      :key="state.keyWhenModalGenerate"
+    <input
+      id="docsFileSelected"
+      @change="e => addDock()"
+      type="file"
+      style="display: none"
+      required
+      :multiple="!props.is_one"
+      ref="fileRef"
     />
+  </div>
+  <ModalAddFile
+    :parametrs="state.docFiles"
+    v-if="state.keyWhenModalGenerate"
+    @unmount="unmount"
+    :return_files="'push'"
+    :typeGetFile="props.typeGetFile"
+    :key="state.keyWhenModalGenerate"
+  />
 </template>
 
 <script setup lang="ts">

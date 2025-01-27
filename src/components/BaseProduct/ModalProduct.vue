@@ -1,39 +1,66 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div class="right_info_block" v-if="state.selectedProduct">
-          <h3>Краткая Информация о Изделии</h3>
-          <div class="block" v-if="state.selectedProduct">
-            <p>
+  <div
+    class="right-menu-modal informat"
+    data-testid="ModalProduct-RightMenuModal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalProduct-LeftOverlay"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalProduct-RightContent">
+      <div :style="hiddens" data-testid="ModalProduct-Hiddens">
+        <div
+          class="right_info_block"
+          v-if="state.selectedProduct"
+          data-testid="ModalProduct-RightInfoBlock"
+        >
+          <h3 data-testid="ModalProduct-ShortInfoTitle">
+            Краткая Информация о Изделии
+          </h3>
+          <div
+            class="block"
+            v-if="state.selectedProduct"
+            data-testid="ModalProduct-InfoBlock"
+          >
+            <p data-testid="ModalProduct-ProductName">
               <strong class="title_span">Наименование: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.selectedProduct.name
-              }}</span>
+              ><span
+                npo-copy
+                npo-copy-content
+                data-testid="ModalProduct-ProductNameSpan"
+                >{{ state.selectedProduct.name }}</span
+              >
             </p>
-            <p>
+            <p data-testid="ModalProduct-Article">
               <strong class="title_span">Артикул: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.selectedProduct.articl
-              }}</span>
+              ><span
+                npo-copy
+                npo-copy-content
+                data-testid="ModalProduct-ArticleSpan"
+                >{{ state.selectedProduct.articl }}</span
+              >
             </p>
             <MediaSlider
               :width="'width: 93%;'"
               v-if="state.selectedProduct.documents.length"
               :data="state.selectedProduct.documents"
               :key="state.selectedProduct.documents"
+              data-testid="ModalProduct-MediaSlider"
             />
             <button
               style="width: 98%"
               v-if="state.selectedProduct"
               @click="openInNewTabHandle"
               class="btn"
+              data-testid="ModalProduct-FullInfoButton"
             >
               Полная информация
             </button>
-            <div>
-              <h3>Спецификация Изделия</h3>
+            <div data-testid="ModalProduct-SpecificationBlock">
+              <h3 data-testid="ModalProduct-SpecificationTitle">
+                Спецификация Изделия
+              </h3>
               <TableSpetification
                 :key="state.selectedProduct.id"
                 :listCbed="state.listCbed"
@@ -42,33 +69,59 @@
                 :materialList="state.materialList"
                 :izd="state.selectedProduct"
                 :type_izd="'izd'"
+                data-testid="ModalProduct-TableSpetification"
               />
             </div>
-            <div>
-              <h3>Характеристики</h3>
-              <div>
+            <div data-testid="ModalProduct-CharacteristicsBlock">
+              <h3 data-testid="ModalProduct-CharacteristicsTitle">
+                Характеристики
+              </h3>
+              <div data-testid="ModalProduct-CharacteristicsList">
                 <p
                   v-for="har in state.selectedProduct.characteristic"
                   :key="har"
+                  data-testid="ModalProduct-CharacteristicItem"
                 >
-                  <span npo-copy>{{ har?.name }}({{ har?.ez }}): </span>
-                  <span style="font-weight: bold">{{ har?.znach }} </span>
+                  <span npo-copy data-testid="ModalProduct-CharacteristicName"
+                    >{{ har?.name }}({{ har?.ez }}):
+                  </span>
+                  <span
+                    style="font-weight: bold"
+                    data-testid="ModalProduct-CharacteristicValue"
+                    >{{ har?.znach }}
+                  </span>
                 </p>
               </div>
             </div>
-            <div v-if="state.selectedProduct.parametrs">
-              <h3>Параметры</h3>
-              <p v-for="par in state.selectedProduct.parametrs" :key="par">
-                <span npo-copy>{{ par?.name }}({{ par?.ez }}): </span>
-                <span style="font-weight: bold">{{ par?.znach }} </span>
+            <div
+              v-if="state.selectedProduct.parametrs"
+              data-testid="ModalProduct-ParametersBlock"
+            >
+              <h3 data-testid="ModalProduct-ParametersTitle">Параметры</h3>
+              <p
+                v-for="par in state.selectedProduct.parametrs"
+                :key="par"
+                data-testid="ModalProduct-ParameterItem"
+              >
+                <span npo-copy data-testid="ModalProduct-ParameterName"
+                  >{{ par?.name }}({{ par?.ez }}):
+                </span>
+                <span
+                  style="font-weight: bold"
+                  data-testid="ModalProduct-ParameterValue"
+                  >{{ par?.znach }}
+                </span>
               </p>
             </div>
-            <div>
-              <h3>Описание / Примечание</h3>
+            <div data-testid="ModalProduct-DescriptionBlock">
+              <h3 data-testid="ModalProduct-DescriptionTitle">
+                Описание / Примечание
+              </h3>
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 :value="state.selectedProduct.description"
+                data-testid="ModalProduct-DescriptionTextarea"
               >
               </textarea>
             </div>
@@ -77,15 +130,20 @@
               :title="'Документы'"
               :documents="state.selectedProduct.documents"
               :key="state.selectedProduct.id"
+              data-testid="ModalProduct-TableDocument"
             />
 
             <h3
               class="link_h3"
               @click="showTechProcess"
               v-if="state.selectedProduct?.techProcesses"
+              data-testid="ModalProduct-TechProcessLink"
             >
               Технологический процес
-              <span style="font-size: 12px">
+              <span
+                style="font-size: 12px"
+                data-testid="ModalProduct-TechProcessOperationsCount"
+              >
                 ({{
                   state.selectedProduct?.techProcesses?.operations?.length
                     ? state.selectedProduct.techProcesses.operations.length
@@ -94,10 +152,21 @@
                 операции)</span
               >
             </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
+            <h3
+              v-else
+              class="link_h3"
+              @click="createTechProcess"
+              data-testid="ModalProduct-AddTechProcessLink"
+            >
               Добавить технологический процесс
             </h3>
-            <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
+            <h3
+              class="link_h3"
+              @click="showModalNode"
+              data-testid="ModalProduct-BelongingLink"
+            >
+              Принадлежность
+            </h3>
             <NodeParent
               v-if="state.selectedProduct && state.show_node_modal"
               :izd="state.selectedProduct"
@@ -106,6 +175,7 @@
               :no_show_cb="'true'"
               :css="'full'"
               :title="' '"
+              data-testid="ModalProduct-NodeParent"
             />
           </div>
         </div>
@@ -120,6 +190,7 @@
     :documents="state.selectedProduct.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.selectedProduct?.techProcesses?.id"
+    data-testid="ModalProduct-ModalTechProcess"
   />
 </template>
 <script setup lang="ts">

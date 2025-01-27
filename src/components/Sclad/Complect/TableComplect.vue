@@ -16,7 +16,7 @@
     >
       <table>
         <thead>
-          <tr class="fixed_table_85">
+          <tr class="fixed_table_85" data-testid="TableComplect-Header">
             <th>№</th>
             <th>Изображение</th>
             <th>Обозначение</th>

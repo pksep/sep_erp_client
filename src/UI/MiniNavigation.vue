@@ -1,26 +1,26 @@
 <template>
-    <div data-testid="MiniNavigation-MiniNavigation-root" ref="miniNavRefs">
-      <div :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'">
-        <span
-          class="td-row"
-          @click="e => clcikSpan(1, e.target)"
-          v-if="props.default_item"
-          ref="oneRefs"
-          >Все</span
-        >
-        <span
-          class="td-row"
-          v-for="(dat, inx) of props.arrData"
-          :key="dat"
-          :class="
-            !props.default_item && inx === (props?.defaultIndex || 0)
-              ? 'td-row td-row-all'
-              : ''
-          "
-          @click="e => clcikSpan(inx + 2, e.target)"
-          >{{ dat }}</span
-        >
-      </div>
+  <div data-testid="MiniNavigation-MiniNavigation-root" ref="miniNavRefs">
+    <div :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'">
+      <span
+        class="td-row"
+        @click="e => clcikSpan(1, e.target)"
+        v-if="props.default_item"
+        ref="oneRefs"
+        >Все</span
+      >
+      <span
+        class="td-row"
+        v-for="(dat, inx) of props.arrData"
+        :key="dat"
+        :class="
+          !props.default_item && inx === (props?.defaultIndex || 0)
+            ? 'td-row td-row-all'
+            : ''
+        "
+        @click="e => clcikSpan(inx + 2, e.target)"
+        >{{ dat }}</span
+      >
+    </div>
   </div>
 </template>
 

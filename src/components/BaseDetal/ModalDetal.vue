@@ -1,22 +1,41 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div class="right_info_block" v-if="!isEmptyF(state.getOneSelectDetal)">
-          <h3>Краткая Информация о детали</h3>
-          <div class="block">
-            <p>
+  <div
+    class="right-menu-modal informat"
+    data-testid="ModalDetal-right-menu-modal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalDetal-destroyModalLeft"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalDetal-destroyModalRight">
+      <div :style="hiddens" data-testid="ModalDetal-hiddens">
+        <div
+          class="right_info_block"
+          v-if="!isEmptyF(state.getOneSelectDetal)"
+          data-testid="ModalDetal-right_info_block"
+        >
+          <h3 data-testid="ModalDetal-h3-Краткая-Информация-о-детали">
+            Краткая Информация о детали
+          </h3>
+          <div class="block" data-testid="ModalDetal-block">
+            <p data-testid="ModalDetal-p-Наименование">
               <strong class="title_span">Наименование: </strong
-              ><span npo-copy npo-copy-content>{{
-                state.getOneSelectDetal.name
-              }}</span>
+              ><span
+                npo-copy
+                npo-copy-content
+                data-testid="ModalDetal-span-Наименование"
+                >{{ state.getOneSelectDetal.name }}</span
+              >
             </p>
-            <p>
+            <p data-testid="ModalDetal-p-Обозначение">
               <strong class="title_span">Обозначение: </strong
-              ><span npo-copy-content npo-copy>{{
-                state.getOneSelectDetal.designation
-              }}</span>
+              ><span
+                npo-copy-content
+                npo-copy
+                data-testid="ModalDetal-span-Обозначение"
+                >{{ state.getOneSelectDetal.designation }}</span
+              >
             </p>
             <MediaSlider
               :width="'width: 93%;'"
@@ -26,13 +45,15 @@
               "
               :data="state.getOneSelectDetal.documents"
               :key="state.getOneSelectDetal.documents"
+              data-testid="ModalDetal-MediaSlider"
             />
-            <div class="btn-control">
+            <div class="btn-control" data-testid="ModalDetal-btn-control">
               <button
                 style="width: 98%"
                 v-if="state.getOneSelectDetal"
                 @click="openInNewTabHandle"
                 class="btn bold"
+                data-testid="ModalDetal-btn-Полная-информация"
               >
                 Полная информация
               </button>
@@ -42,47 +63,67 @@
                 class="link_img"
                 style="width: 50px; margin-top: 15px"
                 @click="open3dGNodes"
+                data-testid="ModalDetal-unicon-share-alt"
               />
             </div>
             <div>
-              <h3>Характеристики</h3>
-              <p>
+              <h3 data-testid="ModalDetal-h3-Характеристики">Характеристики</h3>
+              <p data-testid="ModalDetal-p-Масса">
                 <span>Масса(кг):</span>
-                <span class="bold">{{
+                <span class="bold" data-testid="ModalDetal-span-Масса">{{
                   state.getOneSelectDetal.characteristic[0].znach
                 }}</span>
               </p>
-              <p>
+              <p data-testid="ModalDetal-p-Материал">
                 <span>Материал:</span>
-                <span class="bold" npo-copy>{{
-                  state.mat_zag ? state.mat_zag.name : ''
-                }}</span>
+                <span
+                  class="bold"
+                  npo-copy
+                  data-testid="ModalDetal-span-Материал"
+                  >{{ state.mat_zag ? state.mat_zag.name : '' }}</span
+                >
               </p>
-              <p>
+              <p data-testid="ModalDetal-p-Масса-заготовки">
                 <span>Масса заготовки(кг):</span>
-                <span class="bold">{{ state.getCharacteristics.mass }}</span>
+                <span
+                  class="bold"
+                  data-testid="ModalDetal-span-Масса-заготовки"
+                  >{{ state.getCharacteristics.mass }}</span
+                >
               </p>
-              <p>
+              <p data-testid="ModalDetal-p-Характеристики-заготовки">
                 <span>Характеристики заготовки:</span>
-                <TableZag :characteristics="state.getCharacteristics" />
+                <TableZag
+                  :characteristics="state.getCharacteristics"
+                  data-testid="ModalDetal-TableZag"
+                />
               </p>
-              <p>
+              <p data-testid="ModalDetal-p-Норма-времени-изготовления">
                 <span>Норма времени изготовления общая(н.ч.):</span>
-                <span class="bold">{{ state.generateTime }}</span>
+                <span
+                  class="bold"
+                  data-testid="ModalDetal-span-Норма-времени-изготовления"
+                  >{{ state.generateTime }}</span
+                >
               </p>
             </div>
             <TableDocument
               :title="'Документы'"
               :documents="state.getOneSelectDetal.documents"
               :key="state.getOneSelectDetal.id"
+              data-testid="ModalDetal-TableDocument"
             />
             <h3
               class="link_h3"
               @click="showTechProcess"
               v-if="state.techProcess"
+              data-testid="ModalDetal-h3-Технологический-процес"
             >
               Технологический процес
-              <span style="font-size: 12px">
+              <span
+                style="font-size: 12px"
+                data-testid="ModalDetal-span-Технологический-процес-операции"
+              >
                 ({{
                   state.techProcess?.operations?.length
                     ? state.techProcess.operations.length
@@ -91,18 +132,32 @@
                 операции)</span
               >
             </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
+            <h3
+              v-else
+              class="link_h3"
+              @click="createTechProcess"
+              data-testid="ModalDetal-h3-Добавить-технологический-процес"
+            >
               Добавить технологический процесс
             </h3>
-            <div>
-              <h3>Описание / Примечание</h3>
+            <div data-testid="ModalDetal-div-Описание-Примечание">
+              <h3 data-testid="ModalDetal-h3-Описание-Примечание">
+                Описание / Примечание
+              </h3>
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 :value="state.getOneSelectDetal.description"
+                data-testid="ModalDetal-textarea-Описание-Примечание"
               ></textarea>
             </div>
-            <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
+            <h3
+              class="link_h3"
+              @click="showModalNode"
+              data-testid="ModalDetal-h3-Принадлежность"
+            >
+              Принадлежность
+            </h3>
             <NodeParent
               v-if="state.getOneSelectDetal && state.show_node_modal"
               :izd="state.getOneSelectDetal"
@@ -111,6 +166,7 @@
               :css="'full'"
               :type_izd="IzdType.detal"
               :title="' '"
+              data-testid="ModalDetal-NodeParent"
             />
           </div>
         </div>
@@ -125,14 +181,16 @@
     :documents="state.getOneSelectDetal.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.techProcess?.id"
+    data-testid="ModalDetal-ModalTechProcess"
   />
   <D3Nodes
     :key="state.d3_key"
     :id_object="props.id"
     :type_object="IzdType.detal"
     v-if="state.d3_key"
+    data-testid="ModalDetal-D3Nodes"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>
 <script setup lang="ts">
 /**

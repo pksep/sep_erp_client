@@ -7,6 +7,7 @@
           id=""
           class="select-small"
           v-model="state.selectStatusOperation"
+          data-testid="TableOperationBody-Select-StatusOperation"
         >
           <option v-for="stat of state.statusOperation" :key="stat">
             {{ stat }}
@@ -21,6 +22,7 @@
           :close-on-select="false"
           placeholder="Выбрать исполнителей"
           :searchable="true"
+          data-testid="TableOperationBody-Multiselect-ResponsibleUsers"
         />
       </p>
     </div>
@@ -30,6 +32,7 @@
       @unmount="unmountSelectObject"
       ref="selectObjectRef"
       :is-show-detal="false"
+      data-testid="TableOperationBody-SelectObject-SelectObject"
     />
 
     <div class="body_container">
@@ -40,6 +43,7 @@
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersWork"
           @update_data="clearAllAssembly"
+          data-testid="TableOperationBody-ShipmentList-ShipmentList"
         />
       </div>
 
@@ -53,27 +57,46 @@
           :type_operation_id="props.type_operation_id"
           :name_operaiton="props.name_operaiton"
           :is-assembly="true"
+          data-testid="TableOperationBody-TableOperation-TableOperation"
         />
         <div class="btn-control">
           <button
             class="btn-small"
             v-if="props.setResponsibleUsers"
             @click="emits('unmountResponsibleUsers', state.selectedUsers)"
+            data-testid="TableOperationBody-Button-SelectResponsibleUsers"
           >
             Выбрать исполнителей
           </button>
-          <button class="btn-small" @click="shapeBid" v-if="state.hasAcess">
+          <button
+            class="btn-small"
+            @click="shapeBid"
+            v-if="state.hasAcess"
+            data-testid="TableOperationBody-Button-ShapeBid"
+          >
             Сформировать заявку
           </button>
           <button
             class="btn-small"
             v-if="!state.starting_print"
             @click="selectTablecolum"
+            data-testid="TableOperationBody-Button-SelectTableColumns"
           >
             Выбрать столбцы для печати
           </button>
-          <button class="btn-small" v-else @click="printPage">Печать</button>
-          <button class="btn-small" @click="uploadToExcel">
+          <button
+            class="btn-small"
+            v-else
+            @click="printPage"
+            data-testid="TableOperationBody-Button-Print"
+          >
+            Печать
+          </button>
+          <button
+            class="btn-small"
+            @click="uploadToExcel"
+            data-testid="TableOperationBody-Button-ExportToExcel"
+          >
             Экспорт в EXCEL
           </button>
         </div>

@@ -1,15 +1,28 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
+  <div
+    class="right-menu-modal informat"
+    data-testid="ModalInformation-right-menu-modal-ModalInformation"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalInformation-destroyModalLeft-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalInformation-destroyModalRight-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalInformation-hiddens-hiddens">
         <div
           class="right_info_block"
           v-if="state.equipment && state.equipment.name"
+          data-testid="ModalInformation-right-info-block-right_info_block"
         >
-          <div class="block">
-            <h3>Краткая Информация об оборудовании</h3>
-            <p>
+          <div class="block" data-testid="ModalInformation-block-block">
+            <h3 data-testid="ModalInformation-title-title">
+              Краткая Информация об оборудовании
+            </h3>
+            <p data-testid="ModalInformation-name-name">
               <span class="title_span">Наименование: </span
               ><span npo-copy>{{ state.equipment.name }}</span>
             </p>
@@ -18,6 +31,7 @@
               v-if="state.equipment.documents.length"
               :data="state.equipment.documents"
               :key="state.equipment.documents"
+              data-testid="ModalInformation-media-slider-media-slider"
             />
             <button
               style="width: 98%"
@@ -28,10 +42,11 @@
                 })
               "
               class="btn"
+              data-testid="ModalInformation-button-full-info-button-full-info"
             >
               Полная Информация
             </button>
-            <div>
+            <div data-testid="ModalInformation-description-description">
               <span>Описание / Примечание</span>
               <textarea
                 maxlength="250"
@@ -42,7 +57,10 @@
               >
               </textarea>
             </div>
-            <div v-if="state.equipment.documents.length > 0">
+            <div
+              v-if="state.equipment.documents.length > 0"
+              data-testid="ModalInformation-documents-documents"
+            >
               <h3>Документы</h3>
               <table style="width: 100%">
                 <thead>
@@ -74,6 +92,7 @@
               @click="providershow"
               v-if="!state.equipment.providers.length"
               style="cursor: pointer"
+              data-testid="ModalInformation-providers-providers"
             >
               Поставищики {{ state.equipment.providers.length }}
             </h3>
@@ -81,6 +100,7 @@
               :allProvider="state.equipment.providers"
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
+              data-testid="ModalInformation-modal-provider-modal-provider"
             />
           </div>
         </div>

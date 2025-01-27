@@ -1,26 +1,43 @@
 <template>
-  <div>
-    <div>
-      <div class="block header_block">
+  <div data-testid="ShipmentsTableBlock-root">
+    <div data-testid="ShipmentsTableBlock-header-container">
+      <div
+        class="block header_block"
+        data-testid="ShipmentsTableBlock-header-block"
+      >
         <DatePicterRange
           @unmount_handler="unmount_datepicter_range"
           v-if="state.key_data_pickter"
           :set_ranges="state.range"
+          data-testid="ShipmentsTableBlock-date-picker-range"
         />
-        <strong style="margin-left: 10px">Фильтр по статусу: </strong>
+        <strong
+          style="margin-left: 10px"
+          data-testid="ShipmentsTableBlock-status-filter-label"
+          >Фильтр по статусу:
+        </strong>
         <SortStatus
           :key="state.status_sort_key"
           :status_on="[statusShipment.order, statusShipment.overbue]"
           @unmount="unmount_sort_status"
+          data-testid="ShipmentsTableBlock-sort-status"
         />
-        <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
-        <button class="btn-small" @click="clearAllFilters">
+        <SortBuyer
+          :key="state.sort_buyer_key"
+          @unmount="unmount_sort_buyer"
+          data-testid="ShipmentsTableBlock-sort-buyer"
+        />
+        <button
+          class="btn-small"
+          @click="clearAllFilters"
+          data-testid="ShipmentsTableBlock-clear-filters-button"
+        >
           Сбросить все фильтры
         </button>
       </div>
     </div>
-    <div>
-      <div style="width: 100%">
+    <div data-testid="ShipmentsTableBlock-table-container">
+      <div style="width: 100%" data-testid="ShipmentsTableBlock-table-wrapper">
         <ShipmentsTable
           :is-sclad="props.isSclad"
           :is-show-plus="props.isShowPlus"
@@ -33,11 +50,12 @@
           :buyer_id="state.buyerId"
           @unmount_sh_complit="unmount_sh_complit"
           @unmount="unmount_table_shipments"
+          data-testid="ShipmentsTableBlock-shipments-table"
         />
       </div>
     </div>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ShipmentsTableBlock-loader" />
   </div>
 </template>
 

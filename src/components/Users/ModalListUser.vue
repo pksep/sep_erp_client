@@ -1,15 +1,28 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Выбрать сотрудника</h3>
-        <UserTableList @unmount_user_to_show="setUser" />
+  <div class="right-menu-modal" data-testid="ModalListUser-right-menu-modal">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalListUser-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalListUser-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalListUser-hiddens">
+        <h3 data-testid="ModalListUser-h3-Выбрать-сотрудника">
+          Выбрать сотрудника
+        </h3>
+        <UserTableList
+          @unmount_user_to_show="setUser"
+          data-testid="ModalListUser-UserTableList"
+        />
         <div class="btn-control">
           <button
             class="btn-add btn-small"
             v-if="!props.get_one"
             @click="addUserToList"
+            data-testid="ModalListUser-button-Выбрать-1"
           >
             Выбрать
           </button>
@@ -17,6 +30,7 @@
             class="btn-add btn-small"
             v-if="props.get_one"
             @click="returnOneUser"
+            data-testid="ModalListUser-button-Выбрать-2"
           >
             Выбрать
           </button>
@@ -31,6 +45,7 @@
                   class="delete_span"
                   v-if="state.hasAcess"
                   @click="deleteUser(user)"
+                  data-testid="ModalListUser-button-удалить"
                 >
                   удалить
                 </th>
@@ -52,6 +67,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalListUser-button-Отменить"
             >
               Отменить
             </button>
@@ -59,6 +75,7 @@
               class="btn-status btn-black"
               v-if="state.hasAcess"
               @click="response"
+              data-testid="ModalListUser-button-Сохранить"
             >
               Сохранить
             </button>
@@ -67,7 +84,7 @@
       </div>
     </div>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalListUser-Loader" />
 </template>
 <script setup lang="ts">
 /**

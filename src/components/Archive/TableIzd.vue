@@ -1,23 +1,29 @@
 <template>
-  <table class="table-base-detal">
+  <table class="table-base-detal" data-testid="TableIzd-Table">
     <thead>
       <tr>
-        <th colspan="3" style="font-size: 12px">
+        <th
+          colspan="3"
+          style="font-size: 12px"
+          data-testid="TableIzd-Header-Count"
+        >
           Кол-во: {{ state.allProduct.length }}
         </th>
       </tr>
     </thead>
     <tbody class="fixed_table_10">
       <tr>
-        <th colspan="3" scope="col">Изделие</th>
+        <th colspan="3" scope="col" data-testid="TableIzd-Header-Product">
+          Изделие
+        </th>
       </tr>
       <tr>
-        <th>Обозначение</th>
-        <th>Артикул</th>
-        <th>Наименование</th>
+        <th data-testid="TableIzd-Header-Designation">Обозначение</th>
+        <th data-testid="TableIzd-Header-Articl">Артикул</th>
+        <th data-testid="TableIzd-Header-Name">Наименование</th>
       </tr>
       <tr>
-        <td colspan="3">
+        <td colspan="3" data-testid="TableIzd-Search">
           <Search
             :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
             @unmount="keySearch"
@@ -33,10 +39,13 @@
         @click="
           e => setObject(product, (e.target as HTMLElement).parentElement)
         "
+        data-testid="TableIzd-Row"
       >
-        <td>{{ product.designation }}</td>
-        <td>{{ product.articl }}</td>
-        <td>{{ product.name }}</td>
+        <td data-testid="TableIzd-Row-Designation">
+          {{ product.designation }}
+        </td>
+        <td data-testid="TableIzd-Row-Articl">{{ product.articl }}</td>
+        <td data-testid="TableIzd-Row-Name">{{ product.name }}</td>
       </tr>
     </tbody>
   </table>

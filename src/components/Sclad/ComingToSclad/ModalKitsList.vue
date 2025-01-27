@@ -1,41 +1,85 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Скомплектованные наборы</h3>
+  <div class="right-menu-modal informat" data-testid="ModalKitsList-Container">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalKitsList-LeftClose"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalKitsList-RightContent">
+      <div :style="hiddens" data-testid="ModalKitsList-HiddenContent">
+        <h3 data-testid="ModalKitsList-Title">Скомплектованные наборы</h3>
 
-        <table v-if="state.kits.length" style="width: 100%">
-          <thead class="fixed_table">
-            <tr>
-              <th tyle="cursor: pointer;">
-                <unicon name="check" fill="royalblue" width="20" />
+        <table
+          v-if="state.kits.length"
+          style="width: 100%"
+          data-testid="ModalKitsList-Table"
+        >
+          <thead class="fixed_table" data-testid="ModalKitsList-TableHeader">
+            <tr data-testid="ModalKitsList-TableHeaderRow">
+              <th
+                style="cursor: pointer"
+                data-testid="ModalKitsList-TableHeader-SelectAll"
+              >
+                <unicon
+                  name="check"
+                  fill="royalblue"
+                  width="20"
+                  data-testid="ModalKitsList-TableHeader-SelectAllIcon"
+                />
               </th>
-              <th>№</th>
-              <th>Номер заказа</th>
-              <th>Собрано</th>
-              <th>Оприходовано</th>
-              <th>Сотрудник</th>
-              <th>Кол-во на отгрузку</th>
+              <th data-testid="ModalKitsList-TableHeader-Number">№</th>
+              <th data-testid="ModalKitsList-TableHeader-OrderNumber">
+                Номер заказа
+              </th>
+              <th data-testid="ModalKitsList-TableHeader-Collected">Собрано</th>
+              <th data-testid="ModalKitsList-TableHeader-Received">
+                Оприходовано
+              </th>
+              <th data-testid="ModalKitsList-TableHeader-User">Сотрудник</th>
+              <th data-testid="ModalKitsList-TableHeader-QuantityToShip">
+                Кол-во на отгрузку
+              </th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="(item, inx) in state.kits" :key="inx">
+          <tbody data-testid="ModalKitsList-TableBody">
+            <tr
+              v-for="(item, inx) in state.kits"
+              :key="inx"
+              data-testid="ModalKitsList-TableRow"
+            >
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                data-testid="ModalKitsList-TableRow-Checkbox"
               >
                 <p
                   class="checkbox_block"
                   @click="e => toggleKits(item, e.target)"
+                  data-testid="ModalKitsList-TableRow-CheckboxBlock"
                 ></p>
               </td>
-              <td class="center">{{ inx + 1 }}</td>
-              <td class="center">{{ item.number_order }}</td>
-              <td class="center">{{ item.kolvo_collected }}</td>
-              <td class="center">{{ item.quantity_received }}</td>
-              <td class="center">{{ item.user }}</td>
-              <td class="center">
+              <td class="center" data-testid="ModalKitsList-TableRow-Number">
+                {{ inx + 1 }}
+              </td>
+              <td
+                class="center"
+                data-testid="ModalKitsList-TableRow-OrderNumber"
+              >
+                {{ item.number_order }}
+              </td>
+              <td class="center" data-testid="ModalKitsList-TableRow-Collected">
+                {{ item.kolvo_collected }}
+              </td>
+              <td class="center" data-testid="ModalKitsList-TableRow-Received">
+                {{ item.quantity_received }}
+              </td>
+              <td class="center" data-testid="ModalKitsList-TableRow-User">
+                {{ item.user }}
+              </td>
+              <td
+                class="center"
+                data-testid="ModalKitsList-TableRow-QuantityInput"
+              >
                 {{ item.count_to_received }} из
                 {{ item.kolvo_collected - item.quantity_received }}
                 <br />
@@ -54,30 +98,54 @@
                       );
                     }
                   "
+                  data-testid="ModalKitsList-TableRow-QuantityInputField"
                 />
               </td>
             </tr>
-            <tr>
-              <th colspan="4" style="text-align: start">
+            <tr data-testid="ModalKitsList-TableFooter">
+              <th
+                colspan="4"
+                style="text-align: start"
+                data-testid="ModalKitsList-TableFooter-Total"
+              >
                 Итого: {{ maxSelectReceived() }}
               </th>
-              <th colspan="4" style="text-align: start">
+              <th
+                colspan="4"
+                style="text-align: start"
+                data-testid="ModalKitsList-TableFooter-Left"
+              >
                 Осталось: {{ state.leftByMax }}
               </th>
             </tr>
           </tbody>
         </table>
-        <p v-else>Скомплектованные наборы отсутствуют</p>
-        <div class="btn-control out-btn-control wh_20p">
-          <button class="btn-status" @click="destroyModalF('unmount')">
+        <p v-else data-testid="ModalKitsList-NoKits">
+          Скомплектованные наборы отсутствуют
+        </p>
+        <div
+          class="btn-control out-btn-control wh_20p"
+          data-testid="ModalKitsList-ButtonControl"
+        >
+          <button
+            class="btn-status"
+            @click="destroyModalF('unmount')"
+            data-testid="ModalKitsList-CancelButton"
+          >
             Отменить
           </button>
-          <button class="btn-status btn-black" @click="push">Выбрать</button>
+          <button
+            class="btn-status btn-black"
+            @click="push"
+            data-testid="ModalKitsList-SelectButton"
+          >
+            Выбрать
+          </button>
         </div>
       </div>
     </div>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalKitsList-Loader" />
 </template>
 <script setup lang="ts">
 /**

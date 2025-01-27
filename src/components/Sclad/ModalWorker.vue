@@ -80,10 +80,14 @@
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalWorker-ButtonControl"
+        >
           <div
             class="btn-control out-btn-control wh_20p"
             v-if="props.typeOpen != 'read'"
+            data-testid="ModalWorker-ButtonContainer"
           >
             <button
               class="btn-status"
@@ -92,6 +96,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalWorker-CancelButton"
             >
               Отмена
             </button>
@@ -99,6 +104,7 @@
               v-if="!state.stockOrder?.ban"
               class="btn-status btn-black"
               @click="archeves"
+              data-testid="ModalWorker-ArchiveButton"
             >
               В Архив
             </button>

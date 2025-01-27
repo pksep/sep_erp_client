@@ -1,36 +1,65 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="returmFileSelectList"></div>
-    <div :class="destroyModalRight">
+  <div class="right-menu-modal" data-testid="ModalBaseFiles-right-menu-modal">
+    <div
+      :class="destroyModalLeft"
+      @click="returmFileSelectList"
+      data-testid="ModalBaseFiles-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalBaseFiles-destroyModalRight"
+    >
       <div :style="hiddens">
-        <div class="nav-base-file-page">
-          <div class="left-div-bfp">
-            <h3>База файлов</h3>
+        <div
+          class="nav-base-file-page"
+          data-testid="ModalBaseFiles-nav-base-file-page"
+        >
+          <div class="left-div-bfp" data-testid="ModalBaseFiles-left-div-bfp">
+            <h3 data-testid="ModalBaseFiles-h3-База-файлов">База файлов</h3>
 
             <FileWindow
               @getFilesToClick="getFilesToClick"
               @dbPushFile="dbPushFile"
+              data-testid="ModalBaseFiles-FileWindow"
             />
 
             <div class="btn-control wh_100p" v-if="state.hasAcess">
-              <button class="btn-small btn-add" @click="addFile">
+              <button
+                class="btn-small btn-add"
+                @click="addFile"
+                data-testid="ModalBaseFiles-btn-small-btn-add"
+              >
                 Выбрать
               </button>
             </div>
 
             <!-- File List -->
-            <div class="table_select" v-if="state.modalArrFiles.length > 0">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Выбранное</th>
-                    <th>Действие</th>
+            <div
+              class="table_select"
+              v-if="state.modalArrFiles.length > 0"
+              data-testid="ModalBaseFiles-table_select"
+            >
+              <table data-testid="ModalBaseFiles-table">
+                <thead data-testid="ModalBaseFiles-thead">
+                  <tr data-testid="ModalBaseFiles-tr">
+                    <th data-testid="ModalBaseFiles-th-Выбранное">Выбранное</th>
+                    <th data-testid="ModalBaseFiles-th-Действие">Действие</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr v-for="file of state.modalArrFiles" :key="file">
-                    <td>{{ file.name }}</td>
-                    <td class="delete_span" @click="delFile(file.id)">
+                <tbody data-testid="ModalBaseFiles-tbody">
+                  <tr
+                    v-for="file of state.modalArrFiles"
+                    :key="file"
+                    data-testid="ModalBaseFiles-tr"
+                  >
+                    <td data-testid="ModalBaseFiles-td-file-name">
+                      {{ file.name }}
+                    </td>
+                    <td
+                      class="delete_span"
+                      @click="delFile(file.id)"
+                      data-testid="ModalBaseFiles-td-delete-span"
+                    >
                       удалить
                     </td>
                   </tr>
@@ -44,6 +73,7 @@
                   style="height: 0px"
                   @click="returmFileSelectList"
                   v-if="state.modalArrFiles"
+                  data-testid="ModalBaseFiles-btn-status-btn-black"
                 >
                   Добавить выбранное
                 </button>
@@ -56,6 +86,7 @@
           v-if="state.WhenModalGenerateFileOpenShow"
           @unmount="unmount"
           :key="state.keyWhenModalGenerateFileOpen"
+          data-testid="ModalBaseFiles-ModalOpenFile"
         />
       </div>
     </div>

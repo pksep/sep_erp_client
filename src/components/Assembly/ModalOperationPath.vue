@@ -1,31 +1,68 @@
 <template>
-  <div class="right-menu-modal">
+  <div
+    class="right-menu-modal"
+    data-testid="ModalOperationPath-right-menu-modal"
+  >
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', state.fetchedAssemble)"
+      data-testid="ModalOperationPath-destroyModalLeft"
     ></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Путь сборочной единицы</h3>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalOperationPath-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalOperationPath-hiddens">
+        <h3 data-testid="ModalOperationPath-h3-path">Путь сборочной единицы</h3>
         <div v-if="!state.loader">
           <div class="block">
-            <table>
-              <thead>
-                <tr>
-                  <th>№ Заказа</th>
-                  <th>Дата план. отгрузки</th>
-                  <th>Кол-во, шт</th>
-                  <th>Готовность %</th>
-                  <th>Готовность к сборке</th>
+            <table data-testid="ModalOperationPath-table">
+              <thead data-testid="ModalOperationPath-thead">
+                <tr data-testid="ModalOperationPath-tr">
+                  <th data-testid="ModalOperationPath-th-number_order">
+                    № Заказа
+                  </th>
+                  <th data-testid="ModalOperationPath-th-date_shipments">
+                    Дата план. отгрузки
+                  </th>
+                  <th data-testid="ModalOperationPath-th-kol">Кол-во, шт</th>
+                  <th data-testid="ModalOperationPath-th-readiness_percentage">
+                    Готовность %
+                  </th>
+                  <th
+                    data-testid="ModalOperationPath-th-readiness_for_assembly"
+                  >
+                    Готовность к сборке
+                  </th>
                 </tr>
               </thead>
-              <tbody>
-                <tr v-for="ship of state.shipments || []" :key="ship.id">
-                  <td>{{ ship?.number_order }}</td>
-                  <td>{{ dateToFormat(ship?.date_shipments) }}</td>
-                  <td class="center">{{ ship?.kol }}</td>
-                  <td class="center">{{ 0 }}</td>
-                  <td class="center">{{ 0 }}</td>
+              <tbody data-testid="ModalOperationPath-tbody">
+                <tr
+                  v-for="ship of state.shipments || []"
+                  :key="ship.id"
+                  data-testid="ModalOperationPath-tr-shipment"
+                >
+                  <td data-testid="ModalOperationPath-td-number_order">
+                    {{ ship?.number_order }}
+                  </td>
+                  <td data-testid="ModalOperationPath-td-date_shipments">
+                    {{ dateToFormat(ship?.date_shipments) }}
+                  </td>
+                  <td class="center" data-testid="ModalOperationPath-td-kol">
+                    {{ ship?.kol }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPath-td-readiness_percentage"
+                  >
+                    {{ 0 }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPath-td-readiness_for_assembly"
+                  >
+                    {{ 0 }}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -33,9 +70,10 @@
           <ComplectationCbed
             v-if="state.fetchedAssemble?.cbed"
             :izdel="state.fetchedAssemble?.cbed"
+            data-testid="ModalOperationPath-ComplectationCbed"
           />
 
-          <div class="pb_100">
+          <div class="pb_100" data-testid="ModalOperationPath-pb_100">
             <OperationTable
               ref="refsOperationTable"
               @unmount_mark="unmountSelectMark"
@@ -44,18 +82,36 @@
               :tp="state.fetchedAssembleTechProcess"
               :izdeles="state.fetchedAssemble"
               v-if="state.fetchedAssembleTechProcess"
+              data-testid="ModalOperationPath-OperationTable"
             />
-            <h3 v-else>У данной сборки нет активного тех процесса</h3>
+            <h3
+              v-else
+              data-testid="ModalOperationPath-h3-no_active_tech_process"
+            >
+              У данной сборки нет активного тех процесса
+            </h3>
           </div>
-          <div class="container__out-btn-control">
+          <div
+            class="container__out-btn-control"
+            data-testid="ModalOperationPath-container__out-btn-control"
+          >
             <div
               class="btn-control out-btn-control"
               style="position: fixed; bottom: 10px; width: 58%"
+              data-testid="ModalOperationPath-btn-control"
             >
-              <button class="btn-status" @click="initialize()">
+              <button
+                class="btn-status"
+                @click="initialize()"
+                data-testid="ModalOperationPath-btn-status-initialize"
+              >
                 Актуализировать
               </button>
-              <button class="btn-status btn-black" style="height: 0px">
+              <button
+                class="btn-status btn-black"
+                style="height: 0px"
+                data-testid="ModalOperationPath-btn-status-print"
+              >
                 Печать
               </button>
 
@@ -64,6 +120,7 @@
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="deleteMarkChild"
+                data-testid="ModalOperationPath-btn-status-archive"
               >
                 В архив
               </button>
@@ -76,6 +133,7 @@
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="addMarkChild"
+                data-testid="ModalOperationPath-btn-status-add_mark"
               >
                 Добавить Отметку
               </button>
@@ -84,7 +142,7 @@
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalOperationPath-Loader" />
   </div>
 </template>
 

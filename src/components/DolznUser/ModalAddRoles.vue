@@ -1,5 +1,8 @@
 <template>
-  <div class="right-menu-modal">
+  <div
+    class="right-menu-modal"
+    data-testid="ModalAddRoles-RightMenuModal-container"
+  >
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -10,15 +13,23 @@
             type="text"
             v-model.trim="state.inputs"
             placeholder="Пример: Слесарь"
+            data-testid="ModalAddRoles-RoleNameInput"
           />
         </p>
         <p class="right-menu-p right-menu-p__description">
           <span>Описание роли: </span
-          ><textarea v-model.trim="state.description"></textarea>
+          ><textarea
+            v-model.trim="state.description"
+            data-testid="ModalAddRoles-RoleDescriptionTextarea"
+          ></textarea>
         </p>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
-            <button class="btn-status btn-black" @click="addEditRole">
+            <button
+              class="btn-status btn-black"
+              @click="addEditRole"
+              data-testid="ModalAddRoles-SaveButton"
+            >
               Сохранить
             </button>
             <button
@@ -28,6 +39,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddRoles-CancelButton"
             >
               Отменить
             </button>

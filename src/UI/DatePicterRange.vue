@@ -1,24 +1,24 @@
 <template>
-    <div class="picter" data-testid="DatePicterRange-DatePicterRange-root">
-      <DatePicker
-        :masks="state.masks"
-        v-model="state.range"
-        is-range
-        color="gray"
-        locale="ru"
-      >
-        <template v-slot="{ inputValue, inputEvents }">
-          <div class="block-picter">
-            <span>Выбрать период, с:</span>
-            <input :value="inputValue.start" v-on="inputEvents.start" />
-            <span>по: </span>
-            <input :value="inputValue.end" v-on="inputEvents.end" />
-            <button class="btn-small" @click="clearDate">
-              Сбросить период или дату
-            </button>
-          </div>
-        </template>
-      </DatePicker>
+  <div class="picter" data-testid="DatePicterRange-DatePicterRange-root">
+    <DatePicker
+      :masks="state.masks"
+      v-model="state.range"
+      is-range
+      color="gray"
+      locale="ru"
+    >
+      <template v-slot="{ inputValue, inputEvents }">
+        <div class="block-picter">
+          <span>Выбрать период, с:</span>
+          <input :value="inputValue.start" v-on="inputEvents.start" />
+          <span>по: </span>
+          <input :value="inputValue.end" v-on="inputEvents.end" />
+          <button class="btn-small" @click="clearDate">
+            Сбросить период или дату
+          </button>
+        </div>
+      </template>
+    </DatePicker>
   </div>
 </template>
 <script setup lang="ts">

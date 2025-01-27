@@ -1,5 +1,8 @@
 <template>
-  <div class="right-menu-modal">
+  <div
+    class="right-menu-modal"
+    data-testid="ChangeRolesModal-RightMenuModal-container"
+  >
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -7,8 +10,13 @@
         <table>
           <thead>
             <tr>
-              <th>№</th>
-              <th class="width-350">Название должности</th>
+              <th data-testid="ChangeRolesModal-TableHeader-Number">№</th>
+              <th
+                class="width-350"
+                data-testid="ChangeRolesModal-TableHeader-RoleName"
+              >
+                Название должности
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -17,6 +25,7 @@
               v-for="role in state.allRoles"
               :key="role.id"
               @click="e => clickRole(role, e.currentTarget)"
+              data-testid="ChangeRolesModal-TableRow-Role"
             >
               <td>{{ role.id }}</td>
               <td>{{ role.name }}</td>
@@ -33,6 +42,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ChangeRolesModal-SelectButton"
             >
               Выбрать
             </button>
@@ -43,6 +53,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ChangeRolesModal-CancelButton"
             >
               Отменить
             </button>

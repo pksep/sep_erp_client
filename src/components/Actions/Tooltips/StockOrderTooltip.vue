@@ -1,39 +1,51 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Тип</th>
-          <th>Номер заказа</th>
-          <th>Дата заказа</th>
+  <div
+    class="tooltiptext"
+    data-testid="StockOrderTooltip-tooltiptext-container"
+  >
+    <table data-testid="StockOrderTooltip-table">
+      <thead data-testid="StockOrderTooltip-thead">
+        <tr data-testid="StockOrderTooltip-thead-row">
+          <th data-testid="StockOrderTooltip-thead-row-type">Тип</th>
+          <th data-testid="StockOrderTooltip-thead-row-number-order">
+            Номер заказа
+          </th>
+          <th data-testid="StockOrderTooltip-thead-row-date-order">
+            Дата заказа
+          </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="StockOrderTooltip-tbody">
+        <tr class="td-row" data-testid="StockOrderTooltip-tbody-row">
+          <td data-testid="StockOrderTooltip-tbody-row-type">
             {{
               state.entity?.type === StockOrderType.metall
                 ? ActionObjTypeRuLang.metaloworking
                 : ActionObjTypeRuLang.ass
             }}
           </td>
-          <td>
+          <td data-testid="StockOrderTooltip-tbody-row-number-order">
             {{ state.entity?.number_order || '-' }}
           </td>
-          <td>
+          <td data-testid="StockOrderTooltip-tbody-row-date-order">
             {{ dateToFormat(state.entity?.date_order) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="StockOrderTooltip-loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
+import {
+  ActionObjTypeRuLang,
+  dateToFormat,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

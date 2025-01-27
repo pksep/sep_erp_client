@@ -494,7 +494,7 @@ table th {
 .imgShow-modal-div {
   display: flex;
   justify-content: center;
-  widows: 100%;
+  width: 100%;
   height: 100%;
 }
 .content-modal-right-menu-hidden {
@@ -553,26 +553,7 @@ table th {
     width: 60vw;
   }
   to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 50vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
+    width: 0;
   }
 }
 </style>

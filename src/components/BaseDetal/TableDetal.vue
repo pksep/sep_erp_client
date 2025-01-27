@@ -1,5 +1,5 @@
 <template>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="TableDetal-Loader-state.loader" />
   <BasePaginationTable
     :width="props.width"
     @paginationFetch="
@@ -18,15 +18,24 @@
     :totalItemsCount="detalStore.allDetalCount"
     :withOperationsItemsCount="state.withOperationsDetalCount.length"
     :listDetal="props.listDetal"
+    data-testid="TableDetal-BasePaginationTable"
   >
     <template v-slot:header>
       <tr>
-        <th colspan="3" scope="col">Деталь (Тип Д)</th>
+        <th
+          colspan="3"
+          scope="col"
+          data-testid="TableDetal-Header-Деталь (Тип Д)"
+        >
+          Деталь (Тип Д)
+        </th>
       </tr>
       <tr>
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th style="width: 50px">Кол-во Д на СБ</th>
+        <th data-testid="TableDetal-Header-Обозначение">Обозначение</th>
+        <th data-testid="TableDetal-Header-Наименование">Наименование</th>
+        <th style="width: 50px" data-testid="TableDetal-Header-Кол-во Д на СБ">
+          Кол-во Д на СБ
+        </th>
       </tr>
     </template>
     <template v-slot:table-body>
@@ -46,13 +55,21 @@
             emit('unmount_db_set_detal');
           }
         "
+        data-testid="TableDetal-Row-detal"
       >
-        <td>{{ detal.designation }}</td>
-        <td>
-          {{ detal.name }}
-          <span class="exclamation_item" v-if="detal.attention">!</span>
+        <td data-testid="TableDetal-Cell-designation">
+          {{ detal.designation }}
         </td>
-        <td class="center">
+        <td data-testid="TableDetal-Cell-name">
+          {{ detal.name }}
+          <span
+            class="exclamation_item"
+            v-if="detal.attention"
+            data-testid="TableDetal-Cell-attention"
+            >!</span
+          >
+        </td>
+        <td class="center" data-testid="TableDetal-Cell-kolvo_for_detal">
           {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}
         </td>
       </tr>

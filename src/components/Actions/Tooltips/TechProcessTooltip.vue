@@ -1,23 +1,30 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Тип сущности</th>
-          <th>Обозначение сущности</th>
-          <th>Количество операций</th>
+  <div
+    class="tooltiptext"
+    data-testid="TechProcessTooltip-tooltiptext-container"
+  >
+    <table data-testid="TechProcessTooltip-table">
+      <thead data-testid="TechProcessTooltip-thead">
+        <tr data-testid="TechProcessTooltip-thead-row">
+          <th data-testid="TechProcessTooltip-thead-row-type">Тип сущности</th>
+          <th data-testid="TechProcessTooltip-thead-row-designation">
+            Обозначение сущности
+          </th>
+          <th data-testid="TechProcessTooltip-thead-row-operations-count">
+            Количество операций
+          </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="TechProcessTooltip-tbody">
+        <tr class="td-row" data-testid="TechProcessTooltip-tbody-row">
+          <td data-testid="TechProcessTooltip-tbody-row-type">
             {{ state.entity?.type }}
           </td>
-          <td>
+          <td data-testid="TechProcessTooltip-tbody-row-designation">
             {{ state.entity?.designation }}
           </td>
-          <td>
+          <td data-testid="TechProcessTooltip-tbody-row-operations-count">
             {{ state.entity.operations.length || 'Нет операций' }}
           </td>
         </tr>

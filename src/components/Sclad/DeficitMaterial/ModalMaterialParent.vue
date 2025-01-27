@@ -1,9 +1,19 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Принадлежность материала.</h3>
+  <div
+    class="right-menu-modal"
+    data-testid="ModalMaterialParent-RightMenuModal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalMaterialParent-LeftModalDestroy"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalMaterialParent-RightModalContent"
+    >
+      <div :style="hiddens" data-testid="ModalMaterialParent-HiddenContent">
+        <h3 data-testid="ModalMaterialParent">Принадлежность материала.</h3>
         <div class="block">
           <p>
             <strong>Поставщики: </strong><span>{{ state.countProviders }}</span>

@@ -1,22 +1,47 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Выбрать изделие</h3>
+  <div class="right-menu-modal" data-testid="ModalAllProduct-right-menu-modal">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAllProduct-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAllProduct-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalAllProduct-hiddens">
+        <h3 data-testid="ModalAllProduct-heading-Выбрать-изделие">
+          Выбрать изделие
+        </h3>
 
-        <div class="scroll-table">
+        <div class="scroll-table" data-testid="ModalAllProduct-scroll-table">
           <TableProduct
             @unmount_set_product="setProduct"
             @unmount_db_set_product="infoModalProduct"
+            data-testid="ModalAllProduct-TableProduct"
           />
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF('unmount')">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalAllProduct-container__out-btn-control"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalAllProduct-btn-control-out-btn-control"
+          >
+            <button
+              class="btn-status"
+              @click="destroyModalF('unmount')"
+              data-testid="ModalAllProduct-btn-Отменить"
+            >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="responseProduct">
+            <button
+              class="btn-status btn-black"
+              @click="responseProduct"
+              data-testid="ModalAllProduct-btn-Выбрать"
+            >
               Выбрать
             </button>
           </div>
@@ -27,6 +52,7 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      data-testid="ModalAllProduct-ModalProduct"
     />
   </div>
 </template>

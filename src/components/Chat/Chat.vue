@@ -3,6 +3,7 @@
     class="icon-chat"
     v-if="!state.open_chat"
     @click="state.open_chat = true"
+    data-testid="Chat-IconChat-OpenChatButton"
   >
     <unicon name="comment" width="25px" height="25px" fill="black" />
   </div>
@@ -12,7 +13,11 @@
       <!-- Header -->
 
       <div class="header">
-        <Search :placeholder="'Поиск по Инициалам'" @unmount="keySearch" />
+        <Search
+          :placeholder="'Поиск по Инициалам'"
+          @unmount="keySearch"
+          data-testid="Chat-Header-SearchInput"
+        />
         <div class="panels">
           <div class="interlocutor">
             <div class="image-block" v-if="state.select_user">
@@ -20,127 +25,172 @@
                 v-if="state.select_user"
                 :src="pathCDN + state.select_user?.image"
                 alt=""
+                data-testid="Chat-Header-InterlocutorImage"
               />
             </div>
             <div v-if="state.select_user">
-              <p>{{ state.select_user?.initial }}</p>
+              <p data-testid="Chat-Header-InterlocutorInitial">
+                {{ state.select_user?.initial }}
+              </p>
               <div
-                class="status-block"
+                class="circle-status"
+                style="background: #0f0"
                 v-if="isConnected(state.select_user?.id)"
+                data-testid="Chat-Header-InterlocutorStatus"
               >
-                <div class="circle-status" style="background: #0f0"></div>
                 <span>online</span>
               </div>
               <div class="status-block" v-else>
                 <div
                   class="circle-status"
                   style="background: rgb(111 114 123)"
-                ></div>
-                <span>offline</span>
+                  data-testid="Chat-Header-InterlocutorStatus"
+                >
+                  <span>offline</span>
+                </div>
+              </div>
+              <div class="setting">
+                <div style="margin-right: 10px">
+                  <unicon
+                    name="sliders-v"
+                    width="25px"
+                    height="25px"
+                    fill="black"
+                    data-testid="Chat-Header-SettingsButton"
+                  />
+                </div>
+                <div
+                  @click="state.open_chat = false"
+                  data-testid="Chat-Header-CloseButton"
+                >
+                  <unicon
+                    name="times"
+                    width="25px"
+                    height="25px"
+                    fill="black"
+                  />
+                </div>
               </div>
             </div>
           </div>
-          <div class="setting">
-            <div style="margin-right: 10px">
-              <unicon
-                name="sliders-v"
-                width="25px"
-                height="25px"
-                fill="black"
-              />
+          <!-- END HEADERS -->
+
+          <div class="content-container">
+            <!-- MENU -->
+
+            <div class="menu" v-if="!state.is_loader">
+              <div
+                class="menu__item"
+                v-for="user of state.getUsers"
+                :key="user?.id"
+                @click="
+                  e =>
+                    selectedUser(
+                      user,
+                      (e.target as HTMLElement).closest('.menu__item')
+                    )
+                "
+                data-testid="Chat-Menu-MenuItem"
+              >
+                <div class="content-block">
+                  <img
+                    :src="pathCDN + user?.image"
+                    data-testid="Chat-Menu-MenuItemImage"
+                  />
+                  <div>
+                    <p class="title" data-testid="Chat-Menu-MenuItemTitle">
+                      {{ user.login }}
+                    </p>
+                    <p
+                      class="last_message"
+                      data-testid="Chat-Menu-MenuItemLastMessage"
+                    >
+                      ...
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <div
+                    class="circle-status"
+                    style="background: #0f0"
+                    v-if="isConnected(user.id)"
+                    data-testid="Chat-Menu-MenuItemStatus"
+                  ></div>
+                  <div
+                    class="circle-status"
+                    style="background: rgb(111 114 123)"
+                    v-else
+                    data-testid="Chat-Menu-MenuItemStatus"
+                  ></div>
+                </div>
+              </div>
             </div>
-            <div @click="state.open_chat = false">
-              <unicon name="times" width="25px" height="25px" fill="black" />
+
+            <!-- END MENU -->
+
+            <!-- CHAT -->
+
+            <div class="chat">
+              <div
+                class="messanger"
+                v-if="state.sorting_messages.length"
+                data-testid="Chat-Chat-Messanger"
+              >
+                <div v-for="item of state.sorting_messages" :key="item.date">
+                  <div v-if="item.type == 'clearing'" class="incoming-body">
+                    <div
+                      class="message incoming"
+                      data-testid="Chat-Chat-IncomingMessage"
+                    >
+                      {{ item.msg }}
+                    </div>
+                  </div>
+                  <div v-if="item.type == 'outgoing'" class="outgoing-body">
+                    <div
+                      class="message outgoing"
+                      data-testid="Chat-Chat-OutgoingMessage"
+                    >
+                      {{ item.msg }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chat-panel">
+                <div class="attach">
+                  <unicon
+                    name="paperclip"
+                    width="25px"
+                    height="25px"
+                    fill="black"
+                    data-testid="Chat-Chat-AttachButton"
+                  />
+                </div>
+                <div class="input-body" data-testid="Chat-Chat-InputBody">
+                  <div
+                    class="textarea"
+                    contenteditable="true"
+                    id="textarea"
+                    @keypress.shift.enter="sendMessage"
+                    data-testid="Chat-Chat-Textarea"
+                  ></div>
+                </div>
+                <div class="send">
+                  <unicon
+                    name="message"
+                    width="25px"
+                    height="25px"
+                    fill="black"
+                    @click="sendMessage"
+                    data-testid="Chat-Chat-SendButton"
+                  />
+                </div>
+              </div>
             </div>
+
+            <!-- END CHAT -->
           </div>
         </div>
-      </div>
-      <!-- END HEADERS -->
-
-      <div class="content-container">
-        <!-- MENU -->
-
-        <div class="menu" v-if="!state.is_loader">
-          <div
-            class="menu__item"
-            v-for="user of state.getUsers"
-            :key="user?.id"
-            @click="
-              e =>
-                selectedUser(
-                  user,
-                  (e.target as HTMLElement).closest('.menu__item')
-                )
-            "
-          >
-            <div class="content-block">
-              <img :src="pathCDN + user?.image" />
-              <div>
-                <p class="title">{{ user.login }}</p>
-                <p class="last_message">...</p>
-              </div>
-            </div>
-            <div>
-              <div
-                class="circle-status"
-                style="background: #0f0"
-                v-if="isConnected(user.id)"
-              ></div>
-              <div
-                class="circle-status"
-                style="background: rgb(111 114 123)"
-                v-else
-              ></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- END MENU -->
-
-        <!-- CHAT -->
-
-        <div class="chat">
-          <div class="messanger" v-if="state.sorting_messages.length">
-            <div v-for="item of state.sorting_messages" :key="item.date">
-              <div v-if="item.type == 'incoming'" class="incoming-body">
-                <div class="message incoming">{{ item.msg }}</div>
-              </div>
-              <div v-if="item.type == 'outgoing'" class="outgoing-body">
-                <div class="message outgoing">{{ item.msg }}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="chat-panel">
-            <div class="attach">
-              <unicon
-                name="paperclip"
-                width="25px"
-                height="25px"
-                fill="black"
-              />
-            </div>
-            <div class="input-body">
-              <div
-                class="textarea"
-                contenteditable="true"
-                id="textarea"
-                @keypress.shift.enter="sendMessage"
-              ></div>
-            </div>
-            <div class="send">
-              <unicon
-                name="message"
-                width="25px"
-                height="25px"
-                fill="black"
-                @click="sendMessage"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- END CHAT -->
       </div>
     </div>
   </div>

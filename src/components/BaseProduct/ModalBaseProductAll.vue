@@ -1,56 +1,84 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div>
-          <h3>База Продукции</h3>
-          <div class="main_table_control">
-            <div>
+  <div
+    class="right-menu-modal"
+    data-testid="ModalBaseProductAll-right-menu-modal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalBaseProductAll-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalBaseProductAll-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalBaseProductAll-hiddens">
+        <div data-testid="ModalBaseProductAll-main-container">
+          <h3 data-testid="ModalBaseProductAll-title">База Продукции</h3>
+          <div
+            class="main_table_control"
+            data-testid="ModalBaseProductAll-main-table-control"
+          >
+            <div data-testid="ModalBaseProductAll-product-table-container">
               <TableProduct
                 :width="'auto'"
                 @unmount_set_product="setProduct"
                 @unmount_db_set_product="infoModalProduct"
+                data-testid="ModalBaseProductAll-TableProduct"
               />
-              <p class="btn_align_p" v-if="props.enum == 'three'">
+              <p
+                class="btn_align_p"
+                v-if="props.enum == 'three'"
+                data-testid="ModalBaseProductAll-select-product-btn"
+              >
                 <button
                   class="btn-small btn-add"
                   @click="selectElement(IzdType.product)"
+                  data-testid="ModalBaseProductAll-select-product-button"
                 >
                   Выбрать
                 </button>
               </p>
             </div>
-            <div>
+            <div data-testid="ModalBaseProductAll-cbed-table-container">
               <TableCbed
                 :width="'auto'"
                 @unmount_set_cbed="setCbed"
                 @unmount_db_set_cbed="infoModalCbed"
                 :listCbed="state.oneProductListCbed"
+                data-testid="ModalBaseProductAll-TableCbed"
               />
               <p
                 class="btn_align_p"
                 v-if="props.enum === 'two' || props.enum === 'three'"
+                data-testid="ModalBaseProductAll-select-cbed-btn"
               >
                 <button
                   class="btn-small btn-add"
                   @click="selectElement(IzdType.cbed)"
+                  data-testid="ModalBaseProductAll-select-cbed-button"
                 >
                   Выбрать
                 </button>
               </p>
             </div>
-            <div>
+            <div data-testid="ModalBaseProductAll-detal-table-container">
               <TableDetal
                 :width="'auto'"
                 @unmount_set_detal="setDetals"
                 @unmount_db_set_detal="infoDetal"
                 :listDetal="state.oneProductListDetal"
+                data-testid="ModalBaseProductAll-TableDetal"
               />
-              <p v-if="props.isShowDetal" class="btn_align_p">
+              <p
+                v-if="props.isShowDetal"
+                class="btn_align_p"
+                data-testid="ModalBaseProductAll-select-detal-btn"
+              >
                 <button
                   class="btn-small btn-add"
                   @click="selectElement(IzdType.detal)"
+                  data-testid="ModalBaseProductAll-select-detal-button"
                 >
                   Выбрать
                 </button>
@@ -58,59 +86,143 @@
             </div>
           </div>
           <!-- selected elements lists -->
-          <div v-if="isShowElementsTable()">
-            <table style="width: 700px; margin-bottom: 100px">
-              <thead>
-                <tr>
-                  <th>Обозначение</th>
-                  <th>Наименование</th>
-                  <th>Действие</th>
+          <div
+            v-if="isShowElementsTable()"
+            data-testid="ModalBaseProductAll-selected-elements-table"
+          >
+            <table
+              style="width: 700px; margin-bottom: 100px"
+              data-testid="ModalBaseProductAll-selected-elements-table"
+            >
+              <thead
+                data-testid="ModalBaseProductAll-selected-elements-table-head"
+              >
+                <tr
+                  data-testid="ModalBaseProductAll-selected-elements-table-head-row"
+                >
+                  <th
+                    data-testid="ModalBaseProductAll-selected-elements-table-head-designation"
+                  >
+                    Обозначение
+                  </th>
+                  <th
+                    data-testid="ModalBaseProductAll-selected-elements-table-head-name"
+                  >
+                    Наименование
+                  </th>
+                  <th
+                    data-testid="ModalBaseProductAll-selected-elements-table-head-action"
+                  >
+                    Действие
+                  </th>
                 </tr>
               </thead>
 
-              <tbody>
-                <tr>
-                  <td class="center" colspan="3">Изделия</td>
+              <tbody
+                data-testid="ModalBaseProductAll-selected-elements-table-body"
+              >
+                <tr
+                  data-testid="ModalBaseProductAll-selected-elements-table-body-products-header"
+                >
+                  <td
+                    class="center"
+                    colspan="3"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-products-header-text"
+                  >
+                    Изделия
+                  </td>
                 </tr>
                 <tr
                   v-for="item of state.selectedElements.products"
                   :key="item.id"
+                  data-testid="ModalBaseProductAll-selected-elements-table-body-products-row"
                 >
-                  <td class="td_kolvo">{{ item.designation }}</td>
-                  <td>{{ item.name }}</td>
+                  <td
+                    class="td_kolvo"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-products-designation"
+                  >
+                    {{ item.designation }}
+                  </td>
+                  <td
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-products-name"
+                  >
+                    {{ item.name }}
+                  </td>
                   <td
                     class="delete_span"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-products-delete"
                     @click="delSelectedPos('products', item.id)"
                   >
                     удалить
                   </td>
                 </tr>
 
-                <tr>
-                  <td class="center" colspan="3">Сборки</td>
+                <tr
+                  data-testid="ModalBaseProductAll-selected-elements-table-body-cbeds-header"
+                >
+                  <td
+                    class="center"
+                    colspan="3"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-cbeds-header-text"
+                  >
+                    Сборки
+                  </td>
                 </tr>
-                <tr v-for="item of state.selectedElements.cbeds" :key="item.id">
-                  <td class="td_kolvo">{{ item.designation }}</td>
-                  <td>{{ item.name }}</td>
+                <tr
+                  v-for="item of state.selectedElements.cbeds"
+                  :key="item.id"
+                  data-testid="ModalBaseProductAll-selected-elements-table-body-cbeds-row"
+                >
+                  <td
+                    class="td_kolvo"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-cbeds-designation"
+                  >
+                    {{ item.designation }}
+                  </td>
+                  <td
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-cbeds-name"
+                  >
+                    {{ item.name }}
+                  </td>
                   <td
                     class="delete_span"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-cbeds-delete"
                     @click="delSelectedPos('cbeds', item.id)"
                   >
                     удалить
                   </td>
                 </tr>
 
-                <tr>
-                  <td class="center" colspan="3">Детали</td>
+                <tr
+                  data-testid="ModalBaseProductAll-selected-elements-table-body-detals-header"
+                >
+                  <td
+                    class="center"
+                    colspan="3"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-detals-header-text"
+                  >
+                    Детали
+                  </td>
                 </tr>
                 <tr
                   v-for="item of state.selectedElements.detals"
                   :key="item.id"
+                  data-testid="ModalBaseProductAll-selected-elements-table-body-detals-row"
                 >
-                  <td class="td_kolvo">{{ item.designation }}</td>
-                  <td>{{ item.name }}</td>
+                  <td
+                    class="td_kolvo"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-detals-designation"
+                  >
+                    {{ item.designation }}
+                  </td>
+                  <td
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-detals-name"
+                  >
+                    {{ item.name }}
+                  </td>
                   <td
                     class="delete_span"
+                    data-testid="ModalBaseProductAll-selected-elements-table-body-detals-delete"
                     @click="delSelectedPos('detals', item.id)"
                   >
                     удалить
@@ -119,11 +231,18 @@
               </tbody>
             </table>
 
-            <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control wh_30p">
+            <div
+              class="container__out-btn-control"
+              data-testid="ModalBaseProductAll-selected-elements-table-out-btn-control"
+            >
+              <div
+                class="btn-control out-btn-control wh_30p"
+                data-testid="ModalBaseProductAll-selected-elements-table-out-btn-control-btn"
+              >
                 <button
                   class="btn-status btn-black"
                   @click="emitToManyElements"
+                  data-testid="ModalBaseProductAll-selected-elements-table-out-btn-control-btn-select"
                 >
                   Выбрать
                 </button>
@@ -138,16 +257,19 @@
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
+    data-testid="ModalBaseProductAll-ModalDetal"
   />
   <ModalCbed
     :id="state.parametrs_cbed"
     :key="state.cbedModalKey"
     v-if="state.parametrs_cbed"
+    data-testid="ModalBaseProductAll-ModalCbed"
   />
   <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
+    data-testid="ModalBaseProductAll-ModalProduct"
   />
 </template>
 <script setup lang="ts">

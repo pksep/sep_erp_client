@@ -1,5 +1,5 @@
 <template>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="TableCbed-Loader-Component" />
   <BasePaginationTable
     :width="props.width"
     type="cbed"
@@ -25,15 +25,24 @@
     :totalItemsCount="cbedStore.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"
+    data-testid="TableCbed-BasePaginationTable-Component"
   >
     <template v-slot:header>
       <tr>
-        <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+        <th
+          colspan="3"
+          scope="col"
+          data-testid="TableCbed-Header-СборочнаяЕдиница"
+        >
+          Сборочная единица (Тип СБ)
+        </th>
       </tr>
       <tr>
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th style="width: 50px">Кол-во СБ на Изделие</th>
+        <th data-testid="TableCbed-Header-Обозначение">Обозначение</th>
+        <th data-testid="TableCbed-Header-Наименование">Наименование</th>
+        <th style="width: 50px" data-testid="TableCbed-Header-КолвоСБнаИзделие">
+          Кол-во СБ на Изделие
+        </th>
       </tr>
     </template>
     <template v-slot:table-body>
@@ -53,6 +62,7 @@
             emit('unmount_db_set_cbed', { cb });
           }
         "
+        data-testid="TableCbed-Row-{{ cb.designation }}"
       >
         <td>{{ cb.designation }}</td>
         <td>

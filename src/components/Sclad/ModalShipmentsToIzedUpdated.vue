@@ -1,51 +1,149 @@
 <template>
-  <Loader v-if="state.loader" />
-  <div v-else class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
-    <div :class="destroyModalRight">
+  <Loader
+    v-if="state.loader"
+    data-testid="ModalShipmentsToIzedUpdated-Loader"
+  />
+  <div
+    v-else
+    class="right-menu-modal"
+    data-testid="ModalShipmentsToIzedUpdated-ModalContainer"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF()"
+      data-testid="ModalShipmentsToIzedUpdated-ModalCloseLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalShipmentsToIzedUpdated-ModalContent"
+    >
       <div :style="hiddens">
-        <h3>Спецификации данных задач на отгрузку будут обновлены</h3>
-        <p v-if="state.izdels">
+        <h3 data-testid="ModalShipmentsToIzedUpdated-Title">
+          Спецификации данных задач на отгрузку будут обновлены
+        </h3>
+        <p
+          v-if="state.izdels"
+          data-testid="ModalShipmentsToIzedUpdated-IzdelName"
+        >
           Для
-          <strong v-if="props?.type === EntityTypes.product">Изделия:</strong>
-          {{ state.izdels?.name }}
+          <strong
+            v-if="props?.type === EntityTypes.product"
+            data-testid="ModalShipmentsToIzedUpdated-IzdelType"
+            >Изделия:</strong
+          >
+          {{ state.izdels?.name
+          }}<span data-testid="ModalShipmentsToIzedUpdated-IzdelNameValue">{{
+            state.izdels?.name
+          }}</span>
         </p>
-        Обозначение: <strong>{{ state.izdels?.designation }}</strong>
-        <br /><span class="title_block">Заказы покупателей:</span>
+        Обозначение:
+        <strong data-testid="ModalShipmentsToIzedUpdated-IzdelDesignation">{{
+          state.izdels?.designation
+        }}</strong>
+        <br /><span
+          class="title_block"
+          data-testid="ModalShipmentsToIzedUpdated-OrdersTitle"
+          >Заказы покупателей:</span
+        >
 
-        <div class="block">
-          <table v-if="state.shipmentsArr.length">
-            <thead>
-              <tr>
-                <th>№ Заказа</th>
-                <th>Дата Заказа</th>
-                <th>Покупатель</th>
+        <div
+          class="block"
+          data-testid="ModalShipmentsToIzedUpdated-OrdersBlock"
+        >
+          <table
+            v-if="state.shipmentsArr.length"
+            data-testid="ModalShipmentsToIzedUpdated-OrdersTable"
+          >
+            <thead data-testid="ModalShipmentsToIzedUpdated-OrdersTableHeader">
+              <tr
+                data-testid="ModalShipmentsToIzedUpdated-OrdersTableHeaderRow"
+              >
+                <th
+                  data-testid="ModalShipmentsToIzedUpdated-OrdersTableHeaderOrderNumber"
+                >
+                  № Заказа
+                </th>
+                <th
+                  data-testid="ModalShipmentsToIzedUpdated-OrdersTableHeaderOrderDate"
+                >
+                  Дата Заказа
+                </th>
+                <th
+                  data-testid="ModalShipmentsToIzedUpdated-OrdersTableHeaderBuyer"
+                >
+                  Покупатель
+                </th>
               </tr>
             </thead>
 
-            <tbody>
+            <tbody data-testid="ModalShipmentsToIzedUpdated-OrdersTableBody">
               <tr
                 v-for="shipment of state.shipmentsArr"
                 :key="shipment?.id"
                 class="td-row"
+                data-testid="ModalShipmentsToIzedUpdated-OrdersTableRow"
               >
-                <td @click="openShipments(shipment.id)">
-                  {{ shipment.number_order }}
+                <td
+                  @click="openShipments(shipment.id)"
+                  data-testid="ModalShipmentsToIzedUpdated-OrdersTableOrderNumber"
+                >
+                  {{ shipment.number_order
+                  }}<span
+                    data-testid="ModalShipmentsToIzedUpdated-OrdersTableOrderNumberValue"
+                    >{{ shipment.number_order }}</span
+                  >
                 </td>
-                <td class="center">{{ dateToFormat(shipment.date_order) }}</td>
-                <td class="center">{{ shipment?.buyer?.name || '-' }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToIzedUpdated-OrdersTableOrderDate"
+                >
+                  {{ dateToFormat(shipment.date_order)
+                  }}<span
+                    data-testid="ModalShipmentsToIzedUpdated-OrdersTableOrderDateValue"
+                    >{{ dateToFormat(shipment.date_order) }}</span
+                  >
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToIzedUpdated-OrdersTableBuyer"
+                >
+                  {{ shipment?.buyer?.name || '-'
+                  }}<span
+                    data-testid="ModalShipmentsToIzedUpdated-OrdersTableBuyerValue"
+                    >{{ shipment?.buyer?.name || '-' }}</span
+                  >
+                </td>
               </tr>
             </tbody>
           </table>
-          <span v-else>Заказов нет </span>
+          <span v-else data-testid="ModalShipmentsToIzedUpdated-NoOrders"
+            >Заказов нет
+          </span>
         </div>
 
-        <div class="btn-control">
-          <button class="btn-add btn-small" @click="changeSpecification">
-            Изменить спецификацию
+        <div
+          class="btn-control"
+          data-testid="ModalShipmentsToIzedUpdated-ButtonControl"
+        >
+          <button
+            class="btn-add btn-small"
+            @click="changeSpecification"
+            data-testid="ModalShipmentsToIzedUpdated-ChangeSpecificationButton"
+          >
+            Изменить спецификацию<span
+              data-testid="ModalShipmentsToIzedUpdated-ChangeSpecificationButtonText"
+              >Изменить спецификацию</span
+            >
           </button>
-          <button class="btn-black btn-small" @click="closeuUpdate">
-            Отменить
+          <button
+            class="btn-black btn-small"
+            @click="closeuUpdate"
+            data-testid="ModalShipmentsToIzedUpdated-CancelButton"
+          >
+            Отменить<span
+              data-testid="ModalShipmentsToIzedUpdated-CancelButtonText"
+              >Отменить</span
+            >
           </button>
         </div>
       </div>
@@ -55,6 +153,7 @@
     :key="state.keyModalShipments"
     v-if="state.shipmentsId"
     :id_shipments="state.shipmentsId"
+    data-testid="ModalShipmentsToIzedUpdated-ModalShipments"
   />
 </template>
 <script setup lang="ts">

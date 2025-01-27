@@ -1,30 +1,40 @@
 <template>
-  <div class="scroll-table table_material">
+  <div
+    class="scroll-table table_material"
+    data-testid="TableTypeMaterial-Container"
+  >
     <table style="width: 200px">
       <thead>
         <tr>
-          <th>Категория</th>
+          <th data-testid="TableTypeMaterial-Category-Header">Категория</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="td-row" @click="e => instansMaterial(0, e.target)">
+        <tr
+          class="td-row"
+          @click="e => instansMaterial(0, e.target)"
+          data-testid="TableTypeMaterial-Category-All"
+        >
           <td>Все</td>
         </tr>
         <tr
           class="td-row"
           @click="e => instansMaterial(InstansMaterial.parts, e.target)"
+          data-testid="TableTypeMaterial-Category-Materials"
         >
           <td>Материалы</td>
         </tr>
         <tr
           class="td-row"
           @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
+          data-testid="TableTypeMaterial-Category-Purchased"
         >
           <td>Покупные детали</td>
         </tr>
         <tr
           class="td-row"
           @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
+          data-testid="TableTypeMaterial-Category-Consumable"
         >
           <td>Расходные материалы</td>
         </tr>
@@ -33,7 +43,7 @@
     <table style="width: 150px">
       <thead>
         <tr>
-          <th>Тип</th>
+          <th data-testid="TableTypeMaterial-Type-Header">Тип</th>
         </tr>
       </thead>
       <tbody>
@@ -42,6 +52,7 @@
           v-for="typ of state.allTypeMaterials"
           :key="typ"
           @click="e => clickMat(typ, 'type', e.target)"
+          :data-testid="`TableTypeMaterial-Type-${typ.name}`"
         >
           <td>{{ typ.name }}</td>
         </tr>
@@ -50,7 +61,7 @@
     <table style="width: 150px">
       <thead>
         <tr>
-          <th>Подтип</th>
+          <th data-testid="TableTypeMaterial-Subtype-Header">Подтип</th>
         </tr>
       </thead>
       <tbody>
@@ -59,6 +70,7 @@
           v-for="p_type of state.allSubTypeMaterial"
           :key="p_type"
           @click="e => clickMat(p_type, undefined, e.target)"
+          :data-testid="`TableTypeMaterial-Subtype-${p_type.name}`"
         >
           <td>{{ p_type.name }}</td>
         </tr>

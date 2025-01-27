@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" data-testid="ModalBaseInventary-Container">
     <div
       :class="destroyModalLeft"
       @click="
@@ -17,18 +17,21 @@
             :items="state.getTypeInventary"
             @search="searchT"
             @clickMat="clickTInventary"
+            data-testid="ModalBaseInventary-Table-Type"
           />
           <DynamicComponentTable
             :title="'Подтип'"
             :items="state.getSubtypeInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
+            data-testid="ModalBaseInventary-Table-Subtype"
           />
           <DynamicComponentTable
             :title="' Наименование'"
             :items="state.getInventary"
             @search="search"
             @clickMat="clickInventary"
+            data-testid="ModalBaseInventary-Table-Name"
           />
         </div>
         <div class="btn-control body_table_instr" v-if="state.hasAcess">
@@ -36,6 +39,7 @@
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addInventaryToList"
+            data-testid="ModalBaseInventary-Button-Select"
           >
             Выбрать
           </button>
@@ -43,6 +47,7 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneInventary"
+            data-testid="ModalBaseInventary-Button-Select"
           >
             Выбрать
           </button>
@@ -56,6 +61,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalBaseInventary-Button-Cancel"
             >
               Отменить
             </button>
@@ -63,6 +69,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addInventary"
+              data-testid="ModalBaseInventary-Button-Add"
             >
               Добавить выбранное
             </button>

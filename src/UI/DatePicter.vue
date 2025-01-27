@@ -1,19 +1,19 @@
 <template>
-    <div class="picter" data-testid="DatePicter-DatePicter-root">
-      <DatePicker
-        v-model="state.date"
-        locale="ru"
-        color="gray"
-        :masks="state.masks"
-      >
-        <template #default="{ inputValue, inputEvents }">
-          <input
-            :disabled="props.isDisabled"
-            :value="inputValue"
-            v-on="inputEvents"
-          />
-        </template>
-      </DatePicker>
+  <div class="picter" data-testid="DatePicter-DatePicter-root">
+    <DatePicker
+      v-model="state.date"
+      locale="ru"
+      color="gray"
+      :masks="state.masks"
+    >
+      <template #default="{ inputValue, inputEvents }">
+        <input
+          :disabled="props.isDisabled"
+          :value="inputValue"
+          v-on="inputEvents"
+        />
+      </template>
+    </DatePicker>
   </div>
 </template>
 <script setup lang="ts">

@@ -1,11 +1,18 @@
 <template>
-  <div class="right-menu-modal informat">
+  <div
+    class="right-menu-modal informat"
+    data-testid="ModalShipments-right-menu-modal"
+  >
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount_shpment')"
+      data-testid="ModalShipments-destroyModalLeft"
     ></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalShipments-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalShipments-hiddens">
         <div>
           <ShipmentsHeader />
 
@@ -18,7 +25,9 @@
                   state.getOneShipments?.id
                 "
               >
-                <h4>Позиции по Счету:</h4>
+                <h4 data-testid="ModalShipments-positions-header">
+                  Позиции по Счету:
+                </h4>
                 <TableShipments
                   v-if="state.childrens.length"
                   :fixed_table="'fixed_table_10'"
@@ -30,6 +39,7 @@
                   :return_dbclick="true"
                   :no_set="true"
                   :is_search="false"
+                  data-testid="ModalShipments-table-shipments"
                 />
 
                 <TableSpetification
@@ -40,185 +50,185 @@
                   :materialList="state.materialList"
                   :izd="state.selectProduct"
                   :type_izd="'izd'"
-                />
-              </div>
-
-              <div v-if="props.shipment_sclad" id="tablebody_select">
-                <div v-if="state.selected_sh && state.selected_sh.length">
-                  <h4>Выбранные на отгрузку :</h4>
-                  <TableShipments
-                    :fixed_table="'fixed_table_10'"
-                    :shipmentsArr="state.selected_sh"
-                    :remove_show="true"
-                    :return_dbclick="true"
-                    @unmount_dbclick="unmount_dbclick"
-                    :select_sh="state.getOneShipments?.id"
-                    @unmount_sh_remove="unmount_sh_remove"
-                    :no_set="true"
-                    :is_search="false"
-                  />
-                </div>
-
-                <TableSpetification
-                  v-if="state.print_click"
-                  :listCbed="state.listCbed"
-                  :listDetal="state.listDetal"
-                  :listPokDet="state.listPokDet"
-                  :materialList="state.materialList"
-                  :izd="state.selectProduct"
-                  :type_izd="'izd'"
+                  data-testid="ModalShipments-table-specification"
                 />
               </div>
             </div>
-          </div>
 
-          <div class="table_block" v-if="!props.shipment_sclad">
-            <div>
-              <h3>Комплектация изделия</h3>
+            <div v-if="props.shipment_sclad" id="tablebody_select">
+              <div v-if="state.selected_sh && state.selected_sh.length">
+                <h4>Выбранные на отгрузку :</h4>
+                <TableShipments
+                  :fixed_table="'fixed_table_10'"
+                  :shipmentsArr="state.selected_sh"
+                  :remove_show="true"
+                  :return_dbclick="true"
+                  @unmount_dbclick="unmount_dbclick"
+                  :select_sh="state.getOneShipments?.id"
+                  @unmount_sh_remove="unmount_sh_remove"
+                  :no_set="true"
+                  :is_search="false"
+                />
+              </div>
+
+              <TableSpetification
+                v-if="state.print_click"
+                :listCbed="state.listCbed"
+                :listDetal="state.listDetal"
+                :listPokDet="state.listPokDet"
+                :materialList="state.materialList"
+                :izd="state.selectProduct"
+                :type_izd="'izd'"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="table_block" v-if="!props.shipment_sclad">
+          <div>
+            <h3>Комплектация изделия</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Обозначение</th>
+                  <th>Наименование СБ или детали</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(obj, inx) of state.specificationList"
+                  :key="obj"
+                  class="td-row"
+                  @click="
+                    e => selectTr(inx, (e.target as HTMLElement).parentElement)
+                  "
+                >
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ obj?.designation }}</td>
+                  <td @click="showInformIzdel(obj?.id, obj?.type)">
+                    {{ obj?.name }}
+                  </td>
+                  <td class="center">
+                    <input
+                      type="text"
+                      :value="obj.quantity"
+                      class="input_kol center"
+                      disabled
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin: auto">
+            <h3>Примечание</h3>
+            <textarea
+              v-if="state.getOneShipments?.description"
+              maxlength="250"
+              v-model="state.getOneShipments.description"
+              disabled
+            ></textarea>
+            <h3
+              class="link_h3"
+              @click="historyAction()"
+              style="margin-top: 20px"
+            >
+              История изменений
+            </h3>
+          </div>
+        </div>
+        <div width="300px;" class="flex_direction">
+          <div class="file_content" style="width: fit-content; padding: 0">
+            <h3>Документы</h3>
+            <div
+              v-if="
+                state.getOneShipments?.documents &&
+                state.getOneShipments?.documents?.length
+              "
+            >
               <table>
                 <thead>
                   <tr>
-                    <th>№</th>
-                    <th>Обозначение</th>
-                    <th>Наименование СБ или детали</th>
-                    <th>Кол-во</th>
+                    <th>Файл</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr
-                    v-for="(obj, inx) of state.specificationList"
-                    :key="obj"
+                    v-for="fil of state.getOneShipments?.documents || []"
+                    :key="fil"
                     class="td-row"
-                    @click="
-                      e =>
-                        selectTr(inx, (e.target as HTMLElement).parentElement)
-                    "
+                    @click="setDocs(fil)"
                   >
-                    <td class="center">{{ inx + 1 }}</td>
-                    <td>{{ obj?.designation }}</td>
-                    <td @click="showInformIzdel(obj?.id, obj?.type)">
-                      {{ obj?.name }}
-                    </td>
-                    <td class="center">
-                      <input
-                        type="text"
-                        :value="obj.quantity"
-                        class="input_kol center"
-                        disabled
-                      />
-                    </td>
+                    <td>{{ fil.name }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <div style="margin: auto">
-              <h3>Примечание</h3>
-              <textarea
-                v-if="state.getOneShipments?.description"
-                maxlength="250"
-                v-model="state.getOneShipments.description"
-                disabled
-              ></textarea>
-              <h3
-                class="link_h3"
-                @click="historyAction()"
-                style="margin-top: 20px"
-              >
-                История изменений
-              </h3>
-            </div>
           </div>
-          <div width="300px;" class="flex_direction">
-            <div class="file_content" style="width: fit-content; padding: 0">
-              <h3>Документы</h3>
-              <div
-                v-if="
-                  state.getOneShipments?.documents &&
-                  state.getOneShipments?.documents?.length
-                "
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Файл</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      v-for="fil of state.getOneShipments?.documents || []"
-                      :key="fil"
-                      class="td-row"
-                      @click="setDocs(fil)"
-                    >
-                      <td>{{ fil.name }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-          <div v-if="props.shipment_sclad && state.getOneShipments?.id">
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small btn-add" @click="openShipment">
-                Отгрузить
-              </button>
-            </div>
-          </div>
-          <div class="btn-control">
-            <button
-              class="btn-small btn-add"
-              @click="printPage('tablebody_select')"
-              v-if="props.shipment_sclad"
-            >
-              Печать c выбранными
-            </button>
-            <button class="btn-small btn-add" @click="printPage('tablebody')">
-              Печать
-            </button>
-          </div>
-
-          <h3>Информация об отгрузке</h3>
-          <ShComplit
-            v-if="state.getOneShipments?.sh_complit_id"
-            :sh_complit_id="state.getOneShipments?.sh_complit_id"
-            :ship="state.getOneShipments"
-          />
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.itemFiles"
-            :key="state.keyWhenModalGenerateFileOpen"
-          />
-          <ModalDetal
-            :key="state.detalModalKey"
-            v-if="state.parametrs_detal"
-            :id="state.parametrs_detal"
-          />
-          <ModalCbed
-            :id="state.parametrs_cbed"
-            :key="state.cbedModalKey"
-            v-if="state.parametrs_cbed"
-          />
-          <ModalBaseFiles
-            v-if="state.showModalFile"
-            :key="state.fileModalKey"
-            :fileArrModal="state.documentsData"
-            @unmount="unmount_filemodal"
-          />
-          <ModalShComlit
-            v-if="state.showShipmentModal && state.getOneShipments"
-            :key="state.shipmentKey"
-            :selected_sh="state.selected_sh"
-            @unmount="unmount_sh_complit_handle"
-          />
-          <ModalHistoryAction
-            v-if="state.action_modal_key && state.getOneShipments?.number_order"
-            :key="state.action_modal_key"
-            :type="'shipment'"
-            :object_id="state.getOneShipments?.id"
-            :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-          />
-          <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
+        <div v-if="props.shipment_sclad && state.getOneShipments?.id">
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small btn-add" @click="openShipment">
+              Отгрузить
+            </button>
+          </div>
+        </div>
+        <div class="btn-control">
+          <button
+            class="btn-small btn-add"
+            @click="printPage('tablebody_select')"
+            v-if="props.shipment_sclad"
+          >
+            Печать c выбранными
+          </button>
+          <button class="btn-small btn-add" @click="printPage('tablebody')">
+            Печать
+          </button>
+        </div>
+
+        <h3>Информация об отгрузке</h3>
+        <ShComplit
+          v-if="state.getOneShipments?.sh_complit_id"
+          :sh_complit_id="state.getOneShipments?.sh_complit_id"
+          :ship="state.getOneShipments"
+        />
+        <ModalOpenFile
+          :parametrs="state.itemFiles"
+          v-if="state.itemFiles"
+          :key="state.keyWhenModalGenerateFileOpen"
+        />
+        <ModalDetal
+          :key="state.detalModalKey"
+          v-if="state.parametrs_detal"
+          :id="state.parametrs_detal"
+        />
+        <ModalCbed
+          :id="state.parametrs_cbed"
+          :key="state.cbedModalKey"
+          v-if="state.parametrs_cbed"
+        />
+        <ModalBaseFiles
+          v-if="state.showModalFile"
+          :key="state.fileModalKey"
+          :fileArrModal="state.documentsData"
+          @unmount="unmount_filemodal"
+        />
+        <ModalShComlit
+          v-if="state.showShipmentModal && state.getOneShipments"
+          :key="state.shipmentKey"
+          :selected_sh="state.selected_sh"
+          @unmount="unmount_sh_complit_handle"
+        />
+        <ModalHistoryAction
+          v-if="state.action_modal_key && state.getOneShipments?.number_order"
+          :key="state.action_modal_key"
+          :type="'shipment'"
+          :object_id="state.getOneShipments?.id"
+          :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
+        />
+        <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
       </div>
     </div>
   </div>

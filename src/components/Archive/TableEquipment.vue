@@ -1,31 +1,40 @@
 <template>
-  <table class="table-base-detal">
-    <thead>
-      <tr>
-        <th style="font-size: 12px">Кол-во: {{ state.allEquipment.length }}</th>
+  <table class="table-base-detal" data-testid="TableEquipment-table">
+    <thead data-testid="TableEquipment-thead">
+      <tr data-testid="TableEquipment-thead-row-count">
+        <th data-testid="TableEquipment-thead-count" style="font-size: 12px">
+          Кол-во: {{ state.allEquipment.length }}
+        </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th>Оборудование</th>
+    <tbody class="fixed_table_10" data-testid="TableEquipment-tbody-header">
+      <tr data-testid="TableEquipment-tbody-header-title">
+        <th data-testid="TableEquipment-tbody-header-title-text">
+          Оборудование
+        </th>
       </tr>
-      <tr>
-        <th>Наименование</th>
+      <tr data-testid="TableEquipment-tbody-header-columns">
+        <th data-testid="TableEquipment-tbody-header-name">Наименование</th>
       </tr>
-      <tr>
-        <td colspan="1">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
+      <tr data-testid="TableEquipment-tbody-header-search">
+        <td data-testid="TableEquipment-tbody-header-search-input" colspan="1">
+          <Search
+            data-testid="TableEquipment-tbody-header-search-component"
+            :placeholder="'Поиск по Наименованию'"
+            @unmount="keySearch"
+          />
         </td>
       </tr>
     </tbody>
-    <tbody>
+    <tbody data-testid="TableEquipment-tbody-data">
       <tr
+        data-testid="TableEquipment-tbody-data-row"
         v-for="eq in state.allEquipment"
         :key="eq"
         class="td-row"
         @click="e => setObject(eq, (e.target as HTMLElement).parentElement)"
       >
-        <td>{{ eq.name }}</td>
+        <td data-testid="TableEquipment-tbody-data-name">{{ eq.name }}</td>
       </tr>
     </tbody>
   </table>
