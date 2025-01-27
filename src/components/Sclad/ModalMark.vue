@@ -400,7 +400,7 @@ const markActualisation = () => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   if (props.update) {
     if (!props.markId) return destroyModalF();
