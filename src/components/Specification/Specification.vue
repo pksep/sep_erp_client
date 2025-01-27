@@ -118,7 +118,6 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 import { ActionObjectTypes, IzdType } from '@sep-erp-server/zod-shared';
-import { ActionsEnum } from '@/layouts/enums/enums';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
