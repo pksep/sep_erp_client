@@ -6,25 +6,25 @@
     <table data-testid="AssembleKitTooltip-table">
       <thead data-testid="AssembleKitTooltip-thead">
         <tr data-testid="AssembleKitTooltip-thead-tr">
-          <th data-testid="AssembleKitTooltip-thead-tr-th-order-number">
+          <th data-testid="AssembleKitTooltip-thead-tr-ThOrderNumber">
             Номер заказа
           </th>
-          <th data-testid="AssembleKitTooltip-thead-tr-th-status">Статус</th>
-          <th data-testid="AssembleKitTooltip-thead-tr-th-product-type">
+          <th data-testid="AssembleKitTooltip-thead-tr-ThStatus">Статус</th>
+          <th data-testid="AssembleKitTooltip-thead-tr-ThProductType">
             Тип изделия
           </th>
         </tr>
       </thead>
 
       <tbody v-if="state.entity" data-testid="AssembleKitTooltip-tbody">
-        <tr class="td-row" data-testid="AssembleKitTooltip-tbody-tr">
-          <td data-testid="AssembleKitTooltip-tbody-tr-td-order-number">
+        <tr class="td-row" data-testid="AssembleKitTooltip-TbodyTr">
+          <td data-testid="AssembleKitTooltip-tbody-tr-TdOrderNumber">
             {{ state.entity.number_order }}
           </td>
-          <td data-testid="AssembleKitTooltip-tbody-tr-td-status">
+          <td data-testid="AssembleKitTooltip-Tr-TdStatus">
             {{ state.entity?.status || '-' }}
           </td>
-          <td data-testid="AssembleKitTooltip-tbody-tr-td-product-type">
+          <td data-testid="AssembleKitTooltip-Tr-TdProductType">
             {{
               state.entity?.type_izd === IzdType.cbed
                 ? ActionObjTypeRuLang.cbed
@@ -36,7 +36,7 @@
     </table>
     <Loader
       v-if="state.loader"
-      data-testid="AssembleKitTooltip-loader-component"
+      data-testid="AssembleKitTooltip-Loader-Component"
     />
   </div>
 </template>

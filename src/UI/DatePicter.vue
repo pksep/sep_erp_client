@@ -5,12 +5,14 @@
       locale="ru"
       color="gray"
       :masks="state.masks"
+      data-testid="DatePicter-DatePicker-Component"
     >
       <template #default="{ inputValue, inputEvents }">
         <input
           :disabled="props.isDisabled"
           :value="inputValue"
           v-on="inputEvents"
+          data-testid="DatePicter-DatePicker-Input"
         />
       </template>
     </DatePicker>

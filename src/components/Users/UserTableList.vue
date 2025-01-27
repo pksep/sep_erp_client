@@ -55,12 +55,12 @@
             <td data-testid="UserTableList-td-Должность">
               {{ user.role ? user.role.name : '' }}
             </td>
-            <td class="center_align" data-testid="UserTableList-td-Инициалы">
+            <td class="center_align" data-testid="UserTableList-td-Initials">
               {{ user.initial }}
             </td>
           </tr>
           <tr class="td-row" data-testid="UserTableList-tr-4">
-            <td style="height: 10px" data-testid="UserTableList-td-10px"></td>
+            <td style="height: 10px" data-testid="UserTableList-td"></td>
             <td></td>
             <td></td>
           </tr>

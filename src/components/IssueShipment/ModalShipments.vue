@@ -55,9 +55,18 @@
               </div>
             </div>
 
-            <div v-if="props.shipment_sclad" id="tablebody_select">
-              <div v-if="state.selected_sh && state.selected_sh.length">
-                <h4>Выбранные на отгрузку :</h4>
+            <div
+              v-if="props.shipment_sclad"
+              id="tablebody_select"
+              data-testid="ModalShipments-table-shipment"
+            >
+              <div
+                v-if="state.selected_sh && state.selected_sh.length"
+                data-testid="ModalShipments-table-Selected"
+              >
+                <h4 data-testid="ModalShipments-Selected">
+                  Выбранные на отгрузку :
+                </h4>
                 <TableShipments
                   :fixed_table="'fixed_table_10'"
                   :shipmentsArr="state.selected_sh"
@@ -68,6 +77,7 @@
                   @unmount_sh_remove="unmount_sh_remove"
                   :no_set="true"
                   :is_search="false"
+                  data-testid="ModalShipments-Shipments"
                 />
               </div>
 
@@ -79,24 +89,43 @@
                 :materialList="state.materialList"
                 :izd="state.selectProduct"
                 :type_izd="'izd'"
+                data-testid="ModalShipments-Specification"
               />
             </div>
           </div>
         </div>
 
-        <div class="table_block" v-if="!props.shipment_sclad">
-          <div>
-            <h3>Комплектация изделия</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>№</th>
-                  <th>Обозначение</th>
-                  <th>Наименование СБ или детали</th>
-                  <th>Кол-во</th>
+        <div
+          class="table_block"
+          v-if="!props.shipment_sclad"
+          data-testid="ModalShipments-TableBlock"
+        >
+          <div data-testid="MyComponent-SpecificationTable-Container">
+            <h3 data-testid="MyComponent-SpecificationTable-Heading">
+              Комплектация изделия
+            </h3>
+            <table data-testid="MyComponent-SpecificationTable-Table">
+              <thead data-testid="MyComponent-SpecificationTable-TableHead">
+                <tr data-testid="MyComponent-SpecificationTable-TableRowHeader">
+                  <th data-testid="MyComponent-SpecificationTable-ColumnIndex">
+                    #
+                  </th>
+                  <th
+                    data-testid="MyComponent-SpecificationTable-ColumnDesignation"
+                  >
+                    Обозначение
+                  </th>
+                  <th data-testid="MyComponent-SpecificationTable-ColumnName">
+                    Наименование СБ или детали
+                  </th>
+                  <th
+                    data-testid="MyComponent-SpecificationTable-ColumnQuantity"
+                  >
+                    Кол-во
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-testid="MyComponent-SpecificationTable-TableBody">
                 <tr
                   v-for="(obj, inx) of state.specificationList"
                   :key="obj"
@@ -104,132 +133,225 @@
                   @click="
                     e => selectTr(inx, (e.target as HTMLElement).parentElement)
                   "
+                  :data-testid="`MyComponent-SpecificationTable-TableRow-${inx}`"
                 >
-                  <td class="center">{{ inx + 1 }}</td>
-                  <td>{{ obj?.designation }}</td>
-                  <td @click="showInformIzdel(obj?.id, obj?.type)">
+                  <td
+                    class="center"
+                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnIndex`"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnDesignation`"
+                  >
+                    {{ obj?.designation }}
+                  </td>
+                  <td
+                    @click="showInformIzdel(obj?.id, obj?.type)"
+                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnName`"
+                  >
                     {{ obj?.name }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnQuantity`"
+                  >
                     <input
                       type="text"
                       :value="obj.quantity"
                       class="input_kol center"
                       disabled
+                      :data-testid="`MyComponent-SpecificationTable-Row${inx}-InputQuantity`"
                     />
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div style="margin: auto">
-            <h3>Примечание</h3>
+          <div
+            style="margin: auto"
+            data-testid="MyComponent-AdditionalInfo-Container"
+          >
+            <h3 data-testid="MyComponent-AdditionalInfo-NoteHeading">
+              Примечание
+            </h3>
             <textarea
               v-if="state.getOneShipments?.description"
               maxlength="250"
               v-model="state.getOneShipments.description"
               disabled
+              data-testid="MyComponent-AdditionalInfo-NoteTextarea"
             ></textarea>
             <h3
               class="link_h3"
               @click="historyAction()"
               style="margin-top: 20px"
+              data-testid="MyComponent-AdditionalInfo-HistoryLink"
             >
               История изменений
             </h3>
           </div>
-        </div>
-        <div width="300px;" class="flex_direction">
-          <div class="file_content" style="width: fit-content; padding: 0">
-            <h3>Документы</h3>
+
+          <div
+            width="300px;"
+            class="flex_direction"
+            data-testid="MyComponent-AdditionalInfo-DocumentsContainer"
+          >
             <div
-              v-if="
-                state.getOneShipments?.documents &&
-                state.getOneShipments?.documents?.length
-              "
+              class="file_content"
+              style="width: fit-content; padding: 0"
+              data-testid="MyComponent-AdditionalInfo-DocumentsSection"
             >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Файл</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="fil of state.getOneShipments?.documents || []"
-                    :key="fil"
-                    class="td-row"
-                    @click="setDocs(fil)"
+              <h3 data-testid="MyComponent-AdditionalInfo-DocumentsHeading">
+                Документы
+              </h3>
+              <div
+                v-if="
+                  state.getOneShipments?.documents &&
+                  state.getOneShipments?.documents?.length
+                "
+                data-testid="MyComponent-AdditionalInfo-DocumentsList"
+              >
+                <table data-testid="MyComponent-AdditionalInfo-DocumentsTable">
+                  <thead
+                    data-testid="MyComponent-AdditionalInfo-DocumentsTableHead"
                   >
-                    <td>{{ fil.name }}</td>
-                  </tr>
-                </tbody>
-              </table>
+                    <tr
+                      data-testid="MyComponent-AdditionalInfo-DocumentsTableRowHeader"
+                    >
+                      <th
+                        data-testid="MyComponent-AdditionalInfo-DocumentsColumnFile"
+                      >
+                        Файл
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    data-testid="MyComponent-AdditionalInfo-DocumentsTableBody"
+                  >
+                    <tr
+                      v-for="(fil, index) of state.getOneShipments?.documents ||
+                      []"
+                      :key="fil"
+                      class="td-row"
+                      @click="setDocs(fil)"
+                      :data-testid="`MyComponent-AdditionalInfo-DocumentsTableRow-${index}`"
+                    >
+                      <td
+                        :data-testid="`MyComponent-AdditionalInfo-DocumentsRow${index}-ColumnFile`"
+                      >
+                        {{ fil.name }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
-        <div v-if="props.shipment_sclad && state.getOneShipments?.id">
-          <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-small btn-add" @click="openShipment">
-              Отгрузить
+
+          <div
+            v-if="props.shipment_sclad && state.getOneShipments?.id"
+            data-testid="MyComponent-AdditionalInfo-ShipmentControl"
+          >
+            <div
+              class="btn-control"
+              v-if="state.hasAcess"
+              data-testid="MyComponent-AdditionalInfo-ButtonControl"
+            >
+              <button
+                class="btn-small btn-add"
+                @click="openShipment"
+                data-testid="MyComponent-AdditionalInfo-OpenShipmentButton"
+              >
+                Отгрузить
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="btn-control"
+            data-testid="MyComponent-AdditionalInfo-PrintButtons"
+          >
+            <button
+              class="btn-small btn-add"
+              @click="printPage('tablebody_select')"
+              v-if="props.shipment_sclad"
+              data-testid="MyComponent-AdditionalInfo-PrintSelectedButton"
+            >
+              Печать c выбранными
+            </button>
+            <button
+              class="btn-small btn-add"
+              @click="printPage('tablebody')"
+              data-testid="MyComponent-AdditionalInfo-PrintButton"
+            >
+              Печать
             </button>
           </div>
         </div>
-        <div class="btn-control">
-          <button
-            class="btn-small btn-add"
-            @click="printPage('tablebody_select')"
-            v-if="props.shipment_sclad"
-          >
-            Печать c выбранными
-          </button>
-          <button class="btn-small btn-add" @click="printPage('tablebody')">
-            Печать
-          </button>
-        </div>
-
-        <h3>Информация об отгрузке</h3>
-        <ShComplit
-          v-if="state.getOneShipments?.sh_complit_id"
-          :sh_complit_id="state.getOneShipments?.sh_complit_id"
-          :ship="state.getOneShipments"
-        />
-        <ModalOpenFile
-          :parametrs="state.itemFiles"
-          v-if="state.itemFiles"
-          :key="state.keyWhenModalGenerateFileOpen"
-        />
-        <ModalDetal
-          :key="state.detalModalKey"
-          v-if="state.parametrs_detal"
-          :id="state.parametrs_detal"
-        />
-        <ModalCbed
-          :id="state.parametrs_cbed"
-          :key="state.cbedModalKey"
-          v-if="state.parametrs_cbed"
-        />
-        <ModalBaseFiles
-          v-if="state.showModalFile"
-          :key="state.fileModalKey"
-          :fileArrModal="state.documentsData"
-          @unmount="unmount_filemodal"
-        />
-        <ModalShComlit
-          v-if="state.showShipmentModal && state.getOneShipments"
-          :key="state.shipmentKey"
-          :selected_sh="state.selected_sh"
-          @unmount="unmount_sh_complit_handle"
-        />
-        <ModalHistoryAction
-          v-if="state.action_modal_key && state.getOneShipments?.number_order"
-          :key="state.action_modal_key"
-          :type="'shipment'"
-          :object_id="state.getOneShipments?.id"
-          :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-        />
-        <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
       </div>
+      <h3 data-testid="MyComponent-ShipmentDetails-InfoHeading">
+        Информация об отгрузке
+      </h3>
+
+      <ShComplit
+        v-if="state.getOneShipments?.sh_complit_id"
+        :sh_complit_id="state.getOneShipments?.sh_complit_id"
+        :ship="state.getOneShipments"
+        data-testid="MyComponent-ShipmentDetails-ShComplit"
+      />
+
+      <ModalOpenFile
+        :parametrs="state.itemFiles"
+        v-if="state.itemFiles"
+        :key="state.keyWhenModalGenerateFileOpen"
+        data-testid="MyComponent-ShipmentDetails-ModalOpenFile"
+      />
+
+      <ModalDetal
+        :key="state.detalModalKey"
+        v-if="state.parametrs_detal"
+        :id="state.parametrs_detal"
+        data-testid="MyComponent-ShipmentDetails-ModalDetal"
+      />
+
+      <ModalCbed
+        :id="state.parametrs_cbed"
+        :key="state.cbedModalKey"
+        v-if="state.parametrs_cbed"
+        data-testid="MyComponent-ShipmentDetails-ModalCbed"
+      />
+
+      <ModalBaseFiles
+        v-if="state.showModalFile"
+        :key="state.fileModalKey"
+        :fileArrModal="state.documentsData"
+        @unmount="unmount_filemodal"
+        data-testid="MyComponent-ShipmentDetails-ModalBaseFiles"
+      />
+
+      <ModalShComlit
+        v-if="state.showShipmentModal && state.getOneShipments"
+        :key="state.shipmentKey"
+        :selected_sh="state.selected_sh"
+        @unmount="unmount_sh_complit_handle"
+        data-testid="MyComponent-ShipmentDetails-ModalShComlit"
+      />
+
+      <ModalHistoryAction
+        v-if="state.action_modal_key && state.getOneShipments?.number_order"
+        :key="state.action_modal_key"
+        :type="'shipment'"
+        :object_id="state.getOneShipments?.id"
+        :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
+        data-testid="MyComponent-ShipmentDetails-ModalHistoryAction"
+      />
+
+      <Loader
+        v-if="state.loader"
+        :description="'Загрузка Заказов'"
+        data-testid="MyComponent-ShipmentDetails-Loader"
+      />
     </div>
   </div>
 </template>

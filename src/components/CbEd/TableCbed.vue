@@ -62,14 +62,19 @@
             emit('unmount_db_set_cbed', { cb });
           }
         "
-        data-testid="TableCbed-Row-{{ cb.designation }}"
+        data-testid="TableCbed-Row-Cbed"
       >
-        <td>{{ cb.designation }}</td>
-        <td>
+        <td data-testid="TableCbed-Row-DesignationTd">{{ cb.designation }}</td>
+        <td data-testid="TableCbed-Row-Name">
           {{ cb.name }}
-          <span class="exclamation_item" v-if="cb.attention">!</span>
+          <span
+            data-testid="TableCbed-Row-Attention"
+            class="exclamation_item"
+            v-if="cb.attention"
+            >!</span
+          >
         </td>
-        <td class="center">
+        <td class="center" data-testid="TableCbed-KolvoForProduct">
           {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
         </td>
       </tr>

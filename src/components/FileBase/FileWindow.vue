@@ -4,51 +4,51 @@
       <span
         @click="e => getType('all', e.target)"
         ref="allFilesLink"
-        data-testid="FileWindow-type-issue-1-all"
+        data-testid="FileWindow-typeIssue-All"
       >
         Все
       </span>
       <span
         @click="e => getType('ban', e.target)"
-        data-testid="FileWindow-type-issue-1-ban"
+        data-testid="FileWindow-typeIssue-ban"
         >Архив</span
       >
       <span
         @click="e => getType('DXF', e.target)"
-        data-testid="FileWindow-type-issue-1-DXF"
+        data-testid="FileWindow-typeIssue-DXF"
         >DXF</span
       >
       <span
         @click="e => getType('noTies', e.target)"
-        data-testid="FileWindow-type-issue-1-noTies"
+        data-testid="FileWindow-typeIssue-noTies"
         >Без связи</span
       >
       <span
         @click="e => getType('nonType', e.target)"
-        data-testid="FileWindow-type-issue-1-nonType"
+        data-testid="FileWindow-typeIssue-nonType"
         >Без типа</span
       >
     </div>
     <div class="type-issue" data-testid="FileWindow-type-issue-2">
       <span
         @click="e => getType('МД', e.target)"
-        data-testid="FileWindow-type-issue-2-МД"
+        data-testid="FileWindow-typeIssue-Media"
         >Медиа (тип МД)</span
       >
       <span
         @click="e => getType('КД', e.target)"
-        data-testid="FileWindow-type-issue-2-КД"
+        data-testid="FileWindow-typeIssue-Construct"
       >
         Конструкторская документация (тип КД)
       </span>
       <span
         @click="e => getType('ЧЖ', e.target)"
-        data-testid="FileWindow-type-issue-2-ЧЖ"
+        data-testid="FileWindow-typeIssue-Drawings"
         >Чертежи (тип ЧЖ)</span
       >
       <span
         @click="e => getType('СД', e.target)"
-        data-testid="FileWindow-type-issue-2-СД"
+        data-testid="FileWindow-typeIssue-OtherDocs"
       >
         Сопутствующие документы (тип СД)
       </span>

@@ -200,229 +200,347 @@
                   Добавить
                 </button>
               </div>
-              <div class="right_block">
+              <div
+                class="right_block"
+                data-testid="TableOperation-RightBlock-Container"
+              >
                 <div>
-                  <h3>Выбор инструмента</h3>
-                  <div style="height: 200px" class="scroll-table">
+                  <h3 data-testid="TableOperation-InstrumentSelection-Title">
+                    Выбор инструмента
+                  </h3>
+                  <div
+                    style="height: 200px"
+                    class="scroll-table"
+                    data-testid="TableOperation-InstrumentSelection-ScrollTable"
+                  >
                     <table>
                       <thead>
                         <tr>
-                          <th>Выбранный инструмент</th>
+                          <th
+                            data-testid="TableOperation-InstrumentSelection-Header"
+                          >
+                            Выбранный инструмент
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr
                           v-for="(ins, inx) in state.instrumentList"
                           :key="ins"
+                          data-testid="TableOperation-InstrumentSelection-Item"
                         >
-                          <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                          <td
+                            data-testid="TableOperation-InstrumentSelection-ItemName"
+                          >
+                            {{ inx + 1 }}. {{ ins.name }}
+                          </td>
                         </tr>
                         <tr>
-                          <td>...</td>
+                          <td
+                            data-testid="TableOperation-InstrumentSelection-More"
+                          >
+                            ...
+                          </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
-                  <div class="btn-control" v-if="state.hasAcess">
-                    <button clas="btn-small" @click="state.instrumentList = []">
+                  <div
+                    class="btn-control"
+                    v-if="state.hasAcess"
+                    data-testid="TableOperation-InstrumentSelection-ButtonControl"
+                  >
+                    <button
+                      clas="btn-small"
+                      @click="state.instrumentList = []"
+                      data-testid="TableOperation-InstrumentSelection-ClearButton"
+                    >
                       Сбросить
                     </button>
                     <button
                       class="btn-add btn-small"
                       @click="addInstrument('ins')"
+                      data-testid="TableOperation-InstrumentSelection-AddButton"
                     >
                       Добавить
                     </button>
                   </div>
                 </div>
                 <div>
-                  <h3>Выбор мерительного интрумента</h3>
-                  <div style="height: 200px" class="scroll-table">
+                  <h3
+                    data-testid="TableOperation-MeasuringInstrumentSelection-Title"
+                  >
+                    Выбор мерительного интрумента
+                  </h3>
+                  <div
+                    style="height: 200px"
+                    class="scroll-table"
+                    data-testid="TableOperation-MeasuringInstrumentSelection-ScrollTable"
+                  >
                     <table>
                       <thead>
                         <tr>
-                          <th>Выбранный мерительный инструмент</th>
+                          <th
+                            data-testid="TableOperation-MeasuringInstrumentSelection-Header"
+                          >
+                            Выбранный мерительный инструмент
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr
                           v-for="(ins, inx) in state.instrumentMerList"
                           :key="ins"
+                          data-testid="TableOperation-MeasuringInstrumentSelection-Item"
                         >
-                          <td>{{ inx + 1 }}. {{ ins.name }}</td>
+                          <td
+                            data-testid="TableOperation-MeasuringInstrumentSelection-ItemName"
+                          >
+                            {{ inx + 1 }}. {{ ins.name }}
+                          </td>
                         </tr>
                         <tr>
-                          <td>...</td>
+                          <td
+                            data-testid="TableOperation-MeasuringInstrumentSelection-More"
+                          >
+                            ...
+                          </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
-                  <div class="btn-control" v-if="state.hasAcess">
+                  <div
+                    class="btn-control"
+                    v-if="state.hasAcess"
+                    data-testid="TableOperation-MeasuringInstrumentSelection-ButtonControl"
+                  >
                     <button
                       clas="btn-small"
                       @click="state.instrumentMerList = []"
+                      data-testid="TableOperation-MeasuringInstrumentSelection-ClearButton"
                     >
                       Сбросить
                     </button>
                     <button
                       class="btn-add btn-small"
                       @click="addInstrument('mer')"
+                      data-testid="TableOperation-MeasuringInstrumentSelection-AddButton"
                     >
                       Добавить
                     </button>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="hooter">
-              <div>
-                <h3>Фото и видео</h3>
-                <MediaSlider
-                  v-if="state.dataMedia"
-                  :static="true"
-                  :data="state.dataMedia"
-                  :key="state.randomDataMedia"
-                  :width="'width: 31%;'"
-                  :width_main="'width: 100%;'"
-                />
-              </div>
-              <div>
-                <h3>Документы</h3>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Файл</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      v-for="doc in state.formData
-                        ? state.formData.getAll('document')
-                        : []"
-                      :key="doc"
-                      class="td-row"
-                    >
-                      <td>{{ doc.name }}</td>
-                    </tr>
-                    <tr
-                      v-for="doc in state.documentsOperationList"
-                      :key="doc"
-                      class="td-row"
-                      @click="setDocs(doc)"
-                    >
-                      <td>{{ doc.name }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div
-                  class="btn-control"
-                  style="width: 100%"
-                  v-if="state.hasAcess"
-                >
-                  <button class="btn-small" @click="openDock">Открыть</button>
-                  <button class="btn-small">Удалить</button>
-                  <button class="btn-small">Добавить из базы</button>
-                </div>
-                <div class="pointer-files-to-add" style="width: 100%">
-                  <label for="docsFileSelectedOperation"
-                    >Перенесите сюда файлы или кликните для добавления с вашего
-                    компьютера.</label
-                  >
-                  <input
-                    id="docsFileSelectedOperation"
-                    @change="e => addDock(e)"
-                    type="file"
-                    style="display: none"
-                    required
-                    multiple
+
+              <div class="hooter" data-testid="TableOperation-Hooter-Container">
+                <div>
+                  <h3 data-testid="TableOperation-Media-Title">Фото и видео</h3>
+                  <MediaSlider
+                    v-if="state.dataMedia"
+                    :static="true"
+                    :data="state.dataMedia"
+                    :key="state.randomDataMedia"
+                    :width="'width: 31%;'"
+                    :width_main="'width: 100%;'"
+                    data-testid="TableOperation-Media-MediaSlider"
                   />
                 </div>
-                <ModalAddFile
-                  :parametrs="state.docFiles"
-                  :typeGetFile="'getfile'"
-                  v-if="state.isChangeFolderFile"
-                  @unmount="file_unmount"
-                  :key="state.keyWhenModalGenerate"
-                />
+                <div>
+                  <h3 data-testid="TableOperation-Documents-Title">
+                    Документы
+                  </h3>
+                  <table data-testid="TableOperation-Documents-Table">
+                    <thead>
+                      <tr>
+                        <th data-testid="TableOperation-Documents-Header">
+                          Файл
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="doc in state.formData
+                          ? state.formData.getAll('document')
+                          : []"
+                        :key="doc"
+                        class="td-row"
+                        data-testid="TableOperation-Documents-Item"
+                      >
+                        <td data-testid="TableOperation-Documents-ItemName">
+                          {{ doc.name }}
+                        </td>
+                      </tr>
+                      <tr
+                        v-for="doc in state.documentsOperationList"
+                        :key="doc"
+                        class="td-row"
+                        @click="setDocs(doc)"
+                        data-testid="TableOperation-Documents-OperationItem"
+                      >
+                        <td
+                          data-testid="TableOperation-Documents-OperationItemName"
+                        >
+                          {{ doc.name }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div
+                    class="btn-control"
+                    style="width: 100%"
+                    v-if="state.hasAcess"
+                    data-testid="TableOperation-Documents-ButtonControl"
+                  >
+                    <button
+                      class="btn-small"
+                      @click="openDock"
+                      data-testid="TableOperation-Documents-OpenButton"
+                    >
+                      Открыть
+                    </button>
+                    <button
+                      class="btn-small"
+                      data-testid="TableOperation-Documents-DeleteButton"
+                    >
+                      Удалить
+                    </button>
+                    <button
+                      class="btn-small"
+                      data-testid="TableOperation-Documents-AddFromBaseButton"
+                    >
+                      Добавить из базы
+                    </button>
+                  </div>
+                  <div
+                    class="pointer-files-to-add"
+                    style="width: 100%"
+                    data-testid="TableOperation-Documents-PointerFilesToAdd"
+                  >
+                    <label
+                      for="docsFileSelectedOperation"
+                      data-testid="TableOperation-Documents-Label"
+                    >
+                      Перенесите сюда файлы или кликните для добавления с вашего
+                      компьютера.
+                    </label>
+                    <input
+                      id="docsFileSelectedOperation"
+                      @change="e => addDock(e)"
+                      type="file"
+                      style="display: none"
+                      required
+                      multiple
+                      data-testid="TableOperation-Documents-FileInput"
+                    />
+                  </div>
+                  <ModalAddFile
+                    :parametrs="state.docFiles"
+                    :typeGetFile="'getfile'"
+                    v-if="state.isChangeFolderFile"
+                    @unmount="file_unmount"
+                    :key="state.keyWhenModalGenerate"
+                    data-testid="TableOperation-Documents-ModalAddFile"
+                  />
+                </div>
+                <div>
+                  <h3 data-testid="TableOperation-Note-Title">Примечание</h3>
+                  <textarea
+                    maxlength="250"
+                    cols="30"
+                    rows="10"
+                    v-model="state.description"
+                    data-testid="TableOperation-Note-Textarea"
+                  ></textarea>
+                </div>
               </div>
-              <div>
-                <h3>Примечание</h3>
-                <textarea
-                  maxlength="250"
-                  cols="30"
-                  rows="10"
-                  v-model="state.description"
-                ></textarea>
-              </div>
-            </div>
 
-            <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control wh_60p">
-                <button
-                  class="btn-status"
-                  @click="
-                    () => {
-                      destroyModalF();
-                    }
-                  "
+              <div
+                class="container__out-btn-control"
+                data-testid="TableOperation-OutBtnControl-Container"
+              >
+                <div
+                  class="btn-control out-btn-control wh_60p"
+                  data-testid="TableOperation-OutBtnControl-ButtonControl"
                 >
-                  Отменить
-                </button>
-                <button
-                  class="btn-status"
-                  @click="
-                    () => {
-                      destroyModalF();
-                    }
-                  "
-                >
-                  Печать технологического процесса
-                </button>
-                <button
-                  v-if="state.hasAcess"
-                  class="btn-status btn-black"
-                  style="height: 0px"
-                  @click="saveOperation"
-                >
-                  Сохранить
-                </button>
+                  <button
+                    class="btn-status"
+                    @click="
+                      () => {
+                        destroyModalF();
+                      }
+                    "
+                    data-testid="TableOperation-OutBtnControl-CancelButton"
+                  >
+                    Отменить
+                  </button>
+                  <button
+                    class="btn-status"
+                    @click="
+                      () => {
+                        destroyModalF();
+                      }
+                    "
+                    data-testid="TableOperation-OutBtnControl-PrintButton"
+                  >
+                    Печать технологического процесса
+                  </button>
+                  <button
+                    v-if="state.hasAcess"
+                    class="btn-status btn-black"
+                    style="height: 0px"
+                    @click="saveOperation"
+                    data-testid="TableOperation-OutBtnControl-SaveButton"
+                  >
+                    Сохранить
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
+
     <BaseTools
       :key="state.instrumentKey"
       v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.instrumentList"
       :typeInstrument="1"
+      data-testid="TableOperation-BaseTools-Instrument"
     />
+
     <BaseTools
       :key="state.metInstrumentKey"
       v-if="state.instrumentMerIsShow"
       @unmount_instrument="unmount_instrument_mer"
       :listInstrument="state.instrumentMerList"
       :typeInstrument="3"
+      data-testid="TableOperation-BaseTools-MeasuringInstrument"
     />
+
     <BaseTools
       :key="state.osnInstrumentKey"
       v-if="state.instrumentOsnIsShow"
       @unmount_instrument="unmount_instrument_osn"
       :listInstrument="state.instrumentOsnList"
       :typeInstrument="2"
+      data-testid="TableOperation-BaseTools-OsnInstrument"
     />
+
     <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.eqList"
+      data-testid="TableOperation-ModalBaseEquipment-Equipment"
     />
+
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="TableOperation-ModalOpenFile-OpenFile"
     />
   </div>
 </template>

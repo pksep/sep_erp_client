@@ -7,9 +7,9 @@
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Смена должности</h3>
-        <table>
-          <thead>
-            <tr>
+        <table data-testid="ChangeRolesModal-Table">
+          <thead data-testid="ChangeRolesModal-Thead">
+            <tr data-testid="ChangeRolesModal-Tr">
               <th data-testid="ChangeRolesModal-TableHeader-Number">№</th>
               <th
                 class="width-350"
@@ -19,7 +19,7 @@
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="ChangeRolesModal-Tbody">
             <tr
               class="td-row"
               v-for="role in state.allRoles"
@@ -32,8 +32,15 @@
             </tr>
           </tbody>
         </table>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ChangeRolesModal-BtnControl"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ChangeRolesModal-BtnControlOut"
+          >
             <button
               class="btn-status btn-black"
               @click="

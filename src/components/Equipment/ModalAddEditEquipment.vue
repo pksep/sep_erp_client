@@ -13,17 +13,25 @@
       data-testid="ModalAddEditEquipment-destroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalAddEditEquipment-hiddens">
-        <div v-if="props.parametrs.equipment == 'TYPE'">
+        <div
+          v-if="props.parametrs.equipment == 'TYPE'"
+          data-testid="ModalAddEditEquipment-ParametersEquipment"
+        >
           <h3 data-testid="ModalAddEditEquipment-title-type">
             {{ state.titleapp }} типа оборудования
           </h3>
-          <div class="block">
-            <p class="p_modal_name">
-              <span>Наименование: </span>
+          <div class="block" data-testid="ModalAddEditEquipment-Block">
+            <p
+              class="p_modal_name"
+              data-testid="ModalAddEditEquipment-ModalName"
+            >
+              <span data-testid="ModalAddEditEquipment-ModalName-Span"
+                >Наименование:
+              </span>
               <input
                 type="text"
                 v-model.trim="state.inputs"
-                data-testid="ModalAddEditEquipment-input-name"
+                data-testid="ModalAddEditEquipment-ModalName-Input"
               />
             </p>
           </div>
@@ -83,7 +91,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'create'"
               @click="create"
-              data-testid="ModalAddEditEquipment-button-create-subtype"
+              data-testid="ModalAddEditEquipment-button-createSubtype"
             >
               Сохранить
             </button>
@@ -91,7 +99,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'edit'"
               @click="update"
-              data-testid="ModalAddEditEquipment-button-update-subtype"
+              data-testid="ModalAddEditEquipment-button-UpdateSubtype"
             >
               Сохранить
             </button>
@@ -102,7 +110,7 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddEditEquipment-button-cancel-subtype"
+              data-testid="ModalAddEditEquipment-button-CancelSubtype"
             >
               Отменить
             </button>

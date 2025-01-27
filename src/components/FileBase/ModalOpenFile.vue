@@ -1,33 +1,47 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Карточка файла</h3>
-        <div class="block" v-if="state.file.length">
-          <div>
-            <h4>Библиотека документов</h4>
-            <div>
+  <div class="right-menu-modal" data-testid="FileCard-MainContainer">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="FileCard-CloseButton"
+    ></div>
+    <div :class="destroyModalRight" data-testid="FileCard-ContentContainer">
+      <div :style="hiddens" data-testid="FileCard-FileContent">
+        <h3 data-testid="FileCard-Title">Карточка файла</h3>
+        <div
+          class="block"
+          v-if="state.file.length"
+          data-testid="FileCard-FileBlock"
+        >
+          <div data-testid="FileCard-DocumentsLibrary">
+            <h4 data-testid="FileCard-DocumentsLibrary-Title">
+              Библиотека документов
+            </h4>
+            <div data-testid="FileCard-DocumentsLibrary-Content">
               <div
                 class="span-type-files-pdf"
                 v-if="state.docType?.typename == 'docx'"
+                data-testid="FileCard-DocumentsLibrary-DocxViewer"
               >
                 <iframe
                   id="viewer-frame-pdf"
                   :src="`https://docs.google.com/viewer?url=${state.urlImg}&embedded=true`"
                   frameborder="0"
                   scrolling="no"
+                  data-testid="FileCard-DocumentsLibrary-DocxIframe"
                 ></iframe>
               </div>
               <div
                 class="span-type-files-pdf"
                 v-if="state.docType?.typename == 'pdf'"
+                data-testid="FileCard-DocumentsLibrary-PdfViewer"
               >
                 <iframe
                   id="viewer-frame-pdf"
                   :src="state.urlImg"
                   frameborder="0"
                   scrolling="no"
+                  data-testid="FileCard-DocumentsLibrary-PdfIframe"
                 ></iframe>
               </div>
               <div
@@ -37,40 +51,77 @@
                   state.docType?.typename != 'pdf' &&
                   state.docType?.typename != 'docx'
                 "
+                data-testid="FileCard-DocumentsLibrary-OtherDocViewer"
               >
-                <span class="span-type-files">
+                <span
+                  class="span-type-files"
+                  data-testid="FileCard-DocumentsLibrary-OtherDocSpan"
+                >
                   .{{ state.docType?.typename }}
                 </span>
               </div>
-              <div class="fb-img-block" v-if="state.docType?.type == 'img'">
-                <div class="imgShow-modal-div">
-                  <img class="imgShow-modal" :src="state.urlImg" alt="" />
+              <div
+                class="fb-img-block"
+                v-if="state.docType?.type == 'img'"
+                data-testid="FileCard-DocumentsLibrary-ImageViewer"
+              >
+                <div
+                  class="imgShow-modal-div"
+                  data-testid="FileCard-DocumentsLibrary-ImageDiv"
+                >
+                  <img
+                    class="imgShow-modal"
+                    :src="state.urlImg"
+                    alt=""
+                    data-testid="FileCard-DocumentsLibrary-Image"
+                  />
                 </div>
               </div>
-              <div class="fb-img-block" v-if="state.docType?.type == 'movi'">
-                <div class="imgShow-modal-div">
-                  <video controls="controls">
-                    <source :src="state.urlImg" />
+              <div
+                class="fb-img-block"
+                v-if="state.docType?.type == 'movi'"
+                data-testid="FileCard-DocumentsLibrary-VideoViewer"
+              >
+                <div
+                  class="imgShow-modal-div"
+                  data-testid="FileCard-DocumentsLibrary-VideoDiv"
+                >
+                  <video
+                    controls="controls"
+                    data-testid="FileCard-DocumentsLibrary-Video"
+                  >
+                    <source
+                      :src="state.urlImg"
+                      data-testid="FileCard-DocumentsLibrary-VideoSource"
+                    />
                   </video>
                 </div>
               </div>
-              <div class="slider" v-if="state.file.length > 1">
-                <span>
-                  {{ state.file_increment }} / {{ state.file.length - 1 }}</span
+              <div
+                class="slider"
+                v-if="state.file.length > 1"
+                data-testid="FileCard-Slider"
+              >
+                <span data-testid="FileCard-Slider-CurrentIndex">
+                  {{ state.file_increment }} / {{ state.file.length - 1 }}
+                </span>
+                <span
+                  class="btn-small btn-add abnf"
+                  @click="nextFile"
+                  data-testid="FileCard-Slider-NextButton"
                 >
-                <span class="btn-small btn-add abnf" @click="nextFile"
-                  >Следующий</span
-                >
+                  Следующий
+                </span>
               </div>
-              <table>
+              <table data-testid="FileCard-FileInfoTable">
                 <thead>
                   <tr>
-                    <th>Файл</th>
+                    <th data-testid="FileCard-FileInfoTable-Header">Файл</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>
+                    <td data-testid="FileCard-FileInfoTable-FileName">
                       {{
                         state.file[state.file_increment]
                           ? state.file[state.file_increment].name
@@ -80,13 +131,14 @@
                   </tr>
                 </tbody>
               </table>
-              <div class="btn-control">
+              <div class="btn-control" data-testid="FileCard-ButtonControl">
                 <button
                   class="btn-small"
                   v-if="
                     state.hasAcess && props.parametrs.type_open_modal == 'edit'
                   "
                   @click="e => edit(e.target)"
+                  data-testid="FileCard-ButtonControl-EditButton"
                 >
                   Редактировать
                 </button>
@@ -97,6 +149,7 @@
                     state.docType?.typename == 'pdf'
                   "
                   @click="printDocument(state.urlImg, state.docType?.typename)"
+                  data-testid="FileCard-ButtonControl-PrintButton"
                 >
                   На печать
                 </button>
@@ -104,24 +157,38 @@
                   class="btn-small"
                   v-if="state.file && state.file.length > 1"
                   @click="printAllDoc"
+                  data-testid="FileCard-ButtonControl-PrintAllButton"
                 >
                   Печать всего
                 </button>
-                <button class="btn-small" @click="openfile(state.urlImg)">
+                <button
+                  class="btn-small"
+                  @click="openfile(state.urlImg)"
+                  data-testid="FileCard-ButtonControl-OpenDownloadButton"
+                >
                   Открыть / Скачать
                 </button>
               </div>
-              <div class="main-fb-modal-block" v-if="!state.is_edit">
-                <div class="left-block">
-                  <h4>Детальная информация</h4>
-                  <p>
+              <div
+                class="main-fb-modal-block"
+                v-if="!state.is_edit"
+                data-testid="FileCard-DetailsBlock"
+              >
+                <div
+                  class="left-block"
+                  data-testid="FileCard-DetailsBlock-Left"
+                >
+                  <h4 data-testid="FileCard-DetailsBlock-Left-DetailsTitle">
+                    Детальная информация
+                  </h4>
+                  <p data-testid="FileCard-DetailsBlock-Left-FileType">
                     <b>Файл: </b><span> {{ state.docType?.typename }}</span>
                   </p>
-                  <p>
+                  <p data-testid="FileCard-DetailsBlock-Left-Responsible">
                     <b>Ответственный: </b>
                     <span>{{ state.responsible_name }}</span>
                   </p>
-                  <p>
+                  <p data-testid="FileCard-DetailsBlock-Left-Version">
                     <b>Версия: </b>
                     <span>
                       {{
@@ -131,7 +198,7 @@
                       }}
                     </span>
                   </p>
-                  <p>
+                  <p data-testid="FileCard-DetailsBlock-Left-Type">
                     <b>Тип: </b
                     ><span>
                       {{
@@ -141,20 +208,33 @@
                       }}</span
                     >
                   </p>
-                  <p @click="changeAvaFile(state.file[state.file_increment])">
+                  <p
+                    @click="changeAvaFile(state.file[state.file_increment])"
+                    data-testid="FileCard-DetailsBlock-Left-PrimaryCheckbox"
+                  >
                     <label class="label">Главный: </label>
                     <span>
                       <input
                         type="checkbox"
                         v-model="state.file[state.file_increment].ava"
+                        data-testid="FileCard-DetailsBlock-Left-PrimaryInput"
                       />
                     </span>
                   </p>
-                  <h4>Принадлежность</h4>
-                  <span></span>
+                  <h4 data-testid="FileCard-DetailsBlock-Left-BelongingTitle">
+                    Принадлежность
+                  </h4>
+                  <span
+                    data-testid="FileCard-DetailsBlock-Left-Belonging"
+                  ></span>
                 </div>
-                <div class="right-block">
-                  <h4>Примечание</h4>
+                <div
+                  class="right-block"
+                  data-testid="FileCard-DetailsBlock-Right"
+                >
+                  <h4 data-testid="FileCard-DetailsBlock-Right-NoteTitle">
+                    Примечание
+                  </h4>
                   <textarea
                     maxlength="250"
                     cols="30"
@@ -164,52 +244,83 @@
                         ? state.file[state.file_increment].description
                         : ''
                     "
+                    data-testid="FileCard-DetailsBlock-Right-NoteTextarea"
                   ></textarea>
-                  <h4>История изменений</h4>
-                  <button class="btn-small">
+                  <h4 data-testid="FileCard-DetailsBlock-Right-HistoryTitle">
+                    История изменений
+                  </h4>
+                  <button
+                    class="btn-small"
+                    data-testid="FileCard-DetailsBlock-Right-HistoryButton"
+                  >
                     Просмотреть другие версии документа
                   </button>
                 </div>
               </div>
-              <div class="main-fb-modal-block" v-else>
-                <div>
-                  <p>
+              <div
+                class="main-fb-modal-block"
+                v-else
+                data-testid="FileCard-EditBlock"
+              >
+                <div data-testid="FileCard-EditBlock-Form">
+                  <p data-testid="FileCard-EditBlock-Form-Name">
                     <span>Наименование: </span>
-                    <input type="text" v-model="state.name" />
+                    <input
+                      type="text"
+                      v-model="state.name"
+                      data-testid="FileCard-EditBlock-Form-NameInput"
+                    />
                   </p>
-                  <p>
+                  <p data-testid="FileCard-EditBlock-Form-Version">
                     <span>Версия: </span>
-                    <input type="text" v-model="state.version" />
+                    <input
+                      type="text"
+                      v-model="state.version"
+                      data-testid="FileCard-EditBlock-Form-VersionInput"
+                    />
                   </p>
-                  <p>
+                  <p data-testid="FileCard-EditBlock-Form-Type">
                     <span>Тип:</span>
-                    <select v-model="state.type_document" class="select-small">
-                      <option v-for="docs of state.typeDocs" :key="docs">
+                    <select
+                      v-model="state.type_document"
+                      class="select-small"
+                      data-testid="FileCard-EditBlock-Form-TypeSelect"
+                    >
+                      <option
+                        v-for="docs of state.typeDocs"
+                        :key="docs"
+                        data-testid="FileCard-EditBlock-Form-TypeOption"
+                      >
                         {{ docs }}
                       </option>
                     </select>
                   </p>
-                  <p>
+                  <p data-testid="FileCard-EditBlock-Form-Responsible">
                     <span>Ответственный: </span>
                     <select
                       v-model="state.responsible_user_id"
                       class="select-small"
+                      data-testid="FileCard-EditBlock-Form-ResponsibleSelect"
                     >
                       <option
                         v-for="user of state.getUsers"
                         :key="user"
                         :value="user.id"
+                        data-testid="FileCard-EditBlock-Form-ResponsibleOption"
                       >
                         {{ user.login }}
                       </option>
                     </select>
                   </p>
-                  <h3>Описание:</h3>
+                  <h3 data-testid="FileCard-EditBlock-Form-DescriptionTitle">
+                    Описание:
+                  </h3>
                   <textarea
                     maxlength="250"
                     cols="30"
                     rows="10"
                     v-model="state.description"
+                    data-testid="FileCard-EditBlock-Form-DescriptionTextarea"
                   ></textarea>
                 </div>
               </div>

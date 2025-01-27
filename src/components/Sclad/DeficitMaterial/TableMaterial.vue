@@ -2,156 +2,193 @@
 <template>
   <div class="table_body">
     <table id="tablebody">
-      <tbody class="fixed_table_10">
-        <tr>
+      <tbody
+        class="fixed_table_10"
+        data-testid="TableMaterial-MaterialTableBody-TableBody"
+      >
+        <tr data-testid="TableMaterial-MaterialTableBody-HeaderRow">
           <th
             class="center"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-Number-Index"
+            data-testid="TableMaterial-MaterialTableBody-NumberIndexColumn"
           >
             №
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-Name-Name"
+            data-testid="TableMaterial-MaterialTableBody-NameNameColumn"
           >
             Наименование
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-Orders-Orders"
+            data-testid="TableMaterial-MaterialTableBody-OrdersOrdersColumn"
           >
             Заказы
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-Belonging-Belonging"
+            data-testid="TableMaterial-MaterialTableBody-BelongingBelongingColumn"
           >
             Принадлежность
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-Unit-Unit"
+            data-testid="TableMaterial-MaterialTableBody-UnitUnitColumn"
           >
             ЕИ
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-Deficit-Deficit"
+            data-testid="TableMaterial-MaterialTableBody-DeficitDeficitColumn"
           >
             Дефицит
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-WarehouseRequirement-WarehouseRequirement"
+            data-testid="TableMaterial-MaterialTableBody-WarehouseRequirementWarehouseRequirementColumn"
           >
             Потребность по заказам склада
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def' || props.type_view == 'plan'"
-            data-testid="TableMaterial-PlanDeficit-PlanDeficit"
+            data-testid="TableMaterial-MaterialTableBody-PlanDeficitPlanDeficitColumn"
           >
             Дефицит на план
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-CostPerUnit-CostPerUnit"
+            data-testid="TableMaterial-MaterialTableBody-CostPerUnitCostPerUnitColumn"
           >
             Стоимость 1 ЕД
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-DeficitCost-DeficitCost"
+            data-testid="TableMaterial-MaterialTableBody-DeficitCostDeficitCostColumn"
           >
             Стоимость Дефицита
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-CustomerDeficit-CustomerDeficit"
+            data-testid="TableMaterial-MaterialTableBody-CustomerDeficitCustomerDeficitColumn"
           >
             Дефицит по заказ покупателя
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-CustomerRequirement-CustomerRequirement"
+            data-testid="TableMaterial-MaterialTableBody-CustomerRequirementCustomerRequirementColumn"
           >
             Потребность по заказам покупателя
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-Balance-Balance"
+            data-testid="TableMaterial-MaterialTableBody-BalanceBalanceColumn"
           >
             Остаток
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-MinBalance-MinBalance"
+            data-testid="TableMaterial-MaterialTableBody-MinBalanceMinBalanceColumn"
           >
             Минимальный остаток
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-RecommendedBalance-RecommendedBalance"
+            data-testid="TableMaterial-MaterialTableBody-RecommendedBalanceRecommendedBalanceColumn"
           >
             Рекомендуемый Остаток
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-RecommendedOrder-RecommendedOrder"
+            data-testid="TableMaterial-MaterialTableBody-RecommendedOrderRecommendedOrderColumn"
           >
             Рекомендуемый заказ
           </th>
           <th
             class="min_width-50"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-IncomingQuantity-IncomingQuantity"
+            data-testid="TableMaterial-MaterialTableBody-IncomingQuantityIncomingQuantityColumn"
           >
             Приход. кол-во
           </th>
-          <th class="min_width-50" v-if="props.type_view == 'def'">
+          <th
+            class="min_width-50"
+            v-if="props.type_view == 'def'"
+            data-testid="TableMaterial-MaterialTableBody-IncomingDateColumn"
+          >
             Дата планируемого прихода
           </th>
-          <th class="min_width-50" v-if="props.type_view == 'def'">
+          <th
+            class="min_width-50"
+            v-if="props.type_view == 'def'"
+            data-testid="TableMaterial-MaterialTableBody-RemainingBalanceColumn"
+          >
             Остаток с учетом заказов покупателя и прихода
           </th>
-          <th class="min_width-50" v-if="props.type_view == 'def'">Статус</th>
-          <th class="min_width-50" v-if="props.type_view == 'def'">
+          <th
+            class="min_width-50"
+            v-if="props.type_view == 'def'"
+            data-testid="TableMaterial-MaterialTableBody-StatusColumn"
+          >
+            Статус
+          </th>
+          <th
+            class="min_width-50"
+            v-if="props.type_view == 'def'"
+            data-testid="TableMaterial-MaterialTableBody-NoteColumn"
+          >
             Примечание
           </th>
         </tr>
-        <tr>
-          <td colspan="1" data-testid="TableMaterial-Search-Label">Поиск:</td>
-          <td colspan="5" data-testid="TableMaterial-Search-Input">
+        <tr data-testid="TableMaterial-MaterialTableBody-SearchRow">
+          <td
+            colspan="1"
+            data-testid="TableMaterial-MaterialTableBody-SearchLabelCell"
+          >
+            Поиск:
+          </td>
+          <td
+            colspan="5"
+            data-testid="TableMaterial-MaterialTableBody-SearchInputCell"
+          >
             <Search
               :placeholder="'Поиск по Наименованию'"
               @unmount="keySearch"
+              data-testid="TableMaterial-MaterialTableBody-SearchInput"
             />
           </td>
-          <td colspan="15" data-testid="TableMaterial-Search-Empty"></td>
+          <td
+            colspan="15"
+            data-testid="TableMaterial-MaterialTableBody-SearchEmptyCell"
+          ></td>
         </tr>
       </tbody>
-      <tbody v-for="(item, inx) of state.getAllMaterials" :key="item.id">
-        <tr>
+      <tbody
+        v-for="(item, inx) of state.getAllMaterials"
+        :key="item.id"
+        :data-testid="`TableMaterial-MaterialRows-TBody-${inx}`"
+      >
+        <tr data-testid="TableMaterial-MaterialRows-HeaderRow">
           <td
             class="center"
             :rowspan="getRowspanCount(item)"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-RowIndex-Index"
+            data-testid="TableMaterial-MaterialRows-RowIndexIndex"
           >
             {{ inx + 1 }}
           </td>
@@ -162,7 +199,7 @@
             class="td-row"
             npo-copy
             npo-copy-content
-            data-testid="TableMaterial-RowName-Name"
+            data-testid="TableMaterial-MaterialRows-RowNameName"
           >
             {{ item.name }}
           </td>
@@ -171,7 +208,7 @@
             @click="openShipmentsModal(item)"
             :rowspan="getRowspanCount(item)"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-ShipmentsLink-Link"
+            data-testid="TableMaterial-MaterialRows-ShipmentsLinkLink"
           >
             <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
           </td>
@@ -180,18 +217,21 @@
             @click="showRemaningParent(item.id)"
             :rowspan="getRowspanCount(item)"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-RemainingParentLink-Link"
+            data-testid="TableMaterial-MaterialRows-RemainingParentLinkLink"
           >
             <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
           </td>
           <!-- Принадлежность -->
         </tr>
-
-        <tr v-for="it of getRowspanCount(item) - 1" :key="it">
+        <tr
+          v-for="it of getRowspanCount(item) - 1"
+          :key="it"
+          :data-testid="`TableMaterial-MaterialRows-KitsTableRow-${it}`"
+        >
           <td
             class="center"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-Unit-Unit"
+            data-testid="TableMaterial-MaterialRows-UnitUnit"
           >
             {{ getUnit(item, it) }}
           </td>
@@ -199,7 +239,7 @@
           <td
             class="center min_width"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-Deficit-Deficit"
+            data-testid="TableMaterial-MaterialRows-DeficitDeficit"
           >
             {{ getDeficit(item, it) }}
           </td>
@@ -207,7 +247,7 @@
           <td
             class="center min_width href"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
-            data-testid="TableMaterial-WarehouseRequirement-WarehouseRequirement"
+            data-testid="TableMaterial-MaterialRows-WarehouseRequirementWarehouseRequirement"
           >
             {{ warehouseRequirement(item, it) }}
           </td>
@@ -215,11 +255,10 @@
           <td
             class="center min_width"
             v-if="props.type_view == 'def' || props.type_view == 'plan'"
-            data-testid="TableMaterial-PlanDeficit-PlanDeficit"
+            data-testid="TableMaterial-MaterialRows-PlanDeficitPlanDeficit"
           >
             {{ getDeficit(item, it) }}
           </td>
-          <!-- Дефицит на план -->
           <!-- Дефицит на план -->
           <td class="center min_width" v-if="props.type_view == 'def'">
             {{ getCostForItem(item, it) }}
@@ -262,7 +301,7 @@
           <td
             class="center tooltip min_width"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-DateComing-DateComing"
+            data-testid="TableMaterial-MaterialRows-DateComingDateComing"
           >
             {{ getDateComing(item, it) }}
           </td>
@@ -270,7 +309,7 @@
           <td
             class="center min_width"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-BalanceAfterIncome-BalanceAfterIncome"
+            data-testid="TableMaterial-MaterialRows-BalanceAfterIncomeBalanceAfterIncome"
           >
             {{ getPlanBalabceAfterIncomePlan(item, it) }}
           </td>
@@ -278,7 +317,7 @@
           <td
             v-if="!getStatus(item, it)"
             class="center work_operation"
-            data-testid="TableMaterial-Status-NotOrdered"
+            data-testid="TableMaterial-MaterialRows-StatusNotOrdered"
           >
             Не заказано
           </td>
@@ -286,16 +325,15 @@
           <td
             v-else
             class="center success_operation"
-            data-testid="TableMaterial-Status-Ordered"
+            data-testid="TableMaterial-MaterialRows-StatusOrdered"
           >
             Заказано
           </td>
           <!-- Статус -->
-
           <td
             class="center min_width"
             v-if="props.type_view == 'def'"
-            data-testid="TableMaterial-DescriptionLink-Link"
+            data-testid="TableMaterial-MaterialRows-DescriptionLinkLink"
           >
             <img
               src="@/assets/img/link.jpg"
@@ -304,6 +342,7 @@
               @click="openDescription(item?.description)"
             />
           </td>
+          <!-- Примечание -->
         </tr>
       </tbody>
     </table>
@@ -311,11 +350,13 @@
     <ModalMaterialParent
       :mat_id="state.mat_id"
       v-if="state.mat_id"
+      data-testid="TableMaterial-ModalMaterialParent"
       :key="state.materialParentKey"
     />
     <ModalShipmentsToMaterial
       :shipments="state.shipments"
       :shipments_key="state.shipments_key"
+      data-testid="TableMaterial-ModalShipmentsToMaterial"
       :izd="state.material"
       :key="state.shipments_key"
       v-if="state.shipments_key"
@@ -323,9 +364,14 @@
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
+      data-testid="TableMaterial-ModalDescription"
       :parametrs="state.description"
     />
-    <Loader v-if="state.loader" :description="'Получение Материала'" />
+    <Loader
+      v-if="state.loader"
+      :description="'Получение Материала'"
+      data-testid="TableMaterial-ModalGetMaterial"
+    />
   </div>
 </template>
 

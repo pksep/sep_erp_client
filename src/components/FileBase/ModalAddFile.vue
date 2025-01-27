@@ -91,16 +91,44 @@
                           index
                         )
                     "
-                    data-testid="ModalAddFile-select-document-type"
+                    data-testid="ModalAddFile-select-documentType"
                   >
-                    <option value="">Изменить тип</option>
-                    <option value="МД">Медиа (тип МД)</option>
-                    <option value="КД">
+                    <option
+                      data-testid="ModalAddFile-documentType-Default"
+                      value=""
+                    >
+                      Изменить тип
+                    </option>
+                    <option
+                      value="МД"
+                      data-testid="ModalAddFile-documentType-Media"
+                    >
+                      Медиа (тип МД)
+                    </option>
+                    <option
+                      value="КД"
+                      data-testid="ModalAddFile-documentType-Construct"
+                    >
                       Конструкторская документация (тип КД)
                     </option>
-                    <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
-                    <option value="СД">Сопутствующие документы (тип СД)</option>
-                    <option value="DXF">Резка листа (тип DXF)</option>
+                    <option
+                      value="ЧЖ"
+                      data-testid="ModalAddFile-documentType-Drawings"
+                    >
+                      Чертежи (тип ЧЖ)
+                    </option>
+                    <option
+                      value="СД"
+                      data-testid="ModalAddFile-documentType-CoEmpty"
+                    >
+                      Сопутствующие документы (тип СД)
+                    </option>
+                    <option
+                      value="DXF"
+                      data-testid="ModalAddFile-documentType-DXF"
+                    >
+                      Резка листа (тип DXF)
+                    </option>
                   </select>
                 </div>
                 <div data-testid="ModalAddFile-main-fb-modal-block-second-div">

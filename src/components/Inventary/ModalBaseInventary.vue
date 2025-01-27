@@ -7,11 +7,20 @@
           destroyModalF('unmount');
         }
       "
+      data-testid="ModalBaseInventary-Destroy-Left"
     ></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавление Техники или инвентаря</h3>
-        <div class="body_table_instr">
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalBaseInventary-Destroy-Right"
+    >
+      <div :style="hiddens" data-testid="ModalBaseInventary-Destroy-Hiddens">
+        <h3 data-testid="ModalBaseInventary-Headings">
+          Добавление Техники или инвентаря
+        </h3>
+        <div
+          class="body_table_instr"
+          data-testid="ModalBaseInventary-BodyTable"
+        >
           <DynamicComponentTable
             :title="'Тип'"
             :items="state.getTypeInventary"
@@ -34,12 +43,16 @@
             data-testid="ModalBaseInventary-Table-Name"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="state.hasAcess">
+        <div
+          class="btn-control body_table_instr"
+          v-if="state.hasAcess"
+          data-testid="ModalBaseInventary-BodyTable"
+        >
           <button
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addInventaryToList"
-            data-testid="ModalBaseInventary-Button-Select"
+            data-testid="ModalBaseInventary-Inventary-Select"
           >
             Выбрать
           </button>
@@ -47,7 +60,7 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneInventary"
-            data-testid="ModalBaseInventary-Button-Select"
+            data-testid="ModalBaseInventary-Inventary-Return"
           >
             Выбрать
           </button>

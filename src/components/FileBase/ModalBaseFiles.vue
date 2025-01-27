@@ -15,7 +15,7 @@
           data-testid="ModalBaseFiles-nav-base-file-page"
         >
           <div class="left-div-bfp" data-testid="ModalBaseFiles-left-div-bfp">
-            <h3 data-testid="ModalBaseFiles-h3-База-файлов">База файлов</h3>
+            <h3 data-testid="ModalBaseFiles-headings-FileBase">База файлов</h3>
 
             <FileWindow
               @getFilesToClick="getFilesToClick"
@@ -42,8 +42,8 @@
               <table data-testid="ModalBaseFiles-table">
                 <thead data-testid="ModalBaseFiles-thead">
                   <tr data-testid="ModalBaseFiles-tr">
-                    <th data-testid="ModalBaseFiles-th-Выбранное">Выбранное</th>
-                    <th data-testid="ModalBaseFiles-th-Действие">Действие</th>
+                    <th data-testid="ModalBaseFiles-th-Selected">Выбранное</th>
+                    <th data-testid="ModalBaseFiles-th-Actions">Действие</th>
                   </tr>
                 </thead>
                 <tbody data-testid="ModalBaseFiles-tbody">
@@ -52,13 +52,13 @@
                     :key="file"
                     data-testid="ModalBaseFiles-tr"
                   >
-                    <td data-testid="ModalBaseFiles-td-file-name">
+                    <td data-testid="ModalBaseFiles-td-fileName">
                       {{ file.name }}
                     </td>
                     <td
                       class="delete_span"
                       @click="delFile(file.id)"
-                      data-testid="ModalBaseFiles-td-delete-span"
+                      data-testid="ModalBaseFiles-td-deleteSpan"
                     >
                       удалить
                     </td>
@@ -66,8 +66,15 @@
                 </tbody>
               </table>
             </div>
-            <div class="container__out-btn-control">
-              <div class="btn-control out-btn-control" v-if="state.hasAcess">
+            <div
+              class="container__out-btn-control"
+              data-testid="ModalOpenFile-container-BtnControl"
+            >
+              <div
+                class="btn-control out-btn-control"
+                data-testid="ModalOpenFile-container-BtnControl-Wrapper"
+                v-if="state.hasAcess"
+              >
                 <button
                   class="btn-status btn-black"
                   style="height: 0px"

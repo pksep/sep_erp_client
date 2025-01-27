@@ -82,14 +82,11 @@
         </tr>
       </tbody>
       <tbody data-testid="BasePaginationTable-TableBody-Dynamic">
-        <slot
-          name="table-body"
-          data-testid="BasePaginationTable-slot-slot"
-        ></slot>
-        <tr data-testid="BasePaginationTable-TableBody-EmptyRow">
-          <td></td>
-          <td></td>
-          <td></td>
+        <slot name="table-body"></slot>
+        <tr data-testid="BasePaginationTable-TableBody-EmptyRowTr">
+          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
+          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
+          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
         </tr>
       </tbody>
     </table>

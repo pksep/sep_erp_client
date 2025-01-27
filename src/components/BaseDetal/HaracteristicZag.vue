@@ -23,7 +23,7 @@
             @click="selectHaracteristicFunction(har, inx)"
             data-testid="HaracteristicZag-tr-Характеристика"
           >
-            <td data-testid="HaracteristicZag-td-Наименование">
+            <td data-testid="HaracteristicZag-td-Name">
               <input
                 type="text"
                 :value="har.name"
@@ -36,10 +36,10 @@
                       inx
                     )
                 "
-                data-testid="HaracteristicZag-input-Наименование"
+                data-testid="HaracteristicZag-Input-Name"
               />
             </td>
-            <td class="center" data-testid="HaracteristicZag-td-ЕИ">
+            <td class="center" data-testid="HaracteristicZag-Td-Ez">
               <input
                 type="text"
                 :value="har.ez"
@@ -53,10 +53,10 @@
                       inx
                     )
                 "
-                data-testid="HaracteristicZag-input-ЕИ"
+                data-testid="HaracteristicZag-Input-Ez"
               />
             </td>
-            <td class="center" data-testid="HaracteristicZag-td-Значение">
+            <td class="center" data-testid="HaracteristicZag-Td-Ez">
               <input
                 type="text"
                 :value="har.znach"
@@ -70,7 +70,7 @@
                       inx
                     )
                 "
-                data-testid="HaracteristicZag-input-Значение"
+                data-testid="HaracteristicZag-Input-Ez"
               />
             </td>
           </tr>
@@ -79,19 +79,19 @@
       <div
         class="btn-control"
         v-if="props.acess"
-        data-testid="HaracteristicZag-div-btn-control"
+        data-testid="HaracteristicZag-Div-BtnControl"
       >
         <button
           class="btn-add btn-small"
           @click="addHaracteristic"
-          data-testid="HaracteristicZag-btn-Добавить"
+          data-testid="HaracteristicZag-Button-Add"
         >
           Добавить
         </button>
         <button
           class="btn-small btn-del"
           @click="removeHaracteristic"
-          data-testid="HaracteristicZag-btn-Удалить"
+          data-testid="HaracteristicZag-button-Remove"
         >
           Удалить
         </button>

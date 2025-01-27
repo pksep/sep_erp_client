@@ -30,7 +30,7 @@
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="TechProcessTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

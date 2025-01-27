@@ -1,42 +1,83 @@
 <template>
   <div class="header-nav" data-testid="HeaderNav-HeaderNav-root">
-    <div class="logo-block">
-      <img src="@/assets/logo2.png" alt="logo" class="logo-po" />
-      <div class="name_sep_conteiner">
-        <span class="title-logo">Система</span>
-        <span class="title-logo">Эффективного</span>
-        <span class="title-logo">Производства</span>
+    <div class="logo-block" data-testid="HeaderNav-HeaderNav-LogoBlock">
+      <img
+        src="@/assets/logo2.png"
+        alt="logo"
+        class="logo-po"
+        data-testid="HeaderNav-LogoBlock-Image"
+      />
+      <div
+        class="name_sep_conteiner"
+        data-testid="HeaderNav-LogoBlock-Container"
+      >
+        <span class="title-logo" data-testid="HeaderNav-LogoBlock-System"
+          >Система</span
+        >
+        <span class="title-logo" data-testid="HeaderNav-LogoBlock-Effective"
+          >Эффективного</span
+        >
+        <span class="title-logo" data-testid="HeaderNav-LogoBlock-Production"
+          >Производства</span
+        >
       </div>
     </div>
-    <div class="clock">
-      <DatePicker v-model="state.date" color="gray">
+    <div class="clock" data-testid="HeaderNav-Clock">
+      <DatePicker
+        v-model="state.date"
+        color="gray"
+        data-testid="HeaderNav-Clock-DatePicker"
+      >
         <template v-slot="{ inputEvents }">
-          <span class="data" v-on="inputEvents">{{ state.clocks }}</span>
+          <span
+            class="data"
+            v-on="inputEvents"
+            data-testid="HeaderNav-Clock-Clocks"
+            >{{ state.clocks }}</span
+          >
         </template>
       </DatePicker>
     </div>
-    <div class="profile">
-      <div @click="$router.push('/')">
-        <unicon name="user" fill="white" />
-        <p style="padding-right: 15px; padding-left: 10px">
-          <span class="initial">
+    <div class="profile" data-testid="HeaderNav-Profile">
+      <div @click="$router.push('/')" data-testid="HeaderNav-Profile-Router">
+        <unicon
+          name="user"
+          fill="white"
+          data-testid="HeaderNav-Profile-UserIcon"
+        />
+        <p
+          style="padding-right: 15px; padding-left: 10px"
+          data-testid="HeaderNav-Profile-Right"
+        >
+          <span class="initial" data-testid="HeaderNav-Profile-Initial">
             {{ state.getAuth ? state.getAuth.login : '' }}
-            <span class="status_online_circle tooltip">
-              <span class="tooltiptext">Сотрудник в системе</span>
+            <span
+              class="status_online_circle tooltip"
+              data-testid="HeaderNav-Profile-Tooltip"
+            >
+              <span
+                class="tooltiptext"
+                data-testid="HeaderNav-Profile-TooltipText"
+                >Сотрудник в системе</span
+              >
             </span>
           </span>
-          <span class="role" npo-copy>
+          <span class="role" npo-copy data-testid="HeaderNav-Auth-RoleName">
             {{ state.getAuth?.role?.name || '' }}
           </span>
         </p>
       </div>
-      <a @click="emits('exit')">
-        <unicon name="power" fill="white" />
+      <a @click="emits('exit')" data-testid="HeaderNav-Link-Exit">
+        <unicon
+          name="power"
+          fill="white"
+          data-testid="HeaderNav-Link-ExitIcon"
+        />
       </a>
     </div>
-    <router-link to="/settings">
-      <span class="setting-po">
-        <unicon name="setting" fill="white" />
+    <router-link to="/settings" data-testid="HeaderNav-Link-Settings">
+      <span class="setting-po" data-testid="HeaderNav-Link-SettingsSpan">
+        <unicon name="setting" fill="white" data-testid="HeaderNav-Link-Icon" />
       </span>
     </router-link>
   </div>

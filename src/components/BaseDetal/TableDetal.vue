@@ -1,5 +1,5 @@
 <template>
-  <Loader v-if="state.loader" data-testid="TableDetal-Loader-state.loader" />
+  <Loader v-if="state.loader" data-testid="TableDetal-Loader" />
   <BasePaginationTable
     :width="props.width"
     @paginationFetch="
@@ -22,18 +22,14 @@
   >
     <template v-slot:header>
       <tr>
-        <th
-          colspan="3"
-          scope="col"
-          data-testid="TableDetal-Header-Деталь (Тип Д)"
-        >
+        <th colspan="3" scope="col" data-testid="TableDetal-Header-Detal">
           Деталь (Тип Д)
         </th>
       </tr>
       <tr>
-        <th data-testid="TableDetal-Header-Обозначение">Обозначение</th>
-        <th data-testid="TableDetal-Header-Наименование">Наименование</th>
-        <th style="width: 50px" data-testid="TableDetal-Header-Кол-во Д на СБ">
+        <th data-testid="TableDetal-Header-Designation">Обозначение</th>
+        <th data-testid="TableDetal-Header-Name">Наименование</th>
+        <th style="width: 50px" data-testid="TableDetal-Header-CountD">
           Кол-во Д на СБ
         </th>
       </tr>
@@ -69,7 +65,7 @@
             >!</span
           >
         </td>
-        <td class="center" data-testid="TableDetal-Cell-kolvo_for_detal">
+        <td class="center" data-testid="TableDetal-Cell-KolvoForDetal">
           {{ detal.kolvo_for_detal ? detal.kolvo_for_detal : '' }}
         </td>
       </tr>

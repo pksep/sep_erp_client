@@ -10,9 +10,7 @@
       data-testid="ModalListUser-destroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalListUser-hiddens">
-        <h3 data-testid="ModalListUser-h3-Выбрать-сотрудника">
-          Выбрать сотрудника
-        </h3>
+        <h3 data-testid="ModalListUser-Choose-Employee">Выбрать сотрудника</h3>
         <UserTableList
           @unmount_user_to_show="setUser"
           data-testid="ModalListUser-UserTableList"
@@ -22,7 +20,7 @@
             class="btn-add btn-small"
             v-if="!props.get_one"
             @click="addUserToList"
-            data-testid="ModalListUser-button-Выбрать-1"
+            data-testid="ModalListUser-Select-List"
           >
             Выбрать
           </button>
@@ -30,7 +28,7 @@
             class="btn-add btn-small"
             v-if="props.get_one"
             @click="returnOneUser"
-            data-testid="ModalListUser-button-Выбрать-2"
+            data-testid="ModalListUser-Select-User"
           >
             Выбрать
           </button>
@@ -45,7 +43,7 @@
                   class="delete_span"
                   v-if="state.hasAcess"
                   @click="deleteUser(user)"
-                  data-testid="ModalListUser-button-удалить"
+                  data-testid="ModalListUser-Btn-Remove"
                 >
                   удалить
                 </th>
@@ -67,7 +65,7 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalListUser-button-Отменить"
+              data-testid="ModalListUser-Button-Cancel"
             >
               Отменить
             </button>
@@ -75,7 +73,7 @@
               class="btn-status btn-black"
               v-if="state.hasAcess"
               @click="response"
-              data-testid="ModalListUser-button-Сохранить"
+              data-testid="ModalListUser-Button-Save"
             >
               Сохранить
             </button>

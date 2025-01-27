@@ -56,7 +56,7 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th4')"
                 @change="thToggleShow('th4')"
-                data-testid="TableOperation-Header-Name-Checkbox"
+                data-testid="TableOperation-Header-NameCheckbox"
               />
             </th>
             <th
@@ -71,11 +71,11 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th5')"
                 @change="thToggleShow('th5')"
-                data-testid="TableOperation-Header-Quantity-Checkbox"
+                data-testid="TableOperation-Header-QuantityCheckbox"
               />
               <p
                 class="tooltiptext"
-                data-testid="TableOperation-Header-Quantity-Tooltip"
+                data-testid="TableOperation-Header-QuantityTooltip"
               >
                 Нужно собрать | Собрано | Осталось | Передано | Осталось
               </p>
@@ -296,20 +296,35 @@
                 data-testid="TableOperation-Search"
               />
             </th>
-            <th colspan="20"></th>
+            <th colspan="20" data-testid="TableOperation-Th-Empty"></th>
           </tr>
         </tbody>
-        <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
+        <tbody
+          v-for="(ass, inx) of state.getAssembles"
+          :key="ass"
+          data-testid="TableOperation-Tbody-Assembly"
+        >
           <tr
             :class="
               ass.entity?.ban || ass?.ban === true ? 'delete_operation' : ''
             "
+            data-testid="TableOperation-Tr-ObjectAss"
             @click="setObject(ass)"
           >
-            <td :rowspan="tdRowspan(ass)" id="th1" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th1"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Index"
+            >
               {{ inx + 1 }}
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th2" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th2"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Images"
+            >
               <img
                 v-if="ass?.entity?.ava_path"
                 width="100"
@@ -325,7 +340,12 @@
                 alt=""
               />
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th3" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th3"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Designation"
+            >
               {{ ass.entity?.designation }}
             </td>
             <td
@@ -334,21 +354,42 @@
               npo-copy
               :rowspan="tdRowspan(ass)"
               @click="openObject(ass.entity, ass.type_izd)"
+              data-testid="TableOperation-ObjectAssembly-Name"
             >
               {{ ass.entity?.name }}
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th5" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th5"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-KolvoCreate"
+            >
               {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
             </td>
             <!-- Кол-во, шт -->
-            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th6"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-DateByUrgency"
+            >
               {{ returnDateByUrgency(ass) }}
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th6"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Shipments"
+            >
               {{ returnDateShipments(ass) }}
             </td>
             <!-- Дата план. отгрузки -->
-            <td :rowspan="tdRowspan(ass)" id="th7" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th7"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-PlanShipment"
+            >
               <img
                 src="@/assets/img/link.jpg"
                 v-if="ass.entity"
@@ -357,14 +398,23 @@
                 atl="Показать"
               />
             </td>
+
             <!-- Заказ -->
-            <td :rowspan="tdRowspan(ass)" id="th8" class="center">
-              <p>{{ showOperationLength(ass) }}</p>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th8"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Order"
+            >
+              <p data-testid="TableOperation-OperationLength-Images">
+                {{ showOperationLength(ass) }}
+              </p>
               <img
                 src="@/assets/img/link.jpg"
                 @click="openOperationPath(ass)"
                 class="link_img"
-                atl="Показать"
+                alt="Показать"
+                data-testid="TableOperation-OperationLength-LinkImage"
               />
             </td>
             <!-- Операции -->
@@ -378,6 +428,7 @@
                 0
               "
               class="success_operation center"
+              data-testid="TableOperation-OperationStatus-SuccessOperation"
             >
               {{ returnStatus(ass) }}
             </td>
@@ -386,6 +437,7 @@
               id="th9"
               v-else-if="ass.current.createCount > 0"
               class="process_operation center"
+              data-testid="TableOperation-OperationStatus-ProcessOperation"
             >
               {{ returnStatus(ass) }}
             </td>
@@ -394,15 +446,26 @@
               id="th9"
               v-else
               class="work_operation center"
+              data-testid="TableOperation-OperationStatus-WorkOperation"
             >
               {{ returnStatus(ass) }}
             </td>
             <!-- Статус -->
-            <td :rowspan="tdRowspan(ass)" id="th10" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th10"
+              class="center"
+              data-testid="TableOperation-OperationStatus-CurrentCreateCount"
+            >
               {{ ass.current.createCount }}
             </td>
             <!-- Сделано шт. -->
-            <td :rowspan="tdRowspan(ass)" id="th11" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th11"
+              class="center"
+              data-testid="TableOperation-OperationStatus-DoneCount"
+            >
               {{ leftToDoByMarks(ass.current, ass) }}
             </td>
             <!-- Осталось шт. -->
@@ -410,12 +473,14 @@
               :rowspan="tdRowspan(ass)"
               id="th12"
               v-if="!state.showNormTime"
+              data-testid="TableOperation-OperationStatus-RemainTimeHidden"
             ></td>
             <td
               :rowspan="tdRowspan(ass)"
               id="th13"
               class="center"
               v-if="state.showNormTime"
+              data-testid="TableOperation-OperationStatus-PreTime"
             >
               {{ ass.current?.preTime || 0 }}
             </td>
@@ -424,6 +489,7 @@
               id="th14"
               class="center"
               v-if="state.showNormTime"
+              data-testid="TableOperation-OperationStatus-HelperTime"
             >
               {{ ass.current?.helperTime || 0 }}
             </td>
@@ -432,6 +498,7 @@
               id="th15"
               class="center"
               v-if="state.showNormTime"
+              data-testid="TableOperation-OperationStatus-MainTime"
             >
               {{ ass.current?.mainTime || 0 }}
             </td>
@@ -441,6 +508,7 @@
               id="th16"
               class="center hover"
               @click="addMark(ass)"
+              data-testid="TableOperation-OperationStatus-AddMark"
             >
               <unicon name="pen" fill="black" width="20" />
             </td>
@@ -450,26 +518,49 @@
             :key="mark.id"
             :class="{ delete_operation: mark.brak }"
           >
-            <td class="center" id="th17">
+            <td
+              class="center"
+              id="th17"
+              data-testid="TableOperation-MarkExecutionDate-DateBuild"
+            >
               {{ mark.date_build }}
             </td>
             <!-- Дата исполнения -->
-            <td class="center" id="th18">{{ mark.kol }}</td>
+            <td
+              class="center"
+              id="th18"
+              data-testid="TableOperation-MarkExecutionDate-Kol"
+            >
+              {{ mark.kol }}
+            </td>
             <!-- Дата исполнения -->
-            <td class="center" id="th19">
+            <td
+              class="center"
+              id="th19"
+              data-testid="TableOperation-MarkExecutionDate-UserName"
+            >
               {{ getUserById(mark.user_id) }}
             </td>
             <!-- Дата исполнения -->
-            <td class="center" id="th20">
+            <td
+              class="center"
+              id="th20"
+              data-testid="TableOperation-MarkExecutionDate-LinkImage"
+            >
               <img
                 src="@/assets/img/link.jpg"
                 @click="openDescription(ass.description)"
                 class="link_img"
-                atl="Показать"
+                alt="Показать"
               />
             </td>
             <!-- Дата исполнения -->
-            <td id="th16" class="center hover" @click="updateMark(ass, mark)">
+            <td
+              id="th16"
+              class="center hover"
+              @click="updateMark(ass, mark)"
+              data-testid="TableOperation-MarkExecutionDate-UpdateMark"
+            >
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>

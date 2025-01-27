@@ -1,19 +1,37 @@
 <template>
-  <div>
-    <div class="block header_block">
-      <p class="p_select_header">
-        <label for="statusOperation">Сортировать по Статусу</label>
+  <div data-testid="TableOperationBody-Select-Root">
+    <div
+      class="block header_block"
+      data-testid="TableOperationBody-Select-Header"
+    >
+      <p
+        class="p_select_header"
+        data-testid="TableOperationBody-Header-Paragraph"
+      >
+        <label
+          for="statusOperation"
+          data-testid="TableOperationBody-StatusOperation-Label"
+          >Сортировать по Статусу</label
+        >
         <select
           class="select-small"
           v-model="state.selectStatusOperation"
           data-testid="TableOperationBody-Select-StatusOperation"
         >
-          <option v-for="stat of state.statusOperation" :key="stat">
+          <option
+            v-for="stat of state.statusOperation"
+            :key="stat"
+            data-testid="TableOperationBody-StatusOperation-Option"
+          >
             {{ stat }}
           </option>
         </select>
       </p>
-      <p class="select-responsible" v-if="props.setResponsibleUsers">
+      <p
+        class="select-responsible"
+        v-if="props.setResponsibleUsers"
+        data-testid="TableOperationBody-StatusOperation-Paragraph"
+      >
         <multiselect
           v-model="state.selectedUsers"
           :options="state.getUsersForMultiselect"
@@ -26,7 +44,9 @@
       </p>
     </div>
 
-    <h4>Сортировка по родителю:</h4>
+    <h4 data-testid="TableOperationBody-StatusOperation-Sorted">
+      Сортировка по родителю:
+    </h4>
     <SelectObject
       @unmount="unmountSelectObject"
       ref="selectObjectRef"
@@ -34,8 +54,14 @@
       data-testid="TableOperationBody-SelectObject-SelectObject"
     />
 
-    <div class="body_container">
-      <div class="shipments_block">
+    <div
+      class="body_container"
+      data-testid="TableOperationBody-BodyContainer-Root"
+    >
+      <div
+        class="shipments_block"
+        data-testid="TableOperationBody-BodyContainer-ShipmentList"
+      >
         <ShipmentList
           ref="shipmentListRef"
           :width="'100%'"
@@ -47,7 +73,10 @@
         />
       </div>
 
-      <div :style="{ flex: '66%' }">
+      <div
+        :style="{ flex: '66%' }"
+        data-testid="TableOperationBody-OperationTable-Wrapper"
+      >
         <TableOperation
           @unmount_clear_filters="unmount_clear_filters"
           ref="tableOperationRef"
@@ -103,7 +132,11 @@
       </div>
     </div>
 
-    <div v-if="state.getAssembles.length == 0" style="margin-top: 20px">
+    <div
+      v-if="state.getAssembles.length == 0"
+      style="margin-top: 20px"
+      data-testid="TableOperationBody-NotFoundOperation"
+    >
       Операций не найдено
     </div>
   </div>

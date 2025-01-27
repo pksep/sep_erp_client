@@ -47,13 +47,16 @@
               Полная Информация
             </button>
             <div data-testid="ModalInformation-description-description">
-              <span>Описание / Примечание</span>
+              <span data-testid="ModalInformation-description-span"
+                >Описание / Примечание</span
+              >
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 cols="30"
                 rows="10"
                 :value="state.equipment.description"
+                data-testid="ModalInformation-description-textarea"
               >
               </textarea>
             </div>
@@ -61,31 +64,49 @@
               v-if="state.equipment.documents.length > 0"
               data-testid="ModalInformation-documents-documents"
             >
-              <h3>Документы</h3>
-              <table style="width: 100%">
-                <thead>
-                  <tr>
-                    <th>Файл</th>
+              <h3 data-testid="ModalInformation-documents-headings">
+                Документы
+              </h3>
+              <table
+                style="width: 100%"
+                data-testid="ModalInformation-documents-File"
+              >
+                <thead data-testid="ModalInformation-documents-Thead">
+                  <tr data-testid="ModalInformation-documents-Tr">
+                    <th data-testid="ModalInformation-documents-File">Файл</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-testid="ModalInformation-Equpment-Tbody">
                   <tr
                     class="td-row"
+                    data-testid="ModalInformation-Equpment-documents"
                     v-for="doc in state.equipment.documents"
                     :key="doc"
                     @click="setDocs(doc)"
                   >
-                    <td>{{ doc.name }}</td>
+                    <td data-testid="ModalInformation-Equpment-Td">
+                      {{ doc.name }}
+                    </td>
                   </tr>
                 </tbody>
               </table>
-              <div class="btn-control">
-                <button class="btn-small" @click="openDock">Открыть</button>
+              <div
+                class="btn-control"
+                data-testid="ModalInformation-Equpment-BtnControl"
+              >
+                <button
+                  class="btn-small"
+                  @click="openDock"
+                  data-testid="ModalInformation-Equpment-Open"
+                >
+                  Открыть
+                </button>
               </div>
               <ModalOpenFile
                 :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
+                data-testid="ModalInformation-Equpment-ModalOpenFile"
               />
             </div>
             <h3

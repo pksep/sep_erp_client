@@ -1,11 +1,20 @@
 <template>
   <div class="right-menu-modal" data-testid="ModalAddEdit-Container">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div v-if="parametrs.inventary == 'TYPE'">
-          <h3>{{ state.titleapp }} типа непроизв. техники и инвентаря</h3>
-          <div class="block">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddEdit-Destroy"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalAddEdit-Destroy-Right">
+      <div :style="hiddens" data-testid="ModalAddEdit-Destroy-hiddens">
+        <div
+          v-if="parametrs.inventary == 'TYPE'"
+          data-testid="ModalAddEdit-Destroy-Inventary"
+        >
+          <h3 data-testid="ModalAddEdit-Input-Headings">
+            {{ state.titleapp }} типа непроизв. техники и инвентаря
+          </h3>
+          <div class="block" data-testid="ModalAddEdit-Input-Block">
             <p class="p_modal_name">
               <span>Наименование: </span>
               <input
