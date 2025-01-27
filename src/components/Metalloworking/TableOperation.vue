@@ -775,7 +775,7 @@ const returnDateShipments = metall => {
 };
 
 const returnDateByUrgency = (metall): string =>
-  dateToFormat(metall.shipment.date_by_urgency);
+  dateToFormat(metall.shipment?.date_by_urgency);
 
 const openDetal = detal => {
   if (!detal?.id) return showMessage('', 'Нет детали!', 'w');
@@ -975,9 +975,9 @@ defineExpose({
 <style scoped>
 .scroll-table {
   user-select: none;
-  width: 80%;
+  width: 120vh;
   max-height: 95vh;
-  overflow: scroll;
+  overflow: scroll !important;
 }
 th {
   word-break: break-all;
@@ -1022,11 +1022,6 @@ th {
 
 .p_select_header > select {
   width: 100px;
-}
-
-.shipments_block {
-  width: min-content;
-  margin-right: 21px;
 }
 
 .body_container {

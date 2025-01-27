@@ -54,6 +54,7 @@
         data-testid="TableOperationBody-ShipmentsBlock"
       >
         <ShipmentList
+          :width="'100%'"
           ref="shipmentListRef"
           :modelsInclude="[IzdType.detal]"
           @unmount_set="toSetOrders"
@@ -63,17 +64,19 @@
         />
       </div>
 
-      <TableOperation
-        :starting_print="state.starting_print"
-        :parentData="state.parentData"
-        ref="operationTableRef"
-        :selectStatusOperation="state.selectStatusOperation"
-        :type_operation_id="props.type_operation_id"
-        :name_operaiton="props.name_operaiton"
-        :filterByIds="props.filterByIds"
-        :setResponsibleUsers="props.setResponsibleUsers"
-        data-testid="TableOperationBody-TableOperation"
-      />
+      <div :style="{ flex: '66%' }">
+        <TableOperation
+          :starting_print="state.starting_print"
+          :parentData="state.parentData"
+          ref="operationTableRef"
+          :selectStatusOperation="state.selectStatusOperation"
+          :type_operation_id="props.type_operation_id"
+          :name_operaiton="props.name_operaiton"
+          :filterByIds="props.filterByIds"
+          :setResponsibleUsers="props.setResponsibleUsers"
+          data-testid="TableOperationBody-TableOperation"
+        />
+      </div>
     </div>
     <div class="btn-control" data-testid="TableOperationBody-BtnControl">
       <button
@@ -367,7 +370,7 @@ th {
   width: 100px;
 }
 .shipments_block {
-  width: min-content;
+  flex: 33%;
   margin-right: 3px;
 }
 .body_container {

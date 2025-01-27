@@ -745,7 +745,11 @@ const openDocuments = async (id, type_izd) => {
   state.loader = true;
   const obj =
     type_izd === AssemblyTypeIzdEnum.cbed
-      ? await cbedStore.fetchIncludesCbed({ includes: ['documents'], id })
+      ? await cbedStore.fetchIncludesCbed({
+          includes: ['documents'],
+          id,
+          isCount: false
+        })
       : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id
@@ -818,7 +822,7 @@ const exportToExcel = async () => {
     bookSST: false,
     type: 'base64'
   };
-  const wbout = XLSX.write(workbook, wopts);
+  const wbout = XLSX.write(workbook, wopts as any);
   const mediaType =
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;

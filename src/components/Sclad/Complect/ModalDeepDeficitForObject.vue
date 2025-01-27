@@ -20,6 +20,7 @@
                   <th class="th_black">Изображение</th>
                   <th class="th_black">Обозначение сборки</th>
                   <th class="th_black">Наименование сборки</th>
+                  <th class="th_black">Дата по срочности</th>
                   <th class="th_black">Дата план. отгрузки</th>
                   <th class="th_black">Необходимое кол-во <br /></th>
                 </tr>
@@ -42,10 +43,11 @@
                   </td>
                   <td class="center">
                     {{
-                      returnFirstDate(state.izdel?.shipments) == '-'
-                        ? returnFirstDate(state.izdel?.workings)
-                        : returnFirstDate(state.izdel?.shipments)
+                      dateToFormat(props.assembly?.shipment?.date_by_urgency)
                     }}
+                  </td>
+                  <td class="center">
+                    {{ dateToFormat(props.assembly?.shipment?.date_shipments) }}
                   </td>
                   <td class="center">
                     {{ leftToDoIzd() }}
@@ -59,7 +61,7 @@
                 <tr>
                   <th class="th_black">№ Заказа</th>
                   <th class="th_black">Дата по срочности</th>
-                  <th class="th_black">Дата</th>
+                  <th class="th_black">Дата план. отгрузки</th>
                   <th class="th_black" style="width: 200px">Заказчик</th>
                   <th class="th_black">Кол-во</th>
                 </tr>
@@ -77,7 +79,7 @@
                   {{ dateToFormat(item?.date_by_urgency) }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
-                  {{ item.date_order ? dateToFormat(item.date_order) : '-' }}
+                  {{ dateToFormat(item?.date_shipments) }}
                 </td>
                 <td class="center" @click="openShipments(item.id)">
                   {{ getBuyer(item?.buyerId) }}
@@ -654,7 +656,6 @@ import { showMessage } from '@/utils/';
 import {
   moreMinusNum,
   lessPlusNum,
-  returnShipmentsDate,
   dateToFormat,
   precentWorksAsOperation,
   IzdType,
@@ -803,10 +804,6 @@ const setObject = (entity: any, type: ActionObjectTypes): void => {
   }
 };
 
-const returnFirstDate = (shipments, znach_return = 1) => {
-  return returnShipmentsDate(shipments, znach_return);
-};
-
 const leftToDoIzd = (): number => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
@@ -929,7 +926,8 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
     parent_type === IzdType.cbed
       ? await cbedStore.fetchIncludesCbed({
           id: parent_id,
-          includes: ['assemble']
+          includes: ['assemble'],
+          isCount: false
         })
       : await productStore.fetchIncludesProduct({
           id: parent_id,
@@ -991,7 +989,8 @@ const initFetch = async () => {
       props.assembly.type_izd === ActionObjectTypes.cbed
         ? await cbedStore.fetchIncludesCbed({
             includes: ['shipments'],
-            id: state.izdel.id
+            id: state.izdel.id,
+            isCount: false
           })
         : await productStore.fetchIncludesProduct({
             includes: ['shipments'],

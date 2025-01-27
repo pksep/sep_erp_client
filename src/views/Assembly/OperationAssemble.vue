@@ -1,9 +1,11 @@
 <template>
-  <div data-testid="OperationAssemble-Container">
+  <div
+    data-testid="OperationAssemble-Container"
+    :style="{ position: 'relative' }"
+  >
     <h3 data-testid="OperationAssemble-Title">
       Операция: {{ state.name_operaiton }}
     </h3>
-
     <TableOperationBody
       v-if="state.type_operation_id && state.name_operaiton"
       :type_operation_id="state.type_operation_id"

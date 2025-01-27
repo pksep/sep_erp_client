@@ -383,6 +383,8 @@ const clearFilter = async () => {
     state.span_ship = null;
   }
 
+  shipmentsStore.clearShipments();
+  stockOrderStore.clearStockOrders();
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
   await fetchData();
