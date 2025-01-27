@@ -380,6 +380,7 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import Loader from '@/UI/Loader.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -648,8 +649,10 @@ const callPagination = event => {
 };
 
 const cleanSelectedShipments = async (): Promise<void> => {
+  state.loader = true;
   await shipmentListRef.value?.clearFilter();
   await clearFetchAssemble();
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -680,6 +683,7 @@ onUnmounted(() => {
   overflow: scroll;
   width: 100%;
   max-height: 700px;
+  height: 75vh;
 }
 
 .fixed_table_85 {

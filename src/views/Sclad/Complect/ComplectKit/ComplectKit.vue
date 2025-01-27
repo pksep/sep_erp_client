@@ -723,6 +723,7 @@ const clearAllKomplect = async () => {
 const cleanSelectedShipments = async (): Promise<void> => {
   await shipmentListRef.value?.clearFilter();
   await clearAllKomplect();
+  await clearAssembleFilters();
 };
 
 onMounted(async () => {

@@ -220,6 +220,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 .table_material {
   display: flex;
   width: fit-content;
+  height: 70vh;
 }
 .table_material > div:first-child {
   margin-top: 10px;
