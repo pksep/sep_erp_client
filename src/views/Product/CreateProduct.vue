@@ -10,9 +10,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useProductStore } from '@/stores/product';
-import {
-  ActionObjectTypes
-} from '@sep-erp-server/zod-shared';
+import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import Creator from '@/layouts/Creator.vue';
 

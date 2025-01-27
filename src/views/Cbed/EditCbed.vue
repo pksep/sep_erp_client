@@ -55,7 +55,7 @@ const updateForEdit = async () => {
     },
     accessory: {
       products: state.getOneSelectCbEd.products,
-      cbeds: state.getOneSelectCbEd.cbed,
+      cbeds: state.getOneSelectCbEd.cbed
     },
     documents: state.getOneSelectCbEd.documents
   };

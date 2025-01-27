@@ -2,8 +2,6 @@
   <main class="editor">
     <h3 class="editor__headings">{{ props.title }}</h3>
     <div class="editor__layout">
-
-
       <div class="editor__left">
         <section class="editor__information">
           <!-- row 1 -->
@@ -29,26 +27,19 @@
             </div>
             <div
               :class="`editor__information-inputs ${
-              props.is === ActionObjectTypes.product
-                ? 'w-full'
-                : ''
-            }`"
+                props.is === ActionObjectTypes.product ? 'w-full' : ''
+              }`"
             >
               <span>Наименование: </span>
               <YInput
                 :class="`initial editor__information-input  ${
-                props.is === ActionObjectTypes.product
-                  ? 'w-full'
-                  : ''
-              }`"
+                  props.is === ActionObjectTypes.product ? 'w-full' : ''
+                }`"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
               />
             </div>
-            <div
-              v-if="
-              props.is !== ActionObjectTypes.product"
-            >
+            <div v-if="props.is !== ActionObjectTypes.product">
               <YSelectFilter
                 class="editor__information-responsible"
                 :options="unwrapTitle(state.getUsers)"
@@ -61,8 +52,10 @@
               v-if="props.is !== ActionObjectTypes.product"
               class="editor__information-attention"
             >
-              <label class="editor__information-attention__label" for="attention"
-              >Выделить в поиске
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Выделить в поиске
               </label>
               <YCheckbox size="big" v-model="state.obj.attention" />
             </div>
@@ -81,27 +74,27 @@
             </template>
 
             <div
-              v-if="
-              props.is === ActionObjectTypes.product
-            "
+              v-if="props.is === ActionObjectTypes.product"
               class="editor__information-attention"
             >
-              <label class="editor__information-attention__label" for="attention"
-              >Выделить в поиске
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Выделить в поиске
               </label>
               <YCheckbox size="big" v-model="state.obj.attention" />
             </div>
           </div>
           <!-- row 3 -->
           <div
-            v-if="
-            props.is === ActionObjectTypes.product
-          "
+            v-if="props.is === ActionObjectTypes.product"
             class="editor__information-btns"
           >
             <div class="editor__information-attention">
-              <label class="editor__information-attention__label" for="attention"
-              >Кастомное изделие
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Кастомное изделие
               </label>
               <YCheckbox
                 size="big"
@@ -110,8 +103,10 @@
               />
             </div>
             <div class="editor__information-attention">
-              <label class="editor__information-attention__label" for="attention"
-              >Выделить в поиске
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Выделить в поиске
               </label>
               <YCheckbox size="big" v-model="state.obj.attention" />
             </div>
@@ -137,10 +132,10 @@
         <section class="editor__characteristic">
           <CharacteristicTable
             :title="
-            props.is === ActionObjectTypes.detal
-              ? 'Характеристики детали'
-              : 'Характеристики'
-          "
+              props.is === ActionObjectTypes.detal
+                ? 'Характеристики детали'
+                : 'Характеристики'
+            "
             v-model="state.obj.characteristic"
           />
           <CharacteristicTable
@@ -209,8 +204,6 @@
           </YButton>
         </section>
       </div>
-
-
     </div>
     <ButtonSaveAndCancel
       @save="save"
@@ -649,7 +642,7 @@ onMounted(async () => {
   gap: 20px;
   margin-bottom: 100px;
 
-  & .editor__left{
+  & .editor__left {
     display: grid;
     gap: 20px;
     grid-template-columns: 1fr 1fr;
@@ -658,7 +651,7 @@ onMounted(async () => {
       display: grid;
       gap: 12px;
 
-      & span{
+      & span {
         height: 18px;
       }
     }

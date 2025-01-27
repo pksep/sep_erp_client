@@ -96,7 +96,7 @@ const updateForEditDetal = async () => {
     },
     accessory: {
       products: state.getOneSelectDetal.products,
-      cbeds: state.getOneSelectDetal.cbed,
+      cbeds: state.getOneSelectDetal.cbed
     }
   };
 

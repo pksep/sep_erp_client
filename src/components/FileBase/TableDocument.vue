@@ -19,10 +19,7 @@
           </tr>
         </thead>
         <tbody>
-          <template
-            v-for="(doc, inx) in props.documents"
-            :key="doc"
-          >
+          <template v-for="(doc, inx) in props.documents" :key="doc">
             <tr
               :class="[
                 `table-yui-kit__tr`,
@@ -110,7 +107,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   whiteDocuments: [],
-  sortDocuments: [],
+  sortDocuments: []
 });
 
 const emit = defineEmits(['unmount']);
@@ -186,7 +183,7 @@ const printDoc = (): void => {
 };
 
 const deleteDoc = (): void => {
-  const filteredFiles = props.documents.filter(doc => !state.checked[doc.id])
+  const filteredFiles = props.documents.filter(doc => !state.checked[doc.id]);
   emit('unmount', [...filteredFiles]);
 };
 
@@ -204,7 +201,7 @@ onMounted(async () => {
 watch(
   () => props.documents,
   () => {
-    state.checked = {}
+    state.checked = {};
     for (const doc of props.documents) {
       if (!checkExtenstion(doc.name) || props.enableChange) {
         state.checked[doc.id] = false;

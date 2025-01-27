@@ -3,7 +3,9 @@
     <div class="node-table__accessory">
       <template
         v-if="
-          state.infoAccessories.map(item => item.entries).some(arr=>arr?.length>0)
+          state.infoAccessories
+            .map(item => item.entries)
+            .some(arr => arr?.length > 0)
         "
       >
         <Accessory :items="props.file" />
@@ -39,7 +41,6 @@ const state = reactive({
     functions: null
   })
 });
-
 </script>
 
 <style scoped>
