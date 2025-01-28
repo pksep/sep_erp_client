@@ -1,11 +1,15 @@
 <template>
   <div>
-    <h3>Дефицит Деталей</h3>
+    <h3 data-testid="DeficitDetal-Title">Дефицит Деталей</h3>
     <div>
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select class="select-small" v-model="state.selectEnumStatus">
+          <select
+            class="select-small"
+            v-model="state.selectEnumStatus"
+            data-testid="DeficitDetal-SelectStatus"
+          >
             <option
               v-for="item of state.statusWorkings"
               :key="item"
@@ -17,7 +21,11 @@
         </div>
         <span>Дефициты: </span>
         <div>
-          <select class="select-small" v-model="state.selectEnumDeficit">
+          <select
+            class="select-small"
+            v-model="state.selectEnumDeficit"
+            data-testid="DeficitDetal-SelectDeficit"
+          >
             <option v-for="item of state.enumDeficit" :key="item" :value="item">
               {{ item }}
             </option>
@@ -31,6 +39,7 @@
             @unmount_set="toSetOrders"
             @update_data="clearAllDetal"
             @unmount_set_work="toSetOrdersMetal"
+            data-testid="DeficitDetal-ShipmentList"
           />
         </div>
         <div
@@ -38,9 +47,9 @@
           @scroll="callPagination"
           style="margin-left: 4px"
         >
-          <table id="defdet_table">
+          <table id="defdet_table" data-testid="DeficitDetal-Table">
             <tbody class="fixed_table">
-              <tr>
+              <tr data-testid="DeficitDetal-TableHeader">
                 <th colspan="7" class="min_width-100">
                   Детали для сборок из комплектации
                 </th>
@@ -86,7 +95,7 @@
                 <th rowspan="3" class="min_width-100">Техпроцесс</th>
                 <th rowspan="3" class="min_width-100">Примечание</th>
               </tr>
-              <tr>
+              <tr data-testid="DeficitDetal-TableSubHeader">
                 <th class="center">№</th>
                 <th @click="selectAllItem" style="cursor: pointer">
                   <unicon name="check" fill="royalblue" />
@@ -97,7 +106,7 @@
                 <th>Дата план. отгрузки</th>
                 <th style="word-break: break-all">Заказы</th>
               </tr>
-              <tr>
+              <tr data-testid="DeficitDetal-SearchRow">
                 <td colspan="1">Поиск:</td>
                 <td colspan="6">
                   <Search
@@ -113,6 +122,7 @@
                 :key="detal"
                 class="td-row"
                 @click="setIzdels(detal)"
+                :data-testid="`DeficitDetal-Row-${inx}`"
               >
                 <td class="center">{{ inx + 1 }}</td>
                 <td>
@@ -256,6 +266,7 @@
                 class="btn-small btn-add"
                 @click="start"
                 v-if="state.hasAcess"
+                data-testid="DeficitDetal-StartButton"
               >
                 Запустить в производство
               </button>

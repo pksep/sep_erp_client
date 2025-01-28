@@ -1,6 +1,8 @@
 <template>
   <div>
-    <h3>Дефицит материалов на план (металлообработка)</h3>
+    <h3 data-testid="DefMatPlan-Title">
+      Дефицит материалов на план (металлообработка)
+    </h3>
 
     <div class="table_block">
       <div style="width: 400px">
@@ -9,17 +11,26 @@
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
           :byCustomer="['buyer']"
+          data-testid="DefMatPlan-ShipmentList"
         />
       </div>
 
       <div class="scroll-table table_material" style="margin-left: 5px">
-        <TableTypeMaterial />
-        <TableMaterial :type_view="'def'" :sortByWorkings="'metall'" />
+        <TableTypeMaterial data-testid="DefMatPlan-TableTypeMaterial" />
+        <TableMaterial
+          :type_view="'def'"
+          :sortByWorkings="'metall'"
+          data-testid="DefMatPlan-TableMaterial"
+        />
       </div>
     </div>
     <div class="btn-control">
-      <button class="btn-small">Выгрузка в Excel</button>
-      <button class="btn-small">Печать отчета</button>
+      <button class="btn-small" data-testid="DefMatPlan-ExportExcelButton">
+        Выгрузка в Excel
+      </button>
+      <button class="btn-small" data-testid="DefMatPlan-PrintReportButton">
+        Печать отчета
+      </button>
     </div>
   </div>
 </template>

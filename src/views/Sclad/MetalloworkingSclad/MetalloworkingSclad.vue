@@ -5,15 +5,27 @@
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
-    <div class="table_block">
-      <div class="filters">
-        <div class="filter-resp">
-          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+    <div class="table_block" data-testid="MyComponent-FiltersSection-Container">
+      <div
+        class="filters"
+        data-testid="MyComponent-FiltersSection-FiltersContainer"
+      >
+        <div
+          class="filter-resp"
+          data-testid="MyComponent-FiltersSection-FilterResp"
+        >
+          <strong
+            style="margin-left: 20px"
+            data-testid="MyComponent-FiltersSection-FilterLabel"
+          >
+            Фильтрация по сборщикам:
+          </strong>
           <img
             src="@/assets/img/link.jpg"
             @click="selectUser()"
             class="link_img"
             atl="Показать"
+            data-testid="MyComponent-FiltersSection-SelectUserImage"
           />
         </div>
         <ShipmentList
@@ -22,9 +34,9 @@
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersMetal"
           @update_data="clearAllMetallworking"
+          data-testid="MyComponent-FiltersSection-ShipmentList"
         />
       </div>
-
       <div
         class="scroll-table"
         @scroll="callPagination"

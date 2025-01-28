@@ -1,6 +1,8 @@
 <template>
   <div>
-    <h3>
+    <h3
+      data-testid="CuttingCircle-Title-КомплектацияПроизводстваЗаготовительнаяОперацияРезкаКругаПрофиля"
+    >
       Комплектация производства - Заготовительная операция - Резка круга /
       профиля
     </h3>
@@ -8,15 +10,29 @@
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
       :name_operaiton="state.name_operation"
+      data-testid="CuttingCircle-TableOperationBody-Основной"
     />
 
-    <div v-if="!state.type_operation_id" style="margin-top: 20px">
+    <div
+      v-if="!state.type_operation_id"
+      style="margin-top: 20px"
+      data-testid="CuttingCircle-Div-ОперацийНеНайдено"
+    >
       Операций не найдено
     </div>
 
-    <div class="btn-control">
-      <button class="btn-small">Печать задания</button>
-      <button class="btn-small btn-add" v-if="state.hasAcess">
+    <div class="btn-control" data-testid="CuttingCircle-Div-ButtonControl">
+      <button
+        class="btn-small"
+        data-testid="CuttingCircle-Button-ПечатьЗадания"
+      >
+        Печать задания
+      </button>
+      <button
+        class="btn-small btn-add"
+        v-if="state.hasAcess"
+        data-testid="CuttingCircle-Button-СоздатьНакладную"
+      >
         Создать накладную на передачу заготовок на металлообработку
       </button>
     </div>
@@ -37,7 +53,6 @@ const state = reactive({
   name_operation: '',
   type_operation_id: null,
   showTableOperation: false,
-
   loader: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess(

@@ -1,18 +1,27 @@
 <template>
   <div>
-    <h3>Комплектация сборок на план</h3>
-    <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmount_select_object" ref="selectedObjectRef" />
+    <h3 data-testid="CompletCbed-Title-КомплектацияСборокНаПлан">
+      Комплектация сборок на план
+    </h3>
+    <h4 data-testid="CompletCbed-Subtitle-СортировкаПоРодителю">
+      Сортировка по родителю:
+    </h4>
+    <SelectObject
+      data-testid="CompletCbed-SelectObject-Основной"
+      @unmount="unmount_select_object"
+      ref="selectedObjectRef"
+    />
 
     <div class="table_block">
       <TableComplect
+        data-testid="CompletCbed-TableComplect-Основной"
         :type="IzdType.cbed"
         :models-include="[IzdType.cbed]"
         :parent-type="state.parentType"
         @unmount-clear-selected-object="clearSelectedObject"
       />
     </div>
-    <Loader v-if="state.loader" />
+    <Loader data-testid="CompletCbed-Loader-Основной" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
