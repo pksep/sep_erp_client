@@ -1,23 +1,26 @@
 <template>
-  <div>
-    <h3>Склад отходов</h3>
-    <div>
-      <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" />
+  <div data-testid="ScladTrash-Div-Container">
+    <h3 data-testid="ScladTrash-Heading-Title">ScladTrash-Heading-Title</h3>
+    <div data-testid="ScladTrash-Div-DatePicterContainer">
+      <div class="block header_block" data-testid="ScladTrash-Div-HeaderBlock">
+        <DatePicterRange
+          @unmount="changeDatePicterRange"
+          data-testid="ScladTrash-DatePicterRange"
+        />
       </div>
     </div>
 
-    <div>
-      <div class="scroll-table">
-        <table>
-          <thead>
-            <tr>
+    <div data-testid="ScladTrash-Div-TableContainer">
+      <div class="scroll-table" data-testid="ScladTrash-Div-ScrollTable">
+        <table data-testid="ScladTrash-Table">
+          <thead data-testid="ScladTrash-Table-Thead">
+            <tr data-testid="ScladTrash-Table-Thead-Row1">
               <th colspan="3"></th>
               <th colspan="2">Приход за период</th>
               <th colspan="2">Планируемый приход от плана</th>
               <th colspan="2"></th>
             </tr>
-            <tr>
+            <tr data-testid="ScladTrash-Table-Thead-Row2">
               <th>Материал</th>
               <th>ЕИ</th>
               <th>Остатки на дату</th>

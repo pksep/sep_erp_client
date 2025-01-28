@@ -174,7 +174,7 @@
             data-testid="OperationPathInfo-tbody-tr-td-primechanie"
           >
             <img
-              src="@/DeImg/link.jpg"
+              src="@/assets/img/link.jpg"
               @click.stop="openDescription(mark.description)"
               class="link_img"
               atl="Показать"

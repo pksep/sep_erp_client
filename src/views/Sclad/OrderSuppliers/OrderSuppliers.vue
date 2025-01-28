@@ -1,9 +1,10 @@
 <template>
-  <div>
+  <div data-testid="OrderSuppliers-Title-Заказано у поставщиков">
     <h3>Заказано у поставщиков</h3>
     <div>
       <div class="block header_block">
         <DatePicterRange
+          data-testid="OrderSuppliers-DatePicterRange-DateRange"
           @unmount_handler="changeDatePicterRange"
           :fromTodayTime="true"
         />
@@ -11,6 +12,7 @@
     </div>
 
     <MiniNavigation
+      data-testid="OrderSuppliers-MiniNavigation-Navigation"
       @unmount="filterType"
       :key="state.update_mini_nav"
       :arrData="[
@@ -23,11 +25,12 @@
 
     <div style="width: fit-content">
       <div
+        data-testid="OrderSuppliers-ScrollTable-TableContainer"
         class="scroll-table"
         @scroll="callPagination"
         style="width: 99%; height: 550px"
       >
-        <table>
+        <table data-testid="OrderSuppliers-Table-OrderTable">
           <thead>
             <tr class="fixed_table">
               <th>№ Заказа</th>
@@ -42,14 +45,20 @@
             <tr>
               <td colspan="4">
                 <Search
+                  data-testid="OrderSuppliers-Search-SearchInput"
                   :placeholder="'Поиск по Наименованию или Артиклу'"
                   @unmount="keySearch"
                 />
               </td>
             </tr>
           </thead>
-          <tbody v-for="item of state.items" :key="item">
+          <tbody
+            v-for="item of state.items"
+            :key="item"
+            data-testid="OrderSuppliers-Tbody-OrderRows"
+          >
             <tr
+              data-testid="OrderSuppliers-Tr-DeliveryOrder"
               class="td-row"
               v-if="
                 state.showDev && item.modelType === ActionObjectTypes.deliveries
@@ -102,6 +111,7 @@
                         v-for="pos of state.detals_order"
                         :key="pos?.id"
                         class="td-row"
+                        data-testid="OrderSuppliers-Tr-DetailOrder"
                       >
                         <td class="center">{{ pos.designation }}</td>
                         <td class="center">{{ pos.name }}</td>
@@ -140,6 +150,7 @@
               </td>
             </tr>
             <tr
+              data-testid="OrderSuppliers-Tr-StockOrder"
               v-if="item.modelType === ActionObjectTypes.stock_order"
               :class="{ 'td-row': true, archived: item.ban }"
               @click="openWorkers(item)"
@@ -190,6 +201,7 @@
                     <tbody
                       v-for="stockOrderItem of item.items"
                       :key="stockOrderItem"
+                      data-testid="OrderSuppliers-Tr-StockOrderItem"
                     >
                       <tr>
                         <td>
@@ -222,7 +234,11 @@
           </tbody>
         </table>
       </div>
-      <div class="btn-control" v-if="state.hasAcess">
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="OrderSuppliers-Div-CreateOrderButton"
+      >
         <button class="btn-small btn-add" @click="addOrder">
           Создать заказ
         </button>
@@ -233,14 +249,19 @@
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
       @unmount="unmountOrder"
+      data-testid="OrderSuppliers-ModalAddOrder-AddOrderModal"
     />
     <ModalWorker
       :select-stock-order-id="state.selectWorkerId"
       v-if="state.showWorker && state.selectWorkerId"
       :acess="state.hasAcess"
       :key="state.keyWorker"
+      data-testid="OrderSuppliers-ModalWorker-WorkerModal"
     />
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="OrderSuppliers-Loader-LoadingIndicator"
+    />
   </div>
 </template>
 <script setup lang="ts">

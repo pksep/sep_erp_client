@@ -24,36 +24,52 @@
           v-for="(hist, inx) of state.movementObjectsHistory"
           :key="hist.id"
           class="td-row"
+          data-testid="MovementObject-TableRow-MovementHistory"
         >
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">
+          <td class="center" data-testid="MovementObject-TableCell-Number">
+            {{ inx + 1 }}
+          </td>
+          <td
+            class="center"
+            data-testid="MovementObject-TableCell-CreationDate"
+          >
             {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
           </td>
           <!--Дата и время создания-->
           <td
             :class="'center ' + (hist.coming ? 'href' : '')"
             @click="openComing(hist)"
+            data-testid="MovementObject-TableCell-Incoming"
           >
             {{ hist.coming || 0 }}
           </td>
           <!--Приход-->
-          <td class="center">{{ hist.consumption || 0 }}</td>
+          <td class="center" data-testid="MovementObject-TableCell-Outgoing">
+            {{ hist.consumption || 0 }}
+          </td>
           <!-- Расход-->
-          <td class="center">{{ hist.remainder || 0 }}</td>
+          <td class="center" data-testid="MovementObject-TableCell-Balance">
+            {{ hist.remainder || 0 }}
+          </td>
           <!--Остаток-->
-          <td class="center">{{ hist.base }}</td>
+          <td class="center" data-testid="MovementObject-TableCell-Base">
+            {{ hist.base }}
+          </td>
           <!--Основание-->
         </tr>
       </tbody>
     </table>
-    <h3 v-else>Истории движений не найдены</h3>
+    <h3 data-testid="MovementObject-Title-NoMovementHistory" v-else>
+      Истории движений не найдены
+    </h3>
 
     <ModalUpComing
+      data-testid="MovementObject-ModalUpComing-UpComingModal"
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :waybill_id="state.waybill_id"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="MovementObject-Loader-Loading" v-if="state.loader" />
   </div>
 </template>
 
