@@ -8,6 +8,7 @@ import {
   nameProduct
 } from './Data/constants';
 import { descendantsCbed, descendantsDetail } from './Data/array';
+import { arrayBuffer } from 'stream/consumers';
 const ScladPage = require('../Pages/sclad-page');
 const ComplectizdPage = require('../Pages/complectizd-page');
 const BasedetalsPage = require('../Pages/basedetals-page');
@@ -85,7 +86,35 @@ test.describe.serial('Отгрузка задачи', () => {
     await warehouseOrderForParts.searchDetails(descendantsDetail);
   });
 
-  test.only('Оприходование деталей на склад', async ({ page }) => {
+  test('Оприходование деталей на склад', async ({ page }) => {
+    // Оприходование деталей
+    const arrialAtTheWarehouse = new ArrialAtTheWarehousePage(page);
+    await arrialAtTheWarehouse.open();
+    await arrialAtTheWarehouse.buttonCreateArrialClick();
+    await arrialAtTheWarehouse.selectAdmissionMetalworking();
+    for (const descendant of descendantsDetail) {
+      await arrialAtTheWarehouse.searchNameDetailModalWindow(
+        descendant.designation
+      );
+      await arrialAtTheWarehouse.checkMark();
+    }
+    await arrialAtTheWarehouse.clickButtonComingDetail();
+  });
+
+  test('Комплектация пустых сборочных единиц', async ({ page }) => {
+    // Комплектация пустых сборочных единиц
+
+    const complectcbed = new ComplectcbedPage(page);
+    await complectcbed.open();
+    for (const descendant of descendantsCbed) {
+      await complectcbed.searchCbed(descendant.designation);
+      await complectcbed.openModalWindowInvoice(descendant.designation);
+      await complectcbed.checkMarkFirstOrder();
+      await complectcbed.clickButtonAssembleSetAwait();
+    }
+  });
+
+  test.only('Приходуем сборочные единицы', async ({ page }) => {
     // Удалить после реализации
     const loadingtaskPage = new LoadingtaskPage(page);
     await loadingtaskPage.open();
@@ -100,26 +129,16 @@ test.describe.serial('Отгрузка задачи', () => {
       descendantsDetail
     );
 
-    // Оприходование деталей
     const arrialAtTheWarehouse = new ArrialAtTheWarehousePage(page);
     await arrialAtTheWarehouse.open();
     await arrialAtTheWarehouse.buttonCreateArrialClick();
-    for (const descendant of descendantsDetail) {
-      await arrialAtTheWarehouse.selectAdmissionMetalworking();
-      await arrialAtTheWarehouse.searchNameProductArrayModalWindow(
+    await arrialAtTheWarehouse.selectAdmissionCbed();
+    for (const descendant of descendantsCbed) {
+      await arrialAtTheWarehouse.searchNameProductCbedsModalWindow(
         descendant.designation
       );
-      await arrialAtTheWarehouse.createComing();
+      await arrialAtTheWarehouse.checkMark();
     }
-  });
-
-  test('Комплектация пустых сборочных единиц', async ({ page }) => {
-    // Комплектация пустых сборочных единиц
-    const scladPage = new ScladPage(page);
-    const complectcbed = new ComplectcbedPage(page);
-    await scladPage.open();
-    await scladPage.openCompletcbedToPlan();
-    await complectcbed.searchCbedAndCheckMark(descendantsCbed);
   });
 
   test('Комплектуем Изделие', async ({ page }) => {
