@@ -14,7 +14,7 @@
       ref="selectObjectRef"
       :is-show-detal="false"
     />
-    <div class="scroll-table" @scroll="callPagination" style="margin-left: 5px">
+    <div>
       <div class="filter-resp">
         <strong>Фильтрация по сборщикам:</strong>
         <img
@@ -39,18 +39,18 @@
           Сбросить все фильтры
         </button>
       </div>
-      <div class="table_block_relative">
-        <div class="table_block">
-          <div class="filters">
-            <ShipmentList
-              v-if="state.is_show_shipments"
-              ref="shipmentListRef"
-              :models-include="[IzdType.detal]"
-              @unmount_set="toSetOrders"
-              @unmount_set_work="toSetOrdersMetal"
-              @update_data="clearAllMetallworking"
-            />
-          </div>
+      <div class="table_block_relative" @scroll="callPagination">
+        <div class="filters">
+          <ShipmentList
+            v-if="state.is_show_shipments"
+            ref="shipmentListRef"
+            :models-include="[IzdType.detal]"
+            @unmount_set="toSetOrders"
+            @unmount_set_work="toSetOrdersMetal"
+            @update_data="clearAllMetallworking"
+          />
+        </div>
+        <div class="table_block scroll-table">
           <table id="tablebody">
             <tbody class="fixed_table">
               <tr>
@@ -854,6 +854,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 .table_block > table {
   width: 100%;
+  margin-top: 0;
 }
 
 .filters {
@@ -909,7 +910,8 @@ td {
 
 .table_block_relative {
   display: flex;
-  flex-direction: column;
+  gap: 5px;
+  padding-top: 5px;
 }
 
 .table_block_btn-control {

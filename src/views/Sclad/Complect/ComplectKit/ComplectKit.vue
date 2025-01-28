@@ -58,7 +58,7 @@
         @clear_sets="clearAssembleFilters"
       />
 
-      <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
+      <div class="table-scroll table-scroll__listener">
         <table>
           <thead>
             <tr class="fixed_table_85">
@@ -758,6 +758,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .fixed_table_85-1,
 .fixed_table_85-2,
 .fixed_table_85 {

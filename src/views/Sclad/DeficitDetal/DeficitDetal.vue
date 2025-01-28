@@ -48,11 +48,7 @@
           @update_data="clearAllDetal"
           @unmount_set_work="toSetOrdersMetal"
         />
-        <div
-          class="scroll-table"
-          @scroll="callPagination"
-          style="margin-left: 4px"
-        >
+        <div class="scroll-table" @scroll="callPagination">
           <table id="defdet_table">
             <tbody class="fixed_table">
               <tr>
@@ -653,6 +649,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
 
 .block {

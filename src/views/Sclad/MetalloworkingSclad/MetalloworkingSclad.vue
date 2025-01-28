@@ -5,7 +5,7 @@
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
     <div class="filter-resp">
-      <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+      <strong>Фильтрация по сборщикам:</strong>
       <img
         src="@/assets/img/link.jpg"
         @click="selectUser()"
@@ -28,22 +28,16 @@
       </button>
     </div>
     <div class="table_block">
-      <div class="filters">
-        <ShipmentList
-          v-if="state.is_show_shipments"
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.detal]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersMetal"
-          @update_data="clearAllMetallworking"
-        />
-      </div>
+      <ShipmentList
+        v-if="state.is_show_shipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.detal]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersMetal"
+        @update_data="clearAllMetallworking"
+      />
 
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        style="margin-left: 5px"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="tablebody">
           <tbody class="fixed_table_85">
             <tr>
@@ -785,13 +779,9 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 .table_block {
   display: flex;
+  gap: 5px;
 }
 #operation > p {
   font-size: small;

@@ -48,11 +48,7 @@
         @update_data="clearAllCbed"
         @unmount_set_work="toSetOrdersAss"
       />
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        style="margin-left: 4px"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="defcb_table">
           <tbody class="fixed_table_85">
             <tr>
@@ -585,6 +581,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
 
 .block {

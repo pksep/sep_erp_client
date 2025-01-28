@@ -48,11 +48,7 @@
         @unmount_set_work="toSetOrdersAss"
         @update_data="clearAllProducts"
       />
-      <div
-        class="scroll-table"
-        style="margin-left: 4px"
-        @scroll="callPagination"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
@@ -567,6 +563,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
 .block {
   padding: 5px;

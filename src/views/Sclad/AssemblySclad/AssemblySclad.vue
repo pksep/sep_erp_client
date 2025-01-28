@@ -31,11 +31,7 @@
         @update_data="clearAllAssemble"
         @unmount_set_work="toSetOrdersAss"
       />
-      <div
-        class="scroll-table"
-        style="margin-left: 5px"
-        @scroll="callPagination"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="tablebody">
           <thead>
             <tr class="fixed_table_85">
@@ -793,6 +789,7 @@ onBeforeUnmount(async () => {
 
 .table_block {
   display: flex;
+  gap: 5px;
 }
 
 .block {

@@ -43,21 +43,15 @@
       </button>
     </div>
     <div class="table_block">
-      <div>
-        <ShipmentList
-          v-if="state.is_show_shipments"
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.product, IzdType.cbed]"
-          @unmount_set="toSetOrders"
-          @update_data="clearAllAssemble"
-          @unmount_set_work="toSetOrdersAss"
-        />
-      </div>
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        style="margin-left: 5px"
-      >
+      <ShipmentList
+        v-if="state.is_show_shipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.product, IzdType.cbed]"
+        @unmount_set="toSetOrders"
+        @update_data="clearAllAssemble"
+        @unmount_set_work="toSetOrdersAss"
+      />
+      <div class="scroll-table" @scroll="callPagination">
         <table id="tablebody">
           <thead>
             <tr class="fixed_table">
@@ -829,6 +823,9 @@ onBeforeUnmount(async () => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .table_block > div:first-child {
   display: flex;
   margin-top: 10px;

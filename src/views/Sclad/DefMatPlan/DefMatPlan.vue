@@ -25,7 +25,7 @@
         :byCustomer="['buyer']"
       />
 
-      <div class="scroll-table table_material" style="margin-left: 5px">
+      <div class="scroll-table table_material">
         <TableTypeMaterial />
         <TableMaterial :type_view="'def'" :sortByWorkings="'metall'" />
       </div>
@@ -81,6 +81,9 @@ const cleanSelectedShipments = async (): Promise<void> => {
 </script>
 
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .table_material {
   display: flex;
 }
