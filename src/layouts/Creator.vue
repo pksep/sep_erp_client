@@ -72,18 +72,6 @@
                 {{ item.text }}
               </YButton>
             </template>
-
-            <div
-              v-if="props.is === ActionObjectTypes.product"
-              class="editor__information-attention"
-            >
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
-            </div>
           </div>
           <!-- row 3 -->
           <div
