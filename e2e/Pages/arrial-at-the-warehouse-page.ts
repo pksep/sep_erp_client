@@ -42,7 +42,7 @@ class ArrialAtTheWarehousePage {
   }
 
   // Нажимаем на кнопку Создать приход
-  async buttonCreateArrialClick() {
+  async clickButtonCreateArrial() {
     const buttonCreateArrial = this.page.getByRole('button', {
       name: ' Создать Приход '
     });
@@ -103,47 +103,49 @@ class ArrialAtTheWarehousePage {
     await this.visibleModalWindowTableBody();
   }
 
-  // Перепроверить..
-  async searchNameProductModalWindow(nameProduct: string) {
-    const searchTable = this.page
-      .locator('.content-modal-right-menu')
-      .getByPlaceholder('Поиск по Артиклу и Наименованию');
-    await searchTable.isVisible();
-    await searchTable.fill(nameProduct);
-    await this.page.waitForTimeout(500);
+  // // Перепроверить..
+  // async searchNameProductModalWindow(nameProduct: string) {
+  //   const searchTable = this.page
+  //     .locator('.content-modal-right-menu')
+  //     .getByPlaceholder('Поиск по Артиклу и Наименованию');
+  //   await searchTable.isVisible();
+  //   await searchTable.fill(nameProduct);
+  //   await this.page.waitForTimeout(500);
 
-    await searchTable.press('Enter');
+  //   await searchTable.press('Enter');
 
-    await checkResponseStatus(
-      this.page,
-      '/api/assemble/coming/pagination',
-      201
-    );
-    await this.page.waitForTimeout(500);
+  //   await checkResponseStatus(
+  //     this.page,
+  //     '/api/assemble/coming/pagination',
+  //     201
+  //   );
+  //   await this.page.waitForTimeout(500);
 
-    // await this.page.waitForSelector(
-    //   '.content-modal-right-menu .table-scroll table tbody',
-    //   {
-    //     state: 'visible'
-    //   }
-    // );
-    await this.visibleModalWindowTableBody();
+  //   // await this.page.waitForSelector(
+  //   //   '.content-modal-right-menu .table-scroll table tbody',
+  //   //   {
+  //   //     state: 'visible'
+  //   //   }
+  //   // );
+  //   await this.visibleModalWindowTableBody();
 
-    await this.page
-      .locator('.content-modal-right-menu .table-scroll table tbody', {
-        hasText: nameProduct
-      })
-      .isVisible();
-  }
+  //   await this.page
+  //     .locator('.content-modal-right-menu .table-scroll table tbody', {
+  //       hasText: nameProduct
+  //     })
+  //     .isVisible();
+  // }
 
   // Поиск в модальном окне по обозначению Детали
   async searchNameDetailModalWindow(designation: string) {
+    await this.visibleModalWindowTableBody();
     const searchTable = this.page
       .locator('.content-modal-right-menu')
       .getByPlaceholder('Поиск по Артиклу и Наименованию');
     await searchTable.isVisible();
     await searchTable.fill(designation);
     expect(await searchTable.inputValue()).toBe(designation);
+    await this.page.waitForTimeout(500);
 
     await searchTable.press('Enter');
 
@@ -165,12 +167,14 @@ class ArrialAtTheWarehousePage {
 
   // Поиск в модальном окне по обознчению Сборки
   async searchNameProductCbedsModalWindow(designation: string) {
+    await this.visibleModalWindowTableBody();
     const searchTable = this.page
       .locator('.content-modal-right-menu')
       .getByPlaceholder('Поиск по Артиклу и Наименованию');
     await searchTable.isVisible();
     await searchTable.fill(designation);
     expect(await searchTable.inputValue()).toBe(designation);
+    await this.page.waitForTimeout(500);
 
     await searchTable.press('Enter');
 
@@ -181,8 +185,6 @@ class ArrialAtTheWarehousePage {
     );
 
     await this.page.waitForTimeout(500);
-
-    await this.visibleModalWindowTableBody();
 
     await this.page
       .locator('.content-modal-right-menu .table-scroll table tbody', {
@@ -204,7 +206,6 @@ class ArrialAtTheWarehousePage {
       /api\/assemble\/complectkit\/getbyassembly\/\d+/,
       200
     );
-
     const modalWindow = this.page.locator('.content-modal-right-menu h3', {
       hasText: 'Скомплектованные наборы'
     });
@@ -213,13 +214,13 @@ class ArrialAtTheWarehousePage {
 
   // Выбор чекбокса в модальном окне Скомплектованные наборы
   async checkMarkCbedCompleteSets() {
-    const modalWindow = this.page.locator('.content-modal-right-menu h3', {
-      hasText: 'Скомплектованные наборы'
-    });
-
-    await modalWindow.locator('.checkbox_block').click();
+    const modalWindowCompleteSet = this.page.locator(
+      '.content-modal-right-menu:last-child'
+    );
+    await modalWindowCompleteSet.locator('.checkbox_block').nth(0).click();
   }
 
+  // Нажатие на кнопку "Выбрать" в модальном окне скомплектованных наборов
   async clickButtonSelect() {
     const buttonSelect = this.page.getByRole('button', { name: 'Выбрать' });
     expect(buttonSelect).toBeVisible();
@@ -241,10 +242,10 @@ class ArrialAtTheWarehousePage {
       { url: /api\/waybill\/\d+/, expectedStatus: 200 }
     ]);
 
-    await this.hidenModalWindow();
+    await this.hiddenModalWindow();
   }
 
-  // Нажатие на кнопку в модальном окне "Создать приход" сборки
+  // Нажатие на кнопку в модальном окне "Создать приход" сборки -Проверить
   async createComingAssembly() {
     await this.page.waitForTimeout(500);
 
@@ -295,7 +296,7 @@ class ArrialAtTheWarehousePage {
   }
 
   // Проверка, что модальное окно не отображается
-  private async hidenModalWindow() {
+  private async hiddenModalWindow() {
     await expect(this.page.locator('.content-modal-right-menu')).toBeHidden();
   }
 }

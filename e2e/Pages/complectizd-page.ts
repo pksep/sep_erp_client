@@ -12,20 +12,47 @@ class ComplectizdPage {
     this.page = page;
   }
 
-  async searchName(searchName: string) {
+  private async visibleTableBody() {
     await this.page.waitForSelector('.table-scroll table tbody', {
       state: 'visible'
     });
+  }
 
-    const placeholder = 'Поиск по Обозначению и Наименованию';
+  async open() {
+    await this.page.goto('/complectizd');
+    await checkMultipleResponses(this.page, [
+      { url: '/api/users/data/true', expectedStatus: 200 },
+      { url: '/api/roles/one/1', expectedStatus: 200 },
+      {
+        url: '/api/shipments/shipments-list/pagination/true',
+        expectedStatus: 201
+      },
+      {
+        url: '/api/stock-order/pagination/false',
+        expectedStatus: 201
+      },
+      {
+        url: '/api/assemble/asstoplan',
+        expectedStatus: 201
+      }
+    ]);
+
     await this.page
+      .locator('h3', {
+        hasText: 'Комплектация Изделий на план'
+      })
+      .isVisible();
+
+    await this.visibleTableBody();
+  }
+
+  async searchName(searchName: string) {
+    const searchProduct = this.page
       .locator('.table-scroll table')
-      .getByPlaceholder(placeholder)
-      .fill(searchName);
-    await this.page
-      .locator('.table-scroll table')
-      .getByPlaceholder(placeholder)
-      .press('Enter');
+      .getByPlaceholder('Поиск по Обозначению и Наименованию');
+    await searchProduct.fill(searchName);
+    expect(await searchProduct.inputValue()).toBe(searchName);
+    await searchProduct.press('Enter');
 
     await checkMultipleResponses(this.page, [
       {
@@ -37,8 +64,9 @@ class ComplectizdPage {
     ]);
   }
 
-  async dbclickName(name) {
-    await this.page.getByRole('cell', { name: name }).nth(1).dblclick();
+  // Проверить на необходимость..
+  async dbclickName(nameProduct: string) {
+    await this.page.getByRole('cell', { name: nameProduct }).nth(1).dblclick();
 
     await checkMultipleResponses(this.page, [
       { url: /api\/assemble\/waybill\/\d+/, expectedStatus: 200 },
@@ -51,11 +79,13 @@ class ComplectizdPage {
     ]);
   }
 
+  // Проверить ...
   async checkButtonExists() {
     const button = this.page.locator('#add-btn');
     await expect(button).toBeVisible();
   }
 
+  // Создать приход сборок
   async openingAssemblyDescendant() {
     await this.page.waitForSelector(
       '.content-modal-right-menu .table-scroll table tbody',
@@ -68,10 +98,8 @@ class ComplectizdPage {
     await rows.isVisible;
   }
 
-  async openDeliveryNote() {
-    await this.page.waitForSelector('.table-scroll table tbody', {
-      state: 'visible'
-    });
+  // Двойнок клик по третье ячейки первой записи в таблице и открытие накладной на комплектацию
+  async openTheInvoice() {
     await this.page
       .locator('.table-scroll tbody .td-row td:nth-child(2)')
       .dblclick();
@@ -85,38 +113,15 @@ class ComplectizdPage {
         expectedStatus: 200
       }
     ]);
-  }
+    await this.visibleModalWindow();
 
-  // Допилить, чтобы открывалосись накладные у сборок, а далее создавать приходы.
-  async test(arrayCbed) {
-    await this.page.locator('.content-modal-right-menu').isVisible();
-    await this.page.waitForSelector('.table-scroll table tbody', {
-      state: 'visible'
-    });
-
-    const checkbox = await this.page
-      .locator('.content-modal-right-menu .checkbox_parent .checkbox_block')
-      .nth(0);
-    await checkbox.click();
-
-    const rows = await this.page.$$(
-      '.content-modal-right-menu .table-scroll table tbody tr'
+    const modalTitle = this.page.locator('.content-modal-right-menu h3').nth(0);
+    await expect(modalTitle).toHaveText(
+      /Накладная на комплектацию Изделия № от \d{2}\.\d{2}\.\d{4}/
     );
-
-    // Перебираем каждую строку
-    for (const row of rows) {
-      // Получаем текст из ячейки, которая содержит designation
-      const designationCell = await row.$('td:nth-child(3)'); // Предположим, что designation находится в первой ячейке
-      const designationText = await designationCell?.textContent();
-
-      // Проверяем, совпадает ли значение с любым из значений в массиве
-      if (designationText && arrayCbed.includes(designationText.trim())) {
-        // Двойной клик по строке
-        await row.dblclick();
-      }
-    }
   }
 
+  // Содать приход
   async createArrivalAssembly() {
     await this.page.locator('.content-modal-right-menu').isVisible();
     await this.page.waitForSelector('.table-scroll table tbody', {
@@ -213,22 +218,38 @@ class ComplectizdPage {
     ]);
   }
 
-  async assembleSetProduct() {
-    await this.page.locator('.content-modal-right-menu').isVisible();
-    await this.page.waitForSelector('.table-scroll table tbody', {
-      state: 'visible'
-    });
-
+  // Отметка чекбокса первого заказа
+  async checkMarkOrder() {
     await this.page.locator('.checkbox_block_shipments').first().click();
+  }
 
-    await this.page
-      .getByRole('button', { name: ' Скомплектовать в набор ' })
-      .click();
+  // Нажатие на кнопку "Скомплектовать в набор"
+  async clickButtonComplesteSet() {
+    const buttonCompletesSet = this.page.getByRole('button', {
+      name: ' Скомплектовать в набор '
+    });
+    expect(buttonCompletesSet).toBeVisible();
+    await buttonCompletesSet.click();
 
     await checkMultipleResponses(this.page, [
       { url: '/api/assemble/complectkit/create', expectedStatus: 201 },
       { url: '/api/assemble/asstoplan', expectedStatus: 201 }
     ]);
+
+    await this.hiddenModalWindow();
+  }
+
+  private async visibleModalWindow() {
+    await this.page.locator('.content-modal-right-menu').isVisible();
+  }
+  private async hiddenModalWindow() {
+    await this.page.locator('.content-modal-right-menu').isHidden();
+  }
+
+  // Уведомление об успешности
+  async successMessage() {
+    const successMessage = this.page.locator('.success-message');
+    await expect(successMessage).toBeVisible();
   }
 }
 

@@ -29,9 +29,7 @@ class DeficitdetailPage {
 
     await this.page.locator('h3', { hasText: 'Дефицит Деталей' }).isVisible();
 
-    await this.page.waitForSelector('.scroll-table tbody .td-row', {
-      state: 'visible'
-    });
+    await this.waitTableBody();
   }
 
   // Полный цикл запуска в производство деталей
@@ -83,10 +81,96 @@ class DeficitdetailPage {
     }
   }
 
+  // Поиск по обозначению детали
+  async searchDetail(designation: string) {
+    const searchDeficitDetail = this.page.getByPlaceholder(
+      'Поиск по Артиклу и Наименованию'
+    );
+    await searchDeficitDetail.fill(designation);
+    expect(await searchDeficitDetail.inputValue()).toBe(designation);
+    await searchDeficitDetail.press('Enter');
+
+    await checkResponseStatus(this.page, '/api/detal/deficits', 201);
+  }
+
+  // Отмечаем чекбокс первой записи
+  async checkboxMark() {
+    const checkbox = this.page.locator(
+      '.scroll-table table tbody .td-row .checkbox_block'
+    );
+    await checkbox.click();
+  }
+
+  // Нажимаем на кнопку "Запустить в производство"
+  async clickButtonLaunchIntoProduct() {
+    const buttonLaunchIntoProduct = this.page.getByRole('button', {
+      name: 'Запустить в производство'
+    });
+
+    expect(buttonLaunchIntoProduct).toBeVisible();
+    await buttonLaunchIntoProduct.click();
+
+    await checkResponseStatus(this.page, '/api/stock-order/count/', 200);
+
+    await this.visibleModalWindow();
+
+    const modalWindow = this.page.locator('.content-modal-right-menu', {
+      hasText: 'Запустить в производство'
+    });
+
+    await modalWindow.isVisible();
+  }
+
+  // Нажатие на кнопку в производство
+  async clickButtonToProduction() {
+    const buttonToProduction = this.page.locator('.btn-status', {
+      hasText: ' В производство '
+    });
+    expect(buttonToProduction).toBeVisible();
+    await buttonToProduction.click();
+
+    await checkResponseStatus(this.page, '/api/stock-order/', 201);
+    await this.hiddenModalWindow();
+  }
+
+  // Переработать...
   async checkDateShipment(arrayDescendatsDetails) {
     for (let i = 0; i < arrayDescendatsDetails.length; i++) {
       await checkDeficitsDetail(this.page, i, arrayDescendatsDetails);
     }
   }
+
+  // Ожидаем отображения тела таблицы
+  private async waitTableBody() {
+    await this.page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
+  }
+
+  // Проверка, что модальное окно отображается
+  private async visibleModalWindow() {
+    await this.page.locator('.content-modal-right-menu').isVisible();
+  }
+
+  // Проверка, что тело таблицы в модальном окне отображается
+  private async visibleModalWindowTableBody() {
+    await this.page.waitForSelector(
+      '.content-modal-right-menu .table-scroll table tbody',
+      {
+        state: 'visible'
+      }
+    );
+  }
+
+  // Проверка, что модальное окно не отображается
+  private async hiddenModalWindow() {
+    await expect(this.page.locator('.content-modal-right-menu')).toBeHidden();
+  }
+
+  async successMessage() {
+    const successMessage = this.page.locator('.success-message');
+    await expect(successMessage).toBeVisible();
+  }
 }
+
 module.exports = DeficitdetailPage;

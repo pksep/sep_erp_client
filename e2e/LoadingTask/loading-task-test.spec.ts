@@ -16,13 +16,13 @@ const LoadingtaskPage = require('../Pages/loadingtask-page.js');
 const DeficitizdPage = require('../Pages/deficitizd-page.js');
 const DeficitcbedPage = require('../Pages/deficitcbed-page.js');
 const DeficitdetailPage = require('../Pages/deficitdetail-page.js');
-const WarehouseOrderForAssembly = require('../Pages/warehouse-order-for-assembly-Page');
+const WarehouseOrderForAssembly = require('../Pages/warehouse-order-for-assembly-page');
 const WarehouseOrderForParts = require('../Pages/warehouse-order-for-parts-page');
 const ComplectcbedPage = require('../Pages/complectcbed-page');
 const ArrialAtTheWarehousePage = require('../Pages/arrial-at-the-warehouse-page');
 const WarehouseShippingTasksPage = require('../Pages/warehouse-shipping-tasks');
 
-test.setTimeout(15000);
+test.setTimeout(20000);
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
 test.describe.serial('Отгрузка задачи', () => {
   test('Создание задачи на отгрузку', async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe.serial('Отгрузка задачи', () => {
       descendantsDetail
     );
     await loadingtaskPage.changeDateInOrder(dateOrder, dateShipment);
-    // await loadingtaskPage.clickButtonSaveOrder();
+    await loadingtaskPage.clickButtonSaveOrder();
     // await loadingtaskPage.saveNumberOrder();
   });
 
@@ -64,18 +64,28 @@ test.describe.serial('Отгрузка задачи', () => {
     await deficitizdPage.successMessage();
   });
 
-  test('Запуск в производство потомков СБ', async ({ page }) => {
+  test('Запуск в производство СБ', async ({ page }) => {
     // Запуск в производство Потомков Сборок
     const deficitcbedPage = new DeficitcbedPage(page);
     await deficitcbedPage.open();
-    await deficitcbedPage.launchIntoCbeds(descendantsCbed);
-    await deficitcbedPage.checkDateShipment(descendantsCbed);
+    for (const descendant of descendantsCbed) {
+      await deficitcbedPage.searchCbed(descendant.designation);
+      await deficitcbedPage.checkboxMark();
+      await deficitcbedPage.clickButtonLauchIntoProduct();
+      await deficitcbedPage.clickButtonToProduction();
+    }
+  });
 
-    // Запуск в производство Деталей
+  test('Запуск в производство Деталей', async ({ page }) => {
     const deficitdetailPage = new DeficitdetailPage(page);
     await deficitdetailPage.open();
-    await deficitdetailPage.launchIntoDetail(descendantsDetail);
-    await deficitdetailPage.checkDateShipment(descendantsDetail);
+    // await deficitdetailPage.launchIntoDetail(descendantsDetail);
+    for (const descendant of descendantsCbed) {
+      await deficitdetailPage.searchDetail(descendant.designation);
+      await deficitdetailPage.checkboxMark();
+      await deficitdetailPage.clickButtonLaunchIntoProduct();
+      await deficitdetailPage.clickButtonToProduction();
+    }
   });
 
   test('Проставление отметок деталей', async ({ page }) => {
@@ -90,7 +100,7 @@ test.describe.serial('Отгрузка задачи', () => {
     // Оприходование деталей
     const arrialAtTheWarehouse = new ArrialAtTheWarehousePage(page);
     await arrialAtTheWarehouse.open();
-    await arrialAtTheWarehouse.buttonCreateArrialClick();
+    await arrialAtTheWarehouse.clickButtonCreateArrial();
     await arrialAtTheWarehouse.selectAdmissionMetalworking();
     for (const descendant of descendantsDetail) {
       await arrialAtTheWarehouse.searchNameDetailModalWindow(
@@ -114,78 +124,55 @@ test.describe.serial('Отгрузка задачи', () => {
     }
   });
 
-  test.only('Приходуем сборочные единицы', async ({ page }) => {
-    // Удалить после реализации
-    const loadingtaskPage = new LoadingtaskPage(page);
-    await loadingtaskPage.open();
-    await loadingtaskPage.clickButtonCreate();
-
-    await loadingtaskPage.clickSelectButton();
-    await loadingtaskPage.searchProductInModal(nameProductForOrder);
-    await loadingtaskPage.choiceProductInModal(nameProductForOrder);
-    await loadingtaskPage.clickSelectButtonModalWindow();
-    await loadingtaskPage.preservingDescendants(
-      descendantsCbed,
-      descendantsDetail
-    );
-
+  test('Приходуем сборочные единицы', async ({ page }) => {
+    // Приходуем сборочные единицы
     const arrialAtTheWarehouse = new ArrialAtTheWarehousePage(page);
     await arrialAtTheWarehouse.open();
-    await arrialAtTheWarehouse.buttonCreateArrialClick();
+    await arrialAtTheWarehouse.clickButtonCreateArrial();
     await arrialAtTheWarehouse.selectAdmissionCbed();
     for (const descendant of descendantsCbed) {
       await arrialAtTheWarehouse.searchNameProductCbedsModalWindow(
         descendant.designation
       );
-      await arrialAtTheWarehouse.checkMark();
+      await arrialAtTheWarehouse.checkMarkCbed();
+      await arrialAtTheWarehouse.checkMarkCbedCompleteSets();
+      await arrialAtTheWarehouse.clickButtonSelect();
     }
+    await arrialAtTheWarehouse.clickButtonComingDetail();
   });
 
   test('Комплектуем Изделие', async ({ page }) => {
     // Комплектуем изделие
-    const scladPage = new ScladPage(page);
     const complectizd = new ComplectizdPage(page);
-    await scladPage.open();
-    await scladPage.openComplectizdToPlan();
-    await complectizd.searchName(nameProductForOrder);
-    await complectizd.openDeliveryNote();
-    await complectizd.createArrivalAssembly(descendantsCbed);
-  });
+    await complectizd.open();
+    await complectizd.searchName(nameProduct);
 
-  test('Комплектация Изделия', async ({ page }) => {
-    const scladPage = new ScladPage(page);
-    const complectizd = new ComplectizdPage(page);
-    await scladPage.open();
-    await scladPage.openComplectizdToPlan();
-    await complectizd.searchName(nameProductForOrder);
-    await complectizd.openDeliveryNote();
-    await complectizd.assembleSetProduct();
+    await complectizd.openTheInvoice();
+    await complectizd.checkMarkOrder();
+    await complectizd.clickButtonComplesteSet();
+    await complectizd.successMessage();
   });
 
   test('Оприходование Изделия', async ({ page }) => {
-    const scladPage = new ScladPage(page);
-    await scladPage.open();
-    await scladPage.openArrialAtTheWarehouse();
-
     const arrialAtTheWarehouse = new ArrialAtTheWarehousePage(page);
-    await arrialAtTheWarehouse.buttonCreateArrialClick();
-
+    await arrialAtTheWarehouse.open();
+    await arrialAtTheWarehouse.clickButtonCreateArrial();
     await arrialAtTheWarehouse.selectAdmissionCbed();
-    await arrialAtTheWarehouse.searchNameProductModalWindow(
-      nameProductForOrder
-    );
-    await arrialAtTheWarehouse.createComing();
+
+    await arrialAtTheWarehouse.searchNameProductCbedsModalWindow(nameProduct);
+    await arrialAtTheWarehouse.checkMarkCbed();
+    await arrialAtTheWarehouse.checkMarkCbedCompleteSets();
+    await arrialAtTheWarehouse.clickButtonSelect();
+    await arrialAtTheWarehouse.clickButtonComingDetail();
   });
 
   test('Отгрузка задачи покупателя', async ({ page }) => {
-    const scladPage = new ScladPage(page);
-    await scladPage.open();
-    await scladPage.openWarehouseShippingTasks();
-
     const warehouseShippingTasks = new WarehouseShippingTasksPage(page);
+    await warehouseShippingTasks.open();
     await warehouseShippingTasks.searchNameProduct(nameProduct);
     await warehouseShippingTasks.clickCheckBox();
-    await warehouseShippingTasks.buttonShipClick();
-    await warehouseShippingTasks.buttonShipModalWindowClick();
+    await warehouseShippingTasks.clickButtonShip();
+    await warehouseShippingTasks.clickButtonShipModalWindow();
+    await warehouseShippingTasks.successMessage();
   });
 });

@@ -37,6 +37,7 @@ class DeficitizdPage {
     });
   }
 
+  // Поиск по имени в таблице
   async searchProduct(name: string) {
     const search = this.page.getByPlaceholder('Поиск по Изделия');
     expect(search).toBeVisible();
@@ -189,15 +190,17 @@ class DeficitizdPage {
 
   async clickButtonIntoProductModalWindow() {
     const modalWindow = this.page.locator('.content-modal-right-menu');
-    const buttonIntoProductModalWindow = this.page.getByRole('button', {
-      name: ' В производство '
+    const buttonIntoProductModalWindow = this.page.locator('.btn-status', {
+      hasText: ' В производство '
     });
+    expect(buttonIntoProductModalWindow).toBeVisible();
     await buttonIntoProductModalWindow.click();
 
     await checkResponseStatus(this.page, '/api/stock-order/', 201);
     await expect(modalWindow).toBeHidden();
   }
 
+  // Уведомление об успешности
   async successMessage() {
     const successMessage = this.page.locator('.success-message');
     await expect(successMessage).toBeVisible();

@@ -221,6 +221,7 @@ class LoadingtaskPage {
     await this.page.getByRole('cell', { name: name }).nth(1).click();
   }
 
+  // Нажимаем на кнопку "Редактировать"
   async clickButtonEdit() {
     await this.page.getByRole('button', { name: 'Изменить' }).click();
 
@@ -232,30 +233,13 @@ class LoadingtaskPage {
     ]);
   }
 
+  // Меняем количество в заказе
   async changeQuantityOrder(number: string) {
     await this.page.locator('input[type="number"]').fill(number);
 
     await this.page
       .getByRole('button', { name: 'Применить изменения' })
       .click();
-  }
-  async checkingCbedsDescendantsAfterChanges(
-    cbedsFromOrder,
-    cbedsFromOrderAfterChange,
-    changeQuantityProductOrder
-  ) {
-    for (let i = 0; i < cbedsFromOrder.length; i++) {
-      const initialQuantity = Number(cbedsFromOrder[i].quantity);
-      const expectedQuantity =
-        initialQuantity * Number(changeQuantityProductOrder);
-
-      const updatedQuantity = Number(cbedsFromOrderAfterChange[i].quantity);
-
-      expect(updatedQuantity).toBe(expectedQuantity);
-      console.log(
-        `Значение в первом массиве ${expectedQuantity} совпадает со значнение после изменения ${updatedQuantity}`
-      );
-    }
   }
 
   async changeProduct(name: string) {

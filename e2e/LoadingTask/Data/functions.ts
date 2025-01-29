@@ -203,9 +203,10 @@ export const checkDeficits = async (
   index: number,
   arrayofdescendants: any[]
 ) => {
-  await page.waitForSelector('.scroll-table tbody .td-row', {
-    state: 'visible'
-  });
+  for (const descendant of arrayofdescendants)
+    await page.waitForSelector('.scroll-table tbody .td-row', {
+      state: 'visible'
+    });
   await page.waitForTimeout(1000);
 
   const searchDeficitCbed = page.getByPlaceholder(
