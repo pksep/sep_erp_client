@@ -76,7 +76,7 @@
     <div style="width: max-content">
       <div class="scroll-table table_material">
         <ShipmentList
-          v-if="state.is_show_shipments"
+          v-if="state.is_show_shipments && !state.loader"
           :modelsInclude="[IzdType.cbed, IzdType.detal, IzdType.product]"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
