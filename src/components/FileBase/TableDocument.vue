@@ -54,9 +54,9 @@
       </table>
     </div>
     <ModalOpenFile
-      :parametrs="state.itemFiles"
+      :parametrs="state.itemFile"
       v-if="state.showModalFiles"
-      :key="state.keyWhenModalGenerateFileOpen"
+      :key="state.itemFile.id"
     />
     <div class="table-document__btns">
       <YButton
@@ -85,7 +85,6 @@
 </template>
 <script setup lang="ts">
 import print from 'print-js';
-import { random } from 'lodash';
 import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
@@ -98,11 +97,10 @@ import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
 const state = reactive({
-  itemFiles: [],
+  itemFile: null,
   showModalFiles: false,
   allChecked: false,
-  checked: {},
-  keyWhenModalGenerateFileOpen: random(1, 999)
+  checked: {}
 });
 
 const emit = defineEmits(['unmount']);
@@ -119,9 +117,8 @@ const checkExtenstion = (name: string): boolean =>
   !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
 
 const openDocs = (doc: ModelDocuments) => {
-  state.itemFiles = doc;
+  state.itemFile = doc;
   state.showModalFiles = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
 const checkFileExists = async (url: string): Promise<boolean> => {
