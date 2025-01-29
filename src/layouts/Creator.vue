@@ -115,6 +115,8 @@
             :type="props.is"
             :disabled="props.action !== ActionsEnum.update"
             @unmount-response-list="responseList"
+            :izd="state.obj"
+            :key="state.obj.id"
           />
         </section>
         <section class="editor__characteristic">
@@ -220,7 +222,7 @@
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
       :key="state.parametrs.techProcessesKey"
-      :tech-process-id="state.obj.techProcesses.id"
+      :tech-process-id="state.obj.techProcesses?.id"
     />
     <ModalHistoryAction
       v-if="state.parametrs.historyModal"
@@ -296,7 +298,7 @@ const state = reactive({
   informationButtons: [
     {
       text: 'Технологический процесс',
-      isDisabled: props.action != ActionsEnum.update,
+      isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openTechnologyProcess()
     },
     {
@@ -305,19 +307,19 @@ const state = reactive({
     },
     {
       text: 'Принадлежность',
-      isDisabled: props.action !== ActionsEnum.update,
+      isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openAccessoryDialog(),
-      isHide: props.is === ActionObjectTypes.product
+      isHide: computed(() => props.is === ActionObjectTypes.product)
     },
     {
       text: 'История изменений',
-      isDisabled: props.action !== ActionsEnum.update,
+      isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openHistoryChanges()
     },
     {
       text: 'Публикация',
       isDisabled: true,
-      isHide: props.is !== ActionObjectTypes.product
+      isHide: computed(() => props.is !== ActionObjectTypes.product)
     }
   ],
   parametrs: {
