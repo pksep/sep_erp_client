@@ -414,7 +414,7 @@ onMounted(async () => {
     ? state.operation_list.find(operation => operation.idx === 1) || null
     : null;
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 });
 
 defineExpose({

@@ -348,11 +348,7 @@ const computedShipments = async (): Promise<void> => {
       {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, stock_orders_items } =
-          await detalStore.fetchIncludesDetal({
-            isCount: true,
-            id: props.id,
-            includes: ['shipments', 'stock_orders_items']
-          });
+          await detalStore.fetchGetShipmentsAndOrders(props.id);
         WI = stock_orders_items || [];
         state.shipmentsList = shipments || [];
       }
@@ -361,11 +357,7 @@ const computedShipments = async (): Promise<void> => {
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments, stock_orders_items } =
-          await cbedStore.fetchIncludesCbed({
-            id: props.id,
-            isCount: true,
-            includes: ['shipments', 'stock_orders_items']
-          });
+          await cbedStore.fetchGetShipmentsAndOrders(props.id);
         WI = stock_orders_items || [];
         state.shipmentsList = shipments || [];
       }

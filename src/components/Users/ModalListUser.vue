@@ -153,7 +153,7 @@ const deleteUser = user => {
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 
   if (props.usersList && props.usersList?.length)

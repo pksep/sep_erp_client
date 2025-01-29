@@ -253,7 +253,7 @@ onMounted(async () => {
 
   const users = await usersStore.getAllUsers({
     light: true,
-    checked_caсhе: true
+    checkedCaсhе: true
   });
   if (users) {
     for (const kit of sorted) {

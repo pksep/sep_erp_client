@@ -482,7 +482,7 @@ const printAllDoc = () => {
 };
 
 onMounted(async () => {
-  usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   let file;
   if (props.parametrs.type == 'create') return 0;
 

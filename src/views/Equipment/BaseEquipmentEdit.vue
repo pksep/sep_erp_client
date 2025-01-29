@@ -519,7 +519,7 @@ onMounted(async () => {
   state.loader = true;
   await equipmentStore.fetchOneEquipment(route.params.id);
   await checkedUpdate();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 });
 </script>

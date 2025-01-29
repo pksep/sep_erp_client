@@ -368,7 +368,7 @@ const addFileModal = () => {
 onMounted(async () => {
   state.loader = true;
   await equipmentStore.fetchAllEquipmentType();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   await equipmentStore.getAllEquipmentPType();
   state.loader = false;
 });

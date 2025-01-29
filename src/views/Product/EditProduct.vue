@@ -363,13 +363,6 @@
       :object_id="state.getOneSelectProduct.id"
     />
 
-    <ModalShipmentsToIzedUpdated
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :id="state.id"
-      :type="EntityTypes.product"
-      @unmount="unmountUpdateSpecification"
-    />
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -393,11 +386,9 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
-import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -408,7 +399,6 @@ const router = useRouter();
 
 const state = reactive({
   idWithThisDesignation: Number(route.params.id),
-  shipmentKey: null,
   isSpecificationChanged: false,
   customProduct: false,
   obj: {
@@ -431,7 +421,6 @@ const state = reactive({
   listPokDet: [],
   listDetal: [],
   listCbed: [],
-  shipmentsToUpdate: [],
   listDetalInitial: [],
   listCbedInitial: [],
 
@@ -512,12 +501,6 @@ const unmountTechProcess = tp => {
   }
 };
 
-const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
-  state.shipmentsToUpdate = shipmentsIds?.length ? shipmentsIds : [];
-  state.isSpecificationChanged = false;
-  await saveProduct();
-};
-
 const unmountFilemodal = res => {
   if (res) state.documentsData = res;
   state.documentsData.forEach(file =>
@@ -595,10 +578,6 @@ const saveProduct = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-  if (route.params.copy == 'false' && state.isSpecificationChanged) {
-    state.shipmentKey = random(1, 999);
-    return;
-  }
 
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
@@ -624,11 +603,6 @@ const saveProduct = async () => {
     state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
   if (state.materialList.length)
     state.formData.append('materialList', JSON.stringify(state.materialList));
-  if (state.shipmentsToUpdate.length)
-    state.formData.append(
-      'shipmentsToUpdate',
-      JSON.stringify(state.shipmentsToUpdate)
-    );
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
@@ -796,7 +770,7 @@ onMounted(async () => {
   productStore.setOneProduct(res);
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   await updateForEdit();
   state.loader = false;

@@ -802,7 +802,6 @@ const openDocuments = async detal => {
   // Получить документы
   state.loader = true;
   const res = await detalStore.fetchIncludesDetal({
-    isCount: false,
     id: detal.id,
     includes: ['documents']
   });

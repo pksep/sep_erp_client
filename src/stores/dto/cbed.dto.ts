@@ -14,5 +14,4 @@ export class GetRemainsCbedDto {
 export class GetIncludeCbedDto {
   id: number;
   includes?: string[] = [];
-  isCount = false;
 }
