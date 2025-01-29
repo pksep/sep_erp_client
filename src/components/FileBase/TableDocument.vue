@@ -19,7 +19,7 @@
           </tr>
         </thead>
         <tbody>
-          <template v-for="(doc, inx) in props.documents" :key="doc">
+          <template v-for="(doc, inx) in props.documents" :key="doc.id">
             <tr
               :class="[
                 `table-yui-kit__tr`,
@@ -27,7 +27,7 @@
                   ava: doc.ava
                 }
               ]"
-              @dblclick="openDocs()"
+              @dblclick="openDocs(doc)"
               @click="
                 () => {
                   props.changeSlide?.(doc.id);
@@ -43,10 +43,9 @@
               <td class="table-yui-kit__td">
                 <YCheckbox
                   size="small"
-                  :modelValue="state.checked[doc.id]"
+                  v-model="state.checked[doc.id]"
                   :disabled="!props.enableChange && checkExtenstion(doc.name)"
                   class="table-document__checkbox"
-                  @change="val => setDocs(doc, val)"
                 />
               </td>
             </tr>
@@ -58,12 +57,11 @@
       :parametrs="state.itemFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      @unmount_ava="unmountAva"
     />
     <div class="table-document__btns">
       <YButton
         size="small"
-        @click="printDoc"
+        @click="printDocuments"
         :disabled="!Object.values(state.checked).includes(true)"
       >
         <template v-slot:left-icon>
@@ -88,7 +86,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -104,20 +102,10 @@ const state = reactive({
   showModalFiles: false,
   allChecked: false,
   checked: {},
-  keyWhenModalGenerateFileOpen: random(1, 999),
-
-  whiteDocuments: [],
-  sortDocuments: []
+  keyWhenModalGenerateFileOpen: random(1, 999)
 });
 
 const emit = defineEmits(['unmount']);
-
-const unmountAva = doc => {
-  state.sortDocuments = state.sortDocuments.map(el => {
-    if (el.id == doc.id) el.ava = doc.ava;
-    return el;
-  });
-};
 
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;
@@ -130,55 +118,86 @@ const getCheckAll = (arr: boolean[]): boolean =>
 const checkExtenstion = (name: string): boolean =>
   !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
 
-const setDocs = (doc, val: boolean): void => {
-  state.checked[doc.id] = val;
-  state.itemFiles = [];
-  for (const [id, val] of Object.entries(state.checked)) {
-    if (val) {
-      state.itemFiles.push(state.whiteDocuments.filter(dc => dc.id == id)[0]);
-    }
-  }
-};
-
-const openDocs = () => {
+const openDocs = (doc: ModelDocuments) => {
+  state.itemFiles = doc;
   state.showModalFiles = true;
   state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
-const printMultiplyDoc = (files): void => {
-  if (!files) return showMessage('', 'Выберите документ', 'w');
-  const arrayImg = [];
-  let type = null;
-  for (const file of files) {
-    photoPreloadUrl(
-      { name: file.path },
-      res => {
-        if (!res) return false;
-        if (res.type === 'img') {
-          type = 'image';
-        } else {
-          return false;
-        }
-        arrayImg.push(`${PATH_TO_FILE_CDN}${file.path}`);
-      },
-      true
-    );
+const checkFileExists = async (url: string): Promise<boolean> => {
+  try {
+    const response = await fetch(url, { method: 'HEAD' });
+    return response.ok; // Если 200 OK, значит файл доступен
+  } catch {
+    return false;
   }
-
-  if (!arrayImg.length) return showMessage('', 'Нет объектов для печати', 'w');
-
-  print({
-    printable: arrayImg,
-    type: type,
-    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-  });
 };
 
-const printDoc = (): void => {
-  if (getCheckAll(Object.values(state.checked))) {
-    printMultiplyDoc(state.whiteDocuments);
-  } else {
-    printMultiplyDoc(state.itemFiles);
+const printDocuments = async (): Promise<void> => {
+  if (!props.documents?.length) {
+    return showMessage('', 'Выберите документ', 'w');
+  }
+
+  const imagesArray: string[] = [];
+  const docsArray: string[] = [];
+
+  const preloadPromises = props.documents.map(async file => {
+    if (!state.checked?.[file.id]) return;
+
+    return new Promise<void>(resolve => {
+      photoPreloadUrl(
+        { name: file.path },
+        async res => {
+          if (!res) return resolve();
+
+          const fullPath = file.path.includes(PATH_TO_FILE_CDN)
+            ? file.path
+            : `${PATH_TO_FILE_CDN}${file.path}`;
+
+          // Проверяем доступность файла перед добавлением
+          if (!(await checkFileExists(fullPath))) {
+            console.warn(`Файл недоступен: ${fullPath}`);
+            return resolve();
+          }
+
+          if (res.type === 'img') {
+            imagesArray.push(fullPath);
+          } else if (res.typename === 'pdf') {
+            docsArray.push(fullPath);
+          }
+
+          resolve();
+        },
+        true
+      );
+    });
+  });
+
+  await Promise.all(preloadPromises.filter(Boolean)); // Дожидаемся завершения всех проверок
+
+  if (!imagesArray.length && !docsArray.length) {
+    return showMessage('', 'Нет объектов для печати', 'w');
+  }
+
+  if (imagesArray.length) {
+    await new Promise<void>(resolve => {
+      print({
+        printable: imagesArray,
+        type: 'image',
+        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
+        onLoadingEnd: () => {
+          resolve();
+        }
+      });
+    });
+  }
+
+  if (docsArray.length) {
+    print({
+      printable: docsArray,
+      type: 'pdf',
+      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+    });
   }
 };
 
@@ -195,7 +214,6 @@ onMounted(async () => {
       state.checked[doc.id] = false;
     }
   }
-  state.sortDocuments = state.whiteDocuments;
 });
 
 watch(
