@@ -221,8 +221,8 @@
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
-      :key="state.parametrs.techProcessesKey"
       :tech-process-id="state.obj.techProcesses?.id"
+      @unmount="state.parametrs.techProcessesModal = false"
     />
     <ModalHistoryAction
       v-if="state.parametrs.historyModal"
@@ -323,6 +323,7 @@ const state = reactive({
     }
   ],
   parametrs: {
+    techProcessesModal: false,
     accessoryModal: false,
     accessoryKey: random(1, 9999),
     fileModal: false,
@@ -381,7 +382,6 @@ const checkDesignationUniq = async () => {
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
-  state.parametrs.techProcessesKey = random(1, 100);
 };
 
 const responseList = (responseObj): void => {

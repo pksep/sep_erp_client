@@ -88,8 +88,9 @@
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
-      :key="state.keyComplectModal"
-      :parametrs="{ type: props.typeIzd, obj: props.izd }"
+      :type="props.type"
+      :id="props.izd.id"
+      @unmount="state.showComplectModal = false"
     />
     <ModalDetal
       :key="state.parametrs.detalKey"
@@ -134,7 +135,6 @@ const state = reactive({
   specificationDialog: false,
   showComplectModal: false,
   tableSpecification: [],
-  keyComplectModal: 0,
   listDetal: [],
   listCbed: [],
   listPokDet: [],
@@ -233,7 +233,6 @@ const unmountMaterial = (mat): void => {
 
 const openModalComplect = (): void => {
   state.showComplectModal = true;
-  state.keyComplectModal = random(1, 999);
 };
 
 const openMaterial = (id: number): void => {
