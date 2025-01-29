@@ -3,7 +3,7 @@
 </template>
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
@@ -21,11 +21,11 @@ const changeSlide = (id: number): void => {
   sliderRef.value?.setSlide(index);
 };
 
-onMounted(async () => {
+const setFiles = async () => {
   if (!props.data) return 0;
+  console.log(props.data);
 
   // Принимает параметры name, path, (ban*)
-  state.show = false;
   state.files = [];
   let ava;
   for (const file of props.data) {
@@ -36,7 +36,10 @@ onMounted(async () => {
       file,
       res => {
         if (res.type == 'movi' || res.type == 'img') {
-          const path = props.static ? file.path : PATH_TO_FILE_CDN + file.path;
+          const path =
+            props.static || file.path.includes(PATH_TO_FILE_CDN)
+              ? file.path
+              : PATH_TO_FILE_CDN + file.path;
 
           state.files.push({
             id: file.id,
@@ -61,9 +64,20 @@ onMounted(async () => {
     state.files.unshift(findItem);
   }
   state.show = true;
-});
+};
 
 defineExpose({
   changeSlide
 });
+
+watch(
+  () => props.data,
+  () => {
+    setFiles();
+    changeSlide(props.data[0]?.id);
+  },
+  { deep: true }
+);
+
+onMounted(setFiles);
 </script>

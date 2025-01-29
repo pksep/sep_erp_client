@@ -359,7 +359,9 @@ const unmountFileModal = (res): void => {
   if (res)
     state.obj.documents = res.map(file => ({
       ...file,
-      path: PATH_TO_FILE_CDN + file.path
+      path: file.path.includes(PATH_TO_FILE_CDN)
+        ? file.path
+        : PATH_TO_FILE_CDN + file.path
     }));
 };
 
