@@ -1,0 +1,583 @@
+<template>
+  <main class="editor">
+    <h3 class="editor__headings">{{ props.title }}</h3>
+    <div class="editor__layout">
+      <div class="editor__left">
+        <section class="editor__information">
+          <div class="editor__information-top">
+            <div class="editor__information-inputs">
+              <span>Наименование: </span>
+              <YInput
+                class="initial editor__information-input"
+                v-model="state.obj.name"
+                placeholder="Наименование:"
+              />
+            </div>
+            <div class="editor__information-attention">
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Выделить в поиске
+              </label>
+              <YCheckbox size="big" v-model="state.obj.attention" />
+            </div>
+          </div>
+        </section>
+        <section class="editor__specification">
+          <h3>Выбор типа и подтипа</h3>
+          <div>
+            <DynamicComponentTable
+              :title="'Тип (инструмента или оснастки)'"
+              :items="state.allTypeInstrument"
+              :width="'width-260'"
+              @search="serhType"
+              @clickMat="clickTInstrument"
+            />
+            <DynamicComponentTable
+              :title="'Подтип'"
+              :items="state.allSubtypeInstrument"
+              :width="'width-260'"
+              @search="serhPType"
+              @clickMat="clickPTInstrument"
+            />
+          </div>
+        </section>
+        <section class="editor__characteristic">
+          <div>
+            <h3>Параметра</h3>
+            <div class="block inputs_block">
+              <p>
+                <span>Срок поставки в днях: </span>
+                <input type="text" v-model.trim="state.obj.deliveryTime" />
+              </p>
+              <p>
+                <span>Среднестатистическое мес. потребление: </span>
+                <input type="text" v-model.trim="state.obj.mountUsed" />
+              </p>
+              <p>
+                <span>Мин. остаток на складе: </span>
+                <input type="text" v-model.trim="state.obj.min_remaining" />
+              </p>
+              <YSelectFilter
+                class="editor__information-responsible"
+                :options="unwrapTitle(state.getUsers)"
+                :default-option="defaultOptionResponsible"
+                title="Ответственный:"
+                @change="filterUsers"
+              />
+            </div>
+          </div>
+          <div>
+            <h3>Поставщики</h3>
+            <table class="table_provider">
+              <thead>
+                <tr>
+                  <th>ИНН</th>
+                  <th>Наименование</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="prov in state.providers" :key="prov">
+                  <td>{{ prov.inn }}</td>
+                  <td>{{ prov.name }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="btn-control" v-if="state.hasAccess">
+              <button class="btn-small btn-add" @click="addProvider">
+                Добавить из базы
+              </button>
+            </div>
+            <ModalListProvider
+              :key="state.keyWhenModalListProvider"
+              v-if="state.showProvider"
+            />
+          </div>
+        </section>
+      </div>
+
+      <div class="editor__right">
+        <section class="editor__description">
+          <h3 class="editor__specification-headings">Описание / Примечание</h3>
+          <YTextarea
+            class="initial editor__specification-textarea"
+            placeholder="Введите описание / примечание"
+            maxlength="250"
+            v-model.trim="state.obj.description"
+          />
+        </section>
+        <section class="editor__specification-media">
+          <h3 class="editor__specification-headings">Медиа файлы</h3>
+          <template v-if="state.obj.documents?.length">
+            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
+            <div class="editor__table-document">
+              <TableDocument
+                :documents="state.obj.documents"
+                :key="state.obj.id"
+                :change-slide="changeSlide"
+                show-all
+                enable-change
+                @unmount="unmountFileModal"
+              />
+            </div>
+          </template>
+
+          <div class="editor__specification-media__dnd">
+            <DragAndDrop
+              title="Прикрепить документ"
+              type-get-file="getfile"
+              @unmount="fileUnmount"
+            />
+          </div>
+          <YButton
+            @click="addFileModal"
+            class="editor__specification-media__btn"
+            size="small"
+          >
+            <template v-slot:left-icon>
+              <YIcon width="16" height="16" name="plus" />
+            </template>
+            Добавить из базы
+          </YButton>
+        </section>
+      </div>
+    </div>
+    <ButtonSaveAndCancel
+      @save="save"
+      exit-path="/basedetals"
+      :type="props.is"
+      :action="props.action"
+      :name="state.obj.name"
+    />
+    <ModalBaseFiles
+      v-if="state.modals.fileModal"
+      :key="state.modals.fileKey"
+      :fileArrModal="state.obj.documents"
+      @unmount="unmountFileModal"
+      :search="state.obj.designation"
+    />
+    <Loader v-if="state.loader" />
+  </main>
+</template>
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { random } from 'lodash';
+import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { useAuthStore } from '@/stores/auth';
+import { useUsersStore } from '@/stores/users';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import DragAndDrop from '@/UI/DragDropFile';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { ICreatorProps } from '@/layouts/interfaces/interfaces';
+import { useInstrumentStore } from '@/stores/instrument';
+import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
+import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
+import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
+import { sha256 } from 'js-sha256';
+
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
+
+const props = withDefaults(defineProps<ICreatorProps>(), {});
+const instrumentStore = useInstrumentStore();
+
+const state = reactive({
+  TInstrument: null,
+  PTInstrument: null,
+  formData: null,
+  showProvider: false,
+  keyWhenModalListProvider: random(10, 999),
+  providers: [],
+  providersId: [],
+  obj: {
+    id: 0,
+    name: '',
+    parentId: null,
+    deliveryTime: '',
+    mountUsed: '',
+    min_remaining: '',
+    description: '',
+    attention: false,
+    documents: [],
+    designation: '',
+    responsible: 0
+  },
+  hashObjet: {},
+  loader: false,
+  idWithThisName: -1,
+  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
+  modals: {
+    fileModal: false,
+    fileKey: random(1, 999)
+  },
+  getUsers: computed(() => usersStore.getUsers),
+  hasAccess: computed(() =>
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
+  )
+});
+
+const emits = defineEmits(['save']);
+
+const defaultOptionResponsible = ref(null);
+
+const obj = defineModel();
+const mediaSliderRef = ref(null);
+
+const unmountFileModal = (res): void => {
+  if (res)
+    state.obj.documents = res.map(file => ({
+      ...file,
+      path: file.path.includes(PATH_TO_FILE_CDN)
+        ? file.path
+        : PATH_TO_FILE_CDN + file.path
+    }));
+};
+
+const fileUnmount = (res: ModelDocuments): Promise<void> =>
+  res?.files.map(file => state.obj.documents.push(file));
+
+const serhType = inst => {
+  instrumentStore.searchTypeInst(inst);
+};
+const serhPType = inst => {
+  instrumentStore.searchPTInst(inst);
+};
+
+const filterUsers = (val: string): void => {
+  state.obj.responsible =
+    state.getUsers.find(item => item.initial === val)?.id || 0;
+};
+
+const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.login, value: item.initial }));
+
+const clickTInstrument = instrument => {
+  state.TInstrument = instrument;
+  instrumentStore.filterAllpInstrument(instrument);
+};
+const clickPTInstrument = PTInstrument => {
+  state.PTInstrument = PTInstrument;
+};
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await instrumentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+  if (state.idWithThisName)
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+};
+const save = async (): Promise<void> => {
+  if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
+    if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (state.obj.name.length < 3)
+    return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+  await checkNameUniq();
+  if (
+    state.idWithThisName &&
+    (Number(state.obj.id) !== state.idWithThisName ||
+      props.action !== ActionsEnum.update)
+  )
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  if (!state.formData) state.formData = new FormData();
+
+  state.formData.append('rootParentId', state.TInstrument.id);
+  state.formData.append('name', state.obj.name);
+  state.formData.append('deliveryTime', 1);
+  state.formData.append('mountUsed', 1);
+  state.formData.append('min_remaining', state.obj.min_remaining);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('attention', state.obj.attention);
+  state.formData.append('parentId', state.PTInstrument.id);
+  state.formData.append('providers', JSON.stringify(state.providersId));
+  state.formData.append('responsible_user_id', state.obj.responsible);
+
+  const files = state.obj.documents.map(file => file.id);
+  console.log(state.obj.documents);
+  state.formData.append('documents_base', JSON.stringify(files));
+
+  if (props.action === ActionsEnum.update) {
+    state.formData.append('id', state.obj.id);
+    emits('save', state.formData);
+    showMessage('', `Инструмент успешно Обновлена.`, 's');
+  } else {
+    emits('save', state.formData);
+    showMessage('', `Инструмент успешно Создана.`, 's');
+  }
+
+  state.formData = null;
+};
+
+const addFileModal = (): void => {
+  state.modals.fileModal = true;
+  state.modals.fileKey = random(1, 999);
+};
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
+
+const addProvider = () => {
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
+
+watch(
+  () => obj.value,
+  () => {
+    state.obj = obj.value;
+  }
+);
+
+onMounted(async () => {
+  if (props.action !== ActionsEnum.create) {
+    state.obj = obj.value;
+  }
+
+  state.loader = true;
+  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  defaultOptionResponsible.value = state.getUsers.find(
+    val => val.id === state.obj.responsible
+  )?.login;
+
+  await instrumentStore.fetchAllInstrumentsType();
+  instrumentStore.getInstansTools(state.getLinkIdInstrument || 0);
+  if (!state.getLinkIdInstrument) {
+    await instrumentStore.fetchAllInstrumentsType();
+    await instrumentStore.fetchAllInstrumentsSubtype();
+  }
+
+  state.loader = false;
+});
+</script>
+
+<style scoped>
+:global(.container) {
+  margin-bottom: 0;
+  padding-right: 0;
+  margin-right: 24px;
+}
+
+.complectaion {
+  display: grid;
+  grid-template-columns: 1fr 0.5fr;
+  column-gap: 10px;
+}
+
+.complectaion__block {
+  display: grid;
+  justify-content: center;
+  border: 1px solid #9cbeff;
+  padding: 11.5px;
+  border-radius: 5px;
+
+  & .complectaion__block-text {
+    font-size: 14px;
+  }
+}
+
+.editor__characteristic {
+  background: var(--white);
+  padding: 15px;
+  display: grid;
+  align-content: start;
+  gap: 15px;
+}
+
+.editor {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.editor__table-document {
+  margin-block: 5px;
+}
+
+.editor__specification {
+  & > div {
+    min-height: 60vh;
+    padding-bottom: 10vh;
+    justify-content: stretch;
+  }
+}
+
+.editor__specification-headings {
+  margin: 0;
+  font-size: 18px;
+}
+
+.editor__specification-media__btn {
+  justify-self: end;
+}
+
+.editor__specification-media__dnd {
+  height: 64px;
+  background: #f8f9fd !important;
+  border-radius: 5px;
+}
+
+.editor__layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 2fr 0.922fr;
+  gap: 20px;
+  margin-bottom: 100px;
+
+  & .editor__left {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+
+    & .editor__information-inputs {
+      display: grid;
+      gap: 12px;
+
+      & span {
+        height: 18px;
+      }
+    }
+  }
+
+  & .editor__right {
+    .editor__description {
+      .editor__specification-textarea {
+        height: 137px;
+        margin-top: 10px;
+        & :deep(.input-yui-kit__input) {
+          border: inherit;
+          border-radius: 0;
+          height: 100%;
+        }
+      }
+    }
+
+    .editor__specification-media {
+      margin-top: 20px;
+      display: grid;
+      align-content: start;
+      padding: 15px;
+      gap: 10px;
+      background: var(--white);
+    }
+  }
+}
+
+.editor__information {
+  grid-column: 1 / span 2;
+  display: grid;
+  row-gap: 15px;
+  padding: 20px;
+  background: var(--white);
+}
+
+.editor__information-top {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+}
+
+.editor__information-btns {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 15px;
+
+  & .editor__information-responsible {
+    margin-left: 13px;
+  }
+
+  & button.button-yui-kit {
+    height: 40px;
+    padding: 11.5px 13px;
+    text-align: center;
+    justify-content: center;
+    letter-spacing: 0.08px;
+  }
+
+  & .editor__information-attention {
+    margin-left: 5px;
+  }
+}
+
+.editor__information-attention {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+}
+
+.editor__information-attention__label {
+  font-size: 16px;
+  color: var(--text-black);
+  margin: 0;
+  font-weight: normal;
+}
+
+:deep(.specification-dialog__card) {
+  width: 220px;
+  margin-right: 0;
+}
+
+.editor__information-responsible {
+  & :deep(.filter__header) {
+    max-height: 44px;
+  }
+
+  & :deep(.filter__options) {
+    max-height: 250px;
+  }
+
+  & :deep(.filter__options) {
+    width: initial;
+  }
+}
+
+.editor__information-input {
+  --background: #f8f9fd !important;
+  width: 261px;
+}
+
+.editor__headings {
+  margin: 0;
+  margin-top: 10px;
+  margin-bottom: -5px;
+  font-size: 18px;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
+}
+
+:global(.dnd-yui-kit__label) {
+  margin: 0;
+}
+
+:global(.dnd-yui-kit) {
+  --background: #f8f9fd !important;
+}
+
+.w-full {
+  width: 100%;
+}
+</style>
