@@ -92,7 +92,7 @@
         <tbody
           v-for="(ass, inx) of state.getAssembles"
           :key="ass"
-          :data-testid="`TableComplect-TableComplect-TBody-${inx}`"
+          data-testid="TableComplect-TableComplect-TBody"
         >
           <tr
             @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
@@ -222,11 +222,13 @@
             </td>
             <!-- Операции -->
             <td
-              class="center"
+              :class="[
+                returnStatusHandle(ass.status, ass.precentCreated),
+                'center'
+              ]"
               :rowspan="
                 ass?.assembly_kits?.length ? ass?.assembly_kits?.length + 2 : 1
               "
-              :class="returnStatusHandle(ass.status, ass.precentCreated)"
               data-testid="TableComplect-TableComplect-RowStatusCell"
             >
               <p>{{ ass.precentCreated }}%</p>
