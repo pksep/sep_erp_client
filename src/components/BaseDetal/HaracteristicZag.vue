@@ -1,18 +1,18 @@
 <template>
   <div>
     <div>
-      <h3 data-testid="HaracteristicZag-h3-Характеристики-детали">
+      <h3 data-testid="CharacteristicTitle-h3-DetailsCharacteristics">
         Характеристики детали
       </h3>
       <table
         class="tables_bf"
-        data-testid="HaracteristicZag-table-Характеристики-детали"
+        data-testid="CharacteristicTable-table-DetailsCharacteristics"
       >
         <thead>
           <tr>
-            <th data-testid="HaracteristicZag-th-Наименование">Наименование</th>
-            <th data-testid="HaracteristicZag-th-ЕИ">ЕИ</th>
-            <th data-testid="HaracteristicZag-th-Значение">Значение</th>
+            <th data-testid="CharacteristicTable-th-Name">Наименование</th>
+            <th data-testid="CharacteristicTable-th-Unit">ЕИ</th>
+            <th data-testid="CharacteristicTable-th-Value">Значение</th>
           </tr>
         </thead>
         <tbody>
@@ -21,9 +21,9 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
             @click="selectHaracteristicFunction(har, inx)"
-            data-testid="HaracteristicZag-tr-Характеристика"
+            data-testid="CharacteristicTable-tr-Characteristic"
           >
-            <td data-testid="HaracteristicZag-td-Name">
+            <td data-testid="CharacteristicTable-td-Name">
               <input
                 type="text"
                 :value="har.name"
@@ -36,10 +36,10 @@
                       inx
                     )
                 "
-                data-testid="HaracteristicZag-Input-Name"
+                data-testid="CharacteristicTable-Input-Name"
               />
             </td>
-            <td class="center" data-testid="HaracteristicZag-Td-Ez">
+            <td class="center" data-testid="CharacteristicTable-td-Unit">
               <input
                 type="text"
                 :value="har.ez"
@@ -53,10 +53,10 @@
                       inx
                     )
                 "
-                data-testid="HaracteristicZag-Input-Ez"
+                data-testid="CharacteristicTable-Input-Unit"
               />
             </td>
-            <td class="center" data-testid="HaracteristicZag-Td-Ez">
+            <td class="center" data-testid="CharacteristicTable-td-Value">
               <input
                 type="text"
                 :value="har.znach"
@@ -70,7 +70,7 @@
                       inx
                     )
                 "
-                data-testid="HaracteristicZag-Input-Ez"
+                data-testid="CharacteristicTable-Input-Value"
               />
             </td>
           </tr>
@@ -97,52 +97,54 @@
         </button>
       </div>
     </div>
-    <h3 data-testid="HaracteristicZag-h3-Характеристики-заготовки">
+    <h3 data-testid="CharacteristicTitle-h3-BlanksCharacteristics">
       Характеристики заготовки
     </h3>
     <table
       class="tables_bf"
-      data-testid="HaracteristicZag-table-Характеристики-заготовки"
+      data-testid="CharacteristicTable-table-BlanksCharacteristics"
     >
       <thead>
         <tr>
-          <th data-testid="HaracteristicZag-th-Наименование">Наименование</th>
-          <th data-testid="HaracteristicZag-th-ЕИ">ЕИ</th>
-          <th data-testid="HaracteristicZag-th-Значение">Значение</th>
+          <th data-testid="CharacteristicTable-th-Name">Наименование</th>
+          <th data-testid="CharacteristicTable-th-Unit">ЕИ</th>
+          <th data-testid="CharacteristicTable-th-Value">Значение</th>
         </tr>
       </thead>
       <tbody>
-        <tr data-testid="HaracteristicZag-tr-Материал-заготовки">
-          <td data-testid="HaracteristicZag-td-Материал-заготовки">
+        <tr data-testid="CharacteristicTable-tr-BlankMaterial">
+          <td data-testid="CharacteristicTable-td-BlankMaterial">
             Материал заготовки
           </td>
-          <td class="center" data-testid="HaracteristicZag-td-ЕИ">шт</td>
+          <td class="center" data-testid="CharacteristicTable-td-Unit">шт</td>
           <td
             class="td_link center"
             @click="getMaterialForDetal()"
             v-text="state.mat_zag?.name || 'Задать'"
-            data-testid="HaracteristicZag-td-Материал-заготовки-значение"
+            data-testid="CharacteristicTable-td-BlankMaterial-Value"
           ></td>
         </tr>
-        <tr data-testid="HaracteristicZag-tr-Материал-заготовки-заменитель">
-          <td data-testid="HaracteristicZag-td-Материал-заготовки-заменитель">
+        <tr data-testid="CharacteristicTable-tr-BlankSubstituteMaterial">
+          <td data-testid="CharacteristicTable-td-BlankSubstituteMaterial">
             Материал заготовки(Заменитель)
           </td>
-          <td class="center" data-testid="HaracteristicZag-td-ЕИ">шт</td>
+          <td class="center" data-testid="CharacteristicTable-td-Unit">шт</td>
           <td
             class="td_link center"
             @click="getMaterialForDetal(true)"
             v-text="state.mat_zag_zam?.name || 'Задать'"
-            data-testid="HaracteristicZag-td-Материал-заготовки-заменитель-значение"
+            data-testid="CharacteristicTable-td-BlankSubstituteMaterial-Value"
           ></td>
         </tr>
         <tr
           v-if="state.table_key && isShowHaracteristics('length')"
-          data-testid="HaracteristicZag-tr-Длина"
+          data-testid="CharacteristicTable-tr-Length"
         >
-          <td data-testid="HaracteristicZag-Length-Name">Длина (Д)</td>
-          <td class="center" data-testid="HaracteristicZag-Length-Ez">мм</td>
-          <td class="center" data-testid="HaracteristicZag-Length-Input">
+          <td data-testid="CharacteristicTable-Length-Name">Длина (Д)</td>
+          <td class="center" data-testid="CharacteristicTable-Length-Unit">
+            мм
+          </td>
+          <td class="center" data-testid="CharacteristicTable-Length-Input">
             <input
               style="width: 100px"
               class="inputs-small center"
@@ -156,7 +158,6 @@
             />
           </td>
         </tr>
-
         <tr v-if="state.table_key && isShowHaracteristics('width')">
           <td>Ширина (Ш)</td>
           <td class="center">мм</td>
@@ -171,7 +172,7 @@
               "
               :value="state.workpiece_characterization['width']"
               :disabled="isDisabled('width')"
-              data-testid="HaracteristicZag-input-Ширина"
+              data-testid="CharacteristicTable-input-Width"
             />
           </td>
         </tr>
@@ -189,7 +190,7 @@
               "
               :value="state.workpiece_characterization['height']"
               :disabled="isDisabled('height')"
-              data-testid="HaracteristicZag-input-Высота"
+              data-testid="CharacteristicTable-input-Height"
             />
           </td>
         </tr>
@@ -207,7 +208,7 @@
               "
               :value="state.workpiece_characterization['wallThickness']"
               :disabled="isDisabled('wallThickness')"
-              data-testid="HaracteristicZag-input-Толщина-стенки"
+              data-testid="CharacteristicTable-input-WallThickness"
             />
           </td>
         </tr>
@@ -225,7 +226,7 @@
               "
               :value="state.workpiece_characterization['outsideDiameter']"
               :disabled="isDisabled('outsideDiameter')"
-              data-testid="HaracteristicZag-input-Диаметр"
+              data-testid="CharacteristicTable-input-Diameter"
             />
           </td>
         </tr>
@@ -243,7 +244,7 @@
               "
               :value="state.workpiece_characterization['thickness']"
               :disabled="isDisabled('thickness')"
-              data-testid="HaracteristicZag-input-Толщина"
+              data-testid="CharacteristicTable-input-Thickness"
             />
           </td>
         </tr>
@@ -263,7 +264,7 @@
               "
               :value="state.workpiece_characterization['areaCrossSectional']"
               :disabled="isDisabled('areaCrossSectional')"
-              data-testid="HaracteristicZag-input-Площадь-сечения"
+              data-testid="CharacteristicTable-input-CrossSectionArea"
             />
           </td>
         </tr>
@@ -279,7 +280,7 @@
               class="inputs-small center"
               v-model="state.workpiece_characterization.density"
               :disabled="true"
-              data-testid="HaracteristicZag-input-Плотность"
+              data-testid="CharacteristicTable-input-Density"
             />
           </td>
         </tr>
@@ -297,7 +298,7 @@
                 }
               "
               :value="state.workpiece_characterization['mass']"
-              data-testid="HaracteristicZag-input-Расчетная-масса-заготовки"
+              data-testid="CharacteristicTable-input-CalculatedBlankMass"
             />
           </td>
         </tr>
@@ -315,7 +316,7 @@
               "
               :disabled="true"
               :value="state.workpiece_characterization['trash']"
-              data-testid="HaracteristicZag-input-Отходы"
+              data-testid="CharacteristicTable-input-Waste"
             />
           </td>
         </tr>
@@ -324,6 +325,7 @@
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
       v-if="state.modalMaterialKey"
+      data-testid="CharacteristicTable-ModalBaseMaterial"
       @unmount_material="unmount_material"
       :instanMaterial="1"
       :getOneMaterial="true"

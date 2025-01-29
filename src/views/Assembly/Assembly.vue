@@ -6,52 +6,48 @@
       <button
         class="btn"
         @click="openOperation"
-        data-testid="Assembly-Button-Сборка-по-операциям"
+        data-testid="Assembly-Button-AssemblyByOperations"
       >
-        Сборка по операциям
+        Assembly by Operations
       </button>
-
-      <strong
-        style="margin-left: 20px"
-        data-testid="Assembly-Label-Сортировка-по-типу"
-        >Сортировка по типу:</strong
+      <strong style="margin-left: 20px" data-testid="Assembly-Label-SortByType"
+        >Sort by Type:</strong
       >
       <select
         class="btn-small select-small"
         v-model="state.sort_type"
-        data-testid="Assembly-Select-Сортировка-по-типу"
+        data-testid="Assembly-Select-SortByType"
       >
-        <option :value="AssembleFilterTypeIzd.all">Все</option>
-        <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
-        <option :value="AssembleFilterTypeIzd.product">Изделия</option>
+        <option :value="AssembleFilterTypeIzd.all">All</option>
+        <option :value="AssembleFilterTypeIzd.cbed">Assemblies</option>
+        <option :value="AssembleFilterTypeIzd.product">Products</option>
       </select>
-
       <strong
         style="margin-left: 20px"
-        data-testid="Assembly-Label-Готовность-к-сборке"
-        >Готовность к сборке:</strong
+        data-testid="Assembly-Label-ReadinessForAssembly"
+        >Readiness for Assembly:</strong
       >
       <select
         class="btn-small select-small"
         v-model="state.sort_readiness"
-        data-testid="Assembly-Select-Готовность-к-сборке"
+        data-testid="Assembly-Select-ReadinessForAssembly"
       >
-        <option value="any">Любая</option>
-        <option value="yes">Да</option>
-        <option value="no">Нет</option>
+        <option value="any">Any</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
       </select>
-      <div class="filter-resp" data-testid="Assembly-Filter-Resp">
+      <div class="filter-resp" data-testid="Assembly-Filter-Response">
         <strong
           style="margin-left: 20px"
-          data-testid="Assembly-Label-Фильтрация-по-сборщикам"
-          >Фильтрация по сборщикам:</strong
+          data-testid="Assembly-Label-FilterByAssemblers"
+          >Filter by Assemblers:</strong
         >
         <img
           src="@/assets/img/link.jpg"
           @click="selectUser()"
           class="link_img"
-          atl="Показать"
-          data-testid="Assembly-Image-Фильтрация-по-сборщикам"
+          alt="Show"
+          data-testid="Assembly-Image-FilterByAssemblers"
         />
       </div>
     </div>

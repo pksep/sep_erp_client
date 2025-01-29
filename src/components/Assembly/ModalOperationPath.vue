@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalOperationPath-right-menu-modal"
-  >
+  <div class="right-menu-modal" data-testid="ModalOperationPath-rightMenuModal">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', state.fetchedAssemble)"
@@ -19,19 +16,17 @@
             <table data-testid="ModalOperationPath-table">
               <thead data-testid="ModalOperationPath-thead">
                 <tr data-testid="ModalOperationPath-tr">
-                  <th data-testid="ModalOperationPath-th-number_order">
+                  <th data-testid="ModalOperationPath-Th-numberOrder">
                     № Заказа
                   </th>
-                  <th data-testid="ModalOperationPath-th-date_shipments">
+                  <th data-testid="ModalOperationPath-Th-dateShipments">
                     Дата план. отгрузки
                   </th>
-                  <th data-testid="ModalOperationPath-th-kol">Кол-во, шт</th>
-                  <th data-testid="ModalOperationPath-th-readiness_percentage">
+                  <th data-testid="ModalOperationPath-Th-Kol">Кол-во, шт</th>
+                  <th data-testid="ModalOperationPath-Th-ReadinessPercentage">
                     Готовность %
                   </th>
-                  <th
-                    data-testid="ModalOperationPath-th-readiness_for_assembly"
-                  >
+                  <th data-testid="ModalOperationPath-Th-ReadinessForAssembly">
                     Готовность к сборке
                   </th>
                 </tr>
@@ -40,26 +35,33 @@
                 <tr
                   v-for="ship of state.shipments || []"
                   :key="ship.id"
-                  data-testid="ModalOperationPath-tr-shipment"
+                  :data-testid="`ModalOperationPath-tr-shipment${ship.id}`"
                 >
-                  <td data-testid="ModalOperationPath-td-number_order">
+                  <td
+                    :data-testid="`ModalOperationPath-td-NumberOrder${ship.id}`"
+                  >
                     {{ ship?.number_order }}
                   </td>
-                  <td data-testid="ModalOperationPath-td-date_shipments">
+                  <td
+                    :data-testid="`ModalOperationPath-td-DateShipments${ship.id}`"
+                  >
                     {{ dateToFormat(ship?.date_shipments) }}
                   </td>
-                  <td class="center" data-testid="ModalOperationPath-td-kol">
+                  <td
+                    class="center"
+                    :data-testid="`ModalOperationPath-td-kol${ship.id}`"
+                  >
                     {{ ship?.kol }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalOperationPath-td-readiness_percentage"
+                    :data-testid="`ModalOperationPath-Td-readinessPercentage${ship.id}`"
                   >
                     {{ 0 }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalOperationPath-td-readiness_for_assembly"
+                    :data-testid="`ModalOperationPath-Td-readinessForAssembly${ship.id}`"
                   >
                     {{ 0 }}
                   </td>
@@ -84,16 +86,13 @@
               v-if="state.fetchedAssembleTechProcess"
               data-testid="ModalOperationPath-OperationTable"
             />
-            <h3
-              v-else
-              data-testid="ModalOperationPath-h3-no_active_tech_process"
-            >
+            <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
               У данной сборки нет активного тех процесса
             </h3>
           </div>
           <div
             class="container__out-btn-control"
-            data-testid="ModalOperationPath-container__out-btn-control"
+            data-testid="ModalOperationPath-ContainerOutBtnControl"
           >
             <div
               class="btn-control out-btn-control"
@@ -103,14 +102,14 @@
               <button
                 class="btn-status"
                 @click="initialize()"
-                data-testid="ModalOperationPath-btn-status-initialize"
+                data-testid="ModalOperationPath-btn-StatusInitialize"
               >
                 Актуализировать
               </button>
               <button
                 class="btn-status btn-black"
                 style="height: 0px"
-                data-testid="ModalOperationPath-btn-status-print"
+                data-testid="ModalOperationPath-btn-StatusPrint"
               >
                 Печать
               </button>
@@ -120,7 +119,7 @@
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="deleteMarkChild"
-                data-testid="ModalOperationPath-btn-status-archive"
+                data-testid="ModalOperationPath-btn-StatusArchive"
               >
                 В архив
               </button>
@@ -133,7 +132,7 @@
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="addMarkChild"
-                data-testid="ModalOperationPath-btn-status-add_mark"
+                data-testid="ModalOperationPath-btn-StatusAddMark"
               >
                 Добавить Отметку
               </button>

@@ -1,13 +1,13 @@
 <template>
   <div>
-    <div class="type-issue" data-testid="UserTableList-type-issue">
+    <div class="type-issue" data-testid="UserTableList-typeIssue">
       <span
         @click="switchIsArchiveUsersHandle"
         data-testid="UserTableList-span"
         >{{
           state.isArchiveUsers
-            ? 'Архив: ' + state.getUsersCount
-            : 'Активные пользователи: ' + state.getUsersCount
+            ? 'Archive: ' + state.getUsersCount
+            : 'Active Users: ' + state.getUsersCount
         }}</span
       >
     </div>
@@ -15,16 +15,16 @@
       class="scroll-table"
       style="height: 450px"
       ref="scrollTable"
-      data-testid="UserTableList-scroll-table"
+      data-testid="UserTableList-scrollTable"
     >
       <table data-testid="UserTableList-table">
         <thead data-testid="UserTableList-thead">
           <tr data-testid="UserTableList-tr-1">
-            <th data-testid="UserTableList-th-Табельный-номер">
+            <th data-testid="UserTableList-th-PersonnelNumber">
               Табельный номер
             </th>
-            <th data-testid="UserTableList-th-Должность">Должность</th>
-            <th style="width: 300px" data-testid="UserTableList-th-Инициалы">
+            <th data-testid="UserTableList-th-Position">Должность</th>
+            <th style="width: 300px" data-testid="UserTableList-th-Initials">
               Инициалы
             </th>
           </tr>
@@ -47,19 +47,19 @@
               e =>
                 getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
             "
-            data-testid="UserTableList-tr-3"
+            :data-testid="`UserTableList-tr-user-${user.tabel}`"
           >
-            <td class="tabel-td" data-testid="UserTableList-td-Табельный-номер">
+            <td class="tabel-td" data-testid="UserTableList-td-PersonnelNumber">
               {{ user.tabel }}
             </td>
-            <td data-testid="UserTableList-td-Должность">
+            <td data-testid="UserTableList-td-Position">
               {{ user.role ? user.role.name : '' }}
             </td>
             <td class="center_align" data-testid="UserTableList-td-Initials">
               {{ user.initial }}
             </td>
           </tr>
-          <tr class="td-row" data-testid="UserTableList-tr-4">
+          <tr class="td-row" data-testid="UserTableList-tr-Spacer">
             <td style="height: 10px" data-testid="UserTableList-td"></td>
             <td></td>
             <td></td>
@@ -67,7 +67,6 @@
         </tbody>
       </table>
     </div>
-
     <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   </div>
 </template>

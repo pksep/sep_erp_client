@@ -1,8 +1,6 @@
 <template>
   <div data-testid="UthetWorkTimePage-Container">
-    <h3 data-testid="UthetWorkTimePage-Title-Рабочее время">
-      11. Учет рабочего времени
-    </h3>
+    <h3 data-testid="UthetWorkTimePage-Title">11. Учет рабочего времени</h3>
     <div class="cont">
       <span data-testid="UthetWorkTimePage-Description"
         >Установка количества рабочих дней</span
@@ -49,20 +47,22 @@
               `Декабрь`
             ]"
             :key="i"
-            data-testid="UthetWorkTimePage-TableBodyRow"
+            :data-testid="`UthetWorkTimePage-TableBodyRow${index}`"
           >
-            <td data-testid="UthetWorkTimePage-TableBody-Number">
+            <td :data-testid="`UthetWorkTimePage-TableBody-Number${index}`">
               {{ index + 1 }}
             </td>
-            <td data-testid="UthetWorkTimePage-TableBody-Month">{{ i }}</td>
+            <td :data-testid="`UthetWorkTimePage-TableBody-Month${index}`">
+              {{ i }}
+            </td>
             <td
-              data-testid="UthetWorkTimePage-TableBody-WorkDays"
+              :data-testid="`UthetWorkTimePage-TableBody-WorkDays${index}`"
               style="text-align: end"
             >
               21
             </td>
             <td
-              data-testid="UthetWorkTimePage-TableBody-WorkHours"
+              :data-testid="`UthetWorkTimePage-TableBody-WorkHours${index}`"
               style="text-align: end"
             >
               {{ index + 198 }}

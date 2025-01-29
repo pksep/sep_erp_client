@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3 data-testid="ConsumptionAll-Title-СреднестатистичскоеПотребление">
+    <h3 data-testid="ConsumptionAll-Title-AverageConsumption">
       Среднестатистическое потребление
     </h3>
     <div>
@@ -20,53 +20,53 @@
       </div>
       <div class="table-main" data-testid="ConsumptionAll-Div-TableMain">
         <div class="scroll-table" data-testid="ConsumptionAll-Div-ScrollTable">
-          <table data-testid="ConsumptionAll-Table-Основной">
-            <thead data-testid="ConsumptionAll-Thead-Основной">
-              <tr data-testid="ConsumptionAll-Tr-Заголовки">
+          <table data-testid="ConsumptionAll-Table-Main">
+            <thead data-testid="ConsumptionAll-Thead-Main">
+              <tr data-testid="ConsumptionAll-Tr-Headers">
                 <th
                   rowspan="2"
                   v-if="state.activeIssue === 0"
-                  data-testid="ConsumptionAll-Th-Обозначение"
+                  data-testid="ConsumptionAll-Th-Designation"
                 >
-                  Обознчачение
+                  Обозначение
                 </th>
                 <th
                   rowspan="2"
                   v-if="state.activeIssue === 0"
-                  data-testid="ConsumptionAll-Th-Артикул"
+                  data-testid="ConsumptionAll-Th-Article"
                 >
                   Артикул
                 </th>
                 <th
                   rowspan="2"
                   v-else
-                  data-testid="ConsumptionAll-Th-Обозначение"
+                  data-testid="ConsumptionAll-Th-Designation"
                 >
-                  Обознчачение
+                  Обозначение
                 </th>
-                <th rowspan="2" data-testid="ConsumptionAll-Th-Наименование">
+                <th rowspan="2" data-testid="ConsumptionAll-Th-Name">
                   Наименование
                 </th>
                 <th
                   colspan="3"
-                  data-testid="ConsumptionAll-Th-РасчетныеЗначения"
+                  data-testid="ConsumptionAll-Th-CalculationValues"
                 >
                   Расчетные значения
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr data-testid="ConsumptionAll-Tr-ЕИ">
-                <th data-testid="ConsumptionAll-Th-ЕИ">ЕИ</th>
+              <tr data-testid="ConsumptionAll-Tr-Unit">
+                <th data-testid="ConsumptionAll-Th-Unit">ЕИ</th>
                 <th
                   style="width: 50px"
-                  data-testid="ConsumptionAll-Th-МинОстаток1Мес"
+                  data-testid="ConsumptionAll-Th-MinStock1Month"
                 >
                   Минимальный остаток - 1 мес. потребления.
                 </th>
                 <th
                   style="width: 50px"
-                  data-testid="ConsumptionAll-Th-МинОстаток3Мес"
+                  data-testid="ConsumptionAll-Th-MinStock3Months"
                 >
                   Минимальный остаток - 3 мес. потребления.
                 </th>
@@ -74,22 +74,21 @@
               <tr
                 v-for="tt of 44"
                 :key="tt"
-                data-testid="ConsumptionAll-Tr-ДанныеСтроки"
+                data-testid="ConsumptionAll-Tr-DataRow"
               >
                 <td
                   v-if="state.activeIssue === 0"
-                  data-testid="ConsumptionAll-Td-Обозначение"
+                  data-testid="ConsumptionAll-Td-Designation"
                 >
                   ...
                 </td>
-                <td data-testid="ConsumptionAll-Td-Артикул">...</td>
-                <td data-testid="ConsumptionAll-Td-Наименование">...</td>
-                <td data-testid="ConsumptionAll-Td-ЕИ">...</td>
-                <td data-testid="ConsumptionAll-Td-МинОстаток1Мес">...</td>
-                <td data-testid="ConsumptionAll-Td-МинОстаток3Мес">...</td>
+                <td data-testid="ConsumptionAll-Td-Article">...</td>
+                <td data-testid="ConsumptionAll-Td-Name">...</td>
+                <td data-testid="ConsumptionAll-Td-Unit">...</td>
+                <td data-testid="ConsumptionAll-Td-MinStock1Month">...</td>
+                <td data-testid="ConsumptionAll-Td-MinStock3Months">...</td>
               </tr>
             </tbody>
-
             <tbody></tbody>
           </table>
         </div>
@@ -97,7 +96,7 @@
           <button
             class="btn-small btn-add"
             @click="openGraph"
-            data-testid="ConsumptionAll-Button-ГрафикПотребления"
+            data-testid="ConsumptionAll-Button-ConsumptionChart"
           >
             График потребления
           </button>
@@ -107,7 +106,7 @@
     <ModalGraph
       v-if="state.show_graph"
       :key="state.key_graph"
-      data-testid="ConsumptionAll-Modal-ГрафикПотребления"
+      data-testid="ConsumptionAll-Modal-ConsumptionChart"
     />
   </div>
 </template>

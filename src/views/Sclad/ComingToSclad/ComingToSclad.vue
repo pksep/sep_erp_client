@@ -1,8 +1,6 @@
 <template>
   <div>
-    <h3
-      data-testid="ComingToSclad-Title-Приход на склад от поставщика и производства"
-    >
+    <h3 data-testid="ComingToSclad-Title-Coming">
       Приход на склад от поставщика и производства
     </h3>
     <div>
@@ -20,32 +18,30 @@
         <table>
           <tbody class="fixed_table">
             <tr>
-              <th data-testid="ComingToSclad-TableHeader-Номер">№</th>
-              <th data-testid="ComingToSclad-TableHeader-НомерНакладной">
+              <th data-testid="ComingToSclad-TableHeader-Number">№</th>
+              <th data-testid="ComingToSclad-TableHeader-WaybillNumber">
                 № Накладной
               </th>
-              <th data-testid="ComingToSclad-TableHeader-ДатаПрихода">
+              <th data-testid="ComingToSclad-TableHeader-ArrivalDate">
                 Дата прихода
               </th>
-              <th data-testid="ComingToSclad-TableHeader-НомерЗаказа">
+              <th data-testid="ComingToSclad-TableHeader-OrderNumber">
                 № Заказа
               </th>
-              <th data-testid="ComingToSclad-TableHeader-Поставщик">
+              <th data-testid="ComingToSclad-TableHeader-Supplier">
                 Поставщик
               </th>
-              <th data-testid="ComingToSclad-TableHeader-Основание">
-                Основание
+              <th data-testid="ComingToSclad-TableHeader-Basis">Основание</th>
+              <th data-testid="ComingToSclad-TableHeader-Amount">
+                Сумма, руб.
               </th>
-              <th data-testid="ComingToSclad-TableHeader-Сумма">Сумма, руб.</th>
-              <th data-testid="ComingToSclad-TableHeader-Примечание">
-                Примечание
-              </th>
-              <th data-testid="ComingToSclad-TableHeader-Подробнее">
+              <th data-testid="ComingToSclad-TableHeader-Note">Примечание</th>
+              <th data-testid="ComingToSclad-TableHeader-MoreDetails">
                 Подробнее
               </th>
             </tr>
             <tr>
-              <td colspan="1" data-testid="ComingToSclad-TableHeader-Поиск">
+              <td colspan="1" data-testid="ComingToSclad-TableHeader-Search">
                 Поиск:
               </td>
               <td colspan="8">
@@ -66,22 +62,22 @@
                   selectOrder(waybill, (e.target as HTMLElement).parentElement)
               "
               :key="waybill"
-              data-testid="ComingToSclad-TableRow-Накладная"
+              data-testid="ComingToSclad-TableRow-Waybill"
             >
-              <td class="center" data-testid="ComingToSclad-TableCell-Номер">
+              <td class="center" data-testid="ComingToSclad-TableCell-Number">
                 {{ inx + 1 }}
               </td>
-              <td data-testid="ComingToSclad-TableCell-НомерНакладной">
+              <td data-testid="ComingToSclad-TableCell-WaybillNumber">
                 {{ waybill.name }}
               </td>
-              <td data-testid="ComingToSclad-TableCell-ДатаПрихода">
+              <td data-testid="ComingToSclad-TableCell-ArrivalDate">
                 {{
                   new Date(waybill.createdAt)
                     .toLocaleString('ru-RU')
                     .split(',')[0]
                 }}
               </td>
-              <td data-testid="ComingToSclad-TableCell-НомерЗаказа">
+              <td data-testid="ComingToSclad-TableCell-OrderNumber">
                 {{ waybill.name }}
               </td>
               <td
@@ -89,11 +85,11 @@
                   waybill.type_сoming != 'Металлообработка' &&
                   waybill.type_сoming != 'Сборка'
                 "
-                data-testid="ComingToSclad-TableCell-Поставщик"
+                data-testid="ComingToSclad-TableCell-Supplier"
               >
                 {{ waybill.provider?.name || 'Склад' }}
               </td>
-              <td v-else data-testid="ComingToSclad-TableCell-Основание">
+              <td v-else data-testid="ComingToSclad-TableCell-Basis">
                 {{
                   waybill.type_сoming == 'Металлообработка'
                     ? 'Металлообработка'
@@ -103,25 +99,20 @@
               <td
                 @click="openCheck(waybill.documents)"
                 class="select_span_href"
-                data-testid="ComingToSclad-TableCell-Документы"
+                data-testid="ComingToSclad-TableCell-Documents"
               >
                 {{ waybill.documents.length ? waybill.documents[0].name : '' }}
               </td>
-
               <!-- Основание -->
-              <td class="center" data-testid="ComingToSclad-TableCell-Сумма">
+              <td class="center" data-testid="ComingToSclad-TableCell-Amount">
                 {{ getAllSum(waybill.product) }}
               </td>
               <td
                 @click="OpenDescription(waybill.description)"
                 class="center"
-                data-testid="ComingToSclad-TableCell-Примечание"
+                data-testid="ComingToSclad-TableCell-Note"
               >
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                />
+                <img src="@/assets/img/link.jpg" class="link_img" alt="Show" />
               </td>
               <td
                 class="center tooltip"
@@ -130,7 +121,7 @@
                     getDetals(event, waybill);
                   }
                 "
-                data-testid="ComingToSclad-TableCell-Подробнее"
+                data-testid="ComingToSclad-TableCell-MoreDetails"
               >
                 <div
                   class="tooltiptext"
@@ -143,25 +134,25 @@
                     <thead>
                       <tr>
                         <th
-                          data-testid="ComingToSclad-TooltipHeader-Обозначение"
+                          data-testid="ComingToSclad-TooltipHeader-Designation"
                         >
                           Обозначение
                         </th>
-                        <th
-                          data-testid="ComingToSclad-TooltipHeader-Наименование"
-                        >
+                        <th data-testid="ComingToSclad-TooltipHeader-Name">
                           Наименование
                         </th>
-                        <th data-testid="ComingToSclad-TooltipHeader-ЕИ">ЕИ</th>
-                        <th data-testid="ComingToSclad-TooltipHeader-Кол-во">
+                        <th data-testid="ComingToSclad-TooltipHeader-Unit">
+                          ЕИ
+                        </th>
+                        <th data-testid="ComingToSclad-TooltipHeader-Quantity">
                           Кол-во
                         </th>
                         <th
-                          data-testid="ComingToSclad-TooltipHeader-Примечание"
+                          data-testid="ComingToSclad-TooltipHeader-Description"
                         >
                           Примечание
                         </th>
-                        <th data-testid="ComingToSclad-TooltipHeader-Сумма">
+                        <th data-testid="ComingToSclad-TooltipHeader-Sum">
                           Сумма
                         </th>
                       </tr>
@@ -171,17 +162,15 @@
                         v-for="prod of state.detals_order"
                         :key="prod"
                         class="td-row"
-                        data-testid="ComingToSclad-TooltipRow-Детали"
+                        data-testid="ComingToSclad-TooltipRow-Detail"
                       >
-                        <td data-testid="ComingToSclad-TooltipCell-Обозначение">
+                        <td data-testid="ComingToSclad-TooltipCell-Designation">
                           {{ prod.designation || prod.art }}
                         </td>
-                        <td
-                          data-testid="ComingToSclad-TooltipCell-Наименование"
-                        >
+                        <td data-testid="ComingToSclad-TooltipCell-Name">
                           {{ prod.name }}
                         </td>
-                        <td data-testid="ComingToSclad-TooltipCell-ЕИ">
+                        <td data-testid="ComingToSclad-TooltipCell-Unit">
                           <span :value="1" v-if="prod.units_type == 1">шт</span>
                           <span :value="2" v-if="prod.units_type == 2">л</span>
                           <span :value="3" v-if="prod.units_type == 3">кг</span>
@@ -190,20 +179,19 @@
                             >м.куб</span
                           >
                         </td>
-                        <td data-testid="ComingToSclad-TooltipCell-Кол-во">
+                        <td data-testid="ComingToSclad-TooltipCell-Quantity">
                           {{ prod.kol }}
                         </td>
-
-                        <td data-testid="ComingToSclad-TooltipCell-Примечание">
+                        <td data-testid="ComingToSclad-TooltipCell-Description">
                           {{ prod.description }}
                         </td>
-                        <td data-testid="ComingToSclad-TooltipCell-Сумма">
+                        <td data-testid="ComingToSclad-TooltipCell-Sum">
                           {{ prod.sum }}
                         </td>
                       </tr>
                       <tr
                         colspan="6"
-                        data-testid="ComingToSclad-TooltipRow-ОбщаяСумма"
+                        data-testid="ComingToSclad-TooltipRow-TotalAmount"
                       >
                         <td colspan="6">
                           Общая сумма:
@@ -218,25 +206,21 @@
                     </tbody>
                   </table>
                 </div>
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                />
+                <img src="@/assets/img/link.jpg" class="link_img" alt="Show" />
               </td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="btn-control">
-        <button class="btn-small" data-testid="ComingToSclad-Button-Печать">
+        <button class="btn-small" data-testid="ComingToSclad-Button-Print">
           Печать
         </button>
         <button
           class="btn-small btn-add"
           v-if="state.hasAcess"
           @click="startComing"
-          data-testid="ComingToSclad-Button-СоздатьПриход"
+          data-testid="ComingToSclad-Button-MakeComing"
         >
           Создать Приход
         </button>
@@ -246,31 +230,31 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ComingToSclad-Modal-ОткрытьФайл"
+      data-testid="ComingToSclad-Modal-OpenFile"
     />
     <ModalDescription
       :key="state.key_description"
       v-if="state.description"
       @unmount="unmount_description"
       :parametrs="state.description"
-      data-testid="ComingToSclad-Modal-Описание"
+      data-testid="ComingToSclad-Modal-Description"
     />
     <ModalComing
       :key="state.key_coming"
       v-if="state.show_coming"
       :parametrs="state.parametrs"
       @unmount="unmount_waybill"
-      data-testid="ComingToSclad-Modal-Приход"
+      data-testid="ComingToSclad-Modal-Waybill"
     />
     <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :order="state.order"
       @unmount="unmount_waybill"
-      data-testid="ComingToSclad-Modal-ОбновитьПриход"
+      data-testid="ComingToSclad-Modal-UpdateComing"
     />
 
-    <Loader v-if="state.loader" data-testid="ComingToSclad-Loader-Загрузка" />
+    <Loader v-if="state.loader" data-testid="ComingToSclad-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,14 +1,14 @@
 <template>
-  <div class="tooltiptext">
+  <div class="tooltiptext" data-testid="WaylbillTooltip-Container">
     <table data-testid="WaylbillTooltip-Table">
-      <thead>
+      <thead data-testid="WaylbillTooltip-Table-Thead">
         <tr>
           <th data-testid="WaylbillTooltip-Table-Name">Наименование прихода</th>
           <th data-testid="WaylbillTooltip-Table-Type">Тип прихода</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
+      <tbody v-if="state.entity" data-testid="WaylbillTooltip-Table-Tbody">
         <tr class="td-row">
           <td data-testid="WaylbillTooltip-Table-NameValue">
             {{ state.entity?.name }}

@@ -100,32 +100,38 @@
           v-if="!props.shipment_sclad"
           data-testid="ModalShipments-TableBlock"
         >
-          <div data-testid="MyComponent-SpecificationTable-Container">
-            <h3 data-testid="MyComponent-SpecificationTable-Heading">
+          <div data-testid="ModalShipments-SpecificationTable-Container">
+            <h3 data-testid="ModalShipments-SpecificationTable-Heading">
               Комплектация изделия
             </h3>
-            <table data-testid="MyComponent-SpecificationTable-Table">
-              <thead data-testid="MyComponent-SpecificationTable-TableHead">
-                <tr data-testid="MyComponent-SpecificationTable-TableRowHeader">
-                  <th data-testid="MyComponent-SpecificationTable-ColumnIndex">
+            <table data-testid="ModalShipments-SpecificationTable-Table">
+              <thead data-testid="ModalShipments-SpecificationTable-TableHead">
+                <tr
+                  data-testid="ModalShipments-SpecificationTable-TableRowHeader"
+                >
+                  <th
+                    data-testid="ModalShipments-SpecificationTable-ColumnIndex"
+                  >
                     #
                   </th>
                   <th
-                    data-testid="MyComponent-SpecificationTable-ColumnDesignation"
+                    data-testid="ModalShipments-SpecificationTable-ColumnDesignation"
                   >
                     Обозначение
                   </th>
-                  <th data-testid="MyComponent-SpecificationTable-ColumnName">
+                  <th
+                    data-testid="ModalShipments-SpecificationTable-ColumnName"
+                  >
                     Наименование СБ или детали
                   </th>
                   <th
-                    data-testid="MyComponent-SpecificationTable-ColumnQuantity"
+                    data-testid="ModalShipments-SpecificationTable-ColumnQuantity"
                   >
                     Кол-во
                   </th>
                 </tr>
               </thead>
-              <tbody data-testid="MyComponent-SpecificationTable-TableBody">
+              <tbody data-testid="ModalShipments-SpecificationTable-TableBody">
                 <tr
                   v-for="(obj, inx) of state.specificationList"
                   :key="obj"
@@ -133,35 +139,35 @@
                   @click="
                     e => selectTr(inx, (e.target as HTMLElement).parentElement)
                   "
-                  :data-testid="`MyComponent-SpecificationTable-TableRow-${inx}`"
+                  :data-testid="`ModalShipments-SpecificationTable-TableRow-${inx}`"
                 >
                   <td
                     class="center"
-                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnIndex`"
+                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnIndex`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
-                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnDesignation`"
+                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnDesignation`"
                   >
                     {{ obj?.designation }}
                   </td>
                   <td
                     @click="showInformIzdel(obj?.id, obj?.type)"
-                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnName`"
+                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnName`"
                   >
                     {{ obj?.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`MyComponent-SpecificationTable-Row${inx}-ColumnQuantity`"
+                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnQuantity`"
                   >
                     <input
                       type="text"
                       :value="obj.quantity"
                       class="input_kol center"
                       disabled
-                      :data-testid="`MyComponent-SpecificationTable-Row${inx}-InputQuantity`"
+                      :data-testid="`ModalShipments-SpecificationTable-Row${inx}-InputQuantity`"
                     />
                   </td>
                 </tr>
@@ -170,9 +176,9 @@
           </div>
           <div
             style="margin: auto"
-            data-testid="MyComponent-AdditionalInfo-Container"
+            data-testid="ModalShipments-AdditionalInfo-Container"
           >
-            <h3 data-testid="MyComponent-AdditionalInfo-NoteHeading">
+            <h3 data-testid="ModalShipments-AdditionalInfo-NoteHeading">
               Примечание
             </h3>
             <textarea
@@ -180,13 +186,13 @@
               maxlength="250"
               v-model="state.getOneShipments.description"
               disabled
-              data-testid="MyComponent-AdditionalInfo-NoteTextarea"
+              data-testid="ModalShipments-AdditionalInfo-NoteTextarea"
             ></textarea>
             <h3
               class="link_h3"
               @click="historyAction()"
               style="margin-top: 20px"
-              data-testid="MyComponent-AdditionalInfo-HistoryLink"
+              data-testid="ModalShipments-AdditionalInfo-HistoryLink"
             >
               История изменений
             </h3>
@@ -195,14 +201,14 @@
           <div
             width="300px;"
             class="flex_direction"
-            data-testid="MyComponent-AdditionalInfo-DocumentsContainer"
+            data-testid="ModalShipments-AdditionalInfo-DocumentsContainer"
           >
             <div
               class="file_content"
               style="width: fit-content; padding: 0"
-              data-testid="MyComponent-AdditionalInfo-DocumentsSection"
+              data-testid="ModalShipments-AdditionalInfo-DocumentsSection"
             >
-              <h3 data-testid="MyComponent-AdditionalInfo-DocumentsHeading">
+              <h3 data-testid="ModalShipments-AdditionalInfo-DocumentsHeading">
                 Документы
               </h3>
               <div
@@ -210,24 +216,26 @@
                   state.getOneShipments?.documents &&
                   state.getOneShipments?.documents?.length
                 "
-                data-testid="MyComponent-AdditionalInfo-DocumentsList"
+                data-testid="ModalShipments-AdditionalInfo-DocumentsList"
               >
-                <table data-testid="MyComponent-AdditionalInfo-DocumentsTable">
+                <table
+                  data-testid="ModalShipments-AdditionalInfo-DocumentsTable"
+                >
                   <thead
-                    data-testid="MyComponent-AdditionalInfo-DocumentsTableHead"
+                    data-testid="ModalShipments-AdditionalInfo-DocumentsTableHead"
                   >
                     <tr
-                      data-testid="MyComponent-AdditionalInfo-DocumentsTableRowHeader"
+                      data-testid="ModalShipments-AdditionalInfo-DocumentsTableRowHeader"
                     >
                       <th
-                        data-testid="MyComponent-AdditionalInfo-DocumentsColumnFile"
+                        data-testid="ModalShipments-AdditionalInfo-DocumentsColumnFile"
                       >
                         Файл
                       </th>
                     </tr>
                   </thead>
                   <tbody
-                    data-testid="MyComponent-AdditionalInfo-DocumentsTableBody"
+                    data-testid="ModalShipments-AdditionalInfo-DocumentsTableBody"
                   >
                     <tr
                       v-for="(fil, index) of state.getOneShipments?.documents ||
@@ -235,10 +243,10 @@
                       :key="fil"
                       class="td-row"
                       @click="setDocs(fil)"
-                      :data-testid="`MyComponent-AdditionalInfo-DocumentsTableRow-${index}`"
+                      :data-testid="`ModalShipments-AdditionalInfo-DocumentsTableRow-${index}`"
                     >
                       <td
-                        :data-testid="`MyComponent-AdditionalInfo-DocumentsRow${index}-ColumnFile`"
+                        :data-testid="`ModalShipments-AdditionalInfo-DocumentsRow${index}-ColumnFile`"
                       >
                         {{ fil.name }}
                       </td>
@@ -251,17 +259,17 @@
 
           <div
             v-if="props.shipment_sclad && state.getOneShipments?.id"
-            data-testid="MyComponent-AdditionalInfo-ShipmentControl"
+            data-testid="ModalShipments-AdditionalInfo-ShipmentControl"
           >
             <div
               class="btn-control"
               v-if="state.hasAcess"
-              data-testid="MyComponent-AdditionalInfo-ButtonControl"
+              data-testid="ModalShipments-AdditionalInfo-ButtonControl"
             >
               <button
                 class="btn-small btn-add"
                 @click="openShipment"
-                data-testid="MyComponent-AdditionalInfo-OpenShipmentButton"
+                data-testid="ModalShipments-AdditionalInfo-OpenShipmentButton"
               >
                 Отгрузить
               </button>
@@ -270,27 +278,27 @@
 
           <div
             class="btn-control"
-            data-testid="MyComponent-AdditionalInfo-PrintButtons"
+            data-testid="ModalShipments-AdditionalInfo-PrintButtons"
           >
             <button
               class="btn-small btn-add"
               @click="printPage('tablebody_select')"
               v-if="props.shipment_sclad"
-              data-testid="MyComponent-AdditionalInfo-PrintSelectedButton"
+              data-testid="ModalShipments-AdditionalInfo-PrintSelectedButton"
             >
               Печать c выбранными
             </button>
             <button
               class="btn-small btn-add"
               @click="printPage('tablebody')"
-              data-testid="MyComponent-AdditionalInfo-PrintButton"
+              data-testid="ModalShipments-AdditionalInfo-PrintButton"
             >
               Печать
             </button>
           </div>
         </div>
       </div>
-      <h3 data-testid="MyComponent-ShipmentDetails-InfoHeading">
+      <h3 data-testid="ModalShipments-ShipmentDetails-InfoHeading">
         Информация об отгрузке
       </h3>
 
@@ -298,28 +306,28 @@
         v-if="state.getOneShipments?.sh_complit_id"
         :sh_complit_id="state.getOneShipments?.sh_complit_id"
         :ship="state.getOneShipments"
-        data-testid="MyComponent-ShipmentDetails-ShComplit"
+        data-testid="ModalShipments-ShipmentDetails-ShComplit"
       />
 
       <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.itemFiles"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="MyComponent-ShipmentDetails-ModalOpenFile"
+        data-testid="ModalShipments-ShipmentDetails-ModalOpenFile"
       />
 
       <ModalDetal
         :key="state.detalModalKey"
         v-if="state.parametrs_detal"
         :id="state.parametrs_detal"
-        data-testid="MyComponent-ShipmentDetails-ModalDetal"
+        data-testid="ModalShipments-ShipmentDetails-ModalDetal"
       />
 
       <ModalCbed
         :id="state.parametrs_cbed"
         :key="state.cbedModalKey"
         v-if="state.parametrs_cbed"
-        data-testid="MyComponent-ShipmentDetails-ModalCbed"
+        data-testid="ModalShipments-ShipmentDetails-ModalCbed"
       />
 
       <ModalBaseFiles
@@ -327,7 +335,7 @@
         :key="state.fileModalKey"
         :fileArrModal="state.documentsData"
         @unmount="unmount_filemodal"
-        data-testid="MyComponent-ShipmentDetails-ModalBaseFiles"
+        data-testid="ModalShipments-ShipmentDetails-ModalBaseFiles"
       />
 
       <ModalShComlit
@@ -335,7 +343,7 @@
         :key="state.shipmentKey"
         :selected_sh="state.selected_sh"
         @unmount="unmount_sh_complit_handle"
-        data-testid="MyComponent-ShipmentDetails-ModalShComlit"
+        data-testid="ModalShipments-ShipmentDetails-ModalShComlit"
       />
 
       <ModalHistoryAction
@@ -344,13 +352,13 @@
         :type="'shipment'"
         :object_id="state.getOneShipments?.id"
         :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-        data-testid="MyComponent-ShipmentDetails-ModalHistoryAction"
+        data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
       />
 
       <Loader
         v-if="state.loader"
         :description="'Загрузка Заказов'"
-        data-testid="MyComponent-ShipmentDetails-Loader"
+        data-testid="ModalShipments-ShipmentDetails-Loader"
       />
     </div>
   </div>

@@ -13,27 +13,27 @@
         <div
           class="right_info_block"
           v-if="!isEmptyF(state.getOneSelectDetal)"
-          data-testid="ModalDetal-right_info_block"
+          data-testid="ModalDetail-rightInfoBlock"
         >
-          <h3 data-testid="ModalDetal-h3-Краткая-Информация-о-детали">
+          <h3 data-testid="ModalDetail-h3-BriefDetailInformation">
             Краткая Информация о детали
           </h3>
-          <div class="block" data-testid="ModalDetal-block">
-            <p data-testid="ModalDetal-p-Наименование">
+          <div class="block" data-testid="ModalDetail-block">
+            <p data-testid="ModalDetail-p-Name">
               <strong class="title_span">Наименование: </strong
               ><span
                 npo-copy
                 npo-copy-content
-                data-testid="ModalDetal-span-Наименование"
+                data-testid="ModalDetail-span-Name"
                 >{{ state.getOneSelectDetal.name }}</span
               >
             </p>
-            <p data-testid="ModalDetal-p-Обозначение">
+            <p data-testid="ModalDetail-p-Designation">
               <strong class="title_span">Обозначение: </strong
               ><span
                 npo-copy-content
                 npo-copy
-                data-testid="ModalDetal-span-Обозначение"
+                data-testid="ModalDetail-span-Designation"
                 >{{ state.getOneSelectDetal.designation }}</span
               >
             </p>
@@ -45,15 +45,15 @@
               "
               :data="state.getOneSelectDetal.documents"
               :key="state.getOneSelectDetal.documents"
-              data-testid="ModalDetal-MediaSlider"
+              data-testid="ModalDetail-MediaSlider"
             />
-            <div class="btn-control" data-testid="ModalDetal-btn-control">
+            <div class="btn-control" data-testid="ModalDetail-btnControl">
               <button
                 style="width: 98%"
                 v-if="state.getOneSelectDetal"
                 @click="openInNewTabHandle"
                 class="btn bold"
-                data-testid="ModalDetal-btn-Полная-информация"
+                data-testid="ModalDetail-btn-FullInformation"
               >
                 Полная информация
               </button>
@@ -63,46 +63,46 @@
                 class="link_img"
                 style="width: 50px; margin-top: 15px"
                 @click="open3dGNodes"
-                data-testid="ModalDetal-unicon-share-alt"
+                data-testid="ModalDetail-unicon-shareAlt"
               />
             </div>
             <div>
-              <h3 data-testid="ModalDetal-h3-Характеристики">Характеристики</h3>
-              <p data-testid="ModalDetal-p-Масса">
+              <h3 data-testid="ModalDetail-h3-Characteristics">
+                Характеристики
+              </h3>
+              <p data-testid="ModalDetail-p-Mass">
                 <span>Масса(кг):</span>
-                <span class="bold" data-testid="ModalDetal-span-Масса">{{
+                <span class="bold" data-testid="ModalDetail-span-Mass">{{
                   state.getOneSelectDetal.characteristic[0].znach
                 }}</span>
               </p>
-              <p data-testid="ModalDetal-p-Материал">
+              <p data-testid="ModalDetail-p-Material">
                 <span>Материал:</span>
                 <span
                   class="bold"
                   npo-copy
-                  data-testid="ModalDetal-span-Материал"
+                  data-testid="ModalDetail-span-Material"
                   >{{ state.mat_zag ? state.mat_zag.name : '' }}</span
                 >
               </p>
-              <p data-testid="ModalDetal-p-Масса-заготовки">
+              <p data-testid="ModalDetail-p-BlankMass">
                 <span>Масса заготовки(кг):</span>
-                <span
-                  class="bold"
-                  data-testid="ModalDetal-span-Масса-заготовки"
-                  >{{ state.getCharacteristics.mass }}</span
-                >
+                <span class="bold" data-testid="ModalDetail-span-BlankMass">{{
+                  state.getCharacteristics.mass
+                }}</span>
               </p>
-              <p data-testid="ModalDetal-p-Характеристики-заготовки">
+              <p data-testid="ModalDetail-p-BlankCharacteristics">
                 <span>Характеристики заготовки:</span>
                 <TableZag
                   :characteristics="state.getCharacteristics"
-                  data-testid="ModalDetal-TableZag"
+                  data-testid="ModalDetail-TableZag"
                 />
               </p>
-              <p data-testid="ModalDetal-p-Норма-времени-изготовления">
+              <p data-testid="ModalDetail-p-ManufacturingTimeNorm">
                 <span>Норма времени изготовления общая(н.ч.):</span>
                 <span
                   class="bold"
-                  data-testid="ModalDetal-span-Норма-времени-изготовления"
+                  data-testid="ModalDetail-span-ManufacturingTimeNorm"
                   >{{ state.generateTime }}</span
                 >
               </p>
@@ -111,18 +111,18 @@
               :title="'Документы'"
               :documents="state.getOneSelectDetal.documents"
               :key="state.getOneSelectDetal.id"
-              data-testid="ModalDetal-TableDocument"
+              data-testid="ModalDetail-TableDocument"
             />
             <h3
               class="link_h3"
               @click="showTechProcess"
               v-if="state.techProcess"
-              data-testid="ModalDetal-h3-Технологический-процес"
+              data-testid="ModalDetail-h3-TechnologyProcess"
             >
               Технологический процес
               <span
                 style="font-size: 12px"
-                data-testid="ModalDetal-span-Технологический-процес-операции"
+                data-testid="ModalDetail-span-TechnologyProcessOperationsCount"
               >
                 ({{
                   state.techProcess?.operations?.length
@@ -136,25 +136,25 @@
               v-else
               class="link_h3"
               @click="createTechProcess"
-              data-testid="ModalDetal-h3-Добавить-технологический-процес"
+              data-testid="ModalDetail-h3-AddTechnologyProcess"
             >
               Добавить технологический процесс
             </h3>
-            <div data-testid="ModalDetal-div-Описание-Примечание">
-              <h3 data-testid="ModalDetal-h3-Описание-Примечание">
+            <div data-testid="ModalDetail-div-DescriptionNote">
+              <h3 data-testid="ModalDetail-h3-DescriptionNote">
                 Описание / Примечание
               </h3>
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 :value="state.getOneSelectDetal.description"
-                data-testid="ModalDetal-textarea-Описание-Примечание"
+                data-testid="ModalDetail-textarea-DescriptionNote"
               ></textarea>
             </div>
             <h3
               class="link_h3"
               @click="showModalNode"
-              data-testid="ModalDetal-h3-Принадлежность"
+              data-testid="ModalDetail-h3-Belonging"
             >
               Принадлежность
             </h3>
@@ -166,7 +166,7 @@
               :css="'full'"
               :type_izd="IzdType.detal"
               :title="' '"
-              data-testid="ModalDetal-NodeParent"
+              data-testid="ModalDetail-NodeParent"
             />
           </div>
         </div>

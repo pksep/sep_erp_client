@@ -1,37 +1,37 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseDetal-right-menu-modal">
+  <div class="right-menu-modal" data-testid="ModalBaseDetails-rightMenuModal">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalBaseDetal-destroyModalLeft"
+      data-testid="ModalBaseDetails-destroyModalLeft"
     ></div>
     <div
       :class="destroyModalRight"
-      data-testid="ModalBaseDetal-destroyModalRight"
+      data-testid="ModalBaseDetails-destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalBaseDetal-hiddens">
+      <div :style="hiddens" data-testid="ModalBaseDetails-hiddenContent">
         <div>
-          <h3 data-testid="ModalBaseDetal-h3-База-деталей">База деталей</h3>
+          <h3 data-testid="ModalBaseDetails-h3-DetailBase">База деталей</h3>
           <div
             class="main_table_control"
-            data-testid="ModalBaseDetal-main_table_control"
+            data-testid="ModalBaseDetails-mainTableControl"
           >
             <TableProduct
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"
-              data-testid="ModalBaseDetal-TableProduct"
+              data-testid="ModalBaseDetails-TableProduct"
             />
             <TableCbed
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
-              data-testid="ModalBaseDetal-TableCbed"
+              data-testid="ModalBaseDetails-TableCbed"
             />
             <TableDetal
               @unmount_set_detal="setDetals"
               @unmount_db_set_detal="infoDetal"
               :listDetal="state.oneProductListDetal"
-              data-testid="ModalBaseDetal-TableDetal"
+              data-testid="ModalBaseDetails-TableDetal"
             />
           </div>
           <div class="btn-control">
@@ -39,105 +39,108 @@
               <button
                 class="btn-small btn-add"
                 @click="responsDetal"
-                data-testid="ModalBaseDetal-btn-Выбрать"
+                data-testid="ModalBaseDetails-btn-Select"
               >
                 Выбрать
               </button>
             </p>
           </div>
-          <!-- Detal List -->
+          <!-- Detail List -->
           <div
             v-if="state.detalList.length > 0"
-            data-testid="ModalBaseDetal-div-detalList"
+            data-testid="ModalBaseDetails-detailListContainer"
           >
-            <table data-testid="ModalBaseDetal-table">
-              <thead data-testid="ModalBaseDetal-thead">
-                <tr data-testid="ModalBaseDetal-tr">
-                  <th data-testid="ModalBaseDetal-th-Обозначение">
+            <table data-testid="ModalBaseDetails-table">
+              <thead data-testid="ModalBaseDetails-thead">
+                <tr data-testid="ModalBaseDetails-tr">
+                  <th data-testid="ModalBaseDetails-th-Designation">
                     Обозначение
                   </th>
-                  <th data-testid="ModalBaseDetal-th-Выбранное">Выбранное</th>
-                  <th data-testid="ModalBaseDetal-th-ЕИ">ЕИ</th>
-                  <th data-testid="ModalBaseDetal-th-Количество">Количество</th>
-                  <th data-testid="ModalBaseDetal-th-Действие">Действие</th>
+                  <th data-testid="ModalBaseDetails-th-Selected">Выбранное</th>
+                  <th data-testid="ModalBaseDetails-th-Unit">ЕИ</th>
+                  <th data-testid="ModalBaseDetails-th-Quantity">Количество</th>
+                  <th data-testid="ModalBaseDetails-th-Action">Действие</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
                   v-for="det of state.detalList"
                   :key="det"
-                  data-testid="ModalBaseDetal-tr-det"
+                  data-testid="ModalBaseDetails-tr-det"
                 >
                   <td
                     class="td_kolvo"
-                    data-testid="ModalBaseDetal-td-designation"
+                    data-testid="ModalBaseDetails-td-designation"
                   >
                     <input
                       class="inputs-small"
                       type="text"
                       :value="det.designation"
                       @change="e => changeDesignation(e.target, det)"
-                      data-testid="ModalBaseDetal-input-designation"
+                      data-testid="ModalBaseDetails-input-designation"
                     />
                   </td>
-                  <td data-testid="ModalBaseDetal-td-name">{{ det.name }}</td>
-                  <td data-testid="ModalBaseDetal-td-units">
+                  <td data-testid="ModalBaseDetails-td-name">{{ det.name }}</td>
+                  <td data-testid="ModalBaseDetails-td-units">
                     <select
                       class="select-small"
                       @change="e => selecter(e.target, det)"
                       v-model="det.units"
-                      data-testid="ModalBaseDetal-select-units"
+                      data-testid="ModalBaseDetails-select-units"
                     >
                       <option
                         value="1"
                         v-if="det.units == 1 || det.units"
-                        data-testid="ModalBaseDetal-option-шт"
+                        data-testid="ModalBaseDetails-option-piece"
                       >
                         шт
                       </option>
                       <option
                         value="2"
                         v-if="det.units == 2 || det.units"
-                        data-testid="ModalBaseDetal-option-л"
+                        data-testid="ModalBaseDetails-option-liter"
                       >
                         л
                       </option>
                       <option
                         value="3"
                         v-if="det.units == 3 || det.units"
-                        data-testid="ModalBaseDetal-option-кг"
+                        data-testid="ModalBaseDetails-option-kilogram"
                       >
                         кг
                       </option>
                       <option
                         value="4"
                         v-if="det.units == 4 || det.units"
-                        data-testid="ModalBaseDetal-option-м"
+                        data-testid="ModalBaseDetails-option-meter"
                       >
                         м
                       </option>
                       <option
                         value="5"
                         v-if="det.units == 5 || det.units"
-                        data-testid="ModalBaseDetal-option-м.куб"
+                        data-testid="ModalBaseDetails-option-cubicMeter"
                       >
                         м.куб
                       </option>
                     </select>
                   </td>
-                  <td class="td_kolvo" data-testid="ModalBaseDetal-td-quantity">
+                  <td
+                    class="td_kolvo"
+                    data-testid="ModalBaseDetails-td-quantity"
+                  >
                     <input
                       class="inputs-small"
                       type="number"
                       :value="det.quantity"
                       @change="e => changeKolvo(e.target, det)"
-                      data-testid="ModalBaseDetal-input-quantity"
+                      data-testid="ModalBaseDetails-input-quantity"
                     />
                   </td>
                   <td
                     class="delete_span"
                     @click="delDet(det.id)"
-                    data-testid="ModalBaseDetal-td-delete"
+                    data-testid="ModalBaseDetails-td-delete"
                   >
                     удалить
                   </td>
@@ -146,23 +149,22 @@
             </table>
           </div>
         </div>
-
         <div
           class="container__out-btn-control"
           v-if="state.hasAcess"
-          data-testid="ModalBaseDetal-container__out-btn-control"
+          data-testid="ModalBaseDetails-outBtnControlContainer"
         >
           <div
             class="btn-control out-btn-control wh_60p"
             v-if="!props.get_one"
-            data-testid="ModalBaseDetal-btn-control"
+            data-testid="ModalBaseDetails-btnControl"
           >
             <button
               class="btn-status btn-black"
               style="height: 0px"
               @click="returnDetalList"
               v-if="state.detalList"
-              data-testid="ModalBaseDetal-btn-Добавить-выбранное"
+              data-testid="ModalBaseDetails-btn-AddSelected"
             >
               Добавить выбранное
             </button>
@@ -174,19 +176,19 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="ModalBaseDetal-ModalDetal"
+      data-testid="ModalBaseDetails-ModalDetail"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="ModalBaseDetal-ModalCbed"
+      data-testid="ModalBaseDetails-ModalCbed"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ModalBaseDetal-ModalProduct"
+      data-testid="ModalBaseDetails-ModalProduct"
     />
   </div>
 </template>

@@ -5,18 +5,21 @@
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
 
-    <div class="table_block" data-testid="MyComponent-FiltersSection-Container">
+    <div
+      class="table_block"
+      data-testid="MetalloworkingSclad-FiltersSection-Container"
+    >
       <div
         class="filters"
-        data-testid="MyComponent-FiltersSection-FiltersContainer"
+        data-testid="MetalloworkingSclad-FiltersSection-FiltersContainer"
       >
         <div
           class="filter-resp"
-          data-testid="MyComponent-FiltersSection-FilterResp"
+          data-testid="MetalloworkingSclad-FiltersSection-FilterResp"
         >
           <strong
             style="margin-left: 20px"
-            data-testid="MyComponent-FiltersSection-FilterLabel"
+            data-testid="MetalloworkingSclad-FiltersSection-FilterLabel"
           >
             Фильтрация по сборщикам:
           </strong>
@@ -25,7 +28,7 @@
             @click="selectUser()"
             class="link_img"
             atl="Показать"
-            data-testid="MyComponent-FiltersSection-SelectUserImage"
+            data-testid="MetalloworkingSclad-FiltersSection-SelectUserImage"
           />
         </div>
         <ShipmentList
@@ -34,7 +37,7 @@
           @unmount_set="toSetOrders"
           @unmount_set_work="toSetOrdersMetal"
           @update_data="clearAllMetallworking"
-          data-testid="MyComponent-FiltersSection-ShipmentList"
+          data-testid="MetalloworkingSclad-FiltersSection-ShipmentList"
         />
       </div>
       <div

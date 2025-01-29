@@ -23,15 +23,18 @@
         v-for="(operation, inx) of state.getTypeOperations"
         :key="operation"
         @click="openWorkerByOperation(operation)"
-        data-testid="WorkTable-TypeOperation-Item"
+        :data-testid="`WorkTable-TypeOperation-Item${operation.id}`"
       >
         <span data-testid="WorkTable-TypeOperation-Index">{{ inx + 1 }}.</span>
         <span>
-          <span npo-copy data-testid="WorkTable-TypeOperation-Name">
+          <span
+            npo-copy
+            :data-testid="`WorkTable-TypeOperation-Name${operation.id}`"
+          >
             {{ operation.name }}
           </span>
 
-          <span data-testid="WorkTable-TypeOperation-Count"
+          <span :data-testid="`WorkTable-TypeOperation-Count${operation.id}`"
             >({{ operation.couns_working }})</span
           ></span
         >

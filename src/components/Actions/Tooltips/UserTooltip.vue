@@ -1,16 +1,16 @@
 <template>
-  <div class="tooltiptext">
+  <div class="tooltiptext" data-testid="UserTooltip-Container">
     <table data-testid="UserTooltip-Table">
-      <thead>
-        <tr>
+      <thead data-testid="UserTooltip-Table-Thead">
+        <tr data-testid="UserTooltip-Table-TrHead">
           <th data-testid="UserTooltip-Table-TabNumber">Табель</th>
           <th data-testid="UserTooltip-Table-Login">Логин</th>
           <th data-testid="UserTooltip-Table-Role">Роль</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
+      <tbody v-if="state.entity" data-testid="UserTooltip-Table-Tbody">
+        <tr class="td-row" data-testid="UserTooltip-Table-TrRow">
           <td data-testid="UserTooltip-Table-TabNumberValue">
             {{ state.entity.tabel }}
           </td>

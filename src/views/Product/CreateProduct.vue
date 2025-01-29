@@ -64,7 +64,7 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3 data-testid="CreateProduct-Title-Комплектация">
+              <h3 data-testid="CreateProduct-Title-Complectation">
                 Комплектация
               </h3>
               <TableSpetification
@@ -97,34 +97,34 @@
                   @change="changeSelected"
                   data-testid="CreateProduct-Select-SelectModel"
                 >
-                  <option value="1" data-testid="CreateProduct-Option-Добавить">
-                    Добавить
+                  <option value="1" data-testid="CreateProduct-Option-Add">
+                    Add
                   </option>
                   <option
                     value="2"
-                    data-testid="CreateProduct-Option-СборочнаяЕдиница"
+                    data-testid="CreateProduct-Option-AssemblyUnit"
                   >
-                    Сборочную единицу (тип СБ)
+                    Assembly Unit (Type SB)
                   </option>
-                  <option value="3" data-testid="CreateProduct-Option-Деталь">
-                    Деталь (тип Д)
+                  <option value="3" data-testid="CreateProduct-Option-Detail">
+                    Detail (Type D)
                   </option>
                   <option
                     value="4"
-                    data-testid="CreateProduct-Option-СтандартнаяПокупнаяДеталь"
+                    data-testid="CreateProduct-Option-StandardPurchasedDetail"
                   >
-                    Стандартную или покупную деталь (тип ПД)
+                    Standard or Purchased Detail (Type PD)
                   </option>
                   <option
                     value="5"
-                    data-testid="CreateProduct-Option-РасходныйМатериал"
+                    data-testid="CreateProduct-Option-ConsumableMaterial"
                   >
-                    Расходный материал (тип РМ)
+                    Consumable Material (Type RM)
                   </option>
                 </select>
               </div>
               <div>
-                <h3 data-testid="CreateProduct-Title-Параметры">Параметры</h3>
+                <h3 data-testid="CreateProduct-Title-Parameters">Параметры</h3>
                 <table class="tables_bf">
                   <thead>
                     <tr>
@@ -191,7 +191,7 @@
           </div>
           <div class="content_left_block_right">
             <div>
-              <h3 data-testid="CreateProduct-Title-ОписаниеПримечание">
+              <h3 data-testid="CreateProduct-Title-DescribeApplicable">
                 Описание / Примечание
               </h3>
               <textarea
@@ -205,7 +205,7 @@
             </div>
             <div>
               <div class="slider">
-                <h3 data-testid="CreateProduct-Title-ФотоВидео">
+                <h3 data-testid="CreateProduct-Title-PhotosAndVideos">
                   Фото и видео
                 </h3>
                 <MediaSlider
@@ -217,7 +217,7 @@
                   :width_main="'width: 97%;'"
                 />
               </div>
-              <h3 data-testid="CreateProduct-Title-Документы">Документы</h3>
+              <h3 data-testid="CreateProduct-Title-Documents">Документы</h3>
               <MiniTableDocument
                 :arrFileGet="state.documentsData"
                 @unmount="setDocs"
@@ -241,13 +241,10 @@
                 </button>
               </div>
             </div>
-            <h3 class="link_h3" data-testid="CreateProduct-Title-Себестоимость">
+            <h3 class="link_h3" data-testid="CreateProduct-Title-CostPrice">
               Себестоимость
             </h3>
-            <h3
-              class="link_h3"
-              data-testid="CreateProduct-Title-ИсторияИзменений"
-            >
+            <h3 class="link_h3" data-testid="CreateProduct-Title-ChangeHistory">
               История изменений
             </h3>
           </div>
@@ -257,7 +254,7 @@
             <button
               class="btn-status"
               @click="exit"
-              data-testid="CreateProduct-Button-Exit"
+              data-testid="CreateProduct-Button-BackToBase"
             >
               В базу
             </button>
@@ -275,9 +272,7 @@
 
       <div class="right_content">
         <div>
-          <h3 data-testid="CreateProduct-Title-Характеристики">
-            Характеристики
-          </h3>
+          <h3 data-testid="CreateProduct-Title-Charactestic">Характеристики</h3>
           <table class="tables_bf">
             <thead>
               <tr>
@@ -340,7 +335,7 @@
             </button>
           </div>
         </div>
-        <h3 class="link_h3" data-testid="CreateProduct-Title-Принадлежность">
+        <h3 class="link_h3" data-testid="CreateProduct-Title-Applicable">
           Принадлежность
         </h3>
       </div>

@@ -3,6 +3,23 @@
     <h3 data-testid="ComplectKit-Title-Скомплектованные наборы">
       Скомплектованные наборы
     </h3>
+    <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
+    <select
+      data-testid="ComplectKit-SortSelect-KitCountFilter"
+      class="btn-small select-small"
+      v-model="state.sort_kit_count"
+    >
+      <option value="all" data-testid="ComplectKit-Option-All">Все</option>
+      <option
+        value="no_transfer"
+        data-testid="ComplectKit-Option-NotTransferred"
+      >
+        Не переданы на производство
+      </option>
+      <option value="no_ship" data-testid="ComplectKit-Option-NotShipped">
+        Не отгружены полностью
+      </option>
+    </select>
     <div class="block" data-testid="ComplectKit-Block-Фильтры">
       <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
       <select

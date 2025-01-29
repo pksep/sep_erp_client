@@ -1,35 +1,34 @@
 <template>
   <div>
-    <div class="table-content" data-testid="UsersPage-Title-Сотрудники">
-      <h3 class="h3-title" data-testid="UsersPage-Title-Сотрудники">
+    <div class="table-content" data-testid="UsersPage-EmployeesSection">
+      <h3 class="h3-title" data-testid="UsersPage-EmployeesTitle">
         1. Сотрудники
       </h3>
       <UserTableList
         @unmount_user_to_show="userShow"
         @unmount_switch_archive="switchArchive"
         :isLight="true"
-        data-testid="UsersPage-UserTableList-Component"
+        data-testid="UsersPage-UserTableListComponent"
       />
-
       <div class="btn-control">
         <button
           @click="userBan"
           class="btn-small"
-          data-testid="UsersPage-Button-В архив"
+          data-testid="UsersPage-ArchiveButton"
         >
           {{ state.knowGet ? 'В архив' : 'В Активные' }}
         </button>
         <button
           @click="editUser"
           class="btn-small"
-          data-testid="UsersPage-Button-Редактировать"
+          data-testid="UsersPage-EditButton"
         >
           Редактировать
         </button>
         <button
           @click="addUser"
           class="btn-small btn-add"
-          data-testid="UsersPage-Button-Добавить"
+          data-testid="UsersPage-AddButton"
         >
           Добавить
         </button>
