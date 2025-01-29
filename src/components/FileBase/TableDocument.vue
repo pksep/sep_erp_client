@@ -56,7 +56,7 @@
     <ModalOpenFile
       :parametrs="state.itemFile"
       v-if="state.showModalFiles"
-      :key="state.itemFile.id"
+      @unmount="state.showModalFiles = false"
     />
     <div class="table-document__btns">
       <YButton
