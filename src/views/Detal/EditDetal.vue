@@ -12,8 +12,7 @@
             @blur="checkDesignationUniq"
             data-testid="EditDetalTitle_blockDesignationInput"
           />
-          <span data-testid="EditDetalTitle_blockNameSpan"
-            >Наименование: </span
+          <span data-testid="EditDetalTitle_blockNameSpan">Наименование: </span
           ><input
             type="text"
             v-model.trim="state.obj.name"

@@ -76,7 +76,9 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3 data-testid="EditProduct-Title-Комплектация">Комплектация</h3>
+              <h3 data-testid="EditProduct-Title-Complectation">
+                Комплектация
+              </h3>
               <TableSpetification
                 :listCbed="state.listCbed"
                 :listDetal="state.listDetal"
@@ -107,40 +109,44 @@
                   @change="changeSelected"
                   data-testid="EditProduct-Select-SelectModel"
                 >
-                  <option value="1" data-testid="EditProduct-Option-Добавить">
-                    Добавить
+                  <option value="1" data-testid="EditProduct-Option-Add">
+                    Add
                   </option>
                   <option
                     value="2"
-                    data-testid="EditProduct-Option-СборочнаяЕдиница"
+                    data-testid="EditProduct-Option-AssemblyUnit"
                   >
-                    Сборочную единицу (тип СБ)
+                    Assembly Unit (Type SB)
                   </option>
-                  <option value="3" data-testid="EditProduct-Option-Деталь">
-                    Деталь (тип Д)
+                  <option value="3" data-testid="EditProduct-Option-Detail">
+                    Detail (Type D)
                   </option>
                   <option
                     value="4"
-                    data-testid="EditProduct-Option-СтандартнаяПокупнаяДеталь"
+                    data-testid="EditProduct-Option-StandardPurchasedDetail"
                   >
-                    Стандартную или покупную деталь (тип ПД)
+                    Standard or Purchased Detail (Type PD)
                   </option>
                   <option
                     value="5"
-                    data-testid="EditProduct-Option-РасходныйМатериал"
+                    data-testid="EditProduct-Option-ConsumableMaterial"
                   >
-                    Расходный материал (тип РМ)
+                    Consumable Material (Type RM)
                   </option>
                 </select>
               </div>
               <div>
-                <h3 data-testid="EditProduct-Title-Параметры">Параметры</h3>
+                <h3 data-testid="EditProduct-Title-Parameters">Параметры</h3>
                 <table class="tables_bf">
                   <thead>
                     <tr>
-                      <th>Наименование</th>
-                      <th>ЕИ</th>
-                      <th>Значение</th>
+                      <th data-testid="EditProduct-TableHeader-Name">
+                        Наименование
+                      </th>
+                      <th data-testid="EditProduct-TableHeader-Unit">ЕИ</th>
+                      <th data-testid="EditProduct-TableHeader-Value">
+                        Значение
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -149,13 +155,14 @@
                       v-for="(par, inx) in state.obj.parametrs"
                       :key="inx"
                       @click="state.selectParametrs = { par, inx }"
-                      data-testid="EditProduct-TableRow-Parameter"
+                      :data-testid="`EditProduct-TableRow-Parameter-${inx}`"
                     >
                       <td>
                         <input
                           type="text"
                           class="inputs-small"
                           v-model="state.obj.parametrs[inx]['name']"
+                          data-testid="EditProduct-TableCell-Name"
                         />
                       </td>
                       <td>
@@ -164,6 +171,7 @@
                           style="width: 50px; text-align: center"
                           class="inputs-small small"
                           v-model="state.obj.parametrs[inx]['ez']"
+                          data-testid="EditProduct-TableCell-Unit"
                         />
                       </td>
                       <td>
@@ -172,16 +180,29 @@
                           style="width: 50px; text-align: center"
                           class="inputs-small"
                           v-model="state.obj.parametrs[inx]['znach']"
+                          data-testid="EditProduct-TableCell-Value"
                         />
                       </td>
                     </tr>
                   </tbody>
                 </table>
-                <div class="btn-control" v-if="state.hasAcess">
-                  <button class="btn-add btn-small" @click="addParametrs">
+                <div
+                  class="btn-control"
+                  v-if="state.hasAcess"
+                  data-testid="EditProduct-Div-ButtonControl"
+                >
+                  <button
+                    class="btn-add btn-small"
+                    @click="addParametrs"
+                    data-testid="EditProduct-Button-AddParameter"
+                  >
                     Добавить
                   </button>
-                  <button class="btn-small" @click="removeParametrs">
+                  <button
+                    class="btn-small"
+                    @click="removeParametrs"
+                    data-testid="EditProduct-Button-RemoveParameter"
+                  >
                     Удалить
                   </button>
                 </div>

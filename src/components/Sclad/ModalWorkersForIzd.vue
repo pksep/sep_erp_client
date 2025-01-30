@@ -76,7 +76,7 @@
               <th data-testid="ModalWorkersForIzd-table-th-kol-vo-sdelano">
                 Кол-во сделанных по заказу
               </th>
-              <th data-testid="ModalWorkersForIzd-table-th-kol-vo-v-zadании">
+              <th data-testid="ModalWorkersForIzd-table-th-VoExercise">
                 Кол-во в задании
               </th>
               <th data-testid="ModalWorkersForIzd-table-th-perenesti-v-arxiv">
@@ -121,7 +121,7 @@
               </td>
               <td
                 class="center"
-                data-testid="ModalWorkersForIzd-table-tr-td-kol-vo-v-zadании"
+                data-testid="ModalWorkersForIzd-table-tr-td-kolVoExercise"
               >
                 <input
                   style="width: 40px"
@@ -134,7 +134,7 @@
                         inx
                       )
                   "
-                  data-testid="ModalWorkersForIzd-table-tr-td-kol-vo-v-zadании-input"
+                  data-testid="ModalWorkersForIzd-TableTr-KolVoExcerciseInput"
                 />
               </td>
               <td

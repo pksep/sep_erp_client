@@ -1,10 +1,8 @@
 <template>
   <div>
-    <h3 data-testid="IssueShipment-Title-Задачи на отгрузку">
-      Задачи на отгрузку
-    </h3>
+    <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
     <ShipmentsTableBlock
-      data-testid="IssueShipment-ShipmentsTableBlock-ShipmentsTableBlock"
+      data-testid="IssueShipment-ShipmentsTableBlock-Main"
       :is-show-plus="false"
       :is-sclad="false"
       :is_print="state.is_print"
@@ -15,20 +13,20 @@
       <div class="btn-control out-btn-control wh_70p">
         <div class="btn-sub-group" v-if="state.hasAcess">
           <button
-            data-testid="IssueShipment-Button-В Архив"
+            data-testid="IssueShipment-Button-Archive"
             class="btn-small btn-del"
             @click="() => (state.promtKeys = random(1, 999))"
           >
             В Архив</button
           ><button
-            data-testid="IssueShipment-Button-Изменить"
+            data-testid="IssueShipment-Button-Edit"
             class="btn-small"
             @click="edit"
           >
             Изменить
           </button>
           <button
-            data-testid="IssueShipment-Button-Создать заказ"
+            data-testid="IssueShipment-Button-CreateOrder"
             class="btn-small btn-add"
             @click="router.push(`/addorder/false/false/${0}`)"
           >
@@ -36,7 +34,7 @@
           </button>
         </div>
         <button
-          data-testid="IssueShipment-Button-Печать"
+          data-testid="IssueShipment-Button-Print"
           class="btn-small"
           @click="printPage"
         >
@@ -45,14 +43,13 @@
       </div>
     </div>
     <ModalPromptMini
-      data-testid="IssueShipment-ModalPromptMini-Перенести в архив"
+      data-testid="IssueShipment-ModalPromptMini-Archive"
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="IssueShipment-Loader-Main" />
   </div>
 </template>
 <script setup lang="ts">

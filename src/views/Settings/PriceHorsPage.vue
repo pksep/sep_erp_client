@@ -1,6 +1,6 @@
 <template>
   <div data-testid="PriceHorsPage-Container">
-    <h3 data-testid="PriceHorsPage-Title-Цены">15. Стоимость норма-часа</h3>
+    <h3 data-testid="PriceHorsPage-Title-Price">15. Стоимость норма-часа</h3>
     <div class="cont">
       <table data-testid="PriceHorsPage-PriceTable-Component">
         <thead>
@@ -43,7 +43,7 @@
         <button
           class="btn-small btn-add"
           @click="update"
-          data-testid="PriceHorsPage-Button-Сохранить"
+          data-testid="PriceHorsPage-Button-Save"
         >
           Сохранить
         </button>

@@ -332,9 +332,7 @@
               @click="state.selectHaracteristic = { har, inx }"
               data-testid="EditCbedCharacteristicsTableRow-{{ inx }}"
             >
-              <td
-                data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-name"
-              >
+              <td data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-name">
                 <input
                   type="text"
                   class="inputs-small"
@@ -351,9 +349,7 @@
                   data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-ez-input"
                 />
               </td>
-              <td
-                data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-znach"
-              >
+              <td data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-znach">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"

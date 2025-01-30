@@ -40,9 +40,7 @@
               <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col1">
                 Материал
               </th>
-              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col2">
-                ЕИ
-              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col2">ЕИ</th>
               <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col3">
                 Остатки на дату
               </th>

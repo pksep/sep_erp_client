@@ -32,15 +32,15 @@
         <th
           colspan="3"
           scope="col"
-          data-testid="TableCbed-Header-СборочнаяЕдиница"
+          data-testid="TableCbed-Header-Cbed"
         >
           Сборочная единица (Тип СБ)
         </th>
       </tr>
       <tr>
-        <th data-testid="TableCbed-Header-Обозначение">Обозначение</th>
-        <th data-testid="TableCbed-Header-Наименование">Наименование</th>
-        <th style="width: 50px" data-testid="TableCbed-Header-КолвоСБнаИзделие">
+        <th data-testid="TableCbed-Header-Described">Обозначение</th>
+        <th data-testid="TableCbed-Header-Name">Наименование</th>
+        <th style="width: 50px" data-testid="TableCbed-Header-CountCbedOfProduct">
           Кол-во СБ на Изделие
         </th>
       </tr>

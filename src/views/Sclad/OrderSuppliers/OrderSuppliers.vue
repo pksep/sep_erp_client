@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="OrderSuppliers-Title-Заказано у поставщиков">
+  <div data-testid="OrderSuppliers-Title-OrderedBySupplier">
     <h3>Заказано у поставщиков</h3>
     <div>
       <div class="block header_block">

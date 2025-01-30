@@ -71,10 +71,7 @@
       >
         <table id="tablebody" data-testid="Assembly-Table">
           <thead data-testid="Assembly-Table-Head">
-            <tr
-              class="fixed_table"
-              data-testid="AssemblyTableHeadFixedTable"
-            >
+            <tr class="fixed_table" data-testid="AssemblyTableHeadFixedTable">
               <th id="th1" data-testid="Assembly-TableHeadFixedTableTh1">
                 №
                 <input
@@ -273,28 +270,16 @@
               class="td-row"
               data-testid="AssemblyTableBodyTr"
             >
-              <td
-                class="center"
-                id="th1"
-                data-testid="Assembly-TableBodyTrTd1"
-              >
+              <td class="center" id="th1" data-testid="Assembly-TableBodyTrTd1">
                 {{ inx + 1 }}
               </td>
-              <td
-                class="center"
-                id="th2"
-                data-testid="Assembly-TableBodyTrTd2"
-              >
+              <td class="center" id="th2" data-testid="Assembly-TableBodyTrTd2">
                 <AvaTable
                   :document-path="assemble?.cbed?.ava_path"
                   data-testid="Assembly-TableBodyTrTd2AvaTable"
                 />
               </td>
-              <td
-                class="center"
-                id="th3"
-                data-testid="Assembly-TableBodyTrTd3"
-              >
+              <td class="center" id="th3" data-testid="Assembly-TableBodyTrTd3">
                 <strong data-testid="Assembly-TableBodyTrTd3Strong">{{
                   assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
                 }}</strong>
@@ -337,20 +322,12 @@
                   returnUrgencyDate(assemble)
                 }}</span>
               </td>
-              <td
-                class="center"
-                id="th7"
-                data-testid="Assembly-TableBodyTrTd7"
-              >
+              <td class="center" id="th7" data-testid="Assembly-TableBodyTrTd7">
                 <span data-testid="Assembly-TableBodyTrTd7Span">{{
                   returnFirstDate(assemble)
                 }}</span>
               </td>
-              <td
-                class="center"
-                id="th8"
-                data-testid="Assembly-TableBodyTrTd8"
-              >
+              <td class="center" id="th8" data-testid="Assembly-TableBodyTrTd8">
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
@@ -361,11 +338,7 @@
                   data-testid="Assembly-TableBodyTrTd8Image"
                 />
               </td>
-              <td
-                class="center"
-                id="th9"
-                data-testid="Assembly-TableBodyTrTd9"
-              >
+              <td class="center" id="th9" data-testid="Assembly-TableBodyTrTd9">
                 <p data-testid="Assembly-TableBodyTrTd9Paragraph">
                   {{ showOperationLength(assemble) }}
                 </p>

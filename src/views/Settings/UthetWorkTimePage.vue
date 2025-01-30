@@ -78,7 +78,7 @@
       >
         <button
           class="btn-add btn-small"
-          data-testid="UthetWorkTimePage-Button-Обновить"
+          data-testid="UthetWorkTimePage-ButtonUpdate"
         >
           Обновить
         </button>
