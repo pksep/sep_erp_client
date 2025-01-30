@@ -669,6 +669,7 @@ onMounted(async () => {
       padding: 15px;
       gap: 10px;
       background: var(--white);
+      min-height: 60vh;
     }
   }
 }
