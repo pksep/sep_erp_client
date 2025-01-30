@@ -14,54 +14,54 @@
       <div class="scroll-table" data-testid="ScladTrash-Div-ScrollTable">
         <table data-testid="ScladTrash-Table">
           <thead data-testid="ScladTrash-ScladTrashTable-Thead">
-            <tr data-testid="ScladTrash-ScladTrashTable-Thead-Row1">
+            <tr data-testid="ScladTrashScladTrashTableTheadRow1">
               <th
                 colspan="3"
-                data-testid="ScladTrash-ScladTrashTable-Thead-Row1-Col1"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col1"
               ></th>
               <th
                 colspan="2"
-                data-testid="ScladTrash-ScladTrashTable-Thead-Row1-Col2"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col2"
               >
                 Приход за период
               </th>
               <th
                 colspan="2"
-                data-testid="ScladTrash-ScladTrashTable-Thead-Row1-Col3"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col3"
               >
                 Планируемый приход от плана
               </th>
               <th
                 colspan="2"
-                data-testid="ScladTrash-ScladTrashTable-Thead-Row1-Col4"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col4"
               ></th>
             </tr>
-            <tr data-testid="ScladTrash-ScladTrashTable-Thead-Row2">
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col1">
+            <tr data-testid="ScladTrashScladTrashTableTheadRow2">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col1">
                 Материал
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col2">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col2">
                 ЕИ
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col3">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col3">
                 Остатки на дату
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col4">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col4">
                 Заготовительные операции
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col5">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col5">
                 Производство
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col6">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col6">
                 Заготовительные операции
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col7">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col7">
                 Производство
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col8">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col8">
                 Реализация отходов
               </th>
-              <th data-testid="ScladTrash-ScladTrashTable-Thead-Row2-Col9">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col9">
                 Остатки на дату
               </th>
             </tr>

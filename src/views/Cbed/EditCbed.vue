@@ -87,19 +87,19 @@
                 @change="changeSelected"
                 data-testid="EditCbed-select-model"
               >
-                <option value="1" data-testid="EditCbed-select-model-option-1">
+                <option value="1" data-testid="EditCbed-SelectModelOption1">
                   Добавить
                 </option>
-                <option value="2" data-testid="EditCbed-select-model-option-2">
+                <option value="2" data-testid="EditCbed-SelectModelOption2">
                   Сборочную единицу (тип СБ)
                 </option>
-                <option value="3" data-testid="EditCbed-select-model-option-3">
+                <option value="3" data-testid="EditCbed-SelectModelOption3">
                   Деталь (тип Д)
                 </option>
-                <option value="4" data-testid="EditCbed-select-model-option-4">
+                <option value="4" data-testid="EditCbed-SelectModelOption4">
                   Стандартную или покупную деталь (тип ПД)
                 </option>
-                <option value="5" data-testid="EditCbed-select-model-option-5">
+                <option value="5" data-testid="EditCbed-SelectModelOption5">
                   Расходный материал (тип РМ)
                 </option>
               </select>
@@ -145,7 +145,7 @@
               class="btn-control"
               style="margin-top: 20px"
               v-if="state.hasAcess"
-              data-testid="EditCbed-addFileModal-btn-control"
+              data-testid="EditCbedAddFileModalBtnControl"
             >
               <button
                 class="btn-small"
@@ -165,7 +165,7 @@
             Технологический процес
             <span
               style="font-size: 12px"
-              data-testid="EditCbed-techProcess-operations-count"
+              data-testid="EditCbedTechProcessOperationsCount"
             >
               ({{
                 state.techProcesses && state.techProcesses?.operations
@@ -199,11 +199,11 @@
       <div
         class="container__out-btn-control"
         v-if="state.hasAcess"
-        data-testid="EditCbed-out-btn-control"
+        data-testid="EditCbedOutBtnControl"
       >
         <div
           class="btn-control out-btn-control control-save"
-          data-testid="EditCbed-save-btn-control"
+          data-testid="EditCbedSaveBtnControl"
         >
           <button
             class="btn-status"
@@ -242,12 +242,12 @@
         <h3 data-testid="EditCbed-parameters-title">Параметры</h3>
         <table class="tables_bf" data-testid="EditCbed-parameters-table">
           <thead>
-            <tr data-testid="EditCbed-parameters-table-header">
-              <th data-testid="EditCbed-parameters-table-header-name">
+            <tr data-testid="EditCbedParametersTableHeader">
+              <th data-testid="EditCbed-ParametersTableHeaderName">
                 Наименование
               </th>
-              <th data-testid="EditCbed-parameters-table-header-ez">ЕИ</th>
-              <th data-testid="EditCbed-parameters-table-header-znach">
+              <th data-testid="EditCbed-ParametersTableHeaderEz">ЕИ</th>
+              <th data-testid="EditCbed-ParametersTableHeaderZnach">
                 Значение
               </th>
             </tr>
@@ -258,32 +258,32 @@
               v-for="(par, inx) in state.obj.parametrs"
               :key="inx"
               @click="state.selectParametrs = { par, inx }"
-              data-testid="EditCbed-parameters-table-row-{{ inx }}"
+              data-testid="EditCbedParametersTableRow-{{ inx }}"
             >
-              <td data-testid="EditCbed-parameters-table-row-{{ inx }}-name">
+              <td data-testid="EditCbedParametersTableRow-{{ inx }}-name">
                 <input
                   type="text"
                   class="inputs-small"
                   v-model="state.obj.parametrs[inx]['name']"
-                  data-testid="EditCbed-parameters-table-row-{{ inx }}-name-input"
+                  data-testid="EditCbedParametersTableRow-{{ inx }}-name-input"
                 />
               </td>
-              <td data-testid="EditCbed-parameters-table-row-{{ inx }}-ez">
+              <td data-testid="EditCbedParametersTableRow-{{ inx }}-ez">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
                   v-model="state.obj.parametrs[inx]['ez']"
-                  data-testid="EditCbed-parameters-table-row-{{ inx }}-ez-input"
+                  data-testid="EditCbedParametersTableRow-{{ inx }}-ez-input"
                 />
               </td>
-              <td data-testid="EditCbed-parameters-table-row-{{ inx }}-znach">
+              <td data-testid="EditCbedParametersTableRow-{{ inx }}-znach">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
                   v-model="state.obj.parametrs[inx]['znach']"
-                  data-testid="EditCbed-parameters-table-row-{{ inx }}-znach-input"
+                  data-testid="EditCbedParametersTableRow-{{ inx }}-znach-input"
                 />
               </td>
             </tr>
@@ -292,19 +292,19 @@
         <div
           class="btn-control"
           v-if="state.hasAcess"
-          data-testid="EditCbed-parameters-btn-control"
+          data-testid="EditCbedParametersBtnControl"
         >
           <button
             class="btn-add btn-small"
             @click="addParametrs"
-            data-testid="EditCbed-parameters-add-btn"
+            data-testid="EditCbedParametersAddBtn"
           >
             Добавить
           </button>
           <button
             class="btn-small"
             @click="removeParametrs"
-            data-testid="EditCbed-parameters-remove-btn"
+            data-testid="EditCbedParametersRemoveBtn"
           >
             Удалить
           </button>
@@ -314,12 +314,12 @@
         <h3 data-testid="EditCbed-characteristics-title">Характеристики</h3>
         <table class="tables_bf" data-testid="EditCbed-characteristics-table">
           <thead>
-            <tr data-testid="EditCbed-characteristics-table-header">
-              <th data-testid="EditCbed-characteristics-table-header-name">
+            <tr data-testid="EditCbedCharacteristicsTableHeader">
+              <th data-testid="EditCbed-CharacteristicsTableHeaderName">
                 Наименование
               </th>
-              <th data-testid="EditCbed-characteristics-table-header-ez">ЕИ</th>
-              <th data-testid="EditCbed-characteristics-table-header-znach">
+              <th data-testid="EditCbed-CharacteristicsTableHeaderEz">ЕИ</th>
+              <th data-testid="EditCbed-CharacteristicsTableHeaderZnach">
                 Значение
               </th>
             </tr>
@@ -330,36 +330,36 @@
               v-for="(har, inx) in state.obj.characteristic"
               :key="inx"
               @click="state.selectHaracteristic = { har, inx }"
-              data-testid="EditCbed-characteristics-table-row-{{ inx }}"
+              data-testid="EditCbedCharacteristicsTableRow-{{ inx }}"
             >
               <td
-                data-testid="EditCbed-characteristics-table-row-{{ inx }}-name"
+                data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-name"
               >
                 <input
                   type="text"
                   class="inputs-small"
                   v-model="state.obj.characteristic[inx]['name']"
-                  data-testid="EditCbed-characteristics-table-row-{{ inx }}-name-input"
+                  data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-name-input"
                 />
               </td>
-              <td data-testid="EditCbed-characteristics-table-row-{{ inx }}-ez">
+              <td data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-ez">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
                   v-model="state.obj.characteristic[inx]['ez']"
-                  data-testid="EditCbed-characteristics-table-row-{{ inx }}-ez-input"
+                  data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-ez-input"
                 />
               </td>
               <td
-                data-testid="EditCbed-characteristics-table-row-{{ inx }}-znach"
+                data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-znach"
               >
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
                   v-model="state.obj.characteristic[inx]['znach']"
-                  data-testid="EditCbed-characteristics-table-row-{{ inx }}-znach-input"
+                  data-testid="EditCbedCharacteristicsTableRow-{{ inx }}-znach-input"
                 />
               </td>
             </tr>
@@ -368,19 +368,19 @@
         <div
           class="btn-control"
           v-if="state.hasAcess"
-          data-testid="EditCbed-characteristics-btn-control"
+          data-testid="EditCbedCharacteristicsBtnControl"
         >
           <button
             class="btn-add btn-small"
             @click="addHaracteristic"
-            data-testid="EditCbed-characteristics-add-btn"
+            data-testid="EditCbedCharacteristicsAddBtn"
           >
             Добавить
           </button>
           <button
             class="btn-small"
             @click="removeHaracteristic"
-            data-testid="EditCbed-characteristics-remove-btn"
+            data-testid="EditCbedCharacteristicsRemoveBtn"
           >
             Удалить
           </button>
