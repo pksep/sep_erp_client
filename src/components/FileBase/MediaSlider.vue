@@ -1,5 +1,5 @@
 <template>
-  <div :style="props.width_main" data-testid="MediaSlider-main-container">
+  <div :style="props.width_main" data-testid="MediaSlider-MainContainer">
     <div class="slider_main" data-testid="MediaSlider-slider-main">
       <div
         class="img_content"

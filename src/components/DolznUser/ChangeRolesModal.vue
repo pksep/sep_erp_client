@@ -1,7 +1,7 @@
 <template>
   <div
     class="right-menu-modal"
-    data-testid="ChangeRolesModal-RightMenuModal-container"
+    data-testid="ChangeRolesModal-RightMenuModalContainer"
   >
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">

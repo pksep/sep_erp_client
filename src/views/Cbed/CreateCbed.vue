@@ -1,5 +1,5 @@
 <template>
-  <div class="main_block_content" data-testid="CreateCbed-main-container">
+  <div class="main_block_content" data-testid="CreateCbed-MainContainer">
     <div class="left_content" data-testid="CreateCbed-left-content">
       <h3 data-testid="CreateCbed-title">Создать сборочную единицу</h3>
       <div class="block title_block" data-testid="CreateCbed-title-block">

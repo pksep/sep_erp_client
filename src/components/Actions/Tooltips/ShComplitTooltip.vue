@@ -1,5 +1,5 @@
 <template>
-  <div class="tooltiptext" data-testid="ShComplitTooltip-tooltiptext-container">
+  <div class="tooltiptext" data-testid="ShComplitTooltip-TooltiptextContainer">
     <table data-testid="ShComplitTooltip-table">
       <thead data-testid="ShComplitTooltip-thead">
         <tr data-testid="ShComplitTooltip-thead-row">

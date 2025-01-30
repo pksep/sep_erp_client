@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="RoliUserPage-main-container">
+  <div data-testid="RoliUserPage-MainContainer">
     <h3 data-testid="RoliUserPage-title">12. Роли пользователей</h3>
     <div class="header_block">
       <div>

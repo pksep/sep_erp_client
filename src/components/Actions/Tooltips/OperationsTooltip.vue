@@ -1,7 +1,7 @@
 <template>
   <div
     class="tooltiptext"
-    data-testid="OperationsTooltip-tooltiptext-container"
+    data-testid="OperationsTooltip-TooltiptextContainer"
   >
     <table data-testid="OperationsTooltip-table">
       <thead data-testid="OperationsTooltip-thead">

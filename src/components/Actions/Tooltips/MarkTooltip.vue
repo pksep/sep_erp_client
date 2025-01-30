@@ -2,7 +2,7 @@
   <div
     class="tooltiptext"
     v-if="state.entity"
-    data-testid="MarkTooltip-tooltiptext-container"
+    data-testid="MarkTooltip-TooltiptextContainer"
   >
     <table data-testid="MarkTooltip-table">
       <thead data-testid="MarkTooltip-thead">

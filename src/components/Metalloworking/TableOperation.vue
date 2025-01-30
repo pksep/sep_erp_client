@@ -1,5 +1,5 @@
 <template>
-  <div :style="{ width: '100%' }" data-testid="TableOperation-main-container">
+  <div :style="{ width: '100%' }" data-testid="TableOperation-MainContainer">
     <div
       @scroll="callPagination"
       class="scroll-table"

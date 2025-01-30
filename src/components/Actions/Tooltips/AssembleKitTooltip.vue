@@ -1,7 +1,7 @@
 <template>
   <div
     class="tooltiptext"
-    data-testid="AssembleKitTooltip-tooltiptext-container"
+    data-testid="AssembleKitTooltip-TooltiptextContainer"
   >
     <table data-testid="AssembleKitTooltip-table">
       <thead data-testid="AssembleKitTooltip-thead">

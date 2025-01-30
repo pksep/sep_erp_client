@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state.shipments" data-testid="ShComplit-main-container">
+  <div v-if="state.shipments" data-testid="ShComplit-MainContainer">
     <div class="block head_block" data-testid="ShComplit-head-block">
       <p>
         <span data-testid="ShComplit-order-number-label">
@@ -94,7 +94,7 @@
         class="btn-control"
         v-if="state.hasAcess && state.btn_update"
         style="margin-top: 50px"
-        data-testid="ShComplit-update-button-container"
+        data-testid="ShComplit-update-ButtonContainer"
       >
         <button
           class="btn-small"

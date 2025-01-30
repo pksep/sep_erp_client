@@ -1,5 +1,5 @@
 <template>
-  <div class="tooltiptext" data-testid="InventaryTooltip-tooltiptext-container">
+  <div class="tooltiptext" data-testid="InventaryTooltip-TooltiptextContainer">
     <table data-testid="InventaryTooltip-table">
       <thead data-testid="InventaryTooltip-thead">
         <tr data-testid="InventaryTooltip-thead-row">

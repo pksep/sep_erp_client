@@ -1,6 +1,6 @@
 <template>
   <div data-testid="ShipmentsTableBlock-root">
-    <div data-testid="ShipmentsTableBlock-header-container">
+    <div data-testid="ShipmentsTableBlock-HeaderContainer">
       <div
         class="block header_block"
         data-testid="ShipmentsTableBlock-header-block"
@@ -36,7 +36,7 @@
         </button>
       </div>
     </div>
-    <div data-testid="ShipmentsTableBlock-table-container">
+    <div data-testid="ShipmentsTableBlock-TableContainer">
       <div style="width: 100%" data-testid="ShipmentsTableBlock-table-wrapper">
         <ShipmentsTable
           :is-sclad="props.isSclad"

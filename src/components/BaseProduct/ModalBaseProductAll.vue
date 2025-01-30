@@ -13,13 +13,13 @@
       data-testid="ModalBaseProductAll-destroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalBaseProductAll-hiddens">
-        <div data-testid="ModalBaseProductAll-main-container">
+        <div data-testid="ModalBaseProductAll-MainContainer">
           <h3 data-testid="ModalBaseProductAll-title">База Продукции</h3>
           <div
             class="main_table_control"
             data-testid="ModalBaseProductAll-main-table-control"
           >
-            <div data-testid="ModalBaseProductAll-product-table-container">
+            <div data-testid="ModalBaseProductAll-product-TableContainer">
               <TableProduct
                 :width="'auto'"
                 @unmount_set_product="setProduct"
@@ -40,7 +40,7 @@
                 </button>
               </p>
             </div>
-            <div data-testid="ModalBaseProductAll-cbed-table-container">
+            <div data-testid="ModalBaseProductAll-cbed-TableContainer">
               <TableCbed
                 :width="'auto'"
                 @unmount_set_cbed="setCbed"
@@ -62,7 +62,7 @@
                 </button>
               </p>
             </div>
-            <div data-testid="ModalBaseProductAll-detal-table-container">
+            <div data-testid="ModalBaseProductAll-detal-TableContainer">
               <TableDetal
                 :width="'auto'"
                 @unmount_set_detal="setDetals"

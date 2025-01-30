@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="SaveBaseData-main-container">
+  <div data-testid="SaveBaseData-MainContainer">
     <h3 data-testid="SaveBaseData-title">
       16. Сохранение баз данных, настроек, истории действий
     </h3>

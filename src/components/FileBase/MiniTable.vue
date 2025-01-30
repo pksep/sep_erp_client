@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="MiniTable-main-container">
+  <div data-testid="MiniTable-MainContainer">
     <table style="width: 100%" data-testid="MiniTable-table">
       <thead data-testid="MiniTable-thead">
         <tr data-testid="MiniTable-thead-tr">

@@ -2,7 +2,7 @@
   <div
     class="main_container__table-content-history"
     @scroll="callPagination"
-    data-testid="TableRevision-main-container"
+    data-testid="TableRevision-MainContainer"
   >
     <h3 data-testid="TableRevision-history-title">История изменений</h3>
     <table data-testid="TableRevision-table">

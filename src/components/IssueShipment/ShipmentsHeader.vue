@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="ShipmentsHeader-main-container">
+  <div data-testid="ShipmentsHeader-MainContainer">
     <h3 data-testid="ShipmentsHeader-order-number">
       Заказ {{ state.pretterNumberOrder }}
     </h3>

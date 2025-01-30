@@ -17,7 +17,7 @@
       />
       Поставщик
     </div>
-    <div data-testid="SelectTypeComing-type-operation-container">
+    <div data-testid="SelectTypeComing-type-OperationContainer">
       <div
         class="type-operation"
         @click="state.tc = TypeComing.metalloworking"

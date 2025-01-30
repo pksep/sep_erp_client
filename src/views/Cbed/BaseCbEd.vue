@@ -1,10 +1,10 @@
 <template>
-  <div class="main_cbed" data-testid="BaseCbEd-main-container">
-    <div class="block_cb_ed" data-testid="BaseCbEd-block-container">
+  <div class="main_cbed" data-testid="BaseCbEd-MainContainer">
+    <div class="block_cb_ed" data-testid="BaseCbEd-BlockContainer">
       <h3 data-testid="BaseCbEd-title">База сборочных единиц</h3>
       <div class="main" data-testid="BaseCbEd-main-content">
         <div class="main_table_control" data-testid="BaseCbEd-table-control">
-          <div data-testid="BaseCbEd-table-product-container">
+          <div data-testid="BaseCbEd-table-ProductContainer">
             <TableProduct
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"

@@ -1,7 +1,7 @@
 <template>
   <div
     class="right-menu-modal"
-    data-testid="ModalAddRoles-RightMenuModal-container"
+    data-testid="ModalAddRoles-RightMenuModalContainer"
   >
     <div
       :class="destroyModalLeft"

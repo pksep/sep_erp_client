@@ -1,7 +1,7 @@
 <template>
   <div
     class="center-menu-modal"
-    data-testid="ModalChangeRoleVotiong-CenterMenuModal-container"
+    data-testid="ModalChangeRoleVotiong-CenterMenuModalContainer"
   >
     <div class="center-menu-modal-block">
       <h3 data-testid="ModalChangeRoleVotiong-Heading">

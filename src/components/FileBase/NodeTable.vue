@@ -12,7 +12,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showIzd"
-        data-testid="right-div-bfp-ownership-item-container"
+        data-testid="right-div-bfp-ownership-ItemContainer"
       >
         <table data-testid="right-div-bfp-ownership-item-table">
           <thead>
@@ -60,7 +60,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showSB"
-        data-testid="right-div-bfp-sb-group-container"
+        data-testid="right-div-bfp-sb-GroupContainer"
       >
         <table data-testid="right-div-bfp-sb-group-table">
           <thead>
@@ -103,7 +103,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showDetal"
-        data-testid="right-div-bfp-detal-group-container"
+        data-testid="right-div-bfp-detal-GroupContainer"
       >
         <table data-testid="right-div-bfp-detal-group-table">
           <thead>
@@ -149,7 +149,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showMat"
-        data-testid="ContentComponent-Material-container"
+        data-testid="ContentComponent-MaterialContainer"
       >
         <table data-testid="ContentComponent-Material-table">
           <thead>
@@ -194,7 +194,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showEQ"
-        data-testid="ContentComponent-Equipment-container"
+        data-testid="ContentComponent-EquipmentContainer"
       >
         <table data-testid="ContentComponent-Equipment-table">
           <thead>
@@ -241,7 +241,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showProvider"
-        data-testid="ContentComponent-Provider-container"
+        data-testid="ContentComponent-ProviderContainer"
       >
         <table data-testid="ContentComponent-Provider-table">
           <thead>
@@ -288,7 +288,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showUsers"
-        data-testid="ContentComponent-User-container"
+        data-testid="ContentComponent-UserContainer"
       >
         <table data-testid="ContentComponent-User-table">
           <thead>
@@ -329,7 +329,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showInstrument"
-        data-testid="ContentComponent-Instrument-container"
+        data-testid="ContentComponent-InstrumentContainer"
       >
         <table data-testid="ContentComponent-Instrument-table">
           <thead>
@@ -374,7 +374,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showInventary"
-        data-testid="ContentComponent-Inventary-container"
+        data-testid="ContentComponent-InventaryContainer"
       >
         <table data-testid="ContentComponent-Inventary-table">
           <thead>
@@ -418,7 +418,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showShipments"
-        data-testid="ContentComponent-Shipments-container"
+        data-testid="ContentComponent-ShipmentsContainer"
       >
         <table data-testid="ContentComponent-Shipments-table">
           <thead>
@@ -470,7 +470,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showDelivery"
-        data-testid="ContentComponent-Delivery-container"
+        data-testid="ContentComponent-DeliveryContainer"
       >
         <table data-testid="ContentComponent-Delivery-table">
           <thead>
@@ -522,7 +522,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showDelivery"
-        data-testid="ContentComponent-Issues-container"
+        data-testid="ContentComponent-IssuesContainer"
       >
         <table data-testid="ContentComponent-Issues-table">
           <thead>
@@ -563,7 +563,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showWaybill"
-        data-testid="ContentComponent-Waybill-container"
+        data-testid="ContentComponent-WaybillContainer"
       >
         <table data-testid="ContentComponent-Waybill-table">
           <thead>
@@ -606,7 +606,7 @@
       <div
         class="scroll-table table-fbp"
         v-if="state.showBuyers"
-        data-testid="ContentComponent-Buyers-container"
+        data-testid="ContentComponent-BuyersContainer"
       >
         <table data-testid="ContentComponent-Buyers-table">
           <thead>

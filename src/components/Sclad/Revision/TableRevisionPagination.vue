@@ -2,7 +2,7 @@
   <div
     class="main_container__table-content"
     @scroll="callPagination"
-    data-testid="TableRevisionPagination-main-container"
+    data-testid="TableRevisionPagination-MainContainer"
   >
     <Loader v-if="state.loader" data-testid="TableRevisionPagination-loader" />
     <table class="table-base-detal" data-testid="TableRevisionPagination-table">
