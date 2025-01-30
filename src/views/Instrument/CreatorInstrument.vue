@@ -42,32 +42,44 @@
             />
           </div>
         </section>
-        <section class="editor__characteristic">
+        <section class="editor__parameters">
+          <h3>Параметры</h3>
           <div>
-            <h3>Параметра</h3>
-            <div class="block inputs_block">
-              <p>
-                <span>Срок поставки в днях: </span>
-                <input type="text" v-model.trim="state.obj.deliveryTime" />
-              </p>
-              <p>
-                <span>Среднестатистическое мес. потребление: </span>
-                <input type="text" v-model.trim="state.obj.mountUsed" />
-              </p>
-              <p>
-                <span>Мин. остаток на складе: </span>
-                <input type="text" v-model.trim="state.obj.min_remaining" />
-              </p>
-              <YSelectFilter
-                class="editor__information-responsible"
-                :options="unwrapTitle(state.getUsers)"
-                :default-option="defaultOptionResponsible"
-                title="Ответственный:"
-                @change="filterUsers"
-              />
-            </div>
+            <span>Ответственный:</span>
+            <YSelectFilter
+              class="editor__information-responsible"
+              :options="unwrapTitle(state.getUsers)"
+              :default-option="defaultOptionResponsible"
+              title="Ответственный:"
+              @change="filterUsers"
+            />
           </div>
           <div>
+            <span>Срок поставки в днях:</span>
+            <YInputNumber
+              class="editor__parameters__input initial"
+              v-model="state.obj.deliveryTime"
+              :min="0"
+            />
+          </div>
+          <div>
+            <span>Среднестатистическое мес. потребление: </span>
+            <YInputNumber
+              class="editor__parameters__input initial"
+              v-model="state.obj.mountUsed"
+              :min="0"
+            />
+          </div>
+          <div>
+            <span>Мин. остаток на складе: </span>
+            <YInputNumber
+              class="editor__parameters__input initial"
+              v-model="state.obj.min_remaining"
+              :min="0"
+            />
+          </div>
+
+          <div class="providers">
             <h3>Поставщики</h3>
             <table class="table_provider">
               <thead>
@@ -164,7 +176,11 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import {
+  ModelDocuments,
+  ModelInstrument,
+  ModelPInstrument
+} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
@@ -188,8 +204,6 @@ const props = withDefaults(defineProps<ICreatorProps>(), {});
 const instrumentStore = useInstrumentStore();
 
 const state = reactive({
-  TInstrument: null,
-  PTInstrument: null,
   formData: null,
   showProvider: false,
   keyWhenModalListProvider: random(10, 999),
@@ -199,14 +213,16 @@ const state = reactive({
     id: 0,
     name: '',
     parentId: null,
-    deliveryTime: '',
+    deliveryTime: 0,
     mountUsed: '',
     min_remaining: '',
     description: '',
     attention: false,
     documents: [],
     designation: '',
-    responsible: 0
+    responsible: 0,
+    typeInstrumentId: 0,
+    parentInstrumentId: 0
   },
   hashObjet: {},
   loader: false,
@@ -259,12 +275,13 @@ const filterUsers = (val: string): void => {
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-const clickTInstrument = instrument => {
-  state.TInstrument = instrument;
+const clickTInstrument = (instrument: ModelInstrument) => {
+  state.obj.typeInstrumentId = instrument.id;
   instrumentStore.filterAllpInstrument(instrument);
 };
-const clickPTInstrument = PTInstrument => {
-  state.PTInstrument = PTInstrument;
+const clickPTInstrument = (PTInstrument: ModelPInstrument) => {
+  state.obj.parentInstrumentId = PTInstrument.id;
+  console.log(PTInstrument);
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
@@ -279,11 +296,10 @@ const checkNameUniq = async () => {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
 };
 const save = async (): Promise<void> => {
-  if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
-  if (state.obj.name.length < 3)
-    if (!state.PTInstrument) return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.TInstrument) return showMessage('', 'Выберите тип', 'w');
+  if (!state.obj.parentInstrumentId)
+    return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.obj.typeInstrumentId) return showMessage('', 'Выберите тип', 'w');
+
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
@@ -295,19 +311,18 @@ const save = async (): Promise<void> => {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
 
-  state.formData.append('rootParentId', state.TInstrument.id);
   state.formData.append('name', state.obj.name);
-  state.formData.append('deliveryTime', 1);
-  state.formData.append('mountUsed', 1);
+  state.formData.append('deliveryTime', state.obj.deliveryTime);
+  state.formData.append('mountUsed', state.obj.mountUsed);
   state.formData.append('min_remaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
-  state.formData.append('parentId', state.PTInstrument.id);
+  state.formData.append('parentId', state.obj.parentInstrumentId);
+  state.formData.append('rootParentId', state.obj.typeInstrumentId);
   state.formData.append('providers', JSON.stringify(state.providersId));
   state.formData.append('responsible_user_id', state.obj.responsible);
 
   const files = state.obj.documents.map(file => file.id);
-  console.log(state.obj.documents);
   state.formData.append('documents_base', JSON.stringify(files));
 
   if (props.action === ActionsEnum.update) {
@@ -361,6 +376,8 @@ onMounted(async () => {
     await instrumentStore.fetchAllInstrumentsSubtype();
   }
 
+  console.log(state);
+
   state.loader = false;
 });
 </script>
@@ -372,30 +389,35 @@ onMounted(async () => {
   margin-right: 24px;
 }
 
-.complectaion {
-  display: grid;
-  grid-template-columns: 1fr 0.5fr;
-  column-gap: 10px;
-}
-
-.complectaion__block {
-  display: grid;
-  justify-content: center;
-  border: 1px solid #9cbeff;
-  padding: 11.5px;
-  border-radius: 5px;
-
-  & .complectaion__block-text {
-    font-size: 14px;
-  }
-}
-
-.editor__characteristic {
+.editor__parameters {
   background: var(--white);
   padding: 15px;
   display: grid;
   align-content: start;
   gap: 15px;
+
+  & > h3 {
+    margin: 0;
+  }
+
+  & > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    & > span {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 19.36px;
+      color: var(--grey6);
+    }
+
+    & .editor__parameters__input {
+      --background: #f8f9fd !important;
+      width: 132px;
+    }
+  }
 }
 
 .editor {
@@ -434,7 +456,7 @@ onMounted(async () => {
 .editor__layout {
   display: grid;
   align-items: start;
-  grid-template-columns: 2fr 0.922fr;
+  grid-template-columns: 2fr 0.9fr;
   gap: 20px;
   margin-bottom: 100px;
 

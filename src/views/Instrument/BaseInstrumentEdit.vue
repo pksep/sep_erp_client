@@ -26,8 +26,6 @@ const router = useRouter();
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
 const state = reactive({
-  TInstrument: null,
-  PTInstrument: null,
   formData: null,
   itemFiles: null,
   showProvider: false,
@@ -36,7 +34,6 @@ const state = reactive({
   providersId: [],
   obj: {
     name: '',
-    parentId: null,
     deliveryTime: '',
     mountUsed: '',
     min_remaining: '',
@@ -44,7 +41,9 @@ const state = reactive({
     id: null,
     documents: [],
     attention: false,
-    responsible: null
+    responsible: null,
+    typeInstrumentId: 0,
+    parentInstrumentId: 0
   },
   idWithThisName: Number(route.params.id),
   loader: false,
@@ -81,7 +80,6 @@ const checkedUpdate = async () => {
     });
 
     state.obj.id = state.getOneNameInstrument.id;
-    state.obj.parentId = state.getOneNameInstrument.parent.id;
   }
 
   state.obj.name = state.getOneNameInstrument.name;
@@ -92,6 +90,8 @@ const checkedUpdate = async () => {
   state.obj.documents = state.getOneNameInstrument.documents;
   state.obj.attention = state.getOneNameInstrument.attention;
   state.obj.responsible = state.getOneNameInstrument.responsible_id;
+  state.obj.typeInstrumentId = state.getOneNameInstrument.rootParentId;
+  state.obj.parentInstrumentId = state.getOneNameInstrument.parent.id;
 
   state.providers = state.getOneNameInstrument.providers;
   state.providers.forEach(provider => {
