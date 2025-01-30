@@ -24,19 +24,17 @@
           </div>
         </section>
         <section class="editor__specification">
-          <h3>Выбор типа и подтипа</h3>
+          <h3 class="editor__headings">Выбор типа и подтипа</h3>
           <div>
-            <DynamicComponentTable
+            <DynamicComponentTableNew
               :title="'Тип (инструмента или оснастки)'"
               :items="state.allTypeInstrument"
-              :width="'width-260'"
               @search="serhType"
               @clickMat="clickTInstrument"
             />
-            <DynamicComponentTable
+            <DynamicComponentTableNew
               :title="'Подтип'"
               :items="state.allSubtypeInstrument"
-              :width="'width-260'"
               @search="serhPType"
               @clickMat="clickPTInstrument"
             />
@@ -44,7 +42,7 @@
         </section>
         <section class="editor__additional">
           <div class="editor__parameters">
-            <h3>Параметры</h3>
+            <h3 class="editor__headings">Параметры</h3>
             <div>
               <span>Ответственный:</span>
               <YSelectFilter
@@ -82,15 +80,15 @@
           </div>
 
           <div class="editor__providers">
-            <h3>Поставщики</h3>
+            <h3 class="editor__headings">Поставщики</h3>
             <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="181">ИНН</th>
-                  <th class="table-yui-kit__th colored" width="465">
+                  <th class="table-yui-kit__th colored" width="193">ИНН</th>
+                  <th class="table-yui-kit__th colored" width="275">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="52"></th>
+                  <th class="table-yui-kit__th colored" width="50"></th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -102,7 +100,11 @@
                   <td class="table-yui-kit__td">{{ provider.inn }}</td>
                   <td class="table-yui-kit__td">{{ provider.name }}</td>
                   <td class="table-yui-kit__td small">
-                    <YButton type="ghost" size="small">
+                    <YButton
+                      type="ghost"
+                      size="small"
+                      @click="unselectProvider(provider.id)"
+                    >
                       <YIcon name="delete-small" />
                     </YButton>
                   </td>
@@ -123,16 +125,16 @@
 
       <div class="editor__right">
         <section class="editor__description">
-          <h3 class="editor__specification-headings">Описание / Примечание</h3>
+          <h3 class="editor__description-headings">Описание / Примечание</h3>
           <YTextarea
-            class="initial editor__specification-textarea"
+            class="initial editor__description-textarea"
             placeholder="Введите описание / примечание"
             maxlength="250"
             v-model.trim="state.obj.description"
           />
         </section>
-        <section class="editor__specification-media">
-          <h3 class="editor__specification-headings">Медиа файлы</h3>
+        <section class="editor__media">
+          <h3 class="editor__description-headings">Медиа файлы</h3>
           <template v-if="state.obj.documents?.length">
             <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
             <div class="editor__table-document">
@@ -147,7 +149,7 @@
             </div>
           </template>
 
-          <div class="editor__specification-media__dnd">
+          <div class="editor__media__dnd">
             <DragAndDrop
               title="Прикрепить документ"
               type-get-file="getfile"
@@ -156,7 +158,7 @@
           </div>
           <YButton
             @click="addFileModal"
-            class="editor__specification-media__btn"
+            class="editor__media__btn"
             size="small"
           >
             <template v-slot:left-icon>
@@ -169,7 +171,7 @@
     </div>
     <ButtonSaveAndCancel
       @save="save"
-      exit-path="/basedetals"
+      exit-path="/basetools"
       :type="props.is"
       :action="props.action"
       :name="state.obj.name"
@@ -196,11 +198,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import {
-  ModelDocuments,
-  ModelInstrument,
-  ModelPInstrument
-} from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelInstrument } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
@@ -211,11 +209,11 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import { useInstrumentStore } from '@/stores/instrument';
-import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import { sha256 } from 'js-sha256';
 import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
+import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -275,6 +273,10 @@ const unmountFileModal = (res): void => {
     }));
 };
 
+const unselectProvider = (id: number) => {
+  state.obj.providers = state.obj.providers.filter(p => p.id !== id);
+};
+
 const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
@@ -301,9 +303,9 @@ const clickTInstrument = (instrument: ModelInstrument) => {
   state.obj.typeInstrumentId = instrument.id;
   instrumentStore.filterAllpInstrument(instrument);
 };
-const clickPTInstrument = (PTInstrument: ModelPInstrument) => {
+const clickPTInstrument = PTInstrument => {
   state.obj.parentInstrumentId = PTInstrument.id;
-  console.log(PTInstrument);
+  state.obj.typeInstrumentId = PTInstrument.NodePtTInstrument.instrumentId;
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
@@ -314,8 +316,6 @@ const checkNameUniq = async () => {
     state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
-  if (state.idWithThisName)
-    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
 };
 const save = async (): Promise<void> => {
   if (!state.obj.parentInstrumentId)
@@ -456,9 +456,8 @@ onMounted(async () => {
     display: grid;
     gap: 10px;
 
-    table.table-yui-kit {
-      margin-top: 20px;
-
+    & > table.table-yui-kit {
+      overflow: hidden;
       & .table-yui-kit__tr {
         height: 40px;
 
@@ -492,16 +491,40 @@ onMounted(async () => {
   margin-block: 5px;
 }
 
-.editor__specification-headings {
+:deep(.editor__specification .table-yui-kit) {
+  width: 256px;
+}
+
+:deep(.editor__specification .table-yui-kit tbody.table-yui-kit__tbody) {
+  --width: 256px;
+}
+
+.editor__specification {
+  h3 {
+    margin: 0 0 10px 0;
+  }
+
+  background: var(--white);
+  padding: 15px;
+  min-height: calc(60vh + 54px);
+
+  & > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+
+.editor__description-headings {
   margin: 0;
   font-size: 18px;
 }
 
-.editor__specification-media__btn {
+.editor__media__btn {
   justify-self: end;
 }
 
-.editor__specification-media__dnd {
+.editor__media__dnd {
   height: 64px;
   background: #f8f9fd !important;
   border-radius: 5px;
@@ -531,7 +554,7 @@ onMounted(async () => {
 
   & .editor__right {
     .editor__description {
-      .editor__specification-textarea {
+      .editor__description-textarea {
         height: 137px;
         margin-top: 10px;
         & :deep(.input-yui-kit__input) {
@@ -542,7 +565,7 @@ onMounted(async () => {
       }
     }
 
-    .editor__specification-media {
+    .editor__media {
       margin-top: 20px;
       display: grid;
       align-content: start;
@@ -566,29 +589,6 @@ onMounted(async () => {
   display: flex;
   align-items: end;
   gap: 20px;
-}
-
-.editor__information-btns {
-  display: grid;
-  grid-auto-flow: column;
-  justify-content: start;
-  gap: 15px;
-
-  & .editor__information-responsible {
-    margin-left: 13px;
-  }
-
-  & button.button-yui-kit {
-    height: 40px;
-    padding: 11.5px 13px;
-    text-align: center;
-    justify-content: center;
-    letter-spacing: 0.08px;
-  }
-
-  & .editor__information-attention {
-    margin-left: 5px;
-  }
 }
 
 .editor__information-attention {
@@ -631,9 +631,7 @@ onMounted(async () => {
 }
 
 .editor__headings {
-  margin: 0;
-  margin-top: 10px;
-  margin-bottom: -5px;
+  margin: 10px 0 0 0;
   font-size: 18px;
 }
 
@@ -652,9 +650,5 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
-}
-
-.w-full {
-  width: 100%;
 }
 </style>

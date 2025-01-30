@@ -8,9 +8,7 @@
             <th class="table-yui-kit__th colored" width="465">
               Наименование поставщика
             </th>
-            <th class="table-yui-kit__th colored center" width="52">
-              <YCheckbox size="small" />
-            </th>
+            <th class="table-yui-kit__th colored center" width="52"></th>
           </tr>
           <tr class="table-yui-kit__tr">
             <td colspan="3" class="table-yui-kit__td table-yui-kit__td-search">

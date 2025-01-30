@@ -52,7 +52,7 @@ const state = reactive({
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
@@ -95,7 +95,7 @@ const checkedUpdate = async () => {
 };
 
 onMounted(async () => {
-  if (!route.params?.id) return router.back();
+  if (!route.params?.id || !state.hasAccess) return router.back();
 
   state.loader = true;
   await instrumentStore.fetchOneNameInstrument(+route.params.id);
