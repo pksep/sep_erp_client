@@ -33,11 +33,7 @@
             @unmount_set_work="toSetOrdersMetal"
           />
         </div>
-        <div
-          class="scroll-table"
-          @scroll="callPagination"
-          style="margin-left: 4px"
-        >
+        <div class="scroll-table" style="margin-left: 4px">
           <table id="defdet_table">
             <tbody class="fixed_table">
               <tr>
@@ -331,16 +327,13 @@ import {
   EntityTypes,
   lessPlusNum
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const state = reactive({
-  page: 0,
   searchString: '',
   detalIds: [],
-  isAll: false,
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
 
@@ -382,7 +375,6 @@ const state = reactive({
 
   shipmentKey: null,
   modal_need_ship_key: null,
-  allDetalCount: computed(() => detalStore.allDetalCount),
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
@@ -474,12 +466,9 @@ const setIzdels = izd => {
 
 const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allDetal.length) {
-    state.isAll = true;
     state.toProductionArr = [];
-    state.page = 0;
     detalStore.clearDetal();
     await updateData();
-    state.isAll = false;
     state.toProductionArr = state.allDetal;
     document
       .querySelectorAll('#defdet_table .checkbox_block')
@@ -565,15 +554,12 @@ const updateData = async () => {
     stautsWorking: state.selectEnumStatus,
     statusDeficit: state.selectEnumDeficit,
     detalIds: state.detalIds,
-    page: state.page,
-    isAll: state.isAll,
     searchString: state.searchString
   });
   state.loader = false;
 };
 
 const clearPaginationData = () => {
-  state.page = 0;
   state.searchString = '';
 };
 
@@ -584,27 +570,6 @@ const clearAllDetal = async () => {
   detalStore.clearDetal();
   await updateData();
   state.loader = false;
-};
-
-const paginationFetch = async () => {
-  if (state.allDetal.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allDetalCount,
-    allFilesLength: state.allDetal.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
 };
 
 onBeforeMount(async () => {
