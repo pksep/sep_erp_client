@@ -8,15 +8,13 @@ import {
   nameProduct
 } from './Data/constants';
 import { descendantsCbed, descendantsDetail } from './Data/array';
-import { arrayBuffer } from 'stream/consumers';
-const ScladPage = require('../Pages/sclad-page');
+
 const ComplectizdPage = require('../Pages/complectizd-page');
-const BasedetalsPage = require('../Pages/basedetals-page');
+
 const LoadingtaskPage = require('../Pages/loadingtask-page.js');
 const DeficitizdPage = require('../Pages/deficitizd-page.js');
 const DeficitcbedPage = require('../Pages/deficitcbed-page.js');
 const DeficitdetailPage = require('../Pages/deficitdetail-page.js');
-const WarehouseOrderForAssembly = require('../Pages/warehouse-order-for-assembly-page');
 const WarehouseOrderForParts = require('../Pages/warehouse-order-for-parts-page');
 const ComplectcbedPage = require('../Pages/complectcbed-page');
 const ArrialAtTheWarehousePage = require('../Pages/arrial-at-the-warehouse-page');
@@ -26,16 +24,13 @@ test.setTimeout(20000);
 test.use({ storageState: 'e2e/temp/.auth-state.json' });
 test.describe.serial('Отгрузка задачи', () => {
   test('Создание задачи на отгрузку', async ({ page }) => {
-    // // Создание задачи на отгрузку
     const loadingtaskPage = new LoadingtaskPage(page);
     await loadingtaskPage.open();
     await loadingtaskPage.clickButtonCreate();
-
     await loadingtaskPage.clickSelectButton();
     await loadingtaskPage.searchProductInModal(nameProductForOrder);
     await loadingtaskPage.choiceProductInModal(nameProductForOrder);
     await loadingtaskPage.clickSelectButtonModalWindow();
-
     await loadingtaskPage.choiceBuyer('5');
     await loadingtaskPage.preservingDescendants(
       descendantsCbed,
@@ -43,7 +38,8 @@ test.describe.serial('Отгрузка задачи', () => {
     );
     await loadingtaskPage.changeDateInOrder(dateOrder, dateShipment);
     await loadingtaskPage.clickButtonSaveOrder();
-    // await loadingtaskPage.saveNumberOrder();
+
+    await loadingtaskPage.saveNumberOrder();
   });
 
   test('Запуск в производство Изд.', async ({ page }) => {

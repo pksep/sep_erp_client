@@ -200,7 +200,8 @@ class LoadingtaskPage {
 
   async saveNumberOrder() {
     const orderNumber = await getOrderNumberFromHeader(this.page);
-    expect(orderNumber).toBeVisible();
+
+    expect(orderNumber).not.toBeUndefined();
     if (orderNumber) {
       console.log('Номер заказа: ', orderNumber);
     }

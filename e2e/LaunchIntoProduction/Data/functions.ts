@@ -742,10 +742,11 @@ export const openingDescendantsOverlay = async (
     }
   ]);
 };
+
 export async function getOrderNumberFromHeader(page: Page) {
   const headerText = await page
     .locator('h3')
-    .getByText('Изменить заказ')
+    .getByText('Изменить заказ №')
     .innerText();
 
   const orderNumberPattern = /Изменить заказ № (\d{2}-\d{4})/; // Регулярное выражение для извлечения номера заказа
