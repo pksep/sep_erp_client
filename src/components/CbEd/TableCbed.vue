@@ -29,18 +29,17 @@
   >
     <template v-slot:header>
       <tr>
-        <th
-          colspan="3"
-          scope="col"
-          data-testid="TableCbed-Header-Cbed"
-        >
+        <th colspan="3" scope="col" data-testid="TableCbed-Header-Cbed">
           Сборочная единица (Тип СБ)
         </th>
       </tr>
       <tr>
         <th data-testid="TableCbed-Header-Described">Обозначение</th>
         <th data-testid="TableCbed-Header-Name">Наименование</th>
-        <th style="width: 50px" data-testid="TableCbed-Header-CountCbedOfProduct">
+        <th
+          style="width: 50px"
+          data-testid="TableCbed-Header-CountCbedOfProduct"
+        >
           Кол-во СБ на Изделие
         </th>
       </tr>
