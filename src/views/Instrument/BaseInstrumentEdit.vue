@@ -30,8 +30,6 @@ const state = reactive({
   itemFiles: null,
   showProvider: false,
   keyWhenModalListProvider: random(10, 999),
-  providers: [],
-  providersId: [],
   obj: {
     name: '',
     deliveryTime: '',
@@ -43,7 +41,8 @@ const state = reactive({
     attention: false,
     responsible: null,
     typeInstrumentId: 0,
-    parentInstrumentId: 0
+    parentInstrumentId: 0,
+    providers: []
   },
   idWithThisName: Number(route.params.id),
   loader: false,
@@ -92,11 +91,7 @@ const checkedUpdate = async () => {
   state.obj.responsible = state.getOneNameInstrument.responsible_id;
   state.obj.typeInstrumentId = state.getOneNameInstrument.rootParentId;
   state.obj.parentInstrumentId = state.getOneNameInstrument.parent.id;
-
-  state.providers = state.getOneNameInstrument.providers;
-  state.providers.forEach(provider => {
-    state.providersId.push({ id: provider.id });
-  });
+  state.obj.providers = state.getOneNameInstrument.providers;
 };
 
 onMounted(async () => {

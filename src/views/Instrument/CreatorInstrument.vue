@@ -42,68 +42,81 @@
             />
           </div>
         </section>
-        <section class="editor__parameters">
-          <h3>Параметры</h3>
-          <div>
-            <span>Ответственный:</span>
-            <YSelectFilter
-              class="editor__information-responsible"
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
-              title="Ответственный:"
-              @change="filterUsers"
-            />
-          </div>
-          <div>
-            <span>Срок поставки в днях:</span>
-            <YInputNumber
-              class="editor__parameters__input initial"
-              v-model="state.obj.deliveryTime"
-              :min="0"
-            />
-          </div>
-          <div>
-            <span>Среднестатистическое мес. потребление: </span>
-            <YInputNumber
-              class="editor__parameters__input initial"
-              v-model="state.obj.mountUsed"
-              :min="0"
-            />
-          </div>
-          <div>
-            <span>Мин. остаток на складе: </span>
-            <YInputNumber
-              class="editor__parameters__input initial"
-              v-model="state.obj.min_remaining"
-              :min="0"
-            />
+        <section class="editor__additional">
+          <div class="editor__parameters">
+            <h3>Параметры</h3>
+            <div>
+              <span>Ответственный:</span>
+              <YSelectFilter
+                class="editor__information-responsible"
+                :options="unwrapTitle(state.getUsers)"
+                :default-option="defaultOptionResponsible"
+                title="Ответственный:"
+                @change="filterUsers"
+              />
+            </div>
+            <div>
+              <span>Срок поставки в днях:</span>
+              <YInputNumber
+                class="editor__parameters__input initial"
+                v-model="state.obj.deliveryTime"
+                :min="0"
+              />
+            </div>
+            <div>
+              <span>Среднестатистическое мес. потребление: </span>
+              <YInputNumber
+                class="editor__parameters__input initial"
+                v-model="state.obj.mountUsed"
+                :min="0"
+              />
+            </div>
+            <div>
+              <span>Мин. остаток на складе: </span>
+              <YInputNumber
+                class="editor__parameters__input initial"
+                v-model="state.obj.min_remaining"
+                :min="0"
+              />
+            </div>
           </div>
 
-          <div class="providers">
+          <div class="editor__providers">
             <h3>Поставщики</h3>
-            <table class="table_provider">
-              <thead>
-                <tr>
-                  <th>ИНН</th>
-                  <th>Наименование</th>
+            <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="181">ИНН</th>
+                  <th class="table-yui-kit__th colored" width="465">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="52"></th>
                 </tr>
               </thead>
-              <tbody>
-                <tr v-for="prov in state.providers" :key="prov">
-                  <td>{{ prov.inn }}</td>
-                  <td>{{ prov.name }}</td>
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="provider of state.obj.providers"
+                  :key="provider.id"
+                >
+                  <td class="table-yui-kit__td">{{ provider.inn }}</td>
+                  <td class="table-yui-kit__td">{{ provider.name }}</td>
+                  <td class="table-yui-kit__td small">
+                    <YButton type="ghost" size="small">
+                      <YIcon name="delete-small" />
+                    </YButton>
+                  </td>
                 </tr>
               </tbody>
             </table>
-            <div class="btn-control" v-if="state.hasAccess">
-              <button class="btn-small btn-add" @click="addProvider">
+            <div v-if="state.hasAccess">
+              <YButton @click="addProvider" size="small">
+                <template v-slot:left-icon>
+                  <YIcon width="16" height="16" name="plus" />
+                </template>
                 Добавить из базы
-              </button>
+              </YButton>
             </div>
-            <ModalListProvider
-              :key="state.keyWhenModalListProvider"
-              v-if="state.showProvider"
-            />
           </div>
         </section>
       </div>
@@ -168,6 +181,13 @@
       @unmount="unmountFileModal"
       :search="state.obj.designation"
     />
+
+    <ModalListProviderNew
+      v-if="state.showProvider"
+      @unmount="state.showProvider = false"
+      :default-providers="state.obj.providers"
+      @change="unmountProviderModal"
+    />
     <Loader v-if="state.loader" />
   </main>
 </template>
@@ -194,8 +214,8 @@ import { useInstrumentStore } from '@/stores/instrument';
 import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
-import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import { sha256 } from 'js-sha256';
+import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -206,13 +226,10 @@ const instrumentStore = useInstrumentStore();
 const state = reactive({
   formData: null,
   showProvider: false,
-  keyWhenModalListProvider: random(10, 999),
-  providers: [],
-  providersId: [],
   obj: {
     id: 0,
     name: '',
-    parentId: null,
+    parentId: 0,
     deliveryTime: 0,
     mountUsed: '',
     min_remaining: '',
@@ -222,7 +239,8 @@ const state = reactive({
     designation: '',
     responsible: 0,
     typeInstrumentId: 0,
-    parentInstrumentId: 0
+    parentInstrumentId: 0,
+    providers: []
   },
   hashObjet: {},
   loader: false,
@@ -255,6 +273,10 @@ const unmountFileModal = (res): void => {
         ? file.path
         : PATH_TO_FILE_CDN + file.path
     }));
+};
+
+const unmountProviderModal = (res): void => {
+  state.obj.providers = res;
 };
 
 const fileUnmount = (res: ModelDocuments): Promise<void> =>
@@ -319,7 +341,10 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.obj.attention);
   state.formData.append('parentId', state.obj.parentInstrumentId);
   state.formData.append('rootParentId', state.obj.typeInstrumentId);
-  state.formData.append('providers', JSON.stringify(state.providersId));
+  state.formData.append(
+    'providers',
+    JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
+  );
   state.formData.append('responsible_user_id', state.obj.responsible);
 
   const files = state.obj.documents.map(file => file.id);
@@ -348,7 +373,6 @@ const changeSlide = (id: number): void => {
 
 const addProvider = () => {
   state.showProvider = true;
-  state.keyWhenModalListProvider = random(10, 999);
 };
 
 watch(
@@ -376,8 +400,6 @@ onMounted(async () => {
     await instrumentStore.fetchAllInstrumentsSubtype();
   }
 
-  console.log(state);
-
   state.loader = false;
 });
 </script>
@@ -389,53 +411,85 @@ onMounted(async () => {
   margin-right: 24px;
 }
 
-.editor__parameters {
-  background: var(--white);
-  padding: 15px;
-  display: grid;
-  align-content: start;
-  gap: 15px;
-
-  & > h3 {
-    margin: 0;
-  }
-
-  & > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-
-    & > span {
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 19.36px;
-      color: var(--grey6);
-    }
-
-    & .editor__parameters__input {
-      --background: #f8f9fd !important;
-      width: 132px;
-    }
-  }
-}
-
 .editor {
   display: grid;
   align-content: start;
   gap: 20px;
 }
 
-.editor__table-document {
-  margin-block: 5px;
+.editor__additional {
+  background: var(--white);
+  padding: 15px;
+  min-height: calc(60vh + 54px);
+
+  & h3 {
+    margin: 0;
+  }
+
+  & .editor__parameters {
+    display: grid;
+    align-content: start;
+    gap: 15px;
+
+    & > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+
+      & > span {
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 19.36px;
+        color: var(--grey6);
+      }
+
+      & .editor__parameters__input {
+        --background: #f8f9fd !important;
+        width: 132px;
+      }
+    }
+  }
+
+  & .editor__providers {
+    margin-top: 15px;
+    display: grid;
+    gap: 10px;
+
+    table.table-yui-kit {
+      margin-top: 20px;
+
+      & .table-yui-kit__tr {
+        height: 40px;
+
+        & .table-yui-kit__th {
+          padding-block: 10px;
+        }
+
+        & td.table-yui-kit__td {
+          padding: 3px 8px;
+          text-align: left;
+
+          &.small {
+            padding-block: 0;
+          }
+
+          & button.button-yui-kit {
+            padding: 2px;
+            margin: 0;
+
+            & .icon-yui-kit {
+              color: var(--color, var(--red5));
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
-.editor__specification {
-  & > div {
-    min-height: 60vh;
-    padding-bottom: 10vh;
-    justify-content: stretch;
-  }
+.editor__table-document {
+  margin-block: 5px;
 }
 
 .editor__specification-headings {
@@ -495,6 +549,7 @@ onMounted(async () => {
       padding: 15px;
       gap: 10px;
       background: var(--white);
+      min-height: 60vh;
     }
   }
 }
