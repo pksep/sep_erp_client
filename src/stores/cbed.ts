@@ -430,14 +430,14 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.rows.map(cbed => {
+      const updatedRows = result.map(cbed => {
         return {
           ...cbed,
           my_kolvo: myQuantityForDeficit(cbed, IzdType.cbed)
         };
       });
 
-      this.addAllCbedPagination({ count: result.count, rows: updatedRows });
+      this.addAllCbed(updatedRows);
     },
     /**
      * Очищаем польностью стор
