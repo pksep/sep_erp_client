@@ -242,7 +242,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
   ActionObjectTypes,
-  isThisExclusionDesignation,
+  isThisExclusionDesignation, IzdType,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
