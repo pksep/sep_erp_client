@@ -48,7 +48,7 @@ const state = reactive({
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
-const id = route.params.id;
+const id = +route.params.id;
 
 const emits = defineEmits(['save']);
 

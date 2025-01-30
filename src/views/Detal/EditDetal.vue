@@ -3,7 +3,7 @@
   <Creator
     v-else
     v-model="state.obj"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
     :is="ActionObjectTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -32,10 +32,8 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
-
 import Creator from '@/layouts/Creator';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
@@ -43,7 +41,6 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 const state = reactive({
   loader: false,
   obj: {},
-  dataMedia: [],
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
@@ -93,28 +90,15 @@ const updateForEditDetal = async () => {
     attention: state.getOneSelectDetal.attention,
     characteristic: state.getOneSelectDetal.characteristic,
     documents: state.getOneSelectDetal.documents,
+    parametrs: state.getOneSelectDetal.parametrs,
     list: {
       material: state.getOneSelectDetal.materialList
+    },
+    accessory: {
+      products: state.getOneSelectDetal.products,
+      cbeds: state.getOneSelectDetal.cbed
     }
   };
-
-  const parametrs = [
-    {
-      name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
-      disabled: true,
-      ...state.getOneSelectDetal.parametrs.preTime
-    },
-    {
-      name: 'Норма времени вспомогательная',
-      disabled: true,
-      ...state.getOneSelectDetal.parametrs.helperTime
-    },
-    {
-      name: 'Норма времени основная',
-      disabled: true,
-      ...state.getOneSelectDetal.parametrs.mainTime
-    }
-  ];
 
   state.getOneSelectDetal.materials.map(item => {
     if (state.getOneSelectDetal.mat_zag == item.id) state.zag.general = item;
@@ -148,11 +132,6 @@ const updateForEditDetal = async () => {
   });
 
   if (route.params.copy == 'false') {
-    state.documentsData = state.getOneSelectDetal.documents;
-
-    state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-    );
     state.id = state.getOneSelectDetal.id;
 
     const { techProcesses } = await detalStore.getOneDetalTechProcess(
@@ -162,7 +141,6 @@ const updateForEditDetal = async () => {
   }
 
   state.obj.workpieceCharacterization = workpieceCharacterization;
-  state.obj.parametrs = parametrs;
 };
 
 const saveDetal = async (formData: FormData): Promise<void> => {

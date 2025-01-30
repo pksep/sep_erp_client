@@ -2,7 +2,7 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} сборочной единицы`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
     v-model="state.obj"
     :is="ActionObjectTypes.cbed"
     :action="
@@ -52,6 +52,10 @@ const updateForEdit = async () => {
       pokDet: state.getOneSelectCbEd.listPokDet,
       material: state.getOneSelectCbEd.materialList,
       products: state.getOneSelectCbEd.products
+    },
+    accessory: {
+      products: state.getOneSelectCbEd.products,
+      cbeds: state.getOneSelectCbEd.cbed
     },
     documents: state.getOneSelectCbEd.documents
   };
