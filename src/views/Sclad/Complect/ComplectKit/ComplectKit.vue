@@ -1,6 +1,6 @@
 <template>
   <div data-testid="ComplectKit-Container">
-    <h3 data-testid="ComplectKit-Title-Скомплектованные наборы">
+    <h3 data-testid="ComplectKit-Title-ComplectationCollection">
       Скомплектованные наборы
     </h3>
     <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
@@ -20,8 +20,12 @@
         Не отгружены полностью
       </option>
     </select>
-    <div class="block" data-testid="ComplectKit-Block-Фильтры">
-      <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
+    <div class="block" data-testid="ComplectKit-Block-Filter">
+      <strong
+        style="margin-left: 20px"
+        data-testid="ComplectKit-SortSelect-Title"
+        >Фильтрация по наборам:</strong
+      >
       <select
         data-testid="ComplectKit-SortSelect-KitCount"
         class="btn-small select-small"
@@ -31,47 +35,48 @@
         <option value="no_transfer">Не переданы на производство</option>
         <option value="no_ship">Не отгружены полностью</option>
       </select>
-
-      <div class="filter-resp-body">
-        <div class="filter-resp">
+      <div class="filter-resp-body" data-testid="ComplectKit-FilterLabel-Body">
+        <div class="filter-resp" data-testid="ComplectKit-FilterLabel-Response">
           <strong
-            data-testid="ComplectKit-FilterLabel-Сборщики"
+            data-testid="ComplectKit-FilterLabel-Assemblers"
             style="margin-left: 20px"
             >Фильтрация по сборщикам:</strong
           >
           <img
-            data-testid="ComplectKit-FilterButton-Сборщики"
+            data-testid="ComplectKit-FilterButton-Assemblers"
             src="@/assets/img/link.jpg"
             @click="selectUser('filter_responsible')"
             class="link_img"
-            atl="Показать"
+            alt="Show"
           />
         </div>
-        <span data-testid="ComplectKit-FilterValue-Сборщики">{{
+        <span data-testid="ComplectKit-FilterValue-Assemblers">{{
           state.responsible_user?.initial
         }}</span>
       </div>
-      <div class="filter-resp-body">
-        <div class="filter-resp">
+      <div class="filter-resp-body" data-testid="ComplectKit-FilterLabel-Body2">
+        <div
+          class="filter-resp"
+          data-testid="ComplectKit-FilterLabel-Response2"
+        >
           <strong
-            data-testid="ComplectKit-FilterLabel-СброситьФильтры"
+            data-testid="ComplectKit-FilterLabel-ClearFilters"
             style="margin-left: 20px"
             >Сбросить все фильтры:</strong
           >
           <img
-            data-testid="ComplectKit-FilterButton-СброситьФильтры"
+            data-testid="ComplectKit-FilterButton-ClearFilters"
             src="@/assets/img/link.jpg"
             @click="clearAssembleFilters"
             class="link_img"
-            atl="очистить фильтры"
+            alt="Clear filters"
           />
         </div>
       </div>
     </div>
-
     <div class="table_block">
       <ShipmentList
-        data-testid="ComplectKit-ShipmentList-Основной"
+        data-testid="ComplectKit-ShipmentList-Main"
         ref="shipmentListRef"
         :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
@@ -83,105 +88,101 @@
       <div
         class="table-scroll table-scroll__listener"
         style="margin-left: 5px"
-        data-testid="ComplectKit-TableScroll-Основной"
+        data-testid="ComplectKit-TableScroll"
       >
-        <table data-testid="ComplectKit-Table-Основной">
-          <thead data-testid="ComplectKit-TableHead-Основной">
+        <table data-testid="ComplectKit-Table-Main">
+          <thead data-testid="ComplectKit-TableHead-Main">
             <tr class="fixed_table_85">
               <th data-testid="ComplectKit-TableHeader-Check" rowspan="3">
                 <unicon name="check" fill="royalblue" />
               </th>
-              <th data-testid="ComplectKit-TableHeader-Номер" rowspan="3">№</th>
-              <th data-testid="ComplectKit-TableHeader-Изображение" rowspan="3">
+              <th data-testid="ComplectKit-TableHeader-Number" rowspan="3">
+                №
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Image" rowspan="3">
                 Изображение
               </th>
-              <th data-testid="ComplectKit-TableHeader-Тип" rowspan="3">Тип</th>
-              <th data-testid="ComplectKit-TableHeader-Обозначение" rowspan="3">
+              <th data-testid="ComplectKit-TableHeader-Type" rowspan="3">
+                Тип
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Designation" rowspan="3">
                 Обозначение
               </th>
-              <th
-                data-testid="ComplectKit-TableHeader-Наименование"
-                rowspan="3"
-              >
+              <th data-testid="ComplectKit-TableHeader-Name" rowspan="3">
                 Наименование
               </th>
-              <th data-testid="ComplectKit-TableHeader-Заказано" rowspan="3">
+              <th data-testid="ComplectKit-TableHeader-Ordered" rowspan="3">
                 Заказано
               </th>
-              <th
-                data-testid="ComplectKit-TableHeader-ДатаПоСрочности"
-                rowspan="3"
-              >
+              <th data-testid="ComplectKit-TableHeader-DueDate" rowspan="3">
                 Дата по срочности
               </th>
               <th
-                data-testid="ComplectKit-TableHeader-ДатаПланОтгрузки"
+                data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
                 rowspan="3"
               >
                 Дата план. отгрузки
               </th>
-              <th data-testid="ComplectKit-TableHeader-Наборы" colspan="17">
+              <th data-testid="ComplectKit-TableHeader-Kits" colspan="17">
                 Наборы
               </th>
             </tr>
             <tr
-              data-testid="ComplectKit-TableHeadRow-Наборы"
+              data-testid="ComplectKit-TableHeadRow-Kits"
               class="fixed_table_85-1"
             >
-              <th data-testid="ComplectKit-TableHeader-НадоСобрать" rowspan="2">
+              <th data-testid="ComplectKit-TableHeader-ToAssemble" rowspan="2">
                 Надо собрать
               </th>
-              <th data-testid="ComplectKit-TableHeader-Собрано" rowspan="2">
+              <th data-testid="ComplectKit-TableHeader-Assembled" rowspan="2">
                 Собрано
               </th>
               <th
-                data-testid="ComplectKit-TableHeader-ИнфоОСборкеНабора"
+                data-testid="ComplectKit-TableHeader-AssemblyInfo"
                 colspan="6"
               >
                 Инфо о сборке набора
               </th>
-
               <th
-                data-testid="ComplectKit-TableHeader-ОсталосьСобрать"
+                data-testid="ComplectKit-TableHeader-RemainingToAssemble"
                 rowspan="2"
               >
                 Осталось собрать
               </th>
-              <th data-testid="ComplectKit-TableHeader-НаСкладе" rowspan="2">
+              <th data-testid="ComplectKit-TableHeader-InStock" rowspan="2">
                 На складе
               </th>
               <th
-                data-testid="ComplectKit-TableHeader-ПереданоНаСборку"
+                data-testid="ComplectKit-TableHeader-TransferredToAssembly"
                 rowspan="2"
               >
                 Передано на сборку
               </th>
               <th
-                data-testid="ComplectKit-TableHeader-ОсталосьПередать"
+                data-testid="ComplectKit-TableHeader-RemainingToTransfer"
                 rowspan="2"
               >
                 Осталось передать
               </th>
               <th
-                data-testid="ComplectKit-TableHeader-ИнфоООтгрузке"
+                data-testid="ComplectKit-TableHeader-ShippingInfo"
                 rowspan="2"
                 colspan="4"
               >
                 Инфо об отгрузке
               </th>
             </tr>
-            <tr data-testid="ComplectKit-TableHeadRow-ИнфоОСборк">
+            <tr data-testid="ComplectKit-TableHeadRow-AssemblyInfo">
               <img
-                data-testid="ComplectKit-FilterButton-Сборщики"
+                data-testid="ComplectKit-FilterButton-Assemblers"
                 src="@/assets/img/link.jpg"
                 @click="selectUser('filter_responsible')"
                 class="link_img"
-                atl="Показать"
+                alt="Show"
               />
             </tr>
-
-            <tr data-testid="ComplectKit-TableHeadRow-Поиск">
-              <th data-testid="ComplectKit-TableHeader-Поиск" colspan="7">
+            <tr data-testid="ComplectKit-TableHeadRow-Search">
+              <th data-testid="ComplectKit-TableHeader-Search" colspan="7">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount="keySearch"
@@ -191,12 +192,12 @@
             </tr>
           </thead>
           <tbody
-            data-testid="ComplectKit-TableBody-Основной"
+            data-testid="ComplectKit-TableBody-Main"
             v-for="(ass, inx) of state.getAssembles"
             :key="ass.id"
           >
             <tr
-              data-testid="ComplectKit-TableRow-Основной"
+              data-testid="ComplectKit-TableRow-Main"
               @click="selectObject(ass)"
               class="td-row"
             >
@@ -215,14 +216,14 @@
                 </div>
               </td>
               <td
-                data-testid="ComplectKit-TableCell-Номер"
+                data-testid="ComplectKit-TableCell-Number"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ returnOffsetInx(inx) }}
               </td>
               <td
-                data-testid="ComplectKit-TableCell-Изображение"
+                data-testid="ComplectKit-TableCell-Image"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
@@ -242,157 +243,151 @@
                 />
               </td>
               <td
-                data-testid="ComplectKit-TableCell-Тип"
+                data-testid="ComplectKit-TableCell-Type"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.' }}
               </td>
               <td
-                data-testid="ComplectKit-TableCell-Обозначение"
+                data-testid="ComplectKit-TableCell-Designation"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ ass.cbed?.designation }}
               </td>
-              <!-- Обозначение -->
+              <!-- Designation -->
               <td
-                data-testid="ComplectKit-TableCell-Наименование"
+                data-testid="ComplectKit-TableCell-Name"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
                 @click="showInformIzdel(ass)"
               >
                 {{ ass.cbed?.name }}
               </td>
-              <!-- Наиенование -->
+              <!-- Name -->
               <td
-                data-testid="ComplectKit-TableCell-Заказано"
+                data-testid="ComplectKit-TableCell-Ordered"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
               </td>
-              <!-- Заказано -->
+              <!-- Ordered -->
               <td
-                data-testid="ComplectKit-TableCell-ДатаПоСрочности"
+                data-testid="ComplectKit-TableCell-DueDate"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ returnFirstDate(ass, 'date_by_urgency') }}
               </td>
-              <!-- Дата по срочности -->
+              <!-- Due Date -->
               <td
-                data-testid="ComplectKit-TableCell-ДатаПланОтгрузки"
+                data-testid="ComplectKit-TableCell-PlannedShipmentDate"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ returnFirstDate(ass, 'date_shipments') }}
               </td>
-              <!-- Дата план. отгрузки -->
+              <!-- Planned Shipment Date -->
               <td
-                data-testid="ComplectKit-TableCell-НадоСобрать"
+                data-testid="ComplectKit-TableCell-ToAssemble"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ needCollect(ass) }}
               </td>
-              <!-- Надо собрать  -->
+              <!-- To Assemble -->
               <td
-                data-testid="ComplectKit-TableCell-Собрано"
+                data-testid="ComplectKit-TableCell-Assembled"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
               >
                 {{ ass?.collected }}
               </td>
-              <!-- Собрано -->
+              <!-- Assembled -->
             </tr>
-
             <tr
-              data-testid="ComplectKit-TableRow-Набор"
+              data-testid="ComplectKit-TableRow-Kit"
               v-for="(kit, inx) of ass.assembly_kits"
               :key="kit.id"
             >
-              <td data-testid="ComplectKit-TableCell-Колво" class="center">
+              <td data-testid="ComplectKit-TableCell-Quantity" class="center">
                 {{ kit?.kolvo_collected }}
               </td>
-              <!-- Кол-во -->
+              <!-- Quantity -->
               <td
-                data-testid="ComplectKit-TableCell-НомерЗаказа"
+                data-testid="ComplectKit-TableCell-OrderNumber"
                 class="center"
               >
                 {{ numShipmentsKit(kit) }}
               </td>
-              <!-- № Заказа -->
-              <td
-                data-testid="ComplectKit-TableCell-НомерКомплектации"
-                class="center"
-              >
+              <!-- Order Number -->
+              <td data-testid="ComplectKit-TableCell-KitNumber" class="center">
                 {{
                   kit?.number_order ||
                   new Date(kit?.createdAt).toLocaleDateString('ru-RU')
                 }}
               </td>
-              <!-- № Набора -->
-              <td data-testid="ComplectKit-TableCell-Сотрудник" class="center">
+              <!-- Kit Number -->
+              <td data-testid="ComplectKit-TableCell-Employee" class="center">
                 {{ showUserInitial(kit?.responsible_id) }}
               </td>
-              <!-- Сотрудник -->
-              <td data-testid="ComplectKit-TableCell-Информация" class="center">
+              <!-- Employee -->
+              <td data-testid="ComplectKit-TableCell-Info" class="center">
                 <img
                   src="@/assets/img/link.jpg"
                   class="link_img"
-                  atl="Показать"
+                  alt="Show"
                   @click="openDescription(kit?.description)"
                 />
               </td>
-              <!-- Информация -->
+              <!-- Info -->
               <td
-                data-testid="ComplectKit-TableCell-ОтгруженоПоНабору"
+                data-testid="ComplectKit-TableCell-ShippedByKit"
                 class="center"
               >
                 {{ kit.quantity_received }}
               </td>
-              <!-- Отгружено по набору -->
-
+              <!-- Shipped By Kit -->
               <td
-                data-testid="ComplectKit-TableCell-ОсталосьСобрать"
+                data-testid="ComplectKit-TableCell-RemainingToAssemble"
                 class="center"
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
                 {{ needCollect(ass) }}
               </td>
-              <!-- Осталось собрать -->
+              <!-- Remaining To Assemble -->
               <td
-                data-testid="ComplectKit-TableCell-НаСкладе"
+                data-testid="ComplectKit-TableCell-InStock"
                 class="center"
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
                 {{ collectedInSclad(ass) }}
               </td>
-              <!-- На складе -->
+              <!-- In Stock -->
               <td
-                data-testid="ComplectKit-TableCell-ПереданоНаСборку"
+                data-testid="ComplectKit-TableCell-TransferredToAssembly"
                 class="center"
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
                 {{ ass.submitted }}
               </td>
-              <!-- Передано на сборку -->
+              <!-- Transferred To Assembly -->
               <td
-                data-testid="ComplectKit-TableCell-ОсталосьПередать"
+                data-testid="ComplectKit-TableCell-RemainingToTransfer"
                 class="center"
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
               >
                 {{ leftSubmitted(ass) }}
               </td>
-              <!-- Осталось передать -->
-
+              <!-- Remaining To Transfer -->
               <td
-                data-testid="ComplectKit-TableCell-ИнфоООтгрузке"
+                data-testid="ComplectKit-TableCell-ShippingInfo"
                 v-if="inx === 0"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
@@ -400,54 +395,52 @@
                 <img
                   src="@/assets/img/link.jpg"
                   class="link_img"
-                  atl="Показать"
+                  alt="Show"
                   @click="openListWaybillForStock(ass)"
                 />
               </td>
-              <!-- Информация -->
+              <!-- Shipping Info -->
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-
     <div
-      data-testid="ComplectKit-ButtonControl-Основной"
+      data-testid="ComplectKit-ButtonControl-Main"
       class="container__out-btn-control"
     >
       <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
         <button
-          data-testid="ComplectKit-Button-ПоказатьВсеНаборы"
+          data-testid="ComplectKit-Button-ShowAllKits"
           class="btn-small"
           v-if="routerAssemblyId()"
         >
-          <router-link to="/complect_kit/0"> Показать все наборы </router-link>
+          <router-link to="/complect_kit/0"> Show all kits </router-link>
         </button>
         <button
-          data-testid="ComplectKit-Button-Разкомплектовать"
+          data-testid="ComplectKit-Button-Unassemble"
           class="btn-small btn-del"
           @click="uncomplect"
         >
-          Разкомплектовать
+          Unassemble
         </button>
         <button
-          data-testid="ComplectKit-Button-ПередатьНаСборку"
+          data-testid="ComplectKit-Button-TransferToAssembly"
           class="btn-small btn-add"
           @click="start"
         >
-          Передать на сборку
+          Transfer to Assembly
         </button>
       </div>
     </div>
-
     <ModalOpenFile
-      data-testid="ComplectKit-Modal-ОткрытьФайл"
+      data-testid="ComplectKit-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalShipmentsToIzed
-      data-testid="ComplectKit-Modal-ОтгрузкаНаИзд"
+      data-testid="ComplectKit-Modal-ShipmentsToProduct"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
@@ -455,7 +448,7 @@
       :acess="state.hasAcess"
     />
     <ModalDescription
-      data-testid="ComplectKit-Modal-Описание"
+      data-testid="ComplectKit-Modal-Description"
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
@@ -493,14 +486,13 @@
       @unmount="unmount_uncomplect"
     />
     <ModalListWaybillForStock
-      data-testid="ComplectKit-Modal-ListWaybillForStock"
+      data-testid="ComplectKit-Modal-WaybillListForStock"
       v-if="state.listWaybillKey && state.selectOneAssKit?.id"
       :key="state.listWaybillKey"
       :stock_id="state.selectOneAssKit.id"
       :stock_type="'assembly'"
     />
-
-    <Loader data-testid="ComplectKit-Loader-Основной" v-if="state.loader" />
+    <Loader data-testid="ComplectKit-Loader-Main" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

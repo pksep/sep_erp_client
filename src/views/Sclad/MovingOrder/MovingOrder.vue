@@ -17,13 +17,27 @@
         <table data-testid="MovingOrder-Table-Deliveries">
           <thead>
             <tr data-testid="MovingOrder-TableHeader-TableHeader">
-              <th><unicon name="check" fill="royalblue" /></th>
-              <th>№ Перемещения</th>
-              <th>Дата перемещения</th>
-              <th>отправитель</th>
-              <th>Получатель</th>
-              <th>Примечание</th>
-              <th>Подробности</th>
+              <th data-testid="MovingOrder-MovementTable-SelectColumn">
+                <unicon name="check" fill="royalblue" />
+              </th>
+              <th data-testid="MovingOrder-MovementTable-MovementNumberColumn">
+                № Перемещения
+              </th>
+              <th data-testid="MovingOrder-MovementTable-MovementDateColumn">
+                Дата перемещения
+              </th>
+              <th data-testid="MovingOrder-MovementTable-SenderColumn">
+                отправитель
+              </th>
+              <th data-testid="MovingOrder-MovementTable-RecipientColumn">
+                Получатель
+              </th>
+              <th data-testid="MovingOrder-MovementTable-NoteColumn">
+                Примечание
+              </th>
+              <th data-testid="MovingOrder-MovementTable-DetailsColumn">
+                Подробности
+              </th>
             </tr>
           </thead>
           <tbody>
