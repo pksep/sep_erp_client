@@ -574,14 +574,14 @@ const clearAllDetal = async () => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  detalStore.resetState();
+  detalStore.clearDetal();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  detalStore.resetState();
+  detalStore.clearDetal();
 });
 </script>
 
