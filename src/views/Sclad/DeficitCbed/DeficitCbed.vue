@@ -512,14 +512,14 @@ const clearAllCbed = async () => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  cbedStore.resetState();
+  cbedStore.clearAllCbed();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  cbedStore.resetState();
+  cbedStore.clearAllCbed();
 });
 </script>
 <style scoped>
