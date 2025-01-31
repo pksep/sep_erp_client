@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseFiles-right-menu-modal">
+  <div class="right-menu-modal" data-testid="ModalBaseFiles-RightMenuModal">
     <div
       :class="destroyModalLeft"
       @click="returmFileSelectList"
@@ -12,9 +12,9 @@
       <div :style="hiddens">
         <div
           class="nav-base-file-page"
-          data-testid="ModalBaseFiles-nav-base-file-page"
+          data-testid="ModalBaseFiles-navBaseFilePage"
         >
-          <div class="left-div-bfp" data-testid="ModalBaseFiles-left-div-bfp">
+          <div class="left-div-bfp" data-testid="ModalBaseFiles-leftDivBFP">
             <h3 data-testid="ModalBaseFiles-headings-FileBase">База файлов</h3>
 
             <FileWindow
@@ -27,7 +27,7 @@
               <button
                 class="btn-small btn-add"
                 @click="addFile"
-                data-testid="ModalBaseFiles-btn-small-btn-add"
+                data-testid="ModalBaseFiles-btn-SmallBtnAdd"
               >
                 Выбрать
               </button>
@@ -72,7 +72,7 @@
             >
               <div
                 class="btn-control out-btn-control"
-                data-testid="ModalOpenFile-container-BtnControl-Wrapper"
+                data-testid="ModalOpenFile-container-BtnControlWrapper"
                 v-if="state.hasAcess"
               >
                 <button
@@ -80,7 +80,7 @@
                   style="height: 0px"
                   @click="returmFileSelectList"
                   v-if="state.modalArrFiles"
-                  data-testid="ModalBaseFiles-btn-status-btn-black"
+                  data-testid="ModalBaseFiles-Btn-StatusBlack"
                 >
                   Добавить выбранное
                 </button>

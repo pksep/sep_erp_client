@@ -19,18 +19,18 @@
             :key="doc"
             @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
             @dblclick="openDocs()"
-            data-testid="TableDocument-TableRow"
+            :data-testid="`TableDocument-TableRow-${doc.id}`"
           >
             <td
               class="center"
               :style="doc.ava ? 'background: orange;' : ''"
-              data-testid="TableDocument-TableData-Number"
+              :data-testid="`TableDocument-TableData-Number${doc.id}`"
             >
               {{ inx + 1 }}
             </td>
             <td
               :style="doc.ava ? 'background: orange;' : ''"
-              data-testid="TableDocument-TableData-FileName"
+                    :data-testid="`TableDocument-TableData-FileName-${doc.id}`"
             >
               {{ doc.name }}
             </td>

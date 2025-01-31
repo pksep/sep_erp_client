@@ -9,9 +9,19 @@
       :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
     />
-    <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
-        <div class="btn-sub-group" v-if="state.hasAcess">
+    <div
+      class="container__out-btn-control"
+      data-testid="IssueShipment-Button-Container"
+    >
+      <div
+        class="btn-control out-btn-control wh_70p"
+        data-testid="IssueShipment-Button-Control"
+      >
+        <div
+          class="btn-sub-group"
+          v-if="state.hasAcess"
+          data-testid="IssueShipment-Button-Sub"
+        >
           <button
             data-testid="IssueShipment-Button-Archive"
             class="btn-small btn-del"
@@ -43,7 +53,7 @@
       </div>
     </div>
     <ModalPromptMini
-      data-testid="IssueShipment-ModalPromptMini-Archive"
+      :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"

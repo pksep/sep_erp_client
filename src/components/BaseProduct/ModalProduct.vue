@@ -24,7 +24,7 @@
             data-testid="ModalProduct-InfoBlock"
           >
             <p data-testid="ModalProduct-ProductName">
-              <strong class="title_span">Наименование: </strong
+              <strong data-testid="ModalProduct-ProductName-Title" class="title_span">Наименование: </strong
               ><span
                 npo-copy
                 npo-copy-content
@@ -33,7 +33,9 @@
               >
             </p>
             <p data-testid="ModalProduct-Article">
-              <strong class="title_span">Артикул: </strong
+              <strong
+                data-testid="ModalProduct-ProductName-Title"
+                  class="title_span">Артикул: </strong
               ><span
                 npo-copy
                 npo-copy-content
@@ -190,7 +192,7 @@
     :documents="state.selectedProduct.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.selectedProduct?.techProcesses?.id"
-    data-testid="ModalProduct-ModalTechProcess"
+    :data-testid="`ModalProduct-ModalTechProcess-${state.selectedProduct?.techProcesses?.id}`"
   />
 </template>
 <script setup lang="ts">

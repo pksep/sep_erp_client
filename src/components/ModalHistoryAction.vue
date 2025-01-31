@@ -30,13 +30,13 @@
             <table>
               <thead>
                 <tr>
-                  <th data-testid="ModalHistoryAction-table-header-date">
+                  <th data-testid="ModalHistoryAction-table-HeaderDate">
                     Дата
                   </th>
-                  <th data-testid="ModalHistoryAction-table-header-user">
+                  <th data-testid="ModalHistoryAction-table-HeaderUser">
                     Пользователь
                   </th>
-                  <th data-testid="ModalHistoryAction-table-header-action">
+                  <th data-testid="ModalHistoryAction-table-HeaderAction">
                     Дейстие
                   </th>
                 </tr>
@@ -49,17 +49,17 @@
                 >
                   <td
                     style="width: 25%"
-                    data-testid="ModalHistoryAction-table-cell-date"
+                    data-testid="ModalHistoryAction-table-cellDate"
                   >
                     {{ parseDateHandle(action.createdAt) }}
                   </td>
-                  <td data-testid="ModalHistoryAction-table-cell-user">
+                  <td data-testid="ModalHistoryAction-table-CellUser">
                     {{ action?.user?.login }}
                   </td>
                   <td
                     style="width: 50%"
                     v-html="formatForTableHandle(action.action)"
-                    data-testid="ModalHistoryAction-table-cell-action"
+                    data-testid="ModalHistoryAction-table-CellAction"
                   ></td>
                 </tr>
               </tbody>
@@ -69,7 +69,7 @@
           <p
             v-else
             style="text-align: center"
-            data-testid="ModalHistoryAction-no-actions-message"
+            data-testid="ModalHistoryAction-NoActionsMessage"
           >
             Нет сохраненных действий пользователей.
           </p>

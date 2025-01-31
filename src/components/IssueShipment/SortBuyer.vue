@@ -1,14 +1,14 @@
 <template>
-  <div class="main" data-testid="SortBuyer-root">
-    <p data-testid="SortBuyer-select-buyer-p">
+  <div class="main" data-testid="SortBuyer-Select">
+    <p data-testid="SortBuyer-Select-BuyerParagraph">
       <button
         class="btn-small"
         @click="openModalListBuyer"
-        data-testid="SortBuyer-select-buyer-button"
+        data-testid="SortBuyer-Select-BuyerButton"
       >
         Выбрать Покупателя:
       </button>
-      <span data-testid="SortBuyer-selected-buyer-name">
+      <span data-testid="SortBuyer-Select-buyerName">
         {{ state.set_buyer ? sliceNameHandle(state.set_buyer.name) : 'все' }}
       </span>
     </p>
@@ -16,7 +16,7 @@
       :key="state.buyer_key"
       v-if="state.buyer_show"
       @unmount="unmount_buyer"
-      data-testid="SortBuyer-modal-list-buyer"
+      :data-testid="`SortBuyer-Select-ModalBuyer${state.set_buyer?.id}`"
     />
   </div>
 </template>

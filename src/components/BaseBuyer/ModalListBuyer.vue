@@ -10,10 +10,10 @@
       data-testid="ModalListBuyer-destroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalListBuyer-hiddens">
-        <h3 data-testid="ModalListBuyer-add-buyer-title">
+        <h3 data-testid="ModalListBuyer-add-BuyerTitle">
           Добавить покупателя
         </h3>
-        <h4 data-testid="ModalListBuyer-base-buyers-title">База Покупателей</h4>
+        <h4 data-testid="ModalListBuyer-base-BuyersTitle">База Покупателей</h4>
         <TableBuyer
           @unmount="setBuyer"
           :attention="true"
@@ -21,12 +21,12 @@
         />
         <div
           class="container__out-btn-control"
-          data-testid="ModalListBuyer-container-out-btn-control"
+          data-testid="ModalListBuyer-container-OutBtnsControl"
         >
           <div
             class="btn-control out-btn-control"
             v-if="state.hasAcess"
-            data-testid="ModalListBuyer-btn-control-out-btn-control"
+            data-testid="ModalListBuyer-control-OutBtnsControl"
           >
             <button
               class="btn-status"

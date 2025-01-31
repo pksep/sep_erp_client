@@ -3,13 +3,13 @@
     <select
       class="select-small"
       v-model="state.selectEnumShipments"
-      data-testid="SortStatus-select"
+      data-testid="SortStatus-Select"
     >
       <option
         v-for="item of state.enumShipments"
         :key="item"
         :value="item"
-        data-testid="SortStatus-option"
+        :data-testid="`SortStatus-Option-${item}`"
       >
         {{ item }}
       </option>
