@@ -167,7 +167,7 @@
         <thead>
           <tr>
             <th>Изделие</th>
-            <th>Поставщик</th>
+            <th>Покупатель</th>
           </tr>
         </thead>
         <tbody>
