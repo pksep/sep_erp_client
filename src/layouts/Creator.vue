@@ -192,7 +192,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
+import { OptionsObject } from 'sep-yui';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';

@@ -4,7 +4,8 @@ export const useWorkpieceCharacterizationItems = entity => [
     ez: 'шт',
     key: 'matZag',
     znach: entity.znach[0],
-    disabled: true
+    disabled: true,
+    isCharacteristic: true
   },
   {
     name: 'Материал заготовки(Заменитель)',

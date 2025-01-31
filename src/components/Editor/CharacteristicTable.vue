@@ -22,7 +22,7 @@
                 '20%'
               "
             >
-              ЕИ
+              Еи
             </th>
             <th
               class="table-yui-kit__th colored"
@@ -90,6 +90,7 @@
                   <span v-if="har.notEditable">{{ har.znach }}</span>
                   <YInputNumber
                     v-else
+                    :min="0"
                     class="initial table-input"
                     v-model="har.znach"
                   />
@@ -104,7 +105,11 @@
                 v-if="!props.noDeletedBtn"
               >
                 <YButton
-                  v-if="har.znach?.showModal"
+                  v-if="
+                    state.characteristic.some(
+                      item => item.isCharacteristic == true
+                    )
+                  "
                   size="small"
                   class="characteristic__button-choose-modal"
                   :disabled="!har.znach?.name"
@@ -284,6 +289,7 @@ span.characteristic__table-span {
 
 .characteristic__button-choose-modal {
   padding: 4px !important;
+  min-height: 30px !important;
   & .icon-yui-kit {
     --color: var(--blue1);
   }

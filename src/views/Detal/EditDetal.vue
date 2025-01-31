@@ -108,6 +108,11 @@ const styleObject = {
   characteristicsZag: {
     tdStyle: {
       name: ['left']
+    },
+    thWidth: {
+      name: 50,
+      ez: 15,
+      znach: 25
     }
   }
 };
@@ -133,6 +138,7 @@ const getCharacteristics = (characteristics, item) => {
         item.key === 'length' ||
         characteristics[item.key].znach > 0 ||
         item.znach > 0,
+      notEditable: characteristics[item.key].used,
       znach: characteristics[item.key].znach
     };
   } else if (item.key === 'mass') {
