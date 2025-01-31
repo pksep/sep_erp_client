@@ -13,6 +13,20 @@
                 placeholder="Наименование:"
               />
             </div>
+            <YButton
+              v-if="props.action !== ActionsEnum.create"
+              disabled
+              type="outline"
+            >
+              Принадлежность
+            </YButton>
+            <YButton
+              v-if="props.action !== ActionsEnum.create"
+              disabled
+              type="outline"
+            >
+              История изменений
+            </YButton>
             <div class="editor__information-attention">
               <label
                 class="editor__information-attention__label"
@@ -24,17 +38,39 @@
           </div>
         </section>
         <section class="editor__specification">
-          <h3 class="editor__headings">Выбор типа и подтипа</h3>
+          <div class="editor__specification__header">
+            <h3 class="editor__headings">Выбор типа и подтипа</h3>
+            <YButton
+              size="small"
+              type="ghost"
+              :disabled="state.editedParent || state.obj.parentId === 0"
+              @click="setParent"
+            >
+              Изменить
+            </YButton>
+          </div>
           <div>
             <DynamicComponentTableNew
               :title="'Тип (инструмента или оснастки)'"
-              :items="state.allTypeInstrument"
+              :items="
+                state.editedParent
+                  ? state.allTypeInstrument.filter(
+                      t => t.id === state.obj.rootParentId
+                    )
+                  : state.allTypeInstrument
+              "
               @search="serhType"
               @clickMat="clickTInstrument"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
-              :items="state.allSubtypeInstrument"
+              :items="
+                state.editedParent
+                  ? state.allSubtypeInstrument.filter(
+                      t => t.id === state.obj.parentId
+                    )
+                  : state.allSubtypeInstrument
+              "
               @search="serhPType"
               @clickMat="clickPTInstrument"
             />
@@ -185,8 +221,8 @@
     />
 
     <ModalListProviderNew
-      v-if="state.showProvider"
-      @unmount="state.showProvider = false"
+      v-if="state.modals.showProvider"
+      @unmount="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
@@ -195,7 +231,6 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ModelDocuments, ModelInstrument } from '@sep-erp-server/zod-shared';
@@ -223,11 +258,11 @@ const instrumentStore = useInstrumentStore();
 
 const state = reactive({
   formData: null,
-  showProvider: false,
   obj: {
     id: 0,
     name: '',
     parentId: 0,
+    rootParentId: 0,
     deliveryTime: 0,
     mountUsed: '',
     min_remaining: '',
@@ -236,8 +271,6 @@ const state = reactive({
     documents: [],
     designation: '',
     responsible: 0,
-    typeInstrumentId: 0,
-    parentInstrumentId: 0,
     providers: []
   },
   hashObjet: {},
@@ -247,8 +280,10 @@ const state = reactive({
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
   modals: {
-    fileModal: false
+    fileModal: false,
+    showProvider: false
   },
+  editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
@@ -290,10 +325,14 @@ const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
 const serhType = inst => {
-  instrumentStore.searchTypeInst(inst);
+  if (!state.editedParent) {
+    instrumentStore.searchTypeInst(inst);
+  }
 };
 const serhPType = inst => {
-  instrumentStore.searchPTInst(inst);
+  if (!state.editedParent) {
+    instrumentStore.searchPTInst(inst);
+  }
 };
 
 const filterUsers = (val: string): void => {
@@ -305,12 +344,27 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
-  state.obj.typeInstrumentId = instrument.id;
-  instrumentStore.filterAllpInstrument(instrument);
+  if (!state.editedParent) {
+    state.obj.rootParentId = instrument.id;
+    state.obj.parentId = 0;
+    instrumentStore.filterAllpInstrument(instrument);
+  }
 };
 const clickPTInstrument = PTInstrument => {
-  state.obj.parentInstrumentId = PTInstrument.id;
-  state.obj.typeInstrumentId = PTInstrument.NodePtTInstrument.instrumentId;
+  if (!state.editedParent) {
+    state.obj.parentId = PTInstrument.id;
+    if (PTInstrument.NodePtTInstrument) {
+      state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
+    } else {
+      state.obj.rootParentId =
+        PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
+    }
+  }
+};
+const setParent = () => {
+  if (state.obj.parentId) {
+    state.editedParent = true;
+  }
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
@@ -323,9 +377,10 @@ const checkNameUniq = async () => {
   }
 };
 const save = async (): Promise<void> => {
-  if (!state.obj.parentInstrumentId)
+  if (!state.editedParent && props.action !== ActionsEnum.update)
     return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.obj.typeInstrumentId) return showMessage('', 'Выберите тип', 'w');
+  if (!state.editedParent && props.action !== ActionsEnum.update)
+    return showMessage('', 'Выберите тип', 'w');
 
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
@@ -344,8 +399,10 @@ const save = async (): Promise<void> => {
   state.formData.append('min_remaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
-  state.formData.append('parentId', state.obj.parentInstrumentId);
-  state.formData.append('rootParentId', state.obj.typeInstrumentId);
+  if (state.editedParent) {
+    state.formData.append('parentId', state.obj.parentId);
+    state.formData.append('rootParentId', state.obj.rootParentId);
+  }
   state.formData.append(
     'providers',
     JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
@@ -376,7 +433,7 @@ const changeSlide = (id: number): void => {
 };
 
 const addProvider = () => {
-  state.showProvider = true;
+  state.modals.showProvider = true;
 };
 
 watch(
@@ -504,8 +561,14 @@ onMounted(async () => {
 }
 
 .editor__specification {
+  & .editor__specification__header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
   h3 {
-    margin: 0 0 10px 0;
+    margin: 0;
   }
 
   background: var(--white);
@@ -517,6 +580,12 @@ onMounted(async () => {
     justify-content: space-between;
     gap: 6px;
   }
+}
+
+:deep(.editor__specification__header button.button-yui-kit) {
+  min-height: 30px;
+  padding: 6.5px 13px;
+  line-height: 16.94px;
 }
 
 .editor__description-headings {
@@ -646,6 +715,15 @@ onMounted(async () => {
     display: block !important;
     padding: 0 !important;
   }
+}
+
+:deep(.editor__information-top button.button-yui-kit) {
+  height: 40px;
+  padding: 11.5px 13px;
+  text-align: center;
+  justify-content: center;
+  letter-spacing: 0.08px;
+  margin-bottom: 2px;
 }
 
 :global(.dnd-yui-kit__label) {

@@ -40,8 +40,8 @@ const state = reactive({
     documents: [],
     attention: false,
     responsible: null,
-    typeInstrumentId: 0,
-    parentInstrumentId: 0,
+    rootParentId: 0,
+    parentId: 0,
     providers: []
   },
   idWithThisName: Number(route.params.id),
@@ -89,8 +89,8 @@ const checkedUpdate = async () => {
   state.obj.documents = state.getOneNameInstrument.documents;
   state.obj.attention = state.getOneNameInstrument.attention;
   state.obj.responsible = state.getOneNameInstrument.responsible_id;
-  state.obj.typeInstrumentId = state.getOneNameInstrument.rootParentId;
-  state.obj.parentInstrumentId = state.getOneNameInstrument.parent.id;
+  state.obj.rootParentId = state.getOneNameInstrument.rootParentId;
+  state.obj.parentId = state.getOneNameInstrument.parent.id;
   state.obj.providers = state.getOneNameInstrument.providers;
 };
 
