@@ -587,7 +587,7 @@ const moreMinNull = num => {
 const keySearch = async str => {
   state.responsibleUserId = null;
   state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
+
   if (state.detalIds.length) {
     shipmentListRef.value.clearFilter();
   }
@@ -595,13 +595,16 @@ const keySearch = async str => {
   if (state.parentData.parentType) {
     selectObjectRef.value.clear();
   }
+
+  metalWorkingStore.clearAllMetallworkingData();
+  state.detalIds = [];
+  clearPaginationData();
+  state.searchString = str;
   state.parentData = {
     parentType: null,
     parentId: null
   };
-  state.detalIds = [];
-  clearPaginationData();
-  state.searchString = str;
+
   await updateData();
   state.loader = false;
 };
@@ -738,10 +741,12 @@ const clearAllMetallworking = async (data?) => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getMetaloworkings.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const callPagination = event => {
