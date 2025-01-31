@@ -14,19 +14,34 @@
       ref="selectObjectRef"
       :is-show-detal="false"
     />
-    <div class="table_block_relative">
-      <div class="table_block">
+    <div>
+      <div class="filter-resp">
+        <strong>Фильтрация по сборщикам:</strong>
+        <img
+          src="@/assets/img/link.jpg"
+          @click="selectUser('filter_responsible')"
+          class="link_img"
+          atl="Показать"
+        />
+      </div>
+      <div style="margin-top: 20px; display: flex; gap: 10px">
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="state.isShowShipments = !state.isShowShipments"
+        >
+          {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+        </button>
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="cleanSelectedShipments"
+        >
+          Сбросить все фильтры
+        </button>
+      </div>
+      <div class="table_block_relative" @scroll="callPagination">
         <div class="filters">
-          <div class="filter-resp">
-            <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
-            <img
-              src="@/assets/img/link.jpg"
-              @click="selectUser('filter_responsible')"
-              class="link_img"
-              atl="Показать"
-            />
-          </div>
           <ShipmentList
+            v-if="state.isShowShipments"
             ref="shipmentListRef"
             :models-include="[IzdType.detal]"
             @unmount_set="toSetOrders"
@@ -34,12 +49,7 @@
             @update_data="clearAllMetallworking"
           />
         </div>
-
-        <div
-          class="scroll-table"
-          @scroll="callPagination"
-          style="margin-left: 5px"
-        >
+        <div class="table_block scroll-table">
           <table id="tablebody">
             <tbody class="fixed_table">
               <tr>
@@ -520,7 +530,8 @@ const state = reactive({
   ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
-  )
+  ),
+  isShowShipments: false
 });
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);
@@ -562,7 +573,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
@@ -577,7 +588,7 @@ const keySearch = async str => {
   state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
   if (state.detalIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   if (state.parentData.parentType) {
@@ -822,16 +833,29 @@ onBeforeUnmount(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   state.loader = false;
 });
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
+};
 </script>
 <style scoped>
 .table_block {
   display: flex;
+  align-items: start;
   height: 60%;
 }
+
 .table_block > div:first-child {
   display: flex;
   margin-top: 10px;
 }
+
+.table_block > table {
+  width: 100%;
+  margin-top: 0;
+}
+
 .filters {
   display: flex;
   flex-direction: column;
@@ -873,6 +897,7 @@ td {
   justify-content: center;
   width: fit-content;
 }
+
 .sort_span > label {
   color: black;
   margin: 0px;
@@ -881,9 +906,11 @@ td {
 .params_td {
   padding: 0px;
 }
+
 .table_block_relative {
   display: flex;
-  flex-direction: column;
+  gap: 5px;
+  padding-top: 5px;
 }
 
 .table_block_btn-control {

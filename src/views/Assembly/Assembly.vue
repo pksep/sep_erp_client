@@ -28,22 +28,30 @@
         />
       </div>
     </div>
-
-    <div class="table_block">
-      <div>
-        <ShipmentList
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.product, IzdType.cbed]"
-          @unmount_set="toSetOrders"
-          @update_data="clearAllAssemble"
-          @unmount_set_work="toSetOrdersAss"
-        />
-      </div>
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        style="margin-left: 5px"
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
       >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+    <div class="table_block">
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.product, IzdType.cbed]"
+        @unmount_set="toSetOrders"
+        @update_data="clearAllAssemble"
+        @unmount_set_work="toSetOrdersAss"
+      />
+      <div class="scroll-table" @scroll="callPagination">
         <table id="tablebody">
           <thead>
             <tr class="fixed_table">
@@ -504,7 +512,8 @@ const state = reactive({
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
-  )
+  ),
+  isShowShipments: false
 });
 const shipmentListRef = ref(null);
 
@@ -567,7 +576,7 @@ const keySearch = async str => {
   state.responsibleUserId = null;
   assembleStore.clearAssemble();
   if (state.cbedIds.length || state.productIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   state.cbedIds = [];
@@ -797,6 +806,11 @@ const callPagination = event => {
   });
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllAssemble();
+};
+
 onMounted(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
@@ -812,6 +826,9 @@ onBeforeUnmount(async () => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .table_block > div:first-child {
   display: flex;
   margin-top: 10px;

@@ -1,38 +1,17 @@
 <template>
-  <div>
+  <div v-if="state.isShowShipments">
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
-        <table>
-          <thead>
-            <tr>
-              <th
-                colspan="4"
-                class="hide_td"
-                @click="state.showIs = !state.showIs"
-                style="width: 162px; height: 20px"
-              >
-                {{ state.showIs ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-              </th>
-              <th
-                @click="cleanSelectedShipments"
-                class="hide_td"
-                style="width: 162px; height: 20px"
-              >
-                Сбросить все фильтры
-              </th>
-            </tr>
-          </thead>
-        </table>
-        <div
-          ref="scrollRef"
-          class="scroll_right shipment_container"
-          v-if="state.showIs"
-        >
-          <MiniLoader v-if="state.loader" />
+        <div ref="scrollRef" class="scroll_right shipment_container">
+          <div style="width: 333px" v-if="state.loader">
+            <MiniLoader />
+          </div>
           <table v-else>
             <tbody>
               <tr>
-                <th><unicon name="check" fill="royalblue" /></th>
+                <th>
+                  <unicon name="check" fill="royalblue" />
+                </th>
                 <th>Заказ покупателя из задач на отгрузку</th>
                 <th>Дата по срочности</th>
                 <th>Дата план. отгрузки</th>
@@ -208,8 +187,9 @@ const state = reactive({
   keyModalShipments: null,
   keyStockOrderModal: null,
 
-  showIs: true,
   shipmentsInfo: null,
+  isShowShipments: true,
+
   miniData: false,
 
   getShipments: computed(() => shipmentsStore.getShipments),
@@ -465,21 +445,9 @@ defineExpose({
   top: 85px;
   position: sticky;
 }
-.float_btn {
-  position: fixed;
-  top: 30px;
-}
-.botton {
-  position: absolute;
-}
+
 .scroll_right {
   height: 75vh;
-}
-.hide_td {
-  cursor: pointer;
-  font-size: 10px;
-  padding: 1px !important;
-  user-select: none;
 }
 
 .tooltiptext {
