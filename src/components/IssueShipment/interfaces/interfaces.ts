@@ -15,13 +15,7 @@ export interface IModalShipmentsProps {
   shipment_sclad?: boolean;
 }
 
-export interface IModalShipmentsListProps {
-  modelsInclude?: modelsInclude[];
-  byCustomer?: OrderTypeEnum[];
-  showProductName?: boolean;
-  showBuyerName?: boolean;
-  musiltiselect?: boolean;
-}
+export interface IModalShipmentsListProps extends IShipmentsListTableProps {}
 
 export interface IPrintComplectProps {
   shipments?: any;
@@ -35,6 +29,7 @@ export interface IShipmentsListTableProps {
   modelsInclude?: modelsInclude[];
   byCustomer?: OrderTypeEnum[];
   showProductName?: boolean;
+  showTooltip?: boolean;
   showBuyerName?: boolean;
   width?: string;
   musiltiselect?: boolean;
