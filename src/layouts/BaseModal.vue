@@ -9,11 +9,15 @@
         class="base-modal__section-select__button"
         size="small"
         :disabled="state.isDisabled"
+        v-if="!props.getOne"
         @click="respons"
       >
         Выбрать
       </YButton>
-      <div class="table-yui-kit__border" v-if="state.list.length > 0">
+      <div
+        class="table-yui-kit__border"
+        v-if="state.list.length > 0 && !props.getOne"
+      >
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
