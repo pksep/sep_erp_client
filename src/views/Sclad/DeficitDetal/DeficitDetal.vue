@@ -349,16 +349,13 @@ import {
   EntityTypes,
   lessPlusNum
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const state = reactive({
-  page: 0,
   searchString: '',
   detalIds: [],
-  isAll: false,
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
 
@@ -400,7 +397,6 @@ const state = reactive({
 
   shipmentKey: null,
   modal_need_ship_key: null,
-  allDetalCount: computed(() => detalStore.allDetalCount),
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
@@ -495,12 +491,9 @@ const setIzdels = izd => {
 
 const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allDetal.length) {
-    state.isAll = true;
     state.toProductionArr = [];
-    state.page = 0;
     detalStore.clearDetal();
     await updateData();
-    state.isAll = false;
     state.toProductionArr = state.allDetal;
     document
       .querySelectorAll('#defdet_table .checkbox_block')
@@ -586,15 +579,12 @@ const updateData = async () => {
     stautsWorking: state.selectEnumStatus,
     statusDeficit: state.selectEnumDeficit,
     detalIds: state.detalIds,
-    page: state.page,
-    isAll: state.isAll,
     searchString: state.searchString
   });
   state.loader = false;
 };
 
 const clearPaginationData = () => {
-  state.page = 0;
   state.searchString = '';
 };
 
@@ -635,14 +625,14 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  detalStore.resetState();
+  detalStore.clearDetal();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  detalStore.resetState();
+  detalStore.clearDetal();
 });
 </script>
 

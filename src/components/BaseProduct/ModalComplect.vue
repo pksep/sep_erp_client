@@ -50,6 +50,7 @@
                   <th>Обозначение</th>
                   <th>Наименование СБ</th>
                   <th>Кол-во</th>
+                  <th>Потребность</th>
                 </tr>
               </thead>
               <tbody>
@@ -75,7 +76,15 @@
                   <td @click="showInformIzdel(cbed.id, IzdType.cbed)">
                     {{ cbed.name }}
                   </td>
-                  <td class="center">{{ cbed.count_to_obj }}</td>
+                  <td class="center">{{ cbed.count_to_needs }}</td>
+                  <td
+                    class="center"
+                    v-show="cbed?.rowColumn"
+                    :rowspan="cbed?.rowColumn"
+                  >
+                    {{ cbed.commonNeeds }}
+                  </td>
+                  <!-- Потребность -->
                 </tr>
               </tbody>
             </table>
@@ -93,6 +102,7 @@
                   <th class="min_width-120">Заготовка</th>
                   <th>Размер заготовки</th>
                   <th>Кол-во</th>
+                  <th>Потребность</th>
                 </tr>
               </thead>
               <tbody>
@@ -137,7 +147,15 @@
                       :key="detal.id"
                     />
                   </td>
-                  <td class="center">{{ detal.count_to_obj }}</td>
+                  <td class="center">{{ detal.count_to_needs }}</td>
+                  <td
+                    class="center"
+                    v-show="detal?.rowColumn"
+                    :rowspan="detal?.rowColumn"
+                  >
+                    {{ detal.commonNeeds }}
+                  </td>
+                  <!-- Потребность -->
                 </tr>
               </tbody>
             </table>
@@ -162,10 +180,11 @@
                 <tr>
                   <td class="center">{{ inx + 1 }}</td>
                   <td>{{ material?.name }}</td>
-                  <td class="center">{{ material.count_to_obj }}</td>
+                  <td class="center">{{ material.count_to_needs }}</td>
                 </tr>
               </tbody>
             </table>
+
             <h3 class="center">
               Материалы для деталей ({{ state.materials.one.length }})
             </h3>
@@ -192,6 +211,7 @@
                 </tr>
               </tbody>
             </table>
+
             <h3 class="center">
               Расходные материалы ({{ state.materials.three.length }})
             </h3>
@@ -212,7 +232,7 @@
                 <tr>
                   <td class="center">{{ inx + 1 }}</td>
                   <td>{{ material?.name }}</td>
-                  <td class="center">{{ material.count_to_obj }}</td>
+                  <td class="center">{{ material.count_to_needs }}</td>
                 </tr>
               </tbody>
             </table>
@@ -327,9 +347,20 @@ const openMaterial = (id: number): void => {
   state.materialId = id;
 };
 
+const appendNeeds = (goalArray: any[], targetArray: any[]) => {
+  for (const item of goalArray) {
+    const find = targetArray.find(entity => entity.id === item.id);
+    if (!find) continue;
+
+    find.rowColumn = targetArray.reduce(
+      (count, item) => (item.id === find.id ? count + 1 : count),
+      0
+    );
+    find.commonNeeds = item.count_to_needs;
+  }
+};
+
 onBeforeMount(async () => {
-  // TODO:
-  // Передавать только id и type - удалить parametrs
   if (isEmpty(props.parametrs)) return destroyModalF('unmount');
   const { obj, type } = props.parametrs;
   if (!obj || !type)
@@ -352,6 +383,8 @@ onBeforeMount(async () => {
     is_appended_parent_attr: true
   };
 
+  state.loader = true;
+
   const deepSpetification =
     type === IzdType.cbed
       ? await cbedStore.getAllChildrensListCbed({
@@ -362,6 +395,8 @@ onBeforeMount(async () => {
           product_id: obj.id,
           ...incldes
         });
+
+  state.loader = false;
 
   if (!deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
@@ -393,6 +428,9 @@ onBeforeMount(async () => {
     return detal;
   });
 
+  appendNeeds(deepSpetification.unicalDetalNeeds, state.detals);
+  appendNeeds(deepSpetification.unicalCbedNeeds, state.cbeds);
+
   state.materials.one = deepSpetification.materials.filter(
     material => material.instance_type == 1
   );
@@ -402,8 +440,6 @@ onBeforeMount(async () => {
   state.materials.three = deepSpetification.materials.filter(
     material => material.instance_type == 3
   );
-
-  state.loader = false;
 });
 </script>
 

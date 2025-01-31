@@ -760,7 +760,7 @@ const exportToExcel = () => {
     bookSST: false,
     type: 'base64'
   };
-  const wbout = XLSX.write(workbook, wopts);
+  const wbout = XLSX.write(workbook, wopts as any);
   const mediaType =
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;

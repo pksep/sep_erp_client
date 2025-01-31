@@ -4,9 +4,9 @@ import {
   DeleteFileFromUserDto,
   GetUsersDto,
   ModelUser,
-  UpCreateUserDto,
-  UserType
+  UpCreateUserDto
 } from '@sep-erp-server/zod-shared';
+import { IGetAllUsersData } from './interfaces/users/interfaces';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -73,23 +73,17 @@ export const useUsersStore = defineStore('users', {
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей
-     * @param {*} data : {
-     *  light: boolean
-     *  checked_caсhе: boolean,
-     * }
+     * @param {*} data : IGetAllUsersData
      * @returns users[]
      */
-    async getAllUsers(
-      data = { light: false, checked_caсhе: false, includeRole: false }
-    ) {
-      // Если пользователи уже есть - возвращаем созраненный результат
-      const { light, checked_caсhе, includeRole } = data;
-      if (checked_caсhе && this._users.length) return this._users;
+    async getAllUsers(data: IGetAllUsersData): Promise<ModelUser[]> {
+      const { light = false, checkedCaсhе = false, includeRole = false } = data;
+      if (checkedCaсhе && this._users.length) return this._users;
 
       const res = await Req(`api/users/data/${light}`, {
         query: includeRole ? { include_role: true } : null
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.updateUsers(result);
@@ -112,7 +106,7 @@ export const useUsersStore = defineStore('users', {
  
      * @param {*} data : {
      *  light: boolean
-     *  checked_caсhе: boolean,
+     *  checkedCaсhе boolean,
      *  searchSring: string,
      *  page: number,
      *  ids: number[]

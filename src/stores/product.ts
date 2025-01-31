@@ -64,7 +64,7 @@ export const useProductStore = defineStore('product', {
      * @returns {documents: [], id}
      */
     async fetchIncludesProduct(data: GetIncludeProductDto) {
-      const res = await Req(`api/product/getinclude/${data.id}/`, {
+      const res = await Req(`api/product/getinclude/${data.id} `, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -262,19 +262,23 @@ export const useProductStore = defineStore('product', {
      * @returns
      */
     async fetchDeficit(data) {
-      const result = await Req(`api/product/deficits`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      try {
+        const result = await Req(`api/product/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      if (!result.ok) return false;
-      const res = await result.json();
-      this.addDeficit(res);
-      return result;
+        if (!result.ok) return false;
+        const res = await result.json();
+        this.addDeficit(res);
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     clearProduct() {
       this._productCount = 0;
@@ -367,14 +371,14 @@ export const useProductStore = defineStore('product', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.rows.map(product => {
+      const updatedRows = result.map(product => {
         return {
           ...product,
           my_kolvo: myQuantityForDeficit(product, IzdType.product)
         };
       });
 
-      this.addProductsPagination({ count: result.count, rows: updatedRows });
+      this.addAllProduct(updatedRows);
     },
     /**
      * Очищаем польностью стор

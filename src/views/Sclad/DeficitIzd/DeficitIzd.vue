@@ -294,14 +294,11 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
 
 const state = reactive({
-  page: 0,
-  isAll: false,
   searchString: '',
   productIds: [],
 
@@ -340,7 +337,6 @@ const state = reactive({
   parametrsProduct: null,
   productModalKey: random(1, 999),
   allProduct: computed(() => productStore.allProduct),
-  allProductsCount: computed(() => productStore.allProductsCount),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -477,12 +473,8 @@ const start = () => {
 
 const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allProduct.length) {
-    state.isAll = true;
     state.toProductionArr = [];
-    state.page = 0;
     productStore.clearProduct();
-    await updateData();
-    state.isAll = false;
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
       el.classList.add('checkbox_block_select');
@@ -501,8 +493,6 @@ const updateData = async () => {
     stautsWorking: state.selectEnumStatus,
     statusDeficit: state.selectEnumDeficit,
     productIds: state.productIds,
-    page: state.page,
-    isAll: state.isAll,
     searchString: state.searchString
   });
   await nextTick();
@@ -510,7 +500,6 @@ const updateData = async () => {
 };
 
 const clearPaginationData = () => {
-  state.page = 0;
   state.searchString = '';
 };
 
@@ -548,6 +537,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
   await shipmentListRef.value?.clearFilter();
   await clearAllProducts();
 };
+
 onBeforeMount(async () => {
   state.loader = true;
   productStore.clearProduct();

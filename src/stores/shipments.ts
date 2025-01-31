@@ -51,7 +51,7 @@ export const useShipmentStore = defineStore('shipments', {
 
       return res;
     },
-    async fetchCreateShComplit(data: ShCheckDto) {
+    async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
         body: data
