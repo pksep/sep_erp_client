@@ -7,30 +7,30 @@
         <div class="block head_block">
           <p>
             <span>№ Заказа: </span>
-            <input type="text" v-model="state.number_order" />
+            <input type="text" v-model="state.numberOrder" />
             <span style="display: flex; align-items: center; float: left">
               <span>Дата заказа: </span>
               <DatePicterCustom
-                :ket="state.date_order"
-                :dateStart="dateToFormat(state.date_order)"
+                :ket="state.dateOrder"
+                :date-start="dateToFormat(state.dateOrder)"
               />
             </span>
             <span style="display: flex; align-items: center; float: left">
               <span>Дата планируемой отгрузки: </span>
               <DatePicterCustom
-                :key="state.date_shipments"
-                :dateStart="dateToFormat(state.date_shipments)"
+                :key="state.dateShipments"
+                :date-start="dateToFormat(state.dateShipments)"
               />
             </span>
           </p>
           <p style="width: 100%">
             <span>Заводской №: </span>
-            <input type="text" v-model="state.fabric_number" />
+            <input type="text" v-model="state.fabricNumber" />
             <span style="display: flex; align-items: center; float: left">
               <span>Дата фактический отгрузки: </span>
               <DatePicterCustom
-                :key="state.date_shipments_fakt"
-                :dateStart="dateToFormat(state.date_shipments_fakt)"
+                :key="state.dateShipmentsFakt"
+                :date-start="dateToFormat(state.dateShipmentsFakt)"
               />
             </span>
             <span>Транспортная компания: </span>
@@ -98,19 +98,17 @@
                     {{ state.shipments?.product?.designation }}
                   </td>
                   <td class="center">
-                    {{ dateToFormat(state.shipments.date_shipments) }}
+                    {{ dateToFormat(state.shipments.dateShipments) }}
                   </td>
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
-                      state.creater_user
-                        ? state.creater_user?.initial
-                        : 'Выбрать'
+                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
                     }}
                   </td>
                   <td class="center cursor" @click="selectUser('controller')">
                     {{
-                      state.responsible_user
-                        ? state.responsible_user?.initial
+                      state.responsibleUser
+                        ? state.responsibleUser?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -148,18 +146,16 @@
                   <td class="center">0</td>
                   <!-- Потребность к отгрузке -->
                   <td class="center">{{ sh?.product?.designation }}</td>
-                  <td class="center">{{ dateToFormat(sh.date_shipments) }}</td>
+                  <td class="center">{{ dateToFormat(sh.dateShipments) }}</td>
                   <td class="center cursor" @click="selectUser('executor')">
                     {{
-                      state.creater_user
-                        ? state.creater_user?.initial
-                        : 'Выбрать'
+                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
                     }}
                   </td>
                   <td class="center cursor" @click="selectUser('controller')">
                     {{
-                      state.responsible_user
-                        ? state.responsible_user?.initial
+                      state.responsibleUser
+                        ? state.responsibleUser?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -178,14 +174,14 @@
           <TableDocument
             v-if="state.documentsData.length"
             :title="''"
-            :key="state.table_document_key"
+            :key="state.tableDocumentKey"
             :documents="state.documentsData"
           />
         </div>
         <div>
           <h3>Файлы</h3>
           <div style="height: 50px">
-            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+            <FileLoader :typeGetFile="'getfile'" @unmount="fileUnmount" />
           </div>
         </div>
         <div class="container__out-btn-control">
@@ -216,7 +212,7 @@
       </div>
       <ModalKomplect
         v-if="state.selectShipment?.id"
-        :key="state.komplect_generate_key"
+        :key="state.komplectGenerateKey"
         :shipment-id="state.selectShipment?.id"
         :change_complect="props.change_complect"
       />
@@ -236,7 +232,7 @@
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
-        @unmount="unmount_user_modal"
+        @unmount="unmountUserModal"
       />
       <Loader v-if="state.loader" />
     </div>
@@ -287,36 +283,33 @@ const state = reactive({
   isChangeFolderFile: false,
   formData: new FormData(),
 
-  parametrs_komplect: null,
-  komplect_generate_key: random(1, 999),
+  komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
 
-  ready_to_shipment: true,
-
   shipments: null,
 
-  date_order: new Date().toLocaleDateString('ru-RU'),
-  number_order: '',
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
-  fabric_number: '',
+  dateOrder: new Date().toLocaleDateString('ru-RU'),
+  numberOrder: '',
+  dateShipments: new Date().toLocaleDateString('ru-RU'),
+  fabricNumber: '',
   description: '',
 
-  name_check: '',
+  nameCheck: '',
 
-  responsible_user: '',
-  creater_user: '',
+  responsibleUser: '',
+  createrUser: '',
   typeOpen: '',
 
   loader: false,
-  date_create: new Date().toLocaleDateString('ru-RU'),
+  dateCreate: new Date().toLocaleDateString('ru-RU'),
   transport: '',
   childrens: [],
   lastFormData: null,
   selectShipment: null,
   documentsData: [],
-  table_document_key: random(10, 999),
-  date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
+  tableDocumentKey: random(10, 999),
+  dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
@@ -352,35 +345,35 @@ const unmount = data => {
   console.log(data);
 };
 
-const unmount_user_modal = data => {
+const unmountUserModal = data => {
   if (!data) return false;
 
-  if (state.typeOpen == 'executor') state.creater_user = data;
-  if (state.typeOpen == 'controller') state.responsible_user = data;
+  if (state.typeOpen === 'executor') state.createrUser = data;
+  if (state.typeOpen === 'controller') state.responsibleUser = data;
   state.typeOpen = '';
 };
 
-const file_unmount = e => {
+const fileUnmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
-  state.name_check = '';
+  state.nameCheck = '';
   state.lastFormData = state.formData;
-  state.table_document_key = random(1, 999);
+  state.tableDocumentKey = random(1, 999);
   for (const fd of state.formData.getAll('document')) {
     state.documentsData.push(fd);
-    state.name_check += ` ${fd.name}`;
+    state.nameCheck += ` ${fd.name}`;
   }
 };
 
 const update = () => {
-  state.date_order = state.shipments.date_order;
-  state.number_order = state.shipments.number_order;
-  state.date_shipments = dateToTimestampFormat(state.shipments.date_shipments);
-  state.fabric_number = state.shipments?.product?.designation;
+  state.dateOrder = state.shipments.date_order;
+  state.numberOrder = state.shipments.number_order;
+  state.dateShipments = dateToTimestampFormat(state.shipments.date_shipments);
+  state.fabricNumber = state.shipments?.product?.designation;
 };
 
 const openComplectation = shipment => {
-  state.komplect_generate_key = random(1, 999);
+  state.komplectGenerateKey = random(1, 999);
   state.selectShipment = shipment;
 };
 
@@ -397,27 +390,27 @@ const save = async () => {
   await fetchSave(child);
 };
 
-const fetchSave = async (child = [], sh_id = state.shipments.id) => {
-  if (!sh_id) return showMessage('', 'Выберите задачу, ошибка в ID', 'w');
+const fetchSave = async (child = [], shId = state.shipments.id) => {
+  if (!shId) return showMessage('', 'Выберите задачу, ошибка в ID', 'w');
 
-  state.formData.append('date_order', state.date_order);
-  state.formData.append('number_order', state.number_order);
+  state.formData.append('date_order', state.dateOrder);
+  state.formData.append('number_order', state.numberOrder);
   state.formData.append(
     'date_shipments',
-    dateToTimestampFormat(state.date_shipments)
+    dateToTimestampFormat(state.dateShipments)
   );
   state.formData.append(
     'date_shipments_fakt',
-    dateToTimestampFormat(state.date_shipments_fakt)
+    dateToTimestampFormat(state.dateShipmentsFakt)
   );
-  state.formData.append('fabric_number', state.fabric_number);
+  state.formData.append('fabric_number', state.fabricNumber);
   state.formData.append('description', state.description);
-  state.formData.append('name_check', state.name_check);
-  state.formData.append('date_create', state.date_create);
+  state.formData.append('name_check', state.nameCheck);
+  state.formData.append('date_create', state.dateCreate);
   state.formData.append('transport', state.transport);
-  state.formData.append('shipments_id', sh_id);
-  state.formData.append('responsible_user_id', state.responsible_user.id || '');
-  state.formData.append('creater_user_id', state.creater_user.id || '');
+  state.formData.append('shipments_id', shId);
+  state.formData.append('responsible_user_id', state.responsibleUser.id || '');
+  state.formData.append('creater_user_id', state.createrUser.id || '');
   state.formData.append('childrens', JSON.stringify(child));
 
   state.loader = true;
@@ -425,8 +418,8 @@ const fetchSave = async (child = [], sh_id = state.shipments.id) => {
   state.loader = false;
 
   if (saveResult) {
-    shipmentsStore.setStatusShipments(sh_id);
-    showMessage('', 'Отгрузка произошла успешно ' + state.number_order, 's');
+    shipmentsStore.setStatusShipments(shId);
+    showMessage('', 'Отгрузка произошла успешно ' + state.numberOrder, 's');
   } else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
   return destroyModal(true);

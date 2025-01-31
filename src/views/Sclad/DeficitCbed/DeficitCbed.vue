@@ -34,11 +34,7 @@
           @unmount_set_work="toSetOrdersAss"
         />
       </div>
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        style="margin-left: 4px"
-      >
+      <div class="scroll-table" style="margin-left: 4px">
         <table id="defcb_table">
           <tbody class="fixed_table_85">
             <tr>
@@ -294,16 +290,13 @@ import {
   ModelShipments,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 
 const state = reactive({
-  page: 0,
   searchString: '',
   cbedIds: [],
-  isAll: false,
 
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -343,7 +336,6 @@ const state = reactive({
   ],
 
   modalNeedShipKey: null,
-  totalCbedCount: computed(() => cbedStore.totalCbedCount),
   allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
@@ -448,12 +440,11 @@ const alt = e => {
 
 const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allCbed.length) {
-    state.isAll = true;
     state.toProductionArr = [];
-    state.page = 0;
+
     cbedStore.clearAllCbed();
     await updateData();
-    state.isAll = false;
+
     state.toProductionArr = state.allCbed;
     document
       .querySelectorAll('#defcb_table .checkbox_block')
@@ -500,15 +491,13 @@ const updateData = async () => {
     stautsWorking: state.selectEnumStatus,
     statusDeficit: state.selectEnumDeficit,
     cbedIds: state.cbedIds,
-    page: state.page,
-    isAll: state.isAll,
+
     searchString: state.searchString
   });
   state.loader = false;
 };
 
 const clearPaginationData = () => {
-  state.page = 0;
   state.searchString = '';
 };
 
@@ -521,37 +510,16 @@ const clearAllCbed = async () => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
-  if (state.allCbed.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.totalCbedCount,
-    allFilesLength: state.allCbed.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-};
-
 onBeforeMount(async () => {
   state.loader = true;
-  cbedStore.resetState();
+  cbedStore.clearAllCbed();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  cbedStore.resetState();
+  cbedStore.clearAllCbed();
 });
 </script>
 <style scoped>

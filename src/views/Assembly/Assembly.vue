@@ -635,8 +635,7 @@ const openDocuments = async (id, type_izd) => {
     type_izd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
-          id,
-          isCount: false
+          id
         })
       : await productStore.fetchIncludesProduct({
           includes: ['documents'],

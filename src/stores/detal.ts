@@ -102,17 +102,28 @@ export const useDetalStore = defineStore('detal', {
      * @returns
      */
     async fetchIncludesDetal(data) {
-      const res = await Req(
-        `api/detal/getinclude/${data.id}/${Boolean(data?.isCount)}`,
-        {
-          method: 'post',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
-        }
-      );
+      const res = await Req(`api/detal/getinclude/${data.id}`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
+
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
+    async fetchGetShipmentsAndOrders(id) {
+      const res = await Req(`api/detal/shipments/${id}`);
       if (!res.ok) return false;
 
       const result = res.json();
@@ -240,18 +251,26 @@ export const useDetalStore = defineStore('detal', {
      * @returns
      */
     async fetchDeficit(data) {
-      const result = await Reqi(`api/detal/deficits`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!result) return false;
+      try {
+        const result = await Req(`api/detal/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      this.addDeficit(result);
-      return true;
+        if (!result.ok) return false;
+
+        const res = await result.json();
+
+        this.addDeficit(res);
+
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     clearDetal() {
       this._detalCount = 0;
@@ -431,14 +450,14 @@ export const useDetalStore = defineStore('detal', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.rows.map(detal => {
+      const updatedRows = result.map(detal => {
         return {
           ...detal,
           my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
         };
       });
 
-      this.addDetalPagination({ count: result.count, rows: updatedRows });
+      this.setDetalMutation(updatedRows);
     },
     /**
      * Очищаем польностью стор

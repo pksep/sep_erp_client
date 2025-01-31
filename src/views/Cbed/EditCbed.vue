@@ -641,7 +641,11 @@ onMounted(async () => {
   cbedStore.setOneCbed(res);
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({
+    light: true,
+    checked_caсhе: false,
+    includeRole: false
+  });
   let izd_products = await cbedStore.fetchIncludesCbed({
     includes: ['products'],
     id: state.getOneSelectCbEd.id
