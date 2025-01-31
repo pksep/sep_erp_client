@@ -48,7 +48,7 @@
         @unmount_set_work="toSetOrdersAss"
         @update_data="clearAllProducts"
       />
-      <div class="scroll-table" @scroll="callPagination">
+      <div class="scroll-table">
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
@@ -510,27 +510,6 @@ const clearAllProducts = async () => {
   productStore.clearProduct();
   await updateData();
   state.loader = false;
-};
-
-const paginationFetch = async () => {
-  if (state.allProduct.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = async event => {
-  await handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allProductsCount,
-    allFilesLength: state.allProduct.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
 };
 
 const cleanSelectedShipments = async (): Promise<void> => {

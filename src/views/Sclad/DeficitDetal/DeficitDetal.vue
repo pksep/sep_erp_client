@@ -47,7 +47,7 @@
           @update_data="clearAllDetal"
           @unmount_set_work="toSetOrdersMetal"
         />
-        <div class="scroll-table" @scroll="callPagination">
+        <div class="scroll-table">
           <table id="defdet_table">
             <tbody class="fixed_table">
               <tr>
@@ -594,27 +594,6 @@ const clearAllDetal = async () => {
   detalStore.clearDetal();
   await updateData();
   state.loader = false;
-};
-
-const paginationFetch = async () => {
-  if (state.allDetal.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allDetalCount,
-    allFilesLength: state.allDetal.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
 };
 
 const cleanSelectedShipments = async (): Promise<void> => {

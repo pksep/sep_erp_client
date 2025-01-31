@@ -25,9 +25,25 @@
         </div>
       </div>
     </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
       <div style="width: auto">
         <ShipmentList
+          v-if="state.isShowShipments"
+          ref="shipmentListRef"
           :modelsInclude="[IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllCbed"
@@ -90,8 +106,7 @@
                 />
               </td>
             </tr>
-          </tbody>
-          <tbody>
+
             <tr
               v-for="(cbed, inx) of state.allCbed"
               :key="cbed"
@@ -520,27 +535,6 @@ const clearAllCbed = async () => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
-  if (state.allCbed.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.totalCbedCount,
-    allFilesLength: state.allCbed.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-};
-
 const cleanSelectedShipments = async (): Promise<void> => {
   await shipmentListRef.value?.clearFilter();
   await clearAllCbed();
@@ -584,8 +578,6 @@ th {
 .scroll-table {
   user-select: none;
   width: 100%;
-  display: inline-block;
-  height: 75vh !important;
   display: inline-block;
   height: 75vh !important;
   overflow: scroll;
