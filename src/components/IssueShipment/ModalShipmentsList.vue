@@ -6,11 +6,12 @@
 
       <ShipmentList
         v-if="!state.isCloseModal"
-        :modelsInclude="props.modelsInclude"
-        :byCustomer="props.byCustomer"
-        :showProductName="props.showProductName"
-        :showBuyerName="props.showBuyerName"
+        :models-include="props.modelsInclude"
+        :by-customer="props.byCustomer"
+        :show-product-name="props.showProductName"
+        :show-buyer-name="props.showBuyerName"
         :width="'100%'"
+        :show-tooltip="props.showTooltip"
         :musiltiselect="props.musiltiselect"
         @unmount_set="data => unmount('unmount_set', data)"
         @update_data="data => unmount('update_data', data)"
@@ -42,6 +43,7 @@ const props = withDefaults(defineProps<IModalShipmentsListProps>(), {
   byCustomer: () => [],
   showBuyerName: false,
   showProductName: false,
+  showTooltip: true,
   musiltiselect: false
 });
 

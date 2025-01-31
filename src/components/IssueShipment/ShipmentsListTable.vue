@@ -32,7 +32,7 @@
                 ) && state.getShipments
                   ? state.getShipments
                   : []"
-                :key="order.number_order"
+                :key="order.id"
                 class="tooltip"
                 @mouseleave="mouseLeave"
               >
@@ -42,8 +42,11 @@
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
                   >
                     <p
-                      class="checkbox_block"
-                      @click="e => toSetOrders(order, e.target)"
+                      :class="{
+                        checkbox_block: true,
+                        checkbox_block_select: isSelectShipment(order.id)
+                      }"
+                      @click="e => toSetOrders(order)"
                     ></p>
                   </div>
                 </td>
@@ -71,12 +74,13 @@
                 </td>
               </tr>
               <tr
-                v-for="work of props.byCustomer.includes(OrderTypeEnum.sclad) &&
-                state.getStockOrders
+                v-for="stockOrder of props.byCustomer.includes(
+                  OrderTypeEnum.sclad
+                ) && state.getStockOrders
                   ? state.getStockOrders
                   : []"
-                :key="work.id"
-                @click="openScladShipments(work)"
+                :key="stockOrder.id"
+                @click="openScladShipments(stockOrder)"
               >
                 <td>
                   <div
@@ -84,12 +88,15 @@
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
                   >
                     <p
-                      class="checkbox_block"
-                      @click.stop="e => toSetWorks(work, e.target)"
+                      :class="{
+                        checkbox_block: true,
+                        checkbox_block_select: isSelectStockOrder(stockOrder.id)
+                      }"
+                      @click.stop="e => toSetStockOrder(stockOrder)"
                     ></p>
                   </div>
                 </td>
-                <td class="td-row">{{ work.number_order }}</td>
+                <td class="td-row">{{ stockOrder.number_order }}</td>
                 <td class="td-row">{{ '-' }}</td>
                 <td class="td-row">{{ '-' }}</td>
               </tr>
@@ -99,7 +106,7 @@
       </div>
     </div>
     <td class="tooltiptext" v-if="state.miniData">
-      <MiniLoader v-if="!state.shipments_info" />
+      <MiniLoader v-if="!state.shipmentsInfo" />
       <table v-else>
         <thead>
           <tr>
@@ -109,22 +116,22 @@
         </thead>
         <tbody>
           <tr>
-            <td>{{ state.shipments_info?.product?.name || 'нет изделия' }}</td>
-            <td>{{ state.shipments_info?.buyer?.name || 'нет поставщика' }}</td>
+            <td>{{ state.shipmentsInfo?.product?.name || 'нет изделия' }}</td>
+            <td>{{ state.shipmentsInfo?.buyer?.name || 'нет поставщика' }}</td>
           </tr>
         </tbody>
       </table>
     </td>
     <ModalShipments
-      :key="state.key_modal_shipments"
-      v-if="state.ship_id"
-      :id_shipments="state.ship_id"
-      @unmount_shpment="unmount_shpment"
+      :key="state.keyModalShipments"
+      v-if="state.shipId && state.keyModalShipments"
+      :id_shipments="state.shipId && state.keyModalShipments"
+      @unmount_shpment="cleanSelectedShipments"
     />
     <ModalWorker
-      :select-stock-order-id="state.select_worker_id"
-      v-if="state.select_worker_id"
-      :key="state.key_worker"
+      :select-stock-order-id="state.stockOrderId"
+      v-if="state.stockOrderId && state.keyStockOrderModal"
+      :key="state.keyStockOrderModal"
     />
     <div
       class="container__out-btn-control"
@@ -141,7 +148,7 @@
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { random } from 'lodash';
-import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker';
@@ -159,6 +166,7 @@ const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
   showBuyerName: false,
   showProductName: false,
   musiltiselect: false,
+  showTooltip: true,
   width: '350px'
 });
 
@@ -172,53 +180,43 @@ const emit = defineEmits([
 
 const state = reactive({
   currentPageShipments: 1,
-  isScrolling: false,
   serchDataShipment: '',
   metalloworing: [],
   loader: false,
-  span_ship: null,
 
-  key_modal_shipments: random(1, 999),
-  ship_id: null,
+  keyModalShipments: null,
+  keyStockOrderModal: null,
 
-  varShipment: [],
+  shipmentsInfo: null,
   isShowShipments: true,
-  shipments_info: null,
+
   miniData: false,
 
-  select_worker_id: null,
-  key_worker: random(1, 999),
   getShipments: computed(() => shipmentsStore.getShipments),
   getStockOrders: computed(() => stockOrderStore.getStockOrders),
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
 
-  multiSelectShipments: []
+  multiSelectShipments: [],
+  multiSelectStockOrders: [],
+
+  stockOrderId: null,
+  shipId: null
 });
 const scrollRef = ref(null);
 
-const unmount_shpment = async () => {
-  state.loader = true;
-  state.currentPageShipments = 1;
-  state.serchDataShipment = '';
-  state.currentPageShipments = 1;
-  shipmentsStore.clearShipments();
-  stockOrderStore.clearStockOrders();
-  await fetchData();
-  state.loader = false;
-};
-
-const mouseLeave = () => {
+const mouseLeave = (): void => {
   state.miniData = false;
 };
 
-const sendEmitMultiselect = () =>
+const sendEmitMultiselect = (): void =>
   emit('unmountMultiselect', state.multiSelectShipments);
 
-const fetchData = async () => {
+const fetchData = async (): Promise<void> => {
   const attributes = [];
   if (props.showProductName) attributes.push('productName');
   if (props.showBuyerName) attributes.push('buyerName');
+
   await Promise.all([
     shipmentsStore.fetchAllShipmentsListPagination(
       {
@@ -237,30 +235,42 @@ const fetchData = async () => {
   ]);
 };
 
-const tooltipInfo = async order => {
+const tooltipInfo = async (order: any): Promise<void> => {
+  if (!props.showTooltip) return;
+
   state.miniData = true;
-  state.shipments_info = null;
+  state.shipmentsInfo = null;
   setTimeout(async () => {
-    if (!state.miniData) return false;
+    if (!state.miniData) return;
+
     const res = await shipmentsStore.fetchIncludesFolderSh({
       id: order.id,
       includes: ['product', 'buyer']
     });
-    if (res) state.shipments_info = res;
+    if (res) state.shipmentsInfo = res;
   }, 1000);
 };
 
-const openShipments = id => {
+const openShipments = (_id: number): void => {
   state.miniData = false;
-  state.ship_id = id;
-  state.key_modal_shipments = random(1, 999);
+  state.shipId = _id;
+  state.keyModalShipments = random(1, 999);
 };
 
-const toSetOrders = async (shipments, e) => {
+const isSelectShipment = (shipmentId: number): void =>
+  props.musiltiselect
+    ? state.multiSelectShipments.find(ship => ship.id === shipmentId)
+    : shipmentId === state.shipId;
+
+const isSelectStockOrder = (stockOrderId: number): void =>
+  props.musiltiselect
+    ? state.multiSelectStockOrders.find(item => item.id === stockOrderId)
+    : stockOrderId === state.stockOrderId;
+
+const toSetOrders = async (shipments: ModelShipments): Promise<void> => {
   state.miniData = false;
-  state.loader = true;
+
   if (props.musiltiselect) {
-    e.classList.toggle('checkbox_block_select');
     const findShipments = state.multiSelectShipments.find(
       ship => ship.id === shipments.id
     );
@@ -268,27 +278,36 @@ const toSetOrders = async (shipments, e) => {
       state.multiSelectShipments = state.multiSelectShipments.filter(
         ship => ship.id !== shipments.id
       );
+      return;
     }
   } else {
-    state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
+    if (state.shipId === shipments.id) {
+      state.shipId = null;
+
+      return;
+    }
+
+    state.shipId = shipments.id;
   }
 
+  state.loader = true;
   const res = await shipmentsStore.fetchAllIzdToShipments(shipments.id);
+  state.loader = false;
+
   res.cbed_ids = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
   res.detal_ids = res.detals.map(detal => detal?.id).filter(Boolean);
   res.product_id = res?.productId;
 
   if (props.musiltiselect) {
     state.multiSelectShipments.push(res);
-    state.loader = false;
     return;
   }
+
   emit('unmount_set', res);
   if (shipments.number_order) await keySearch(shipments.number_order, false);
-  state.loader = false;
 };
 
-const keySearch = async (str, filterByOrder = false) => {
+const keySearch = async (str: string, filterByOrder = false): Promise<void> => {
   state.loader = true;
   state.serchDataShipment = str;
   state.currentPageShipments = 1;
@@ -299,45 +318,88 @@ const keySearch = async (str, filterByOrder = false) => {
   state.loader = false;
 };
 
-const toSetWorks = (work, e) => {
-  state.span_ship = eSelectSpan(state.span_ship, e, 'checkbox_block_select');
-  work.cbed_ids = work.items.map(item => item?.cbed_id).filter(Boolean);
-  work.detal_ids = work.items.map(item => item?.detal_id).filter(Boolean);
-  work.product_ids = work.items.map(item => item?.product_id).filter(Boolean);
-  emit('unmount_set_work', work);
-};
+const toSetStockOrder = (stockOrder: any): void => {
+  if (props.musiltiselect) {
+    const findStockOrder = state.multiSelectStockOrders.find(
+      ship => ship.id === stockOrder.id
+    );
+    if (findStockOrder) {
+      state.multiSelectStockOrders = state.multiSelectStockOrders.filter(
+        ship => ship.id !== stockOrder.id
+      );
 
-const clearFilter = async () => {
-  state.loader = true;
-  if (state.span_ship) {
-    state.span_ship.classList.remove('checkbox_block_select');
-    state.span_ship = null;
+      return;
+    }
+  } else {
+    if (stockOrder.id === state.stockOrderId) {
+      state.stockOrderId = null;
+      return;
+    }
+
+    state.stockOrderId = stockOrder.id;
   }
 
+  stockOrder.cbed_ids = stockOrder.items
+    .map(item => item?.cbed_id)
+    .filter(Boolean);
+
+  stockOrder.detal_ids = stockOrder.items
+    .map(item => item?.detal_id)
+    .filter(Boolean);
+
+  stockOrder.product_ids = stockOrder.items
+    .map(item => item?.product_id)
+    .filter(Boolean);
+
+  if (props.musiltiselect) {
+    state.multiSelectStockOrders.push(stockOrder);
+    return;
+  }
+
+  emit('unmount_set_work', stockOrder);
+};
+
+const clearFilter = async (): Promise<void> => {
   shipmentsStore.clearShipments();
   stockOrderStore.clearStockOrders();
+
   state.serchDataShipment = '';
   state.currentPageShipments = 1;
+  state.keyModalShipments = null;
+  state.stockOrderId = null;
+  state.shipId = null;
+  state.multiSelectShipments = [];
+  state.multiSelectStockOrders = [];
+
+  state.keyModalShipments = null;
+  state.keyStockOrderModal = null;
+
+  state.loader = true;
   await fetchData();
-  emit('clear_sets');
   state.loader = false;
+
+  emit('clear_sets');
 };
 
-const openScladShipments = work => {
-  if (!work?.id) return false;
-  state.select_worker_id = work.id;
-  state.key_worker = random(1, 999);
+const cleanSelectedShipments = async (): Promise<void> => {
+  await clearFilter();
+  emit('update_data');
 };
 
-const paginationFetch = async () => {
+const openScladShipments = ({ id }): void => {
+  if (!id) return;
+  state.stockOrderId = id;
+  state.keyStockOrderModal = random(1, 999);
+};
+
+const paginationFetch = async (): Promise<void> => {
   state.loader = true;
   state.currentPageShipments++;
-  const res = await fetchData();
+  await fetchData();
   state.loader = false;
-  return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: any): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -351,7 +413,6 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
-  state.varShipment = state.getShipments;
   shipmentsStore.clearShipments();
   stockOrderStore.clearStockOrders();
   await fetchData();
