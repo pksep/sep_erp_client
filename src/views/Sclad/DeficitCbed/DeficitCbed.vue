@@ -347,7 +347,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
   ),
-  is_show_shipments: false
+  isShowShipments: false
 });
 
 const shipmentListRef = ref(null);

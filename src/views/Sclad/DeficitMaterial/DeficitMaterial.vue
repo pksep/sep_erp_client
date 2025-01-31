@@ -61,9 +61,9 @@
     <div style="margin-top: 20px; display: flex; gap: 10px">
       <button
         style="width: 162px; font-size: 11px"
-        @click="state.is_show_shipments = !state.is_show_shipments"
+        @click="state.isShowShipments = !state.isShowShipments"
       >
-        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
@@ -76,7 +76,7 @@
     <div style="width: max-content">
       <div class="scroll-table table_material">
         <ShipmentList
-          v-if="state.is_show_shipments && !state.loader"
+          v-if="state.isShowShipments && !state.loader"
           :modelsInclude="[IzdType.cbed, IzdType.detal, IzdType.product]"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
@@ -129,7 +129,7 @@ const state = reactive({
   loader: false,
 
   is_show_table_filter: true,
-  is_show_shipments: false
+  isShowShipments: false
 });
 
 const shipmentListRef = ref(null);

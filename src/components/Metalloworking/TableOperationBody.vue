@@ -37,9 +37,9 @@
     <div style="margin-top: 20px; display: flex; gap: 10px">
       <button
         style="width: 162px; font-size: 11px"
-        @click="state.is_show_shipments = !state.is_show_shipments"
+        @click="state.isShowShipments = !state.isShowShipments"
       >
-        {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
@@ -50,7 +50,7 @@
     </div>
     <div class="body_container">
       <ShipmentList
-        v-if="state.is_show_shipments"
+        v-if="state.isShowShipments"
         :width="'100%'"
         ref="shipmentListRef"
         :modelsInclude="[IzdType.detal]"
@@ -158,7 +158,7 @@ const state = reactive({
     usersStore.getUsers.map(user => user.login)
   ),
   selectedUsers: [],
-  is_show_shipments: false
+  isShowShipments: false
 });
 
 const selectObjectRef = ref(null);

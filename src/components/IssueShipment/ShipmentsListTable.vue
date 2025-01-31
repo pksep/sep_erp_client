@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state.is_show_shipments">
+  <div v-if="state.isShowShipments">
     <div class="main">
       <div class="main_container" :style="`width: ${props.width};`">
         <div ref="scrollRef" class="scroll_right shipment_container">
@@ -182,7 +182,7 @@ const state = reactive({
   ship_id: null,
 
   varShipment: [],
-  is_show_shipments: true,
+  isShowShipments: true,
   shipments_info: null,
   miniData: false,
 

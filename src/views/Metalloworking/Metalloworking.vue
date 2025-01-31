@@ -27,10 +27,9 @@
       <div style="margin-top: 20px; display: flex; gap: 10px">
         <button
           style="width: 162px; font-size: 11px"
-          @click="state.is_show_shipments = !state.is_show_shipments"
+          @click="state.isShowShipments = !state.isShowShipments"
         >
-          {{ state.is_show_shipments ? 'Скрыть' : 'Показать' }} Задачи на
-          отгрузку
+          {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
         </button>
         <button
           style="width: 162px; font-size: 11px"
@@ -42,7 +41,7 @@
       <div class="table_block_relative" @scroll="callPagination">
         <div class="filters">
           <ShipmentList
-            v-if="state.is_show_shipments"
+            v-if="state.isShowShipments"
             ref="shipmentListRef"
             :models-include="[IzdType.detal]"
             @unmount_set="toSetOrders"
@@ -532,7 +531,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
   ),
-  is_show_shipments: false
+  isShowShipments: false
 });
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);
