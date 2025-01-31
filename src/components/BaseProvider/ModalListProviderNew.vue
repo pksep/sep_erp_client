@@ -7,7 +7,7 @@
     <div class="modal-providers-content">
       <h3>Добавить поставщика</h3>
       <h4>База поставщиков</h4>
-      <TableProviderNew
+      <SelectProviderTable
         @select="selectProvider"
         :selected-providers="state.selectedProviders"
       />
@@ -56,7 +56,7 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import TableProviderNew from '@/components/BaseProvider/TableProviderNew.vue';
+import SelectProviderTable from '@/components/BaseProvider/SelectProviderTable.vue';
 import { ModelProviders } from '@sep-erp-server/zod-shared';
 
 type ModalListProviderNew = {

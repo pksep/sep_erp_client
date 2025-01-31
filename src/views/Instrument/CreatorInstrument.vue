@@ -178,9 +178,9 @@
     />
     <ModalBaseFiles
       v-if="state.modals.fileModal"
-      :key="state.modals.fileKey"
       :fileArrModal="state.obj.documents"
       @unmount="unmountFileModal"
+      @close="closeFileModal"
       :search="state.obj.designation"
     />
 
@@ -247,8 +247,7 @@ const state = reactive({
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
   modals: {
-    fileModal: false,
-    fileKey: random(1, 999)
+    fileModal: false
   },
   getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
@@ -271,6 +270,12 @@ const unmountFileModal = (res): void => {
         ? file.path
         : PATH_TO_FILE_CDN + file.path
     }));
+
+  closeFileModal();
+};
+
+const closeFileModal = () => {
+  state.modals.fileModal = false;
 };
 
 const unselectProvider = (id: number) => {
@@ -364,7 +369,6 @@ const save = async (): Promise<void> => {
 
 const addFileModal = (): void => {
   state.modals.fileModal = true;
-  state.modals.fileKey = random(1, 999);
 };
 
 const changeSlide = (id: number): void => {

@@ -1,7 +1,7 @@
 <template>
   <div class="scroll-table" @scroll="callPagination">
     <div class="table-yui-kit__border table-yui-kit-with-scroll">
-      <table ref="tableRef" class="table-yui-kit">
+      <table class="table-yui-kit">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="181">ИНН</th>
@@ -24,11 +24,10 @@
 
         <tbody
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-          ref="tbodyRef"
           @scroll="e => nextTick(() => callPagination(e))"
         >
           <tr
-            v-for="provider in state.allProvider"
+            v-for="provider in filteredProviders"
             :key="provider.id"
             class="table-yui-kit__tr"
           >
@@ -41,9 +40,7 @@
             <td class="table-yui-kit__td center" width="52">
               <YCheckbox
                 size="small"
-                @update:modelValue="
-                  checked => selectProvider(provider, checked)
-                "
+                @update:modelValue="checked => checkProvider(provider, checked)"
                 :modelValue="isChecked(provider.id)"
               />
             </td>
@@ -52,6 +49,18 @@
         </tbody>
       </table>
     </div>
+
+    <YButton
+      size="small"
+      class="add_button"
+      @click="setSelected"
+      :disabled="!state.checkedProviders.length"
+    >
+      <template v-slot:left-icon>
+        <YIcon width="16" height="16" name="plus" />
+      </template>
+      Добавить
+    </YButton>
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -81,39 +90,35 @@ const state = reactive({
   materialProvidersFromProps: [],
   allProvider: computed(() => providerStore.allProvider),
   allProviderCount: computed(() => providerStore.allProviderCount),
+  checkedProviders: [],
   selectedProviders: []
 });
 
-const isChecked = (id: number) =>
-  state.selectedProviders.some(p => p.id === id);
-
-watch(
-  () => props.materialProviders,
-  async newValue => {
-    state.materialProvidersFromProps = newValue;
-    state.loader = true;
-    providerStore.clearAllProvider();
-    state.currentPage = 1;
-    state.searchString = '';
-    await updateData();
-    state.loader = false;
-  }
+const filteredProviders = computed(() =>
+  state.allProvider.filter(
+    p => !state.selectedProviders.some(s => s.id === p.id)
+  )
 );
 
-watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
-  keySearch('');
-});
+const isChecked = (id: number) => state.checkedProviders.some(p => p.id === id);
 
-const selectProvider = (provider: ModelProviders, checked: boolean) => {
+const checkProvider = (provider: ModelProviders, checked: boolean) => {
   if (checked) {
-    state.selectedProviders = [...state.selectedProviders, provider];
+    state.checkedProviders = [...state.checkedProviders, provider];
   } else {
-    state.selectedProviders = [
-      ...state.selectedProviders.filter(p => p.id !== provider.id)
+    state.checkedProviders = [
+      ...state.checkedProviders.filter(p => p.id !== provider.id)
     ];
   }
+};
 
+const setSelected = () => {
+  state.selectedProviders = [
+    ...state.selectedProviders,
+    ...state.checkedProviders
+  ];
   emit('select', state.selectedProviders);
+  state.checkedProviders = [];
 };
 
 const keySearch = async (key: string): Promise<void> => {
@@ -157,6 +162,23 @@ const callPagination = event => {
 };
 
 watch(
+  () => props.materialProviders,
+  async newValue => {
+    state.materialProvidersFromProps = newValue;
+    state.loader = true;
+    providerStore.clearAllProvider();
+    state.currentPage = 1;
+    state.searchString = '';
+    await updateData();
+    state.loader = false;
+  }
+);
+
+watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
+  keySearch('');
+});
+
+watch(
   () => props.selectedProviders,
   () => {
     state.selectedProviders = props.selectedProviders;
@@ -185,13 +207,26 @@ onMounted(async () => {
   width: auto;
 }
 
+table.table-yui-kit {
+  border-radius: 15px;
+}
+
 table.table-yui-kit tr.table-yui-kit__tr {
   cursor: default;
 }
 
-table.table-yui-kit td.table-yui-kit__td {
+table.table-yui-kit thead.table-yui-kit__thead {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
   padding: 10px 8px;
+  height: 100%;
 }
 
 .center {
@@ -208,5 +243,17 @@ table.table-yui-kit td.table-yui-kit__td {
 :deep(.checkbox-yui-kit_small) {
   margin: 0;
   padding: 0;
+}
+
+:deep(
+    table.table-yui-kit tr.table-yui-kit__tr:hover,
+    table.table-yui-kit tr.table-yui-kit__tr.active
+  ) {
+  background-color: transparent;
+}
+
+.add_button {
+  margin-top: 10px;
+  margin-left: auto;
 }
 </style>
