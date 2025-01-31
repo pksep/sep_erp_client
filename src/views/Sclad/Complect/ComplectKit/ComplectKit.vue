@@ -33,9 +33,23 @@
         </div>
       </div>
     </div>
-
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
       <ShipmentList
+        v-if="state.isShowShipments"
         ref="shipmentListRef"
         :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
@@ -44,7 +58,7 @@
         @clear_sets="clearAssembleFilters"
       />
 
-      <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
+      <div class="table-scroll table-scroll__listener">
         <table>
           <thead>
             <tr class="fixed_table_85">
@@ -240,7 +254,7 @@
     <div class="container__out-btn-control">
       <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
         <button class="btn-small" v-if="routerAssemblyId()">
-          <router-link to="/complect_kit/0"> Показать все наборы </router-link>
+          <router-link to="/complect_kit/0"> Показать все наборы</router-link>
         </button>
         <button class="btn-small btn-del" @click="uncomplect">
           Разкомплектовать
@@ -395,8 +409,11 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.sort_kit_count,
@@ -703,6 +720,12 @@ const clearAllKomplect = async () => {
   state.loader = false;
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllKomplect();
+  await clearAssembleFilters();
+};
+
 onMounted(async () => {
   state.loader = true;
 
@@ -735,6 +758,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .fixed_table_85-1,
 .fixed_table_85-2,
 .fixed_table_85 {
@@ -763,33 +789,41 @@ onBeforeUnmount(() => {
 .btn-control input {
   width: 50px;
 }
+
 .btn-control {
   align-items: center;
 }
+
 .block {
   display: flex;
   align-items: center;
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 #operation > p {
   font-size: small;
   font-weight: bold;
   margin: 0;
 }
+
 .filter-resp-body {
   display: flex;
   flex-direction: column;
 }
+
 .filter-resp-body span {
   padding-left: 20px;
 }
+
 .filter-resp {
   display: flex;
   align-items: center;
 }
+
 .filter-resp > img {
   margin-left: 5px;
 }

@@ -971,7 +971,7 @@ defineExpose({
 <style scoped>
 .scroll-table {
   user-select: none;
-  width: 120vh;
+  width: 100%;
   max-height: 95vh;
   overflow: scroll !important;
 }

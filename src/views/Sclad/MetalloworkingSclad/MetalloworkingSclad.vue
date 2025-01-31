@@ -4,32 +4,40 @@
 
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
-
-    <div class="table_block">
-      <div class="filters">
-        <div class="filter-resp">
-          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
-          <img
-            src="@/assets/img/link.jpg"
-            @click="selectUser()"
-            class="link_img"
-            atl="Показать"
-          />
-        </div>
-        <ShipmentList
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.detal]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersMetal"
-          @update_data="clearAllMetallworking"
-        />
-      </div>
-
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        style="margin-left: 5px"
+    <div class="filter-resp">
+      <strong>Фильтрация по сборщикам:</strong>
+      <img
+        src="@/assets/img/link.jpg"
+        @click="selectUser()"
+        class="link_img"
+        atl="Показать"
+      />
+    </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
       >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+    <div class="table_block">
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.detal]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersMetal"
+        @update_data="clearAllMetallworking"
+      />
+
+      <div class="scroll-table" @scroll="callPagination">
         <table id="tablebody">
           <tbody class="fixed_table_85">
             <tr>
@@ -486,7 +494,8 @@ const state = reactive({
       'stockOrderMetalworking',
       true
     )
-  )
+  ),
+  isShowShipments: false
 });
 const { showOrHiddenTh, thToggleShow } = usePrintTable(state.hide_ths_print);
 const unmount_operation_path_metal = async metall => {
@@ -524,7 +533,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
@@ -587,21 +596,24 @@ const moreMinNull = num => {
 const keySearch = async str => {
   state.responsibleUserId = null;
   state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
+
   if (state.detalIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   if (state.parentData.parentType) {
     selectObjectRef.value.clear();
   }
+
+  metalWorkingStore.clearAllMetallworkingData();
+  state.detalIds = [];
+  clearPaginationData();
+  state.searchString = str;
   state.parentData = {
     parentType: null,
     parentId: null
   };
-  state.detalIds = [];
-  clearPaginationData();
-  state.searchString = str;
+
   await updateData();
   state.loader = false;
 };
@@ -738,10 +750,12 @@ const clearAllMetallworking = async (data?) => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getMetaloworkings.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const callPagination = event => {
@@ -755,6 +769,12 @@ const callPagination = event => {
     el: document
   });
 };
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
+};
+
 onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
@@ -764,13 +784,9 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 .table_block {
   display: flex;
+  gap: 5px;
 }
 #operation > p {
   font-size: small;

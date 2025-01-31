@@ -34,19 +34,32 @@
       :is-show-detal="false"
     />
 
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="body_container">
-      <div class="shipments_block">
-        <ShipmentList
-          :width="'100%'"
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.detal]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersMetal"
-          @update_data="clearMetallworkingHandle"
-        />
-      </div>
+      <ShipmentList
+        v-if="state.isShowShipments"
+        :width="'100%'"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.detal]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersMetal"
+        @update_data="clearMetallworkingHandle"
+      />
 
-      <div :style="{ flex: '66%' }">
+      <div>
         <TableOperation
           :starting_print="state.starting_print"
           :parentData="state.parentData"
@@ -144,7 +157,8 @@ const state = reactive({
   getUsersForMultiselect: computed(() =>
     usersStore.getUsers.map(user => user.login)
   ),
-  selectedUsers: []
+  selectedUsers: [],
+  isShowShipments: false
 });
 
 const selectObjectRef = ref(null);
@@ -163,7 +177,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
     parentId: obj.id
@@ -281,20 +295,16 @@ const uploadToExcel = () => {
     wbout;
   window.location.href = mediaType;
 };
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearMetallworkingHandle();
+};
 </script>
 
 <style scoped>
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 90vh !important;
-  overflow-y: scroll;
-}
 th {
   word-break: break-all;
-}
-.params_td {
-  padding: 0px;
 }
 .header_block > p {
   margin: 5px;
