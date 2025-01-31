@@ -10,9 +10,7 @@
       data-testid="ModalListBuyer-destroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalListBuyer-hiddens">
-        <h3 data-testid="ModalListBuyer-add-BuyerTitle">
-          Добавить покупателя
-        </h3>
+        <h3 data-testid="ModalListBuyer-add-BuyerTitle">Добавить покупателя</h3>
         <h4 data-testid="ModalListBuyer-base-BuyersTitle">База Покупателей</h4>
         <TableBuyer
           @unmount="setBuyer"

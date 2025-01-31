@@ -20,9 +20,10 @@
           </h3>
           <div class="block" data-testid="ModalDetail-block">
             <p data-testid="ModalDetail-Paragraph-Name">
-              <strong class="title_span"
+              <strong
+                class="title_span"
                 data-testid="ModalDetail-TitleSpan-Name"
-                  >Наименование: </strong
+                >Наименование: </strong
               ><span
                 npo-copy
                 npo-copy-content
@@ -33,7 +34,8 @@
             <p data-testid="ModalDetail-Paragraph-Designation">
               <strong
                 data-testid="ModalDetail-Title-Designation"
-                  class="title_span">Обозначение: </strong
+                class="title_span"
+                >Обозначение: </strong
               ><span
                 npo-copy-content
                 npo-copy
@@ -75,17 +77,13 @@
                 Характеристики
               </h3>
               <p data-testid="ModalDetail-p-Mass">
-                <span
-data-testid="ModalDetail-Mass-Title"
-                    >Масса(кг):</span>
+                <span data-testid="ModalDetail-Mass-Title">Масса(кг):</span>
                 <span class="bold" data-testid="ModalDetail-span-Mass">{{
                   state.getOneSelectDetal.characteristic[0].znach
                 }}</span>
               </p>
               <p data-testid="ModalDetail-Paragraph-Material">
-                <span
-data-testid="ModalDetail-Material-Title"
-                    >Материал:</span>
+                <span data-testid="ModalDetail-Material-Title">Материал:</span>
                 <span
                   class="bold"
                   npo-copy
@@ -94,26 +92,26 @@ data-testid="ModalDetail-Material-Title"
                 >
               </p>
               <p data-testid="ModalDetail-Paragraph-BlankMass">
-                <span
-                data-testid="ModalDetail-Mass-Title"
-                    >Масса заготовки(кг):</span>
+                <span data-testid="ModalDetail-Mass-Title"
+                  >Масса заготовки(кг):</span
+                >
                 <span class="bold" data-testid="ModalDetail-span-BlankMass">{{
                   state.getCharacteristics.mass
                 }}</span>
               </p>
               <p data-testid="ModalDetail-Paragraph-BlankCharacteristics">
-                <span
-                data-testid="ModalDetail-Characterestic-Title"
-                    >Характеристики заготовки:</span>
+                <span data-testid="ModalDetail-Characterestic-Title"
+                  >Характеристики заготовки:</span
+                >
                 <TableZag
                   :characteristics="state.getCharacteristics"
                   data-testid="ModalDetail-TableZag"
                 />
               </p>
               <p data-testid="ModalDetail-Paragraph-ManufacturingTimeNorm">
-                <span
-                data-testid="ModalDetail-ManufacturingTimeNorm-Title"
-                    >Норма времени изготовления общая(н.ч.):</span>
+                <span data-testid="ModalDetail-ManufacturingTimeNorm-Title"
+                  >Норма времени изготовления общая(н.ч.):</span
+                >
                 <span
                   class="bold"
                   data-testid="ModalDetail-span-ManufacturingTimeNorm"

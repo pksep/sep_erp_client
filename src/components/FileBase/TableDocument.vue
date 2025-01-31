@@ -30,7 +30,7 @@
             </td>
             <td
               :style="doc.ava ? 'background: orange;' : ''"
-                    :data-testid="`TableDocument-TableData-FileName-${doc.id}`"
+              :data-testid="`TableDocument-TableData-FileName-${doc.id}`"
             >
               {{ doc.name }}
             </td>

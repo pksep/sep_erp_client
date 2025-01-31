@@ -24,7 +24,10 @@
             data-testid="ModalProduct-InfoBlock"
           >
             <p data-testid="ModalProduct-ProductName">
-              <strong data-testid="ModalProduct-ProductName-Title" class="title_span">Наименование: </strong
+              <strong
+                data-testid="ModalProduct-ProductName-Title"
+                class="title_span"
+                >Наименование: </strong
               ><span
                 npo-copy
                 npo-copy-content
@@ -35,7 +38,8 @@
             <p data-testid="ModalProduct-Article">
               <strong
                 data-testid="ModalProduct-ProductName-Title"
-                  class="title_span">Артикул: </strong
+                class="title_span"
+                >Артикул: </strong
               ><span
                 npo-copy
                 npo-copy-content
