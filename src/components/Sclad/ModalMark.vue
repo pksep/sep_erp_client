@@ -305,10 +305,12 @@ const state = reactive({
 });
 
 const changeMarkKol = event => {
-  const number = Number(event.target.value);
+  const trimDecimal = event.target.value.replace(/\.\d*$/, '');
+  const number = Number(trimDecimal);
 
   if (number > state.quantityShipped && number <= state.objMaxDet) {
     state.actualKol = number;
+    event.target.value = trimDecimal;
   } else {
     showMessage(
       '',
