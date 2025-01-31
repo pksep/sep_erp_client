@@ -572,16 +572,15 @@ onBeforeMount(async () => {
         background: var(--white);
 
         td {
-
-          &.small-padding{
+          &.small-padding {
             padding: 8px;
           }
 
-          &.extra-small-padding{
+          &.extra-small-padding {
             padding: 3.9px;
           }
 
-          & > div{
+          & > div {
             display: flex;
             justify-content: center;
             align-items: center;

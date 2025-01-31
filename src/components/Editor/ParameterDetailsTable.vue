@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
@@ -42,11 +42,14 @@ const props = defineProps<ICharacteristicTableProps>();
 const model = defineModel();
 
 const defaultParametrs = [
-  { name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)', ez: 'ч', znach: 0 },
+  {
+    name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
+    ez: 'ч',
+    znach: 0
+  },
   { name: 'Норма времени вспомогательная', ez: 'ч', znach: 0 },
   { name: 'Норма времени на сборку', ez: 'ч', znach: 0 }
-]
-
+];
 
 const state = reactive({
   characteristic: model.value || defaultParametrs,
@@ -77,7 +80,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  &.left{
+  &.left {
     text-align: left;
   }
 

@@ -177,7 +177,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
   ActionObjectTypes,
-  isThisExclusionDesignation, IzdType,
+  isThisExclusionDesignation,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
@@ -542,8 +542,6 @@ onMounted(async () => {
     padding-bottom: 10vh;
   }
 }
-
-
 
 .editor__specification-headings {
   margin: 0;
