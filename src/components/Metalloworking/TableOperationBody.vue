@@ -392,9 +392,15 @@ th {
 .select-responsible {
   width: 200px;
 }
+
 .fixed_table_85 {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+.flex {
+  display: flex;
+  flex: 1 1 66%;
 }
 </style>
