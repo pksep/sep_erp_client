@@ -131,7 +131,7 @@
                     <td class="center" @click="openShipments(item.id)">
                       {{ getBuyer(item?.buyerId) }}
                     </td>
-                    <td class="center">{{ item.kolvoIzd }}</td>
+                    <td class="center">{{ item.countPerShipment }}</td>
                     <td class="center">
                       <div
                         class="center_block checkbox_parent"
@@ -1085,7 +1085,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
 watch(
@@ -1389,24 +1389,8 @@ const initFetch = async () => {
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
 
-  const shipments = state.ass.shipments;
+  state.shipmentsList = state.ass.assembleShipments;
 
-  if (shipments) {
-    try {
-      for (const item of shipments) {
-        if (state.ass.type_izd === ActionObjectTypes.cbed)
-          item.kol = ReturnCountIzdType(
-            item,
-            state.ass.cbed,
-            ActionObjectTypes.cbed
-          );
-
-        state.shipmentsList.push(item);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  }
   state.cbed = state.ass.cbeds;
   state.detal = state.ass.detal;
   state.materialPok = state.ass.materialPok;
