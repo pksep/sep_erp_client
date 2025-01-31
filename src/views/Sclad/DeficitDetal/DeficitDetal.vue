@@ -24,16 +24,30 @@
           </select>
         </div>
       </div>
+      <div style="margin-top: 20px; display: flex; gap: 10px">
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="state.isShowShipments = !state.isShowShipments"
+        >
+          {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+        </button>
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="cleanSelectedShipments"
+        >
+          Сбросить все фильтры
+        </button>
+      </div>
       <div class="table_block">
-        <div style="width: auto">
-          <ShipmentList
-            :modelsInclude="[IzdType.detal]"
-            @unmount_set="toSetOrders"
-            @update_data="clearAllDetal"
-            @unmount_set_work="toSetOrdersMetal"
-          />
-        </div>
-        <div class="scroll-table" style="margin-left: 4px">
+        <ShipmentList
+          v-if="state.isShowShipments"
+          ref="shipmentListRef"
+          :modelsInclude="[IzdType.detal]"
+          @unmount_set="toSetOrders"
+          @update_data="clearAllDetal"
+          @unmount_set_work="toSetOrdersMetal"
+        />
+        <div class="scroll-table" @scroll="callPagination">
           <table id="defdet_table">
             <tbody class="fixed_table">
               <tr>
@@ -313,7 +327,14 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  watch,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  ref
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import {
@@ -378,8 +399,11 @@ const state = reactive({
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
-  )
+  ),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.selectEnumStatus,
@@ -572,6 +596,32 @@ const clearAllDetal = async () => {
   state.loader = false;
 };
 
+const paginationFetch = async () => {
+  if (state.allDetal.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.allDetalCount,
+    allFilesLength: state.allDetal.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllDetal();
+};
+
 onBeforeMount(async () => {
   state.loader = true;
   detalStore.clearDetal();
@@ -588,14 +638,17 @@ onBeforeUnmount(() => {
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
 
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 th {
   font-size: 11px;
 }

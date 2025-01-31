@@ -25,16 +25,30 @@
         </div>
       </div>
     </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
-      <div style="width: auto">
-        <ShipmentList
-          :modelsInclude="[IzdType.product]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersAss"
-          @update_data="clearAllProducts"
-        />
-      </div>
-      <div class="scroll-table" style="margin-left: 4px">
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.product]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersAss"
+        @update_data="clearAllProducts"
+      />
+      <div class="scroll-table" @scroll="callPagination">
         <table id="defizd_table">
           <thead class="fixed_table_85">
             <tr>
@@ -267,7 +281,8 @@ import {
   computed,
   onBeforeMount,
   onBeforeUnmount,
-  nextTick
+  nextTick,
+  ref
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
@@ -330,8 +345,11 @@ const state = reactive({
       'deficitProduction',
       true
     )
-  )
+  ),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.selectEnumStatus,
@@ -494,6 +512,32 @@ const clearAllProducts = async () => {
   state.loader = false;
 };
 
+const paginationFetch = async () => {
+  if (state.allProduct.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = async event => {
+  await handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.allProductsCount,
+    allFilesLength: state.allProduct.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllProducts();
+};
+
 onBeforeMount(async () => {
   state.loader = true;
   productStore.clearProduct();
@@ -509,6 +553,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
 .block {
   padding: 5px;

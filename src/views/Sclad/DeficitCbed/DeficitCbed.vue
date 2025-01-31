@@ -278,7 +278,14 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  watch,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  ref
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
@@ -339,8 +346,11 @@ const state = reactive({
   allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-  )
+  ),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.selectEnumStatus,
@@ -510,6 +520,32 @@ const clearAllCbed = async () => {
   state.loader = false;
 };
 
+const paginationFetch = async () => {
+  if (state.allCbed.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
+  }
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.totalCbedCount,
+    allFilesLength: state.allCbed.length,
+    state: state,
+    scrollElement: '.scroll-table',
+    el: document
+  });
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllCbed();
+};
+
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.clearAllCbed();
@@ -525,17 +561,22 @@ onBeforeUnmount(() => {
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
+
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 .header_block {
   display: flex;
   align-items: center;
 }
+
 th {
   font-size: 11px;
 }
