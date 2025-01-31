@@ -130,7 +130,14 @@
           <p>
             <span style="font-weight: bold">Брак: </span>
             <span style="font-weight: bold">
-              <input type="checkbox" v-model="state.brak" />
+              <input
+                type="checkbox"
+                v-model="state.brak"
+                :disabled="
+                  state.objKolvoCreateInOperation + state.actualKol >
+                    state.objMaxDet && state?.currentMark?.brak
+                "
+              />
             </span>
           </p>
           <p>
@@ -365,7 +372,6 @@ const save = async () => {
 
 const fethUpdate = async () => {
   if (!props.markId) return showMessage('', 'Произошла ошибка', 'e');
-
   state.loader = true;
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
