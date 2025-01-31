@@ -512,27 +512,6 @@ const clearAllProducts = async () => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
-  if (state.allProduct.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = async event => {
-  await handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allProductsCount,
-    allFilesLength: state.allProduct.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-};
-
 const cleanSelectedShipments = async (): Promise<void> => {
   await shipmentListRef.value?.clearFilter();
   await clearAllProducts();
