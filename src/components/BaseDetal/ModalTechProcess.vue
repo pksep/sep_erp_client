@@ -85,10 +85,26 @@
           </tbody>
         </table>
       </div>
-      <YButton @click="openCreateInformation" size="small">
-        <YIcon width="16" height="16" name="plus" />
-        Добавить операцию
-      </YButton>
+      <div class="modal-tech-process__table-btns">
+        <YButton @click="openCreateInformation" size="small">
+          <template #left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Добавить операцию
+        </YButton>
+        <YButton disabled size="small">
+          <template #left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton disabled size="small">
+          <template #left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
+      </div>
     </section>
 
     <section class="modal-tech-process__documents">
@@ -141,7 +157,7 @@
         <template #left-icon>
           <YIcon width="16" height="16" name="printer" />
         </template>
-        Печать
+        <span> Печать </span>
       </YButton>
       <YButton v-if="state.hasAcess" @click="saveTechProcess">
         Сохранить
@@ -431,7 +447,7 @@ td.table-yui-kit__td:not(.table-yui-kit__td-center) {
 
 th.table-yui-kit__th {
   font-size: 14px;
-  padding: 19px 15px !important;
+  padding: 15.5px 15px !important;
 }
 
 .modal-tech-process {
@@ -477,6 +493,7 @@ th.table-yui-kit__th {
 .modal-tech-process__section-btns {
   --shadow2: 0px 0px 22px 0px #00000012;
   display: grid;
+  border: none;
   place-content: center;
   grid-auto-flow: column;
   background: var(--white);
@@ -495,6 +512,7 @@ th.table-yui-kit__th {
 
 .modal-tech-process__documents-dnd {
   height: 64px;
+  margin-top: 5px;
 }
 
 .modal-tech-process__documents-media {
@@ -510,5 +528,12 @@ th.table-yui-kit__th {
   display: grid;
   gap: 10px;
   justify-items: end;
+}
+
+.modal-tech-process__table-btns {
+  display: inline-grid;
+  grid-auto-flow: column;
+  font-size: 14px;
+  gap: 10px;
 }
 </style>
