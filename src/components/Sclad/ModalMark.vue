@@ -130,7 +130,14 @@
           <p>
             <span style="font-weight: bold">Брак: </span>
             <span style="font-weight: bold">
-              <input type="checkbox" v-model="state.brak" />
+              <input
+                type="checkbox"
+                v-model="state.brak"
+                :disabled="
+                  state.objKolvoCreateInOperation + state.actualKol >
+                    state.objMaxDet && state?.currentMark?.brak
+                "
+              />
             </span>
           </p>
           <p>
@@ -298,10 +305,12 @@ const state = reactive({
 });
 
 const changeMarkKol = event => {
-  const number = Number(event.target.value);
+  const trimDecimal = event.target.value.replace(/\.\d*$/, '');
+  const number = Number(trimDecimal);
 
   if (number > state.quantityShipped && number <= state.objMaxDet) {
     state.actualKol = number;
+    event.target.value = trimDecimal;
   } else {
     showMessage(
       '',
@@ -365,7 +374,6 @@ const save = async () => {
 
 const fethUpdate = async () => {
   if (!props.markId) return showMessage('', 'Произошла ошибка', 'e');
-
   state.loader = true;
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
