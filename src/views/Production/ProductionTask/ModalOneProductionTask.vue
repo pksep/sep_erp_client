@@ -113,32 +113,20 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 50%;
+  width: 90%;
 }
 .left-block-modal {
-  width: 50%;
+  width: 10%;
   animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
 }
 @keyframes width {
   from {
     width: 1vw;
   }
   to {
-    width: 50%;
+    width: 90%;
   }
 }
 @keyframes width-right {
@@ -146,7 +134,7 @@ onMounted(async () => {
     width: 0vw;
   }
   to {
-    width: 50%;
+    width: 10%;
   }
 }
 @keyframes hidden-content {
@@ -165,7 +153,7 @@ onMounted(async () => {
 }
 @keyframes width-replace {
   from {
-    width: 50%;
+    width: 90%;
   }
   to {
     width: 00vw;
@@ -173,7 +161,7 @@ onMounted(async () => {
 }
 @keyframes width-right-replace {
   from {
-    width: 5040%;
+    width: 10%;
   }
   to {
     width: 0vw;

@@ -11,42 +11,46 @@
       <p>Операции:</p>
       <table class="operation-table">
         <thead>
-          <tr>
+          <tr class="th_black">
             <th>№</th>
             <th>Наименование</th>
-            <th>Кол-во</th>
-            <th>Дата выполнения</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(operation, inx) of state.operations" :key="inx">
             <td class="center">{{ inx + 1 }}</td>
             <td class="center">{{ operation.full_name }}</td>
-            <td class="center">{{ operation.count }}</td>
-            <td class="center"></td>
           </tr>
         </tbody>
       </table>
 
       <table>
-        <thead class="fixed_table">
+        <thead>
+          <tr class="th_black">
+            <th rowspan="2">№</th>
+            <th rowspan="2">Тип сущности</th>
+            <th rowspan="2">Обозначение</th>
+            <th rowspan="2">Наименование</th>
+            <th rowspan="2">Дата план. отгрузки</th>
+            <th rowspan="2">Кол-во Заказанное по ПЗ</th>
+            <th rowspan="2">Осталось сделать</th>
+            <th rowspan="2">Время на изготовление мин./ч.</th>
+            <th rowspan="2">Предыдущая операция</th>
+            <th rowspan="2">Текущая операция</th>
+            <th rowspan="2">Следующая операция</th>
+            <th colspan="4">Отметки о выполнении</th>
+          </tr>
           <tr>
-            <th>№</th>
-            <th>Деталь/Сб/Изд</th>
-            <th>Обозначение</th>
-            <th>Наименование</th>
-            <th>Дата план. отгрузки</th>
-            <th>Кол-во</th>
-            <th>Время на изготовление мин./ч.</th>
-            <th>Предыдущая операция</th>
-            <th>Текущая операция</th>
-            <th>Следующая операция</th>
             <th>Добавить отметку</th>
+            <th>Дата исполнения</th>
+            <th>Время выполнения</th>
+            <th>Кол-во</th>
           </tr>
         </thead>
         <tbody v-for="(item, inx) of state.getPlanSelected" :key="inx">
           <tr>
             <td :rowspan="getRowspan(item)" class="center">{{ inx + 1 }}</td>
+            <!-- № -->
             <td
               :rowspan="getRowspan(item)"
               class="center"
@@ -64,30 +68,43 @@
             <td :rowspan="getRowspan(item)" class="center" v-if="item?.cbed_id">
               СБ.
             </td>
+            <!-- Тип сущности -->
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.entity?.designation }}
             </td>
+            <!-- Обозначение -->
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.entity?.name }}
             </td>
+            <!-- Наименование -->
             <td :rowspan="getRowspan(item)" class="center">
               {{ returnFirstDate(item.entity) }}
             </td>
+            <!-- Дата план. отгрузки -->
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.myQuantity }}
             </td>
+            <!-- Кол-во Заказанное по ПЗ -->
+            <td :rowspan="getRowspan(item)" class="center">
+              {{ item.myQuantity }}
+            </td>
+            <!-- Осталось сделать -->
             <td :rowspan="getRowspan(item)" class="center"></td>
+            <!-- Время на изготовление мин./ч. -->
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.userOperations.before?.full_name || '-' }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
-              {{ item.userOperations.after?.full_name || '-' }}
-            </td>
+            <!-- Предыдущая операция -->
             <td :rowspan="getRowspan(item)" class="center">
               {{ item.userOperations.current?.full_name }}
             </td>
+            <!-- Текущая операция -->
+            <td :rowspan="getRowspan(item)" class="center">
+              {{ item.userOperations.after?.full_name || '-' }}
+            </td>
+            <!-- Следующая операция -->
 
-            <td class="center">
+            <td class="center" :rowspan="getRowspan(item)">
               <img
                 src="@/assets/img/link.jpg"
                 @click="addNewMark(item)"
@@ -95,14 +112,15 @@
                 atl="Создать новую отметку"
               />
             </td>
+            <!-- Добавить отметку -->
           </tr>
           <tr
             v-for="emPosition of employePositions(item) || []"
-            :key="emPosition"
+            :key="emPosition.id"
           >
-            <td class="center">{{ emPosition.quantity }}</td>
+            <td class="center">{{ emPosition.executionDate }}</td>
             <td class="center">{{ emPosition.executionTime }}</td>
-            <td class="center">{{ emPosition.description }}</td>
+            <td class="center">{{ emPosition.quantity }}</td>
           </tr>
         </tbody>
       </table>
@@ -114,10 +132,19 @@
     </div>
 
     <ModalMark
-      v-if="state.markModalKey && state.markParametrs"
+      v-if="state.markModalKey && state.selectOperation"
       :key="state.markModalKey"
+      :max-by-complect="null"
+      :operation-id="state.selectOperation?.id"
+      :id="state.selectProductionOperation?.id"
+      :t-operation-id="state.selectOperation?.tOperationId"
+      :production-taks-id="state.task.id"
+      :type-izd="
+        state.task?.working_type === 'ass'
+          ? ProductionOperationType.assembly
+          : ProductionOperationType.metalworking
+      "
       @unmount="unmountMarksCreate"
-      :parametrs="state.markParametrs"
     />
   </div>
   <Loader v-else />
@@ -131,7 +158,11 @@ import { showMessage } from '@/utils';
 import print from 'print-js';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { uniqueId } from 'lodash';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { getEmployePosition } from '../methods/index';
+import {
+  dateToFormat,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 const router = useRouter();
@@ -141,36 +172,40 @@ const state = reactive({
   loader: true,
   task: null,
   operations: [],
-  getPlanSelected: computed(() =>
-    productionTaskStore.getPlanSelected.map(el => {
-      el.isChange = false;
-      el.newMarkExecutions = {
-        quantity: '',
-        executionTime: '',
-        description: null
-      };
-      return el;
-    })
-  ),
+  getPlanSelected: computed(() => productionTaskStore.getPlanSelected),
+
   markModalKey: null,
-  markParametrs: null
+  selectOperation: null,
+  selectProductionOperation: null
 });
 
-const unmountMarksCreate = data => {
-  console.log('unmountMarksCreate: ', data);
+const unmountMarksCreate = (newMark: any): void => {
+  if (!newMark) return;
+  console.log('unmountMarksCreate: ', newMark);
+  console.log('task', state.task);
+  console.log('selectProductionOperation', state.selectProductionOperation);
+
+  const findEmployePosition = getEmployePosition(
+    newMark.oper_id,
+    Number(route.params.userId),
+    state.task
+  );
+  if (!findEmployePosition) return;
+  console.log('findEmployePosition: ', findEmployePosition);
 };
 
-const returnFirstDate = entity => {
+const returnFirstDate = (entity: any): string => {
   const { shipments } = entity;
 
   return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
 };
-const getDateProuctionTask = () =>
+
+const getDateProuctionTask = (): string =>
   state.task?.createdAt
     ? new Date(state.task.createdAt).toLocaleDateString('ru-RU')
     : new Date().toLocaleDateString('ru-RU');
 
-const printPage = () => {
+const printPage = (): void => {
   print({
     printable: 'print-content',
     type: 'html',
@@ -180,7 +215,7 @@ const printPage = () => {
   });
 };
 
-const getRowspan = item => employePositions(item).length + 1;
+const getRowspan = (item: any): number => employePositions(item).length + 1;
 
 /**
  * Получаем отметки по пользователю
@@ -201,52 +236,16 @@ const employePositions = (item: any, getOperationPos = false): any[] => {
 
     if (getOperationPos) return findOperationPos;
 
+    // Change this
     return findEmploye?.markExecutions || [];
   }
   return [];
 };
 
 const addNewMark = (item: any): void => {
-  const operation = item.userOperations.current;
-
-  state.markParametrs = {
-    ...item,
-    ...operation,
-    operation_id: operation.id
-  };
+  state.selectProductionOperation = item;
+  state.selectOperation = item.userOperations.current;
   state.markModalKey = uniqueId('markmodal_');
-
-  // try {
-  //   if (!item.newMarkExecutions.quantity)
-  //     return showMessage('', 'Введите кол-во сделанных', 'w');
-  //   if (!item.newMarkExecutions.executionTime)
-  //     return showMessage('', 'Введите фактическое потраченное время', 'w');
-
-  //   const positionList = employePositions(item);
-  //   positionList.push({
-  //     quantity: item.newMarkExecutions.quantity,
-  //     executionTime: item.newMarkExecutions.executionTime,
-  //     description: item.newMarkExecutions.description
-  //   });
-
-  //   item.newMarkExecutions = {
-  //     quantity: '',
-  //     executionTime: '',
-  //     description: ''
-  //   };
-
-  //   const updateData = {
-  //     productionTaskId: Number(route.params.taskId),
-  //     employeePositions: employePositions(item, true)
-  //   };
-
-  //   const result = await productionTaskStore.fetchUpdateMarks(updateData);
-  //   return result
-  //     ? showMessage('', 'Обновление прошло успешно', 's')
-  //     : showMessage('', 'Произошла ошибка при обновлении', 'e');
-  // } catch (err) {
-  //   console.error(err);
-  // }
 };
 
 (async () => {

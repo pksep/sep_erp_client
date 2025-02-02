@@ -1,5 +1,5 @@
 import { ProductionOperationType } from '@sep-erp-server/zod-shared';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface IGetMarkForOperation {
   kolvo_create: number;
@@ -16,7 +16,7 @@ export interface IGetMarkForOperation {
   tech_process: any;
   typeIzd: ProductionOperationType;
   entityType:
-    | ActionObjectTypes.product
-    | ActionObjectTypes.cbed
-    | ActionObjectTypes.detal;
+    | ActionEntityTypes.product
+    | ActionEntityTypes.cbed
+    | ActionEntityTypes.detal;
 }

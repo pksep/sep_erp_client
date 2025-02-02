@@ -29,6 +29,7 @@ export interface IModalMarkProps {
   tOperationId?: number;
   markId?: number;
   update?: boolean;
+  productionTaksId?: number;
 }
 
 export interface IModalNeedShipmentsToScladProps {

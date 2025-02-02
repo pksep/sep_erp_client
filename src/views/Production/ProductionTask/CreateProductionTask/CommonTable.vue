@@ -124,8 +124,11 @@
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
             >
               <p
-                class="checkbox_block"
-                @click="e => toggleEntity(item, e.target)"
+                :class="{
+                  checkbox_block: true,
+                  checkbox_block_select: findIsSelected(item.id)
+                }"
+                @click="e => toggleEntity(item)"
               ></p>
             </div>
           </td>
@@ -241,9 +244,7 @@ const changeMyQuntity = (item, element): void => {
   item.myQuantity = keyQuntity;
 };
 
-const toggleEntity = (item, e): void => {
-  e.classList.toggle('checkbox_block_select');
-
+const toggleEntity = (item: any): void => {
   const findItem = state.selectedEntityes.find(el => el.id === item.id);
   if (findItem) {
     state.selectedEntityes = state.selectedEntityes.filter(
@@ -253,9 +254,16 @@ const toggleEntity = (item, e): void => {
     return changePositionEvent();
   }
 
+  if (item.myQuantity < 1) {
+    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
+  }
+
   state.selectedEntityes.push(item);
   changePositionEvent();
 };
+
+const findIsSelected = (_id: number) =>
+  state.selectedEntityes.find(el => el.id === _id);
 
 const changePositionEvent = (): void => {
   emits('unmountChangePosition', {

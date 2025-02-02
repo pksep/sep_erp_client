@@ -125,13 +125,13 @@
               >
                 <td
                   class="hover"
-                  @dblclick="openDefitObj(item, ActionObjectTypes.cbed, true)"
+                  @dblclick="openDefitObj(item, ActionEntityTypes.cbed, true)"
                 >
                   {{ item.designation }}
                 </td>
                 <td
                   class="hover"
-                  @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                  @dblclick="setObject(item, ActionEntityTypes.cbed)"
                 >
                   {{ item.name }}
                 </td>
@@ -141,13 +141,13 @@
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.cbed) }}
+                  {{ getDeficit(item, ActionEntityTypes.cbed) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td
                   class="center href"
                   @click="
-                    openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)
+                    openNeedsShipmentsToSclad(item, ActionEntityTypes.cbed)
                   "
                 >
                   {{ commonNeeds(item) }}
@@ -161,7 +161,7 @@
                   class="center href"
                   @click="
                     () => {
-                      openRevisionPage(item.id, ActionObjectTypes.cbed);
+                      openRevisionPage(item.id, ActionEntityTypes.cbed);
                     }
                   "
                 >
@@ -170,7 +170,7 @@
                 <!-- Кол-во -->
                 <td
                   class="center"
-                  @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
+                  @click="openKitsModal(item.id, ActionEntityTypes.cbed)"
                 >
                   <span class="href"> {{ item?.in_kit }}</span>
                 </td>
@@ -198,7 +198,7 @@
                 </td>
                 <!-- Операции -->
                 <td class="center">
-                  {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+                  {{ getPrecentDone(item, ActionEntityTypes.cbed) }}
                 </td>
                 <!-- % Готовности -->
               </tr>
@@ -224,13 +224,13 @@
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.detal) }}
+                  {{ getDeficit(item, ActionEntityTypes.detal) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td
                   class="center href"
                   @click="
-                    openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
+                    openNeedsShipmentsToSclad(item, ActionEntityTypes.detal)
                   "
                 >
                   {{ commonNeeds(item) }}
@@ -245,7 +245,7 @@
                   class="center href"
                   @click="
                     () => {
-                      openRevisionPage(item.id, ActionObjectTypes.detal);
+                      openRevisionPage(item.id, ActionEntityTypes.detal);
                     }
                   "
                 >
@@ -254,7 +254,7 @@
                 <!-- Кол-во -->
                 <td
                   class="center"
-                  @click="openKitsModal(item.id, ActionObjectTypes.detal)"
+                  @click="openKitsModal(item.id, ActionEntityTypes.detal)"
                 >
                   <span class="href"> {{ item?.in_kit }}</span>
                 </td>
@@ -282,7 +282,7 @@
                 </td>
                 <!-- Операции -->
                 <td class="center">
-                  {{ getPrecentDone(item, ActionObjectTypes.detal) }}
+                  {{ getPrecentDone(item, ActionEntityTypes.detal) }}
                 </td>
                 <!-- % Готовности -->
               </tr>
@@ -313,7 +313,7 @@
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                  {{ getDeficit(item, ActionEntityTypes.material) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td class="center">{{ commonNeeds(item) }}</td>
@@ -326,7 +326,7 @@
                   class="href center"
                   @click="
                     () => {
-                      openRevisionPage(item.id, ActionObjectTypes.material);
+                      openRevisionPage(item.id, ActionEntityTypes.material);
                     }
                   "
                 >
@@ -334,7 +334,7 @@
                 </td>
                 <!-- Кол-во -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                  {{ getDeficit(item, ActionEntityTypes.material) }}
                 </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
@@ -384,7 +384,7 @@
                 <td class="center">{{ needs(item) }}</td>
                 <!-- Потребность -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                  {{ getDeficit(item, ActionEntityTypes.material) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td class="center">{{ commonNeeds(item) }}</td>
@@ -396,7 +396,7 @@
                 <td class="center">{{ item.quantity }}</td>
                 <!-- Кол-во -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.material) }}
+                  {{ getDeficit(item, ActionEntityTypes.material) }}
                 </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
@@ -539,7 +539,7 @@ import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { IzdType, moreMinusNum } from '@sep-erp-server/zod-shared';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   lessPlusNum,
   copyObject
 } from '@sep-erp-server/zod-shared';
@@ -635,7 +635,7 @@ const pushingComplect = async (): Promise<void> => {
 
       const { collected } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
-        izd_type: ActionObjectTypes.cbed
+        izd_type: ActionEntityTypes.cbed
       });
       cbed.collected = collected;
 
@@ -760,7 +760,7 @@ const pushingComplect = async (): Promise<void> => {
 
 const openRevisionPage = (
   entityId: number,
-  entityType: ActionObjectTypes
+  entityType: ActionEntityTypes
 ): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
@@ -819,7 +819,7 @@ const printInit = async () => {
 const openDefitObj = async ({ id: objId }, type, isForChild) => {
   state.loader = true;
   const { assemble } =
-    type === ActionObjectTypes.cbed
+    type === ActionEntityTypes.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['assemble'],
           id: objId
@@ -870,9 +870,9 @@ const needs = item => {
   return commonNeedsResult < needToParent ? commonNeedsResult : needToParent;
 };
 
-const getDeficit = (item: any, type: ActionObjectTypes): number => {
+const getDeficit = (item: any, type: ActionEntityTypes): number => {
   let partСount = freeQuantity(item) + (item?.collected || 0);
-  if (type !== ActionObjectTypes.cbed)
+  if (type !== ActionEntityTypes.cbed)
     partСount = partСount * item.count_to_obj;
 
   const partNeeds = needs(item);
@@ -905,15 +905,15 @@ const openOperationPathMetall = async detal => {
 /**
  * Получаем % готовности
  */
-const getPrecentDone = (item: any, type: ActionObjectTypes): string => {
+const getPrecentDone = (item: any, type: ActionEntityTypes): string => {
   const scladIssue =
-    type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
+    type == ActionEntityTypes.cbed ? item.assemble : item.metaloworking;
   if (!scladIssue) return `0%`;
 
   return scladIssue?.precentCreated ? `${scladIssue?.precentCreated}%` : '0%';
 };
 
-const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
+const openKitsModal = (entityId: number, type: ActionEntityTypes): void => {
   state.entityKitsModalId = entityId;
   state.entityKitsModalType = type;
   state.kitsModalKey = random(1, 999);
@@ -949,7 +949,7 @@ const initFetch = async () => {
  * @param izd Detal | Cbed | Material
  * @param type
  */
-const openNeedsShipmentsToSclad = (izd: any, type: ActionObjectTypes): void => {
+const openNeedsShipmentsToSclad = (izd: any, type: ActionEntityTypes): void => {
   state.selectIzd = izd;
   state.typeSelectIzd = type;
   state.modalNeedShipKey = random(1, 999);

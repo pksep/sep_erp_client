@@ -236,7 +236,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ShComplit from '@/components/IssueShipment/ShComplit';
 import TableSpetification from '@/components/CbEd/TableSptification';
-import { ActionObjectTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalHistoryAction from '@/components/ModalHistoryAction';
@@ -364,7 +364,7 @@ const childrenSord = async id => {
         return {
           ...cbed,
           quantity: cbed.quantity * result.kol,
-          type: ActionObjectTypes.cbed
+          type: ActionEntityTypes.cbed
         };
       })
       .concat(
@@ -372,7 +372,7 @@ const childrenSord = async id => {
           return {
             ...detal,
             quantity: detal.quantity * result.kol,
-            type: ActionObjectTypes.detal
+            type: ActionEntityTypes.detal
           };
         })
       );
@@ -430,13 +430,13 @@ const selectTr = (inx, e) => {
 };
 
 const showInformIzdel = (id, type) => {
-  if (type == ActionObjectTypes.cbed) {
+  if (type == ActionEntityTypes.cbed) {
     if (id) {
       state.parametrs_cbed = id;
       state.cbedModalKey = random(1, 999);
     }
   }
-  if (type == ActionObjectTypes.detal) {
+  if (type == ActionEntityTypes.detal) {
     if (id) {
       state.parametrs_detal = id;
       state.detalModalKey = random(1, 999);

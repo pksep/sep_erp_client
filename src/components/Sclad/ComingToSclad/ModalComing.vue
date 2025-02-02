@@ -412,7 +412,7 @@ import {
   posToDeliveries,
   compareShipmentWorkingDate,
   returnTypePosition,
-  ActionObjectTypes
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 
 const stockOrderStore = useStockOrderStore();
@@ -599,7 +599,7 @@ const unmount_position = position_list => {
 };
 
 const deleteOneSelectItem = (item: any): void => {
-  if (item.type === ActionObjectTypes.detal)
+  if (item.type === ActionEntityTypes.detal)
     toggleSelectReturn(item, state.getMetaloworkings, state.scladArrSelected);
   else toggleSelectReturn(item, state.getAssembles, state.scladArrSelected);
 };
