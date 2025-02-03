@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<IDatePicterProps>(), {
   isDisabled: false
 });
 
-const emits = defineEmits(['unmount']);
+const emit = defineEmits(['unmount']);
 
 const state = reactive({
   date: new Date().toLocaleDateString('ru-RU') as Date | string,
@@ -44,31 +44,23 @@ const state = reactive({
 watch(
   () => state.date,
   (newVal, oldVal) => {
+    if (newVal === null) return;
     const compar = new Date(oldVal).getTime() == new Date(newVal).getTime();
     if (compar) return false;
-
     const dFormat = new Date(newVal).toLocaleDateString('ru-RU');
     if (!state.notWatch) {
       const date = props.noFormat ? newVal : dFormat;
 
-      emits('unmount', date);
+      emit('unmount', date);
     } else state.notWatch = false;
   }
 );
 
-watch(
-  () => props.dateStart,
-  () => {
-    const dateFormat = new Date(toFormatString(props.dateStart));
-    state.date = dateFormat;
-  }
-);
-
 onMounted(() => {
-  if (props.dateStart) {
-    state.notWatch = true;
+  if (props.dateStart || props.dateStart === null) {
+    state.notWatch = props.dateStart !== null;
     const dateFormat = new Date(toFormatString(props.dateStart));
-    state.date = dateFormat;
+    state.date = props.dateStart !== null ? dateFormat : null;
   }
 });
 </script>
