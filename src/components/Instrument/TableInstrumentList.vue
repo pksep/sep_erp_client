@@ -1,13 +1,29 @@
 <template>
-  <div class="type-issue">
-    <span ref="allRefs" class="active" @click="e => instansTools(0, e.target)"
+  <div class="type-issue" data-testid="TableInstrumentList-TypeIssue">
+    <span
+      ref="allRefs"
+      class="active"
+      @click="e => instansTools(0, e.target)"
+      data-testid="TableInstrumentList-TypeAll"
       >Все</span
     >
-    <span @click="e => instansTools(1, e.target)">Инструмент</span>
-    <span @click="e => instansTools(2, e.target)">Оснастка</span>
-    <span @click="e => instansTools(3, e.target)">Мерительный инструмент</span>
+    <span
+      @click="e => instansTools(1, e.target)"
+      data-testid="TableInstrumentList-TypeInstrument"
+      >Инструмент</span
+    >
+    <span
+      @click="e => instansTools(2, e.target)"
+      data-testid="TableInstrumentList-TypeFixture"
+      >Оснастка</span
+    >
+    <span
+      @click="e => instansTools(3, e.target)"
+      data-testid="TableInstrumentList-TypeMeasuringInstrument"
+      >Мерительный инструмент</span
+    >
   </div>
-  <div class="main_content">
+  <div class="main_content" data-testid="TableInstrumentList-MainContent">
     <PaginationTable
       ref="typeInstrumentRef"
       :items="state.allTypeInstrument"
@@ -22,6 +38,7 @@
       @paginationfunction="instrumentStore.fetchAllTypeInstrumentPagination"
       @unmount_clear_items="clearTypeInstrument"
       @clickItem="clickItem"
+      data-testid="TableInstrumentList-TypeInstrumentTable"
     />
     <PaginationTable
       ref="subtypeInstrumentRef"
@@ -35,6 +52,7 @@
       @paginationfunction="instrumentStore.fetchAllSubtypeInstrumentPagination"
       @unmount_clear_items="clearSubtypeInstrument"
       @clickItem="clickItem"
+      data-testid="TableInstrumentList-SubtypeInstrumentTable"
     />
 
     <PaginationTable
@@ -51,9 +69,10 @@
       @paginationfunction="instrumentStore.fetchAllInstrumentPagination"
       @unmount_clear_items="clearInstrument"
       @clickItem="clickItem"
+      data-testid="TableInstrumentList-InstrumentTable"
     />
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="TableInstrumentList-Loader" />
   </div>
 </template>
 <script setup lang="ts">

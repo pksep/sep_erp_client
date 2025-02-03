@@ -1,16 +1,16 @@
 <template>
   <div v-if="!state.loader">
     <div id="print-content">
-      <h3>
+      <h3 data-testid="TaskByUser-Title-TaskId">
         Производственное задание № {{ state.task?.id }} от
         {{ getDateProuctionTask() }}
       </h3>
-      <p>
+      <p data-testid="TaskByUser-User-Login">
         Сотрудник: <span class="bold">{{ state.task?.user?.login }}</span>
       </p>
       <p>Операции:</p>
-      <table class="operation-table">
-        <thead>
+      <table class="operation-table" data-testid="TaskByUser-OperationTable">
+        <thead data-testid="TaskByUser-OperationTable-Header">
           <tr>
             <th>№</th>
             <th>Наименование</th>
@@ -18,18 +18,31 @@
             <th>Дата выполнения</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="(operation, inx) of state.operations" :key="inx">
-            <td class="center">{{ inx + 1 }}</td>
-            <td class="center">{{ operation.full_name }}</td>
-            <td class="center">{{ operation.count }}</td>
-            <td class="center"></td>
+        <tbody data-testid="TaskByUser-OperationTable-Body">
+          <tr
+            v-for="(operation, inx) of state.operations"
+            :key="inx"
+            data-testid="TaskByUser-OperationTable-Row"
+          >
+            <td class="center" data-testid="TaskByUser-OperationTable-Number">
+              {{ inx + 1 }}
+            </td>
+            <td class="center" data-testid="TaskByUser-OperationTable-Name">
+              {{ operation.full_name }}
+            </td>
+            <td class="center" data-testid="TaskByUser-OperationTable-Count">
+              {{ operation.count }}
+            </td>
+            <td
+              class="center"
+              data-testid="TaskByUser-OperationTable-ExecutionDate"
+            ></td>
           </tr>
         </tbody>
       </table>
 
-      <table>
-        <thead class="fixed_table">
+      <table data-testid="TaskByUser-PlanTable">
+        <thead class="fixed_table" data-testid="TaskByUser-PlanTable-Header">
           <tr>
             <th>№</th>
             <th>Деталь/Сб/Изд</th>
@@ -44,13 +57,24 @@
             <th>Добавить отметку</th>
           </tr>
         </thead>
-        <tbody v-for="(item, inx) of state.getPlanSelected" :key="inx">
-          <tr>
-            <td :rowspan="getRowspan(item)" class="center">{{ inx + 1 }}</td>
+        <tbody
+          v-for="(item, inx) of state.getPlanSelected"
+          :key="inx"
+          data-testid="TaskByUser-PlanTable-Body"
+        >
+          <tr data-testid="TaskByUser-PlanTable-Row">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-Number"
+            >
+              {{ inx + 1 }}
+            </td>
             <td
               :rowspan="getRowspan(item)"
               class="center"
               v-if="item?.detal_id"
+              data-testid="TaskByUser-PlanTable-Type"
             >
               Д
             </td>
@@ -58,36 +82,74 @@
               :rowspan="getRowspan(item)"
               class="center"
               v-if="item?.product_id"
+              data-testid="TaskByUser-PlanTable-Type"
             >
               Изд.
             </td>
-            <td :rowspan="getRowspan(item)" class="center" v-if="item?.cbed_id">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              v-if="item?.cbed_id"
+              data-testid="TaskByUser-PlanTable-Type"
+            >
               СБ.
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-Designation"
+            >
               {{ item.entity?.designation }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-Name"
+            >
               {{ item.entity?.name }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-PlanDate"
+            >
               {{ returnFirstDate(item.entity) }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-Quantity"
+            >
               {{ item.myQuantity }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center"></td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-Empty"
+            ></td>
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-PreviousOperation"
+            >
               {{ item.userOperations.before?.full_name || '-' }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-NextOperation"
+            >
               {{ item.userOperations.after?.full_name || '-' }}
             </td>
-            <td :rowspan="getRowspan(item)" class="center">
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="TaskByUser-PlanTable-CurrentOperation"
+            >
               {{ item.userOperations.current?.full_name }}
             </td>
 
-            <td class="center">
+            <td class="center" data-testid="TaskByUser-PlanTable-AddMark">
               <img
                 src="@/assets/img/link.jpg"
                 @click="addNewMark(item)"
@@ -99,18 +161,46 @@
           <tr
             v-for="emPosition of employePositions(item) || []"
             :key="emPosition"
+            data-testid="TaskByUser-PlanTable-SubRow"
           >
-            <td class="center">{{ emPosition.quantity }}</td>
-            <td class="center">{{ emPosition.executionTime }}</td>
-            <td class="center">{{ emPosition.description }}</td>
+            <td
+              class="center"
+              data-testid="TaskByUser-PlanTable-SubRow-Quantity"
+            >
+              {{ emPosition.quantity }}
+            </td>
+            <td
+              class="center"
+              data-testid="TaskByUser-PlanTable-SubRow-ExecutionTime"
+            >
+              {{ emPosition.executionTime }}
+            </td>
+            <td
+              class="center"
+              data-testid="TaskByUser-PlanTable-SubRow-Description"
+            >
+              {{ emPosition.description }}
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="btn-control">
-      <button class="btn-small" @click="router.go(-1)">Назад</button>
-      <button class="btn-small btn-add" @click="printPage">Печать</button>
+    <div class="btn-control" data-testid="TaskByUser-ButtonControl">
+      <button
+        class="btn-small"
+        @click="router.go(-1)"
+        data-testid="TaskByUser-Button-Back"
+      >
+        Назад
+      </button>
+      <button
+        class="btn-small btn-add"
+        @click="printPage"
+        data-testid="TaskByUser-Button-Print"
+      >
+        Печать
+      </button>
     </div>
 
     <ModalMark
@@ -118,9 +208,10 @@
       :key="state.markModalKey"
       @unmount="unmountMarksCreate"
       :parametrs="state.markParametrs"
+      data-testid="TaskByUser-ModalMark"
     />
   </div>
-  <Loader v-else />
+  <Loader v-else data-testid="TaskByUser-Loader" />
 </template>
 
 <script setup lang="ts">

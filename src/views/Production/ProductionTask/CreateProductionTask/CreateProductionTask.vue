@@ -1,57 +1,80 @@
 <template>
-  <div>
-    <h3>Создание производственного задания</h3>
-    <HeadFilter @unmount="unmountRefreshFilter" />
+  <div data-testid="CreateProductionTask-Container">
+    <h3 data-testid="CreateProductionTask-Title">
+      Создание производственного задания
+    </h3>
+    <HeadFilter
+      @unmount="unmountRefreshFilter"
+      data-testid="CreateProductionTask-HeadFilter"
+    />
 
-    <div v-if="!state.loader">
+    <div v-if="!state.loader" data-testid="CreateProductionTask-Content">
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.ass"
         :items="state.getProductionTaskAss"
         :type-working="StockOrderType.ass"
         @unmount-save-position="unmountSavePosition"
+        data-testid="CreateProductionTask-CommonTable-Ass"
       />
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.metall"
         :items="state.getProductionTaskMo"
         :type-working="StockOrderType.metall"
         @unmount-save-position="unmountSavePosition"
+        data-testid="CreateProductionTask-CommonTable-Metall"
       />
 
-      <div>
-        <h3>Выбранные позиции</h3>
+      <div data-testid="CreateProductionTask-SelectedPositions">
+        <h3 data-testid="CreateProductionTask-SelectedPositions-Title">
+          Выбранные позиции
+        </h3>
         <CommonTable
           v-if="state.selectedPositionPO.length"
           :items="state.selectedPositionPO"
           :key="state.selectTypeForCreatePZ.length"
           :type-working="state.selectTypeForCreatePZ"
           :changePrioryIdx="true"
+          data-testid="CreateProductionTask-CommonTable-SelectedPositions"
         />
       </div>
-      <div class="operation-block">
-        <div v-if="state.uniqueOperationsAss.length">
+      <div
+        class="operation-block"
+        data-testid="CreateProductionTask-OperationBlock"
+      >
+        <div
+          v-if="state.uniqueOperationsAss.length"
+          data-testid="CreateProductionTask-OperationBlock-Ass"
+        >
           <OperationTable
             :work-type="StockOrderType.ass"
             :title="'Операции Сборки'"
             :operations="state.uniqueOperationsAss"
             :key="state.keyOperationsTableAss"
+            data-testid="CreateProductionTask-OperationTable-Ass"
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
               dueDate => createProductionTask(dueDate, StockOrderType.ass)
             "
+            data-testid="CreateProductionTask-Footer-Ass"
           />
         </div>
-        <div v-if="state.uniqueOperationsMo.length">
+        <div
+          v-if="state.uniqueOperationsMo.length"
+          data-testid="CreateProductionTask-OperationBlock-Metall"
+        >
           <OperationTable
             :work-type="StockOrderType.metall"
             :title="'Операции Металлообркботки'"
             :operations="state.uniqueOperationsMo"
             :key="state.keyOperationsTableMo"
+            data-testid="CreateProductionTask-OperationTable-Metall"
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
               dueDate => createProductionTask(dueDate, StockOrderType.metall)
             "
+            data-testid="CreateProductionTask-Footer-Metall"
           />
         </div>
       </div>
@@ -60,10 +83,11 @@
         v-if="state.userPositions.length"
         :userPositions="state.userPositions"
         :key="state.userPositionTableKey"
+        data-testid="CreateProductionTask-TaskByUsersTable"
       />
     </div>
-    <Loader v-if="state.loader" />
   </div>
+  <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
 </template>
 
 <script setup lang="ts">

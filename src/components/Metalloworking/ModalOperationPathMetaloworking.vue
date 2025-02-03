@@ -1,15 +1,27 @@
 <template>
-  <div class="right-menu-modal">
+  <div
+    class="right-menu-modal"
+    data-testid="ModalOperationPathMetaloworking-right-menu-modal"
+  >
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', state.fetchedMetaloworking)"
+      data-testid="ModalOperationPathMetaloworking-destroyModalLeft"
     ></div>
-    <div :class="destroyModalRight">
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalOperationPathMetaloworking-destroyModalRight"
+    >
       <div :style="hiddens">
-        <h3>Производственный путь Детали</h3>
+        <h3 data-testid="ModalOperationPathMetaloworking-production-path-title">
+          Производственный путь Детали
+        </h3>
         <div v-if="!state.loader">
           <div class="block">
-            <table v-if="state.shipments && state.fetchedMetaloworking">
+            <table
+              v-if="state.shipments && state.fetchedMetaloworking"
+              data-testid="ModalOperationPathMetaloworking-shipments-table"
+            >
               <thead>
                 <tr>
                   <th>№ Заказа</th>
@@ -46,7 +58,10 @@
               </tbody>
             </table>
 
-            <table v-if="state.fetchedMetaloworking">
+            <table
+              v-if="state.fetchedMetaloworking"
+              data-testid="ModalOperationPathMetaloworking-details-table"
+            >
               <thead>
                 <tr>
                   <th>Материал</th>
@@ -122,10 +137,18 @@
           </div>
 
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="initialize()">
+            <button
+              class="btn-status"
+              @click="initialize()"
+              data-testid="ModalOperationPathMetaloworking-refresh-button"
+            >
               Актуализировать
             </button>
-            <button class="btn-status btn-black" style="height: 0px">
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              data-testid="ModalOperationPathMetaloworking-print-button"
+            >
               Печать
             </button>
             <button
@@ -133,6 +156,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="deleteMarkChild"
+              data-testid="ModalOperationPathMetaloworking-archive-button"
             >
               В архив
             </button>
@@ -141,6 +165,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addMarkChild"
+              data-testid="ModalOperationPathMetaloworking-add-mark-button"
             >
               Добавить Отметку для выбранной операции
             </button>

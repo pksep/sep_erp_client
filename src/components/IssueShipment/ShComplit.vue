@@ -1,81 +1,106 @@
 <template>
-  <div v-if="state.shipments">
-    <div class="block head_block">
+  <div v-if="state.shipments" data-testid="ShComplit-MainContainer">
+    <div class="block head_block" data-testid="ShComplit-head-block">
       <p>
-        <span
-          ><strong>№ Заказа: </strong>
-          <span npo-copy>
+        <span data-testid="ShComplit-order-number-label">
+          <strong>№ Заказа: </strong>
+          <span npo-copy data-testid="ShComplit-order-number-value">
             {{ state.number_order || '-' }}
           </span>
         </span>
-        <span
-          ><strong>Обозначение: </strong>
-          <span npo-copy>
+        <span data-testid="ShComplit-designation-label">
+          <strong>Обозначение: </strong>
+          <span npo-copy data-testid="ShComplit-designation-value">
             {{ state.designation || '-' }}
           </span>
         </span>
       </p>
       <p>
-        <span
-          ><strong>Дата заказа: </strong>
-          <span npo-copy>
+        <span data-testid="ShComplit-order-date-label">
+          <strong>Дата заказа: </strong>
+          <span npo-copy data-testid="ShComplit-order-date-value">
             {{ state.date_order || '-' }}
           </span>
         </span>
-        <span
-          ><strong>Транспортная компания: </strong> {{ state.transport || '-' }}
+        <span data-testid="ShComplit-transport-label">
+          <strong>Транспортная компания: </strong>
+          <span data-testid="ShComplit-transport-value">
+            {{ state.transport || '-' }}
+          </span>
         </span>
       </p>
       <p style="width: 100%">
-        <span
-          ><strong>Дата планируемой отгрузки: </strong>
-          {{ dateToFormat(state.date_shipments) || '-' }}
+        <span data-testid="ShComplit-planned-shipping-date-label">
+          <strong>Дата планируемой отгрузки: </strong>
+          <span data-testid="ShComplit-planned-shipping-date-value">
+            {{ dateToFormat(state.date_shipments) || '-' }}
+          </span>
         </span>
-        <span
-          ><strong>Дата фактический отгрузки: </strong>
-          {{ state.date_shipments_fakt || '-' }}
+        <span data-testid="ShComplit-actual-shipping-date-label">
+          <strong>Дата фактический отгрузки: </strong>
+          <span data-testid="ShComplit-actual-shipping-date-value">
+            {{ state.date_shipments_fakt || '-' }}
+          </span>
         </span>
       </p>
       <p style="width: 100%">
-        <span
-          ><strong>ФИО сборщика: </strong>
-          {{ state.creater_user ? state.creater_user?.initial : 'Не выбран' }}
+        <span data-testid="ShComplit-assembler-initial-label">
+          <strong>ФИО сборщика: </strong>
+          <span data-testid="ShComplit-assembler-initial-value">
+            {{ state.creater_user ? state.creater_user?.initial : 'Не выбран' }}
+          </span>
         </span>
-        <span
-          ><strong>ФИО контроль: </strong>
-          {{
-            state.responsible_user
-              ? state.responsible_user?.initial
-              : 'Не выбран'
-          }}
+        <span data-testid="ShComplit-controller-initial-label">
+          <strong>ФИО контроль: </strong>
+          <span data-testid="ShComplit-controller-initial-value">
+            {{
+              state.responsible_user
+                ? state.responsible_user?.initial
+                : 'Не выбран'
+            }}
+          </span>
         </span>
       </p>
     </div>
 
     <div class="wh_50p">
       <div>
-        <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="state.description"></textarea>
+        <h3 data-testid="ShComplit-note-heading">Примечание</h3>
+        <textarea
+          maxlength="250"
+          v-model="state.description"
+          data-testid="ShComplit-note-textarea"
+        ></textarea>
       </div>
       <TableDocument
         v-if="state.documentsData.length"
         :title="''"
         :key="state.table_document_key"
         :documents="state.documentsData"
+        data-testid="ShComplit-documents-table"
       />
 
       <div style="margin-bottom: 50px">
-        <h3>Добавить файлы</h3>
+        <h3 data-testid="ShComplit-add-files-heading">Добавить файлы</h3>
         <div style="height: 50px">
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <FileLoader
+            :typeGetFile="'getfile'"
+            @unmount="file_unmount"
+            data-testid="ShComplit-file-loader"
+          />
         </div>
       </div>
       <div
         class="btn-control"
         v-if="state.hasAcess && state.btn_update"
         style="margin-top: 50px"
+        data-testid="ShComplit-update-ButtonContainer"
       >
-        <button class="btn-small" @click="updateShComplite">
+        <button
+          class="btn-small"
+          @click="updateShComplite"
+          data-testid="ShComplit-update-button"
+        >
           Внести изменения
         </button>
       </div>
@@ -85,6 +110,7 @@
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="ShComplit-modal-open-file"
     />
   </div>
 </template>

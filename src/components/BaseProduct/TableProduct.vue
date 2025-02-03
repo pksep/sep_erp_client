@@ -1,5 +1,5 @@
 <template>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="TableProduct-Loader" />
   <BasePaginationTable
     :width="props.width"
     @paginationFetch="
@@ -17,15 +17,18 @@
     "
     :totalItemsCount="productStore.allProductsCount"
     :withOperationsItemsCount="state.withOperationsProductsCount.length"
+    data-testid="TableProduct-BasePaginationTable"
   >
     <template v-slot:header>
-      <tr>
-        <th colspan="3" scope="col">Изделие</th>
+      <tr data-testid="TableProduct-HeaderTitleRow">
+        <th colspan="3" scope="col" data-testid="TableProduct-HeaderTitle">
+          Изделие
+        </th>
       </tr>
-      <tr>
-        <th>Обозначение</th>
-        <th>Артикул</th>
-        <th>Наименование</th>
+      <tr data-testid="TableProduct-HeaderColumnsRow">
+        <th data-testid="TableProduct-HeaderDesignation">Обозначение</th>
+        <th data-testid="TableProduct-HeaderArticle">Артикул</th>
+        <th data-testid="TableProduct-HeaderName">Наименование</th>
       </tr>
     </template>
     <template v-slot:table-body>
@@ -45,12 +48,20 @@
             emit('unmount_db_set_product', product);
           }
         "
+        data-testid="TableProduct-TableRow"
       >
-        <td>{{ product.designation }}</td>
-        <td>{{ product.articl }}</td>
-        <td>
+        <td data-testid="TableProduct-TableDesignation">
+          {{ product.designation }}
+        </td>
+        <td data-testid="TableProduct-TableArticle">{{ product.articl }}</td>
+        <td data-testid="TableProduct-TableName">
           {{ product.name }}
-          <span class="exclamation_item" v-if="product.attention">!</span>
+          <span
+            class="exclamation_item"
+            v-if="product.attention"
+            data-testid="TableProduct-TableAttention"
+            >!</span
+          >
         </td>
       </tr>
     </template>

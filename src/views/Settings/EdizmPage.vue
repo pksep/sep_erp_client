@@ -1,17 +1,31 @@
 <template>
-  <div>
-    <h3>2. {{ $t('views.settings.unitsOfMeasurement') }}</h3>
+  <div data-testid="EdizmPage-Container">
+    <h3 data-testid="EdizmPage-Title">
+      {{ $t('views.settings.unitsOfMeasurement') }}
+    </h3>
     <div class="cont">
-      <table class="edizm-table" style="width: 400px">
-        <thead>
-          <tr>
-            <th>Краткая запись</th>
-            <th>Полная запись</th>
+      <table
+        class="edizm-table"
+        style="width: 400px"
+        data-testid="EdizmPage-Table"
+      >
+        <thead data-testid="EdizmPage-TableHead">
+          <tr data-testid="EdizmPage-TableHeadRow">
+            <th data-testid="EdizmPage-TableHead-ShortName">Краткая запись</th>
+            <th data-testid="EdizmPage-TableHead-FullName">Полная запись</th>
           </tr>
         </thead>
-        <tbody v-for="type in state.allTypeEdizm" :key="type.id">
-          <tr>
-            <th colspan="2" scope="colgroup">
+        <tbody
+          v-for="type in state.allTypeEdizm"
+          :key="type.id"
+          data-testid="EdizmPage-TableBody"
+        >
+          <tr data-testid="EdizmPage-TableBody-TypeRow">
+            <th
+              colspan="2"
+              scope="colgroup"
+              data-testid="EdizmPage-TableBody-TypeName"
+            >
               {{ $tt('typeUnits', type.name) }}
             </th>
           </tr>
@@ -20,25 +34,48 @@
             :key="edizm"
             @click="selectItems(edizm)"
             class="td-row"
+            data-testid="EdizmPage-TableBody-EdizmRow"
           >
-            <td>{{ $tt('unitDefignation', edizm.name) }}</td>
-            <td>{{ $tt('unitDefignation', edizm.short_name) }}</td>
+            <td data-testid="EdizmPage-TableBody-EdizmName">
+              {{ $tt('unitDefignation', edizm.name) }}
+            </td>
+            <td data-testid="EdizmPage-TableBody-EdizmShortName">
+              {{ $tt('unitDefignation', edizm.short_name) }}
+            </td>
           </tr>
-          <tr>
+          <tr data-testid="EdizmPage-TableBody-PlaceholderRow">
             <td>...</td>
             <td>...</td>
           </tr>
         </tbody>
       </table>
 
-      <div v-if="true" class="btn-control">
-        <button class="btn-add btn-small" @click="addEdizm('create')">
+      <div
+        v-if="true"
+        class="btn-control"
+        data-testid="EdizmPage-ButtonControl"
+      >
+        <button
+          class="btn-add btn-small"
+          @click="addEdizm('create')"
+          data-testid="EdizmPage-Button-Create"
+        >
           Создать
         </button>
-        <button class="btn-small" @click="addEdizm('edit')">
+        <button
+          class="btn-small"
+          @click="addEdizm('edit')"
+          data-testid="EdizmPage-Button-Edit"
+        >
           Редактировать
         </button>
-        <button class="btn-small" @click="delitEdizm">Удалить</button>
+        <button
+          class="btn-small"
+          @click="delitEdizm"
+          data-testid="EdizmPage-Button-Delete"
+        >
+          Удалить
+        </button>
       </div>
     </div>
     <ModalAddEdizm
@@ -46,8 +83,9 @@
       :parametrs="state.parametrs"
       v-if="state.showIs"
       :key="state.keyModals"
+      data-testid="EdizmPage-ModalAddEdizm"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="EdizmPage-Loader" />
   </div>
 </template>
 

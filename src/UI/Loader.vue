@@ -1,7 +1,8 @@
 <template>
-  <div>
-    <div class="main_svg">
+  <div data-testid="Loader-Loader-Root">
+    <div class="main_svg" data-testid="Loader-Loader-Icon">
       <svg
+        data-testid="Loader-Icon-Icon"
         version="1.1"
         class="svg-loader"
         xmlns="http://www.w3.org/2000/svg"
@@ -62,16 +63,30 @@
         </path>
       </svg>
 
-      <div>
+      <div data-testid="Loader-Loader-Description">
         <p class="p_desctiprion">
           {{ props.description }}{{ state.description_append }}
         </p>
 
-        <div class="btn_block" v-if="state.time > 15">
-          <button class="btn-small" @click="reloadToHome">
+        <div
+          data-testid="Loader-Update-Main"
+          class="btn_block"
+          v-if="state.time > 15"
+        >
+          <button
+            class="btn-small"
+            @click="reloadToHome"
+            data-testid="Loader-Update-Button"
+          >
             Обновить и уйти на главную
           </button>
-          <button class="btn-small" @click="reload">Обновить страницу</button>
+          <button
+            class="btn-small"
+            @click="reload"
+            data-testid="Loader-Update-Reload"
+          >
+            Обновить страницу
+          </button>
         </div>
       </div>
     </div>

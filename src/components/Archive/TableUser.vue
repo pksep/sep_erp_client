@@ -1,37 +1,54 @@
 <template>
-  <table class="table-base-detal">
-    <thead>
-      <tr>
-        <th colspan="3" style="font-size: 12px">
+  <table class="table-base-detal" data-testid="TableUser-table">
+    <thead data-testid="TableUser-thead">
+      <tr data-testid="TableUser-thead-row-count">
+        <th
+          colspan="3"
+          style="font-size: 12px"
+          data-testid="TableUser-thead-th-count"
+        >
           Кол-во: {{ state.getUsers.length }}
         </th>
       </tr>
     </thead>
     <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="3" scope="col">Сорудники</th>
+      <tr data-testid="TableUser-thead-row-title">
+        <th colspan="3" scope="col" data-testid="TableUser-thead-th-title">
+          Сорудники
+        </th>
       </tr>
-      <tr>
-        <th>Табельный номер</th>
-        <th>Должность</th>
-        <th style="width: 300px">Инициалы</th>
+      <tr data-testid="TableUser-thead-row-headers">
+        <Th data-testid="TableUser-thead-th-tabel">Табельный номер</Th>
+        <th data-testid="TableUser-thead-th-role">Должность</th>
+        <th style="width: 300px" data-testid="TableUser-thead-th-initial">
+          Инициалы
+        </th>
       </tr>
-      <tr>
-        <td colspan="3">
-          <Search :placeholder="'Поиск по Инициалам'" @unmount="keySearch" />
+      <tr data-testid="TableUser-tbody-search">
+        <td colspan="3" data-testid="TableUser-tbody-td-search">
+          <Search
+            :placeholder="'Поиск по Инициалам'"
+            @unmount="keySearch"
+            data-testid="TableUser-tbody-search-component"
+          />
         </td>
       </tr>
     </tbody>
-    <tbody>
+    <tbody data-testid="TableUser-tbody-users">
       <tr
         v-for="user in state.getUsers"
         :key="user"
         class="td-row"
         @click="e => setObject(user, (e.target as HTMLElement).parentElement)"
+        data-testid="TableUser-tbody-tr-user"
       >
-        <td style="width: 10%">{{ user.tabel }}</td>
-        <td style="width: 20%">{{ user.role ? user.role.name : '' }}</td>
-        <td>{{ user.initial }}</td>
+        <td style="width: 10%" data-testid="TableUser-tbody-td-tabel">
+          {{ user.tabel }}
+        </td>
+        <td style="width: 20%" data-testid="TableUser-tbody-td-role">
+          {{ user.role ? user.role.name : '' }}
+        </td>
+        <td data-testid="TableUser-tbody-td-initial">{{ user.initial }}</td>
       </tr>
     </tbody>
   </table>

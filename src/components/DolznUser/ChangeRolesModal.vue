@@ -1,30 +1,46 @@
 <template>
-  <div class="right-menu-modal">
+  <div
+    class="right-menu-modal"
+    data-testid="ChangeRolesModal-RightMenuModalContainer"
+  >
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
         <h3>Смена должности</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>№</th>
-              <th class="width-350">Название должности</th>
+        <table data-testid="ChangeRolesModal-Table">
+          <thead data-testid="ChangeRolesModal-Thead">
+            <tr data-testid="ChangeRolesModal-Tr">
+              <th data-testid="ChangeRolesModal-TableHeader-Number">№</th>
+              <th
+                class="width-350"
+                data-testid="ChangeRolesModal-TableHeader-RoleName"
+              >
+                Название должности
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="ChangeRolesModal-Tbody">
             <tr
               class="td-row"
               v-for="role in state.allRoles"
               :key="role.id"
               @click="e => clickRole(role, e.currentTarget)"
+              data-testid="ChangeRolesModal-TableRow-Role"
             >
               <td>{{ role.id }}</td>
               <td>{{ role.name }}</td>
             </tr>
           </tbody>
         </table>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ChangeRolesModal-BtnControl"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ChangeRolesModal-BtnControlOut"
+          >
             <button
               class="btn-status btn-black"
               @click="
@@ -33,6 +49,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ChangeRolesModal-SelectButton"
             >
               Выбрать
             </button>
@@ -43,6 +60,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ChangeRolesModal-CancelButton"
             >
               Отменить
             </button>

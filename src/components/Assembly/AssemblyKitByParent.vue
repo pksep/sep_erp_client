@@ -1,47 +1,137 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div class="kits" v-if="state.entity">
-          <h3>Наборы по родителям</h3>
-          <table>
-            <thead>
-              <th class="th_black">Обозначение</th>
-              <th class="th_black">Наименование</th>
-              <th class="th_black">В наборах</th>
+  <div
+    class="right-menu-modal"
+    data-testid="AssemblyKitByParent-right-menu-modal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF()"
+      data-testid="AssemblyKitByParent-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="AssemblyKitByParent-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="AssemblyKitByParent-hiddens">
+        <div
+          class="kits"
+          v-if="state.entity"
+          data-testid="AssemblyKitByParent-kits"
+        >
+          <h3 data-testid="AssemblyKitByParent-nabori-po-roditelyam">
+            Наборы по родителям
+          </h3>
+          <table data-testid="AssemblyKitByParent-table1">
+            <thead data-testid="AssemblyKitByParent-thead1">
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-oboznachenie"
+              >
+                Обозначение
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-naimenovanie"
+              >
+                Наименование
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-v-naborakh"
+              >
+                В наборах
+              </th>
             </thead>
-            <tbody>
-              <tr>
-                <td class="center">{{ state.entity?.designation }}</td>
-                <td class="center">{{ state.entity?.name }}</td>
-                <td class="center">{{ state.entity?.in_kit }}</td>
+            <tbody data-testid="AssemblyKitByParent-tbody1">
+              <tr data-testid="AssemblyKitByParent-tr1">
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-designation"
+                >
+                  {{ state.entity?.designation }}
+                </td>
+                <td class="center" data-testid="AssemblyKitByParent-td-name">
+                  {{ state.entity?.name }}
+                </td>
+                <td class="center" data-testid="AssemblyKitByParent-td-in-kit">
+                  {{ state.entity?.in_kit }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <h4>Наборы</h4>
-          <table>
-            <thead>
-              <th class="th_black">№</th>
-              <th class="th_black">Обозначение</th>
-              <th class="th_black">Наименование</th>
-              <th class="th_black">Тип</th>
-              <th class="th_black">Номер набора</th>
-              <th class="th_black">Собрано</th>
-              <th class="th_black">Оприходовано</th>
+          <h4 data-testid="AssemblyKitByParent-nabori">Наборы</h4>
+          <table data-testid="AssemblyKitByParent-table2">
+            <thead data-testid="AssemblyKitByParent-thead2">
+              <th class="th_black" data-testid="AssemblyKitByParent-th-nomer">
+                №
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-oboznachenie2"
+              >
+                Обозначение
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-naimenovanie2"
+              >
+                Наименование
+              </th>
+              <th class="th_black" data-testid="AssemblyKitByParent-th-tip">
+                Тип
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-nomer-nabora"
+              >
+                Номер набора
+              </th>
+              <th class="th_black" data-testid="AssemblyKitByParent-th-sobrano">
+                Собрано
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-th-oprihodovano"
+              >
+                Оприходовано
+              </th>
             </thead>
-            <tbody v-for="(item, inx) of state.parentKitList" :key="inx">
-              <tr @click="openModalEntity(item.entity)" class="td-row">
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+            <tbody
+              v-for="(item, inx) of state.parentKitList"
+              :key="inx"
+              data-testid="AssemblyKitByParent-tbody2"
+            >
+              <tr
+                @click="openModalEntity(item.entity)"
+                class="td-row"
+                data-testid="AssemblyKitByParent-tr2"
+              >
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-inx"
+                >
                   {{ inx + 1 }}
                 </td>
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-designation2"
+                >
                   {{ item?.entity?.designation }}
                 </td>
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-name2"
+                >
                   {{ item?.entity?.name }}
                 </td>
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-tip"
+                >
                   {{
                     item?.entity?.type === ActionObjectTypes.cbed
                       ? 'СБ'
@@ -52,10 +142,29 @@
                 </td>
               </tr>
 
-              <tr v-for="kit of item.kits" :key="kit.id">
-                <td class="center">{{ kit.number_order }}</td>
-                <td class="center">{{ kit.kolvo_collected }}</td>
-                <td class="center">{{ kit.quantity_received }}</td>
+              <tr
+                v-for="kit of item.kits"
+                :key="kit.id"
+                data-testid="AssemblyKitByParent-tr3"
+              >
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-number-order"
+                >
+                  {{ kit.number_order }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-kolvo-collected"
+                >
+                  {{ kit.kolvo_collected }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-td-quantity-received"
+                >
+                  {{ kit.quantity_received }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -63,17 +172,19 @@
       </div>
     </div>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="AssemblyKitByParent-loader" />
 
     <ModalCbed
       :id="state.cbedIdModal"
       :key="state.cbedModalKey"
       v-if="state.cbedIdModal"
+      data-testid="AssemblyKitByParent-modal-cbed"
     />
     <ModalProduct
       :id="state.productIdModal"
       :key="state.productModalKey"
       v-if="state.productIdModal"
+      data-testid="AssemblyKitByParent-modal-product"
     />
   </div>
 </template>

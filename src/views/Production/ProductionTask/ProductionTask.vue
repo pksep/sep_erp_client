@@ -1,39 +1,43 @@
 <template>
-  <div>
-    <h3>Производственные задания</h3>
-    <div>
-      <div class="btn-control">
+  <div data-testid="ProductionTask-Container">
+    <h3 data-testid="ProductionTask-Title">Производственные задания</h3>
+    <div data-testid="ProductionTask-ButtonContainer">
+      <div class="btn-control" data-testid="ProductionTask-ButtonControl">
         <button
           @click="$router.push('create-production-task')"
           class="btn btn-add"
+          data-testid="ProductionTask-CreateButton"
         >
           Создание производственного задания
         </button>
       </div>
     </div>
 
-    <div class="table-container">
+    <div class="table-container" data-testid="ProductionTask-TableContainer">
       <TaskTable
         :items="state.getProductionTask"
         @unmount-click="selectRows"
         @unmount-dbclick="dbClickRows"
         @changeStatus="changeStatus"
+        data-testid="ProductionTask-TaskTable"
       />
-      <div>
+      <div data-testid="ProductionTask-TaskByUsersTableContainer">
         <TaskByUsersTable
           :productionTaskId="state.selectProductionTask?.id"
           :userPositions="state.userPositions"
           :key="state.userPositionTableKey"
+          data-testid="ProductionTask-TaskByUsersTable"
         />
       </div>
       <ModalOneProductionTask
         :production-task-id="state.selectProductionTaskId"
         v-if="state.selectProductionTaskId"
         :key="state.modalProductionTaskKey"
+        data-testid="ProductionTask-ModalOneProductionTask"
       />
     </div>
-    <Loader v-if="state.loader" />
   </div>
+  <Loader v-if="state.loader" data-testid="ProductionTask-Loader" />
 </template>
 
 <script setup>

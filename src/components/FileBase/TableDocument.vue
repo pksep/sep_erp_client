@@ -1,12 +1,15 @@
 <template>
-  <div v-if="props.documents && props.documents.length">
+  <div
+    v-if="props.documents && props.documents.length"
+    data-testid="TableDocument-Container"
+  >
     <div class="scroll-table">
-      <h3>{{ props.title }}</h3>
-      <table>
+      <h3 data-testid="TableDocument-Title">{{ props.title }}</h3>
+      <table data-testid="TableDocument-Table">
         <thead>
-          <tr>
-            <th>№</th>
-            <th>Файл</th>
+          <tr data-testid="TableDocument-TableHeader">
+            <th data-testid="TableDocument-TableHeader-Number">№</th>
+            <th data-testid="TableDocument-TableHeader-FileName">Файл</th>
           </tr>
         </thead>
         <tbody>
@@ -16,11 +19,19 @@
             :key="doc"
             @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
             @dblclick="openDocs()"
+            :data-testid="`TableDocument-TableRow-${doc.id}`"
           >
-            <td class="center" :style="doc.ava ? 'background: orange;' : ''">
+            <td
+              class="center"
+              :style="doc.ava ? 'background: orange;' : ''"
+              :data-testid="`TableDocument-TableData-Number${doc.id}`"
+            >
               {{ inx + 1 }}
             </td>
-            <td :style="doc.ava ? 'background: orange;' : ''">
+            <td
+              :style="doc.ava ? 'background: orange;' : ''"
+              :data-testid="`TableDocument-TableData-FileName-${doc.id}`"
+            >
               {{ doc.name }}
             </td>
           </tr>
@@ -35,14 +46,27 @@
     </div>
     <div class="btn-control">
       <button
-        class="btn-small"
+        class="btn technology roles"
         v-if="state.arhive_documents.length"
         @click="state.is_archive_show = !state.is_archive_show"
+        data-testid="TableDocument-Button-Archive"
       >
         {{ state.is_archive_show ? 'Все файлы' : 'Файлы в архиве' }}
       </button>
-      <button class="btn-small" @click="printOneDoc">Печать Выборочно</button>
-      <button class="btn-small" @click="printAllDoc">Печать Всего</button>
+      <button
+        class="btn-small"
+        @click="printOneDoc"
+        data-testid="TableDocument-Button-PrintSelected"
+      >
+        Печать Выборочно
+      </button>
+      <button
+        class="btn-small"
+        @click="printAllDoc"
+        data-testid="TableDocument-Button-PrintAll"
+      >
+        Печать Всего
+      </button>
     </div>
   </div>
 </template>

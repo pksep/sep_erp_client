@@ -1,9 +1,21 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="closeModal()"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens"></div>
-
+  <div
+    class="right-menu-modal informat"
+    data-testid="MyComponent-ShipmentModal-Container"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="closeModal()"
+      data-testid="MyComponent-ShipmentModal-CloseOverlay"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="MyComponent-ShipmentModal-Content"
+    >
+      <div
+        :style="hiddens"
+        data-testid="MyComponent-ShipmentModal-HiddenDiv"
+      ></div>
       <ShipmentList
         v-if="!state.isCloseModal"
         :models-include="props.modelsInclude"
@@ -17,6 +29,7 @@
         @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
         @unmountMultiselect="data => unmount('unmountMultiselect', data)"
+        data-testid="MyComponent-ShipmentModal-ShipmentList"
       />
     </div>
   </div>

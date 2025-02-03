@@ -1,35 +1,54 @@
 <template>
-  <table class="table-base-detal">
-    <thead>
-      <tr>
-        <th colspan="2" style="font-size: 12px">
+  <table class="table-base-detal" data-testid="TableBuyer-table">
+    <thead data-testid="TableBuyer-thead">
+      <tr data-testid="TableBuyer-thead-row-count">
+        <th
+          data-testid="TableBuyer-thead-count"
+          colspan="2"
+          style="font-size: 12px"
+        >
           Кол-во: {{ state.allBuyer.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="2" scope="col">Покупатели</th>
+    <tbody class="fixed_table_10" data-testid="TableBuyer-tbody-header">
+      <tr data-testid="TableBuyer-tbody-header-title">
+        <th
+          data-testid="TableBuyer-tbody-header-title-text"
+          colspan="2"
+          scope="col"
+        >
+          Покупатели
+        </th>
       </tr>
-      <tr>
-        <th>ИНН</th>
-        <th>Наименование покупателя</th>
+      <tr data-testid="TableBuyer-tbody-header-columns">
+        <th data-testid="TableBuyer-tbody-header-inn">ИНН</th>
+        <th data-testid="TableBuyer-tbody-header-name">
+          Наименование покупателя
+        </th>
       </tr>
-      <tr>
-        <td colspan="2">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
+      <tr data-testid="TableBuyer-tbody-header-search">
+        <td data-testid="TableBuyer-tbody-header-search-input" colspan="2">
+          <Search
+            data-testid="TableBuyer-tbody-header-search-component"
+            :placeholder="'Поиск по Наименованию'"
+            @unmount="keySearch"
+          />
         </td>
       </tr>
     </tbody>
-    <tbody>
+    <tbody data-testid="TableBuyer-tbody-data">
       <tr
+        data-testid="TableBuyer-tbody-data-row"
         v-for="buyer in state.allBuyer"
         :key="buyer"
         class="td-row"
         @click="e => setObject(buyer, (e.target as HTMLElement).parentElement)"
       >
-        <td style="width: 10%">{{ buyer.inn }}</td>
-        <td>{{ buyer.name }}</td>
+        <td data-testid="TableBuyer-tbody-data-inn" style="width: 10%">
+          {{ buyer.inn }}
+        </td>
+        <td data-testid="TableBuyer-tbody-data-name">{{ buyer.name }}</td>
       </tr>
     </tbody>
   </table>

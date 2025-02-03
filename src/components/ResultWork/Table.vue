@@ -4,6 +4,7 @@
       <DatePicterRange
         @unmount="changeDatePicterRange"
         :set_ranges="state.dateRange"
+        data-testid="Table-DatePicterRange-dateRange"
       />
     </div>
 
@@ -13,33 +14,51 @@
         class="scroll-table"
         style="margin-left: 5px"
       >
-        <table>
+        <table data-testid="Table-table">
           <tbody class="fixed_table_10">
             <tr>
-              <th scope="col" colspan="11"></th>
-              <th scope="col" colspan="3">За 1 шт.</th>
-              <th scope="col" colspan="4">За партию</th>
+              <th
+                scope="col"
+                colspan="11"
+                data-testid="Table-th-header-colspan11"
+              ></th>
+              <th
+                scope="col"
+                colspan="3"
+                data-testid="Table-th-header-colspan3-za1sht"
+              >
+                За 1 шт.
+              </th>
+              <th
+                scope="col"
+                colspan="4"
+                data-testid="Table-th-header-colspan4-zapartiyu"
+              >
+                За партию
+              </th>
               <!-- <th scope="col" colspan="7"></th> -->
             </tr>
             <tr>
-              <th>№</th>
-              <th>Табельный номер</th>
-              <th>Сотрудник</th>
-              <th>Дата</th>
-              <th>
+              <th data-testid="Table-th-number">№</th>
+              <th data-testid="Table-th-tabNumber">Табельный номер</th>
+              <th data-testid="Table-th-employee">Сотрудник</th>
+              <th data-testid="Table-th-date">Дата</th>
+              <th data-testid="Table-th-actionDescription">
                 Наименование действий (выполнение задания, выполнение операции с
                 производства или сборки, действия в ПО Конструктор - создал,
                 изменил и т.д.)
               </th>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Заказ</th>
+              <th data-testid="Table-th-type">Тип</th>
+              <th data-testid="Table-th-designation">Обозначение</th>
+              <th data-testid="Table-th-name">Наименование</th>
+              <th data-testid="Table-th-order">Заказ</th>
 
-              <th>Кол-во, шт.</th>
-              <th>Подготовит-е время, н.ч.</th>
-              <th>Вспомогат-е время, н.ч.</th>
-              <th>Машинное время, н.ч.</th>
+              <th data-testid="Table-th-quantity">Кол-во, шт.</th>
+              <th data-testid="Table-th-preparationTime">
+                Подготовит-е время, н.ч.
+              </th>
+              <th data-testid="Table-th-helperTime">Вспомогат-е время, н.ч.</th>
+              <th data-testid="Table-th-machineTime">Машинное время, н.ч.</th>
               <th>Подготовит-е время, н.ч.</th>
               <th>Вспомогат-е время, н.ч.</th>
               <th>Машинное время, н.ч.</th>
@@ -57,43 +76,59 @@
           </tbody>
 
           <tbody>
-            <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
-              <td class="center">
+            <tr
+              v-for="(mark, idx) of state.getMarks"
+              :key="mark.id"
+              data-testid="Table-tr-mark"
+            >
+              <td class="center" data-testid="Table-td-number">
                 <span>{{ idx + 1 }}</span>
               </td>
-              <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
-              <td>{{ userObject(mark.user_id)?.login }}</td>
-              <td>{{ mark.date_build }}</td>
-              <td>{{ mark.operation?.full_name }}</td>
-              <td class="center">Д</td>
-              <td>{{ mark?.metalloworking?.detal?.designation }}</td>
-              <td>{{ mark?.metalloworking?.detal?.name }}</td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-tabNumber">
+                {{ userObject(mark?.user_id)?.tabel }}
+              </td>
+              <td data-testid="Table-td-employee">
+                {{ userObject(mark.user_id)?.login }}
+              </td>
+              <td data-testid="Table-td-date">{{ mark.date_build }}</td>
+              <td data-testid="Table-td-actionDescription">
+                {{ mark.operation?.full_name }}
+              </td>
+              <td class="center" data-testid="Table-td-type">Д</td>
+              <td data-testid="Table-td-designation">
+                {{ mark?.metalloworking?.detal?.designation }}
+              </td>
+              <td data-testid="Table-td-name">
+                {{ mark?.metalloworking?.detal?.name }}
+              </td>
+              <td class="center" data-testid="Table-td-order">
                 {{ mark?.metalloworking?.number_order?.split('_')[0] }}
               </td>
 
-              <td class="center">{{ mark.kol }}</td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-quantity">
+                {{ mark.kol }}
+              </td>
+              <td class="center" data-testid="Table-td-preparationTime">
                 {{ getTime(mark.operation_execution_time).preTime }}
               </td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-helperTime">
                 {{ getTime(mark.operation_execution_time).helperTime }}
               </td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-machineTime">
                 {{ getTime(mark.operation_execution_time).mainTime }}
               </td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-preparationTimeTotal">
                 {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
               </td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-helperTimeTotal">
                 {{
                   getTime(mark.operation_execution_time).helperTime * mark.kol
                 }}
               </td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-machineTimeTotal">
                 {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
               </td>
-              <td class="center">
+              <td class="center" data-testid="Table-td-totalTime">
                 {{
                   getTime(mark.operation_execution_time).preTime +
                   (Number(getTime(mark.operation_execution_time).helperTime) +
@@ -111,13 +146,18 @@
                   "
                   class="link_img"
                   atl="Показать"
+                  data-testid="Table-img-link"
                 />
               </td>
             </tr>
 
-            <tr>
-              <th scope="col" colspan="18"></th>
-              <th>Итого, н.ч.</th>
+            <tr data-testid="Table-tr-total">
+              <th
+                scope="col"
+                colspan="18"
+                data-testid="Table-th-total-colspan18"
+              ></th>
+              <th data-testid="Table-th-total-time">Итого, н.ч.</th>
               <th></th>
               <th></th>
               <th></th>
@@ -126,14 +166,17 @@
         </table>
       </div>
       <div class="btn-control">
-        <button class="btn-small">Печать</button>
+        <button class="btn-small" data-testid="Table-button-print">
+          Печать
+        </button>
       </div>
       <ModalDescription
         v-if="state.descriptionKey"
         :key="state.descriptionKey"
         :parametrs="state.description"
+        data-testid="Table-ModalDescription-description"
       />
-      <Loader v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="Table-Loader-loader" />
     </div>
   </div>
 </template>

@@ -1,9 +1,13 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>
+  <div class="right-menu-modal" data-testid="ModalComing-Modal">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalComing-Modal-ModalLeft"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalComing-Modal-ModalRight">
+      <div :style="hiddens" data-testid="ModalComing-Modal-Hiddens">
+        <h3 data-testid="ModalComing-IncomingReceipt-Header">
           Создать приход. Накладная № {{ props.parametrs + 1 }} от
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
@@ -12,57 +16,109 @@
           :typeComing="state.typeComing"
           :key="state.typeComing"
           @unmount="e => (state.typeComing = e)"
+          data-testid="ModalComing-IncomingReceipt-SelectTypeComing"
         />
 
-        <div class="block header_block">
-          <div>
-            <span>Поставщик:</span>
-            <p v-if="!state.sclad">
+        <div
+          class="block header_block"
+          data-testid="ModalComing-IncomingReceipt-HeaderBlock"
+        >
+          <div data-testid="ModalComing-IncomingReceipt-ProviderContainer">
+            <span data-testid="ModalComing-IncomingReceipt-ProviderLabel"
+              >Поставщик:</span
+            >
+            <p
+              v-if="!state.sclad"
+              data-testid="ModalComing-IncomingReceipt-ProviderInput"
+            >
               <input
                 type="text"
                 :value="state.provider ? state.provider.name : ''"
+                data-testid="ModalComing-IncomingReceipt-ProviderInputField"
               />
-              <button class="btn-small" @click="addProvider">Выбрать</button>
+              <button
+                class="btn-small"
+                @click="addProvider"
+                data-testid="ModalComing-IncomingReceipt-ChooseProviderButton"
+              >
+                Выбрать
+              </button>
             </p>
-            <p v-else style="font-weight: bold">{{ state.typeComing }}</p>
+            <p
+              v-else
+              style="font-weight: bold"
+              data-testid="ModalComing-IncomingReceipt-TypeComingDisplay"
+            >
+              {{ state.typeComing }}
+            </p>
           </div>
-
-          <button class="btn" @click="state.typeComing = ''">
+          <button
+            class="btn"
+            @click="state.typeComing = ''"
+            data-testid="ModalComing-IncomingReceipt-ChangeSelectionButton"
+          >
             Изменить выбор
           </button>
         </div>
+        <div data-testid="ModalComing-PotentialItems-Container">
+          <h3 data-testid="ModalComing-PotentialItems-Heading">
+            Потенциальные от {{ state.typeComing }}
+          </h3>
 
-        <div>
-          <h3>Потенциальные от {{ state.typeComing }}</h3>
-          <div v-if="state.typeComing === WaybilTypeComingEnums.provider">
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
+          <div
+            v-if="state.typeComing === WaybilTypeComingEnums.provider"
+            data-testid="ModalComing-PotentialItems-ProviderSection"
+          >
+            <div
+              class="table-scroll"
+              data-testid="ModalComing-PotentialItems-TableScroll"
+            >
+              <table data-testid="ModalComing-PotentialItems-Table">
+                <thead data-testid="ModalComing-PotentialItems-TableHead">
+                  <tr data-testid="ModalComing-PotentialItems-TableHeaderRow">
                     <th
                       style="cursor: pointer"
                       @click="allItemsAdd('provider', state.product)"
+                      data-testid="ModalComing-PotentialItems-SelectAllColumn"
                     >
                       <unicon name="check" fill="royalblue" width="20" />
                     </th>
-                    <th>Артикул</th>
-                    <th>Тип</th>
-                    <th>Наименование</th>
-                    <th>ЕИ</th>
-                    <th>Кол-во</th>
-                    <th>Стоимость за ед., руб</th>
-                    <th>Сумма, руб</th>
+                    <th data-testid="ModalComing-PotentialItems-ArticleColumn">
+                      Артикул
+                    </th>
+                    <th data-testid="ModalComing-PotentialItems-TypeColumn">
+                      Тип
+                    </th>
+                    <th data-testid="ModalComing-PotentialItems-NameColumn">
+                      Наименование
+                    </th>
+                    <th data-testid="ModalComing-PotentialItems-EIColumn">
+                      ЕИ
+                    </th>
+                    <th data-testid="ModalComing-PotentialItems-QuantityColumn">
+                      Кол-во
+                    </th>
+                    <th
+                      data-testid="ModalComing-PotentialItems-UnitPriceColumn"
+                    >
+                      Стоимость за ед., руб
+                    </th>
+                    <th data-testid="ModalComing-PotentialItems-SumColumn">
+                      Сумма, руб
+                    </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-testid="ModalComing-PotentialItems-TableBody">
                   <tr
                     v-for="(prod, inx) of state.product"
                     :key="inx"
                     class="td-row"
+                    :data-testid="`ModalComing-PotentialItems-TableRow-${inx}`"
                   >
                     <td
                       class="center_block checkbox_parent"
                       style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-SelectColumn`"
                     >
                       <p
                         class="checkbox_block"
@@ -73,23 +129,39 @@
                             state.product
                           )
                         "
+                        :data-testid="`ModalComing-PotentialItems-Row${inx}-Checkbox`"
                       ></p>
                     </td>
-                    <td>
+                    <td
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-ArticleColumn`"
+                    >
                       {{ prod.designation }}
                     </td>
-                    <td>{{ returnTypePositions(prod.type) }}</td>
-                    <td>{{ prod.name }}</td>
-                    <td class="center">
+                    <td
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-TypeColumn`"
+                    >
+                      {{ returnTypePositions(prod.type) }}
+                    </td>
+                    <td
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-NameColumn`"
+                    >
+                      {{ prod.name }}
+                    </td>
+                    <td
+                      class="center"
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-EIColumn`"
+                    >
                       <select
                         class="select-small"
                         v-model="prod.units_type"
                         v-if="prod?.units_measurement"
+                        :data-testid="`ModalComing-PotentialItems-Row${inx}-EIDropdown`"
                       >
                         <option
                           v-for="item of prod.units_measurement"
                           :key="item"
                           :value="item.units_type"
+                          :data-testid="`ModalComing-PotentialItems-Row${inx}-EIItem-${item.units_type}`"
                         >
                           {{ returnEzNames(item.units_type) }}
                         </option>
@@ -98,10 +170,13 @@
                         v-else
                         :value="prod.units_type"
                         v-text="returnEzNames(prod.units_type)"
+                        :data-testid="`ModalComing-PotentialItems-Row${inx}-EISpan`"
                       ></span>
                     </td>
                     <!-- ЕИ -->
-                    <td>
+                    <td
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-QuantityColumn`"
+                    >
                       <input
                         type="number"
                         @change="
@@ -114,9 +189,13 @@
                         "
                         min="1"
                         :value="prod.kol"
+                        :data-testid="`ModalComing-PotentialItems-Row${inx}-QuantityInput`"
                       />
                     </td>
-                    <td class="tooltip">
+                    <td
+                      class="tooltip"
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-UnitPriceColumn`"
+                    >
                       <input
                         type="number"
                         @change="
@@ -125,92 +204,149 @@
                         "
                         min="1"
                         :value="prod.sum"
+                        :data-testid="`ModalComing-PotentialItems-Row${inx}-UnitPriceInput`"
                       />
-                      <span class="tooltiptext" contenteditable="false">{{
-                        Number(prod.kol) * Number(prod.sum)
-                      }}</span>
+                      <span
+                        class="tooltiptext"
+                        contenteditable="false"
+                        :data-testid="`ModalComing-PotentialItems-Row${inx}-Tooltip`"
+                        >{{ Number(prod.kol) * Number(prod.sum) }}</span
+                      >
                     </td>
                     <!-- Стоимость за ед., руб -->
-                    <td class="center">{{ prod.kol * prod.sum }}</td>
+                    <td
+                      class="center"
+                      :data-testid="`ModalComing-PotentialItems-Row${inx}-SumColumn`"
+                    >
+                      {{ prod.kol * prod.sum }}
+                    </td>
                     <!-- Сумма, руб -->
                   </tr>
                 </tbody>
               </table>
             </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small" @click="newPosition">
+
+            <div
+              class="btn-control"
+              v-if="state.hasAcess"
+              data-testid="ModalComing-PotentialItems-NewPositionButtonContainer"
+            >
+              <button
+                class="btn-small"
+                @click="newPosition"
+                data-testid="ModalComing-PotentialItems-NewPositionButton"
+              >
                 Создать новый
               </button>
             </div>
           </div>
-
-          <!-- Металл и Сборка -->
-          <ModalComingTableMetaloworking
-            @unmountReturnObject="toggleSelectMetalloworking"
-            @unmountEditKolObject="unmountChangeKolMetallworking"
-            v-if="state.typeComing === WaybilTypeComingEnums.metal"
-            :parent-data="props.parentData"
-            @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
-            @unmountClearItems="
-              () => {
-                metalWorkingStore.clearMetallworking();
-              }
-            "
-            :kol-need="props.kolNeed"
-            :fetch-function="metalWorkingStore.fetchMetaloworkingComing"
-            :type-coming="state.typeComing"
-            :count="state.getMetaloworkingsCount"
-            :items="state.getMetaloworkings"
-          />
-
-          <ModalComingTableAssemble
-            @unmountReturnObject="toggleSelectAssembly"
-            @unmountEditKolObject="unmountChangeKolAssembly"
-            v-if="state.typeComing === WaybilTypeComingEnums.cbed"
-            @unmountClearItems="
-              () => {
-                assembleStore.clearAssemble();
-              }
-            "
-            :parent-data="props.parentData"
-            :fetch-function="assembleStore.fetchAssembleComing"
-            :type-coming="state.typeComing"
-            :count="state.getAssemblesCount"
-            :items="state.getAssembles"
-          />
         </div>
+        <!-- Металл и Сборка -->
+        <ModalComingTableMetaloworking
+          @unmountReturnObject="toggleSelectMetalloworking"
+          @unmountEditKolObject="unmountChangeKolMetallworking"
+          v-if="state.typeComing === WaybilTypeComingEnums.metal"
+          :parent-data="props.parentData"
+          @unmountFetchItems="metalWorkingStore.fetchMetaloworkingComing"
+          @unmountClearItems="
+            () => {
+              metalWorkingStore.clearMetallworking();
+            }
+          "
+          :kol-need="props.kolNeed"
+          :fetch-function="metalWorkingStore.fetchMetaloworkingComing"
+          :type-coming="state.typeComing"
+          :count="state.getMetaloworkingsCount"
+          :items="state.getMetaloworkings"
+          data-testid="ModalComing-SelectedItems-MetalworkModal"
+        />
+
+        <ModalComingTableAssemble
+          @unmountReturnObject="toggleSelectAssembly"
+          @unmountEditKolObject="unmountChangeKolAssembly"
+          v-if="state.typeComing === WaybilTypeComingEnums.cbed"
+          @unmountClearItems="
+            () => {
+              assembleStore.clearAssemble();
+            }
+          "
+          :parent-data="props.parentData"
+          :fetch-function="assembleStore.fetchAssembleComing"
+          :type-coming="state.typeComing"
+          :count="state.getAssemblesCount"
+          :items="state.getAssembles"
+          data-testid="ModalComing-SelectedItems-AssemblyModal"
+        />
 
         <!-- Выбранные позиции -->
-        <div>
-          <h3>Выбранные позиции</h3>
-          <div class="table-scroll">
-            <table v-if="state.typeComing === WaybilTypeComingEnums.provider">
-              <thead>
-                <tr>
+        <div data-testid="ModalComing-SelectedItems-Container">
+          <h3 data-testid="ModalComing-SelectedItems-Heading">
+            Выбранные позиции
+          </h3>
+
+          <div
+            class="table-scroll"
+            data-testid="ModalComing-SelectedItems-TableScroll"
+          >
+            <table
+              v-if="state.typeComing === WaybilTypeComingEnums.provider"
+              data-testid="ModalComing-SelectedItems-ProviderTable"
+            >
+              <thead data-testid="ModalComing-SelectedItems-ProviderTableHead">
+                <tr
+                  data-testid="ModalComing-SelectedItems-ProviderTableHeaderRow"
+                >
                   <th
                     style="cursor: pointer"
                     @click="allItemsDel('provider', state.selected_products)"
+                    data-testid="ModalComing-SelectedItems-ProviderSelectAllColumn"
                   >
                     <unicon name="glass-tea" fill="#ee0942d0" width="20" />
                   </th>
-                  <th>Артикул</th>
-                  <th>Тип</th>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Кол-во</th>
-                  <th>Стоимость за ед., руб</th>
-                  <th>Сумма, руб</th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ProviderArticleColumn"
+                  >
+                    Артикул
+                  </th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ProviderTypeColumn"
+                  >
+                    Тип
+                  </th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ProviderNameColumn"
+                  >
+                    Наименование
+                  </th>
+                  <th data-testid="ModalComing-SelectedItems-ProviderEIColumn">
+                    ЕИ
+                  </th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ProviderQuantityColumn"
+                  >
+                    Кол-во
+                  </th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ProviderUnitPriceColumn"
+                  >
+                    Стоимость за ед., руб
+                  </th>
+                  <th data-testid="ModalComing-SelectedItems-ProviderSumColumn">
+                    Сумма, руб
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-testid="ModalComing-SelectedItems-ProviderTableBody">
                 <tr
-                  v-for="prod of state.selected_products"
+                  v-for="(prod, inx) of state.selected_products"
                   :key="prod"
                   class="td-row"
+                  :data-testid="`ModalComing-SelectedItems-ProviderTableRow-${inx}`"
                 >
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-SelectColumn`"
                   >
                     <p
                       class="checkbox_block_del"
@@ -221,86 +357,172 @@
                           state.selected_products
                         )
                       "
+                      :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-Checkbox`"
                     ></p>
                   </td>
-                  <td>{{ prod.designation }}</td>
-                  <td>{{ returnTypePositions(prod.type) }}</td>
-                  <td>{{ prod.name }}</td>
-                  <td class="center">
+                  <td
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-ArticleColumn`"
+                  >
+                    {{ prod.designation }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-TypeColumn`"
+                  >
+                    {{ returnTypePositions(prod.type) }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-NameColumn`"
+                  >
+                    {{ prod.name }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-EIColumn`"
+                  >
                     <span
                       :value="prod.units_type"
                       v-text="returnEzNames(prod.units_type)"
+                      :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-EISpan`"
                     ></span>
                   </td>
-                  <td class="center">{{ prod.kol }}</td>
-                  <td class="center">{{ prod.sum }}</td>
-                  <td class="center">{{ prod.kol * prod.sum }}</td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-QuantityColumn`"
+                  >
+                    {{ prod.kol }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-UnitPriceColumn`"
+                  >
+                    {{ prod.sum }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-SumColumn`"
+                  >
+                    {{ prod.kol * prod.sum }}
+                  </td>
                 </tr>
               </tbody>
             </table>
 
-            <table v-else>
-              <thead>
-                <tr>
+            <table v-else data-testid="ModalComing-SelectedItems-ScladTable">
+              <thead data-testid="ModalComing-SelectedItems-ScladTableHead">
+                <tr data-testid="ModalComing-SelectedItems-ScladTableHeaderRow">
                   <th
                     style="cursor: pointer"
                     @click="allItemsDel('sclad', state.scladArrSelected)"
+                    data-testid="ModalComing-SelectedItems-ScladSelectAllColumn"
                   >
                     <unicon name="glass-tea" fill="#ee0942d0" width="20" />
                   </th>
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>Кол-во</th>
-                  <th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ScladArticleColumn"
+                  >
+                    Артикул
+                  </th>
+                  <th data-testid="ModalComing-SelectedItems-ScladNameColumn">
+                    Наименование
+                  </th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ScladQuantityColumn"
+                  >
+                    Кол-во
+                  </th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ScladMaxAvailableColumn"
+                  >
                     {{
                       state.typeComing === WaybilTypeComingEnums.cbed
                         ? 'Макс. доступное к оприходыванию'
                         : 'Макс. доступное по отметкам'
                     }}
                   </th>
-                  <th>План. дата прихода</th>
+                  <th
+                    data-testid="ModalComing-SelectedItems-ScladPlannedDateColumn"
+                  >
+                    План. дата прихода
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-testid="ModalComing-SelectedItems-ScladTableBody">
                 <tr
                   v-for="(prod, inx) of state.scladArrSelected"
                   :key="inx"
                   class="td-row"
+                  :data-testid="`ModalComing-SelectedItems-ScladTableRow-${inx}`"
                 >
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-SelectColumn`"
                   >
                     <p
                       class="checkbox_block_del"
                       @click="deleteOneSelectItem(prod)"
+                      :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-Checkbox`"
                     ></p>
                   </td>
-                  <td>{{ prod.designation }}</td>
-                  <td>{{ prod.name }}</td>
-                  <td class="center">
+                  <td
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-ArticleColumn`"
+                  >
+                    {{ prod.designation }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-NameColumn`"
+                  >
+                    {{ prod.name }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-QuantityColumn`"
+                  >
                     {{ prod.kol }}
                   </td>
-                  <td class="center">{{ prod.maxCreateKol }}</td>
-                  <!-- Макс. доступное -->
-                  <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-MaxAvailableColumn`"
+                  >
+                    {{ prod.maxCreateKol }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-PlannedDateColumn`"
+                  >
+                    {{ compareShipmentWorkingDate(prod) }}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <h3>Примечание</h3>
+
+          <h3 data-testid="ModalComing-SelectedItems-NoteHeading">
+            Примечание
+          </h3>
           <textarea
             maxlength="250"
             class="textarea"
             v-model="state.description"
+            data-testid="ModalComing-SelectedItems-NoteTextarea"
           ></textarea>
         </div>
-
-        <div class="block" style="padding: 5px">
-          <p style="margin: 5px">
-            <label for="docsFileSelected" class="btn-small btn-file"
-              >Прикрепить документ</label
+        <div
+          class="block"
+          style="padding: 5px"
+          data-testid="ModalComing-DocumentAttachment-DocsBlock"
+        >
+          <p
+            style="margin: 5px"
+            data-testid="ModalComing-DocumentAttachment-DocsParagraph"
+          >
+            <label
+              for="docsFileSelected"
+              class="btn-small btn-file"
+              data-testid="ModalComing-DocumentAttachment-AttachDocumentLabel"
             >
+              Прикрепить документ
+            </label>
             <input
               id="docsFileSelected"
               @change="e => addDock(e)"
@@ -308,15 +530,26 @@
               style="display: none"
               required
               multiple
+              data-testid="ModalComing-DocumentAttachment-FileInput"
             />
-            <span class="active" style="margin-left: 5px">
-              {{ state.document }}</span
+            <span
+              class="active"
+              style="margin-left: 5px"
+              data-testid="ModalComing-DocumentAttachment-AttachedDocumentsSpan"
             >
+              {{ state.document }}
+            </span>
           </p>
         </div>
 
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalComing-DocumentAttachment-ButtonContainer"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalComing-DocumentAttachment-ControlButtons"
+          >
             <button
               class="btn-status"
               @click="
@@ -324,14 +557,21 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalComing-DocumentAttachment-CancelButton"
             >
               Отменить
             </button>
-            <button class="btn-status">Печать</button>
+            <button
+              class="btn-status"
+              data-testid="ModalComing-DocumentAttachment-PrintButton"
+            >
+              Печать
+            </button>
             <button
               class="btn-status btn-black"
               v-if="state.hasAcess"
               @click="pushToServer"
+              data-testid="ModalComing-DocumentAttachment-CreateIncomeButton"
             >
               Создать приход
             </button>
@@ -344,11 +584,13 @@
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
+      data-testid="ModalComing-DocumentAttachment-ModalAddFile"
       :key="state.keyWhenModalGenerate"
     />
 
     <ModalProvider
       :key="state.key_provider_modal"
+      data-testid="ModalComing-DocumentAttachment-ModalProvider"
       v-if="state.key_provider_modal"
       :allProvider="state.allProvider"
       :getProvider="true"
@@ -358,6 +600,7 @@
     <ModalNewPosition
       :key="state.key_position"
       v-if="state.show_position"
+      data-testid="ModalComing-DocumentAttachment-ModalNewPosition"
       @unmount="unmount_position"
     />
 
@@ -365,12 +608,14 @@
       v-if="state.selectAssembly?.id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.id"
       :max-create-quantity="state.selectAssembly.maxCreateKol"
+      data-testid="ModalComing-DocumentAttachment-ModalKits"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
     />
     <Loader
       v-if="state.loader"
       :key="state.description_loader"
+      data-testid="ModalComing-DocumentAttachment-Loader"
       :description="state.description_loader"
     />
   </div>

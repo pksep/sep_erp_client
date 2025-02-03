@@ -1,10 +1,27 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyLocal()"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens" id="print_body">
-        <div v-if="state.izdel">
-          <h3>
+  <div
+    class="right-menu-modal"
+    data-testid="ModalDeepDeficitForObject-RightModal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyLocal()"
+      data-testid="ModalDeepDeficitForObject-Modal-Destroy"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalDeepDeficitForObject-Modal-Right"
+    >
+      <div
+        :style="hiddens"
+        id="print_body"
+        data-testid="ModalDeepDeficitForObject-Modal-Hiddens"
+      >
+        <div
+          v-if="state.izdel"
+          data-testid="ModalDeepDeficitForObject-Modal-Izdel"
+        >
+          <h3 data-testid="ModalDeepDeficitForObject-DeficitSummary-Heading">
             Краткий Дефицит на комплектацию
             {{
               state.assembly?.type_izd === IzdType.cbed ? 'Сборки' : 'Изделия'
@@ -13,53 +30,127 @@
               v-if="state.hasAcess"
               class="btn-small btn-add"
               @click="openDeepDeficit"
+              data-testid="ModalDeepDeficitForObject-DeficitSummary-FullDeficitButton"
             >
               Сформировать полный дефицит на комплектацию
             </button>
           </h3>
-
           <div>
             <table class="fix_height">
-              <thead>
-                <tr>
-                  <th class="th_black">Изображение</th>
-                  <th class="th_black">Обозначение сборки</th>
-                  <th class="th_black">Наименование сборки</th>
-                  <th class="th_black">Дата по срочонсти</th>
-                  <th class="th_black">Дата план. отгрузки</th>
-                  <th class="th_black">Заказано</th>
-                  <th class="th_black">Собрано наборов</th>
-                  <th class="th_black">
+              <thead
+                data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-TableHead"
+              >
+                <tr
+                  data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-HeaderRow"
+                >
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-ImageColumn"
+                  >
+                    Изображение
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-DesignationColumn"
+                  >
+                    Обозначение сборки
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-NameColumn"
+                  >
+                    Наименование сборки
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-UrgencyDateColumn"
+                  >
+                    Дата по срочности
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-PlannedShipmentDateColumn"
+                  >
+                    Дата план. отгрузки
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-OrderedColumn"
+                  >
+                    Заказано
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-CollectedSetsColumn"
+                  >
+                    Собрано наборов
+                  </th>
+                  <th
+                    class="th_black"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableHeader-RequiredQuantityColumn"
+                  >
                     Необходимое кол-во <br />
                     наборов
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td class="td_img">
-                    <img v-if="state.ava" :src="state.ava" alt="Изображение" />
+              <tbody
+                data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-TableBody"
+              >
+                <tr
+                  data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-TableRow"
+                >
+                  <td
+                    class="td_img"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-ImageCell"
+                  >
+                    <img
+                      v-if="state.ava"
+                      :src="state.ava"
+                      alt="Изображение"
+                      data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-Image"
+                    />
                     <img
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
                       alt="Изображение отсутствует"
+                      data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-DefaultImage"
                     />
                   </td>
-                  <td class="center" npo-copy npo-copy-content>
+                  <td
+                    class="center"
+                    npo-copy
+                    npo-copy-content
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-DesignationCell"
+                  >
                     {{ state.izdel?.designation }}
                   </td>
-                  <td class="center" npo-copy npo-copy-content>
+                  <td
+                    class="center"
+                    npo-copy
+                    npo-copy-content
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-NameCell"
+                  >
                     {{ state.izdel?.name }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-UrgencyDateCell"
+                  >
                     {{
                       dateToFormat(state.assembly?.shipment?.date_by_urgency)
                     }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-PlannedShipmentDateCell"
+                  >
                     {{ dateToFormat(state.assembly?.shipment?.date_shipments) }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-OrderedCell"
+                  >
                     {{
                       moreMinusNum(
                         state.assembly?.kolvo_shipments -
@@ -67,17 +158,24 @@
                       )
                     }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsCell"
+                  >
                     <router-link
                       :to="{ path: `/complect_kit/${state.assembly.id}` }"
                       target="_blank"
+                      data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsLink"
                     >
                       <strong class="href">{{
                         state.assembly?.collected
                       }}</strong>
                     </router-link>
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-RequiredQuantityCell"
+                  >
                     {{ leftToDoIzd() }}
                   </td>
                 </tr>
@@ -88,32 +186,143 @@
           <h3>Комплектация</h3>
 
           <table v-if="!state.loader" style="width: 100%">
-            <thead>
-              <tr class="fixed_table">
-                <th class="th_black" rowspan="2">Обозначение</th>
-                <th class="th_black" rowspan="2">Наименование</th>
-                <th class="th_black" rowspan="2">ЕИ</th>
-                <th class="th_black" rowspan="2">Кол-во на ед.</th>
-                <th class="th_black" rowspan="2">Потребность</th>
-                <th class="th_black" rowspan="2">Дефицит по Комплектации</th>
-                <th class="th_black" rowspan="2">Общая потребность на склад</th>
-                <th class="th_black" rowspan="2">Общий дефицит</th>
-
-                <th class="th_black" colspan="4">На складе</th>
-                <th class="th_black" rowspan="2">Статус</th>
-                <th class="th_black" rowspan="2">Заказано на производстве</th>
-                <th class="th_black" rowspan="2">Операции</th>
-                <th class="th_black" rowspan="2">% Готовности</th>
+            <thead
+              data-testid="ModalDeepDeficitForObject-FixedTableHeader-TableHead"
+            >
+              <tr
+                class="fixed_table"
+                data-testid="ModalDeepDeficitForObject-FixedTableHeader-FirstHeaderRow"
+              >
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-DesignationColumn"
+                >
+                  Обозначение
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-NameColumn"
+                >
+                  Наименование
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-UnitColumn"
+                >
+                  ЕИ
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-QuantityPerUnitColumn"
+                >
+                  Кол-во на ед.
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-NeedColumn"
+                >
+                  Потребность
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-DeficitColumn"
+                >
+                  Дефицит по Комплектации
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-ScladNeedColumn"
+                >
+                  Общая потребность на склад
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-TotalDeficitColumn"
+                >
+                  Общий дефицит
+                </th>
+                <th
+                  class="th_black"
+                  colspan="4"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-OnScladColumns"
+                >
+                  На складе
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-StatusColumn"
+                >
+                  Статус
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-OrderedOnProductionColumn"
+                >
+                  Заказано на производстве
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-OperationsColumn"
+                >
+                  Операции
+                </th>
+                <th
+                  class="th_black"
+                  rowspan="2"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-CompletionPercentageColumn"
+                >
+                  % Готовности
+                </th>
               </tr>
-              <tr>
-                <th>Свободное кол-во</th>
-                <th>Кол-во</th>
-                <th>В наборах</th>
-                <th>Место</th>
+              <tr
+                data-testid="ModalDeepDeficitForObject-FixedTableHeader-SecondHeaderRow"
+              >
+                <th
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-FreeQuantityColumn"
+                >
+                  Свободное кол-во
+                </th>
+                <th
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-QuantityColumn"
+                >
+                  Кол-во
+                </th>
+                <th
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-InKitsColumn"
+                >
+                  В наборах
+                </th>
+                <th
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-LocationColumn"
+                >
+                  Место
+                </th>
               </tr>
-              <tr v-if="state.izdel.cbs.length">
-                <td colspan="16" class="center">
-                  <h3>Сборки</h3>
+              <tr
+                v-if="state.izdel.cbs.length"
+                data-testid="ModalDeepDeficitForObject-FixedTableHeader-CBSHeaderRow"
+              >
+                <td
+                  colspan="16"
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-FixedTableHeader-CBSHeaderCell"
+                >
+                  <h3
+                    data-testid="ModalDeepDeficitForObject-FixedTableHeader-CBSHeading"
+                  >
+                    Сборки
+                  </h3>
                 </td>
               </tr>
             </thead>
@@ -122,25 +331,46 @@
                 v-for="item of state.izdel.cbs"
                 :key="item?.id"
                 class="td-row"
+                :data-testid="`ModalDeepDeficitForObject-CBSRows-TableRow-${item.id}`"
               >
                 <td
                   class="hover"
                   @dblclick="openDefitObj(item, ActionObjectTypes.cbed, true)"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-DesignationCell"
                 >
                   {{ item.designation }}
                 </td>
                 <td
                   class="hover"
                   @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-NameCell"
                 >
                   {{ item.name }}
                 </td>
-                <td class="center">ШТ</td>
-                <td class="center">{{ item.count_to_obj }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-UnitCell"
+                >
+                  ШТ
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-QuantityPerUnitCell"
+                >
+                  {{ item.count_to_obj }}
+                </td>
                 <!-- Кол-во на ед. -->
-                <td class="center">{{ needs(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-NeedCell"
+                >
+                  {{ needs(item) }}
+                </td>
                 <!-- Потребность -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-DeficitCell"
+                >
                   {{ getDeficit(item, ActionObjectTypes.cbed) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
@@ -149,13 +379,24 @@
                   @click="
                     openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)
                   "
+                  data-testid="ModalDeepDeficitForObject-CBSRows-ScladNeedCell"
                 >
                   {{ commonNeeds(item) }}
                 </td>
                 <!-- Общая потребность на склад -->
-                <td class="center">{{ item.deficit }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-TotalDeficitCell"
+                >
+                  {{ item.deficit }}
+                </td>
                 <!-- Общий дефицит -->
-                <td class="center">{{ freeQuantity(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-FreeQuantityCell"
+                >
+                  {{ freeQuantity(item) }}
+                </td>
                 <!-- Свободное Кол-во -->
                 <td
                   class="center href"
@@ -164,6 +405,7 @@
                       openRevisionPage(item.id, ActionObjectTypes.cbed);
                     }
                   "
+                  data-testid="ModalDeepDeficitForObject-CBSRows-QuantityCell"
                 >
                   {{ item.quantity }}
                 </td>
@@ -171,41 +413,72 @@
                 <td
                   class="center"
                   @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-InKitsCell"
                 >
                   <span class="href"> {{ item?.in_kit }}</span>
                 </td>
                 <!-- В наборах -->
-                <td class="center">-</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-LocationCell"
+                >
+                  -
+                </td>
                 <td
                   :class="
                     item?.production_ordered
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
+                  data-testid="ModalDeepDeficitForObject-CBSRows-StatusCell"
                 >
                   {{ item?.production_ordered ? trueStatus() : falseStatus() }}
                 </td>
                 <!-- Статус -->
-                <td class="center">{{ item?.production_ordered }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-OrderedCell"
+                >
+                  {{ item?.production_ordered }}
+                </td>
                 <!-- Заказано -->
-                <td class="center" id="operation">
+                <td
+                  class="center"
+                  id="operation"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-OperationsCell"
+                >
                   <img
                     src="@/assets/img/link.jpg"
-                    @click="openOperationPathAssembly(item)"
                     class="link_img"
+                    @click="openOperationPathAssembly(item)"
                     atl="Показать"
+                    data-testid="ModalDeepDeficitForObject-CBSRows-OperationsImage"
                   />
                 </td>
                 <!-- Операции -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-CBSRows-CompletionPercentageCell"
+                >
                   {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
                 </td>
                 <!-- % Готовности -->
               </tr>
 
-              <tr v-if="state.izdel.dets.length">
-                <td colspan="16" class="center">
-                  <h3>Детали</h3>
+              <tr
+                v-if="state.izdel.dets.length"
+                data-testid="ModalDeepDeficitForObject-DetailsRows-DetsHeaderRow"
+              >
+                <td
+                  colspan="16"
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-DetsHeaderCell"
+                >
+                  <h3
+                    data-testid="ModalDeepDeficitForObject-DetailsRows-DetsHeading"
+                  >
+                    Детали
+                  </h3>
                 </td>
               </tr>
 
@@ -213,17 +486,44 @@
                 v-for="item of state.izdel.dets"
                 :key="item?.id"
                 class="td-row"
+                :data-testid="`ModalDeepDeficitForObject-DetailsRows-TableRow-${item.id}`"
               >
-                <td>{{ item.designation }}</td>
-                <td class="hover" @dblclick="setObject(item, 'detal')">
+                <td
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-DesignationCell"
+                >
+                  {{ item.designation }}
+                </td>
+                <td
+                  class="hover"
+                  @dblclick="setObject(item, 'detal')"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-NameCell"
+                >
                   {{ item.name }}
                 </td>
-                <td class="center">ШТ</td>
-                <td class="center">{{ item.count_to_obj }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-UnitCell"
+                >
+                  ШТ
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-QuantityPerUnitCell"
+                >
+                  {{ item.count_to_obj }}
+                </td>
                 <!-- Кол-во на ед. -->
-                <td class="center">{{ needs(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-NeedCell"
+                >
+                  {{ needs(item) }}
+                </td>
                 <!-- Потребность -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-DeficitCell"
+                >
                   {{ getDeficit(item, ActionObjectTypes.detal) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
@@ -232,15 +532,25 @@
                   @click="
                     openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
                   "
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-ScladNeedCell"
                 >
                   {{ commonNeeds(item) }}
                 </td>
                 <!-- Общая потребность на склад -->
-                <td class="center">{{ item.deficit }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-TotalDeficitCell"
+                >
+                  {{ item.deficit }}
+                </td>
                 <!-- Общий дефицит -->
-                <td class="center">{{ freeQuantity(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-FreeQuantityCell"
+                >
+                  {{ freeQuantity(item) }}
+                </td>
                 <!-- Свободное Кол-во -->
-
                 <td
                   class="center href"
                   @click="
@@ -248,6 +558,7 @@
                       openRevisionPage(item.id, ActionObjectTypes.detal);
                     }
                   "
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-QuantityCell"
                 >
                   {{ item.quantity }}
                 </td>
@@ -255,72 +566,144 @@
                 <td
                   class="center"
                   @click="openKitsModal(item.id, ActionObjectTypes.detal)"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-InKitsCell"
                 >
                   <span class="href"> {{ item?.in_kit }}</span>
                 </td>
                 <!-- В наборах -->
-                <td class="center">-</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-LocationCell"
+                >
+                  -
+                </td>
                 <td
                   :class="
                     item?.production_ordered
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-StatusCell"
                 >
                   {{ item?.production_ordered ? trueStatus() : falseStatus() }}
                 </td>
                 <!-- Статус -->
-                <td class="center">{{ item?.production_ordered }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-OrderedCell"
+                >
+                  {{ item?.production_ordered }}
+                </td>
                 <!-- Заказано -->
-                <td class="center" id="operation">
+                <td
+                  class="center"
+                  id="operation"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-OperationsCell"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="openOperationPathMetall(item)"
                     class="link_img"
                     atl="Показать"
+                    data-testid="ModalDeepDeficitForObject-DetailsRows-OperationsImage"
                   />
                 </td>
                 <!-- Операции -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-CompletionPercentageCell"
+                >
                   {{ getPrecentDone(item, ActionObjectTypes.detal) }}
                 </td>
                 <!-- % Готовности -->
               </tr>
 
-              <tr v-if="state.izdel.pds.length">
-                <td colspan="16" class="center">
-                  <h3>Покупные Детали</h3>
+              <tr
+                v-if="state.izdel.pds.length"
+                data-testid="ModalDeepDeficitForObject-DetailsRows-PDSHeaderRow"
+              >
+                <td
+                  colspan="16"
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PDSHeaderCell"
+                >
+                  <h3
+                    data-testid="ModalDeepDeficitForObject-DetailsRows-PDSHeading"
+                  >
+                    Покупные Детали
+                  </h3>
                 </td>
               </tr>
+
               <tr
                 v-for="item of state.izdel.pds"
                 :key="item?.id"
                 class="td-row"
+                :data-testid="`ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsTableRow-${item.id}`"
               >
-                <td>{{ item.designation }}</td>
-                <td class="hover" @dblclick="setObject(item, 'pd')">
+                <td
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsDesignationCell"
+                >
+                  {{ item.designation }}
+                </td>
+                <td
+                  class="hover"
+                  @dblclick="setObject(item, 'pd')"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsNameCell"
+                >
                   {{ item.name }}
                 </td>
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsUnitCell"
+                >
                   <span v-if="item.ez == 1"> шт</span>
                   <span v-if="item.ez == 2"> л </span>
                   <span v-if="item.ez == 3"> кг</span>
                   <span v-if="item.ez == 4"> м </span>
                   <span v-if="item.ez == 5"> м.куб</span>
                 </td>
-                <td class="center">{{ item.count_to_obj }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsQuantityPerUnitCell"
+                >
+                  {{ item.count_to_obj }}
+                </td>
                 <!-- Кол-во на ед. -->
-                <td class="center">{{ needs(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsNeedCell"
+                >
+                  {{ needs(item) }}
+                </td>
                 <!-- Потребность -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsDeficitCell"
+                >
                   {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
-                <td class="center">{{ commonNeeds(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsScladNeedCell"
+                >
+                  {{ commonNeeds(item) }}
+                </td>
                 <!-- Общая потребность на склад -->
-                <td class="center">{{ item.deficit }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsTotalDeficitCell"
+                >
+                  {{ item.deficit }}
+                </td>
                 <!-- Общий дефицит -->
-                <td class="center">{{ freeQuantity(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsFreeQuantityCell"
+                >
+                  {{ freeQuantity(item) }}
+                </td>
                 <!-- Свободное Кол-во -->
                 <td
                   class="href center"
@@ -329,37 +712,78 @@
                       openRevisionPage(item.id, ActionObjectTypes.material);
                     }
                   "
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsQuantityCell"
                 >
                   {{ item.quantity }}
                 </td>
                 <!-- Кол-во -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsDeficitCell"
+                >
                   {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
                 <!-- Дефицит -->
-                <td class="center">{{ item?.in_kit }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsInKitsCell"
+                >
+                  {{ item?.in_kit }}
+                </td>
                 <!-- В наборах -->
-                <td class="center">-</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsLocationCell"
+                >
+                  -
+                </td>
                 <td
                   :class="
                     item?.deliveries_kolvo
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsStatusCell"
                 >
                   {{ item?.deliveries_kolvo ? trueStatus() : falseStatus() }}
                 </td>
-                <td class="center">{{ item?.deliveries_kolvo }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsOrderedCell"
+                >
+                  {{ item?.deliveries_kolvo }}
+                </td>
                 <!-- Заказано -->
-                <td class="center" id="operation"></td>
+                <td
+                  class="center"
+                  id="operation"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsOperationsCell"
+                >
+                  <!-- Операции (empty cell) -->
+                </td>
                 <!-- Операции -->
-                <td class="center">{{}}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsCompletionPercentageCell"
+                >
+                  <!-- % Готовности (empty cell) -->
+                </td>
                 <!-- % Готовности -->
               </tr>
-
-              <tr v-if="state.izdel.mats.length">
-                <td colspan="16" class="center">
-                  <h3>Материалы</h3>
+              <tr
+                v-if="state.izdel.mats.length"
+                data-testid="ModalDeepDeficitForObject-MaterialsRows-MatsHeaderRow"
+              >
+                <td
+                  colspan="16"
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-MatsHeaderCell"
+                >
+                  <h3
+                    data-testid="ModalDeepDeficitForObject-MaterialsRows-MatsHeading"
+                  >
+                    Материалы
+                  </h3>
                 </td>
               </tr>
 
@@ -367,65 +791,148 @@
                 v-for="item of state.izdel.mats"
                 :key="item?.id"
                 class="td-row"
+                :data-testid="`ModalDeepDeficitForObject-MaterialsRows-TableRow-${item.id}`"
               >
-                <td>{{ item.designation }}</td>
-                <td class="hover" @dblclick="setObject(item, 'mat')">
+                <td
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-DesignationCell"
+                >
+                  {{ item.designation }}
+                </td>
+                <td
+                  class="hover"
+                  @dblclick="setObject(item, 'mat')"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-NameCell"
+                >
                   {{ item.name }}
                 </td>
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-UnitCell"
+                >
                   <span v-if="item.ez == 1"> шт</span>
                   <span v-if="item.ez == 2"> л </span>
                   <span v-if="item.ez == 3"> кг</span>
                   <span v-if="item.ez == 4"> м </span>
                   <span v-if="item.ez == 5"> м.куб</span>
                 </td>
-                <td class="center">{{ item.count_to_obj }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-QuantityPerUnitCell"
+                >
+                  {{ item.count_to_obj }}
+                </td>
                 <!-- Кол-во на ед. -->
-                <td class="center">{{ needs(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-NeedCell"
+                >
+                  {{ needs(item) }}
+                </td>
                 <!-- Потребность -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-DeficitCell"
+                >
                   {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
-                <td class="center">{{ commonNeeds(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-ScladNeedCell"
+                >
+                  {{ commonNeeds(item) }}
+                </td>
                 <!-- Общая потребность на склад -->
-                <td class="center">{{ item.deficit }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-TotalDeficitCell"
+                >
+                  {{ item.deficit }}
+                </td>
                 <!-- Общий дефицит -->
-                <td class="center">{{ freeQuantity(item) }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-FreeQuantityCell"
+                >
+                  {{ freeQuantity(item) }}
+                </td>
                 <!-- Свободное Кол-во -->
-                <td class="center">{{ item.quantity }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-QuantityCell"
+                >
+                  {{ item.quantity }}
+                </td>
                 <!-- Кол-во -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-DeficitColumn"
+                >
                   {{ getDeficit(item, ActionObjectTypes.material) }}
                 </td>
                 <!-- Дефицит -->
-                <td class="center">{{ item?.in_kit }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-InKitsCell"
+                >
+                  {{ item?.in_kit }}
+                </td>
                 <!-- В наборах -->
-                <td class="center">-</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-LocationCell"
+                >
+                  -
+                </td>
                 <td
                   :class="
                     item?.deliveries_kolvo
                       ? 'success_operation center'
                       : 'work_operation center'
                   "
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-StatusCell"
                 >
                   {{ item?.deliveries_kolvo ? trueStatus() : falseStatus() }}
                 </td>
-                <td class="center">{{ item?.deliveries_kolvo }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-OrderedCell"
+                >
+                  {{ item?.deliveries_kolvo }}
+                </td>
                 <!-- Заказано -->
-                <td class="center" id="operation"></td>
+                <td
+                  class="center"
+                  id="operation"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-OperationsCell"
+                >
+                  <!-- Операции (empty cell) -->
+                </td>
                 <!-- Операции -->
-                <td class="center"></td>
+                <td
+                  class="center"
+                  data-testid="ModalDeepDeficitForObject-MaterialsRows-CompletionPercentageCell"
+                >
+                  <!-- % Готовности (empty cell) -->
+                </td>
                 <!-- % Готовности -->
               </tr>
             </tbody>
           </table>
         </div>
-
-        <MiniLoader v-else />
-
-        <div class="container__out-btn-control">
-          <div id="btnelement" class="btn-control out-btn-control wh_70p">
+        <MiniLoader
+          v-else
+          data-testid="ModalDeepDeficitForObject-MaterialsRows-MiniLoader"
+        />
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalDeepDeficitForObject-MaterialsRows-ButtonContainer"
+        >
+          <div
+            id="btnelement"
+            class="btn-control out-btn-control wh_70p"
+            data-testid="ModalDeepDeficitForObject-MaterialsRows-ControlButtons"
+          >
             <button
               class="btn-status"
               @click="
@@ -433,13 +940,22 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalDeepDeficitForObject-MaterialsRows-CloseButton"
             >
               Закрыть
             </button>
-            <button class="btn-status" @click="initFetch">
+            <button
+              class="btn-status"
+              @click="initFetch"
+              data-testid="ModalDeepDeficitForObject-MaterialsRows-ActualizeButton"
+            >
               Актуализировать
             </button>
-            <button class="btn-status btn-black" @click="printInit()">
+            <button
+              class="btn-status btn-black"
+              @click="printInit()"
+              data-testid="ModalDeepDeficitForObject-MaterialsRows-PrintButton"
+            >
               Вывести на печать
             </button>
           </div>
@@ -451,19 +967,21 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :key="state.detalModalKey"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDetal"
     />
     <ModalCbed
       v-if="state.parametrsCbed"
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalCbed"
     />
     <ModalDeficitForObject
       :assembly-id-props="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
       :prev-izd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDeficitForObject"
     />
-
     <ModalDeficitForObjectChild
       :assembly-id-props="state.selectAssemblyId"
       :key="state.keyDefKomplectObjectChild"
@@ -476,40 +994,46 @@
           type: state.assembly.type_izd
         })
       "
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDeficitForObjectChild"
     />
-
     <ModalDeepDeficitForObject
       :assembly="copyObject(state.assembly)"
       v-if="state.keyDeepDeficitForObject"
       :key="state.keyDeepDeficitForObject"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDeepDeficitForObject"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmountOperationPathMetal"
       :metaloworking-id="state.metalProps.id"
       v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking"
     />
-
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assemble-id="state.assemblyProps.id"
       v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalOperationPath"
     />
-
     <AssemblyKitByParent
       :entity-id="state.entityKitsModalId"
       :entity-type="state.entityKitsModalType"
       v-if="state.entityKitsModalId && state.entityKitsModalId"
       :key="state.kitsModalKey"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-AssemblyKitByParent"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       v-if="state.modalNeedShipKey && state.selectIzd"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalNeedShipmentsToSclad"
     />
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="ModalDeepDeficitForObject-MaterialsRows-Loader"
+    />
   </div>
 </template>
 

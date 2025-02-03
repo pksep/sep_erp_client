@@ -1,45 +1,69 @@
+`
 <template>
-  <div>
-    <h3>
+  <div data-testid="AddEditUser-Root">
+    <h3 data-testid="AddEditUser-Title-Action">
       {{ $route.params.action == 'edit' ? 'Редактировать' : 'Добавить' }}
       сотрудника
     </h3>
 
-    <div class="block">
-      <p class="flex">
-        <span>ФИО: </span>
-        <input type="text" style="width: 200px" v-model="obj.initial" />
+    <div class="block" data-testid="AddEditUser-Block">
+      <p class="flex" data-testid="AddEditUser-Initials-Paragraph">
+        <span data-testid="AddEditUser-AllRoles-SpanHeader">ФИО: </span>
+        <input
+          data-testid="AddEditUser-Input-Initials"
+          type="text"
+          style="width: 200px"
+          v-model="obj.initial"
+        />
       </p>
-      <p class="flex">
-        <span>Должность: </span>
+      <p class="flex" data-testid="AddEditUser-Paragraph">
+        <span data-testid="AddEditUser-AllRoles-SelectSpan">Должность: </span>
         <select
+          data-testid="AddEditUser-Select-Role"
           class="select-small"
           v-if="state.allRoles.length > 0"
           v-model="obj.roles"
         >
-          <option v-for="role in state.allRoles" :key="role" :value="role.id">
+          <option
+            v-for="role in state.allRoles"
+            :key="role"
+            :value="role.id"
+            :data-testid="`AddEditUser-AllRoles-Option${role.id}`"
+          >
             {{ role.name }}
           </option>
         </select>
-        <select class="select-small" v-else>
-          <option>Нет Ролей</option>
+        <select
+          data-testid="AddEditUser-Select-NoRole"
+          class="select-small"
+          v-else
+        >
+          <option data-testid="AddEditUser-AllRoles-Empty">Нет Ролей</option>
         </select>
       </p>
-      <p class="flex">
-        <span>Табельный номер: </span>
-        <input type="text" v-model="obj.tabel" />
+      <p class="flex" data-testid="AddEditUser-DatePicterCustom-Paragraph">
+        <span data-testid="AddEditUser-TabNumber-Span">Табельный номер: </span>
+        <input
+          data-testid="AddEditUser-Input-TabNumber"
+          type="text"
+          v-model="obj.tabel"
+        />
       </p>
-      <p class="flex">
-        <span>Дата приема на работу: </span>
+      <p class="flex" data-testid="AddEditUser-DatePicterCustom-Paragraph">
+        <span data-testid="AddEditUser-DatePicterCustom-DataSpan"
+          >Дата приема на работу:
+        </span>
         <DatePicterCustom
+          data-testid="AddEditUser-DatePicterCustom-DateOfEmployment"
           :key="obj.dateWork"
           @unmount="result => (obj.dateWork = result)"
           :dateStart="obj.dateWork"
         />
       </p>
-      <p class="flex">
-        <span>Дата увольнения: </span>
+      <p class="flex" data-testid="AddEditUser-DateOfDismissal-Paragraph">
+        <span data-testid="AddEditUser-DateOfDismissal">Дата увольнения: </span>
         <DatePicterCustom
+          data-testid="AddEditUser-DatePicterCustom-DateOfDismissal"
           :key="obj.dateUnWork"
           @unmount="result => (obj.dateUnWork = result)"
           :dateStart="obj.dateUnWork"
@@ -47,27 +71,53 @@
       </p>
       <p class="flex">
         <span>Логин: </span>
-        <input type="text" v-model.trim="obj.login" />
+        <input
+          data-testid="AddEditUser-Input-LoginName"
+          type="text"
+          v-model.trim="obj.login"
+        />
       </p>
-      <p class="flex" v-if="route.params.action !== 'edit'">
-        <span>Пароль: </span>
-        <input type="text" v-model.trim="obj.password" />
+      <p
+        class="flex"
+        v-if="route.params.action !== 'edit'"
+        data-testid="AddEditUser-Password"
+      >
+        <span data-testid="AddEditUser-Password">Пароль: </span>
+        <input
+          data-testid="AddEditUser-Input-Password"
+          type="password"
+          v-model.trim="obj.password"
+        />
       </p>
-      <p class="flex" v-if="route.params.action === 'edit'">
-        <span>Новый пароль: </span>
-        <input type="text" v-model.trim="state.newPassword" />
+      <p
+        class="flex"
+        v-if="route.params.action === 'edit'"
+        data-testid="AddEditUser-NewPassword"
+      >
+        <span data-testid="AddEditUser-NewPassword">Новый пароль: </span>
+        <input
+          data-testid="AddEditUser-Input-NewPassword"
+          type="password"
+          v-model.trim="state.newPassword"
+        />
       </p>
-      <p class="flex">
-        <span>День рождения: </span>
+      <p class="flex" data-testid="AddEditUser-RemoteWork-Paragraph">
+        <span data-testid="AddEditUser-RemoteWork-Birthday"
+          >День рождения:
+        </span>
         <DatePicterCustom
+          data-testid="AddEditUser-Component-DatePicterCustom-Birthday"
           :key="obj.birthday"
           @unmount="result => (obj.birthday = result)"
           :dateStart="obj.birthday"
         />
       </p>
-      <p class="p-3 flex">
-        <label for="remote_work"> Удаленное подключение </label>
+      <p class="p-3 flex" data-testid="AddEditUser-RemoteWork">
+        <label for="remote_work" data-testid="AddEditUser-RemoteWork-Label">
+          Удаленное подключение
+        </label>
         <input
+          data-testid="AddEditUser-Checkbox-RemoteWork"
           id="remote_work"
           type="checkbox"
           v-model="obj.remote_work"
@@ -78,60 +128,117 @@
 
     <div class="editblock-main">
       <div class="left-cont">
-        <div class="addedit-docks">
-          <h3>Контактные данные</h3>
-          <table>
-            <thead>
-              <tr>
-                <th rowspan="1" scope="row" style="width: 250px">
+        <div
+          class="addedit-docks"
+          data-testid="AddEditUser-ContactData-EditBlock"
+        >
+          <h3 data-testid="AddEditUser-ContactData-Heading">
+            Контактные данные
+          </h3>
+          <table data-testid="AddEditUser-ContactData-Table">
+            <thead data-testid="AddEditUser-Thead">
+              <tr data-testid="AddEditUser-Tr-PermanentAddress">
+                <th
+                  rowspan="1"
+                  scope="row"
+                  style="width: 250px"
+                  data-testid="AddEditUser-Th-PermanentAddress"
+                >
                   Постоянный адрес проживания
                 </th>
-                <td style="width: 260px">
-                  <input type="text" v-model="obj.adress" />
+                <td
+                  style="width: 260px"
+                  data-testid="AddEditUser-Td-PermanentAddress"
+                >
+                  <input
+                    data-testid="AddEditUser-Input-PermanentAddress"
+                    type="text"
+                    v-model="obj.adress"
+                  />
+                </td>
+              </tr>
+              <tr data-testid="AddEditUser-Tr-RegistrationAddress">
+                <th
+                  rowspan="1"
+                  scope="row"
+                  data-testid="AddEditUser-Th-RegistrationAddress"
+                >
+                  Адрес по прописке
+                </th>
+                <td data-testid="AddEditUser-Td-RegistrationAddress">
+                  <input
+                    data-testid="AddEditUser-Input-RegistrationAddress"
+                    type="text"
+                    v-model="obj.adressProps"
+                  />
                 </td>
               </tr>
               <tr>
-                <th rowspan="1" scope="row">Адрес по прописке</th>
+                <th
+                  rowspan="1"
+                  scope="row"
+                  data-testid="AddEditUser-Thead-MobilePhone"
+                >
+                  Моб. телефон
+                </th>
                 <td>
-                  <input type="text" v-model="obj.adressProps" />
+                  <input
+                    data-testid="AddEditUser-Input-PhoneNumber"
+                    type="text"
+                    v-model="obj.phone"
+                  />
                 </td>
               </tr>
               <tr>
-                <th rowspan="1" scope="row">Моб. телефон</th>
+                <th
+                  rowspan="1"
+                  scope="row"
+                  data-testid="AddEditUser-Thead-EmailAddress"
+                >
+                  Эл. почта
+                </th>
                 <td>
-                  <input type="text" v-model="obj.phone" />
-                </td>
-              </tr>
-              <tr>
-                <th rowspan="1" scope="row">Эл. почта</th>
-                <td>
-                  <input type="text" v-model="obj.email" />
+                  <input
+                    data-testid="AddEditUser-Input-EmailAddress"
+                    type="text"
+                    v-model="obj.email"
+                  />
                 </td>
               </tr>
             </thead>
           </table>
         </div>
-        <div class="addedit-docks">
-          <h3>Документы</h3>
-          <table>
-            <thead>
-              <tr>
-                <th class="width-350" style="width: 520px">Файл</th>
+        <div class="addedit-docks" data-testid="AddEditUser-Document-Wrapper">
+          <h3 data-testid="AddEditUser-Document-Header">Документы</h3>
+          <table data-testid="AddEditUser-Table">
+            <thead data-testid="AddEditUser-Table-Thead">
+              <tr data-testid="AddEditUser-Table-Tr">
+                <th
+                  data-testid="AddEditUser-Table-File"
+                  class="width-350"
+                  style="width: 520px"
+                >
+                  Файл
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr
+                data-testid="AddEditUser-TableRow-Document"
                 v-for="file in state.file_base"
                 class="td-row"
                 @click="setDocs(file)"
                 :key="file"
               >
-                <td>{{ file.name }}</td>
+                <td :data-testid="`AddEditUser-Table-Td${file.id}`">
+                  {{ file.name }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <div style="height: 50px">
+          <div style="height: 50px" data-testid="AddEditUser-Component-Block">
             <FileLoader
+              data-testid="AddEditUser-Component-FileLoader"
               :typeGetFile="'getfile'"
               :return_form_data="'false'"
               @unmount="file_unmount"
@@ -140,37 +247,52 @@
           <div
             class="btn-control"
             style="margin-top: 100px"
+            data-testid="AddEditUser-Button-Wrapper"
             v-if="state.hasAcess"
           >
-            <button class="btn-small" @click="addInBaseFile">
+            <button
+              data-testid="AddEditUser-Button-AddDocumentFromBase"
+              class="btn-small"
+              @click="addInBaseFile"
+            >
               Добавить из базы
             </button>
           </div>
         </div>
       </div>
 
-      <div class="center-cont">
-        <h3>Характеристика</h3>
+      <div class="center-cont" data-testid="AddEditUser-Center">
+        <h3 data-testid="AddEditUser-Characteristic">Характеристика</h3>
         <textarea
           maxlength="250"
           cols="30"
           rows="10"
           v-model="obj.haracteristic"
+          data-testid="AddEditUser-Textarea-Characteristics"
         ></textarea>
-        <h3>Примечание</h3>
+        <h3 data-testid="AddEditUser-Note">Примечание</h3>
         <textarea
           maxlength="250"
           cols="30"
           rows="10"
           v-model="obj.primetch"
+          data-testid="AddEditUser-Textarea-Notes"
         ></textarea>
-        <h3>Роль пользователя</h3>
-        <h3>История изменений</h3>
+        <h3 data-testid="AddEditUser-RoleChange">Роль пользователя</h3>
+        <h3 data-testid="AddEditUser-HistoryChanges">История изменений</h3>
       </div>
       <div class="img-ava-block">
-        <img :src="state.urlImg" alt="avatar" v-if="state.imgShow" />
+        <img
+          :src="state.urlImg"
+          alt="avatar"
+          v-if="state.imgShow"
+          data-testid="AddEditUser-Image-Avatar"
+        />
         <div v-if="!state.imgShow">
-          <label for="avatarFile" class="toltip"
+          <label
+            for="avatarFile"
+            class="toltip"
+            data-testid="AddEditUser-avatarFile-Label"
             >Нажмите чтобы загрузить фото</label
           >
           <input
@@ -178,12 +300,16 @@
             @change="e => setAvatar(e)"
             id="avatarFile"
             style="display: none"
+            data-testid="AddEditUser-AvatarFile"
           />
         </div>
         <div v-if="state.imgShow" class="uploadPhoto">
-          <label for="avatarFile2">Изменить фото</label>
+          <label for="avatarFile2" data-testid="AddEditUser-AvatarFile-Label"
+            >Изменить фото</label
+          >
           <input
             type="file"
+            data-testid="AddEditUser-Button-Input"
             @change="e => setAvatar(e)"
             id="avatarFile2"
             style="display: none"
@@ -192,31 +318,48 @@
       </div>
     </div>
 
-    <div class="edit-save-block block" v-if="state.hasAcess">
+    <div
+      data-testid="AddEditUser-Buttons"
+      class="edit-save-block block"
+      v-if="state.hasAcess"
+    >
       <button
+        data-testid="AddEditUser-Button-ArchiveUser"
         class="btn-status"
         v-if="route.params.action == 'edit'"
         @click="bannedUser"
       >
         В архив
       </button>
-      <button class="btn-status" @click="$router.push('/employee')">
+      <button
+        data-testid="AddEditUser-Button-Cancel"
+        class="btn-status"
+        @click="$router.push('/employee')"
+      >
         Отменить
       </button>
-      <button class="btn-status btn-black" @click="saveData">Сохранить</button>
+      <button
+        data-testid="AddEditUser-Button-Save"
+        class="btn-status btn-black"
+        @click="saveData"
+      >
+        Сохранить
+      </button>
     </div>
     <ModalOpenFile
+      data-testid="AddEditUser-Component-ModalOpenFile"
       :parametrs="state.itemFiles"
       v-if="state.keyWhenModalGenerateFileOpen"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalBaseFiles
+      data-testid="AddEditUser-Component-ModalBaseFiles"
       v-if="state.fileModalKey"
       :key="state.fileModalKey"
       :fileArrModal="state.file_base"
       @unmount="unmount_filemodal"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="AddEditUser-Component-Loader" v-if="state.loader" />
   </div>
 </template>
 
