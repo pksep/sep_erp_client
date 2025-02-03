@@ -86,7 +86,7 @@
             </td>
             <!-- Кол-во Заказанное по ПЗ -->
             <td :rowspan="getRowspan(item)" class="center">
-              {{ item.myQuantity }}
+              {{ leftToDo(item) }}
             </td>
             <!-- Осталось сделать -->
             <td :rowspan="getRowspan(item)" class="center"></td>
@@ -115,12 +115,12 @@
             <!-- Добавить отметку -->
           </tr>
           <tr
-            v-for="emPosition of employePositions(item) || []"
+            v-for="emPosition of marksByProductionTask(item) || []"
             :key="emPosition.id"
           >
-            <td class="center">{{ emPosition.executionDate }}</td>
-            <td class="center">{{ emPosition.executionTime }}</td>
-            <td class="center">{{ emPosition.quantity }}</td>
+            <td class="center">{{ emPosition.date_build }}</td>
+            <td class="center">{{ emPosition.execution_time }}</td>
+            <td class="center">{{ emPosition.kol }}</td>
           </tr>
         </tbody>
       </table>
@@ -158,9 +158,10 @@ import { showMessage } from '@/utils';
 import print from 'print-js';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { uniqueId } from 'lodash';
-import { getEmployePosition } from '../methods/index';
 import {
   dateToFormat,
+  ModelMarks,
+  moreMinusNum,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
@@ -180,18 +181,12 @@ const state = reactive({
 });
 
 const unmountMarksCreate = (newMark: any): void => {
-  if (!newMark) return;
+  if (!newMark || !state.selectProductionOperation) return;
   console.log('unmountMarksCreate: ', newMark);
   console.log('task', state.task);
   console.log('selectProductionOperation', state.selectProductionOperation);
 
-  const findEmployePosition = getEmployePosition(
-    newMark.oper_id,
-    Number(route.params.userId),
-    state.task
-  );
-  if (!findEmployePosition) return;
-  console.log('findEmployePosition: ', findEmployePosition);
+  state.selectProductionOperation?.userOperations?.current?.marks.push(newMark);
 };
 
 const returnFirstDate = (entity: any): string => {
@@ -215,37 +210,35 @@ const printPage = (): void => {
   });
 };
 
-const getRowspan = (item: any): number => employePositions(item).length + 1;
+const getRowspan = (item: any): number =>
+  marksByProductionTask(item).length + 1;
 
-/**
- * Получаем отметки по пользователю
- * При указании getPosition возвращаем позицию с пользователем и отметками
- **/
-const employePositions = (item: any, getOperationPos = false): any[] => {
-  const { userOperations } = item;
+const marksByProductionTask = (item: any): ModelMarks[] => {
+  const marks = item?.userOperations?.current?.marks;
+  if (!marks) return [];
 
-  for (const po of state.task.production_operation_pos) {
-    const findOperationPos = po.operationPositions.find(
-      (el: any) => el.id === userOperations.current.id
-    );
-
-    if (!findOperationPos) continue;
-    const findEmploye = findOperationPos.employeePositions.find(
-      emPos => emPos.userId === Number(route.params.userId)
-    );
-
-    if (getOperationPos) return findOperationPos;
-
-    // Change this
-    return findEmploye?.markExecutions || [];
-  }
-  return [];
+  return marks.filter((el: any) => el.production_task_id === state.task.id);
 };
 
 const addNewMark = (item: any): void => {
   state.selectProductionOperation = item;
   state.selectOperation = item.userOperations.current;
   state.markModalKey = uniqueId('markmodal_');
+};
+
+const leftToDo = (item: any): number => {
+  const marks = item?.userOperations?.current?.marks;
+  if (!marks) return item.myQuantity;
+
+  const createByMarks = marks.reduce(
+    (curr, mark) =>
+      mark.production_task_id === state.task.id
+        ? curr + Number(mark.kol)
+        : curr,
+    0
+  );
+
+  return moreMinusNum(item.myQuantity - createByMarks);
 };
 
 (async () => {
