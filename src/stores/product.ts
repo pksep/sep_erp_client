@@ -367,14 +367,14 @@ export const useProductStore = defineStore('product', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.rows.map(product => {
+      const updatedRows = result.map(product => {
         return {
           ...product,
           my_kolvo: myQuantityForDeficit(product, IzdType.product)
         };
       });
 
-      this.addProductsPagination({ count: result.count, rows: updatedRows });
+      this.addAllProduct(updatedRows);
     },
     /**
      * Очищаем польностью стор

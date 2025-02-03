@@ -43,11 +43,7 @@
           data-testid="DeficitIzd-ShipmentList"
         />
       </div>
-      <div
-        class="scroll-table"
-        style="margin-left: 4px"
-        @scroll="callPagination"
-      >
+      <div class="scroll-table" style="margin-left: 4px" data-testid="DeficitIzd-Table-Wrapper">
         <table id="defizd_table" data-testid="DeficitIzd-Table">
           <thead class="fixed_table_85" data-testid="DeficitIzd-TableHeader">
             <tr>
@@ -306,14 +302,11 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
 
 const state = reactive({
-  page: 0,
-  isAll: false,
   searchString: '',
   productIds: [],
 
@@ -352,7 +345,6 @@ const state = reactive({
   parametrsProduct: null,
   productModalKey: random(1, 999),
   allProduct: computed(() => productStore.allProduct),
-  allProductsCount: computed(() => productStore.allProductsCount),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -486,12 +478,8 @@ const start = () => {
 
 const selectAllItem = async () => {
   if (state.toProductionArr.length < state.allProduct.length) {
-    state.isAll = true;
     state.toProductionArr = [];
-    state.page = 0;
     productStore.clearProduct();
-    await updateData();
-    state.isAll = false;
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
       el.classList.add('checkbox_block_select');
@@ -510,8 +498,6 @@ const updateData = async () => {
     stautsWorking: state.selectEnumStatus,
     statusDeficit: state.selectEnumDeficit,
     productIds: state.productIds,
-    page: state.page,
-    isAll: state.isAll,
     searchString: state.searchString
   });
   await nextTick();
@@ -519,7 +505,6 @@ const updateData = async () => {
 };
 
 const clearPaginationData = () => {
-  state.page = 0;
   state.searchString = '';
 };
 
@@ -530,27 +515,6 @@ const clearAllProducts = async () => {
   productStore.clearProduct();
   await updateData();
   state.loader = false;
-};
-
-const paginationFetch = async () => {
-  if (state.allProduct.length) {
-    state.loader = true;
-    state.page += 1;
-    await updateData();
-    state.loader = false;
-  }
-};
-
-const callPagination = async event => {
-  await handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.allProductsCount,
-    allFilesLength: state.allProduct.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
 };
 
 onBeforeMount(async () => {

@@ -442,14 +442,14 @@ export const useDetalStore = defineStore('detal', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.rows.map(detal => {
+      const updatedRows = result.map(detal => {
         return {
           ...detal,
           my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
         };
       });
 
-      this.addDetalPagination({ count: result.count, rows: updatedRows });
+      this.setDetalMutation(updatedRows);
     },
     /**
      * Очищаем польностью стор
