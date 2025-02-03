@@ -830,7 +830,6 @@ onBeforeUnmount(async () => {
   gap: 5px;
 }
 .table_block > div:first-child {
-  display: flex;
   margin-top: 10px;
 }
 #operation > p {
