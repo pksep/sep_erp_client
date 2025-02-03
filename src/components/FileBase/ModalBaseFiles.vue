@@ -1,13 +1,19 @@
 <template>
-  <YModal :open="state.openModal" class="modal-files right-menu-modal">
+  <YModal
+    :open="state.openModal"
+    @close="emit('close')"
+    class="modal-files right-menu-modal"
+  >
     <div class="modal-files-content">
       <h3>База файлов</h3>
 
-      <FileWindow @getFilesToClick="getFilesToClick" @dbPushFile="dbPushFile" />
-
-      <div class="btn-control" v-if="state.hasAcess">
-        <YButton @click="addFile">Выбрать</YButton>
-      </div>
+      <FileWindow
+        @getFilesToClick="getFilesToClick"
+        @dbPushFile="dbPushFile"
+        in-modal
+        :selected-documents="state.modalArrFiles"
+        @setFiles="setFiles"
+      />
 
       <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
         <thead class="table-yui-kit__thead">
@@ -33,16 +39,13 @@
       </table>
 
       <div class="base-modal__section-button-return">
-        <YButton @click="state.openModal = false" type="outline">
-          Отменить
-        </YButton>
+        <YButton @click="emit('close')" type="outline"> Отменить </YButton>
         <YButton @click="returnFileSelectList"> Добавить </YButton>
       </div>
     </div>
     <ModalOpenFile
       :parametrs="state.itemFile"
       v-if="state.WhenModalGenerateFileOpenShow"
-      @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
   </YModal>
@@ -66,7 +69,7 @@ import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interface
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
-const emit = defineEmits(['unmount']);
+const emit = defineEmits(['unmount', 'close']);
 
 const state = reactive({
   itemFile: null,
@@ -86,22 +89,13 @@ const state = reactive({
  * @TODO не определена функция.
  * @date 19.07.2024
  */
-const unmount = data => {
-  console.log(data);
-};
 
 const getFilesToClick = file => {
   state.itemFile = file;
 };
 
-const addFile = () => {
-  if (!state.itemFile) return false;
-
-  let change = true;
-  for (const file of state.modalArrFiles) {
-    if (file.id == state.itemFile.id) change = false;
-  }
-  if (change) state.modalArrFiles = [...state.modalArrFiles, state.itemFile];
+const setFiles = files => {
+  state.modalArrFiles = files;
 };
 
 const deleteFile = id => {
@@ -134,7 +128,8 @@ onMounted(async () => {
 
 <style scoped>
 .modal-files {
-  width: 50%;
+  overflow-y: scroll;
+  width: 1028px;
   height: 100%;
 
   & .modal-files-content {
@@ -156,6 +151,7 @@ onMounted(async () => {
 
 table.table-yui-kit {
   margin-top: 20px;
+  margin-right: 144px;
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
@@ -199,99 +195,16 @@ table {
   font-size: 14px;
 }
 
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
+:deep(.file-window__filters) {
+  justify-content: start;
 }
 
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 50%;
+:deep(.switch-yui-kit-list) {
+  --white: #f8f9fd;
+  padding: 0 6px !important;
 }
 
-.left-block-modal {
-  width: 50%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-
-@keyframes width {
-  from {
-    width: 1%;
-  }
-
-  to {
-    width: 50%;
-  }
-}
-
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-
-  to {
-    width: 50%;
-  }
-}
-
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-
-  80% {
-    opacity: 0;
-  }
-
-  90% {
-    opacity: 0.5;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes width-replace {
-  from {
-    width: 30vw;
-  }
-
-  to {
-    width: 00vw;
-  }
-}
-
-@keyframes width-right-replace {
-  from {
-    width: 70vw;
-  }
-
-  to {
-    width: 0vw;
-  }
-}
-
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-
-  20% {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 0;
-  }
+:deep(.select-list-yui-kit__current) {
+  --white: #f8f9fd;
 }
 </style>

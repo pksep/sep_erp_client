@@ -47,7 +47,7 @@ export interface IDragDropFileProps {
 
 export interface IDynamicComponentTableProps {
   items?: any[];
-  type: string;
+  type?: string;
   title: string;
   width?: string;
   attention?: boolean;

@@ -1,3 +1,5 @@
+import { ModelProviders } from '@sep-erp-server/zod-shared';
+
 export interface IModalAddContactProps {
   parametrs: any;
 }
@@ -20,6 +22,7 @@ export interface ITableProviderProps {
   attention?: boolean;
   hide_filter_responsibil?: boolean;
   materialProviders?: any[];
+  selectedProviders?: ModelProviders[];
 }
 
 export interface IGeneralTableProviderProps {
