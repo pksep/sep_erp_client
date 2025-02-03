@@ -1,0 +1,17 @@
+﻿interface TestSuites {
+    [key: string]: string[];
+}
+
+export const testSuites: TestSuites = {
+    regression: [
+        './testcases/TC002.spec.ts',
+        // Add more test files as needed
+    ],
+    suite1: [
+        './testcases/TC001.spec.ts',
+    ],
+    suite2: [
+        './testcases/TC002.spec.ts',
+    ],
+    // Add other suites as needed
+};
