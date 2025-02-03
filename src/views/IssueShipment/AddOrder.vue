@@ -64,12 +64,16 @@
           @unmount="changeDatePicterShipments"
           :dateStart="dateToFormat(state.dateShipments)"
         />
+
         <span>Дата по срочности :</span>
         <DatePicterCustom
           :key="dateToFormat(state.dateUrgency)"
           @unmount="changeDateUrgency"
-          :dateStart="dateToFormat(state.dateUrgency)"
+          :date-start="
+            state.dateUrgency ? dateToFormat(state.dateUrgency) : null
+          "
         />
+
         <button class="btn-del" @click="clearUrgencyDate">X</button>
         <label for="bran">Бронь:</label>
         <input id="bran" type="checkbox" v-model="state.bron" />
@@ -320,7 +324,7 @@ const state = reactive({
 
   dateOrder: dateToTimestampFormat(`${new Date()}`),
   dateShipments: dateToTimestampFormat(`${new Date()}`),
-  dateUrgency: '',
+  dateUrgency: null,
   kol: 1,
   bron: false,
   base: '',
@@ -477,7 +481,7 @@ const selectBuyer = () => {
 };
 
 const clearUrgencyDate = () => {
-  state.dateUrgency = '';
+  state.dateUrgency = null;
 };
 
 const editVariable = async () => {
@@ -580,7 +584,8 @@ const changeDatePicterShipments = date => {
 };
 
 const changeDateUrgency = date => {
-  state.dateUrgency = dateToTimestampFormat(date);
+  console.log(date);
+  state.dateUrgency = date === null ? null : dateToTimestampFormat(date);
 };
 
 const selectProduct = () => {
