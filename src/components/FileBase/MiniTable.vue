@@ -1,9 +1,9 @@
 <template>
-  <div data-testid="MiniTable-MainContainer">
-    <table style="width: 100%" data-testid="MiniTable-table">
-      <thead data-testid="MiniTable-thead">
-        <tr data-testid="MiniTable-thead-tr">
-          <th data-testid="MiniTable-thead-tr-th">Файл</th>
+  <div>
+    <table style="width: 100%">
+      <thead>
+        <tr>
+          <th>Файл</th>
         </tr>
       </thead>
       <tbody>
@@ -14,9 +14,8 @@
           @click="element => select(doc, element.target)"
           @dblclick="openFiles(doc)"
           :style="doc.ava ? 'background: orange;' : ''"
-          data-testid="MiniTable-tbody-tr"
         >
-          <td data-testid="MiniTable-tbody-tr-td">{{ doc.name }}</td>
+          <td>{{ doc.name }}</td>
         </tr>
       </tbody>
     </table>
@@ -24,7 +23,6 @@
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="MiniTable-ModalOpenFile"
     />
   </div>
 </template>

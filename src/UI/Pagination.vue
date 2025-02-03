@@ -1,26 +1,10 @@
 <template>
-  <div
-    class="pagination-main"
-    data-testid="Pagination-PaginationMain-Container"
-  >
-    <div
-      class="item menu_span td-row slider"
-      @click="paginateIncrement"
-      data-testid="Pagination-LeftArrow-Container"
-    >
-      <unicon
-        name="angle-left-b"
-        fill="blue"
-        width="20"
-        height="15"
-        data-testid="Pagination-LeftArrow-Unicon"
-      />
+  <div class="pagination-main">
+    <div class="item menu_span td-row slider" @click="paginateIncrement">
+      <unicon name="angle-left-b" fill="blue" width="20" height="15" />
     </div>
 
-    <div
-      class="container_item"
-      data-testid="Pagination-ContainerItem-Container"
-    >
+    <div class="container_item">
       <div
         v-for="item of Array.from({ length: state.getLength }, (_, inx) => inx)"
         :key="item"
@@ -28,24 +12,13 @@
           'item menu_span td-row ' + (state.current == item && 'td-row-all')
         "
         @click="changePaginate(item)"
-        data-testid="Pagination-PageItem-Container"
       >
         {{ item + 1 }}
       </div>
     </div>
 
-    <div
-      class="item menu_span td-row slider"
-      @click="paginateDecrement"
-      data-testid="Pagination-RightArrow-Container"
-    >
-      <unicon
-        name="angle-right-b"
-        fill="blue"
-        width="20"
-        height="15"
-        data-testid="Pagination-RightArrow-Unicon"
-      />
+    <div class="item menu_span td-row slider" @click="paginateDecrement">
+      <unicon name="angle-right-b" fill="blue" width="20" height="15" />
     </div>
   </div>
 </template>

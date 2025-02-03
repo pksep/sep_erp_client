@@ -1,48 +1,38 @@
 <template>
-  <div data-testid="WorkTable-IssueForMe-Container">
+  <div>
     <div>
       <div>
         <IssueForMe />
       </div>
     </div>
-  </div>
-  <div class="block-two" data-testid="WorkTable-BlockTwo-Container">
-    <h3 data-testid="WorkTable-PlanOperations-Title">План по операциям</h3>
-    <MiniNavigation
-      @unmount="filterTypeWorkers"
-      :default_item="false"
-      :arrData="['Металлообработка', 'Сборка']"
-      data-testid="WorkTable-MiniNavigation-Component"
-    />
-    <div
-      class="operation-block"
-      data-testid="WorkTable-OperationBlock-Container"
-    >
-      <div
-        class="type-operation"
-        v-for="(operation, inx) of state.getTypeOperations"
-        :key="operation"
-        @click="openWorkerByOperation(operation)"
-        :data-testid="`WorkTable-TypeOperation-Item${operation.id}`"
-      >
-        <span data-testid="WorkTable-TypeOperation-Index">{{ inx + 1 }}.</span>
-        <span>
-          <span
-            npo-copy
-            :data-testid="`WorkTable-TypeOperation-Name${operation.id}`"
-          >
-            {{ operation.name }}
-          </span>
-
-          <span :data-testid="`WorkTable-TypeOperation-Count${operation.id}`"
-            >({{ operation.couns_working }})</span
-          ></span
+    <div class="block-two">
+      <h3>План по операциям</h3>
+      <MiniNavigation
+        @unmount="filterTypeWorkers"
+        :default_item="false"
+        :arrData="['Металлообработка', 'Сборка']"
+      />
+      <div class="operation-block">
+        <div
+          class="type-operation"
+          v-for="(operation, inx) of state.getTypeOperations"
+          :key="operation"
+          @click="openWorkerByOperation(operation)"
         >
+          <span>{{ inx + 1 }}.</span>
+          <span>
+            <span npo-copy>
+              {{ operation.name }}
+            </span>
+
+            <span>({{ operation.couns_working }})</span></span
+          >
+        </div>
       </div>
     </div>
-  </div>
 
-  <Loader v-if="state.loader" data-testid="WorkTable-Loader-Component" />
+    <Loader v-if="state.loader" />
+  </div>
 </template>
 
 <script setup lang="ts">

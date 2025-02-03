@@ -1,118 +1,56 @@
 <template>
   <div>
-    <h3 data-testid="IssueController-Title-workType.followUp">
-      {{ $tt('workType.followUp') }}
-    </h3>
+    <h3>{{ $tt('workType.followUp') }}</h3>
     <div class="type-issue">
-      <span
-        class="first_span"
-        data-testid="IssueController-Status-New"
-        @click="issueControler(1)"
-        >Новые</span
-      >
-      <span
-        data-testid="IssueController-Status-InProgress"
-        @click="e => issueControler(2, e.target)"
-        >В работе</span
-      >
-      <span
-        data-testid="IssueController-Status-Overdue"
-        @click="e => issueControler(3, e.target)"
-        >Просроченные</span
-      >
-      <span
-        data-testid="IssueController-Status-Completed"
-        @click="e => issueControler(4, e.target)"
-        >Выполненные</span
-      >
-      <span
-        data-testid="IssueController-Status-All"
-        @click="e => issueControler(0, e.target)"
-        >Все</span
-      >
+      <span class="first_span" @click="issueControler(1)">Новые</span>
+      <span @click="e => issueControler(2, e.target)">В работе</span>
+      <span @click="e => issueControler(3, e.target)">Просроченные</span>
+      <span @click="e => issueControler(4, e.target)">Выполненные</span>
+      <span @click="e => issueControler(0, e.target)">Все</span>
     </div>
     <div class="table-scroll" style="margin-left: 5px">
-      <table data-testid="IssueController-Table">
-        <thead data-testid="IssueController-Table-Header">
-          <tr data-testid="IssueController-Table-Header-Row">
-            <th data-testid="IssueController-Table-Header-Number">№</th>
-            <th data-testid="IssueController-Table-Header-Date">Дата задачи</th>
-            <th data-testid="IssueController-Table-Header-DaysLeft">
-              Осталось дней
-            </th>
-            <th data-testid="IssueController-Table-Header-Source">Источник</th>
-            <th data-testid="IssueController-Table-Header-Name">
-              Наименование
-            </th>
-            <th data-testid="IssueController-Table-Header-Urgency">
-              Срочность
-            </th>
-            <th data-testid="IssueController-Table-Header-Executor">
-              Исполнитель
-            </th>
-            <th data-testid="IssueController-Table-Header-DueDate">
-              Выполнить до
-            </th>
-            <th data-testid="IssueController-Table-Header-TimeToComplete">
-              Время на выполнение, ч
-            </th>
-            <th data-testid="IssueController-Table-Header-Controller">
-              Контролер
-            </th>
-            <th data-testid="IssueController-Table-Header-ControlDate">
-              Контроль до
-            </th>
-            <th data-testid="IssueController-Table-Header-TimeToControl">
-              Время на контроль, ч
-            </th>
-            <th data-testid="IssueController-Table-Header-Status">Статус</th>
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Дата задачи</th>
+            <th>Осталось дней</th>
+            <th>Источник</th>
+            <th>Наименование</th>
+            <th>Срочность</th>
+            <th>Исполнитель</th>
+            <th>Выполнить до</th>
+            <th>Время на выполнение, ч</th>
+            <th>Контролер</th>
+            <th>Контроль до</th>
+            <th>Время на контроль, ч</th>
+            <th>Статус</th>
           </tr>
         </thead>
-        <tbody data-testid="IssueController-Table-Body">
+        <tbody>
           <tr
-            data-testid="IssueController-Table-Body-Row"
             v-for="issue in state.getMyController"
             @click="showIssue(issue)"
             :key="issue"
           >
-            <td data-testid="IssueController-Table-Body-Number" class="center">
-              {{ issue.name.split('от')[0].slice(1, 2) }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Date" class="center">
-              {{ issue.dateUse }}
-            </td>
-            <td
-              data-testid="IssueController-Table-Body-DaysLeft"
-              class="center"
-            >
+            <td class="center">{{ issue.name.split('от')[0].slice(1, 2) }}</td>
+            <td class="center">{{ issue.dateUse }}</td>
+            <td class="center">
               {{ incrementDay(issue.dateUse, issue.normTime) }}
             </td>
-            <td data-testid="IssueController-Table-Body-Source">
-              {{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Name">
-              {{ issue.name }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Urgency" class="center">
-              {{ state.srokList[issue.srok] }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Executor">
+            <td>{{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}</td>
+            <td>{{ issue.name }}</td>
+            <td class="center">{{ state.srokList[issue.srok] }}</td>
+            <td>
               <select class="select-small">
                 <option v-for="us in issue.users" :value="us.id" :key="us.id">
                   {{ us.login }}
                 </option>
               </select>
             </td>
-            <td data-testid="IssueController-Table-Body-DueDate">
-              {{ dateIncrementHours(issue.dateUse, issue.normTime) }}
-            </td>
-            <td
-              data-testid="IssueController-Table-Body-TimeToComplete"
-              class="center"
-            >
-              {{ issue.normTime }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Controller">
+            <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
+            <td class="center">{{ issue.normTime }}</td>
+            <td>
               <select class="select-small">
                 <option
                   v-for="us in issue.controllers"
@@ -123,24 +61,14 @@
                 </option>
               </select>
             </td>
-            <td data-testid="IssueController-Table-Body-ControlDate">
-              {{ dateIncrementHours(issue.dateUse, issue.normTime) }}
-            </td>
-            <td
-              data-testid="IssueController-Table-Body-TimeToControl"
-              class="center"
-            >
-              {{ issue.srok_control }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Status">
-              {{ issue.status }}
-            </td>
+            <td>{{ dateIncrementHours(issue.dateUse, issue.normTime) }}</td>
+            <td class="center">{{ issue.srok_control }}</td>
+            <td>{{ issue.status }}</td>
           </tr>
         </tbody>
       </table>
     </div>
     <ModalAddIssue
-      data-testid="IssueController-ModalAddIssue"
       v-if="state.showAddIssue"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"

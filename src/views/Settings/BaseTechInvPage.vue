@@ -1,8 +1,6 @@
 <template>
   <div class="main-dive">
-    <h3 data-testid="BaseTechInvPage-Title-NonProductionEquipmentAndInventory">
-      9. База непроизводственной техники и инвентаря (типы и подтипы)
-    </h3>
+    <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
     <div class="cont">
       <div class="cont scroll-table scrolls-type-490">
         <PaginationTable
@@ -24,24 +22,13 @@
           v-if="state.hasAcess"
           class="btn-add btn-small"
           @click="create('TYPE')"
-          data-testid="BaseTechInvPage-Button-CreateType"
         >
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="edit('TYPE', 'edit')"
-          data-testid="BaseTechInvPage-Button-EditType"
-        >
+        <button class="btn-small" @click="edit('TYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="remove('TYPE')"
-          data-testid="BaseTechInvPage-Button-RemoveType"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="remove('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
@@ -60,27 +47,13 @@
         />
       </div>
       <div class="btn-control" v-if="state.hasAcess">
-        <button
-          class="btn-add btn-small"
-          @click="create('PODTYPE')"
-          data-testid="BaseTechInvPage-Button-CreatePodType"
-        >
+        <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
-          data-testid="BaseTechInvPage-Button-EditPodType"
-        >
+        <button class="btn-small" @click="edit('PODTYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="remove('PODTYPE')"
-          data-testid="BaseTechInvPage-Button-RemovePodType"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
     <ModalAddEdit

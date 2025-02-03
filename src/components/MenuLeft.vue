@@ -8,7 +8,6 @@
         @click="
           e => toRouter('/product', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-products-read"
       >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.products') }}</span>
@@ -20,7 +19,6 @@
           e =>
             toRouter('/resultwork', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-results-read"
       >
         <img src="@/assets/icons/Results.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.results') }}</span>
@@ -31,7 +29,6 @@
         @click="
           e => toRouter('/library', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-library-read"
       >
         <img src="@/assets/icons/Library.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.library') }}</span>
@@ -42,7 +39,6 @@
         @click="
           e => toRouter('/issues', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-tasks-read"
       >
         <img src="@/assets/icons/Personal.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.tasks') }}</span>
@@ -53,7 +49,6 @@
         @click="
           e => toRouter('/cbed', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-unitDatabase-read"
       >
         <img
           src="@/assets/icons/AssemblyUnitsBase.png"
@@ -69,7 +64,6 @@
           e =>
             toRouter('/basedetals', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-partsDatabase-read"
       >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.partsDatabase') }}</span>
@@ -81,7 +75,6 @@
           e =>
             toRouter('/basematerial', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-material-read"
       >
         <img src="@/assets/icons/MaterialsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.material') }}</span>
@@ -92,7 +85,6 @@
         @click="
           e => toRouter('/basetools', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-equipment-read"
       >
         <img src="@/assets/icons/ToolsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.equipment') }}</span>
@@ -107,7 +99,6 @@
               (e.target as Element).closest('.item-lu')
             )
         "
-        data-testid="MenuLeft-base-read"
       >
         <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.base') }}</span>
@@ -118,7 +109,6 @@
         @click="
           e => toRouter('/inventary', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-machinery-read"
       >
         <img src="@/assets/icons/OperationsBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.machinery') }}</span>
@@ -130,7 +120,6 @@
           e =>
             toRouter('/baseprovider', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-supplier-read"
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.supplier') }}</span>
@@ -141,7 +130,6 @@
         @click="
           e => toRouter('/basebuyer', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-buyer-read"
       >
         <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.buyer') }}</span>
@@ -152,7 +140,6 @@
         @click="
           e => toRouter('/filebase', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-file-read"
       >
         <img src="@/assets/icons/FilesBase.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.file') }}</span>
@@ -167,7 +154,6 @@
               (e.target as Element).closest('.item-lu')
             )
         "
-        data-testid="MenuLeft-issueShipments-read"
       >
         <img src="@/assets/icons/Planning.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.issueShipments') }}</span>
@@ -178,7 +164,6 @@
         @click="
           e => toRouter('/sclad', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-warehouse-read"
       >
         <img src="@/assets/icons/Warehouse.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.warehouse') }}</span>
@@ -189,7 +174,6 @@
           e =>
             toRouter('/production', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-production-read"
       >
         <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.production') }}</span>
@@ -199,40 +183,23 @@
         @click="
           e => toRouter('/actions', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-actions-read"
       >
         <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.actions') }}</span>
       </li>
-      <li
-        v-if="state.hasAcess('brak', 'read')"
-        class="item-lu"
-        data-testid="MenuLeft-scrap-read"
-      >
+      <li v-if="state.hasAcess('brak', 'read')" class="item-lu">
         <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
       </li>
-      <li
-        v-if="state.hasAcess('trash', 'read')"
-        class="item-lu"
-        data-testid="MenuLeft-waste-read"
-      >
+      <li v-if="state.hasAcess('trash', 'read')" class="item-lu">
         <img src="@/assets/icons/Recycle.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.waste') }}</span>
       </li>
-      <li
-        v-if="state.hasAcess('writeOff', 'read')"
-        class="item-lu"
-        data-testid="MenuLeft-writeOff-read"
-      >
+      <li v-if="state.hasAcess('writeOff', 'read')" class="item-lu">
         <img src="@/assets/icons/Refusal.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.writeOff') }}</span>
       </li>
-      <li
-        v-if="state.hasAcess('raport', 'read')"
-        class="item-lu"
-        data-testid="MenuLeft-reports-read"
-      >
+      <li v-if="state.hasAcess('raport', 'read')" class="item-lu">
         <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.reports') }}</span>
       </li>
@@ -242,7 +209,6 @@
         @click="
           e => toRouter('/layot', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-reclamation-read"
       >
         <img src="@/assets/icons/Complaint.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.reclamation') }}</span>
@@ -253,12 +219,11 @@
         @click="
           e => toRouter('/archive', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-archive-read"
       >
         <img src="@/assets/icons/Archive.png" alt="" class="icon-li" />
         <span class="text-item">{{ $tt('leftMenu.archive') }}</span>
       </li>
-      <li class="item-lu end-item" data-testid="MenuLeft-endItem-read">
+      <li class="item-lu end-item">
         <span class="text-item"></span>
       </li>
     </ul>

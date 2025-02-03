@@ -1,97 +1,52 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseMaterial-Container">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalBaseMaterial-LeftCloseButton"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalBaseMaterial-RightContent"
-    >
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 data-testid="ModalBaseMaterial-Title">Добавление материала</h3>
+        <h3>Добавление материала</h3>
 
         <div class="body_table_instr">
           <MaterialTableList
             @set_material="unmount_set_material"
             :default-instans="props.instanMaterial"
-            data-testid="ModalBaseMaterial-MaterialTableList"
           />
         </div>
         <div
           class="btn-control body_table_instr"
           v-if="state.hasAcess && !props.getOneMaterial"
         >
-          <button
-            class="btn-small btn-add"
-            @click="addMaterialToList"
-            data-testid="ModalBaseMaterial-AddButton"
-          >
+          <button class="btn-small btn-add" @click="addMaterialToList">
             Выбрать
           </button>
         </div>
         <div v-if="state.materialList.length > 0 && !props.getOneMaterial">
-          <table data-testid="ModalBaseMaterial-MaterialTable">
+          <table>
             <thead>
               <tr>
-                <th
-                  v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-ArticleHeader"
-                >
-                  Артикул
-                </th>
-                <th data-testid="ModalBaseMaterial-SelectedHeader">
-                  Выбранное
-                </th>
-                <th
-                  v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-UnitHeader"
-                >
-                  ЕИ
-                </th>
-                <th
-                  v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-QuantityHeader"
-                >
-                  Количество
-                </th>
-                <th data-testid="ModalBaseMaterial-ActionHeader">Действие</th>
+                <th v-if="!props.matLightList">Артикул</th>
+                <th>Выбранное</th>
+                <th v-if="!props.matLightList">ЕИ</th>
+                <th v-if="!props.matLightList">Количество</th>
+                <th>Действие</th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="item of state.materialList"
-                :key="item.id"
-                data-testid="ModalBaseMaterial-MaterialRow"
-              >
-                <td
-                  class="td_kolvo"
-                  v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-DesignationInput"
-                >
+              <tr v-for="item of state.materialList" :key="item.id">
+                <td class="td_kolvo" v-if="!props.matLightList">
                   <input
                     class="inputs-small"
                     @change="e => changeDesignation(e.target, item)"
                     type="text"
                     :value="item.designation"
-                    data-testid="ModalBaseMaterial-DesignationInputField"
                   />
                 </td>
-                <td data-testid="ModalBaseMaterial-MaterialName">
-                  {{ item.name }}
-                </td>
+                <td>{{ item.name }}</td>
                 <td v-if="!props.matLightList" class="center">
-                  <select
-                    class="select-small"
-                    @change="e => item.units"
-                    data-testid="ModalBaseMaterial-UnitSelect"
-                  >
+                  <select class="select-small" @change="e => item.units">
                     <option
                       :value="1"
                       :selected="item.units == 1"
                       v-if="showUnitByInx(item, 0)"
-                      data-testid="ModalBaseMaterial-UnitOption1"
                     >
                       шт
                     </option>
@@ -99,7 +54,6 @@
                       :value="2"
                       :selected="item.units == 2"
                       v-if="showUnitByInx(item, 1)"
-                      data-testid="ModalBaseMaterial-UnitOption2"
                     >
                       л
                     </option>
@@ -107,7 +61,6 @@
                       :value="3"
                       :selected="item.units == 3"
                       v-if="showUnitByInx(item, 2)"
-                      data-testid="ModalBaseMaterial-UnitOption3"
                     >
                       кг
                     </option>
@@ -115,7 +68,6 @@
                       :value="4"
                       :selected="item.units == 4"
                       v-if="showUnitByInx(item, 3)"
-                      data-testid="ModalBaseMaterial-UnitOption4"
                     >
                       м
                     </option>
@@ -123,32 +75,20 @@
                       :value="5"
                       :selected="item.units == 5"
                       v-if="showUnitByInx(item, 4)"
-                      data-testid="ModalBaseMaterial-UnitOption5"
                     >
                       м.куб
                     </option>
                   </select>
                 </td>
-                <td
-                  class="td_kolvo"
-                  v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-QuantityInput"
-                >
+                <td class="td_kolvo" v-if="!props.matLightList">
                   <input
                     class="inputs-small"
                     @change="e => changeKolvo(e.target, item)"
                     type="number"
                     :value="item.quantity"
-                    data-testid="ModalBaseMaterial-QuantityInputField"
                   />
                 </td>
-                <td
-                  class="delete_span"
-                  @click="delMat(item.id)"
-                  data-testid="ModalBaseMaterial-DeleteButton"
-                >
-                  удалить
-                </td>
+                <td class="delete_span" @click="delMat(item.id)">удалить</td>
               </tr>
             </tbody>
           </table>
@@ -163,7 +103,6 @@
                 }
               "
               v-if="!props.getOneMaterial"
-              data-testid="ModalBaseMaterial-CancelButton"
             >
               Отменить
             </button>
@@ -172,7 +111,6 @@
               style="height: 0px"
               @click="addMaterials"
               v-if="!props.getOneMaterial"
-              data-testid="ModalBaseMaterial-AddSelectedButton"
             >
               Добавить выбранное
             </button>
@@ -180,7 +118,6 @@
               class="btn-status"
               @click="exit"
               v-if="props.getOneMaterial"
-              data-testid="ModalBaseMaterial-CancelButtonSingle"
             >
               Отменить
             </button>
@@ -189,7 +126,6 @@
               style="height: 0px"
               @click="returnOneMaterial"
               v-if="props.getOneMaterial"
-              data-testid="ModalBaseMaterial-AddSelectedButtonSingle"
             >
               Добавить выбранное
             </button>

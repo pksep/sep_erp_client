@@ -1,36 +1,29 @@
 <template>
-  <div data-testid="MaterialTableList-Container">
-    <div class="type-issue" data-testid="MaterialTableList-TypeIssue">
+  <div>
+    <div class="type-issue">
       <span
         ref="all"
         :class="{ active: !state.instansLet }"
         @click="e => instansMaterial(0, e.target)"
-        data-testid="MaterialTableList-AllButton"
         >Все</span
       >
       <span
         :class="{ active: state.instansLet === InstansMaterial.parts }"
         @click="e => instansMaterial(InstansMaterial.parts, e.target)"
-        data-testid="MaterialTableList-PartsButton"
         >Материалы для деталей</span
       >
       <span
         :class="{ active: state.instansLet === InstansMaterial.purchased }"
         @click="e => instansMaterial(InstansMaterial.purchased, e.target)"
-        data-testid="MaterialTableList-PurchasedButton"
         >Покупные детали</span
       >
       <span
         :class="{ active: state.instansLet === InstansMaterial.consumable }"
         @click="e => instansMaterial(InstansMaterial.consumable, e.target)"
-        data-testid="MaterialTableList-ConsumableButton"
         >Расходные материалы</span
       >
     </div>
-    <div
-      class="nav-base-file-page"
-      data-testid="MaterialTableList-NavBaseFilePage"
-    >
+    <div class="nav-base-file-page">
       <TableMaterial
         :items="state.allTypeMaterials"
         :count="state.getMaterialTypesCount"
@@ -46,7 +39,6 @@
         :type="'typeMaterial'"
         @unmount_clear_items="clearTypeMaterial"
         @clickMat="clickMat"
-        data-testid="MaterialTableList-TypeMaterialTable"
       />
       <TableMaterial
         ref="selectedSubtypeypeMaterialTable"
@@ -64,7 +56,6 @@
         :type="'subtypeMaterial'"
         @clickMat="clickMat"
         @unmount_clear_items="clearSubtypeMaterial"
-        data-testid="MaterialTableList-SubtypeMaterialTable"
       />
       <TableMaterial
         ref="selectedMaterialTable"
@@ -85,16 +76,14 @@
             emit('unmount_db_click');
           }
         "
-        data-testid="MaterialTableList-MaterialTable"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles && state.itemFiles[0]"
         v-if="state.itemFiles != null"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="MaterialTableList-ModalOpenFile"
       />
     </div>
-    <Loader v-if="state.loader" data-testid="MaterialTableList-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

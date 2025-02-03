@@ -1,61 +1,53 @@
 <template>
-  <div
-    class="tooltiptext"
-    v-if="state.entity"
-    data-testid="MarkTooltip-TooltiptextContainer"
-  >
-    <table data-testid="MarkTooltip-table">
-      <thead data-testid="MarkTooltip-thead">
-        <tr data-testid="MarkTooltip-thead-row">
-          <th data-testid="MarkTooltip-thead-row-typeIzd">Тип объекта</th>
-          <th data-testid="MarkTooltip-thead-row-name">Название операции</th>
-          <th data-testid="MarkTooltip-thead-row-entityName">Наименование</th>
-          <th data-testid="MarkTooltip-thead-row-entityDesignation">
-            Обозначение
-          </th>
-          <th data-testid="MarkTooltip-thead-row-userName">Инициалы</th>
-          <th data-testid="MarkTooltip-thead-row-kol">Кол-во сделанных</th>
-          <th data-testid="MarkTooltip-thead-row-dateBuild">Дата выполнения</th>
+  <div class="tooltiptext" v-if="state.entity">
+    <table>
+      <thead>
+        <tr>
+          <th>Тип объекта</th>
+          <th>Название операции</th>
+          <th>Наименование</th>
+          <th>Обозначение</th>
+          <th>Инициалы</th>
+          <th>Кол-во сделанных</th>
+          <th>Дата выполнения</th>
         </tr>
       </thead>
 
-      <tbody data-testid="MarkTooltip-tbody">
-        <tr class="td-row" data-testid="MarkTooltip-tbody-row">
-          <td data-testid="MarkTooltip-tbody-row-typeIzd">
+      <tbody>
+        <tr class="td-row">
+          <td>
             {{
               state.entity?.typeIzd === ProductionOperationType.assembly
                 ? 'СБ:'
                 : 'Д'
             }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-name">
+          <td>
             {{
               state.entity?.current?.name
                 ? `${state.entity?.current?.name}. ${state.entity?.current?.full_name}`
                 : '-'
             }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-entityName">
+          <td>
             {{ state.entity?.entityName || '-' }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-entityDesignation">
+          <td>
             {{ state.entity?.entityDesignation || '-' }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-userName">
+          <td>
             {{ state.entity?.userName }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-kol">
+          <td>
             <span style="font-weight: bold"
               >{{ moreMinusNum(state.entity.kol) }}
             </span>
           </td>
-          <td data-testid="MarkTooltip-tbody-row-dateBuild">
-            {{ state.entity?.dateBuild || '-' }}
-          </td>
+          <td>{{ state.entity?.dateBuild || '-' }}</td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="MarkTooltip-loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,14 +1,9 @@
 <template>
-  <div data-testid="OstatkPCBD-Div-Container">
-    <h3 data-testid="OstatkPCBD-Heading-Title">
-      Остатки продукции, сборок и деталей на складе
-    </h3>
-    <div class="main" data-testid="OstatkPCBD-Div-Main">
-      <div
-        class="main_table_control"
-        data-testid="OstatkPCBD-Div-MainTableControl"
-      >
-        <div data-testid="OstatkPCBD-Div-ProductTable">
+  <div>
+    <h3>Остатки продукции, сборок и деталей на складе</h3>
+    <div class="main">
+      <div class="main_table_control">
+        <div>
           <OstatkiPCBDTable
             type="product"
             :items="state.allProduct"
@@ -30,7 +25,7 @@
             @dblclickItem="infoModalProduct"
           />
         </div>
-        <div data-testid="OstatkPCBD-Div-CbedTable">
+        <div>
           <OstatkiPCBDTable
             type="cbed"
             :items="state.allCbed"
@@ -53,7 +48,7 @@
             @dblclickItem="infoModalCbed"
           />
         </div>
-        <div data-testid="OstatkPCBD-Div-DetalTable">
+        <div>
           <OstatkiPCBDTable
             type="detal"
             :items="state.allDetal"
@@ -78,12 +73,11 @@
         </div>
       </div>
 
-      <div class="btn-control" data-testid="OstatkPCBD-Div-BtnControl">
+      <div class="btn-control">
         <button
           class="btn-small btn-del"
           @click="confirmResetInSets"
           v-if="state.hasAcess"
-          data-testid="OstatkPCBD-Button-ResetInSets"
         >
           Обнулить "В наборах"
         </button>
@@ -93,28 +87,24 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="OstatkPCBD-ModalDetal"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="OstatkPCBD-ModalCbed"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="OstatkPCBD-ModalProduct"
     />
     <ModalPromptMini
       :text="'Обнулить В наборах для всего ?'"
       v-if="state.key_show_confirm_modal"
       :key="state.key_show_confirm_modal"
       @unmount="resetInSets"
-      data-testid="OstatkPCBD-ModalPromptMini"
     />
-    <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

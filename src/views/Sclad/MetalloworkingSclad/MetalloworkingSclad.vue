@@ -4,44 +4,30 @@
 
     <h4>Сортировка по родителю:</h4>
     <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
-    <div
-      class="filter-resp"
-      data-testid="MetalloworkingSclad-FiltersSection-FilterResp"
-    >
-      <strong data-testid="MetalloworkingSclad-FiltersSection-FilterLabel"
-        >Фильтрация по сборщикам:</strong
-      >
+    <div class="filter-resp">
+      <strong>Фильтрация по сборщикам:</strong>
       <img
         src="@/assets/img/link.jpg"
         @click="selectUser()"
         class="link_img"
         atl="Показать"
-        data-testid="MetalloworkingSclad-FiltersSection-SelectUserImage"
       />
     </div>
-    <div
-      style="margin-top: 20px; display: flex; gap: 10px"
-      data-testid="MetalloworkingSclad-FiltersSection-Wrapper"
-    >
+    <div style="margin-top: 20px; display: flex; gap: 10px">
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="MetalloworkingSclad-FiltersSection-PlanHidden"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
-        data-testid="MetalloworkingSclad-FiltersSection-ClearFilters"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div
-      class="table_block"
-      data-testid="MetalloworkingSclad-FiltersSection-Container"
-    >
+    <div class="table_block">
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
@@ -49,24 +35,13 @@
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearAllMetallworking"
-        data-testid="MetalloworkingSclad-FiltersSection-ShipmentList"
       />
 
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        data-testid="MetalloworkingSclad-ScrollTable"
-      >
+      <div class="scroll-table" @scroll="callPagination">
         <table id="tablebody">
-          <tbody
-            class="fixed_table_85"
-            data-testid="MyComponent-DetailsTableHeader-TableBody"
-          >
-            <tr data-testid="MyComponent-DetailsTableHeader-HeaderRow">
-              <th
-                id="th1"
-                data-testid="MyComponent-DetailsTableHeader-NumberColumn"
-              >
+          <tbody class="fixed_table_85">
+            <tr>
+              <th id="th1">
                 №
                 <input
                   type="checkbox"
@@ -76,10 +51,7 @@
                   @change="thToggleShow('th1')"
                 />
               </th>
-              <th
-                id="th2"
-                data-testid="MyComponent-DetailsTableHeader-ImageColumn"
-              >
+              <th id="th2">
                 Изображение
                 <input
                   type="checkbox"
@@ -89,10 +61,7 @@
                   @change="thToggleShow('th2')"
                 />
               </th>
-              <th
-                id="th3"
-                data-testid="MyComponent-DetailsTableHeader-DesignationColumn"
-              >
+              <th id="th3">
                 Обозначение Детали
                 <input
                   type="checkbox"
@@ -102,10 +71,7 @@
                   @change="thToggleShow('th3')"
                 />
               </th>
-              <th
-                id="th4"
-                data-testid="MyComponent-DetailsTableHeader-NameColumn"
-              >
+              <th id="th4">
                 Наименование Детали
                 <input
                   type="checkbox"
@@ -115,10 +81,7 @@
                   @change="thToggleShow('th4')"
                 />
               </th>
-              <th
-                id="th5"
-                data-testid="MyComponent-DetailsTableHeader-OrderedColumn"
-              >
+              <th id="th5">
                 Заказано
                 <input
                   type="checkbox"
@@ -128,10 +91,7 @@
                   @change="thToggleShow('th5')"
                 />
               </th>
-              <th
-                id="th16"
-                data-testid="MyComponent-DetailsTableHeader-UrgencyDateColumn"
-              >
+              <th id="th16">
                 Дата по срочности
                 <input
                   type="checkbox"
@@ -141,10 +101,7 @@
                   @change="thToggleShow('th16')"
                 />
               </th>
-              <th
-                id="th6"
-                data-testid="MyComponent-DetailsTableHeader-PlannedShipmentDateColumn"
-              >
+              <th id="th6">
                 Дата план. отгрузки
                 <input
                   type="checkbox"
@@ -154,10 +111,7 @@
                   @change="thToggleShow('th6')"
                 />
               </th>
-              <th
-                id="th7"
-                data-testid="MyComponent-DetailsTableHeader-ShipmentsColumn"
-              >
+              <th id="th7">
                 Заказы
                 <input
                   type="checkbox"
@@ -167,10 +121,7 @@
                   @change="thToggleShow('th7')"
                 />
               </th>
-              <th
-                id="th8"
-                data-testid="MyComponent-DetailsTableHeader-WarehouseRequirementsColumn"
-              >
+              <th id="th8">
                 Потребность по заказам склада
                 <input
                   type="checkbox"
@@ -180,10 +131,7 @@
                   @change="thToggleShow('th8')"
                 />
               </th>
-              <th
-                id="th9"
-                data-testid="MyComponent-DetailsTableHeader-DeficitWithMinBalanceColumn"
-              >
+              <th id="th9">
                 Дефицит с уч. мин. остатка
                 <input
                   type="checkbox"
@@ -193,10 +141,7 @@
                   @change="thToggleShow('th9')"
                 />
               </th>
-              <th
-                id="th10"
-                data-testid="MyComponent-DetailsTableHeader-QuantityOnWarehouseColumn"
-              >
+              <th id="th10">
                 Кол-во на складе
                 <input
                   type="checkbox"
@@ -206,10 +151,7 @@
                   @change="thToggleShow('th10')"
                 />
               </th>
-              <th
-                id="th11"
-                data-testid="MyComponent-DetailsTableHeader-OperationsColumn"
-              >
+              <th id="th11">
                 Операции
                 <input
                   type="checkbox"
@@ -219,10 +161,7 @@
                   @change="thToggleShow('th11')"
                 />
               </th>
-              <th
-                id="th12"
-                data-testid="MyComponent-DetailsTableHeader-CompletionPercentageColumn"
-              >
+              <th id="th12">
                 Готовность в %
                 <input
                   type="checkbox"
@@ -232,10 +171,7 @@
                   @change="thToggleShow('th12')"
                 />
               </th>
-              <th
-                id="th13"
-                data-testid="MyComponent-DetailsTableHeader-EditColumn"
-              >
+              <th id="th13">
                 Редактировать
                 <input
                   type="checkbox"
@@ -245,11 +181,7 @@
                   @change="thToggleShow('th13')"
                 />
               </th>
-              <th
-                style="cursor: pointer"
-                id="th14"
-                data-testid="MyComponent-DetailsTableHeader-SelectColumn"
-              >
+              <th style="cursor: pointer" id="th14">
                 <unicon
                   name="check"
                   fill="royalblue"
@@ -264,24 +196,14 @@
                 />
               </th>
             </tr>
-            <tr
-              id="search_th"
-              data-testid="MyComponent-DetailsTableHeader-SearchRow"
-            >
-              <th
-                colspan="4"
-                data-testid="MyComponent-DetailsTableHeader-SearchLabelCell"
-              >
+            <tr id="search_th">
+              <th colspan="4">
                 <Search
                   :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                   @unmount="keySearch"
-                  data-testid="MyComponent-DetailsTableHeader-SearchInput"
                 />
               </th>
-              <th
-                colspan="13"
-                data-testid="MyComponent-DetailsTableHeader-SearchEmptyCell"
-              ></th>
+              <th colspan="13"></th>
             </tr>
           </tbody>
           <tbody>
@@ -297,32 +219,17 @@
                   ? 'delete_operation td-row'
                   : 'td-row'
               "
-              :data-testid="`MyComponent-MetaloworkingTable-TableRow-${metalowork?.id}`"
             >
-              <td
-                id="th1"
-                :data-testid="`MyComponent-MetaloworkingTable-NumberCell-${metalowork?.id}`"
-              >
-                {{ inx + 1 }}
-              </td>
-              <td
-                id="th2"
-                :data-testid="`MyComponent-MetaloworkingTable-ImageCell-${metalowork?.id}`"
-              >
+              <td id="th1">{{ inx + 1 }}</td>
+              <td id="th2">
                 <AvaTable :document-path="metalowork?.detal?.ava_path" />
               </td>
-              <td
-                id="th3"
-                npo-copy
-                npo-copy-content
-                :data-testid="`MyComponent-MetaloworkingTable-DesignationCell-${metalowork?.id}`"
-              >
+              <td npo-copy npo-copy-contentid="th3">
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
               </td>
               <!-- Обозначение Детали -->
               <td
                 id="th4"
-                :data-testid="`MyComponent-MetaloworkingTable-NameCell-${metalowork?.id}`"
                 @dblclick="showInformIzdel(metalowork?.detal.id)"
                 npo-copy
                 npo-copy-content
@@ -330,11 +237,7 @@
                 {{ metalowork?.detal?.name || 'Нет детали' }}
               </td>
               <!-- Наименование Детали -->
-              <td
-                id="th5"
-                class="center tooltip"
-                :data-testid="`MyComponent-MetaloworkingTable-OrderedCell-${metalowork?.id}`"
-              >
+              <td id="th5" class="center tooltip">
                 {{
                   moreMinNull(
                     metalowork.kolvo_shipments - metalowork.kolvo_create
@@ -342,27 +245,15 @@
                 }}
               </td>
               <!-- Заказано -->
-              <td
-                id="th16"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-UrgencyDateCell-${metalowork?.id}`"
-              >
+              <td id="th16" class="center">
                 {{ returnUrgencyDate(metalowork) }}
               </td>
               <!-- Дата по срочности -->
-              <td
-                id="th6"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-PlannedShipmentDateCell-${metalowork?.id}`"
-              >
+              <td id="th6" class="center">
                 {{ compareShipmentWorkingDate(metalowork) }}
               </td>
               <!-- Дата план отгрузки -->
-              <td
-                id="th7"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-ShipmentsCell-${metalowork?.id}`"
-              >
+              <td id="th7" class="center">
                 <img
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(metalowork?.detal)"
@@ -371,35 +262,19 @@
                 />
               </td>
               <!-- Заказы -->
-              <td
-                id="th8"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-ScladRequirementsCell-${metalowork?.id}`"
-              >
+              <td id="th8" class="center">
                 {{ metalowork?.detal?.deficit_by_sclad }}
               </td>
               <!-- Потребность по заказам покупателя -->
-              <td
-                id="th9"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-DeficitCell-${metalowork?.id}`"
-              >
+              <td id="th9" class="center">
                 {{ returnDificits(metalowork?.detal) }}
               </td>
               <!-- Дефицит с уч. мин. остатка -->
-              <td
-                id="th10"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-WarehouseQuantityCell-${metalowork?.id}`"
-              >
+              <td id="th10" class="center">
                 {{ metalowork?.detal?.quantity }}
               </td>
               <!-- Кол-во на складе -->
-              <td
-                id="th11"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-OperationsCell-${metalowork?.id}`"
-              >
+              <td id="th11" class="center">
                 <p>{{ showOperationLength(metalowork) }}</p>
                 <img
                   src="@/assets/img/link.jpg"
@@ -411,26 +286,16 @@
               <!-- Операции -->
               <td
                 id="th12"
-                :data-testid="`MyComponent-MetaloworkingTable-CompletionPercentageCell-${metalowork?.id}`"
                 v-if="metalowork.precentCreated >= 100"
                 :class="'success_operation tooltip center'"
               >
                 <span>{{ metalowork.precentCreated }}%</span>
               </td>
-              <td
-                id="th12"
-                :data-testid="`MyComponent-MetaloworkingTable-CompletionPercentageCell-${metalowork?.id}`"
-                v-else
-                :class="'work_operation tooltip center'"
-              >
+              <td id="th12" v-else :class="'work_operation tooltip center'">
                 <span>{{ metalowork.precentCreated }}%</span>
               </td>
               <!-- Готовность -->
-              <td
-                id="th13"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-EditCell-${metalowork?.id}`"
-              >
+              <td id="th13" class="center">
                 <!-- Здесь открывается модальное окно со всеми металлообработками -->
                 <img
                   src="@/assets/img/link.jpg"
@@ -439,11 +304,7 @@
                   atl="Показать"
                 />
               </td>
-              <td
-                id="th14"
-                class="center"
-                :data-testid="`MyComponent-MetaloworkingTable-SelectCell-${metalowork?.id}`"
-              >
+              <td id="th14" class="center">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -456,87 +317,60 @@
               </td>
             </tr>
           </tbody>
+
+          <tbody></tbody>
         </table>
       </div>
     </div>
-    <div
-      class="container__out-btn-control"
-      data-testid="MyComponent-PrintControls-Container"
-    >
-      <div
-        class="btn-control out-btn-control wh_70p"
-        data-testid="MyComponent-PrintControls-ButtonContainer"
-      >
+    <div class="container__out-btn-control">
+      <div class="btn-control out-btn-control wh_70p">
         <button
           class="btn-small"
           v-if="!state.starting_print"
           @click="state.starting_print = true"
-          data-testid="MyComponent-PrintControls-SelectColumnsButton"
         >
           Выбрать столбцы для печати
         </button>
-        <button
-          class="btn-small"
-          v-else
-          @click="printPage"
-          data-testid="MyComponent-PrintControls-PrintButton"
-        >
-          Печать
-        </button>
-        <button
-          class="btn-small"
-          @click="exportToExcel"
-          data-testid="MyComponent-PrintControls-ExportExcelButton"
-        >
+        <button class="btn-small" v-else @click="printPage">Печать</button>
+        <button class="btn-small" @click="exportToExcel">
           Экспорт в EXCEL
         </button>
         <button
           v-if="state.hasAcess"
           class="btn-small btn-del"
           @click="toArchive"
-          data-testid="MyComponent-PrintControls-ArchiveButton"
         >
           Переместить в архив
         </button>
       </div>
     </div>
-
     <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="MyComponent-PrintControls-ModalDescription"
     />
-
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="MyComponent-PrintControls-ModalOpenFile"
     />
-
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
-      data-testid="MyComponent-PrintControls-ModalShipmentsToIzed"
     />
-
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="MyComponent-PrintControls-ModalDetal"
     />
-
     <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :metall="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
-      data-testid="MyComponent-PrintControls-ModalWorkersForIzd"
     />
 
     <ModalPromptMini
@@ -544,30 +378,22 @@
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmount_promt"
-      data-testid="MyComponent-PrintControls-ModalPromptMini"
     />
-
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
-      data-testid="MyComponent-PrintControls-ModalUsersList"
     />
-
     <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.showOperationPathModal"
       :key="state.keyOperationPathModal"
       :acess="state.hasAcess"
-      data-testid="MyComponent-PrintControls-ModalOperationPathMetaloworking"
     />
 
-    <Loader
-      v-if="state.loader"
-      data-testid="MyComponent-PrintControls-Loader"
-    />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

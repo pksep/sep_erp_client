@@ -1,47 +1,29 @@
 <template>
   <div>
-    <div class="table-content" data-testid="UsersPage-EmployeesSection">
-      <h3 class="h3-title" data-testid="UsersPage-EmployeesTitle">
-        1. Сотрудники
-      </h3>
+    <div class="table-content">
+      <h3 class="h3-title">1. Сотрудники</h3>
       <UserTableList
         @unmount_user_to_show="userShow"
         @unmount_switch_archive="switchArchive"
         :isLight="true"
-        data-testid="UsersPage-UserTableListComponent"
       />
+
       <div class="btn-control">
-        <button
-          @click="userBan"
-          class="btn-small"
-          data-testid="UsersPage-ArchiveButton"
-        >
+        <button @click="userBan" class="btn-small">
           {{ state.knowGet ? 'В архив' : 'В Активные' }}
         </button>
-        <button
-          @click="editUser"
-          class="btn-small"
-          data-testid="UsersPage-EditButton"
-        >
-          Редактировать
-        </button>
-        <button
-          @click="addUser"
-          class="btn-small btn-add"
-          data-testid="UsersPage-AddButton"
-        >
-          Добавить
-        </button>
+        <button @click="editUser" class="btn-small">Редактировать</button>
+        <button @click="addUser" class="btn-small btn-add">Добавить</button>
       </div>
     </div>
 
     <div class="inform-content">
-      <h3 class="initial-user" data-testid="UsersPage-Initial-User">
+      <h3 class="initial-user">
         {{ state.initial }}
         <div>
-          <span class="last_online" data-testid="UsersPage-LastOnline-User">
-            Заходил в последний раз: {{ state.last_online }}
-          </span>
+          <span class="last_online"
+            >Заходил в последний раз: {{ state.last_online }}</span
+          >
         </div>
       </h3>
       <div class="inform-block">
@@ -51,37 +33,27 @@
               <div class="p-1">
                 <p>
                   <span>Должность: </span>
-                  <input
-                    type="text"
-                    :value="state.roles"
-                    disabled="true"
-                    data-testid="UsersPage-Role-User"
-                  />
+                  <input type="text" :value="state.roles" disabled="true" />
                 </p>
                 <p>
                   <span>Табельный номер: </span>
-                  <input
-                    type="text"
-                    :value="state.tabel"
-                    disabled="true"
-                    data-testid="UsersPage-Tabel-User"
-                  />
+                  <input type="text" :value="state.tabel" disabled="true" />
                 </p>
               </div>
-              <p class="p-2" data-testid="UsersPage-DateWork-User">
+              <p class="p-2">
                 <span>Дата приема на работу: </span>
                 <input type="text" :value="state.dateWork" disabled="true" />
               </p>
               <div class="p-3">
-                <p data-testid="UsersPage-Login-User">
+                <p>
                   <span>Логин: </span>
                   <input type="text" :value="state.login" disabled="true" />
                 </p>
-                <p data-testid="UsersPage-Birthday-User">
+                <p>
                   <span>День рождения: </span>
                   <input type="text" :value="state.birthday" disabled="true" />
                 </p>
-                <p data-testid="UsersPage-RemoteWork-User">
+                <p>
                   <label for="remote_work" disabled="true">
                     Удаленное подключение
                   </label>
@@ -94,19 +66,19 @@
                 </p>
               </div>
               <h3>Контактные данные</h3>
-              <p class="p-4" data-testid="UsersPage-Phone-User">
+              <p class="p-4">
                 <span>Моб. телефон: </span>
                 <input type="text" :value="state.phone" disabled="true" />
               </p>
-              <p class="p-5" data-testid="UsersPage-Adress-User">
+              <p class="p-5">
                 <span>Постоянный адрес проживания: </span>
                 <input type="text" :value="state.adress" disabled="true" />
               </p>
-              <p class="p-6" data-testid="UsersPage-AdressProps-User">
+              <p class="p-6">
                 <span>Адрес по прописке: </span>
                 <input type="text" :value="state.adressProps" disabled="true" />
               </p>
-              <p class="p-6" data-testid="UsersPage-Email-User">
+              <p class="p-6">
                 <span>Email: </span>
                 <input type="text" :value="state.email" disabled="true" />
               </p>
@@ -119,12 +91,11 @@
               rows="10"
               v-text="state.primetch"
               disabled="true"
-              data-testid="UsersPage-Primetch-User"
             ></textarea>
           </div>
         </div>
         <div class="har-inform">
-          <div class="ava-block" data-testid="UsersPage-Image-User">
+          <div class="ava-block">
             <img :src="state.image" alt="аватарка" />
             <h3>Роль пользователя</h3>
             <h3>Оборот ТМЦ</h3>
@@ -138,15 +109,14 @@
               rows="10"
               v-text="state.haracteristic"
               disabled="true"
-              data-testid="UsersPage-Haracteristic-User"
             ></textarea>
           </div>
         </div>
       </div>
-      <div class="working-block" data-testid="UsersPage-WorkingBlock-Component">
+      <div class="working-block">
         <h3>Объем выполненных работ</h3>
         <div class="result-work header_block">
-          <DatePicterRange data-testid="UsersPage-DatePicterRange-Component" />
+          <DatePicterRange />
         </div>
         <div class="scroll-table" style="height: 190px; margin-left: 10px">
           <table>
@@ -181,7 +151,7 @@
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="UsersPage-Loader-Component" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

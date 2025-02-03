@@ -1,20 +1,13 @@
 <template>
   <div class="right-menu-modal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddEdizm-Overlay-Left"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalAddEdizm-Overlay-Right">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 data-testid="ModalAddEdizm-Title">
-          {{ state.titleapp }} единицы измерения
-        </h3>
+        <h3>{{ state.titleapp }} единицы измерения</h3>
         <select
           class="select-small"
           v-model="state.selecter"
           v-if="props.parametrs.type == 'create'"
-          data-testid="ModalAddEdizm-TypeSelect"
         >
           <option>Выберите тип ЕИ</option>
           <option
@@ -27,27 +20,15 @@
         </select>
         <p class="right-menu-p">
           <span>Ктаркая запись: </span
-          ><input
-            type="text"
-            v-model.trim="state.inputs_short"
-            data-testid="ModalAddEdizm-ShortNameInput"
-          />
+          ><input type="text" v-model.trim="state.inputs_short" />
         </p>
         <p class="right-menu-p">
           <span>Полная запись : </span
-          ><input
-            type="text"
-            v-model.trim="state.inputs"
-            data-testid="ModalAddEdizm-FullNameInput"
-          />
+          ><input type="text" v-model.trim="state.inputs" />
         </p>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
-            <button
-              class="btn-status btn-black"
-              @click="addEditEdizm"
-              data-testid="ModalAddEdizm-SaveButton"
-            >
+            <button class="btn-status btn-black" @click="addEditEdizm">
               Сохранить
             </button>
             <button
@@ -57,7 +38,6 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddEdizm-CancelButton"
             >
               Отменить
             </button>

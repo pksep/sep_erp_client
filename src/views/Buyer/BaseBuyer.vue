@@ -3,10 +3,9 @@
     <div class="flex-box-main">
       <div class="left-block-bprovider">
         <div>
-          <h3 data-testid="BaseBuyer-Title-BuyerBase">База Покупателей</h3>
+          <h3>База Покупателей</h3>
           <div>
             <TableBuyer
-              data-testid="BaseBuyer-TableBuyer-Buyers"
               @unmount="setBuyer"
               :attention="true"
               @sortToDate="sortToDate"
@@ -14,75 +13,34 @@
               @unmount_attention="unmount_attention"
             />
           </div>
-          <div
-            data-testid="BaseBuyer-Div-Controls"
-            class="btn-control"
-            v-if="state.hasAcess"
-          >
-            <button
-              data-testid="BaseBuyer-Button-Create"
-              class="btn-small btn-add"
-              @click="create"
-            >
-              Создать
-            </button>
-            <button
-              data-testid="BaseBuyer-Button-Edit"
-              class="btn-small"
-              @click="edit"
-            >
-              Редактировать
-            </button>
-            <button
-              data-testid="BaseBuyer-Button-Archive"
-              class="btn-small"
-              @click="ban"
-            >
-              В архив
-            </button>
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small btn-add" @click="create">Создать</button>
+            <button class="btn-small" @click="edit">Редактировать</button>
+            <button class="btn-small" @click="ban">В архив</button>
           </div>
         </div>
       </div>
       <div class="right-block-bprovider" v-if="state.buyer">
-        <h3 data-testid="BaseBuyer-Title-DetailedInfo">
-          Подробная информация о покупателе
-        </h3>
+        <h3>Подробная информация о покупателе</h3>
         <div class="block">
           <div class="first-block-description">
             <p>
-              <span data-testid="BaseBuyer-Label-Name">Наименование: </span
-              ><input
-                data-testid="BaseBuyer-Input-Name"
-                type="text"
-                :value="state.obj.name"
-              />
+              <span>Наименование: </span
+              ><input type="text" :value="state.obj.name" />
             </p>
             <p>
-              <span data-testid="BaseBuyer-Label-INN">ИНН: </span
-              ><input
-                data-testid="BaseBuyer-Input-INN"
-                type="text"
-                :value="state.obj.inn"
-              />
+              <span>ИНН: </span><input type="text" :value="state.obj.inn" />
             </p>
             <p>
-              <span data-testid="BaseBuyer-Label-KPP">КПП: </span
-              ><input
-                data-testid="BaseBuyer-Input-KPP"
-                type="text"
-                :value="state.obj.cpp"
-              />
+              <span>КПП: </span><input type="text" :value="state.obj.cpp" />
             </p>
           </div>
           <div>
             <div class="block-d-r">
               <div>
                 <div>
-                  <h3 data-testid="BaseBuyer-Title-Requisites">Реквизиты</h3>
-                  <table
-                    data-testid="BaseBuyer-Table-Requisites"
-                    class="table_rek"
-                  >
+                  <h3>Реквизиты</h3>
+                  <table class="table_rek">
                     <tbody>
                       <tr
                         class="td-row"
@@ -96,11 +54,8 @@
                   </table>
                 </div>
                 <div>
-                  <h3 data-testid="BaseBuyer-Title-Contacts">Контакты</h3>
-                  <table
-                    data-testid="BaseBuyer-Table-Contacts"
-                    class="table_rek"
-                  >
+                  <h3>Контакты</h3>
+                  <table class="table_rek">
                     <tbody>
                       <tr
                         class="td-row"
@@ -114,11 +69,8 @@
                   </table>
                 </div>
                 <div>
-                  <h3 data-testid="BaseBuyer-Title-Description">
-                    Описание / примечание
-                  </h3>
+                  <h3>Описание / примечание</h3>
                   <textarea
-                    data-testid="BaseBuyer-Textarea-Description"
                     maxlength="250"
                     :value="state.obj.description"
                   ></textarea>
@@ -127,11 +79,8 @@
               <div>
                 <div>
                   <div>
-                    <h3 data-testid="BaseBuyer-Title-Documents">Документы</h3>
-                    <table
-                      data-testid="BaseBuyer-Table-Documents"
-                      style="width: 100%"
-                    >
+                    <h3>Документы</h3>
+                    <table style="width: 100%">
                       <tbody>
                         <tr>
                           <th>Файл</th>
@@ -147,21 +96,14 @@
                       </tbody>
                     </table>
                   </div>
-                  <h3
-                    data-testid="BaseBuyer-Title-HistoryChanges"
-                    class="link_h3"
-                  >
-                    История изменений
-                  </h3>
+                  <h3 class="link_h3">История изменений</h3>
                 </div>
               </div>
             </div>
             <div>
-              <h3 data-testid="BaseBuyer-Title-CustomerOrders">
-                Заказы покупателя
-              </h3>
+              <h3>Заказы покупателя</h3>
               <div class="scroll-table" v-if="state?.buyer?.shipments?.length">
-                <table data-testid="BaseBuyer-Table-CustomerOrders">
+                <table>
                   <thead>
                     <tr>
                       <th>№ Заказа</th>
@@ -188,7 +130,6 @@
                       <td>{{ dateToFormat(shipments.date_shipments) }}</td>
                       <td class="center">
                         <img
-                          data-testid="BaseBuyer-Image-ShowDescription"
                           src="@/assets/img/link.jpg"
                           @click="openDescription(shipments.description)"
                           class="link_img"
@@ -206,7 +147,7 @@
         </div>
         <div>
           <div class="btn-control block endgroup">
-            <button data-testid="BaseBuyer-Button-PrintInfo" class="btn-black">
+            <button class="btn-black">
               Печать подробной информации о покупателе
             </button>
           </div>
@@ -215,18 +156,16 @@
     </div>
     <router-view />
     <ModalOpenFile
-      data-testid="BaseBuyer-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalDescription
-      data-testid="BaseBuyer-Modal-Description"
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
     />
-    <Loader data-testid="BaseBuyer-Loader" v-if="state.loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,36 +1,20 @@
 <template>
   <div>
-    <h3 data-testid="AddBuyer-Title-CreateBuyer">Создать покупателя</h3>
+    <h3>Создать покупателя</h3>
     <div class="block">
-      <span data-testid="AddBuyer-Label-Name">Наименование:</span>
+      <span>Наименование:</span>
       <input
-        data-testid="AddBuyer-Input-Name"
         class="input_name"
         type="text"
         v-model="state.obj.name"
         @blur="checkNameUniq"
       />
-      <span data-testid="AddBuyer-Label-INN">ИНН:</span>
+      <span>ИНН:</span>
+      <input type="text" v-model="state.obj.inn" />
+      <span>КПП:</span>
+      <input type="text" v-model="state.obj.cpp" />
+      <label class="label" style="margin: 3px" for="attention">Выделить</label>
       <input
-        data-testid="AddBuyer-Input-INN"
-        type="text"
-        v-model="state.obj.inn"
-      />
-      <span data-testid="AddBuyer-Label-KPP">КПП:</span>
-      <input
-        data-testid="AddBuyer-Input-KPP"
-        type="text"
-        v-model="state.obj.cpp"
-      />
-      <label
-        data-testid="AddBuyer-Label-Attention"
-        class="label"
-        style="margin: 3px"
-        for="attention"
-        >Выделить</label
-      >
-      <input
-        data-testid="AddBuyer-Checkbox-Attention"
         style="width: 10px"
         type="checkbox"
         id="attention"
@@ -40,13 +24,12 @@
     <div class="main_content">
       <div class="left_content">
         <div>
-          <h3 data-testid="AddBuyer-Title-Requisites">Реквизиты</h3>
-          <table data-testid="AddBuyer-Table-Requisites" class="recvizits">
+          <h3>Реквизиты</h3>
+          <table class="recvizits">
             <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek.name">
               <th>{{ rek.name }}</th>
               <td class="td-row">
                 <input
-                  data-testid="AddBuyer-Input-RequisiteDescription"
                   type="text"
                   class="rek"
                   :value="rek.description"
@@ -59,8 +42,8 @@
           </table>
         </div>
         <div>
-          <h3 data-testid="AddBuyer-Title-Contacts">Контакты</h3>
-          <table data-testid="AddBuyer-Table-Contacts" class="recvizits">
+          <h3>Контакты</h3>
+          <table class="recvizits">
             <tbody>
               <tr
                 class="td-row"
@@ -73,42 +56,21 @@
               </tr>
             </tbody>
           </table>
-          <div
-            data-testid="AddBuyer-Div-ContactControls"
-            class="btn-control"
-            v-if="state.hasAcess"
-          >
-            <button
-              data-testid="AddBuyer-Button-DeleteContact"
-              class="btn-small"
-              @click="delContact"
-              v-if="state.contact"
-            >
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small" @click="delContact" v-if="state.contact">
               Удалить
             </button>
-            <button
-              data-testid="AddBuyer-Button-EditContact"
-              class="btn-small"
-              @click="editContact"
-              v-if="state.contact"
-            >
+            <button class="btn-small" @click="editContact" v-if="state.contact">
               Редактировать
             </button>
-            <button
-              data-testid="AddBuyer-Button-AddContact"
-              class="btn-small btn-add"
-              @click="addContact"
-            >
+            <button class="btn-small btn-add" @click="addContact">
               Добавить
             </button>
           </div>
         </div>
         <div>
-          <h3 data-testid="AddBuyer-Title-Description">
-            Описание / Примечание
-          </h3>
+          <h3>Описание / Примечание</h3>
           <textarea
-            data-testid="AddBuyer-Textarea-Description"
             maxlength="250"
             v-model="state.obj.description"
             cols="30"
@@ -120,9 +82,8 @@
       <div class="right_content">
         <div>
           <div v-if="state.dataMedia">
-            <h3 data-testid="AddBuyer-Title-MediaFiles">Медиа файлы</h3>
+            <h3>Медиа файлы</h3>
             <MediaSlider
-              data-testid="AddBuyer-MediaSlider-MediaFiles"
               v-if="state.dataMedia"
               :static="true"
               :data="state.dataMedia"
@@ -131,8 +92,8 @@
               :width_main="'width: 97%;'"
             />
           </div>
-          <h3 data-testid="AddBuyer-Title-Documents">Документы</h3>
-          <table data-testid="AddBuyer-Table-Documents" style="width: 100%">
+          <h3>Документы</h3>
+          <table style="width: 100%">
             <thead>
               <tr>
                 <th>Файл</th>
@@ -149,19 +110,11 @@
               </tr>
             </tbody>
           </table>
-          <div data-testid="AddBuyer-Div-FileLoader" style="height: 50px">
+          <div style="height: 50px">
             <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
-          <div
-            data-testid="AddBuyer-Div-AddFileControls"
-            class="btn-control"
-            style="margin-top: 50px"
-          >
-            <button
-              data-testid="AddBuyer-Button-AddFileFromBase"
-              class="btn-small"
-              @click="addFileModal"
-            >
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
           </div>
@@ -169,36 +122,21 @@
       </div>
     </div>
     <div class="edit-save-block block" v-if="state.hasAcess">
-      <button
-        data-testid="AddBuyer-Button-Cancel"
-        class="btn-status"
-        @click="exit"
-      >
-        Отменить
-      </button>
-      <button
-        data-testid="AddBuyer-Button-Save"
-        class="btn-status btn-black"
-        @click="addbuyer"
-      >
-        Сохранить
-      </button>
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
     </div>
     <ModalAddContact
-      data-testid="AddBuyer-Modal-AddContact"
       :key="state.keyModal"
       @unmount="unmount"
       v-if="state.isShow"
       :parametrs="state.contact"
     />
     <ModalOpenFile
-      data-testid="AddBuyer-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalBaseFiles
-      data-testid="AddBuyer-Modal-BaseFiles"
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"

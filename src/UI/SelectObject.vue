@@ -1,193 +1,69 @@
 <template>
-  <div
-    class="block select_object"
-    data-testid="SelectObject-Cover-ShowHistoryParagraph"
-  >
-    <span class="placeholder" data-testid="SelectObject-Cover-Placeholder"
-      >Выбрать Объект (СБ, Изд, Д):
-    </span>
-    <div v-if="state.setObject" data-testid="SelectObject-setObject-Root">
-      <div data-testid="SelectObject-setObject-Designation">
+  <div class="block select_object">
+    <span class="placeholder">Выбрать Объект (СБ, Изд, Д): </span>
+    <div v-if="state.setObject">
+      <div>
         <strong>Обозначение:</strong><br />
         <span>{{ state.setObject?.designation }}</span>
       </div>
-      <div data-testid="SelectObject-setObject-Name">
-        <strong>Наименование: </strong><br />
+      <div>
+        <strong>Напименование: </strong><br />
         <span npo-copy>{{ state.setObject?.name }}</span>
       </div>
     </div>
 
-    <div
-      v-if="state.showManyObjInformations"
-      data-testid="SelectObject-ShowManyObjInformations-Root"
-    >
-      <div data-testid="SelectObject-ShowManyObjInformations-Buttons">
+    <div v-if="state.showManyObjInformations">
+      <div>
         <button
           class="btn-small"
           v-if="!state.showParentsTable"
           @click="toggleParentTable"
-          data-testid="SelectObject-ShowManyObjInformations-toggleParentTable"
         >
           Отобразить выбранные позиции
         </button>
-        <button
-          class="btn-small"
-          v-else
-          @click="toggleParentTable"
-          data-testid="SelectObject-ShowManyObjInformations-toggleParentTable"
-        >
+        <button class="btn-small" v-else @click="toggleParentTable">
           Скрыть выбранные позиции
         </button>
 
-        <div
-          class="block select_object"
-          data-testid="SelectObject-Cover-ShowHistoryParagraph"
-        >
-          <span class="placeholder" data-testid="SelectObject-Cover-Placeholder"
-            >Выбрать Объект (СБ, Изд, Д):
-          </span>
-          <div
-            v-if="state.setObject"
-            data-testid="SelectObject-Cover-DescriptionDiv"
-          >
-            <div data-testid="SelectObject-Cover-Description">
-              <strong>Обозначение:</strong><br />
-              <span data-testid="SelectObject-Cover-DescriptionSpan">{{
-                state.setObject?.designation
-              }}</span>
-            </div>
-            <div data-testid="SelectObject-Cover-Name">
-              <strong>Напименование: </strong><br />
-              <span data-testid="SelectObject-Cover-NameSpan" npo-copy>{{
-                state.setObject?.name
-              }}</span>
-            </div>
-          </div>
+        <table style="width: 700px" v-if="state.showParentsTable">
+          <thead>
+            <tr>
+              <th>Артикул</th>
+              <th>Наименование</th>
+            </tr>
+          </thead>
 
-          <div
-            v-if="state.showManyObjInformations"
-            data-testid="SelectObject-Cover-Object"
-          >
-            <div data-testid="SelectObject-Object-Information">
-              <button
-                class="btn-small"
-                v-if="!state.showParentsTable"
-                @click="toggleParentTable"
-                data-testid="SelectObject-Object-InformationButton"
-              >
-                Отобразить выбранные позиции
-              </button>
-              <button
-                class="btn-small"
-                v-else
-                @click="toggleParentTable"
-                data-testid="SelectObject-Object-InformationButton"
-              >
-                Скрыть выбранные позиции
-              </button>
+          <tbody>
+            <tr>
+              <td class="center" colspan="3">Изделия</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.products" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
 
-              <table
-                style="width: 700px"
-                v-if="state.showParentsTable"
-                data-testid="SelectObject-Object-InformationButton"
-              >
-                <thead data-testid="SelectObject-ParentsTable-thead">
-                  <tr data-testid="SelectObject-ParentsTable-tr">
-                    <th data-testid="SelectObject-ParentsTable-thArticle">
-                      Артикул
-                    </th>
-                    <th data-testid="SelectObject-ParentsTable-thName">
-                      Наименование
-                    </th>
-                  </tr>
-                </thead>
+            <tr>
+              <td class="center" colspan="3">Сборки</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.cbeds" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
 
-                <tbody data-testid="SelectObject-Table-Tbody">
-                  <tr data-testid="SelectObject-Table-Tr">
-                    <td
-                      data-testid="SelectObject-Table-Product"
-                      class="center"
-                      colspan="3"
-                    >
-                      Изделия
-                    </td>
-                  </tr>
-                  <tr
-                    v-for="item of state.manyObjects.products"
-                    :key="item.id"
-                    data-testid="SelectObject-Table-ProductsObject"
-                  >
-                    <td
-                      data-testid="SelectObject-ManyObject-Designation"
-                      class="td_kolvo"
-                    >
-                      {{ item.designation }}
-                    </td>
-                    <td data-testid="SelectObject-ManyObject-Many">
-                      {{ item.name }}
-                    </td>
-                  </tr>
-
-                  <tr data-testid="SelectObject-ManyObject-Builds">
-                    <td class="center" colspan="3">Сборки</td>
-                  </tr>
-                  <tr
-                    v-for="item of state.manyObjects.cbeds"
-                    :key="item.id"
-                    data-testid="SelectObject-ManyObject-Cbeds"
-                  >
-                    <td
-                      data-testid="SelectObject-Cbeds-Designation"
-                      class="td_kolvo"
-                    >
-                      {{ item.designation }}
-                    </td>
-                    <td data-testid="SelectObject-Cbeds-Name">
-                      {{ item.name }}
-                    </td>
-                  </tr>
-
-                  <tr data-testid="SelectObject-Detals-Root">
-                    <td class="center" colspan="3">Детали</td>
-                  </tr>
-                  <tr
-                    v-for="item of state.manyObjects.detals"
-                    :key="item.id"
-                    data-testid="SelectObject-Detals-Items"
-                  >
-                    <td
-                      data-testid="SelectObject-Detals-Designation"
-                      class="td_kolvo"
-                    >
-                      {{ item.designation }}
-                    </td>
-                    <td data-testid="SelectObject-Detals-Name">
-                      {{ item.name }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+            <tr>
+              <td class="center" colspan="3">Детали</td>
+            </tr>
+            <tr v-for="item of state.manyObjects.detals" :key="item.id">
+              <td class="td_kolvo">{{ item.designation }}</td>
+              <td>{{ item.name }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <button
-      class="btn btn-add"
-      @click="openBaseProduct"
-      data-testid="SelectObject-Button-Choose"
-    >
-      Выбрать Объект (СБ, Изд, Д):
-    </button>
-    <button
-      class="btn btn-del"
-      @click="clear"
-      v-if="state.setObject"
-      data-testid="SelectObject-Button-Clear"
-    >
-      X
-    </button>
+    <button class="btn btn-add" @click="openBaseProduct">Выбрать</button>
+    <button class="btn btn-del" @click="clear" v-if="state.setObject">X</button>
   </div>
 
   <ModalBaseProductAll

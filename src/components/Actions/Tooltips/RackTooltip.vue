@@ -1,25 +1,21 @@
 <template>
-  <div class="tooltiptext" data-testid="RackTooltip-TooltiptextContainer">
-    <table data-testid="RackTooltip-table">
-      <thead data-testid="RackTooltip-thead">
-        <tr data-testid="RackTooltip-thead-row">
-          <th data-testid="RackTooltip-thead-row-name">Наименование</th>
-          <th data-testid="RackTooltip-thead-row-depth">Глубина</th>
-          <th data-testid="RackTooltip-thead-row-width-height">
-            Ширина/Высота
-          </th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Наименование</th>
+          <th>Глубина</th>
+          <th>Ширина/Высота</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="RackTooltip-tbody">
-        <tr class="td-row" data-testid="RackTooltip-tbody-row">
-          <td data-testid="RackTooltip-tbody-row-name">
-            Стеллаж-{{ state.entity.id }}
-          </td>
-          <td data-testid="RackTooltip-tbody-row-depth">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>Стеллаж-{{ state.entity.id }}</td>
+          <td>
             {{ state.entity.deept || '-' }}
           </td>
-          <td data-testid="RackTooltip-tbody-row-width-height">
+          <td>
             {{ state.entity.shelf[0]?.cells?.length || 0 }} /{{
               state.entity.shelf.length
             }}
@@ -27,7 +23,7 @@
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="RackTooltip-loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

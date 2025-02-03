@@ -1,44 +1,30 @@
 <template>
   <div>
-    <div class="type-issue" data-testid="UserTableList-typeIssue">
-      <span
-        @click="switchIsArchiveUsersHandle"
-        data-testid="UserTableList-span"
-        >{{
-          state.isArchiveUsers
-            ? 'Archive: ' + state.getUsersCount
-            : 'Active Users: ' + state.getUsersCount
-        }}</span
-      >
+    <div class="type-issue">
+      <span @click="switchIsArchiveUsersHandle">{{
+        state.isArchiveUsers
+          ? 'Архив: ' + state.getUsersCount
+          : 'Активные пользователи: ' + state.getUsersCount
+      }}</span>
     </div>
-    <div
-      class="scroll-table"
-      style="height: 450px"
-      ref="scrollTable"
-      data-testid="UserTableList-scrollTable"
-    >
-      <table data-testid="UserTableList-table">
-        <thead data-testid="UserTableList-thead">
-          <tr data-testid="UserTableList-tr-1">
-            <th data-testid="UserTableList-th-PersonnelNumber">
-              Табельный номер
-            </th>
-            <th data-testid="UserTableList-th-Position">Должность</th>
-            <th style="width: 300px" data-testid="UserTableList-th-Initials">
-              Инициалы
-            </th>
+    <div class="scroll-table" style="height: 450px" ref="scrollTable">
+      <table>
+        <thead>
+          <tr>
+            <th>Табельный номер</th>
+            <th>Должность</th>
+            <th style="width: 300px">Инициалы</th>
           </tr>
-          <tr data-testid="UserTableList-tr-2">
-            <td colspan="3" data-testid="UserTableList-td-Search">
+          <tr>
+            <td colspan="3">
               <Search
                 :placeholder="'Поиск по Инициалам и Табелю'"
                 @unmount="keySearch"
-                data-testid="UserTableList-Search"
               />
             </td>
           </tr>
         </thead>
-        <tbody data-testid="UserTableList-tbody">
+        <tbody>
           <tr
             class="td-row"
             v-for="user in state.getUsersPaginate"
@@ -47,27 +33,23 @@
               e =>
                 getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
             "
-            :data-testid="`UserTableList-tr-user-${user.tabel}`"
           >
-            <td class="tabel-td" data-testid="UserTableList-td-PersonnelNumber">
-              {{ user.tabel }}
-            </td>
-            <td data-testid="UserTableList-td-Position">
-              {{ user.role ? user.role.name : '' }}
-            </td>
-            <td class="center_align" data-testid="UserTableList-td-Initials">
+            <td class="tabel-td">{{ user.tabel }}</td>
+            <td>{{ user.role ? user.role.name : '' }}</td>
+            <td class="center_align">
               {{ user.initial }}
             </td>
           </tr>
-          <tr class="td-row" data-testid="UserTableList-tr-Spacer">
-            <td style="height: 10px" data-testid="UserTableList-td"></td>
+          <tr class="td-row">
+            <td style="height: 10px"></td>
             <td></td>
             <td></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,18 +1,13 @@
 <template>
   <div class="block header_block">
-    <DatePicterRange data-testid="HeadFilter-DatePicterRange" />
+    <DatePicterRange />
     <span>Заказчик: </span>
     <div>
-      <select
-        class="select-small"
-        v-model="state.customerSelectOptions"
-        data-testid="HeadFilter-CustomerSelect"
-      >
+      <select class="select-small" v-model="state.customerSelectOptions">
         <option
           v-for="item of state.customerOptions"
           :key="item.key"
           :value="item.key"
-          :data-testid="`HeadFilter-CustomerOption-${item.key === 'all' ? 'All' : item.value}`"
         >
           {{ item.value }}
         </option>

@@ -1,62 +1,30 @@
 <template>
-  <div data-testid="LibbaryPage-Container">
-    <h3 data-testid="LibbaryPage-Title">14. Разделы библиотеки</h3>
+  <div>
+    <h3>14. Разделы библиотеки</h3>
     <div class="cont">
-      <table data-testid="LibbaryPage-Table">
-        <thead data-testid="LibbaryPage-TableHead">
-          <tr data-testid="LibbaryPage-TableHeadRow">
-            <th data-testid="LibbaryPage-TableHead-Number">№</th>
-            <th
-              class="width-350"
-              data-testid="LibbaryPage-TableHead-ChapterName"
-            >
-              Наименование раздела
-            </th>
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th class="width-350">Наименование раздела</th>
           </tr>
         </thead>
-        <tbody data-testid="LibbaryPage-TableBody">
+        <tbody>
           <tr
             class="td-row"
             v-for="(chapt, inx) of state.getChapter"
             @click="selected(chapt)"
             :key="chapt"
-            data-testid="LibbaryPage-TableBody-ChapterRow"
           >
-            <td data-testid="LibbaryPage-TableBody-ChapterNumber">
-              {{ inx + 1 }}
-            </td>
-            <td data-testid="LibbaryPage-TableBody-ChapterName">
-              {{ chapt.name }}
-            </td>
+            <td>{{ inx + 1 }}</td>
+            <td>{{ chapt.name }}</td>
           </tr>
         </tbody>
       </table>
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="LibbaryPage-ButtonControl"
-      >
-        <button
-          class="btn-small btn-add"
-          @click="create"
-          data-testid="LibbaryPage-Button-Create"
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="edit"
-          data-testid="LibbaryPage-Button-Edit"
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="remove"
-          data-testid="LibbaryPage-Button-Delete"
-        >
-          Удалить
-        </button>
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-small btn-add" @click="create">Создать</button>
+        <button class="btn-small" @click="edit">Редактировать</button>
+        <button class="btn-small" @click="remove">Удалить</button>
       </div>
     </div>
     <ModalAddEdit
@@ -65,9 +33,8 @@
       :type="state.type_open"
       :chapter="state.chapter_selected"
       @unmount="unmount_chapter"
-      data-testid="LibbaryPage-ModalAddEdit"
     />
-    <Loader v-if="state.loader" data-testid="LibbaryPage-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

@@ -1,20 +1,19 @@
 <template>
-  <table data-testid="Tables-Table">
+  <table>
     <tbody class="fixed_table_10">
-      <tr data-testid="Tables-TableHeader">
-        <th data-testid="Tables-TableHeader-Number">№</th>
-        <th data-testid="Tables-TableHeader-Type">Тип</th>
-        <th data-testid="Tables-TableHeader-Name">Наименование</th>
-        <th data-testid="Tables-TableHeader-Date">Дата</th>
-        <th data-testid="Tables-TableHeader-Note">Примечание</th>
+      <tr>
+        <th>№</th>
+        <th>Тип</th>
+        <th>Наименование</th>
+        <th>Дата</th>
+        <th>Примечание</th>
       </tr>
-      <tr data-testid="Tables-SearchRow">
-        <td colspan="5" data-testid="Tables-SearchCell">
+      <tr>
+        <td colspan="5">
           <Search
             :placeholder="'Поиск по Наименованию'"
             @unmount="keySearch"
             :search_data="props.search_data"
-            data-testid="Tables-SearchComponent"
           />
         </td>
       </tr>
@@ -28,34 +27,21 @@
         @dblclick="dbEvent(file)"
         :class="file.ban ? 'del_background' : ''"
         :style="file.ava ? 'background: orange;' : ''"
-        data-testid="Tables-TableRow"
       >
-        <td
-          class="center"
-          style="width: 10px"
-          data-testid="Tables-TableData-Number"
-        >
-          {{ inx + 1 }}
-        </td>
-        <td style="width: 10px" data-testid="Tables-TableData-Type">
-          {{ file.type }}
-        </td>
-        <td width="400px" data-testid="Tables-TableData-Name">
-          {{ file.name }}
-        </td>
-        <td width="100px" data-testid="Tables-TableData-Date">
+        <td class="center" style="width: 10px">{{ inx + 1 }}</td>
+        <td style="width: 10px">{{ file.type }}</td>
+        <td width="400px">{{ file.name }}</td>
+        <td width="100px">
           {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
         </td>
-        <td class="width-350" data-testid="Tables-TableData-Note">
-          {{ file.description }}
-        </td>
+        <td class="width-350">{{ file.description }}</td>
       </tr>
 
-      <tr class="td-row" data-testid="Tables-TableLoadingRow">
-        <td data-testid="Tables-TableLoadingData">...</td>
-        <td width="400px" data-testid="Tables-TableLoadingData">...</td>
-        <td data-testid="Tables-TableLoadingData">...</td>
-        <td class="width-350" data-testid="Tables-TableLoadingData">...</td>
+      <tr class="td-row">
+        <td>...</td>
+        <td width="400px">...</td>
+        <td>...</td>
+        <td class="width-350">...</td>
       </tr>
     </tbody>
   </table>

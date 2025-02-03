@@ -1,54 +1,46 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalMark-Container">
+  <div class="right-menu-modal">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', 'closed')"
-      data-testid="ModalMark-CloseButton"
     ></div>
-    <div :class="destroyModalRight" data-testid="ModalMark-Content">
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 data-testid="ModalMark-Title">Отметка о выполнении</h3>
+        <h3>Отметка о выполнении</h3>
 
-        <div class="head_block" data-testid="ModalMark-HeadBlock">
-          <div class="first_b" data-testid="ModalMark-FirstBlock">
-            <p class="obj_char" data-testid="ModalMark-ObjChar">
-              <span data-testid="ModalMark-Type">
-                Тип:
+        <div class="head_block">
+          <div class="first_b">
+            <p class="obj_char">
+              <span
+                >Тип:
+
                 {{
                   state.typeIzdFromProps === ProductionOperationType.assembly
                     ? 'СБ:'
                     : 'Д'
                 }}
               </span>
-              <span
-                class="obj_name"
-                @click="openChangeEntityPage"
-                data-testid="ModalMark-ObjName"
-              >
-                <span data-testid="ModalMark-ObjName-Name">
-                  Наименование:
+              <span class="obj_name" @click="openChangeEntityPage">
+                <span
+                  >Наименование:
                   {{ state.objName }}
                 </span>
-                <span data-testid="ModalMark-ObjName-Designation">
-                  Обозначение:
+                <span
+                  >Обозначение:
                   {{ state.objDesignation }}
                 </span>
               </span>
             </p>
-            <p class="flex_p" data-testid="ModalMark-Date">
+            <p class="flex_p">
               <span>Дата отметки: </span>
               <span>{{
                 new Date().toLocaleString('ru-RU').split(',')[0]
               }}</span>
             </p>
           </div>
-          <p data-testid="ModalMark-Operation">
+          <p>
             <span>Операция: </span>
-            <span
-              class="small_hide"
-              v-if="state.izd?.before"
-              data-testid="ModalMark-Operation-Before"
-            >
+            <span class="small_hide" v-if="state.izd?.before">
               <span npo-copy>
                 {{
                   `${state.izd?.before?.name}. ${state.izd?.before?.full_name}`
@@ -56,10 +48,7 @@
               </span>
               >
             </span>
-            <span
-              style="font-weight: bold"
-              data-testid="ModalMark-Operation-Current"
-            >
+            <span style="font-weight: bold">
               <span npo-copy>
                 {{
                   `${state.izd?.current?.name}. ${state.izd?.current?.full_name}`
@@ -67,22 +56,14 @@
               </span>
               >
             </span>
-            <span
-              npo-copy
-              class="small_hide"
-              v-if="state.izd?.after"
-              data-testid="ModalMark-Operation-After"
-            >
-              {{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
+            <span npo-copy class="small_hide" v-if="state.izd?.after"
+              >{{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
           </p>
-          <p v-if="!props.isHideComplet" data-testid="ModalMark-Completed">
+          <p v-if="!props.isHideComplet">
             <span>Выполнено: </span>
-            <span
-              style="font-weight: bold"
-              data-testid="ModalMark-Completed-Count"
-            >
-              {{ state.objKolvoCreateInOperation }} из
+            <span style="font-weight: bold"
+              >{{ state.objKolvoCreateInOperation }} из
               {{
                 props.maxByComplect !== null
                   ? props.maxByComplect
@@ -92,8 +73,8 @@
           </p>
         </div>
 
-        <h3 data-testid="ModalMark-FieldsTitle">Поля для заполнения</h3>
-        <div data-testid="ModalMark-Fields">
+        <h3>Поля для заполнения</h3>
+        <div>
           <p class="flex_p">
             <span style="font-weight: bold">Дата исполнения:</span>
             <DatePicterCustom

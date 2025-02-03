@@ -1,36 +1,25 @@
 <template>
-  <div
-    class="tooltiptext"
-    data-testid="MetaloworkingTooltip-TooltiptextContainer"
-  >
-    <table data-testid="MetaloworkingTooltip-table">
-      <thead data-testid="MetaloworkingTooltip-thead">
-        <tr data-testid="MetaloworkingTooltip-thead-row">
-          <th data-testid="MetaloworkingTooltip-thead-row-number_order">
-            Номер заказа
-          </th>
-          <th data-testid="MetaloworkingTooltip-thead-row-name">
-            Наименование
-          </th>
-          <th data-testid="MetaloworkingTooltip-thead-row-status">Статус</th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Номер заказа</th>
+          <th>Наименование</th>
+          <th>Статус</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="MetaloworkingTooltip-tbody">
-        <tr class="td-row" data-testid="MetaloworkingTooltip-tbody-row">
-          <td data-testid="MetaloworkingTooltip-tbody-row-number_order">
-            {{ state.entity.number_order }}
-          </td>
-          <td data-testid="MetaloworkingTooltip-tbody-row-name">
-            {{ state.entity.detal?.name }}
-          </td>
-          <td data-testid="MetaloworkingTooltip-tbody-row-status">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>{{ state.entity.number_order }}</td>
+          <td>{{ state.entity.detal?.name }}</td>
+          <td>
             {{ state.entity.status || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="MetaloworkingTooltip-loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

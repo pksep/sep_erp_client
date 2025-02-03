@@ -1,18 +1,16 @@
 <template>
-  <div class="picter" data-testid="DatePicter-DatePicter-root">
+  <div class="picter">
     <DatePicker
       v-model="state.date"
       locale="ru"
       color="gray"
       :masks="state.masks"
-      data-testid="DatePicter-DatePicker-Component"
     >
       <template #default="{ inputValue, inputEvents }">
         <input
           :disabled="props.isDisabled"
           :value="inputValue"
           v-on="inputEvents"
-          data-testid="DatePicter-DatePicker-Input"
         />
       </template>
     </DatePicker>

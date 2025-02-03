@@ -1,9 +1,8 @@
 <template>
-  <div data-testid="PaginationTable-Root-Container">
+  <div>
     <div
       @scroll="callPagination"
       :class="`cont scroll-table scrolls-type-490 ${props.type}`"
-      data-testid="PaginationTable-ScrollContainer-Container"
     >
       <QuickFilter
         v-if="props.attention"
@@ -11,39 +10,26 @@
         @date_first="unmount_filter_time"
         @my_object="unmount_filter_own"
         :hide_filter_responsibil="props.hide_filter_responsibil"
-        data-testid="PaginationTable-QuickFilter-Component"
       />
-      <table class="type-table" data-testid="PaginationTable-Table-Component">
-        <tbody
-          class="fixed_table_10"
-          data-testid="PaginationTable-TableHeader-Container"
-        >
-          <tr data-testid="PaginationTable-TableHeader-Row">
-            <th
-              :style="{ width: `${props.width}px` }"
-              data-testid="PaginationTable-TableHeader-Title"
-            >
+
+      <table class="type-table">
+        <tbody class="fixed_table_10">
+          <tr>
+            <th :style="{ width: `${props.width}px` }">
               {{ props.title }}
             </th>
           </tr>
-          <tr
-            v-if="props.showSearch"
-            data-testid="PaginationTable-TableHeader-SearchRow"
-          >
-            <td data-testid="PaginationTable-TableHeader-SearchCell">
+          <tr v-if="props.showSearch">
+            <td>
               <Search
                 :placeholder="`Поиск по наименованиям`"
                 @unmount="keySearch"
-                data-testid="PaginationTable-Search-Component"
               />
             </td>
           </tr>
         </tbody>
-        <tbody data-testid="PaginationTable-TableBody-Container">
-          <MiniLoader
-            v-if="state.loader"
-            data-testid="PaginationTable-MiniLoader-Component"
-          />
+        <tbody>
+          <MiniLoader v-if="state.loader" />
           <tr
             v-else
             v-for="item in props.items"
@@ -54,20 +40,14 @@
                 clickItem(item);
               }
             "
-            data-testid="PaginationTable-TableBody-ItemRow"
           >
-            <td data-testid="PaginationTable-TableBody-ItemCell">
+            <td>
               {{ item.name
-              }}<span
-                class="exclamation_item"
-                v-if="item.attention"
-                data-testid="PaginationTable-TableBody-ExclamationItem"
-                >!</span
-              >
+              }}<span class="exclamation_item" v-if="item.attention">!</span>
             </td>
           </tr>
-          <tr data-testid="PaginationTable-TableBody-EmptyRow">
-            <td data-testid="PaginationTable-TableBody-Empty">...</td>
+          <tr>
+            <td>...</td>
           </tr>
         </tbody>
       </table>

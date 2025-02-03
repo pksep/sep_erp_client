@@ -1,60 +1,45 @@
 <template>
-  <table class="table-base-detal" data-testid="TableCbed-table">
-    <thead data-testid="TableCbed-thead">
-      <tr data-testid="TableCbed-thead-row-count">
-        <th
-          data-testid="TableCbed-thead-count"
-          colspan="2"
-          style="font-size: 12px"
-        >
+  <table class="table-base-detal">
+    <thead>
+      <tr>
+        <th colspan="2" style="font-size: 12px">
           Кол-во: {{ state.allCbed.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10" data-testid="TableCbed-tbody-header">
-      <tr data-testid="TableCbed-tbody-header-title">
-        <th
-          data-testid="TableCbed-tbody-header-title-text"
-          colspan="2"
-          scope="col"
-        >
-          Сборочная единица (Тип СБ)
-        </th>
+    <tbody class="fixed_table_10">
+      <tr>
+        <th colspan="2" scope="col">Сборочная единица (Тип СБ)</th>
       </tr>
-      <tr data-testid="TableCbed-tbody-header-columns">
-        <th data-testid="TableCbed-tbody-header-designation">Обознчачение</th>
-        <th data-testid="TableCbed-tbody-header-name">Наименование</th>
+      <tr>
+        <th>Обознчачение</th>
+        <th>Наименование</th>
       </tr>
-      <tr data-testid="TableCbed-tbody-header-search">
-        <td data-testid="TableCbed-tbody-header-search-input" colspan="2">
+      <tr>
+        <td colspan="2">
           <Search
-            data-testid="TableCbed-tbody-header-search-component"
             :placeholder="'Поиск по Обозначению и Наименованию'"
             @unmount="keySearch"
           />
         </td>
       </tr>
     </tbody>
-    <tbody data-testid="TableCbed-tbody-data">
+    <tbody>
       <tr
-        data-testid="TableCbed-tbody-data-row"
         v-for="cb in state.allCbed"
         :key="cb"
         class="td-row"
         @click="e => setObject(cb, (e.target as HTMLElement).parentElement)"
       >
-        <td data-testid="TableCbed-tbody-data-designation">
-          {{ cb.designation }}
-        </td>
-        <td data-testid="TableCbed-tbody-data-name">
-          {{ cb.name
-          }}<span class="exclamation_item" v-if="cb.attention">!</span>
+        <td>{{ cb.designation }}</td>
+        <td>
+          {{ cb.name }}
+          <span class="exclamation_item" v-if="cb.attention">!</span>
         </td>
       </tr>
     </tbody>
   </table>
   <ModalCbed
-    data-testid="TableCbed-modal"
     :id="state.open_cbed"
     :key="state.cbedModalKey"
     v-if="state.open_cbed"

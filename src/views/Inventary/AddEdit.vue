@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div data-testid="AddEdit-Title-EditOrAdd">
+    <div>
       <h3>
         {{
           route.params.edit === 'edit'
@@ -10,22 +10,16 @@
       </h3>
       <div class="block block_name">
         <p class="name_p">
-          <span data-testid="AddEdit-Label-Name"> Наименование: </span>
+          <span> Наименование: </span>
           <input
-            data-testid="AddEdit-Input-Name"
             type="text"
             v-model.trim="state.obj.name"
             @blur="checkNameUniq"
           />
-          <label
-            data-testid="AddEdit-Label-Attention"
-            class="label"
-            style="margin: 3px"
-            for="attention"
+          <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
           <input
-            data-testid="AddEdit-Checkbox-Attention"
             style="width: 10px"
             type="checkbox"
             id="attention"
@@ -37,10 +31,9 @@
     <div class="main_contents">
       <div class="left_content">
         <div>
-          <h3 data-testid="AddEdit-Title-TypeAndSubtype">
+          <h3>
             Выбор типа и подтипа
             <span
-              data-testid="AddEdit-Button-ChangeType"
               class="btn-change-type"
               v-if="route.params.edit != 'create'"
               @click="changeTypeForEdit"
@@ -49,7 +42,6 @@
           </h3>
           <div class="table_main">
             <DynamicComponentTable
-              data-testid="AddEdit-Table-Type"
               :title="'Тип'"
               :width="'width-300'"
               :items="state.getTypeInventary"
@@ -57,7 +49,6 @@
               @clickMat="clickTInventary"
             />
             <DynamicComponentTable
-              data-testid="AddEdit-Table-Subtype"
               :title="'Подтип'"
               :width="'width-300'"
               :items="state.getSubtypeInventary"
@@ -67,60 +58,37 @@
           </div>
         </div>
         <div>
-          <h3 data-testid="AddEdit-Title-Description">Описание / примечание</h3>
+          <h3>Описание / примечание</h3>
           <textarea
-            data-testid="AddEdit-Textarea-Description"
             maxlength="250"
             cols="30"
             rows="10"
             v-model.trim="state.obj.description"
           ></textarea>
         </div>
-        <h3 data-testid="AddEdit-Title-History">История изменений</h3>
-        <h3 data-testid="AddEdit-Title-Ownership">Принадлежность</h3>
+        <h3>История изменений</h3>
+        <h3>Принадлежность</h3>
       </div>
       <div class="right_content">
         <div>
-          <h3 data-testid="AddEdit-Title-Parameters">Параметры</h3>
+          <h3>Параметры</h3>
           <div class="block inputs_block">
             <p>
-              <span data-testid="AddEdit-Label-DeliveryTime"
-                >Срок поставки в днях:
-              </span>
-              <input
-                data-testid="AddEdit-Input-DeliveryTime"
-                type="text"
-                v-model.trim="state.obj.deliveryTime"
-              />
+              <span>Срок поставки в днях: </span>
+              <input type="text" v-model.trim="state.obj.deliveryTime" />
             </p>
             <p>
-              <span data-testid="AddEdit-Label-MonthlyUsage"
-                >Среднестатистическое мес. потребление:
-              </span>
-              <input
-                data-testid="AddEdit-Input-MonthlyUsage"
-                type="text"
-                v-model.trim="state.obj.mountUsed"
-              />
+              <span>Среднестатистическое мес. потребление: </span>
+              <input type="text" v-model.trim="state.obj.mountUsed" />
             </p>
             <p>
-              <span data-testid="AddEdit-Label-MinRemaining"
-                >Мин. остаток на складе:
-              </span>
-              <input
-                data-testid="AddEdit-Input-MinRemaining"
-                type="text"
-                v-model.trim="state.obj.min_remaining"
-              />
+              <span>Мин. остаток на складе: </span>
+              <input type="text" v-model.trim="state.obj.min_remaining" />
             </p>
             <p>
-              <span data-testid="AddEdit-Label-Responsible"
-                >Ответственный:
-              </span>
-              {{ state.responsible_user?.login }}
+              <span>Ответственный: </span> {{ state.responsible_user?.login }}
 
               <img
-                data-testid="AddEdit-Button-SelectUser"
                 src="@/assets/img/link.jpg"
                 @click="selectUser"
                 class="link_img"
@@ -130,40 +98,32 @@
           </div>
         </div>
         <div>
-          <h3 data-testid="AddEdit-Title-Suppliers">Поставщики</h3>
-          <table data-testid="AddEdit-Table-Suppliers" class="table_provider">
+          <h3>Поставщики</h3>
+          <table class="table_provider">
             <thead>
-              <tr data-testid="AddEdit-TableHeader-Suppliers">
+              <tr>
                 <th>ИНН</th>
                 <th>Наименование</th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="prov in state.providers"
-                :key="prov"
-                data-testid="AddEdit-TableRow-Supplier"
-              >
+              <tr v-for="prov in state.providers" :key="prov">
                 <td>{{ prov.inn }}</td>
                 <td>{{ prov.name }}</td>
               </tr>
             </tbody>
           </table>
-          <div
-            class="btn-control"
-            v-if="state.hasAcess"
-            data-testid="AddEdit-Button-AddProvider"
-          >
+          <div class="btn-control" v-if="state.hasAcess">
             <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
           </div>
         </div>
         <div v-if="state.docFiles.length">
-          <h3 data-testid="AddEdit-Title-Files">Файлы</h3>
-          <table data-testid="AddEdit-Table-Files" style="width: 100%">
+          <h3>Файлы</h3>
+          <table style="width: 100%">
             <thead>
-              <tr data-testid="AddEdit-TableHeader-Files">
+              <tr>
                 <th>Наименование</th>
               </tr>
             </thead>
@@ -173,17 +133,15 @@
                 v-for="doc of state.docFiles"
                 :key="doc"
                 @click="openDock(doc)"
-                data-testid="AddEdit-TableRow-File"
               >
                 <td>{{ doc.name }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div v-if="state.dataMedia" data-testid="AddEdit-Section-MediaFiles">
+        <div v-if="state.dataMedia">
           <h3>Медиа файлы</h3>
           <MediaSlider
-            data-testid="AddEdit-MediaSlider"
             v-if="state.dataMedia"
             :static="true"
             :data="state.dataMedia"
@@ -193,18 +151,13 @@
           />
         </div>
         <MiniTableDocuments
-          data-testid="AddEdit-MiniTableDocuments"
           :arrFileGet="state.docFiles"
           @unmount="setDocs"
           :key="state.docFiles.length"
         />
-        <div style="height: 50px" data-testid="AddEdit-Section-FileLoader">
+        <div style="height: 50px">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-          <div
-            class="btn-control"
-            style="margin-top: 50px"
-            data-testid="AddEdit-Button-AddFile"
-          >
+          <div class="btn-control" style="margin-top: 50px">
             <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
@@ -212,48 +165,28 @@
         </div>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="state.hasAcess"
-      data-testid="AddEdit-Section-SaveButtons"
-    >
-      <button
-        class="btn-status"
-        @click="exit"
-        data-testid="AddEdit-Button-Cancel"
-      >
-        Отменить
-      </button>
-      <button
-        class="btn-status btn-black"
-        @click="create"
-        data-testid="AddEdit-Button-Save"
-      >
-        Сохранить
-      </button>
+    <div class="edit-save-block block" v-if="state.hasAcess">
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="create">Сохранить</button>
     </div>
     <ModalListProvider
-      data-testid="AddEdit-ModalListProvider"
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
     />
     <ModalOpenFile
-      data-testid="AddEdit-ModalOpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <BaseFileModal
-      data-testid="AddEdit-BaseFileModal"
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.docFiles"
       @unmount="unmount_filemodal"
     />
-    <Loader data-testid="AddEdit-Loader" v-if="state.loader" />
+    <Loader v-if="state.loader" />
     <ModalUsersList
-      data-testid="AddEdit-ModalUsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"

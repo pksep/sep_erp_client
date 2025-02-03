@@ -1,68 +1,47 @@
 <template>
-  <div data-testid="BaseEquipmentEdit-Container">
-    <div data-testid="BaseEquipmentEdit-Header">
-      <h3 data-testid="BaseEquipmentEdit-Title">Редактировать оборудование</h3>
-      <div class="block block_name" data-testid="BaseEquipmentEdit-BlockName">
-        <p class="name_p" data-testid="BaseEquipmentEdit-NameField">
-          <span data-testid="BaseEquipmentEdit-NameLabel"> Наименование: </span>
-          <input
-            data-testid="BaseEquipmentEdit-NameInput"
+  <div>
+    <div>
+      <h3>Редактировать оборудование</h3>
+      <div class="block block_name">
+        <p class="name_p">
+          <span> Наименование: </span
+          ><input
             type="text"
             v-model.trim="state.obj.name"
             @blur="checkNameUniq"
           />
-          <label
-            data-testid="BaseEquipmentEdit-AttentionLabel"
-            class="label"
-            style="margin: 3px"
-            for="attention"
+          <label class="label" style="margin: 3px" for="attention"
             >Выделить</label
           >
           <input
-            data-testid="BaseEquipmentEdit-AttentionCheckbox"
             style="width: 10px"
             type="checkbox"
             id="attention"
             v-model="state.attention"
           />
         </p>
-        <p class="name_p" data-testid="BaseEquipmentEdit-ResponsibleField">
-          <span data-testid="BaseEquipmentEdit-ResponsibleLabel">
-            Ответственный:
-          </span>
-          <select
-            data-testid="BaseEquipmentEdit-ResponsibleSelect"
-            class="select-small sle"
-            v-model="state.obj.responsible"
-          >
-            <option
-              data-testid="BaseEquipmentEdit-ResponsibleOption"
-              v-for="user in state.getUsers"
-              :key="user"
-              :value="user.id"
-            >
+        <p class="name_p">
+          <span> Ответственный: </span>
+          <select class="select-small sle" v-model="state.obj.responsible">
+            <option v-for="user in state.getUsers" :key="user" :value="user.id">
               {{ user.login }}
             </option>
           </select>
         </p>
       </div>
     </div>
-    <div class="main_contents" data-testid="BaseEquipmentEdit-MainContents">
-      <div class="left_content" data-testid="BaseEquipmentEdit-LeftContent">
-        <div data-testid="BaseEquipmentEdit-TypeSelection">
-          <h3 data-testid="BaseEquipmentEdit-TypeTitle">
-            Выбор типа и подтипа
-          </h3>
-          <div data-testid="BaseEquipmentEdit-TypeTables">
+    <div class="main_contents">
+      <div class="left_content">
+        <div>
+          <h3>Выбор типа и подтипа</h3>
+          <div>
             <DynamicComponentTable
-              data-testid="BaseEquipmentEdit-TypeTable"
               :title="'Тип (инструмента или оснастки)'"
               :items="state.allEquipmentType"
               :width="'width-260'"
               @clickMat="clickEquipment"
             />
             <DynamicComponentTable
-              data-testid="BaseEquipmentEdit-SubtypeTable"
               :title="'Подтип'"
               :items="state.allEquipmentSubtype"
               :width="'width-260'"
@@ -70,107 +49,62 @@
             />
           </div>
         </div>
-        <div data-testid="BaseEquipmentEdit-Description">
-          <h3 data-testid="BaseEquipmentEdit-DescriptionTitle">
-            Описание / примечание
-          </h3>
+        <div>
+          <h3>Описание / примечание</h3>
           <textarea
-            data-testid="BaseEquipmentEdit-DescriptionTextarea"
             maxlength="250"
             cols="30"
             rows="10"
             v-model.trim="state.obj.description"
           ></textarea>
         </div>
-        <h3 data-testid="BaseEquipmentEdit-ChangeHistoryTitle">
-          История изменений
-        </h3>
-        <h3 data-testid="BaseEquipmentEdit-OwnershipTitle">Принадлежность</h3>
+        <h3>История изменений</h3>
+        <h3>Принадлежность</h3>
       </div>
-      <div class="right_content" data-testid="BaseEquipmentEdit-RightContent">
-        <div data-testid="BaseEquipmentEdit-Parameters">
-          <h3 data-testid="BaseEquipmentEdit-ParametersTitle">Параметра</h3>
-          <div
-            class="block inputs_block"
-            data-testid="BaseEquipmentEdit-ParametersBlock"
-          >
-            <p data-testid="BaseEquipmentEdit-DeliveryTimeField">
-              <span data-testid="BaseEquipmentEdit-DeliveryTimeLabel"
-                >Срок поставки в днях:
-              </span>
-              <input
-                data-testid="BaseEquipmentEdit-DeliveryTimeInput"
-                type="text"
-                v-model.trim="state.obj.deliveryTime"
-              />
+      <div class="right_content">
+        <div>
+          <h3>Параметра</h3>
+          <div class="block inputs_block">
+            <p>
+              <span>Срок поставки в днях: </span>
+              <input type="text" v-model.trim="state.obj.deliveryTime" />
             </p>
-            <p data-testid="BaseEquipmentEdit-InventoryNumberField">
-              <span data-testid="BaseEquipmentEdit-InventoryNumberLabel"
-                >Инвентарный №:
-              </span>
-              <input
-                data-testid="BaseEquipmentEdit-InventoryNumberInput"
-                type="text"
-                v-model.trim="state.obj.invNymber"
-              />
+            <p>
+              <span>Инвентарный №: </span>
+              <input type="text" v-model.trim="state.obj.invNymber" />
             </p>
           </div>
         </div>
-        <div data-testid="BaseEquipmentEdit-Suppliers">
-          <h3 data-testid="BaseEquipmentEdit-SuppliersTitle">Поставщики</h3>
-          <table
-            class="table_provider"
-            data-testid="BaseEquipmentEdit-SuppliersTable"
-          >
-            <thead data-testid="BaseEquipmentEdit-SuppliersTableHead">
-              <tr data-testid="BaseEquipmentEdit-SuppliersTableHeadRow">
-                <th data-testid="BaseEquipmentEdit-SuppliersTableHeadInn">
-                  ИНН
-                </th>
-                <th data-testid="BaseEquipmentEdit-SuppliersTableHeadName">
-                  Наименование
-                </th>
+        <div>
+          <h3>Поставщики</h3>
+          <table class="table_provider">
+            <thead>
+              <tr>
+                <th>ИНН</th>
+                <th>Наименование</th>
               </tr>
             </thead>
-            <tbody data-testid="BaseEquipmentEdit-SuppliersTableBody">
-              <tr
-                data-testid="BaseEquipmentEdit-SuppliersTableRow"
-                v-for="prov in state.providers"
-                :key="prov"
-              >
-                <td data-testid="BaseEquipmentEdit-SuppliersTableInn">
-                  {{ prov.inn }}
-                </td>
-                <td data-testid="BaseEquipmentEdit-SuppliersTableName">
-                  {{ prov.name }}
-                </td>
+            <tbody>
+              <tr v-for="prov in state.providers" :key="prov">
+                <td>{{ prov.inn }}</td>
+                <td>{{ prov.name }}</td>
               </tr>
             </tbody>
           </table>
           <ModalListProvider
-            data-testid="BaseEquipmentEdit-SuppliersModal"
             @unmount="pushProvider"
             :key="state.keyWhenModalListProvider"
             v-if="state.showProvider"
           />
-          <div
-            class="btn-control"
-            data-testid="BaseEquipmentEdit-SuppliersButtonControl"
-            v-if="state.hasAcess"
-          >
-            <button
-              data-testid="BaseEquipmentEdit-SuppliersAddButton"
-              class="btn-small btn-add"
-              @click="addProvider"
-            >
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small btn-add" @click="addProvider">
               Добавить из базы
             </button>
           </div>
         </div>
-        <div v-if="state.dataMedia" data-testid="BaseEquipmentEdit-MediaFiles">
-          <h3 data-testid="BaseEquipmentEdit-MediaFilesTitle">Медиа файлы</h3>
+        <div v-if="state.dataMedia">
+          <h3>Медиа файлы</h3>
           <MediaSlider
-            data-testid="BaseEquipmentEdit-MediaSlider"
             v-if="state.dataMedia"
             :static="true"
             :data="state.dataMedia"
@@ -179,18 +113,12 @@
             :width_main="'width: 97%;'"
           />
         </div>
-        <div
-          class="pointer-files-to-add"
-          data-testid="BaseEquipmentEdit-FileUpload"
-        >
-          <label
-            data-testid="BaseEquipmentEdit-FileUploadLabel"
-            for="docsFileSelected"
+        <div class="pointer-files-to-add">
+          <label for="docsFileSelected"
             >Перенесите сюда файлы или кликните для добавления с вашего
             компьютера.</label
           >
           <input
-            data-testid="BaseEquipmentEdit-FileUploadInput"
             id="docsFileSelected"
             @change="e => addDock(e)"
             type="file"
@@ -199,60 +127,33 @@
             multiple
           />
         </div>
-        <div
-          v-if="state.documents.length > 0"
-          data-testid="BaseEquipmentEdit-Documents"
-        >
-          <h3 data-testid="BaseEquipmentEdit-DocumentsTitle">Документы</h3>
-          <table
-            class="file_table"
-            data-testid="BaseEquipmentEdit-DocumentsTable"
-          >
-            <thead data-testid="BaseEquipmentEdit-DocumentsTableHead">
-              <tr data-testid="BaseEquipmentEdit-DocumentsTableHeadRow">
-                <th data-testid="BaseEquipmentEdit-DocumentsTableHeadFile">
-                  Файл
-                </th>
+        <div v-if="state.documents.length > 0">
+          <h3>Документы</h3>
+          <table class="file_table">
+            <thead>
+              <tr>
+                <th>Файл</th>
               </tr>
             </thead>
-            <tbody data-testid="BaseEquipmentEdit-DocumentsTableBody">
+            <tbody>
               <tr
-                data-testid="BaseEquipmentEdit-DocumentsTableRow"
                 class="td-row"
                 v-for="doc in state.documents"
                 :key="doc"
                 @click="setDocs(doc)"
               >
-                <td data-testid="BaseEquipmentEdit-DocumentsTableFileName">
-                  {{ doc.name }}
-                </td>
+                <td>{{ doc.name }}</td>
               </tr>
             </tbody>
           </table>
-          <div
-            class="btn-control"
-            data-testid="BaseEquipmentEdit-DocumentsButtonControl"
-            v-if="state.hasAcess"
-          >
-            <button
-              data-testid="BaseEquipmentEdit-DocumentsOpenButton"
-              class="btn-small"
-              @click="openDock"
-            >
-              Открыть
-            </button>
-            <button
-              data-testid="BaseEquipmentEdit-DocumentsRemoveButton"
-              class="btn-small"
-              @click="removeFile"
-            >
-              Удалить
-            </button>
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small" @click="openDock">Открыть</button>
+            <button class="btn-small" @click="removeFile">Удалить</button>
           </div>
         </div>
         <ModalAddFile
-          data-testid="BaseEquipmentEdit-DocumentsModal"
           :parametrs="state.docFiles"
+          :typeGetFile="'getfile'"
           v-if="state.isChangeFolderFile"
           @unmount="file_unmount"
           :key="state.keyWhenModalGenerate"
@@ -411,6 +312,48 @@ const saveEquipment = () => {
   setTimeout(() => window.location.reload(), 3000);
 };
 
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await equipmentStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+  if (
+    state.idWithThisName !== Number(route.params.id) &&
+    state.idWithThisName
+  ) {
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  }
+};
+
+const addInstrument = () => {
+  state.instrumentKey = random(10, 999);
+  state.instrumentIsShow = true;
+};
+const removeFile = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+};
+const pushProvider = provider => {
+  if (!provider) return 0;
+  state.providers.push(provider);
+  state.providersId.push({ id: provider.id });
+};
+const addProvider = () => {
+  state.showProvider = true;
+  state.keyWhenModalListProvider = random(10, 999);
+};
+const setDocs = dc => {
+  state.itemFiles = dc;
+};
+
+const openDock = () => {
+  if (isEmpty(state.itemFiles)) return 0;
+  state.showFile = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
+};
 const checkedUpdate = () => {
   if (isEmpty(state.equipment)) return router.push('/baseequipment');
 
@@ -443,23 +386,6 @@ const checkedUpdate = () => {
   });
 
   if (state.equipment.user) state.obj.responsible = state.equipment.user.id;
-};
-
-const checkNameUniq = async () => {
-  const hash = sha256(state.obj.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisName = state.hashObjet[hash];
-  } else {
-    const result = await equipmentStore.checkNameUniq(state.obj.name);
-    state.idWithThisName = result;
-    state.hashObjet[hash] = result;
-  }
-  if (
-    state.idWithThisName !== Number(route.params.id) &&
-    state.idWithThisName
-  ) {
-    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
-  }
 };
 
 const clickEquipment = eq => {
@@ -535,9 +461,6 @@ onMounted(async () => {
 .name_p {
   display: flex;
   align-items: center;
-}
-.name_p * {
-  margin-left: 5px;
 }
 .name_p * {
   margin-left: 5px;

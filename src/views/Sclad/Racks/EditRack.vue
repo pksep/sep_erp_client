@@ -1,16 +1,10 @@
 <template>
-  <div data-testid="EditRack-Div-Container">
-    <h3 data-testid="EditRack-Heading-Title">
-      Редактировать стеллаж №{{ state.rackRouterId }}
-    </h3>
+  <div>
+    <h3>Редактировать стеллаж №{{ state.rackRouterId }}</h3>
 
-    <div
-      v-if="state.shelfs?.length"
-      class="main-block"
-      data-testid="EditRack-Div-MainBlock"
-    >
-      <div class="btn-control" data-testid="EditRack-Div-BtnControl1">
-        <label class="label" for="deept" data-testid="EditRack-Label-Depth">
+    <div v-if="state.shelfs?.length" class="main-block">
+      <div class="btn-control">
+        <label class="label" for="deept">
           Глубина
           <input
             :disabled="state.isPrint"
@@ -18,11 +12,10 @@
             type="number"
             @input="validateDeeptSize"
             :value="state.deept"
-            data-testid="EditRack-Input-Depth"
           />
         </label>
-        <div class="coordinates" data-testid="EditRack-Div-Coordinates">
-          <label for="x-size" class="label" data-testid="EditRack-Label-XSize">
+        <div class="coordinates">
+          <label for="x-size" class="label">
             Кол-во ячеек на полке
             <input
               id="x-size"
@@ -32,10 +25,9 @@
               @keyup.enter="shelfSizeChange"
               @input="validateXSize"
               :value="state.size.x"
-              data-testid="EditRack-Input-XSize"
             />
           </label>
-          <label for="y-size" class="label" data-testid="EditRack-Label-YSize">
+          <label for="y-size" class="label">
             Кол-во полок
             <input
               id="y-size"
@@ -45,25 +37,19 @@
               @keyup.enter="shelfSizeChange"
               @input="validateYSize"
               :value="state.size.y"
-              data-testid="EditRack-Input-YSize"
             />
           </label>
         </div>
       </div>
-      <div class="table" v-if="!state.isPrint" data-testid="EditRack-Div-Table">
-        <table
-          class="center"
-          :id="`qr_table`"
-          data-testid="EditRack-Table-Center"
-        >
-          <thead data-testid="EditRack-Thead">
-            <tr data-testid="EditRack-Tr-Header">
+      <div class="table" v-if="!state.isPrint">
+        <table class="center" :id="`qr_table`">
+          <thead>
+            <tr>
               <th
                 class="width"
                 v-for="index in state.shelfs[0]?.cells?.length + 1"
                 :key="index"
                 :id="`yth${index}`"
-                data-testid="EditRack-Th-Header"
               >
                 <template v-if="index === 1"
                   ><span> Ширина/Высота </span>
@@ -82,25 +68,22 @@
                         }
                       "
                       :value="state.shelfs[0]?.cells[index - 2]?.width"
-                      data-testid="EditRack-Input-Width"
                     />
                   </div>
                 </template>
               </th>
             </tr>
           </thead>
-          <tbody data-testid="EditRack-Tbody">
+          <tbody>
             <tr
               v-for="yIndex in state.shelfs?.length"
               :key="`${yIndex}-y`"
               :id="`xth${yIndex}`"
-              data-testid="EditRack-Tr-Body"
             >
               <td
                 v-for="xIndex in state.shelfs[0]?.cells?.length + 1"
                 :key="`${xIndex}-x`"
                 :id="`yth${xIndex} `"
-                data-testid="EditRack-Td-Body"
               >
                 <template v-if="xIndex === 1">
                   <div :id="`xth${yIndex}`">
@@ -114,7 +97,6 @@
                         }
                       "
                       :value="state.shelfs[yIndex - 1].height"
-                      data-testid="EditRack-Input-Height"
                     />
                   </div>
                 </template>
@@ -134,15 +116,13 @@
         :rack-router-id="state.rackRouterId"
         :items="state.shelfs"
         @unmount="unmountPrintQrCode"
-        data-testid="EditRack-QRTableRack"
       />
 
-      <div class="btn-control" data-testid="EditRack-Div-BtnControl2">
+      <div class="btn-control">
         <button
           class="btn-small btn-add"
           @click="updateRack"
           v-if="!state.isPrint"
-          data-testid="EditRack-Button-Save"
         >
           Сохранить
         </button>
@@ -150,13 +130,12 @@
           class="btn-small btn-add"
           v-if="!state.isRackChanged && !state.isPrint"
           @click="isPrint"
-          data-testid="EditRack-Button-PrintColumns"
         >
           Выбрать столбцы для печати
         </button>
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="EditRack-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

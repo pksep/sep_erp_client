@@ -1,59 +1,40 @@
 <template>
-  <div data-testid="Issues-Container">
-    <h3 data-testid="Issues-ObjectivesTitle">
-      {{ $tt('workType.objectives') }}
-    </h3>
-    <div class="head_block" data-testid="Issues-HeadBlock">
-      <div class="block" data-testid="Issues-DateRangeBlock">
-        <DatePicterRange
-          data-testid="Issues-DatePicterRange"
-          @unmount="changeDatePicterRange"
-        />
+  <div>
+    <h3>{{ $tt('workType.objectives') }}</h3>
+    <div class="head_block">
+      <div class="block">
+        <DatePicterRange @unmount="changeDatePicterRange" />
       </div>
-      <button
-        v-if="state.hasAcess"
-        class="btn-add btn"
-        data-testid="Issues-AddIssueButton"
-        @click="addIssue"
-      >
+      <button v-if="state.hasAcess" class="btn-add btn" @click="addIssue">
         Дать задачу
       </button>
     </div>
-    <IssueForMe v-if="!state.loader" data-testid="Issues-IssueForMe" />
+    <IssueForMe v-if="!state.loader" />
 
-    <IssueMy v-if="!state.loader" data-testid="Issues-IssueMy" />
+    <IssueMy v-if="!state.loader" />
 
-    <IssueController
-      v-if="!state.loader"
-      data-testid="Issues-IssueController"
-    />
+    <IssueController v-if="!state.loader" />
 
-    <div data-testid="Issues-CompanyWideTasksSection">
-      <h3 data-testid="Issues-CompanyWideTasksTitle">
-        {{ $tt('workType.companyWideTasks') }}
-      </h3>
-      <div class="type-issue" data-testid="Issues-TypeIssue">
-        <span class="first_span" data-testid="Issues-NewTasks">Новые</span>
-        <span data-testid="Issues-InProgressTasks">В работе</span>
-        <span data-testid="Issues-OverdueTasks">Просроченные</span>
-        <span data-testid="Issues-CompletedTasks">Выполненные</span>
-        <span data-testid="Issues-AllTasks">Все</span>
+    <div>
+      <h3>{{ $tt('workType.companyWideTasks') }}</h3>
+      <div class="type-issue">
+        <span class="first_span">Новые</span>
+        <span>В работе</span>
+        <span>Просроченные</span>
+        <span>Выполненные</span>
+        <span>Все</span>
       </div>
-      <div
-        class="table-scroll"
-        style="margin-left: 5px"
-        data-testid="Issues-TableScroll"
-      >
-        <table data-testid="Issues-Table">
-          <thead data-testid="Issues-TableHead">
-            <tr data-testid="Issues-TableHeadRow">
-              <th data-testid="Issues-TableHead-Number">№</th>
-              <th data-testid="Issues-TaskDate">Дата задачи</th>
-              <th data-testid="Issues-Source">Источник</th>
-              <th data-testid="Issues-Controller">Контролер</th>
-              <th data-testid="Issues-Note">Примечание</th>
-              <th data-testid="Issues-DueDate">Выполнить до</th>
-              <th data-testid="Issues-Status">Статус</th>
+      <div class="table-scroll" style="margin-left: 5px">
+        <table>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Дата задачи</th>
+              <th>Источник</th>
+              <th>Контролер</th>
+              <th>Примечание</th>
+              <th>Выполнить до</th>
+              <th>Статус</th>
             </tr>
           </thead>
         </table>
@@ -61,13 +42,12 @@
     </div>
     <ModalAddIssue
       v-if="state.showAddIssue"
-      data-testid="Issues-ModalAddIssueVisible"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"
       :editIssue="state.selectedIssue"
       :is_me="state.is_me"
     />
-    <Loader v-if="state.loader" data-testid="Issues-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

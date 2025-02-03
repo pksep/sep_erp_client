@@ -1,8 +1,6 @@
 <template>
-  <div class="main-dive" data-testid="InstrOsnastPage-Container">
-    <h3 data-testid="InstrOsnastPage-Title">
-      7. База инструмента и оснастки (типы и подтипы)
-    </h3>
+  <div class="main-dive">
+    <h3>7. База инструмента и оснастки (типы и подтипы)</h3>
     <div class="cont">
       <PaginationTable
         ref="typeInstrumentRef"
@@ -17,35 +15,16 @@
         @paginationfunction="instrumentStore.fetchAllTypeInstrumentPagination"
         @unmount_clear_items="clearTypeInstrument"
         @clickItem="clickItem"
-        data-testid="InstrOsnastPage-TypeInstrumentTable"
       />
 
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="InstrOsnastPage-TypeInstrumentButtonControl"
-      >
-        <button
-          class="btn-add btn-small"
-          @click="create('TYPE')"
-          data-testid="InstrOsnastPage-TypeInstrumentButton-Create"
-        >
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-add btn-small" @click="create('TYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="edit('TYPE', 'edit')"
-          data-testid="InstrOsnastPage-TypeInstrumentButton-Edit"
-        >
+        <button class="btn-small" @click="edit('TYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="remove('TYPE')"
-          data-testid="InstrOsnastPage-TypeInstrumentButton-Delete"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="remove('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
@@ -62,34 +41,15 @@
         "
         @unmount_clear_items="clearSubtypeInstrument"
         @clickItem="clickItem"
-        data-testid="InstrOsnastPage-SubtypeInstrumentTable"
       />
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="InstrOsnastPage-SubtypeInstrumentButtonControl"
-      >
-        <button
-          class="btn-add btn-small"
-          @click="create('PODTYPE')"
-          data-testid="InstrOsnastPage-SubtypeInstrumentButton-Create"
-        >
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-add btn-small" @click="create('PODTYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
-          data-testid="InstrOsnastPage-SubtypeInstrumentButton-Edit"
-        >
+        <button class="btn-small" @click="edit('PODTYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="remove('PODTYPE')"
-          data-testid="InstrOsnastPage-SubtypeInstrumentButton-Delete"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
       </div>
     </div>
     <ModalAddEditInstrument
@@ -97,9 +57,8 @@
       :parametrs="state.parametrs"
       v-if="state.showIs"
       :key="state.keyModals"
-      data-testid="InstrOsnastPage-ModalAddEditInstrument"
     />
-    <Loader v-if="state.loader" data-testid="InstrOsnastPage-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

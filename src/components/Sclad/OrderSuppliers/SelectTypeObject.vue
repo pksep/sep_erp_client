@@ -1,45 +1,30 @@
 <template>
   <div class="select_type_coming" v-if="!state.tc">
-    <div
-      class="type-operation"
-      @click="state.tc = 'Suppliers'"
-      data-testid="SelectTypeObject-Operation-Suppliers"
-    >
+    <div class="type-operation" @click="state.tc = 'Поставщики'">
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
-      Supplier
+      Поставщик
     </div>
     <div>
-      <div
-        class="type-operation"
-        @click="state.tc = 'Details'"
-        data-testid="SelectTypeObject-Operation-Details"
-      >
+      <div class="type-operation" @click="state.tc = 'Детали'">
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
-        Details
+        Детали
       </div>
-      <div
-        class="type-operation"
-        @click="state.tc = 'Assemblies'"
-        data-testid="SelectTypeObject-Operation-Assemblies"
-      >
+      <div class="type-operation" @click="state.tc = 'Сборки'">
         <img
           src="@/assets/icons/AssemblyUnitsBase.png"
           alt=""
           class="icon-li"
         />
-        Assembly
+        Сборка
       </div>
-      <div
-        class="type-operation"
-        @click="state.tc = 'Products'"
-        data-testid="SelectTypeObject-Operation-Products"
-      >
+      <div class="type-operation" @click="state.tc = 'Изделии'">
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
-        Product
+        Изделии
       </div>
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
 import { ISelectTypeObjectProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';

@@ -1,43 +1,23 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalMaterialInformation-Container"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalMaterialInformation-LeftCloseButton"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalMaterialInformation-RightContent"
-    >
+  <div class="right-menu-modal informat">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <div
           class="right_info_block"
           v-if="state.getOneMaterial && state.getOneMaterial.name"
         >
           <div class="block">
-            <h3 data-testid="ModalMaterialInformation-Title">
-              Краткая Информация об Материале
-            </h3>
-            <p data-testid="ModalMaterialInformation-NameParagraph">
-              <span
-                class="title_span"
-                data-testid="ModalMaterialInformation-NameLabel"
-                >Наименование: </span
-              ><span
-                npo-copy
-                data-testid="ModalMaterialInformation-NameValue"
-                >{{ state.getOneMaterial.name }}</span
-              >
+            <h3>Краткая Информация об Материале</h3>
+            <p>
+              <span class="title_span">Наименование: </span
+              ><span npo-copy>{{ state.getOneMaterial.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
               v-if="state.getOneMaterial.documents?.length"
               :data="state.getOneMaterial?.documents"
               :key="state.getOneMaterial?.documents"
-              data-testid="ModalMaterialInformation-MediaSlider"
             />
             <button
               style="width: 98%"
@@ -48,7 +28,6 @@
                 })
               "
               class="btn"
-              data-testid="ModalMaterialInformation-FullInfoButton"
             >
               Полная Информация
             </button>
@@ -60,54 +39,30 @@
                 cols="30"
                 rows="10"
                 :value="state.getOneMaterial.description"
-                data-testid="ModalMaterialInformation-DescriptionTextarea"
-              ></textarea>
+              >
+              </textarea>
             </div>
             <div v-if="state.getOneMaterial.documents?.length > 0">
-              <h3 data-testid="ModalMaterialInformation-DocumentsTitle">
-                Документы
-              </h3>
-              <table
-                style="width: 100%"
-                data-testid="ModalMaterialInformation-DocumentsTable"
-              >
-                <thead
-                  data-testid="ModalMaterialInformation-DocumentsTableHeader"
-                >
+              <h3>Документы</h3>
+              <table style="width: 100%">
+                <thead>
                   <tr>
-                    <th
-                      data-testid="ModalMaterialInformation-DocumentsTableHeaderFile"
-                    >
-                      Файл
-                    </th>
+                    <th>Файл</th>
                   </tr>
                 </thead>
-                <tbody
-                  data-testid="ModalMaterialInformation-DocumentsTableBody"
-                >
+                <tbody>
                   <tr
                     class="td-row"
                     v-for="doc in state.getOneMaterial.documents"
                     :key="doc"
                     @click="setDocs(doc)"
-                    data-testid="ModalMaterialInformation-DocumentsTableRow"
                   >
-                    <td
-                      data-testid="ModalMaterialInformation-DocumentsTableRowFileName"
-                    >
-                      {{ doc.name }}
-                    </td>
+                    <td>{{ doc.name }}</td>
                   </tr>
                 </tbody>
               </table>
               <div class="btn-control">
-                <button
-                  class="btn-small"
-                  @click="openDock"
-                  data-testid="ModalMaterialInformation-OpenButton"
-                >
-                  Открыть
-                </button>
+                <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <ModalOpenFile
                 :parametrs="state.itemFiles"
@@ -119,7 +74,6 @@
               @click="providershow"
               v-if="state.getOneMaterial?.providers?.length"
               style="cursor: pointer"
-              data-testid="ModalMaterialInformation-ProvidersTitle"
             >
               Поставищики {{ state.getOneMaterial.providers.length }}
             </h3>

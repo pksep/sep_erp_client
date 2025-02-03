@@ -1,126 +1,61 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalComplectKit-Container"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalComplectKit-LeftClose"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalComplectKit-RightContent">
-      <div :style="hiddens" data-testid="ModalComplectKit-Hiddens">
-        <div data-testid="ModalComplectKit-ContentWrapper">
-          <div
-            v-for="(item, inx) of state.assembles"
-            :key="inx"
-            class="block"
-            data-testid="ModalComplectKit-AssemblyBlock"
-          >
-            <h3 data-testid="ModalComplectKit-AssemblyTitle">
-              Отметка о передачи набора на сборку № {{ inx + 1 }}
-            </h3>
-            <p c data-testid="ModalComplectKit-AssemblyName">
+  <div class="right-menu-modal informat">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div>
+          <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
+            <h3>Отметка о передачи набора на сборку № {{ inx + 1 }}</h3>
+            <p c>
               <strong>Наименование: </strong>
               <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
-            <p data-testid="ModalComplectKit-AssemblyDesignation">
+            <p>
               <strong>Обозначение: </strong>
               <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
-            <p data-testid="ModalComplectKit-AssemblyRequired">
+            <p>
               <strong>Необходимо: </strong>
               <span>{{ item?.collected }}</span>
             </p>
-            <p data-testid="ModalComplectKit-AssemblyTransferred">
+            <p>
               <strong>Передано: </strong>
               <span>{{ item?.collected }}</span>
             </p>
-            <p data-testid="ModalComplectKit-AssemblyRemaining">
+            <p>
               <strong>Осталось: </strong>
               <span>{{ item?.collected - item?.collected }}</span>
             </p>
 
-            <h3 data-testid="ModalComplectKit-FillFieldsTitle">
-              Поля для заполнения
-            </h3>
+            <h3>Поля для заполнения</h3>
 
-            <table data-testid="ModalComplectKit-AssemblyTable">
-              <thead data-testid="ModalComplectKit-AssemblyTableHead">
-                <tr data-testid="ModalComplectKit-AssemblyTableHeader">
-                  <td data-testid="ModalComplectKit-AssemblyTableHeaderNumber">
-                    №
-                  </td>
-                  <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderKitNumber"
-                  >
-                    № Набора
-                  </td>
-                  <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderKitQuantity"
-                  >
-                    Кол-во в наборе
-                  </td>
-                  <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderKitTransferred"
-                  >
-                    Передано на сборку
-                  </td>
-                  <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderReceiver"
-                  >
-                    Получатель
-                  </td>
-                  <td data-testid="ModalComplectKit-AssemblyTableHeaderSelect">
-                    Выделить
-                  </td>
+            <table>
+              <thead>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Получатель</td>
+                  <td>Выделить</td>
                 </tr>
               </thead>
-              <tbody data-testid="ModalComplectKit-AssemblyTableBody">
-                <tr
-                  v-for="(kit, inxKit) of item.assembly_kits"
-                  :key="kit.id"
-                  data-testid="ModalComplectKit-AssemblyTableRow"
-                >
-                  <td
-                    class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitNumber"
-                  >
-                    {{ inxKit + 1 }}
-                  </td>
-                  <td
-                    class="cetner"
-                    data-testid="ModalComplectKit-AssemblyTableKitOrder"
-                  >
+              <tbody>
+                <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">
+                  <td class="center">{{ inxKit + 1 }}</td>
+                  <td class="cetner">
                     {{
                       kit?.number_order ||
                       new Date(kit?.createdAt).toLocaleDateString('ru-RU')
                     }}
                   </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitCollected"
-                  >
-                    {{ kit.kolvo_collected }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitSubmitted"
-                  >
-                    {{ kit.kolvo_submitted }}
-                  </td>
-                  <td
-                    class="center hover href"
-                    @click="selectUser(kit)"
-                    data-testid="ModalComplectKit-AssemblyTableKitReceiver"
-                  >
+                  <td class="center">{{ kit.kolvo_collected }}</td>
+                  <td class="center">{{ kit.kolvo_submitted }}</td>
+                  <td class="center hover href" @click="selectUser(kit)">
                     {{ showReceivingInitial(kit) }}
                   </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitInput"
-                  >
+                  <td class="center">
                     <input
                       type="number"
                       :max="kit.kolvo_collected - kit.kolvo_submitted"
@@ -132,14 +67,14 @@
                 </tr>
               </tbody>
             </table>
-            <p data-testid="ModalComplectKit-AssemblyKitQuantityInfo">
+            <p>
               кол-во наборов для передачи (не более, чем скомплектовано, по
               умолчанию кол-во, равное кол-ву наборов):
             </p>
-            <p data-testid="ModalComplectKit-PrintButton">
+            <p>
               <button class="btn-small">Распечатать накладную</button>
             </p>
-            <p data-testid="ModalComplectKit-AttachScanButton">
+            <p>
               <label for="id_add_files" class="btn-small"
                 >ПРИКРЕПИТЬ СКАН НАКЛАДНОЙ</label
               >
@@ -149,24 +84,15 @@
                 type="file"
                 style="display: none"
                 @change="e => addDock(e, inx)"
-                data-testid="ModalComplectKit-AttachScanInput"
               />
             </p>
 
-            <div
-              class="btn-control"
-              v-if="state.hasAcess"
-              data-testid="ModalComplectKit-StartButtonContainer"
-            >
-              <button
-                class="btn-small btn-add"
-                @click="startToWokring(inx)"
-                data-testid="ModalComplectKit-StartButton"
-              >
+            <div class="btn-control" v-if="state.hasAcess">
+              <button class="btn-small btn-add" @click="startToWokring(inx)">
                 ПРОВЕСТИ
               </button>
             </div>
-            <hr data-testid="ModalComplectKit-HorizontalRule" />
+            <hr />
           </div>
         </div>
       </div>
@@ -178,7 +104,6 @@
     :key="state.keyModalUser"
     :get_one="true"
     @unmount="unmount_user"
-    data-testid="ModalComplectKit-ModalUsersList"
   />
   <ModalAddFile
     v-if="state.docFiles.length"
@@ -187,9 +112,8 @@
     @unmount="unmount_add_file"
     :return_files="'push'"
     :typeGetFile="'getfile'"
-    data-testid="ModalComplectKit-ModalAddFile"
   />
-  <Loader v-if="state.loader" data-testid="ModalComplectKit-Loader" />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 /**

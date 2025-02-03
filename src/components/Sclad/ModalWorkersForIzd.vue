@@ -1,128 +1,62 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalWorkersForIzd-right-menu-modal"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalWorkersForIzd-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalWorkersForIzd-destroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalWorkersForIzd-hiddens">
-        <div class="block" data-testid="ModalWorkersForIzd-block">
-          <p data-testid="ModalWorkersForIzd-block-oboznachenie">
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div class="block">
+          <p>
             <span>Обозначение: </span
-            ><strong
-              npo-copy
-              data-testid="ModalWorkersForIzd-block-oboznachenie-strong"
-              >{{ props.izd?.designation }}</strong
-            >
+            ><strong npo-copy>{{ props.izd?.designation }}</strong>
           </p>
-          <p data-testid="ModalWorkersForIzd-block-naimenovanie">
+          <p>
             <span>Наименование: </span
-            ><strong
-              npo-copy
-              data-testid="ModalWorkersForIzd-block-naimenovanie-strong"
-              >{{ props.izd?.name }}</strong
-            >
+            ><strong npo-copy>{{ props.izd?.name }}</strong>
           </p>
-          <p data-testid="ModalWorkersForIzd-block-vsego-zakazano">
+          <p>
             <span>Всего заказано: </span
-            ><strong
-              data-testid="ModalWorkersForIzd-block-vsego-zakazano-strong"
-              >{{ state.shipments_kolvo }}</strong
-            >
+            ><strong>{{ state.shipments_kolvo }}</strong>
           </p>
-          <p data-testid="ModalWorkersForIzd-block-vsego-sdelano">
+          <p>
             <span>Всего Сделано: </span
-            ><strong
-              data-testid="ModalWorkersForIzd-block-vsego-sdelano-strong"
-              >{{ state.create_kolvo }}</strong
-            >
+            ><strong>{{ state.create_kolvo }}</strong>
           </p>
         </div>
-        <h3 v-if="state.type" data-testid="ModalWorkersForIzd-h3-type">
+        <h3 v-if="state.type">
           {{
             state.type === StockOrderType.metall ? 'Металлообработки' : 'Сборки'
           }}
         </h3>
-        <p
-          class="description"
-          data-testid="ModalWorkersForIzd-description-change-kol-vo"
-        >
+        <p class="description">
           * Чтобы изменить кол-во заказанных, введите число и нажмите Enter
         </p>
         <br />
-        <p
-          class="description"
-          data-testid="ModalWorkersForIzd-description-min-kol-vo"
-        >
+        <p class="description">
           * Число заказанных не должно быть меньше сделанного по заказу
         </p>
-        <table data-testid="ModalWorkersForIzd-table">
+        <table>
           <tbody class="fixed_table_85">
             <tr>
-              <th data-testid="ModalWorkersForIzd-table-th-nomer">№</th>
-              <th data-testid="ModalWorkersForIzd-table-th-nomer-zakaza">
-                № Заказа
-              </th>
-              <th data-testid="ModalWorkersForIzd-table-th-data-zakaza">
-                Дата Заказа
-              </th>
-              <th data-testid="ModalWorkersForIzd-table-th-kol-vo-sdelano">
-                Кол-во сделанных по заказу
-              </th>
-              <th data-testid="ModalWorkersForIzd-table-th-VoExercise">
-                Кол-во в задании
-              </th>
-              <th data-testid="ModalWorkersForIzd-table-th-perenesti-v-arxiv">
-                Перенести в архив
-              </th>
+              <th>№</th>
+              <th>№ Заказа</th>
+              <th>Дата Заказа</th>
+              <th>Кол-во сделанных по заказу</th>
+              <th>Кол-во в задании</th>
+              <th>Перенести в архив</th>
             </tr>
           </tbody>
           <tbody>
-            <tr
-              v-for="(work, inx) of state.komplect"
-              :key="inx"
-              class="td-row"
-              data-testid="ModalWorkersForIzd-table-tr-work"
-            >
-              <th
-                class="center"
-                data-testid="ModalWorkersForIzd-table-tr-th-nomer"
-              >
-                {{ inx + 1 }}
-              </th>
-              <td
-                class="center"
-                data-testid="ModalWorkersForIzd-table-tr-td-nomer-zakaza"
-              >
-                {{ work?.stock_order?.number_order }}
-              </td>
-              <td
-                class="center"
-                data-testid="ModalWorkersForIzd-table-tr-td-data-zakaza"
-              >
+            <tr v-for="(work, inx) of state.komplect" :key="inx" class="td-row">
+              <th class="center">{{ inx + 1 }}</th>
+              <td class="center">{{ work?.stock_order?.number_order }}</td>
+              <td class="center">
                 {{
                   work?.stock_order?.date_order
                     ? dateToFormat(work?.stock_order?.date_order)
                     : '-'
                 }}
               </td>
-              <td
-                class="center"
-                data-testid="ModalWorkersForIzd-table-tr-td-kol-vo-sdelano"
-              >
-                {{ work.count_create }}
-              </td>
-              <td
-                class="center"
-                data-testid="ModalWorkersForIzd-table-tr-td-kolVoExercise"
-              >
+              <td class="center">{{ work.count_create }}</td>
+              <td class="center">
                 <input
                   style="width: 40px"
                   :min="work.count_create"
@@ -134,19 +68,13 @@
                         inx
                       )
                   "
-                  data-testid="ModalWorkersForIzd-TableTr-KolVoExcerciseInput"
                 />
               </td>
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                data-testid="ModalWorkersForIzd-table-tr-td-perenesti-v-arxiv"
               >
-                <p
-                  class="checkbox_block_del"
-                  @click="delPos(work)"
-                  data-testid="ModalWorkersForIzd-table-tr-td-perenesti-v-arxiv-p"
-                ></p>
+                <p class="checkbox_block_del" @click="delPos(work)"></p>
               </td>
             </tr>
           </tbody>

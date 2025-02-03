@@ -1,8 +1,6 @@
 <template>
   <div>
-    <h3 data-testid="DefMatPlanAss-Title-DeficitMaterialsPlanAssembly">
-      Дефицит материалов на план (сборка)
-    </h3>
+    <h3>Дефицит материалов на план (сборка)</h3>
     <div style="margin-top: 20px; display: flex; gap: 10px">
       <button
         style="width: 162px; font-size: 11px"
@@ -23,33 +21,19 @@
           v-if="state.isShowShipments"
           ref="shipmentListRef"
           :modelsInclude="[IzdType.cbed, IzdType.product]"
-          data-testid="DefMatPlanAss-ShipmentList-ModelsInclude"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
         />
       </div>
 
       <div class="scroll-table table_material" style="margin-left: 5px">
-        <TableTypeMaterial
-          data-testid="DefMatPlanAss-TableTypeMaterial-TypeMaterial"
-        />
-        <TableMaterial
-          data-testid="DefMatPlanAss-TableMaterial-DefAss"
-          :type_view="'def'"
-          :sortByWorkings="'ass'"
-        />
+        <TableTypeMaterial />
+        <TableMaterial :type_view="'def'" :sortByWorkings="'ass'" />
       </div>
     </div>
     <div class="btn-control">
-      <button
-        data-testid="DefMatPlanAss-Button-ExportToExcel"
-        class="btn-small"
-      >
-        Выгрузка в Excel
-      </button>
-      <button data-testid="DefMatPlanAss-Button-PrintReport" class="btn-small">
-        Печать отчета
-      </button>
+      <button class="btn-small">Выгрузка в Excel</button>
+      <button class="btn-small">Печать отчета</button>
     </div>
   </div>
 </template>

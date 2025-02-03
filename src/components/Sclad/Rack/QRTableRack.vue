@@ -1,15 +1,7 @@
 <template>
-  <div class="qr_main" data-testid="QRTableRack-qr_main">
-    <div
-      class="center qr_table"
-      :id="`qr_table`"
-      data-testid="QRTableRack-center_qr_table"
-    >
-      <div
-        class="first_line"
-        v-if="!state.isStartedPrint"
-        data-testid="QRTableRack-first_line"
-      >
+  <div class="qr_main">
+    <div class="center qr_table" :id="`qr_table`">
+      <div class="first_line" v-if="!state.isStartedPrint">
         <div
           v-for="xIndex in props.items[0]?.cells?.length + 1"
           :key="`${xIndex}-x`"
@@ -18,13 +10,11 @@
             qr_td: state.isStartedPrint && xIndex !== 1,
             qr_body__block: !state.isStartedPrint || xIndex !== 1
           }"
-          data-testid="QRTableRack-qr_td_qr_body__block"
         >
           <div
             class="qr_block"
             :id="`xth${xIndex}`"
             v-show="!state.isStartedPrint && xIndex !== 1"
-            data-testid="QRTableRack-qr_block"
           >
             №{{ xIndex - 1 }}
             <input
@@ -32,14 +22,12 @@
               id="checbox_th"
               :checked="showOrHiddenTh(`yth${xIndex}`)"
               @change="thToggleShow(`yth${xIndex}`)"
-              data-testid="QRTableRack-checkbox"
             />
           </div>
           <div
             class="qr_block"
             :id="`xth${xIndex}`"
             v-show="!state.isStartedPrint && xIndex === 1"
-            data-testid="QRTableRack-qr_block"
           >
             Выбор столбцов к печати
           </div>
@@ -56,7 +44,6 @@
           display: 'flex',
           alignItems: 'center'
         }"
-        data-testid="QRTableRack-qr_table_row"
       >
         <div
           v-for="xIndex in props.items[0]?.cells?.length + 1"
@@ -67,13 +54,11 @@
             qr_body__block: !state.isStartedPrint || xIndex !== 1,
             qr_body__block_height: state.isStartedPrint
           }"
-          data-testid="QRTableRack-qr_td_qr_body__block"
         >
           <div
             class="qr_block"
             :id="`xth${yIndex}`"
             v-show="!state.isStartedPrint && xIndex === 1"
-            data-testid="QRTableRack-qr_block"
           >
             <input
               type="checkbox"
@@ -84,20 +69,15 @@
             №{{ props.items?.length + 1 - yIndex }}
           </div>
 
-          <div
-            class="qr_block"
-            v-show="xIndex !== 1"
-            data-testid="QRTableRack-qr_block"
-          >
+          <div class="qr_block" v-show="xIndex !== 1">
             <qrcode-vue
               :value="`/cell/${props.rackRouterId}/${props.items.length - (yIndex - 1)}/${xIndex - 1}`"
               :size="100"
               level="H"
               v-if="state.isStartedPrint"
               render-as="svg"
-              data-testid="QRTableRack-qrcode-vue"
             />
-            <span data-testid="QRTableRack-cell-name">
+            <span>
               {{ generateCellsNames(xIndex, yIndex) }}
             </span>
           </div>
@@ -105,13 +85,7 @@
       </div>
     </div>
     <div class="btn-control">
-      <button
-        class="btn-small btn-add"
-        @click="generateQRTable"
-        data-testid="QRTableRack-print-button"
-      >
-        Печать
-      </button>
+      <button class="btn-small btn-add" @click="generateQRTable">Печать</button>
       <button
         class="btn-small btn-black"
         @click="
@@ -119,7 +93,6 @@
             emit('unmount');
           }
         "
-        data-testid="QRTableRack-cancel-button"
       >
         Отмена
       </button>

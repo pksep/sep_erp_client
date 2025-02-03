@@ -1,12 +1,9 @@
 <template>
-  <div class="table-container" data-testid="CommonTable-Container">
-    <table data-testid="CommonTable-Table">
+  <div class="table-container">
+    <table>
       <thead class="fixed_table">
-        <tr data-testid="CommonTable-Header-TitleRow">
-          <th
-            :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15"
-            data-testid="CommonTable-Header-Title"
-          >
+        <tr>
+          <th :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15">
             {{
               props.typeWorking === StockOrderType.metall
                 ? 'Металлообработка'
@@ -14,57 +11,28 @@
             }}
           </th>
         </tr>
-        <tr data-testid="CommonTable-Header-Columns">
-          <th data-testid="CommonTable-Header-Number">№</th>
-          <th data-testid="CommonTable-Header-Image">Изображение</th>
-          <th
-            v-if="props.typeWorking === StockOrderType.ass"
-            data-testid="CommonTable-Header-Product"
-          >
+        <tr>
+          <th>№</th>
+          <th>Изображение</th>
+          <th v-if="props.typeWorking === StockOrderType.ass">
             Изделие/Сборка
           </th>
-          <th data-testid="CommonTable-Header-Article">Артикул/Обозначение</th>
-          <th data-testid="CommonTable-Header-Name">Наименование</th>
-          <th data-testid="CommonTable-Header-OrderNumber">
-            № Заказа покупателя
-          </th>
-          <th data-testid="CommonTable-Header-UrgencyDate">
-            Дата по срочности
-          </th>
-          <th data-testid="CommonTable-Header-PlannedShipmentDate">
-            Дата планируемой отгрузки
-          </th>
-          <th data-testid="CommonTable-Header-Ordered">Заказано</th>
-          <th data-testid="CommonTable-Header-PlannedByPZ">
-            Запланировано по ПЗ
-          </th>
-          <th data-testid="CommonTable-Header-AvailableForPZ">
-            Доступно к планированию по ПЗ
-          </th>
-          <th data-testid="CommonTable-Header-Operations">Операции</th>
-          <th data-testid="CommonTable-Header-Readiness">Готовность</th>
-          <th data-testid="CommonTable-Header-Deficit">Дефицит</th>
-          <th data-testid="CommonTable-Header-ProductionTime">
-            Время изготовления 1шт
-          </th>
-          <th data-testid="CommonTable-Header-MyQuantity">Свое кол-во</th>
-          <th data-testid="CommonTable-Header-MyProductionTime">
-            Время изготовления СВОЕГО КОЛ-ВО
-          </th>
-          <th
-            style="cursor: pointer"
-            v-if="props.delitePosition"
-            data-testid="CommonTable-Header-Delete"
-          >
-            Удалить
-          </th>
-          <th
-            style="cursor: pointer"
-            v-else
-            data-testid="CommonTable-Header-Select"
-          >
-            Выбрать
-          </th>
+          <th>Артикул/Обозначение</th>
+          <th>Наименование</th>
+          <th>№ Заказа покупателя</th>
+          <th>Дата по срочности</th>
+          <th>Дата планируемой отгрузки</th>
+          <th>Заказано</th>
+          <th>Запланировано по ПЗ</th>
+          <th>Доступно к планированию по ПЗ</th>
+          <th>Операции</th>
+          <th>Готовность</th>
+          <th>Дефицит</th>
+          <th>Время изготовления 1шт</th>
+          <th>Свое кол-во</th>
+          <th>Время изготовления СВОЕГО КОЛ-ВО</th>
+          <th style="cursor: pointer" v-if="props.delitePosition">Удалить</th>
+          <th style="cursor: pointer" v-else>Выбрать</th>
         </tr>
       </thead>
       <tbody>
@@ -75,28 +43,17 @@
           :draggable="props.changePrioryIdx ? true : false"
           @dragstart="e => dragstartPriory(e)"
           @dragleave="e => dragleavePriory(e, inx)"
-          data-testid="CommonTable-Row"
         >
-          <td class="center" data-testid="CommonTable-Row-Number">
-            {{ inx + 1 }}
-          </td>
-          <td class="center" data-testid="CommonTable-Row-Image">
+          <td class="center">{{ inx + 1 }}</td>
+          <td class="center">
             <AvaTable :document-path="item?.entity?.ava_path" />
           </td>
           <!-- Изображение -->
-          <td
-            class="center"
-            v-if="props.typeWorking === StockOrderType.ass"
-            data-testid="CommonTable-Row-Path"
-          >
+          <td class="center" v-if="props.typeWorking === StockOrderType.ass">
             {{ item.type_izd === IzdType.cbed ? 'Сб.' : 'Изд.' }}
           </td>
           <!-- Изделие/Сборка -->
-          <td
-            class="center"
-            @dblclick="openInformationModal(item)"
-            data-testid="CommonTable-Row-Article"
-          >
+          <td class="center" @dblclick="openInformationModal(item)">
             {{
               item.type_izd === IzdType.product
                 ? item.entity?.articl
@@ -104,119 +61,83 @@
             }}
           </td>
           <!-- Артикул/Обозначение -->
-          <td
-            class="center"
-            @dblclick="openInformationModal(item)"
-            data-testid="CommonTable-Row-Name"
-          >
+          <td class="center" @dblclick="openInformationModal(item)">
             {{ item.entity?.name }}
           </td>
           <!-- Наименование -->
-          <td class="center" data-testid="CommonTable-Row-UrgencyDate">
-            {{ dateToFormat(item?.shipment.date_by_urgency) }}
+          <td class="center">
+            {{ item?.shipment?.number_order || '-' }}
           </td>
           <!-- № Заказа покупателя -->
           <td class="center">
             {{ dateToFormat(item?.shipment?.date_by_urgency) }}
           </td>
           <!-- Дата по срочности -->
-          <td class="center" data-testid="CommonTable-Row-PlannedShipmentDate">
+          <td class="center">
             {{
               item?.shipment ? dateToFormat(item?.shipment.date_shipments) : '-'
             }}
           </td>
           <!-- Дата планируемой отгрузки -->
 
-          <td class="center" data-testid="CommonTable-Row-Ordered">
+          <td class="center">
             {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
           </td>
           <!-- Заказано -->
-          <td class="center" data-testid="CommonTable-Row-PlannedByPZ">
+          <td class="center">
             <span class="href">{{ item.countByProductionTask }}</span>
           </td>
           <!-- Запланировано по ПЗ -->
-          <td class="center" data-testid="CommonTable-Row-AvailableForPZ">
-            {{ item.maxAvailable || 0 }}
-          </td>
+          <td class="center">{{ item.maxAvailable || 0 }}</td>
           <!-- Доступно к планированию по ПЗ -->
-          <td class="center" id="th10" data-testid="CommonTable-Row-Operations">
-            <p data-testid="CommonTable-Row-Operations-Count">
-              {{ showOperationLength(item.entity) }}
-            </p>
+          <td class="center" id="th10">
+            <p>{{ showOperationLength(item.entity) }}</p>
             <img
               src="@/assets/img/link.jpg"
               @click="openOperationPath(item)"
               class="link_img"
               atl="Показать"
-              data-testid="CommonTable-Row-Operations-Link"
             />
           </td>
           <!-- Операции -->
-          <td class="center" data-testid="CommonTable-Row-Readiness">
-            {{ item.precentCreated }}%
-          </td>
+          <td class="center">{{ item.precentCreated }}%</td>
           <!-- Готовность -->
-          <td class="center" data-testid="CommonTable-Row-Deficit">
-            {{ item.entity?.deficit }}
-          </td>
+          <td class="center">{{ item.entity?.deficit }}</td>
           <!-- Дефицит-->
-          <td class="center" data-testid="CommonTable-Row-ProductionTime">
-            {{ item.operationExecutionTime }}
-          </td>
+          <td class="center">{{ item.operationExecutionTime }}</td>
           <!-- Время изготовления 1шт -->
           <td
             class="center"
             contenteditable="true"
             @keyup="e => changeMyQuntity(item, e.target)"
-            data-testid="CommonTable-Row-MyQuantity"
           >
             {{ item.myQuantity }}
           </td>
           <!-- Свое кол-во -->
-          <td class="center" data-testid="CommonTable-Row-MyProductionTime">
+          <td class="center">
             {{ item.operationExecutionTime * item.myQuantity }}
           </td>
           <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <td class="center" data-testid="CommonTable-Row-Select">
+          <td class="center">
             <div
               class="center_block checkbox_parent"
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              data-testid="CommonTable-Row-Select-Container"
             >
               <p
                 class="checkbox_block"
                 @click="e => toggleEntity(item, e.target)"
-                data-testid="CommonTable-Row-Select-Checkbox"
               ></p>
             </div>
           </td>
         </tr>
       </tbody>
     </table>
-    <div
-      class="footer"
-      v-if="!props.changePrioryIdx"
-      data-testid="CommonTable-Footer"
-    >
-      <button
-        class="btn-small"
-        @click="showAllItems"
-        data-testid="CommonTable-Footer-ShowAll"
-      >
-        СМ Все
-      </button>
-      <button
-        class="btn-small"
-        @click="showOnlySelected"
-        data-testid="CommonTable-Footer-ShowSelected"
-      >
+    <div class="footer" v-if="!props.changePrioryIdx">
+      <button class="btn-small" @click="showAllItems">СМ Все</button>
+      <button class="btn-small" @click="showOnlySelected">
         СМ. Только Отмеченные
       </button>
-      <button
-        class="btn-small btn-add btn"
-        @click="emitSelectedList"
-        data-testid="CommonTable-Footer-FormOperations"
-      >
+      <button class="btn-small btn-add btn" @click="emitSelectedList">
         Сформировать операции
       </button>
     </div>
@@ -225,30 +146,16 @@
     :metaloworking-id="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
-    data-testid="CommonTable-ModalOperationPathMetaloworking"
   />
   <ModalOperationPath
     :assemble-id="state.assemblyId"
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
-    data-testid="CommonTable-ModalOperationPath"
   />
 
-  <ModalCbed
-    :id="state.selectEntityId"
-    :key="state.randomKeyCbedModal"
-    data-testid="CommonTable-ModalCbed"
-  />
-  <ModalProduct
-    :id="state.selectEntityId"
-    :key="state.randomKeyProductModal"
-    data-testid="CommonTable-ModalProduct"
-  />
-  <ModalDetal
-    :id="state.selectEntityId"
-    :key="state.randomKeyDetalModal"
-    data-testid="CommonTable-ModalDetal"
-  />
+  <ModalCbed :id="state.selectEntityId" :key="state.randomKeyCbedModal" />
+  <ModalProduct :id="state.selectEntityId" :key="state.randomKeyProductModal" />
+  <ModalDetal :id="state.selectEntityId" :key="state.randomKeyDetalModal" />
 </template>
 
 <script setup lang="ts">

@@ -1,12 +1,9 @@
 <template>
-  <div data-testid="BoardFilters-filter">
+  <div>
     <div class="filter">
       <div>
-        <h4 data-testid="BoardFilters-formingList">
-          Формируем список сборок/Деталей
-        </h4>
+        <h4>Формируем список сборок/Деталей</h4>
         <MiniNavigation
-          data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
           :arrData="[
             'По плану',
@@ -17,34 +14,23 @@
           :key="randomUUID"
         />
 
-        <h4 data-testid="BoardFilters-sortByParents">
-          Сортировка по родителям:
-        </h4>
-        <SelectObject
-          data-testid="BoardFilters-selectObject"
-          :selectIsMany="true"
-          @unmount="unmountSelectObjects"
-        />
+        <h4>Сортировка по родителям:</h4>
+        <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
       </div>
       <div v-if="Number(route.params.userIdByProductionTask)">
-        <h4 data-testid="BoardFilters-sortByEmployee">
-          Сортировка по ПЗ для сотрудника
-        </h4>
-        <p data-testid="BoardFilters-employeeFio">
+        <h4>Сортировка по ПЗ для сотрудника</h4>
+        <p>
           <strong>ФИО: </strong>
           <span>{{ state.userInformation?.initial }}</span>
         </p>
-        <p data-testid="BoardFilters-employeeTabel">
+        <p>
           <strong>Табель: </strong>
           <span>{{ state.userInformation?.tabel }}</span>
         </p>
       </div>
       <div>
-        <h4 data-testid="BoardFilters-sortByOperationOrEmployee">
-          Сортировка по операции или сотруднику
-        </h4>
+        <h4>Сортировка по операции или сотруднику</h4>
         <MiniNavigation
-          data-testid="BoardFilters-employeeOrOperationNavigation"
           @unmount="unmounEmployeOrOperation"
           :arrData="['По сотруднику', 'По операции']"
           :key="randomUUID"
@@ -52,27 +38,22 @@
       </div>
     </div>
     <div>
-      <h4 data-testid="BoardFilters-sortByMOOrAssembly">
-        Сортировка по МО/Сборке
-      </h4>
+      <h4>Сортировка по МО/Сборке</h4>
       <MiniNavigation
-        data-testid="BoardFilters-moOrAssemblyNavigation"
         @unmount="unmountByProductionType"
         :arrData="['Металлообработка', 'Сборка']"
         :default_item="false"
         :key="randomUUID"
       />
     </div>
-    <div data-testid="BoardFilters-search" class="search">
+    <div class="search">
       <Search
-        data-testid="BoardFilters-searchInput"
         :placeholder="'Поиск по Артиклу и Наименованию'"
         @unmount="unmountSearch"
       />
     </div>
 
     <ModalWorkingsOperations
-      data-testid="BoardFilters-modalWorkingsOperations"
       @unmount="unmountWorkingOperation"
       :onlySelected="true"
       :key="state.operationModalKey"
@@ -80,14 +61,12 @@
       :is_type="state.filterObject.productionWorkType"
     />
     <ModalUsersList
-      data-testid="BoardFilters-modalUsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmountUserModal"
     />
     <ModalShipmentsList
-      data-testid="BoardFilters-modalShipmentsList"
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"

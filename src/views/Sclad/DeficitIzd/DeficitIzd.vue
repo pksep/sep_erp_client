@@ -1,15 +1,11 @@
 <template>
   <div>
-    <h3 data-testid="DeficitIzd-Title">Дефицит Продукции</h3>
+    <h3>Дефицит Продукции</h3>
     <div>
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select
-            class="select-small"
-            v-model="state.selectEnumStatus"
-            data-testid="DeficitIzd-SelectStatus"
-          >
+          <select class="select-small" v-model="state.selectEnumStatus">
             <option
               v-for="item of state.statusWorkings"
               :key="item"
@@ -21,11 +17,7 @@
         </div>
         <span>Дефициты: </span>
         <div>
-          <select
-            class="select-small"
-            v-model="state.selectEnumDeficit"
-            data-testid="DeficitIzd-SelectDeficit"
-          >
+          <select class="select-small" v-model="state.selectEnumDeficit">
             <option v-for="item of state.enumDeficit" :key="item" :value="item">
               {{ item }}
             </option>
@@ -55,15 +47,10 @@
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersAss"
         @update_data="clearAllProducts"
-        data-testid="DeficitIzd-ShipmentList"
       />
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        data-testid="DeficitIzd-Table-Wrapper"
-      >
-        <table id="defizd_table" data-testid="DeficitIzd-Table">
-          <thead class="fixed_table_85" data-testid="DeficitIzd-TableHeader">
+      <div class="scroll-table" @scroll="callPagination">
+        <table id="defizd_table">
+          <thead class="fixed_table_85">
             <tr>
               <th colspan="8" class="min_width-120">Изделие</th>
               <th rowspan="3" class="min_width-120">Дефицит</th>
@@ -93,7 +80,7 @@
               <th rowspan="3" class="min_width-120">Статус</th>
               <th rowspan="3" class="min_width-120">Примечание</th>
             </tr>
-            <tr data-testid="DeficitIzd-TableSubHeader">
+            <tr>
               <th class="center">№</th>
               <th @click="selectAllItem" style="cursor: pointer">
                 <unicon name="check" fill="royalblue" />
@@ -105,7 +92,7 @@
               <th>Дата план. отгрузки</th>
               <th>Заказы</th>
             </tr>
-            <tr data-testid="DeficitIzd-SearchRow">
+            <tr>
               <td colspan="2">Поиск:</td>
               <td colspan="6">
                 <Search
@@ -121,7 +108,6 @@
               :key="product"
               class="td-row"
               @click="setIzdels(product)"
-              :data-testid="`DeficitIzd-Row-${inx}`"
             >
               <td class="center">{{ inx + 1 }}</td>
               <td>
@@ -238,18 +224,10 @@
         </table>
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
-            <button
-              class="btn-small"
-              @click="normTimeOperation"
-              data-testid="DeficitIzd-NormTimeButton"
-            >
+            <button class="btn-small" @click="normTimeOperation">
               Норма времени по операциям
             </button>
-            <button
-              class="btn-small btn-add"
-              @click="start"
-              data-testid="DeficitIzd-StartButton"
-            >
+            <button class="btn-small btn-add" @click="start">
               Запустить в производство
             </button>
           </div>
@@ -260,14 +238,12 @@
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="DeficitIzd-ModalDescription"
     />
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.selectIzd"
       :type="IzdType.product"
-      data-testid="DeficitIzd-ModalNormTimeOperation"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
@@ -275,22 +251,19 @@
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
-      data-testid="DeficitIzd-ModalShipmentsToIzed"
     />
     <ModalProduct
       :id="state.parametrsProduct"
       :key="state.productModalKey"
       v-if="state.parametrsProduct"
-      data-testid="DeficitIzd-ModalProduct"
     />
     <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :parametrs="state.parametrs"
       @unmount="unmount_start_production"
-      data-testid="DeficitIzd-ModalStartProduction"
     />
-    <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,43 +1,24 @@
 <template>
-  <div data-testid="ComplectMetall-MetalworkComplectation-Container">
-    <h3 data-testid="ComplectMetall-MetalworkComplectation-Heading">
-      Комплектация Металлообработки
-    </h3>
+  <div>
+    <h3>Комплектация Металлообработки</h3>
     <TableOperationBody
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
       :name_operaiton="state.name_operation"
-      data-testid="ComplectMetall-MetalworkComplectation-TableOperationBody"
     />
-    <div
-      v-if="!state.type_operation_id"
-      style="margin-top: 20px"
-      data-testid="ComplectMetall-MetalworkComplectation-NoOperationsFound"
-    >
+
+    <div v-if="!state.type_operation_id" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <div
-      class="btn-control"
-      data-testid="ComplectMetall-MetalworkComplectation-ButtonControl"
-    >
-      <button
-        class="btn-small"
-        data-testid="ComplectMetall-MetalworkComplectation-PrintButton"
-      >
-        Печать задания
-      </button>
-      <button
-        class="btn-small btn-add"
-        v-if="state.hasAcess"
-        data-testid="ComplectMetall-MetalworkComplectation-CreateWaybillButton"
-      >
+
+    <div class="btn-control">
+      <button class="btn-small">Печать задания</button>
+      <button class="btn-small btn-add" v-if="state.hasAcess">
         Создать накладную на передачу заготовок на металлообработку
       </button>
     </div>
-    <Loader
-      v-if="state.loader"
-      data-testid="ComplectMetall-MetalworkComplectation-Loader"
-    />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

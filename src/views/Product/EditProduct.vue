@@ -1,6 +1,6 @@
 <template>
   <div class="main_block_content">
-    <h3 data-testid="EditProduct-Title-RouteName">{{ $route.name }}</h3>
+    <h3>{{ $route.name }}</h3>
     <div class="block title_block">
       <p>
         <span>Обозначение: </span
@@ -8,67 +8,29 @@
           type="text"
           @blur="checkDesignationUniq"
           v-model.trim="state.obj.designation"
-          data-testid="EditProduct-Input-Designation"
         />
       </p>
       <p>
         <span>Артикул: </span
-        ><input
-          type="text"
-          v-model.trim="state.obj.articl"
-          data-testid="EditProduct-Input-Articl"
-        />
+        ><input type="text" v-model.trim="state.obj.articl" />
       </p>
       <p>
         <span>Наименование: </span
-        ><input
-          type="text"
-          v-model.trim="state.obj.name"
-          data-testid="EditProduct-Input-Name"
-        />
+        ><input type="text" v-model.trim="state.obj.name" />
       </p>
       <span>Ответственный: </span>
-      <select
-        class="select-small sle"
-        v-model="state.obj.responsible"
-        data-testid="EditProduct-Select-Responsible"
-      >
-        <option
-          v-for="user in state.getUsers"
-          :key="user"
-          :value="user.id"
-          data-testid="EditProduct-Option-User"
-        >
+      <select class="select-small sle" v-model="state.obj.responsible">
+        <option v-for="user in state.getUsers" :key="user" :value="user.id">
           {{ user.login }}
         </option>
       </select>
       <p>
-        <label
-          class="label"
-          for="attention"
-          data-testid="EditProduct-Label-Attention"
-          >Выделить</label
-        >
-        <input
-          type="checkbox"
-          id="attention"
-          v-model="state.attention"
-          data-testid="EditProduct-Checkbox-Attention"
-        />
+        <label class="label" for="attention">Выделить</label>
+        <input type="checkbox" id="attention" v-model="state.attention" />
       </p>
       <p>
-        <label
-          class="label"
-          for="is_custom"
-          data-testid="EditProduct-Label-CustomProduct"
-          >Кастомное изделие</label
-        >
-        <input
-          type="checkbox"
-          id="is_custom"
-          v-model="state.customProduct"
-          data-testid="EditProduct-Checkbox-CustomProduct"
-        />
+        <label class="label" for="is_custom">Кастомное изделие</label>
+        <input type="checkbox" id="is_custom" v-model="state.customProduct" />
       </p>
     </div>
     <div class="content_block">
@@ -76,9 +38,7 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3 data-testid="EditProduct-Title-Complectation">
-                Комплектация
-              </h3>
+              <h3>Комплектация</h3>
               <TableSpetification
                 :listCbed="state.listCbed"
                 :listDetal="state.listDetal"
@@ -107,46 +67,24 @@
                   class="btn-add select-small"
                   v-model="state.select_model"
                   @change="changeSelected"
-                  data-testid="EditProduct-Select-SelectModel"
                 >
-                  <option value="1" data-testid="EditProduct-Option-Add">
-                    Add
+                  <option value="1">Добавить</option>
+                  <option value="2">Сборочную единицу (тип СБ)</option>
+                  <option value="3">Деталь (тип Д)</option>
+                  <option value="4">
+                    Стандартную или покупную деталь (тип ПД)
                   </option>
-                  <option
-                    value="2"
-                    data-testid="EditProduct-Option-AssemblyUnit"
-                  >
-                    Assembly Unit (Type SB)
-                  </option>
-                  <option value="3" data-testid="EditProduct-Option-Detail">
-                    Detail (Type D)
-                  </option>
-                  <option
-                    value="4"
-                    data-testid="EditProduct-Option-StandardPurchasedDetail"
-                  >
-                    Standard or Purchased Detail (Type PD)
-                  </option>
-                  <option
-                    value="5"
-                    data-testid="EditProduct-Option-ConsumableMaterial"
-                  >
-                    Consumable Material (Type RM)
-                  </option>
+                  <option value="5">Расходный материал (тип РМ)</option>
                 </select>
               </div>
               <div>
-                <h3 data-testid="EditProduct-Title-Parameters">Параметры</h3>
+                <h3>Параметры</h3>
                 <table class="tables_bf">
                   <thead>
                     <tr>
-                      <th data-testid="EditProduct-TableHeader-Name">
-                        Наименование
-                      </th>
-                      <th data-testid="EditProduct-TableHeader-Unit">ЕИ</th>
-                      <th data-testid="EditProduct-TableHeader-Value">
-                        Значение
-                      </th>
+                      <th>Наименование</th>
+                      <th>ЕИ</th>
+                      <th>Значение</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -155,14 +93,12 @@
                       v-for="(par, inx) in state.obj.parametrs"
                       :key="inx"
                       @click="state.selectParametrs = { par, inx }"
-                      :data-testid="`EditProduct-TableRow-Parameter-${inx}`"
                     >
                       <td>
                         <input
                           type="text"
                           class="inputs-small"
                           v-model="state.obj.parametrs[inx]['name']"
-                          data-testid="EditProduct-TableCell-Name"
                         />
                       </td>
                       <td>
@@ -171,7 +107,6 @@
                           style="width: 50px; text-align: center"
                           class="inputs-small small"
                           v-model="state.obj.parametrs[inx]['ez']"
-                          data-testid="EditProduct-TableCell-Unit"
                         />
                       </td>
                       <td>
@@ -180,29 +115,16 @@
                           style="width: 50px; text-align: center"
                           class="inputs-small"
                           v-model="state.obj.parametrs[inx]['znach']"
-                          data-testid="EditProduct-TableCell-Value"
                         />
                       </td>
                     </tr>
                   </tbody>
                 </table>
-                <div
-                  class="btn-control"
-                  v-if="state.hasAcess"
-                  data-testid="EditProduct-Div-ButtonControl"
-                >
-                  <button
-                    class="btn-add btn-small"
-                    @click="addParametrs"
-                    data-testid="EditProduct-Button-AddParameter"
-                  >
+                <div class="btn-control" v-if="state.hasAcess">
+                  <button class="btn-add btn-small" @click="addParametrs">
                     Добавить
                   </button>
-                  <button
-                    class="btn-small"
-                    @click="removeParametrs"
-                    data-testid="EditProduct-Button-RemoveParameter"
-                  >
+                  <button class="btn-small" @click="removeParametrs">
                     Удалить
                   </button>
                 </div>

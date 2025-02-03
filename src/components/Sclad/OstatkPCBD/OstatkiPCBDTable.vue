@@ -1,56 +1,23 @@
 <template>
-  <div
-    @scroll="callPagination"
-    :class="`scroll-table ${props.type}`"
-    data-testid="OstatkiPCBDTable-ScrollContainer"
-  >
-    <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <table class="table-base-detal" data-testid="OstatkiPCBDTable-Table">
+  <div @scroll="callPagination" :class="`scroll-table ${props.type}`">
+    <Loader v-if="state.loader" />
+    <table class="table-base-detal">
       <tbody class="fixed_table_10">
         <tr>
-          <th
-            colspan="5"
-            scope="col"
-            data-testid="OstatkiPCBDTable-Header-Title"
-          >
-            {{ props.title }}
-          </th>
+          <th colspan="5" scope="col">{{ props.title }}</th>
         </tr>
         <tr>
-          <th
-            v-if="!props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Header-Designation"
-          >
-            Обозначение
-          </th>
-          <th
-            v-if="!props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Header-Article"
-          >
-            Артикул
-          </th>
-          <th v-else data-testid="OstatkiPCBDTable-Header-Designation">
-            Обозначение
-          </th>
-          <th data-testid="OstatkiPCBDTable-Header-Name">Наименование</th>
-          <th data-testid="OstatkiPCBDTable-Header-Stock">Остаток на складе</th>
-          <th data-testid="OstatkiPCBDTable-Header-PlannedArrival">
-            План. приход
-          </th>
-          <th
-            v-if="props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Header-InKits"
-          >
-            В наборах
-          </th>
+          <th v-if="!props.isShowInKit">Обозначение</th>
+          <th v-if="!props.isShowInKit">Артикул</th>
+          <th v-else>Обозначение</th>
+          <th>Наименование</th>
+          <th>Остаток на складе</th>
+          <th>План. приход</th>
+          <th v-if="props.isShowInKit">В наборах</th>
         </tr>
         <tr>
           <td colspan="5">
-            <Search
-              :placeholder="props.keySearchText"
-              @unmount="keySearch"
-              data-testid="OstatkiPCBDTable-Search"
-            />
+            <Search :placeholder="props.keySearchText" @unmount="keySearch" />
           </td>
         </tr>
       </tbody>
@@ -63,37 +30,14 @@
             e => setItem({ item, e: (e.target as HTMLElement).parentElement })
           "
           @dblclick="emit('dblclickItem', item.id)"
-          data-testid="OstatkiPCBDTable-Row"
         >
-          <td
-            v-if="!props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Row-Designation"
-          >
-            {{ item.designation }}
-          </td>
-          <td
-            v-if="!props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Row-Article"
-          >
-            {{ item.articl }}
-          </td>
-          <td v-else data-testid="OstatkiPCBDTable-Row-Designation">
-            {{ item.designation }}
-          </td>
-          <td data-testid="OstatkiPCBDTable-Row-Name">{{ item.name }}</td>
-          <td class="center" data-testid="OstatkiPCBDTable-Row-Stock">
-            {{ item.quantity }}
-          </td>
-          <td class="center" data-testid="OstatkiPCBDTable-Row-PlannedArrival">
-            {{ item.production_ordered }}
-          </td>
-          <td
-            v-if="props.isShowInKit"
-            class="center"
-            data-testid="OstatkiPCBDTable-Row-InKits"
-          >
-            {{ item.in_kit }}
-          </td>
+          <td v-if="!props.isShowInKit">{{ item.designation }}</td>
+          <td v-if="!props.isShowInKit">{{ item.articl }}</td>
+          <td v-else>{{ item.designation }}</td>
+          <td>{{ item.name }}</td>
+          <td class="center">{{ item.quantity }}</td>
+          <td class="center">{{ item.production_ordered }}</td>
+          <td v-if="props.isShowInKit" class="center">{{ item.in_kit }}</td>
         </tr>
       </tbody>
     </table>

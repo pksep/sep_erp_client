@@ -1,6 +1,6 @@
 <template>
-  <div class="main-dive" data-testid="MaterialsPage-Container">
-    <h3 data-testid="MaterialsPage-Title">{{ state.titlePage }}</h3>
+  <div class="main-dive">
+    <h3>{{ state.titlePage }}</h3>
     <div class="cont">
       <TableMaterial
         :title="'Тип (Тип профиля заготовки)'"
@@ -13,34 +13,15 @@
         :pagination_req="'fetchAllTypeMaterialPagination'"
         @clickMat="clickMat"
         @unmount_clear_items="clearTypeMaterial"
-        data-testid="MaterialsPage-TypeMaterialTable"
       />
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="MaterialsPage-TypeMaterialButtonControl"
-      >
-        <button
-          class="btn-add btn-small"
-          @click="createEditMat('TYPE')"
-          data-testid="MaterialsPage-TypeMaterialButton-Create"
-        >
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-add btn-small" @click="createEditMat('TYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="createEditMat('TYPE', 'edit')"
-          data-testid="MaterialsPage-TypeMaterialButton-Edit"
-        >
+        <button class="btn-small" @click="createEditMat('TYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="removeItem('TYPE')"
-          data-testid="MaterialsPage-TypeMaterialButton-Delete"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="removeItem('TYPE')">Удалить</button>
       </div>
     </div>
     <div class="cont">
@@ -56,34 +37,15 @@
         :pagination_req="'fetchAllSubtypeMaterialPagination'"
         @clickMat="clickMat"
         @unmount_clear_items="clearSubtypeMaterial"
-        data-testid="MaterialsPage-SubtypeMaterialTable"
       />
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="MaterialsPage-SubtypeMaterialButtonControl"
-      >
-        <button
-          class="btn-add btn-small"
-          @click="createEditMat('SUBTYPE')"
-          data-testid="MaterialsPage-SubtypeMaterialButton-Create"
-        >
+      <div class="btn-control" v-if="state.hasAcess">
+        <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
           Создать
         </button>
-        <button
-          class="btn-small"
-          @click="createEditMat('SUBTYPE', 'edit')"
-          data-testid="MaterialsPage-SubtypeMaterialButton-Edit"
-        >
+        <button class="btn-small" @click="createEditMat('SUBTYPE', 'edit')">
           Редактировать
         </button>
-        <button
-          class="btn-small"
-          @click="removeSubtype"
-          data-testid="MaterialsPage-SubtypeMaterialButton-Delete"
-        >
-          Удалить
-        </button>
+        <button class="btn-small" @click="removeSubtype">Удалить</button>
       </div>
     </div>
     <ModalAddEditMat
@@ -94,9 +56,8 @@
       :key="state.keyModals"
       :instance="Number(route.params.instance)"
       :type_open="state.typeOpenModal"
-      data-testid="MaterialsPage-ModalAddEditMat"
     />
-    <Loader v-if="state.loader" data-testid="MaterialsPage-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

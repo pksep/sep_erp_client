@@ -1,48 +1,39 @@
 <template>
-  <div class="tooltiptext" data-testid="AssembleTooltip-TooltiptextContainer">
-    <table data-testid="AssembleTooltip-table">
-      <thead data-testid="AssembleTooltip-thead">
-        <tr data-testid="AssembleTooltip-thead-tr">
-          <th data-testid="AssembleTooltip-thead-tr-th-order-number">
-            Номер заказа
-          </th>
-          <th data-testid="AssembleTooltip-thead-tr-th-name">Наименование</th>
-          <th data-testid="AssembleTooltip-thead-tr-th-product-type">
-            Тип изделия
-          </th>
-          <th data-testid="AssembleTooltip-thead-tr-th-status">Статус</th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Номер заказа</th>
+          <th>Наименование</th>
+          <th>Тип изделия</th>
+          <th>Статус</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="AssembleTooltip-tbody">
-        <tr class="td-row" data-testid="AssembleTooltip-tbody-tr">
-          <td data-testid="AssembleTooltip-tbody-tr-td-order-number">
-            {{ state.entity.number_order }}
-          </td>
-          <td data-testid="AssembleTooltip-tbody-tr-td-name">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>{{ state.entity.number_order }}</td>
+          <td>
             {{
               state.entity.product?.name
                 ? state.entity.product?.name
                 : state.entity.cbed?.name || '-'
             }}
           </td>
-          <td data-testid="AssembleTooltip-tbody-tr-td-product-type">
+          <td>
             {{
               state.entity.type_izd === IzdType.product
                 ? ActionObjTypeRuLang.product
                 : ActionObjTypeRuLang.cbed
             }}
           </td>
-          <td data-testid="AssembleTooltip-tbody-tr-td-status">
+          <td>
             {{ state.entity.status || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader
-      v-if="state.loader"
-      data-testid="AssembleTooltip-loader-component"
-    />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,28 +1,15 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalInformation-right-menu-modal-ModalInformation"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalInformation-destroyModalLeft-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalInformation-destroyModalRight-destroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalInformation-hiddens-hiddens">
+  <div class="right-menu-modal informat">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
         <div
           class="right_info_block"
           v-if="state.equipment && state.equipment.name"
-          data-testid="ModalInformation-right-info-block-right_info_block"
         >
-          <div class="block" data-testid="ModalInformation-block-block">
-            <h3 data-testid="ModalInformation-title-title">
-              Краткая Информация об оборудовании
-            </h3>
-            <p data-testid="ModalInformation-name-name">
+          <div class="block">
+            <h3>Краткая Информация об оборудовании</h3>
+            <p>
               <span class="title_span">Наименование: </span
               ><span npo-copy>{{ state.equipment.name }}</span>
             </p>
@@ -31,7 +18,6 @@
               v-if="state.equipment.documents.length"
               :data="state.equipment.documents"
               :key="state.equipment.documents"
-              data-testid="ModalInformation-media-slider-media-slider"
             />
             <button
               style="width: 98%"
@@ -42,78 +28,52 @@
                 })
               "
               class="btn"
-              data-testid="ModalInformation-button-full-info-button-full-info"
             >
               Полная Информация
             </button>
-            <div data-testid="ModalInformation-description-description">
-              <span data-testid="ModalInformation-description-span"
-                >Описание / Примечание</span
-              >
+            <div>
+              <span>Описание / Примечание</span>
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 cols="30"
                 rows="10"
                 :value="state.equipment.description"
-                data-testid="ModalInformation-description-textarea"
               >
               </textarea>
             </div>
-            <div
-              v-if="state.equipment.documents.length > 0"
-              data-testid="ModalInformation-documents-documents"
-            >
-              <h3 data-testid="ModalInformation-documents-headings">
-                Документы
-              </h3>
-              <table
-                style="width: 100%"
-                data-testid="ModalInformation-documents-File"
-              >
-                <thead data-testid="ModalInformation-documents-Thead">
-                  <tr data-testid="ModalInformation-documents-Tr">
-                    <th data-testid="ModalInformation-documents-File">Файл</th>
+            <div v-if="state.equipment.documents.length > 0">
+              <h3>Документы</h3>
+              <table style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Файл</th>
                   </tr>
                 </thead>
-                <tbody data-testid="ModalInformation-Equpment-Tbody">
+                <tbody>
                   <tr
                     class="td-row"
-                    data-testid="ModalInformation-Equpment-documents"
                     v-for="doc in state.equipment.documents"
                     :key="doc"
                     @click="setDocs(doc)"
                   >
-                    <td data-testid="ModalInformation-Equpment-Td">
-                      {{ doc.name }}
-                    </td>
+                    <td>{{ doc.name }}</td>
                   </tr>
                 </tbody>
               </table>
-              <div
-                class="btn-control"
-                data-testid="ModalInformation-Equpment-BtnControl"
-              >
-                <button
-                  class="btn-small"
-                  @click="openDock"
-                  data-testid="ModalInformation-Equpment-Open"
-                >
-                  Открыть
-                </button>
+              <div class="btn-control">
+                <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <ModalOpenFile
                 :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
-                data-testid="ModalInformation-Equpment-ModalOpenFile"
               />
             </div>
             <h3
               @click="providershow"
               v-if="!state.equipment.providers.length"
               style="cursor: pointer"
-              data-testid="ModalInformation-providers-providers"
             >
               Поставищики {{ state.equipment.providers.length }}
             </h3>
@@ -121,7 +81,6 @@
               :allProvider="state.equipment.providers"
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
-              data-testid="ModalInformation-modal-provider-modal-provider"
             />
           </div>
         </div>

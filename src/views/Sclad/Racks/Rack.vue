@@ -1,7 +1,7 @@
 <template>
-  <div data-testid="Rack-Div-Container">
-    <h3 data-testid="Rack-Heading-Title">Стеллажи</h3>
-    <div class="main-container" data-testid="Rack-Div-MainContainer">
+  <div>
+    <h3>Стеллажи</h3>
+    <div class="main-container">
       <PaginationTable
         :width="350"
         :show-search="false"
@@ -13,21 +13,13 @@
         @paginationfunction="unmountPaginationFetch"
         @unmount_clear_items="clearAllRacks"
         @clickItem="clickItem"
-        data-testid="Rack-PaginationTable-AllRacks"
       />
-      <div class="btn-control" data-testid="Rack-Div-BtnControl">
-        <button
-          class="btn-small btn-add"
-          @click="createRack"
-          data-testid="Rack-Button-Create"
-        >
-          Создать
-        </button>
+      <div class="btn-control">
+        <button class="btn-small btn-add" @click="createRack">Создать</button>
         <button
           class="btn-small btn-add"
           :disabled="!state.selectedRackId"
           @click="editRack"
-          data-testid="Rack-Button-Edit"
         >
           Редактировать
         </button>
@@ -35,14 +27,13 @@
           class="btn-small btn-del"
           :disabled="!state.selectedRackId"
           @click="banRack"
-          data-testid="Rack-Button-Archive"
         >
           В архив
         </button>
       </div>
     </div>
 
-    <Loader v-if="state.loader" data-testid="Rack-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

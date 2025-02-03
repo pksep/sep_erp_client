@@ -1,81 +1,38 @@
 <template>
-  <div
-    class="mini_modal_background"
-    data-testid="Assign-mini_modal_background"
-  ></div>
-  <div class="mini-modal" v-if="state.hasAcess" data-testid="Assign-mini-modal">
+  <div class="mini_modal_background"></div>
+  <div class="mini-modal" v-if="state.hasAcess">
     <div class="cross" @click="exitModal">
-      <span data-testid="Assign-cross-span">Присвоить</span>
-      <unicon name="times" fill="gray" data-testid="Assign-cross-unicon" />
+      <span>Присвоить</span>
+      <unicon name="times" fill="gray" />
     </div>
-    <button
-      class="btn-small"
-      @click="addingFileToDetal"
-      data-testid="Assign-btn-small-addingFileToDetal"
-    >
+    <button class="btn-small" @click="addingFileToDetal">
       Присвоить к детали
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToCbed"
-      data-testid="Assign-btn-small-addingFileToCbed"
-    >
+    <button class="btn-small" @click="addingFileToCbed">
       Присвоить к Сборочной единице
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToProduct"
-      data-testid="Assign-btn-small-addingFileToProduct"
-    >
+    <button class="btn-small" @click="addingFileToProduct">
       Присвоить к Изделию
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToEquipment"
-      data-testid="Assign-btn-small-addingFileToEquipment"
-    >
+    <button class="btn-small" @click="addingFileToEquipment">
       Присвоить к Оборудованию
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToTools"
-      data-testid="Assign-btn-small-addingFileToTools"
-    >
+    <button class="btn-small" @click="addingFileToTools">
       Присвоить к Инструменту или оснастки
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToMaterial"
-      data-testid="Assign-btn-small-addingFileToMaterial"
-    >
+    <button class="btn-small" @click="addingFileToMaterial">
       Присвоить к Материалу
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToProvider"
-      data-testid="Assign-btn-small-addingFileToProvider"
-    >
+    <button class="btn-small" @click="addingFileToProvider">
       Присвоить к Поставщику
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToBuyer"
-      data-testid="Assign-btn-small-addingFileToBuyer"
-    >
+    <button class="btn-small" @click="addingFileToBuyer">
       Присвоить к Покупателю
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToInventary"
-      data-testid="Assign-btn-small-addingFileToInventary"
-    >
+    <button class="btn-small" @click="addingFileToInventary">
       Присвоить к Техники или инвентарю
     </button>
-    <button
-      class="btn-small"
-      @click="addingFileToUser"
-      data-testid="Assign-btn-small-addingFileToUser"
-    >
+    <button class="btn-small" @click="addingFileToUser">
       Присвоить к Пользователю
     </button>
   </div>
@@ -84,67 +41,57 @@
     :key="state.generateKeyBFM"
     :get_one="true"
     @responsDetal="responsDetal"
-    data-testid="Assign-ModalBaseDetal"
   />
   <ModalBaseCbed
     v-if="state.showBFCbed"
     :key="state.generateKeyBFCbed"
     :get_one="true"
     @responsCbed="responsCbed"
-    data-testid="Assign-ModalBaseCbed"
   />
   <ModalAllProduct
     v-if="state.showBFProduct"
     :key="state.generateKeyBFProduct"
     @unmount="responsProduct"
-    data-testid="Assign-ModalAllProduct"
   />
   <ModalBaseEquipment
     :key="state.generateKeyBFEquipment"
     v-if="state.showBFEquipment"
     @unmount_eq="responsEquipment"
     :get_one="true"
-    data-testid="Assign-ModalBaseEquipment"
   />
   <BaseTools
     :key="state.generateKeyBFTools"
     v-if="state.showBFTools"
     @unmount_instrument="responsTools"
     :get_one="true"
-    data-testid="Assign-BaseTools"
   />
   <ModalBaseMaterial
     :key="state.generateKeyBFMaterial"
     v-if="state.showBFMaterial"
     @unmount_material="responsMaterials"
     :getOneMaterial="true"
-    data-testid="Assign-ModalBaseMaterial"
   />
   <ModalListProvider
     @unmount="responsProvider"
     :key="state.generateKeyBFProvider"
     v-if="state.showBFProvider"
-    data-testid="Assign-ModalListProvider"
   />
   <ModalBaseBuyer
     @unmount="responsBuyer"
     :key="state.generateKeyBFBuyer"
     v-if="state.showBFBuyer"
-    data-testid="Assign-ModalBaseBuyer"
   />
   <ModalBaseInventary
     :key="state.generateKeyBFInventary"
     v-if="state.showBFInventary"
     @unmount="responsInventary"
     :get_one="true"
-    data-testid="Assign-ModalBaseInventary"
   />
   <ModalUsersList
     v-if="state.showBFUser"
     :key="state.generateKeyBFUser"
     :get_one="true"
     @unmount="responsUser"
-    data-testid="Assign-ModalUsersList"
   />
 </template>
 <script setup lang="ts">
