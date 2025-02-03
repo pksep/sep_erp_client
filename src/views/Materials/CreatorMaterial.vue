@@ -1,5 +1,5 @@
 <template>
-  <main class="editor">
+  <main class="editor" v-if="Boolean(state.obj)">
     <h3 class="editor__headings">{{ props.title }}</h3>
     <div class="editor__layout">
       <div class="editor__left">
@@ -36,35 +36,66 @@
             </YButton>
           </div>
           <div>
-            <DynamicComponentTableNew
-              :title="'Тип (инструмента или оснастки)'"
-              :items="
-                state.editedParent
-                  ? state.allTypeMaterials.filter(
-                      t => t.id === state.obj.rootParentId
-                    )
-                  : state.allTypeMaterials
+            <SelectMaterialTypeTable
+              title="Тип (Инструмента или оснастки)"
+              :type="PaginationTableTypes.type"
+              :parent-id="state.obj.parentId"
+              :root-parent-id="state.obj.rootParentId"
+              @change="clickMaterialType"
+              :default-selected="
+                state.editedParent ? state.obj.rootParent : null
               "
-              @search="searchTypeMaterial"
-              @clickMat="clickTInstrument"
             />
-            <DynamicComponentTableNew
-              :title="'Подтип'"
-              :items="
-                state.editedParent
-                  ? state.allSubTypeMaterial.filter(
-                      t => t.id === state.obj.parentId
-                    )
-                  : state.allSubTypeMaterial
-              "
-              @search="searchSubtype"
-              @clickMat="clickPTInstrument"
+            <SelectMaterialTypeTable
+              title="Подтип"
+              :type="PaginationTableTypes.subtype"
+              :parent-id="state.obj.parentId"
+              :root-parent-id="state.obj.rootParentId"
+              @change="clickMaterialSubtype"
+              :default-selected="state.editedParent ? state.obj.parent : null"
             />
           </div>
         </section>
         <section class="editor__additional">
+          <div class="editor__characteristic">
+            <h3 class="editor__headings">Характеристики</h3>
+          </div>
+
           <div class="editor__parameters">
             <h3 class="editor__headings">Параметры</h3>
+            <div>
+              <span>Единицы измерения:</span>
+              <label v-if="Boolean(state.obj.unitsMeasurement[0])"
+                >Шт
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[0].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[1])"
+                >л
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[1].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[2])"
+                >кг
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[2].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[3])"
+                >м
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[3].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[4])"
+                >мКуб
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[4].used"
+                  size="big"
+              /></label>
+            </div>
           </div>
 
           <div class="editor__providers">
@@ -159,7 +190,7 @@
     </div>
     <ButtonSaveAndCancel
       @save="save"
-      exit-path="/basetools"
+      exit-path="/basematerial"
       :type="props.is"
       :action="props.action"
       :name="state.obj.name"
@@ -186,10 +217,9 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
-  InstansMaterial,
   ModelDocuments,
-  ModelInstrument,
-  ModelMaterial
+  ModelSubtypeMaterial,
+  ModelTypeMaterial
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -200,13 +230,11 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
-import { useInstrumentStore } from '@/stores/instrument';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import { sha256 } from 'js-sha256';
 import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
-import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 import { useMaterialStore } from '@/stores/material';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -216,26 +244,10 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   formData: null,
-  obj: {
-    id: 0,
-    name: '',
-    parentId: 0,
-    rootParentId: 0,
-    deliveryTime: 0,
-    mountUsed: '',
-    min_remaining: '',
-    description: '',
-    attention: false,
-    documents: [],
-    designation: '',
-    responsible: 0,
-    providers: []
-  },
+  obj: null,
   hashObjet: {},
   loader: false,
   idWithThisName: -1,
-  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
-  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getLinkId: computed(() => materialStore.getLinkId),
   modals: {
     fileModal: false,
@@ -244,13 +256,11 @@ const state = reactive({
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseTools', 'changeEverything')
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
 });
 
 const emits = defineEmits(['save']);
-
-const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
 const mediaSliderRef = ref(null);
@@ -282,36 +292,16 @@ const unmountProviderModal = (res): void => {
 const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
-const searchTypeMaterial = val => {
+const clickMaterialType = (type: ModelTypeMaterial) => {
   if (!state.editedParent) {
-    materialStore.searchTypeMutation(val);
+    state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
+    state.obj.parentId = 0;
   }
 };
-const searchSubtype = val => {
+const clickMaterialSubtype = (subtype: ModelSubtypeMaterial) => {
   if (!state.editedParent) {
-    materialStore.searchSubtypeMaterial(val);
+    state.obj.parentId = subtype.id;
   }
-};
-
-const clickTInstrument = (material: ModelMaterial) => {
-  // if (!state.editedParent) {
-  //   state.obj.rootParentId = material.id;
-  //   state.obj.parentId = 0;
-  //   materialStore.setOneTypeMaterialMytation(material);
-  //   if (material.subtypeMaterialId && material.instance_type !== InstansMaterial.parts)
-  //     materialStore.filterMaterialBySubtype(material.subtypeMaterials);
-  // }
-};
-const clickPTInstrument = PTInstrument => {
-  // if (!state.editedParent) {
-  //   state.obj.parentId = PTInstrument.id;
-  //   if (PTInstrument.NodePtTInstrument) {
-  //     state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
-  //   } else {
-  //     state.obj.rootParentId =
-  //       PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
-  //   }
-  // }
 };
 const setParent = () => {
   if (state.obj.parentId) {
@@ -323,7 +313,7 @@ const checkNameUniq = async () => {
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
-    const result = await instrumentStore.checkNameUniq(state.obj.name);
+    const result = await materialStore.checkNameUniq(state.obj.name);
     state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
@@ -339,11 +329,15 @@ const save = async (): Promise<void> => {
   await checkNameUniq();
   if (
     state.idWithThisName &&
-    (Number(state.obj.id) !== state.idWithThisName ||
+    (state.obj.id !== state.idWithThisName ||
       props.action !== ActionsEnum.update)
   )
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
+
+  if (props.action === ActionsEnum.update) {
+    state.formData.append('id', state.obj.id);
+  }
 
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
@@ -352,26 +346,23 @@ const save = async (): Promise<void> => {
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
   if (state.editedParent) {
-    state.formData.append('parentId', state.obj.parentId);
+    state.formData.append('subtypeMaterialId', state.obj.parentId);
     state.formData.append('rootParentId', state.obj.rootParentId);
   }
+  state.formData.append('characteristics', JSON.stringify({}));
+  state.formData.append(
+    'units_measurement',
+    JSON.stringify(state.obj.unitsMeasurement)
+  );
   state.formData.append(
     'providers',
     JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
   );
-  state.formData.append('responsible_user_id', state.obj.responsible);
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));
 
-  if (props.action === ActionsEnum.update) {
-    state.formData.append('id', state.obj.id);
-    emits('save', state.formData);
-    showMessage('', `Инструмент успешно Обновлена.`, 's');
-  } else {
-    emits('save', state.formData);
-    showMessage('', `Инструмент успешно Создана.`, 's');
-  }
+  emits('save', state.formData);
 
   state.formData = null;
 };
@@ -398,16 +389,8 @@ watch(
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
     state.obj = obj.value;
+    state.editedParent = true;
   }
-
-  // state.loader = true;
-  //
-  // await instrumentStore.fetchAllInstrumentsType();
-  // instrumentStore.getInstansTools(state.getLinkIdInstrument || 0);
-  // if (!state.getLinkIdInstrument) {
-  //   await instrumentStore.fetchAllInstrumentsType();
-  //   await instrumentStore.fetchAllInstrumentsSubtype();
-  // }
 
   state.loader = false;
 });
@@ -430,6 +413,7 @@ onMounted(async () => {
   background: var(--white);
   padding: 15px;
   min-height: calc(60vh + 54px);
+  min-width: max-content;
 
   & h3 {
     margin: 0;
@@ -442,20 +426,26 @@ onMounted(async () => {
 
     & > div {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 15px;
+      margin-top: 10px;
 
       & > span {
         font-size: 16px;
-        font-weight: 400;
+        font-weight: 700;
         line-height: 19.36px;
-        color: var(--grey6);
+        color: var(--blue1);
       }
 
-      & .editor__parameters__input {
-        --background: #f8f9fd !important;
-        width: 132px;
+      & label {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 19.36px;
+        color: var(--black);
+        display: flex;
+        align-items: center;
+        gap: 5px;
       }
     }
   }

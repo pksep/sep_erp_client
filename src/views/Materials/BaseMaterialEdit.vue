@@ -19,6 +19,7 @@ import { useMaterialStore } from '@/stores/material';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
+import { showMessage } from '@/utils';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -46,7 +47,10 @@ const state = reactive({
     responsible: null,
     rootParentId: 0,
     parentId: 0,
-    providers: []
+    providers: [],
+    parent: null,
+    rootParent: null,
+    unitsMeasurement: []
   },
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
@@ -55,16 +59,18 @@ const state = reactive({
 });
 
 const saveMaterial = async (formData: FormData): Promise<void> => {
-  if (route.params.copy === 'false') {
-    await materialStore.createNewMaterial(formData);
-  } else {
-    const res = await materialStore.createNewMaterial(formData);
-
-    // setTimeout(() => {
-    //   router.push({
-    //     path: `/material/add/edit/${res.id}`
-    //   });
-    // }, 1000);
+  const res = await materialStore.createNewMaterial(formData);
+  if (res) {
+    if (route.params.copy === 'false') {
+      showMessage('', `Материал успешно Обновлена.`, 's');
+    } else {
+      showMessage('', `Материал успешно Создана.`, 's');
+      setTimeout(() => {
+        router.push({
+          path: `/material/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
   }
 };
 
@@ -87,14 +93,18 @@ const checkedUpdate = async () => {
   });
   state.loader = false;
 
+  state.obj.id = state.getOneMaterial.id;
   state.obj.name = state.getOneMaterial.name;
   state.obj.description = state.getOneMaterial.description;
+  state.obj.parent = state.getOneMaterial.subtypeMaterial;
+  state.obj.rootParent = state.getOneMaterial.typeMaterial;
+  state.obj.parentId = state.getOneMaterial.subtypeMaterial.id;
+  state.obj.rootParentId = state.getOneMaterial.typeMaterial.id;
+  state.obj.attention = state.getOneMaterial.attention;
+  state.obj.unitsMeasurement = state.getOneMaterial.units_measurement;
 
   state.obj.documents = includes.documents;
   state.obj.providers = includes.providers;
-
-  console.log(state.getOneMaterial);
-  console.log(includes);
 };
 /**
  * Показываем характеристику по ключу
