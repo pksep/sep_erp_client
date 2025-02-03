@@ -50,7 +50,12 @@
         </div>
 
         <div class="authorization__save-account">
-          <YCheckbox size="big" id="save" />
+          <YCheckbox
+            disabled
+            size="big"
+            id="save"
+            class="authorization__save-account__checkbox"
+          />
           <label for="save" class="authorization__label">
             Запомнить аккаунт
           </label>
@@ -193,5 +198,9 @@ section.authorization__block {
 .authorization__inputs {
   display: grid;
   gap: 4px;
+}
+
+.authorization__save-account__checkbox:disabled {
+  border-color: var(--grey7);
 }
 </style>
