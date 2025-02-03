@@ -584,7 +584,6 @@ const changeDatePicterShipments = date => {
 };
 
 const changeDateUrgency = date => {
-  console.log(date);
   state.dateUrgency = date === null ? null : dateToTimestampFormat(date);
 };
 
