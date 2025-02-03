@@ -3,23 +3,6 @@
     <h3 data-testid="ComplectKit-Title-ComplectationCollection">
       Скомплектованные наборы
     </h3>
-    <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
-    <select
-      data-testid="ComplectKit-SortSelect-KitCountFilter"
-      class="btn-small select-small"
-      v-model="state.sort_kit_count"
-    >
-      <option value="all" data-testid="ComplectKit-Option-All">Все</option>
-      <option
-        value="no_transfer"
-        data-testid="ComplectKit-Option-NotTransferred"
-      >
-        Не переданы на производство
-      </option>
-      <option value="no_ship" data-testid="ComplectKit-Option-NotShipped">
-        Не отгружены полностью
-      </option>
-    </select>
     <div class="block" data-testid="ComplectKit-Block-Filter">
       <strong
         style="margin-left: 20px"
@@ -186,14 +169,28 @@
                 Инфо об отгрузке
               </th>
             </tr>
-            <tr data-testid="ComplectKit-TableHeadRow-AssemblyInfo">
-              <img
-                data-testid="ComplectKit-FilterButton-Assemblers"
-                src="@/assets/img/link.jpg"
-                @click="selectUser('filter_responsible')"
-                class="link_img"
-                alt="Show"
-              />
+            <tr
+              class="fixed_table_85-2"
+              data-testid="ComplectKit-MovementTable-FixedRow"
+            >
+              <th data-testid="ComplectKit-MovementTable-QuantityColumn">
+                Кол-во
+              </th>
+              <th data-testid="ComplectKit-MovementTable-OrderNumberColumn">
+                № Заказа
+              </th>
+              <th data-testid="ComplectKit-MovementTable-KitNumberColumn">
+                № Комплектации
+              </th>
+              <th data-testid="ComplectKit-MovementTable-EmployeeColumn">
+                Сотрудник
+              </th>
+              <th data-testid="ComplectKit-MovementTable-InformationColumn">
+                Информация
+              </th>
+              <th data-testid="ComplectKit-MovementTable-ShippedByKitColumn">
+                Отгружено по набору
+              </th>
             </tr>
             <tr data-testid="ComplectKit-TableHeadRow-Search">
               <th data-testid="ComplectKit-TableHeader-Search" colspan="7">

@@ -8,39 +8,39 @@
         @click="openOperation"
         data-testid="Assembly-Button-AssemblyByOperations"
       >
-        Assembly by Operations
+        Сборка по операциям
       </button>
       <strong style="margin-left: 20px" data-testid="Assembly-Label-SortByType"
-        >Sort by Type:</strong
+        >Сортировка по типу:</strong
       >
       <select
         class="btn-small select-small"
         v-model="state.sort_type"
         data-testid="Assembly-Select-SortByType"
       >
-        <option :value="AssembleFilterTypeIzd.all">All</option>
-        <option :value="AssembleFilterTypeIzd.cbed">Assemblies</option>
-        <option :value="AssembleFilterTypeIzd.product">Products</option>
+        <option :value="AssembleFilterTypeIzd.all">Все</option>
+        <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
+        <option :value="AssembleFilterTypeIzd.product">Изделия</option>
       </select>
       <strong
         style="margin-left: 20px"
         data-testid="Assembly-Label-ReadinessForAssembly"
-        >Readiness for Assembly:</strong
+        >Готовность к сборке:</strong
       >
       <select
         class="btn-small select-small"
         v-model="state.sort_readiness"
         data-testid="Assembly-Select-ReadinessForAssembly"
       >
-        <option value="any">Any</option>
-        <option value="yes">Yes</option>
-        <option value="no">No</option>
+        <option value="any">Любой</option>
+        <option value="yes">Да</option>
+        <option value="no">Нет</option>
       </select>
       <div class="filter-resp" data-testid="Assembly-Filter-Response">
         <strong
           style="margin-left: 20px"
           data-testid="Assembly-Label-FilterByAssemblers"
-          >Filter by Assemblers:</strong
+          >Фильтрация по сборщикам:</strong
         >
         <img
           src="@/assets/img/link.jpg"
@@ -60,7 +60,6 @@
         @click="state.isShowShipments = !state.isShowShipments"
         data-testid="Assembly-TableBlock-ButtonHide"
       >
-        >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
@@ -68,7 +67,7 @@
         @click="cleanSelectedShipments"
         data-testid="Assembly-TableBlock-ButtonClear"
       >
-        > Сбросить все фильтры
+        Сбросить все фильтры
       </button>
     </div>
     <div class="table_block" data-testid="Assembly-TableBlock">

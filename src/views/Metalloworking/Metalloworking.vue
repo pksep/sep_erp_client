@@ -73,7 +73,6 @@
             data-testid="Metalloworking-ShipmentList-Metalloworking-ShipmentList"
           />
         </div>
-        >
         <div
           class="table_block scroll-table"
           data-testid="Metalloworking-ScrollTable-Metalloworking-ScrollTable"
