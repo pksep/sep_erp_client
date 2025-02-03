@@ -11,11 +11,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            class="table-yui-kit__tr"
-            v-for="(har, inx) in state.characteristic"
-            :key="inx"
-          >
+          <tr class="table-yui-kit__tr" v-for="(har, inx) in data" :key="inx">
             <td class="table-yui-kit__td left" width="55%">
               {{ har.name }}
             </td>
@@ -33,28 +29,12 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { computed } from 'vue';
 
 const props = defineProps<ICharacteristicTableProps>();
-
 const model = defineModel();
-
-const defaultParametrs = [
-  {
-    name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
-    ez: 'ч',
-    znach: 0
-  },
-  { name: 'Норма времени вспомогательная', ez: 'ч', znach: 0 },
-  { name: 'Норма времени на сборку', ez: 'ч', znach: 0 }
-];
-
-const state = reactive({
-  characteristic: model.value || defaultParametrs,
-  units: Object.values(UnitsEnum)
-});
+const data = computed(() => model.value);
 </script>
 
 <style scoped>
@@ -90,6 +70,7 @@ table.table-yui-kit td.table-yui-kit__td {
 .table-input {
   width: 100%;
   font-size: 14px;
+
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
@@ -126,6 +107,7 @@ table.table-yui-kit td.table-yui-kit__td {
 
 .characteristic__dropdown {
   --width: 75px;
+
   & :deep(.select-list-yui-kit__list) {
     display: grid;
   }
@@ -143,6 +125,7 @@ table.table-yui-kit td.table-yui-kit__td {
   width: 100%;
   justify-content: center;
 }
+
 span.characteristic__table-span {
   color: var(--text-blue);
   text-decoration: underline;

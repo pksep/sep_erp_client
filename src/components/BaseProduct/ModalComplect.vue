@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" class="modal">
+  <YModal :open="state.openModal" class="modal" @close="emit('unmount')">
     <div v-if="!state.loader && state.deepSpetification">
       <div id="modal_complect">
         <h3 class="modal-complect__title">Полная спецификация</h3>
@@ -343,7 +343,6 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 import { reactive, onBeforeMount } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -354,9 +353,7 @@ import { printPage } from '@/utils/print';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
-const emits = defineEmits(['unmount']);
-
-const { destroyModalF } = useModal(emits);
+const emit = defineEmits(['unmount']);
 
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
@@ -406,7 +403,6 @@ const openMaterial = (id: number): void => {
 
 onBeforeMount(async () => {
   if (!props.id || !props.type) {
-    destroyModalF('unmount');
     return showMessage('', 'Не правильно переданы параметры', 'w');
   }
 
