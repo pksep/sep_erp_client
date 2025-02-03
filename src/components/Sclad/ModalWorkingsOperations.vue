@@ -1,48 +1,26 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalWorkingsOperations-right-menu-modal"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalWorkingsOperations-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalWorkingsOperations-destroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalWorkingsOperations-hiddens">
-        <h3 data-testid="ModalWorkingsOperations-h3-title">
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>
           {{ props.is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по
           операциям
         </h3>
-        <div
-          class="operation-block"
-          data-testid="ModalWorkingsOperations-operation-block"
-        >
+        <div class="operation-block">
           <div
             class="type-operation"
             v-for="oper of state.getTypeOperations"
             :key="oper"
             @click="showOperation(oper)"
-            data-testid="ModalWorkingsOperations-type-operation"
           >
-            <span data-testid="ModalWorkingsOperations-type-operation-id"
-              >{{ oper.id }}.</span
-            >
-            <span data-testid="ModalWorkingsOperations-type-operation-name">
-              <span
-                npo-copy
-                data-testid="ModalWorkingsOperations-type-operation-name-copy"
-              >
+            <span>{{ oper.id }}.</span>
+            <span>
+              <span npo-copy>
                 {{ oper.name }}
               </span>
-              <span
-                data-testid="ModalWorkingsOperations-type-operation-couns-working"
-                >({{ oper.couns_working }})</span
-              >
-            </span>
+              <span>({{ oper.couns_working }})</span></span
+            >
           </div>
         </div>
       </div>

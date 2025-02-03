@@ -1,10 +1,9 @@
 <template>
-  <div data-testid="OrderSuppliers-Title-OrderedBySupplier">
+  <div>
     <h3>Заказано у поставщиков</h3>
     <div>
       <div class="block header_block">
         <DatePicterRange
-          data-testid="OrderSuppliers-DatePicterRange-DateRange"
           @unmount_handler="changeDatePicterRange"
           :fromTodayTime="true"
         />
@@ -12,7 +11,6 @@
     </div>
 
     <MiniNavigation
-      data-testid="OrderSuppliers-MiniNavigation-Navigation"
       @unmount="filterType"
       :key="state.update_mini_nav"
       :arrData="[
@@ -25,74 +23,33 @@
 
     <div style="width: fit-content">
       <div
-        data-testid="OrderSuppliers-ScrollTable-TableContainer"
         class="scroll-table"
         @scroll="callPagination"
         style="width: 99%; height: 550px"
       >
-        <table data-testid="OrderSuppliers-Table-OrderTable">
-          <thead data-testid="OrderSuppliers-OrderSuppliersTable-Thead">
-            <tr
-              class="fixed_table"
-              data-testid="OrderSuppliers-OrderSuppliersTable-HeaderRow"
-            >
-              <th
-                data-testid="OrderSuppliers-OrderSuppliersTable-OrderNumberColumn"
-              >
-                № Заказа
-              </th>
-              <th
-                data-testid="OrderSuppliers-OrderSuppliersTable-CreationDateColumn"
-              >
-                Дата создания
-              </th>
-              <th
-                data-testid="OrderSuppliers-OrderSuppliersTable-SupplierNameColumn"
-              >
-                Наименование поставщика
-              </th>
-              <th
-                data-testid="OrderSuppliers-OrderSuppliersTable-InvoiceNumberDateColumn"
-              >
-                № счета и Дата
-              </th>
-              <th
-                data-testid="OrderSuppliers-OrderSuppliersTable-TotalAmountColumn"
-              >
-                Сумма, руб.
-              </th>
-              <th
-                data-testid="OrderSuppliers-OrderSuppliersTable-ArrivalDateColumn"
-              >
-                Дата прихода
-              </th>
-              <th data-testid="OrderSuppliers-OrderSuppliersTable-StatusColumn">
-                Статус
-              </th>
-              <th data-testid="OrderSuppliers-OrderSuppliersTable-DetailColumn">
-                Подробнее
-              </th>
+        <table>
+          <thead>
+            <tr class="fixed_table">
+              <th>№ Заказа</th>
+              <th>Дата создания</th>
+              <th>Наименование поставщика</th>
+              <th>№ счета и Дата</th>
+              <th>Сумма, руб.</th>
+              <th>Дата прихода</th>
+              <th>Статус</th>
+              <th>Подробнее</th>
             </tr>
-            <tr data-testid="OrderSuppliers-OrderSuppliersTable-SearchRow">
-              <td
-                colspan="4"
-                data-testid="OrderSuppliers-OrderSuppliersTable-SearchCell"
-              >
+            <tr>
+              <td colspan="4">
                 <Search
-                  data-testid="OrderSuppliers-OrderSuppliersTable-SearchInput"
                   :placeholder="'Поиск по Наименованию или Артиклу'"
                   @unmount="keySearch"
                 />
               </td>
             </tr>
           </thead>
-          <tbody
-            v-for="item of state.items"
-            :key="item"
-            data-testid="OrderSuppliers-Tbody-OrderRows"
-          >
+          <tbody v-for="item of state.items" :key="item">
             <tr
-              data-testid="OrderSuppliers-Tr-DeliveryOrder"
               class="td-row"
               v-if="
                 state.showDev && item.modelType === ActionObjectTypes.deliveries
@@ -101,47 +58,21 @@
                 e => selectOrder(item, (e.target as HTMLElement).parentElement)
               "
             >
-              <td
-                class="center"
-                data-testid="OrderSuppliers-OrderSuppliersTable-NameCell"
-              >
-                {{ item.name }}
-              </td>
-              <td
-                class="center"
-                data-testid="OrderSuppliers-OrderSuppliersTable-CreationDateCell"
-              >
+              <td class="center">{{ item.name }}</td>
+              <td class="center">
                 {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
               </td>
-              <td
-                data-testid="OrderSuppliers-OrderSuppliersTable-SupplierNameCell"
-              >
+              <td>
                 {{ item.provider ? item.provider.name : 'Нет поставщика' }}
               </td>
-              <td
-                class="center"
-                data-testid="OrderSuppliers-OrderSuppliersTable-InvoiceNumberDateCell"
-              >
-                {{ item.number_check }}
-              </td>
-              <td
-                class="center"
-                data-testid="OrderSuppliers-OrderSuppliersTable-CountCell"
-              >
-                {{ item.count }}
-              </td>
-              <td
-                class="center"
-                data-testid="OrderSuppliers-OrderSuppliersTable-ArrivalDateCell"
-              >
+              <td class="center">{{ item.number_check }}</td>
+              <td class="center">{{ item.count }}</td>
+              <td class="center">
                 {{ new Date(item.date_shipments).toLocaleDateString('ru-RU') }}
               </td>
-              <td data-testid="OrderSuppliers-OrderSuppliersTable-StatusCell">
-                {{ item.status }}
-              </td>
+              <td>{{ item.status }}</td>
               <td
                 class="center tooltip"
-                data-testid="OrderSuppliers-OrderSuppliersTable-DetailsCell"
                 @mousemove="
                   event => {
                     getDetals(event, item);
@@ -154,102 +85,41 @@
                     left: `${state.left}px`,
                     top: `${state.top}px`
                   }"
-                  data-testid="OrderSuppliers-OrderSuppliersTable-Tooltip"
                 >
-                  <table
-                    data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTable"
-                  >
-                    <thead
-                      data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeader"
-                    >
-                      <tr
-                        data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableRow"
-                      >
-                        <th
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeaderDesignation"
-                        >
-                          Обозначение
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeaderName"
-                        >
-                          Наименование
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeaderUnit"
-                        >
-                          ЕИ
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeaderQuantity"
-                        >
-                          Кол-во
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeaderSum"
-                        >
-                          Сумма, руб (за шт.)
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableHeaderNote"
-                        >
-                          Примечание
-                        </th>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>ЕИ</th>
+                        <th>Кол-во</th>
+                        <th>Сумма, руб (за шт.)</th>
+                        <th>Примечание</th>
                       </tr>
                     </thead>
-                    <tbody
-                      data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableBody"
-                    >
+                    <tbody>
                       <tr
                         v-for="pos of state.detals_order"
                         :key="pos?.id"
                         class="td-row"
-                        data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableRow-${pos.id}"
                       >
-                        <td
-                          class="center"
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableCell-Designation"
-                        >
-                          ${pos.designation}
-                        </td>
-                        <td
-                          class="center"
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableCell-Name"
-                        >
-                          ${pos.name}
-                        </td>
-                        <td
-                          class="center"
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableCell-Unit"
-                        >
+                        <td class="center">{{ pos.designation }}</td>
+                        <td class="center">{{ pos.name }}</td>
+                        <td class="center">
                           <span v-if="pos.units_type == 1">шт</span>
                           <span v-if="pos.units_type == 2">л</span>
                           <span v-if="pos.units_type == 3">кг</span>
                           <span v-if="pos.units_type == 4">м</span>
                           <span v-if="pos.units_type == 5">м.куб</span>
                         </td>
-                        <td
-                          class="center"
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableCell-Quantity"
-                        >
-                          ${pos.kol}
+                        <td class="center">{{ pos.kol }}</td>
+                        <td class="center">
+                          {{ pos.sum }}
                         </td>
-                        <td
-                          class="center"
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableCell-Sum"
-                        >
-                          ${pos.sum}
-                        </td>
-                        <td>${pos.description}</td>
+                        <td>{{ pos.description }}</td>
                       </tr>
-                      <tr
-                        colspan="6"
-                        data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableRowTotal"
-                      >
-                        <td
-                          colspan="6"
-                          data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableCellTotal"
-                        >
+                      <tr colspan="6">
+                        <td colspan="6">
                           Общая сумма:
                           {{
                             state.detals_order[0]?.kol
@@ -265,66 +135,35 @@
                 <img
                   src="@/assets/img/link.jpg"
                   class="link_img"
-                  data-testid="OrderSuppliers-OrderSuppliersTable-Images"
                   atl="Показать"
                 />
               </td>
             </tr>
             <tr
-              data-testid="OrderSuppliers-Tr-StockOrder"
               v-if="item.modelType === ActionObjectTypes.stock_order"
               :class="{ 'td-row': true, archived: item.ban }"
               @click="openWorkers(item)"
             >
-              <td
-                class="center"
-                data-testid="OrderSuppliers-WorkTable-OrderNumberCell"
-              >
+              <td class="center">
                 {{ item.type == 'ass' ? 'C' : 'M' }}{{ item.number_order }}
               </td>
               <!-- Номер заказа -->
-              <td
-                class="center"
-                data-testid="OrderSuppliers-WorkTable-OrderDateCell"
-              >
-                {{ dateToFormat(item.date_order) }}
-              </td>
+              <td class="center">{{ dateToFormat(item.date_order) }}</td>
               <!-- Дата заказа -->
-              <td
-                class="center"
-                data-testid="OrderSuppliers-WorkTable-SupplierTypeCell"
-              >
+              <td class="center">
                 {{ item.type == 'ass' ? 'Сборка' : 'Металлообработка' }}
               </td>
               <!-- Поставщик -->
-              <td
-                class="center"
-                data-testid="OrderSuppliers-WorkTable-InvoiceNumberDateCell"
-              >
-                {{ dateToFormat(item.date_order) }}
-              </td>
+              <td class="center">{{ dateToFormat(item.date_order) }}</td>
               <!-- Номер счета и дата -->
-              <td
-                class="center"
-                data-testid="OrderSuppliers-WorkTable-SummaryCell"
-              >
-                -
-              </td>
+              <td class="center">-</td>
               <!-- Сумма -->
-              <td
-                class="center"
-                data-testid="OrderSuppliers-WorkTable-ArrivalDateCell"
-              >
-                -
-              </td>
+              <td class="center">-</td>
               <!-- Дата прихода -->
-              <td data-testid="OrderSuppliers-WorkTable-StatusCell">
-                В работе
-              </td>
+              <td>В работе</td>
               <!-- Статус -->
               <td
                 class="center tooltip"
-                data-testid="OrderSuppliers-WorkTable-DetailsCell"
                 @mousemove="
                   event => {
                     getWork(event);
@@ -338,73 +177,37 @@
                     left: `${state.left}px`,
                     top: `${state.top}px`
                   }"
-                  data-testid="OrderSuppliers-WorkTable-Tooltip"
                 >
-                  <table data-testid="OrderSuppliers-WorkTable-TooltipTable">
-                    <thead
-                      data-testid="OrderSuppliers-WorkTable-TooltipTableHeader"
-                    >
-                      <tr
-                        data-testid="OrderSuppliers-WorkTable-TooltipTableRow"
-                      >
-                        <th
-                          data-testid="OrderSuppliers-WorkTable-TooltipTableHeaderDesignation"
-                        >
-                          Обозначение
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-WorkTable-TooltipTableHeaderName"
-                        >
-                          Наименование
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-WorkTable-TooltipTableHeaderQuantity"
-                        >
-                          Кол-во
-                        </th>
-                        <th
-                          data-testid="OrderSuppliers-WorkTable-TooltipTableHeaderNote"
-                        >
-                          Примечание
-                        </th>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Обозначение</th>
+                        <th>Наименование</th>
+                        <th>Кол-во</th>
+                        <th>Примечание</th>
                       </tr>
                     </thead>
                     <tbody
                       v-for="stockOrderItem of item.items"
                       :key="stockOrderItem"
-                      :data-testid="`OrderSuppliers-WorkTable-TooltipTableRow-${stockOrderItem.id}`"
                     >
-                      <tr
-                        :data-testid="`OrderSuppliers-WorkTable-TooltipTableCell${stockOrderItem.id}`"
-                      >
-                        <td
-                          :data-testid="`OrderSuppliers-WorkTable-Designation${stockOrderItem.id}`"
-                        >
+                      <tr>
+                        <td>
                           {{
                             stockOrderItem.detal?.designation ||
                             stockOrderItem.cbed?.designation ||
                             stockOrderItem.product?.articl
                           }}
                         </td>
-                        <td
-                          :data-testid="`OrderSuppliers-WorkTable-Name${stockOrderItem.id}`"
-                        >
+                        <td>
                           {{
                             stockOrderItem.detal?.name ||
                             stockOrderItem.cbed?.name ||
                             stockOrderItem.product?.name
                           }}
                         </td>
-                        <td
-                          :data-testid="`OrderSuppliers-WorkTable-CountShipments${stockOrderItem.id}`"
-                        >
-                          {{ stockOrderItem.count_shipments }}
-                        </td>
-                        <td
-                          :data-testid="`OrderSuppliers-WorkTable-Description${stockOrderItem.id}`"
-                        >
-                          {{ stockOrderItem.description }}
-                        </td>
+                        <td>{{ stockOrderItem.count_shipments }}</td>
+                        <td>{{ stockOrderItem.description }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -412,7 +215,6 @@
                 <img
                   src="@/assets/img/link.jpg"
                   class="link_img"
-                  data-testid="OrderSuppliers-LinkImage"
                   atl="Показать"
                 />
               </td>
@@ -420,11 +222,7 @@
           </tbody>
         </table>
       </div>
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="OrderSuppliers-Div-CreateOrderButton"
-      >
+      <div class="btn-control" v-if="state.hasAcess">
         <button class="btn-small btn-add" @click="addOrder">
           Создать заказ
         </button>
@@ -435,19 +233,14 @@
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
       @unmount="unmountOrder"
-      data-testid="OrderSuppliers-ModalAddOrder-AddOrderModal"
     />
     <ModalWorker
       :select-stock-order-id="state.selectWorkerId"
       v-if="state.showWorker && state.selectWorkerId"
       :acess="state.hasAcess"
       :key="state.keyWorker"
-      data-testid="OrderSuppliers-ModalWorker-WorkerModal"
     />
-    <Loader
-      v-if="state.loader"
-      data-testid="OrderSuppliers-Loader-LoadingIndicator"
-    />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

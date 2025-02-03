@@ -1,37 +1,19 @@
 <template>
-  <div class="picter" data-testid="DatePicterRange-DatePicter-root">
+  <div class="picter">
     <DatePicker
       :masks="state.masks"
       v-model="state.range"
       is-range
       color="gray"
       locale="ru"
-      data-testid="DatePicterRange-DatePicker-Component"
     >
       <template v-slot="{ inputValue, inputEvents }">
-        <div
-          class="block-picter"
-          data-testid="DatePicterRange-BlockPicter-root"
-        >
-          <span data-testid="DatePicterRange-BlockPicter-Period"
-            >Выбрать период, с:</span
-          >
-          <input
-            :value="inputValue.start"
-            v-on="inputEvents.start"
-            data-testid="DatePicterRange-BlockPicter-Period"
-          />
-          <span data-testid="DatePicterRange-BlockPicter-From">по: </span>
-          <input
-            :value="inputValue.end"
-            v-on="inputEvents.end"
-            data-testid="DatePicterRange-BlockPicter-InputValue"
-          />
-          <button
-            class="btn-small"
-            @click="clearDate"
-            data-testid="DatePicterRange-BlockPicter-Period"
-          >
+        <div class="block-picter">
+          <span>Выбрать период, с:</span>
+          <input :value="inputValue.start" v-on="inputEvents.start" />
+          <span>по: </span>
+          <input :value="inputValue.end" v-on="inputEvents.end" />
+          <button class="btn-small" @click="clearDate">
             Сбросить период или дату
           </button>
         </div>

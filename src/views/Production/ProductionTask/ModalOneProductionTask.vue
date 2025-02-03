@@ -1,26 +1,12 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalOneProductionTask-RightMenuModal"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalOneProductionTask-LeftDestroyModal"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalOneProductionTask-RightDestroyModal"
-    >
-      <div :style="hiddens" data-testid="ModalOneProductionTask-Hiddens">
-        <h3 data-testid="ModalOneProductionTask-Title">
-          Производственное задание № {{ state.productionTask?.id }}
-        </h3>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Производственное задание № {{ state.productionTask?.id }}</h3>
 
         <div v-if="state.productionTask">
-          <h3 data-testid="ModalOneProductionTask-SelectedPositionsTitle">
-            Выбранные позиции
-          </h3>
+          <h3>Выбранные позиции</h3>
           <CommonTable
             v-if="state.productionTask.workingPosition.length"
             :items="state.productionTask.workingPosition"
@@ -29,28 +15,17 @@
             :changePrioryIdx="true"
             :delite-position="true"
             @unmount-change-position="unmountChangePosition"
-            data-testid="ModalOneProductionTask-CommonTable"
           />
         </div>
 
-        <div
-          v-if="props.details_filters"
-          data-testid="ModalOneProductionTask-DetailsFilters"
-        ></div>
+        <div v-if="props.details_filters"></div>
 
-        <div
-          class="container__out-btn-control"
-          data-testid="ModalOneProductionTask-ButtonControlContainer"
-        >
-          <div
-            class="btn-control out-btn-control wh_40p"
-            data-testid="ModalOneProductionTask-ButtonControl"
-          >
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control wh_40p">
             <button
               class="btn-status btn-black"
               style="height: 0px"
               @click="updateProductionTask"
-              data-testid="ModalOneProductionTask-UpdateButton"
             >
               Обновить производственное задание
             </button>
@@ -58,7 +33,7 @@
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="ModalOneProductionTask-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

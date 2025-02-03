@@ -1,13 +1,12 @@
 <template>
-  <div data-testid="RoliUserPage-MainContainer">
-    <h3 data-testid="RoliUserPage-title">12. Роли пользователей</h3>
+  <div>
+    <h3>12. Роли пользователей</h3>
     <div class="header_block">
       <div>
         <span class="span-role">Роль: </span>
 
         <select
           name="sel"
-          data-testid="RoliUserPage-role-select"
           v-model="state.selectModel"
           @change="e => changeRole((e.target as HTMLInputElement).value)"
           class="role-select"
@@ -21,7 +20,6 @@
       <div>
         <button
           class="btn-add btn"
-          data-testid="RoliUserPage-update-button"
           @click="update"
           v-if="state.hasAcess && state.selectRole"
         >
@@ -33,21 +31,16 @@
     <div class="cont-role-user" v-if="state.selectRole">
       <div
         class="cont-role-user__item"
-        data-testid="RoliUserPage-access-item"
         v-for="(item, inx) of state.selectRole.accesses"
         :key="inx"
       >
-        <h3
-          class="cont-role-user__item-title"
-          data-testid="RoliUserPage-access-item-title"
-        >
+        <h3 class="cont-role-user__item-title">
           {{ item?.title }}
         </h3>
         <div class="cont-role-user__item-block">
           <div class="cont-role-user__item-subblock">
             <p>Читать</p>
             <Checkbox
-              data-testid="RoliUserPage-checkbox-read"
               @click="setAccessField('read')"
               :defaultValue="item.read"
               @unmount="unmountUpdateAccess"
@@ -59,7 +52,6 @@
             <p>Изменять все</p>
 
             <Checkbox
-              data-testid="RoliUserPage-checkbox-changeEverything"
               @click="setAccessField('changeEverything')"
               :defaultValue="item.changeEverything"
               @unmount="unmountUpdateAccess"
@@ -105,7 +97,7 @@
       </div>
     </div>
 
-    <Loader v-if="state.loader" data-testid="RoliUserPage-loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

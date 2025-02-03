@@ -1,15 +1,14 @@
 <template>
-  <div class="button r button-3" data-testid="Checkbox-Button-Container">
+  <div class="button r button-3">
     <input
       type="checkbox"
       class="checkbox"
       @change="toChange"
       :checked="state.changes"
       :key="state.key"
-      data-testid="Checkbox-Input-Checkbox"
     />
-    <div class="knobs" data-testid="Checkbox-Knobs-Container"></div>
-    <div class="layer" data-testid="Checkbox-Layer-Container"></div>
+    <div class="knobs"></div>
+    <div class="layer"></div>
   </div>
 </template>
 

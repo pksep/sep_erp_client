@@ -1,108 +1,44 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalUncomplectKit-Container"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalUncomplectKit-LeftClose"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalUncomplectKit-RightContent"
-    >
-      <div :style="hiddens" data-testid="ModalUncomplectKit-Hiddens">
-        <div data-testid="ModalUncomplectKit-ContentWrapper">
-          <div
-            v-for="(item, inx) of state.assembles"
-            :key="inx"
-            class="block"
-            data-testid="ModalUncomplectKit-AssemblyBlock"
-          >
-            <h3 data-testid="ModalUncomplectKit-AssemblyTitle">
-              Набор для разкомплектовки № {{ inx + 1 }}
-            </h3>
-            <p data-testid="ModalUncomplectKit-AssemblyName">
+  <div class="right-menu-modal informat">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div>
+          <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
+            <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
+            <p>
               <strong>Наименование: </strong>
               <span npo-copy>{{ item?.cbed?.name }}</span>
             </p>
-            <p data-testid="ModalUncomplectKit-AssemblyDesignation">
+            <p>
               <strong>Обозначение: </strong>
               <span npo-copy>{{ item?.cbed?.designation }}</span>
             </p>
 
-            <h3 data-testid="ModalUncomplectKit-AssembledKitsTitle">
-              Скомплектованные наборы
-            </h3>
+            <h3>Скомплектованные наборы</h3>
 
-            <table data-testid="ModalUncomplectKit-AssemblyTable">
-              <thead data-testid="ModalUncomplectKit-AssemblyTableHead">
-                <tr data-testid="ModalUncomplectKit-AssemblyTableHeader">
-                  <td
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderNumber"
-                  >
-                    №
-                  </td>
-                  <td
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitNumber"
-                  >
-                    № Набора
-                  </td>
-                  <td
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitQuantity"
-                  >
-                    Кол-во в наборе
-                  </td>
-                  <td
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitTransferred"
-                  >
-                    Передано на сборку
-                  </td>
-                  <td
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderUncomplect"
-                  >
-                    Разкомплектовать
-                  </td>
+            <table>
+              <thead>
+                <tr>
+                  <td>№</td>
+                  <td>№ Набора</td>
+                  <td>Кол-во в наборе</td>
+                  <td>Передано на сборку</td>
+                  <td>Разкомплектовать</td>
                 </tr>
               </thead>
-              <tbody data-testid="ModalUncomplectKit-AssemblyTableBody">
-                <tr
-                  v-for="(kit, inxKit) of item.assembly_kits"
-                  :key="kit.id"
-                  data-testid="ModalUncomplectKit-AssemblyTableRow"
-                >
-                  <td
-                    class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitNumber"
-                  >
-                    {{ inxKit + 1 }}
-                  </td>
-                  <td
-                    class="cetner"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitOrder"
-                  >
+              <tbody>
+                <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">
+                  <td class="center">{{ inxKit + 1 }}</td>
+                  <td class="cetner">
                     {{
                       kit?.number_order ||
                       new Date(kit?.createdAt).toLocaleDateString('ru-RU')
                     }}
                   </td>
-                  <td
-                    class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitCollected"
-                  >
-                    {{ kit.kolvo_collected }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitSubmitted"
-                  >
-                    {{ kit.kolvo_submitted }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitInput"
-                  >
+                  <td class="center">{{ kit.kolvo_collected }}</td>
+                  <td class="center">{{ kit.kolvo_submitted }}</td>
+                  <td class="center">
                     <input
                       type="number"
                       :max="kit.kolvo_collected"
@@ -120,32 +56,24 @@
               </tbody>
             </table>
 
-            <p data-testid="ModalUncomplectKit-UncomplectInfo">
+            <p>
               Наборы не разкомплектуются если поле "Разкомплектовать" будут
               равняться нулю
             </p>
 
-            <div
-              class="btn-control"
-              v-if="state.hasAcess"
-              data-testid="ModalUncomplectKit-UncomplectButtonContainer"
-            >
-              <button
-                class="btn-small btn-add"
-                @click="startToWokring(inx)"
-                data-testid="ModalUncomplectKit-UncomplectButton"
-              >
+            <div class="btn-control" v-if="state.hasAcess">
+              <button class="btn-small btn-add" @click="startToWokring(inx)">
                 Разкомплектовать
               </button>
             </div>
-            <hr data-testid="ModalUncomplectKit-HorizontalRule" />
+            <hr />
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <Loader v-if="state.loader" data-testid="ModalUncomplectKit-Loader" />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 /**

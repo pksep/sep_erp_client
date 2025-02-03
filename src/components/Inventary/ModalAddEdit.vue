@@ -1,27 +1,14 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddEdit-Container">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddEdit-Destroy"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalAddEdit-Destroy-Right">
-      <div :style="hiddens" data-testid="ModalAddEdit-Destroy-hiddens">
-        <div
-          v-if="parametrs.inventary == 'TYPE'"
-          data-testid="ModalAddEdit-Destroy-Inventary"
-        >
-          <h3 data-testid="ModalAddEdit-Input-Headings">
-            {{ state.titleapp }} типа непроизв. техники и инвентаря
-          </h3>
-          <div class="block" data-testid="ModalAddEdit-Input-Block">
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div v-if="parametrs.inventary == 'TYPE'">
+          <h3>{{ state.titleapp }} типа непроизв. техники и инвентаря</h3>
+          <div class="block">
             <p class="p_modal_name">
               <span>Наименование: </span>
-              <input
-                type="text"
-                v-model.trim="state.inputs"
-                data-testid="ModalAddEdit-Input-Name"
-              />
+              <input type="text" v-model.trim="state.inputs" />
             </p>
           </div>
         </div>
@@ -44,7 +31,6 @@
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"
               @click="create"
-              data-testid="ModalAddEdit-Button-Save"
             >
               Сохранить
             </button>
@@ -52,7 +38,6 @@
               class="btn-status btn-black"
               v-if="parametrs.type == 'edit'"
               @click="update"
-              data-testid="ModalAddEdit-Button-Save"
             >
               Сохранить
             </button>
@@ -63,7 +48,6 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddEdit-Button-Cancel"
             >
               Отменить
             </button>

@@ -1,23 +1,19 @@
 <template>
-  <div class="operations" data-testid="OperationTable-Operations">
-    <h3 data-testid="OperationTable-Title">{{ props.title }}</h3>
-    <div class="block" data-testid="OperationTable-Block">
+  <div class="operations">
+    <h3>{{ props.title }}</h3>
+    <div class="block">
       <div
         v-for="item of state.operations"
         :key="item.tOperationId"
         @click="openModalOperation(item)"
         :class="{ 'type-operation': true, del: isNotSelectedUsers(item) }"
-        data-testid="OperationTable-OperationItem"
       >
-        <p data-testid="OperationTable-OperationName">
-          {{ item.full_name }} ({{ item.counts }})
-        </p>
-        <p data-testid="OperationTable-OperationDescription">
+        <p>{{ item.full_name }} ({{ item.counts }})</p>
+        <p>
           <span
             class="del-descriptions"
             v-if="isNotSelectedUsers(item)"
             style="background: #c02626ab"
-            data-testid="OperationTable-OperationDescriptionSpan"
           >
             !Исполнители не выбраны
           </span>
@@ -30,7 +26,6 @@
     :operation="state.selectOperation"
     :work-type="props.workType"
     :key="state.keyModalOperation"
-    data-testid="OperationTable-ModalOperation"
   />
 </template>
 

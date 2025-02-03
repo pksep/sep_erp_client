@@ -1,96 +1,49 @@
 <template>
   <div>
     <table>
-      <thead class="fixed_table" data-testid="EmploymentTable-TableHead">
-        <tr data-testid="EmploymentTable-TableHead-TitleRow">
-          <th rowspan="2" data-testid="EmploymentTable-TableHead-TabNumber">
-            Табельный номер
-          </th>
-          <th rowspan="2" data-testid="EmploymentTable-TableHead-FIO">ФИО</th>
+      <thead class="fixed_table">
+        <tr>
+          <th rowspan="2">Табельный номер</th>
+          <th rowspan="2">ФИО</th>
 
-          <th
-            colspan="3"
-            data-testid="EmploymentTable-TableHead-EmployeeOccupancy"
-          >
-            Занятость сотрудника на ПЗ
-          </th>
+          <th colspan="3">Занятость сотрудника на ПЗ</th>
 
-          <th
-            colspan="3"
-            data-testid="EmploymentTable-TableHead-CurrentOccupancy"
-          >
-            Занятость на данный момент
-          </th>
+          <th colspan="3">Занятость на данный момент</th>
 
-          <th rowspan="2" data-testid="EmploymentTable-TableHead-Operations">
-            Операции
-          </th>
-          <th rowspan="2" data-testid="EmploymentTable-TableHead-ViewOrders">
-            Смотреть ПЗ
-          </th>
+          <th rowspan="2">Операции</th>
+          <th rowspan="2">Смотреть ПЗ</th>
         </tr>
-        <tr data-testid="EmploymentTable-TableHead-HeadersRow">
-          <th data-testid="EmploymentTable-TableHead-PositionCount">
-            кол-во позиций
-          </th>
-          <th data-testid="EmploymentTable-TableHead-EntityCount">
-            кол-во Сущностей
-          </th>
-          <th data-testid="EmploymentTable-TableHead-Time">время мин/часы</th>
+        <tr>
+          <th>кол-во позиций</th>
+          <th>кол-во Сущностей</th>
+          <th>время мин/часы</th>
 
-          <th data-testid="EmploymentTable-TableHead-CurrentPositionCount">
-            кол-во позиций
-          </th>
-          <th data-testid="EmploymentTable-TableHead-CurrentEntityCount">
-            кол-во Сущностей
-          </th>
-          <th data-testid="EmploymentTable-TableHead-CurrentTime">
-            воемя мин/часы
-          </th>
+          <th>кол-во позиций</th>
+          <th>кол-во Сущностей</th>
+          <th>воемя мин/часы</th>
         </tr>
       </thead>
-      <tbody data-testid="EmploymentTable-TableBody">
+      <tbody>
         <tr
           v-for="item of props.items"
           :key="item.userId"
           class="td-row"
           @click="openOnlineTablo(item.userId)"
-          data-testid="EmploymentTable-TableRow"
         >
-          <td class="center" data-testid="EmploymentTable-TableCell-TabNumber">
-            {{ item.tabel }}
-          </td>
-          <td class="center" data-testid="EmploymentTable-TableCell-FIO">
-            {{ item.login }}
-          </td>
-          <td class="center" data-testid="EmploymentTable-TableCell-Operation">
-            {{ item.operation }}
-          </td>
-          <td
-            class="center"
-            data-testid="EmploymentTable-TableCell-PositionCount"
-          >
-            {{ item.positions.length }}
-          </td>
-          <td
-            class="center"
-            data-testid="EmploymentTable-TableCell-ExecutionTime"
-          >
-            {{ commonExecutionTime(item) }}
-          </td>
+          <td class="center">{{ item.tabel }}</td>
+          <td class="center">{{ item.login }}</td>
+          <td class="center">{{ item.operation }}</td>
+          <td class="center">{{ item.positions.length }}</td>
+          <td class="center">{{ commonExecutionTime(item) }}</td>
         </tr>
       </tbody>
-      <tfoot data-testid="EmploymentTable-TableFooter">
-        <tr data-testid="EmploymentTable-TableFooter-TotalRow">
-          <td colspan="2" data-testid="EmploymentTable-TableFooter-TotalLabel">
-            ОБЩЕЕ КОЛ-ВО:
-          </td>
-          <td data-testid="EmploymentTable-TableFooter-TotalCount">кол-во</td>
+      <tfoot>
+        <tr>
+          <td colspan="2">ОБЩЕЕ КОЛ-ВО:</td>
+          <td>кол-во</td>
           <td></td>
           <td></td>
-          <td data-testid="EmploymentTable-TableFooter-TotalTime">
-            кол-во время
-          </td>
+          <td>кол-во время</td>
           <td></td>
           <td></td>
           <td></td>

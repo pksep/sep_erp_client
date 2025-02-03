@@ -1,55 +1,37 @@
 <template>
   <div class="main">
     <div class="left">
-      <h3 data-testid="ConsumptionSclad-Title-WarehouseExpenditure">
-        Расход со склада
-      </h3>
+      <h3>Расход со склада</h3>
       <div>
-        <HeadFilter
-          @unmount="unountFilter"
-          data-testid="ConsumptionSclad-HeadFilter-Main"
-        />
+        <HeadFilter @unmount="unountFilter" />
       </div>
+
       <div>
-        <div
-          class="scroll-table"
-          data-testid="ConsumptionSclad-Div-ScrollTable"
-        >
-          <table data-testid="ConsumptionSclad-Table-Main">
-            <tbody
-              class="fixed_table_10"
-              data-testid="ConsumptionSclad-Tbody-Headers"
-            >
-              <tr data-testid="ConsumptionSclad-Tr-Waybills">
-                <th colspan="3" data-testid="ConsumptionSclad-Th-Waybills">
-                  Накладные
-                </th>
-                <th colspan="6" data-testid="ConsumptionSclad-Th-OrderInfo">
-                  Информация о заказе
-                </th>
+        <div class="scroll-table">
+          <table>
+            <tbody class="fixed_table_10">
+              <tr>
+                <th colspan="3">Накладные</th>
+                <th colspan="6">Информация о заказе</th>
               </tr>
-              <tr data-testid="ConsumptionSclad-Tr-ColumnHeaders">
-                <th data-testid="ConsumptionSclad-Th-Number">№</th>
-                <th data-testid="ConsumptionSclad-Th-Date">Дата</th>
-                <th data-testid="ConsumptionSclad-Th-Basis">Основание</th>
-                <th data-testid="ConsumptionSclad-Th-OrderNumber">№ Заказа</th>
-                <th data-testid="ConsumptionSclad-Th-Kitting">Комплектация</th>
-                <th data-testid="ConsumptionSclad-Th-EntityType">
-                  Тип Сущности
-                </th>
-                <th data-testid="ConsumptionSclad-Th-Name">Наименование</th>
-                <th data-testid="ConsumptionSclad-Th-Quantity">Кол-во</th>
-                <th data-testid="ConsumptionSclad-Th-Customer">Заказчик</th>
+              <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>Основание</th>
+
+                <th>№ Заказа</th>
+                <th>Комплектация</th>
+                <th>Тип Сущности</th>
+                <th>Наименование</th>
+                <th>Кол-во</th>
+                <th>Заказчик</th>
               </tr>
-              <tr data-testid="ConsumptionSclad-Tr-Search">
-                <td colspan="1" data-testid="ConsumptionSclad-Td-Search">
-                  Поиск:
-                </td>
-                <td colspan="8" data-testid="ConsumptionSclad-Td-SearchField">
+              <tr>
+                <td colspan="1">Поиск:</td>
+                <td colspan="8">
                   <Search
                     :placeholder="'Поиск по Обозначению и Наименованию'"
                     @unmount="keySearch"
-                    data-testid="ConsumptionSclad-Search-Main"
                   />
                 </td>
               </tr>
@@ -57,7 +39,6 @@
             <tbody
               v-for="(item, idx) of expenditureStore.getExpenditures"
               :key="item.id"
-              data-testid="ConsumptionSclad-Tbody-DataRow"
             >
               <tr
                 class="td-row"
@@ -65,31 +46,18 @@
                   e =>
                     selectBases(item, (e.target as HTMLElement).parentElement)
                 "
-                data-testid="ConsumptionSclad-Tr-MainRow"
               >
-                <td
-                  :rowspan="item.positions.length + 1 || 1"
-                  class="center"
-                  data-testid="ConsumptionSclad-Td-Number"
-                >
+                <td :rowspan="item.positions.length + 1 || 1" class="center">
                   {{ idx + 1 }}
                 </td>
-                <td
-                  :rowspan="item.positions.length + 1 || 1"
-                  class="center"
-                  data-testid="ConsumptionSclad-Td-Date"
-                >
+                <td :rowspan="item.positions.length + 1 || 1" class="center">
                   {{
                     new Date(item.createdAt)
                       .toLocaleString('ru-RU')
                       .split(',')[0]
                   }}
                 </td>
-                <td
-                  :rowspan="item.positions.length + 1 || 1"
-                  class="center"
-                  data-testid="ConsumptionSclad-Td-Basis"
-                >
+                <td :rowspan="item.positions.length + 1 || 1" class="center">
                   {{ item?.basis }}
                 </td>
               </tr>
@@ -98,46 +66,26 @@
                 :key="position.id"
                 class="td-row"
                 @click="openPositioin(item, position)"
-                data-testid="ConsumptionSclad-Tr-Position"
               >
-                <td
-                  class="center"
-                  data-testid="ConsumptionSclad-Td-OrderNumber"
-                >
-                  {{ position.number_order || '-' }}
-                </td>
-                <td class="center" data-testid="ConsumptionSclad-Td-Kitting">
+                <td class="center">{{ position.number_order || '-' }}</td>
+                <td class="center">
                   <img
                     src="@/assets/img/link.jpg"
                     @click.stop="openComplect(position)"
                     class="link_img"
-                    alt="Show"
-                    data-testid="ConsumptionSclad-Img-Kitting"
+                    atl="Показать"
                   />
                 </td>
-                <td class="center" data-testid="ConsumptionSclad-Td-EntityType">
-                  {{ renderEntityType(position.type) }}
-                </td>
-                <td class="center" data-testid="ConsumptionSclad-Td-Name">
-                  {{ position?.name || '-' }}
-                </td>
-                <td class="center" data-testid="ConsumptionSclad-Td-Quantity">
-                  {{ position.kol }}
-                </td>
-                <td class="center" data-testid="ConsumptionSclad-Td-Customer">
-                  {{ position.buyer || 'Склад' }}
-                </td>
+                <td class="center">{{ renderEntityType(position.type) }}</td>
+                <td class="center">{{ position?.name || '-' }}</td>
+                <td class="center">{{ position.kol }}</td>
+                <td class="center">{{ position.buyer || 'Склад' }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div
-          class="btn-control"
-          data-testid="ConsumptionSclad-Div-ButtonControl"
-        >
-          <button class="btn-small" data-testid="ConsumptionSclad-Button-Print">
-            Печать
-          </button>
+        <div class="btn-control">
+          <button class="btn-small">Печать</button>
         </div>
       </div>
     </div>
@@ -148,29 +96,25 @@
     :parent-id="state.selectPosition?.id"
     :parent-type="state.selectPosition?.type"
     :parent-quantity="state.selectPosition?.kol"
-    data-testid="ConsumptionSclad-Modal-ExpendituresComplect"
   />
   <ModalShComlitUpdate
     v-if="state.selectedShComplit"
     :key="state.shComplitKey"
     :complit="state.selectedShComplit"
     @unmount="unmountBasesModal"
-    data-testid="ConsumptionSclad-Modal-ShComlitUpdate"
   />
   <ModalShipments
     v-if="state.keyModalShipments && state.selectSh.id"
     :key="state.keyModalShipments"
     :id_shipments="state.selectSh.id"
-    data-testid="ConsumptionSclad-Modal-Shipments"
   />
   <ModalUpComing
     :key="state.waybillKey"
     v-if="state.selectedWaybill"
     :waybill_id="state.selectedWaybill.id"
     @unmount="unmountBasesModal"
-    data-testid="ConsumptionSclad-Modal-Upcoming"
   />
-  <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';

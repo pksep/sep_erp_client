@@ -1,8 +1,6 @@
 <template>
   <div>
-    <h3
-      data-testid="CuttingCircle-Title-ProductionKittingPreliminaryOperationProfileCutting"
-    >
+    <h3>
       Комплектация производства - Заготовительная операция - Резка круга /
       профиля
     </h3>
@@ -10,33 +8,23 @@
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
       :name_operaiton="state.name_operation"
-      data-testid="CuttingCircle-TableOperationBody-Main"
     />
-    <div
-      v-if="!state.type_operation_id"
-      style="margin-top: 20px"
-      data-testid="CuttingCircle-Div-NoOperationsFound"
-    >
+
+    <div v-if="!state.type_operation_id" style="margin-top: 20px">
       Операций не найдено
     </div>
-    <div class="btn-control" data-testid="CuttingCircle-Div-ButtonControl">
-      <button
-        class="btn-small"
-        data-testid="CuttingCircle-Button-PrintAssignment"
-      >
-        Печать задания
-      </button>
-      <button
-        class="btn-small btn-add"
-        v-if="state.hasAcess"
-        data-testid="CuttingCircle-Button-CreateWaybill"
-      >
+
+    <div class="btn-control">
+      <button class="btn-small">Печать задания</button>
+      <button class="btn-small btn-add" v-if="state.hasAcess">
         Создать накладную на передачу заготовок на металлообработку
       </button>
     </div>
-    <Loader v-if="state.loader" data-testid="CuttingCircle-Loader-Main" />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
+
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -49,6 +37,7 @@ const state = reactive({
   name_operation: '',
   type_operation_id: null,
   showTableOperation: false,
+
   loader: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess(

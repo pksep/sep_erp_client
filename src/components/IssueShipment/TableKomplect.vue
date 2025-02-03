@@ -1,89 +1,42 @@
 <template>
   <div class="table-scroll">
-    <table id="tableshipments" data-testid="TableKomplect-table">
+    <table id="tableshipments">
       <thead>
         <tr :class="props.fixed_table">
-          <th
-            v-if="props.cheked_show"
-            id="check"
-            data-testid="TableKomplect-header-check"
-          >
+          <th v-if="props.cheked_show" id="check">
             <unicon name="check" fill="royalblue" />
           </th>
-          <th
-            v-if="props.remove_show"
-            id="check"
-            data-testid="TableKomplect-header-remove"
-          >
+          <th v-if="props.remove_show" id="check">
             <unicon name="glass-tea" fill="#ee0942d0" width="20" />
           </th>
-          <th data-testid="TableKomplect-header-number">№</th>
-          <th data-testid="TableKomplect-header-order">Заказ</th>
-          <th class="fix_size" data-testid="TableKomplect-header-article">
-            Артикул изделия
-          </th>
-          <th class="fix_size" data-testid="TableKomplect-header-name">
-            Наименование изделия
-          </th>
-          <th
-            class="fix_size"
-            id="complect"
-            data-testid="TableKomplect-header-complect"
-          >
+          <th>№</th>
+          <th>Заказ</th>
+          <th class="fix_size">Артикул изделия</th>
+          <th class="fix_size">Наименование изделия</th>
+          <th class="fix_size" id="complect">
             Комплектация/особенности заказа
           </th>
-          <th data-testid="TableKomplect-header-quantity">Кол-во, шт.</th>
-          <th data-testid="TableKomplect-header-days">Кол-во, дней</th>
-          <th data-testid="TableKomplect-header-days-left">Осталось дней</th>
-          <th class="fix_size" data-testid="TableKomplect-header-base">
-            Основание
-          </th>
-          <th class="fix_size" data-testid="TableKomplect-header-buyer">
-            Покупатель
-          </th>
-          <th
-            class="fix_size"
-            data-testid="TableKomplect-header-completion-level"
-          >
-            Ур. комплектации
-          </th>
-          <th
-            class="fix_size"
-            data-testid="TableKomplect-header-readiness-percentage"
-          >
-            Готовность к отгрузке в %
-          </th>
-          <th data-testid="TableKomplect-header-status">Статус</th>
-          <th data-testid="TableKomplect-header-urgency-date">
-            Дата по срочности
-          </th>
-          <th data-testid="TableKomplect-header-planned-shipment-date">
-            Дата план. отгрузки
-          </th>
-          <th data-testid="TableKomplect-header-actual-shipment-date">
-            Дата Факт. отгрузки
-          </th>
-          <th data-testid="TableKomplect-header-hours-required">
-            Н/Ч требуется
-          </th>
-          <th data-testid="TableKomplect-header-hours-completed">
-            Н/Ч выполнено
-          </th>
-          <th data-testid="TableKomplect-header-hours-left">Н/Ч осталось</th>
-          <th
-            class="fix_size"
-            id="description"
-            data-testid="TableKomplect-header-note"
-          >
-            Примечание
-          </th>
+          <th>Кол-во, шт.</th>
+          <th>Кол-во, дней</th>
+          <th>Осталось дней</th>
+          <th class="fix_size">Основание</th>
+          <th class="fix_size">Покупатель</th>
+          <th class="fix_size">Ур. комплектации</th>
+          <th class="fix_size">Готовность к отгрузке в %</th>
+          <th>Статус</th>
+          <th>Дата по срочности</th>
+          <th>Дата план. отгрузки</th>
+          <th>Дата Факт. отгрузки</th>
+          <th>Н/Ч требуется</th>
+          <th>Н/Ч выполнено</th>
+          <th>Н/Ч осталось</th>
+          <th class="fix_size" id="description">Примечание</th>
         </tr>
         <tr v-if="props.is_search">
           <th colspan="4">
             <Search
               :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
-              data-testid="TableKomplect-search"
             />
           </th>
           <th colspan="15"></th>
@@ -101,13 +54,8 @@
               setShipments(shipments, (e.target as HTMLElement).parentElement)
           "
           @dblclick="openShipmentsModal(shipments)"
-          data-testid="TableKomplect-row"
         >
-          <td
-            v-if="props.cheked_show"
-            id="check"
-            data-testid="TableKomplect-cell-check"
-          >
+          <td v-if="props.cheked_show" id="check">
             <div
               class="center_block checkbox_parent"
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -118,11 +66,7 @@
               ></p>
             </div>
           </td>
-          <td
-            v-if="props.remove_show"
-            id="check"
-            data-testid="TableKomplect-cell-remove"
-          >
+          <td v-if="props.remove_show" id="check">
             <div
               class="center_block checkbox_parent"
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -133,15 +77,12 @@
               ></p>
             </div>
           </td>
-          <td class="center" data-testid="TableKomplect-cell-number">
+          <td class="center">
             {{ returnOffsetInx(inx) }}
           </td>
-          <td data-testid="TableKomplect-cell-order">
-            {{ shipmentsNullOneHandle(shipments.number_order) }}
-          </td>
-
+          <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
           <!-- Заказ -->
-          <td data-testid="TableKomplect-Cell-Article">
+          <td>
             {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
           </td>
           <!-- Артикул Изделия -->

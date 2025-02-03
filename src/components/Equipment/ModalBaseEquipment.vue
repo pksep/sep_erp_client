@@ -1,33 +1,21 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalBaseEquipment-right-menu-modal"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalBaseEquipment-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalBaseEquipment-destroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalBaseEquipment-hiddens">
-        <h3 data-testid="ModalBaseEquipment-title">Добавление Оборудования</h3>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Добавление Оборудования</h3>
         <div class="body_table_instr">
           <DynamicComponentTable
             :title="'Тип'"
             :items="state.allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
-            data-testid="ModalBaseEquipment-dynamicComponentTable-type"
           />
           <DynamicComponentTable
             :title="'Подтип'"
             :items="state.allEquipmentSubtype"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
-            data-testid="ModalBaseEquipment-dynamicComponentTable-subtype"
           />
           <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
@@ -35,7 +23,6 @@
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"
-            data-testid="ModalBaseEquipment-dynamicComponentTable-name"
           />
         </div>
         <div class="btn-control body_table_instr" v-if="state.hasAcess">
@@ -43,7 +30,6 @@
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addEquipmentToList"
-            data-testid="ModalBaseEquipment-button-select"
           >
             Выбрать
           </button>
@@ -51,35 +37,22 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneEquipment"
-            data-testid="ModalBaseEquipment-button-select-one"
           >
             Выбрать
           </button>
         </div>
         <div v-if="state.equipmentList?.length">
-          <table data-testid="ModalBaseEquipment-table">
+          <table>
             <thead>
               <tr>
-                <th data-testid="ModalBaseEquipment-table-header-selected">
-                  Выбранное
-                </th>
-                <th data-testid="ModalBaseEquipment-table-header-action">
-                  Действие
-                </th>
+                <th>Выбранное</th>
+                <th>Действие</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="eq of state.equipmentList" :key="eq">
-                <td data-testid="ModalBaseEquipment-table-cell-name">
-                  {{ eq.name }}
-                </td>
-                <td
-                  class="delete_span"
-                  @click="delEQ(eq.id)"
-                  data-testid="ModalBaseEquipment-table-cell-delete"
-                >
-                  удалить
-                </td>
+                <td>{{ eq.name }}</td>
+                <td class="delete_span" @click="delEQ(eq.id)">удалить</td>
               </tr>
             </tbody>
           </table>
@@ -93,7 +66,6 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalBaseEquipment-button-cancel"
             >
               Отменить
             </button>
@@ -101,7 +73,6 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addEquipment"
-              data-testid="ModalBaseEquipment-button-add-selected"
             >
               Добавить выбранное
             </button>
@@ -113,9 +84,8 @@
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
       :key="state.keyModalInformation"
-      data-testid="ModalBaseEquipment-modalInformation"
     />
-    <Loader v-if="state.loader" data-testid="ModalBaseEquipment-loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

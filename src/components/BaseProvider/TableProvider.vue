@@ -1,9 +1,5 @@
 <template>
-  <div
-    class="scroll-table"
-    @scroll="callPagination"
-    data-testid="TableProvider-ScrollTable-Container"
-  >
+  <div class="scroll-table" @scroll="callPagination">
     <QuickFilter
       v-if="props.attention"
       @attention="
@@ -18,28 +14,16 @@
       "
       @my_object="emit('sortToMyObject')"
       :hide_filter_responsibil="props.hide_filter_responsibil"
-      data-testid="TableProvider-QuickFilter-Component"
     />
 
-    <table
-      class="provider_table"
-      data-testid="TableProvider-ProviderTable-Component"
-    >
-      <thead data-testid="TableProvider-Thead-Component">
-        <tr data-testid="TableProvider-TheadFirstRow-Component">
-          <th data-testid="TableProvider-TheadFirstColumn-Component">ИНН</th>
-          <th
-            style="width: 440px"
-            data-testid="TableProvider-TheadSecondColumn-Component"
-          >
-            Наименование поставщика
-          </th>
+    <table class="provider_table">
+      <thead>
+        <tr>
+          <th>ИНН</th>
+          <th style="width: 440px">Наименование поставщика</th>
         </tr>
-        <tr data-testid="TableProvider-TheadSecondRow-Component">
-          <td
-            colspan="2"
-            data-testid="TableProvider-TheadSearchInput-Component"
-          >
+        <tr>
+          <td colspan="2">
             <Search
               :placeholder="`Поиск по наименованиям и ИНН`"
               @unmount="keySearch"
@@ -47,7 +31,7 @@
           </td>
         </tr>
       </thead>
-      <tbody data-testid="TableProvider-Tbody-Component">
+      <tbody>
         <tr
           v-for="provider in state.allProvider"
           :key="provider"
@@ -55,23 +39,20 @@
           @click="
             e => setProvider(provider, (e.target as HTMLElement).parentElement)
           "
-          data-testid="TableProvider-TbodyRow-Component"
         >
-          <td data-testid="TableProvider-TbodyFirstColumn-Component">
-            {{ provider.inn }}
-          </td>
-          <td data-testid="TableProvider-TbodySecondColumn-Component">
+          <td>{{ provider.inn }}</td>
+          <td>
             {{ provider.name
             }}<span class="exclamation_item" v-if="provider.attention">!</span>
           </td>
         </tr>
-        <tr data-testid="TableProvider-TbodyLoadingRow-Component">
+        <tr>
           <td>...</td>
           <td>...</td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="TableProvider-Loader-Component" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

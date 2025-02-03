@@ -1,45 +1,29 @@
 <template>
-  <div
-    class="main"
-    v-if="state.messages?.length"
-    data-testid="UserActionNotifications-Cover-Container"
-  >
+  <div class="main" v-if="state.messages?.length">
     <div v-for="(item, inx) of state.messages" :key="inx">
-      <div
-        class="message-folder-block"
-        data-testid="UserActionNotifications-Block-MessageFolder"
-      >
-        <div class="header" data-testid="UserActionNotifications-Block-Header">
-          <div class="data" data-testid="UserActionNotifications-Block-Data">
+      <div class="message-folder-block">
+        <div class="header">
+          <div class="data">
             <small>
               {{ new Date().toLocaleString('ru-RU') }}
             </small>
           </div>
-          <div class="tools" data-testid="UserActionNotifications-Block-Tools">
-            <span
-              @click="destroyInformFolder(item.id)"
-              data-testid="UserActionNotifications-Button-Close"
-            >
+          <div class="tools">
+            <span @click="destroyInformFolder(item.id)">
               <unicon name="times" fill="black" width="18px" />
             </span>
-            <span
-              @click="reloadPage()"
-              style="margin-right: 10px"
-              data-testid="UserActionNotifications-Button-Reload"
-            >
+            <span @click="reloadPage()" style="margin-right: 10px">
               <unicon name="sync" fill="green" width="18px" />
             </span>
           </div>
         </div>
 
-        <div class="body" data-testid="UserActionNotifications-Block-Body">
-          <p class="tooltip" data-testid="UserActionNotifications-Text-Message">
+        <div class="body">
+          <p class="tooltip">
             {{ item.message }}
             <span class="tooltiptext">{{ item.message }}</span>
           </p>
-          <small data-testid="UserActionNotifications-Text-Initiator"
-            >Инициатор: {{ item?.login }}</small
-          >
+          <small>Инициатор: {{ item?.login }}</small>
         </div>
       </div>
     </div>

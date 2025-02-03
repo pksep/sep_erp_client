@@ -1,75 +1,35 @@
 <template>
   <div>
-    <div class="type-issue" data-testid="FileWindow-type-issue-1">
-      <span
-        @click="e => getType('all', e.target)"
-        ref="allFilesLink"
-        data-testid="FileWindow-typeIssue-All"
-      >
-        Все
+    <div class="type-issue">
+      <span @click="e => getType('all', e.target)" ref="allFilesLink"
+        >Все
       </span>
-      <span
-        @click="e => getType('ban', e.target)"
-        data-testid="FileWindow-typeIssue-ban"
-        >Архив</span
-      >
-      <span
-        @click="e => getType('DXF', e.target)"
-        data-testid="FileWindow-typeIssue-DXF"
-        >DXF</span
-      >
-      <span
-        @click="e => getType('noTies', e.target)"
-        data-testid="FileWindow-typeIssue-noTies"
-        >Без связи</span
-      >
-      <span
-        @click="e => getType('nonType', e.target)"
-        data-testid="FileWindow-typeIssue-nonType"
-        >Без типа</span
-      >
+      <span @click="e => getType('ban', e.target)">Архив</span>
+      <span @click="e => getType('DXF', e.target)">DXF</span>
+      <span @click="e => getType('noTies', e.target)">Без связи</span>
+      <span @click="e => getType('nonType', e.target)">Без типа</span>
     </div>
-    <div class="type-issue" data-testid="FileWindow-type-issue-2">
-      <span
-        @click="e => getType('МД', e.target)"
-        data-testid="FileWindow-typeIssue-Media"
-        >Медиа (тип МД)</span
+    <div class="type-issue">
+      <span @click="e => getType('МД', e.target)">Медиа (тип МД)</span>
+      <span @click="e => getType('КД', e.target)"
+        >Конструкторская документация (тип КД)</span
       >
-      <span
-        @click="e => getType('КД', e.target)"
-        data-testid="FileWindow-typeIssue-Construct"
+      <span @click="e => getType('ЧЖ', e.target)">Чертежи (тип ЧЖ)</span>
+      <span @click="e => getType('СД', e.target)"
+        >Сопутствующие документы (тип СД)</span
       >
-        Конструкторская документация (тип КД)
-      </span>
-      <span
-        @click="e => getType('ЧЖ', e.target)"
-        data-testid="FileWindow-typeIssue-Drawings"
-        >Чертежи (тип ЧЖ)</span
-      >
-      <span
-        @click="e => getType('СД', e.target)"
-        data-testid="FileWindow-typeIssue-OtherDocs"
-      >
-        Сопутствующие документы (тип СД)
-      </span>
     </div>
 
-    <div
-      class="scroll-table"
-      ref="scrollRef"
-      style="height: 600px"
-      data-testid="FileWindow-scroll-table"
-    >
+    <div class="scroll-table" ref="scrollRef" style="height: 600px">
       <Tables
         :documents="state.filesByParams"
         search_data=""
         @pushFile="getFilesToClick"
         @dbPushFile="dbPushFile"
         @keySearch="keySearch"
-        data-testid="FileWindow-Tables"
       />
     </div>
-    <Loader v-if="state.loader" data-testid="FileWindow-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

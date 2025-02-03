@@ -1,7 +1,5 @@
 <template>
-  <h3 data-testid="BaseTools-Title-BaseInstrument">
-    База инструмента и оснастки
-  </h3>
+  <h3>База инструмента и оснастки</h3>
 
   <div class="main_content">
     <div class="body_table">
@@ -15,47 +13,25 @@
         <button
           class="btn-small btn-add"
           @click="$router.push({ path: '/instrument/add/create/' })"
-          data-testid="BaseTools-Button-Create"
         >
           Создать
         </button>
-        <button
-          class="btn-small btn-add"
-          @click="addCopy"
-          data-testid="BaseTools-Button-CreateCopy"
-        >
+        <button class="btn-small btn-add" @click="addCopy">
           Создать копированием
         </button>
-        <button
-          class="btn-small"
-          @click="edit"
-          data-testid="BaseTools-Checkbox-Attention"
-        >
-          Редактировать
-        </button>
+        <button class="btn-small" @click="edit">Редактировать</button>
       </div>
       <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
-        <button
-          class="btn-small"
-          @click="banned"
-          data-testid="BaseTools-Button-Archive"
-        >
-          В архив
-        </button>
+        <button class="btn-small" @click="banned">В архив</button>
       </div>
     </div>
 
     <div class="right_info_block" v-if="state.getOneNameInstrument?.name">
       <div class="block">
-        <h3 data-testid="BaseTools-Title-ShortInfo">
-          Краткая Информация о инструменте или оснастки
-        </h3>
+        <h3>Краткая Информация о инструменте или оснастки</h3>
         <p>
-          <span class="title_span" data-testid="BaseTools-Span-Name"
-            >Наименование: </span
-          ><span npo-copy data-testid="BaseTools-Span-NameValue">{{
-            state.getOneNameInstrument.name
-          }}</span>
+          <span class="title_span">Наименование: </span
+          ><span npo-copy>{{ state.getOneNameInstrument.name }}</span>
         </p>
         <MediaSlider
           v-if="state.getOneNameInstrument.documents.length"
@@ -70,12 +46,11 @@
             cols="30"
             rows="10"
             :value="state.getOneNameInstrument.description"
-            data-testid="BaseTools-Textarea-Description"
           >
           </textarea>
         </div>
         <div v-if="state.getOneNameInstrument.documents.length">
-          <h3 data-testid="BaseTools-Title-Documents">Документы</h3>
+          <h3>Документы</h3>
           <table style="width: 100%">
             <thead>
               <tr>
@@ -88,20 +63,13 @@
                 v-for="doc in state.getOneNameInstrument.documents"
                 :key="doc"
                 @click="setDocs(doc)"
-                data-testid="BaseTools-TableRow-Document"
               >
                 <td>{{ doc.name }}</td>
               </tr>
             </tbody>
           </table>
           <div class="btn-control">
-            <button
-              class="btn-small"
-              @click="openDock"
-              data-testid="BaseTools-Button-Open"
-            >
-              Открыть
-            </button>
+            <button class="btn-small" @click="openDock">Открыть</button>
           </div>
           <ModalOpenFile
             :parametrs="state.itemFiles"
@@ -109,11 +77,7 @@
             :key="state.keyWhenModalGenerateFileOpen"
           />
         </div>
-        <h3
-          @click="providershow"
-          style="cursor: pointer"
-          data-testid="BaseTools-Title-Providers"
-        >
+        <h3 @click="providershow" style="cursor: pointer">
           Поставщики {{ state.getOneNameInstrument.providers.length }}
         </h3>
         <ModalProvider
@@ -123,7 +87,7 @@
         />
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="BaseTools-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

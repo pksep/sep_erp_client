@@ -1,26 +1,17 @@
 <template>
   <div>
-    <h3 data-testid="ResultWork-Title-Results">Результаты работы</h3>
+    <h3>Результаты работы</h3>
     <div class="type-issue">
-      <div class="filter-resp" data-testid="ResultWork-Filter-Resp">
-        <strong
-          style="margin-left: 20px"
-          data-testid="ResultWork-Filter-Resp-Label"
-          >Фильтрация по сотрудникам:</strong
-        >
+      <div class="filter-resp">
+        <strong style="margin-left: 20px">Фильтрация по сотрудникам:</strong>
         <img
           src="@/assets/img/link.jpg"
           @click="selectUser"
           class="link_img"
           atl="Показать"
-          data-testid="ResultWork-Filter-Resp-Image"
         />
       </div>
-      <button
-        v-if="state.responsibleUserId"
-        @click="clearResponsibleUser"
-        data-testid="ResultWork-Filter-Resp-Button"
-      >
+      <button v-if="state.responsibleUserId" @click="clearResponsibleUser">
         Сбросить фильтр
       </button>
     </div>
@@ -28,16 +19,14 @@
     <TableResultWorkers
       v-if="!state.loader"
       :responsible-user-id="state.responsibleUserId"
-      data-testid="ResultWork-TableResultWorkers"
     />
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
-      data-testid="ResultWork-ModalUsersList"
     />
-    <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 

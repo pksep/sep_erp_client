@@ -1,25 +1,25 @@
 <template>
-  <div class="tooltiptext" data-testid="CbedTooltip-TooltiptextContainer">
-    <table data-testid="CbedTooltip-table">
-      <thead data-testid="CbedTooltip-thead">
-        <tr data-testid="CbedTooltip-thead-tr">
-          <th data-testid="CbedTooltip-thead-tr-th-name">Наименование</th>
-          <th data-testid="CbedTooltip-thead-tr-th-designation">Обозначение</th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Наименование</th>
+          <th>Обозначение</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="CbedTooltip-tbody">
-        <tr class="td-row" data-testid="CbedTooltip-tbody-tr">
-          <td data-testid="CbedTooltip-tbody-tr-td-name">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>
             {{ state.entity.name }}
           </td>
-          <td data-testid="CbedTooltip-tbody-tr-td-designation">
+          <td>
             {{ state.entity.designation || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="CbedTooltip-loader-component" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

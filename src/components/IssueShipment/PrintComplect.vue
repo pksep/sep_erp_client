@@ -1,123 +1,80 @@
 <template>
-  <div
-    id="tablebody2"
-    v-if="props.shipments"
-    data-testid="PrintComplect-tablebody2"
-  >
-    <div
-      class="block"
-      v-if="state.getOneShipments"
-      data-testid="PrintComplect-block"
-    >
+  <div id="tablebody2" v-if="props.shipments">
+    <div class="block" v-if="state.getOneShipments">
       <p class="p_flex">
-        <span data-testid="PrintComplect-date-order-label">Дата заказа:</span>
+        <span>Дата заказа:</span>
         <DatePicterCustom
           :dateStart="dateToFormat(state.getOneShipments?.date_order)"
-          data-testid="PrintComplect-date-order-picker"
         />
-        <span data-testid="PrintComplect-selected-product-label"
-          >Выбранное изделие:
-        </span>
+        <span>Выбранное изделие: </span>
         <span
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
           npo-copy
           @click="openIzd(state.select_product)"
-          data-testid="PrintComplect-selected-product-name"
           >{{ sliceName(state.select_product.name, 32) }}</span
         >
-        <label
-          for="is_not_product"
-          data-testid="PrintComplect-order-without-product-label"
-          >Заказ без изделия:</label
-        >
+        <label for="is_not_product">Заказ без изделия:</label>
         <input
           id="is_not_product"
           type="checkbox"
           v-model="state.is_not_product"
           disabled
-          data-testid="PrintComplect-order-without-product-checkbox"
         />
-        <span data-testid="PrintComplect-quantity">{{
-          state.getOneShipments?.kol
-        }}</span>
+        <span>Количество: {{ state.getOneShipments?.kol }}</span>
       </p>
       <p class="p_flex">
-        <span data-testid="PrintComplect-planned-shipping-date-label"
-          >Дата план. отгрузки:</span
-        >
+        <span>Дата план. отгрузки:</span>
         <DatePicterCustom
           :key="state.getOneShipments?.date_shipments"
           :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
-          data-testid="PrintComplect-planned-shipping-date-picker"
         />
-        <label for="bran" data-testid="PrintComplect-reservation-label"
-          >Бронь:</label
-        >
+        <label for="bran">Бронь:</label>
         <input
           id="bran"
           type="checkbox"
           v-model="state.getOneShipments.bron"
           disabled
-          data-testid="PrintComplect-reservation-checkbox"
         />
-        <label
-          for="file_folder"
-          class="hover"
-          data-testid="PrintComplect-basis-label"
-          >Основание:</label
-        >
+        <label for="file_folder" class="hover">Основание:</label>
         <input
           id="file_folder"
           type="file"
           hidden
           @change="e => addDock(e.target, true)"
           disabled
-          data-testid="PrintComplect-basis-file-input"
         />
-        <span
-          class="active"
-          style="margin-left: 20px; margin-right: 20px"
-          data-testid="PrintComplect-basis-value"
-          >{{ state.getOneShipments?.base }}</span
-        >
+        <span class="active" style="margin-left: 20px; margin-right: 20px">{{
+          state.getOneShipments?.base
+        }}</span>
 
-        <span class="hover" data-testid="PrintComplect-buyer-id">
-          Покупатель: {{ state.getOneShipments?.buyerId }}
+        <span class="hover"
+          >Покупатель: {{ state.getOneShipments?.buyerId }}
         </span>
-        <span
-          npo-copy
-          v-if="state.getOneShipments?.buyer?.name"
-          data-testid="PrintComplect-buyer-name"
-          >{{ state.getOneShipments?.buyer?.name }}</span
-        >
-        <span class="tooltip" v-else data-testid="PrintComplect-buyer-select">
+        <span npo-copy v-if="state.getOneShipments?.buyer?.name">{{
+          state.getOneShipments?.buyer?.name
+        }}</span>
+        <span class="tooltip" v-else>
           <select
             class="select-small buyer_select"
             v-model="state.getOneShipments.buyerId"
             disabled
-            data-testid="PrintComplect-buyer-select-dropdown"
           >
             <option
               v-for="buyer in state.allBuyer"
               :key="buyer"
               :value="buyer.id"
-              data-testid="PrintComplect-buyer-option"
             >
               {{ buyer.name }}
             </option>
           </select>
-          <span class="tooltiptext" data-testid="PrintComplect-buyer-tooltip">{{
-            returnObj()
-          }}</span>
+          <span class="tooltiptext"> {{ returnObj() }}</span>
         </span>
       </p>
     </div>
 
     <div v-if="state.childrens && state.childrens.length">
-      <h4 data-testid="PrintComplect-invoice-positions-heading">
-        Позиции по Счету:
-      </h4>
+      <h4>Позиции по Счету:</h4>
       <TableShipments
         v-if="state.childrens.length"
         :fixed_table="'fixed_table_10'"
@@ -126,73 +83,28 @@
         :select_sh="state.getOneShipments?.id"
         :return_dbclick="true"
         :no_set="true"
-        data-testid="PrintComplect-invoice-positions-table"
       />
     </div>
 
-    <h4 data-testid="PrintComplect-order-complectation-heading">
+    <h4>
       Комплектация для заказа
       {{ shipmentsNullOneHandle(state.getOneShipments?.number_order) }}
     </h4>
-    <table data-testid="PrintComplect-order-complectation-table">
-      <thead data-testid="PrintComplect-order-complectation-table-header">
+    <table>
+      <thead>
         <tr>
-          <th
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-header-number"
-          >
-            №
-          </th>
-          <th
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-header-designation"
-          >
-            Обозначение
-          </th>
-          <th
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-header-name"
-          >
-            Наименование СБ или Детали
-          </th>
-          <th
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-header-quantity"
-          >
-            Кол-во
-          </th>
+          <th class="center">№</th>
+          <th class="center">Обозначение</th>
+          <th class="center">Наименование СБ или Детали</th>
+          <th class="center">Кол-во</th>
         </tr>
       </thead>
-      <tbody data-testid="PrintComplect-order-complectation-table-body">
-        <tr
-          v-for="(ko, inx) of state.specificationList"
-          :key="inx"
-          data-testid="PrintComplect-order-complectation-table-body-row"
-        >
-          <td
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-body-row-number"
-          >
-            {{ inx + 1 }}
-          </td>
-          <td
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-body-row-designation"
-          >
-            {{ ko.designation }}
-          </td>
-          <td
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-body-row-name"
-          >
-            {{ ko.name }}
-          </td>
-          <td
-            class="center"
-            data-testid="PrintComplect-order-complectation-table-body-row-quantity"
-          >
-            {{ ko.quantity }}
-          </td>
+      <tbody>
+        <tr v-for="(ko, inx) of state.specificationList" :key="inx">
+          <td class="center">{{ inx + 1 }}</td>
+          <td class="center">{{ ko.designation }}</td>
+          <td class="center">{{ ko.name }}</td>
+          <td class="center">{{ ko.quantity }}</td>
         </tr>
       </tbody>
     </table>
@@ -200,7 +112,6 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="PrintComplect-modal-product"
     />
   </div>
 </template>

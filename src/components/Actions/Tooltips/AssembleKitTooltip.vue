@@ -1,30 +1,21 @@
 <template>
-  <div
-    class="tooltiptext"
-    data-testid="AssembleKitTooltip-TooltiptextContainer"
-  >
-    <table data-testid="AssembleKitTooltip-table">
-      <thead data-testid="AssembleKitTooltip-thead">
-        <tr data-testid="AssembleKitTooltip-thead-tr">
-          <th data-testid="AssembleKitTooltip-thead-tr-ThOrderNumber">
-            Номер заказа
-          </th>
-          <th data-testid="AssembleKitTooltip-thead-tr-ThStatus">Статус</th>
-          <th data-testid="AssembleKitTooltip-thead-tr-ThProductType">
-            Тип изделия
-          </th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Номер заказа</th>
+          <th>Статус</th>
+          <th>Тип изделия</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="AssembleKitTooltip-tbody">
-        <tr class="td-row" data-testid="AssembleKitTooltip-TbodyTr">
-          <td data-testid="AssembleKitTooltip-tbody-tr-TdOrderNumber">
-            {{ state.entity.number_order }}
-          </td>
-          <td data-testid="AssembleKitTooltip-Tr-TdStatus">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>{{ state.entity.number_order }}</td>
+          <td>
             {{ state.entity?.status || '-' }}
           </td>
-          <td data-testid="AssembleKitTooltip-Tr-TdProductType">
+          <td>
             {{
               state.entity?.type_izd === IzdType.cbed
                 ? ActionObjTypeRuLang.cbed
@@ -34,10 +25,7 @@
         </tr>
       </tbody>
     </table>
-    <Loader
-      v-if="state.loader"
-      data-testid="AssembleKitTooltip-Loader-Component"
-    />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

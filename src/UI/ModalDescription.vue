@@ -1,24 +1,13 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalDescription-ModalDescription-root"
-  >
+  <div class="right-menu-modal">
     <div
       :class="destroyModalLeft"
       @click="closeModal('unmount', state.description)"
-      data-testid="ModalDescription-Overlay-Left"
     ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalDescription-Overlay-Right"
-    >
-      <div :style="hiddens" data-testid="ModalDescription-Content-Container">
-        <h3 data-testid="ModalDescription-Title-Heading">Примечание</h3>
-        <textarea
-          maxlength="250"
-          v-model="state.description"
-          data-testid="ModalDescription-Textarea-Description"
-        ></textarea>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Примечание</h3>
+        <textarea maxlength="250" v-model="state.description"></textarea>
       </div>
     </div>
   </div>

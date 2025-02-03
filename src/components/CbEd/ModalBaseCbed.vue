@@ -1,22 +1,14 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseCbed-right-menu-modal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalBaseCbed-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalBaseCbed-destroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalBaseCbed-hiddens">
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
         <div>
-          <h3 data-testid="ModalBaseCbed-h3-title">База сборочных единиц</h3>
+          <h3>База сборочных единиц</h3>
           <div class="main_table_control">
             <TableProduct
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"
-              data-testid="ModalBaseCbed-TableProduct"
             />
 
             <TableCbed
@@ -25,120 +17,70 @@
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
-              data-testid="ModalBaseCbed-TableCbed"
             />
           </div>
           <div class="btn-control">
             <p>
-              <button
-                class="btn-small btn-add"
-                @click="responsCbed"
-                data-testid="ModalBaseCbed-btn-add"
-              >
+              <button class="btn-small btn-add" @click="responsCbed">
                 Выбрать
               </button>
             </p>
           </div>
           <!-- Cbed List -->
           <div v-if="state.cbedList.length > 0">
-            <table data-testid="ModalBaseCbed-table">
-              <thead data-testid="ModalBaseCbed-thead">
-                <tr data-testid="ModalBaseCbed-thead-tr">
-                  <th data-testid="ModalBaseCbed-thead-th-designation">
-                    Обозначение
-                  </th>
-                  <th data-testid="ModalBaseCbed-thead-th-name">Выбранное</th>
-                  <th data-testid="ModalBaseCbed-thead-th-units">ЕИ</th>
-                  <th data-testid="ModalBaseCbed-thead-th-quantity">
-                    Количество
-                  </th>
-                  <th data-testid="ModalBaseCbed-thead-th-action">Действие</th>
+            <table>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Выбранное</th>
+                  <th>ЕИ</th>
+                  <th>Количество</th>
+                  <th>Действие</th>
                 </tr>
               </thead>
-              <tbody data-testid="ModalBaseCbed-tbody">
-                <tr
-                  v-for="cb of state.cbedList"
-                  :key="cb"
-                  data-testid="ModalBaseCbed-tbody-tr"
-                >
-                  <td
-                    class="td_kolvo"
-                    data-testid="ModalBaseCbed-tbody-td-designation"
-                  >
+              <tbody>
+                <tr v-for="cb of state.cbedList" :key="cb">
+                  <td class="td_kolvo">
                     <input
                       class="inputs-small"
                       type="text"
                       :value="cb.designation"
                       @change="e => changeDesignation(e.target, cb)"
-                      data-testid="ModalBaseCbed-tbody-td-designation-input"
                     />
                   </td>
-                  <td data-testid="ModalBaseCbed-tbody-td-name">
-                    {{ cb.name }}
-                  </td>
-                  <td data-testid="ModalBaseCbed-tbody-td-units">
+                  <td>{{ cb.name }}</td>
+                  <td>
                     <select
                       class="select-small"
                       @change="e => selecter(e.target, cb)"
                       v-model="cb.units"
-                      data-testid="ModalBaseCbed-tbody-td-units-select"
                     >
-                      <option
-                        value="1"
-                        v-if="cb.units == 1 || cb.units"
-                        data-testid="ModalBaseCbed-tbody-td-units-select-option-1"
-                      >
+                      <option value="1" v-if="cb.units == 1 || cb.units">
                         шт
                       </option>
-                      <option
-                        value="2"
-                        v-if="cb.units == 2 || cb.units"
-                        data-testid="ModalBaseCbed-tbody-td-units-select-option-2"
-                      >
+                      <option value="2" v-if="cb.units == 2 || cb.units">
                         л
                       </option>
-                      <option
-                        value="3"
-                        v-if="cb.units == 3 || cb.units"
-                        data-testid="ModalBaseCbed-tbody-td-units-select-option-3"
-                      >
+                      <option value="3" v-if="cb.units == 3 || cb.units">
                         кг
                       </option>
-                      <option
-                        value="4"
-                        v-if="cb.units == 4 || cb.units"
-                        data-testid="ModalBaseCbed-tbody-td-units-select-option-4"
-                      >
+                      <option value="4" v-if="cb.units == 4 || cb.units">
                         м
                       </option>
-                      <option
-                        value="5"
-                        v-if="cb.units == 5 || cb.units"
-                        data-testid="ModalBaseCbed-tbody-td-units-select-option-5"
-                      >
+                      <option value="5" v-if="cb.units == 5 || cb.units">
                         м.куб
                       </option>
                     </select>
                   </td>
-                  <td
-                    class="td_kolvo"
-                    data-testid="ModalBaseCbed-tbody-td-quantity"
-                  >
+                  <td class="td_kolvo">
                     <input
                       class="inputs-small"
                       type="number"
                       :value="cb.quantity"
                       @change="e => changeKolvo(e.target, cb)"
-                      data-testid="ModalBaseCbed-tbody-td-quantity-input"
                     />
                   </td>
-                  <td
-                    class="delete_span"
-                    @click="delCbed(cb.id)"
-                    data-testid="ModalBaseCbed-tbody-td-action-delete"
-                  >
-                    удалить
-                  </td>
+                  <td class="delete_span" @click="delCbed(cb.id)">удалить</td>
                 </tr>
               </tbody>
             </table>
@@ -152,7 +94,6 @@
               style="height: 0px"
               @click="returnCbedList"
               v-if="state.cbedList"
-              data-testid="ModalBaseCbed-btn-add-selected"
             >
               Добавить выбранное
             </button>
@@ -164,13 +105,11 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="ModalBaseCbed-ModalCbed"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ModalBaseCbed-ModalProduct"
     />
   </div>
 </template>

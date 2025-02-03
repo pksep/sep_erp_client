@@ -1,32 +1,29 @@
 <template>
-  <div class="tooltiptext" data-testid="DocumentTooltip-TooltiptextContainer">
-    <table data-testid="DocumentTooltip-table">
-      <thead data-testid="DocumentTooltip-thead">
-        <tr data-testid="DocumentTooltip-thead-tr">
-          <th data-testid="DocumentTooltip-thead-tr-th-name">Наименование</th>
-          <th data-testid="DocumentTooltip-thead-tr-th-type">Тип</th>
-          <th data-testid="DocumentTooltip-thead-tr-th-version">Версия</th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Наименование</th>
+          <th>Тип</th>
+          <th>Версия</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="DocumentTooltip-tbody">
-        <tr class="td-row" data-testid="DocumentTooltip-tbody-tr">
-          <td data-testid="DocumentTooltip-tbody-tr-td-name">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>
             {{ state.entity.name }}
           </td>
-          <td data-testid="DocumentTooltip-tbody-tr-td-type">
+          <td>
             {{ state.entity.type }}
           </td>
-          <td data-testid="DocumentTooltip-tbody-tr-td-version">
+          <td>
             {{ state.entity.version }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader
-      v-if="state.loader"
-      data-testid="DocumentTooltip-loader-component"
-    />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,281 +1,190 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddIssue-Container">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddIssue-LeftClose"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalAddIssue-RightContent">
-      <div :style="hiddens" data-testid="ModalAddIssue-Content">
-        <h3 v-if="props.editIssue" data-testid="ModalAddIssue-TaskTitle">
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3 v-if="props.editIssue">
           Задача
-          <span npo-copy data-testid="ModalAddIssue-TaskName">
+          <span npo-copy>
             {{ props.editIssue.name }}
           </span>
         </h3>
-        <h3 v-else data-testid="ModalAddIssue-NewTaskTitle">
-          Новая задача № от {{ dataReturn() }}
-        </h3>
-        <h3 data-testid="ModalAddIssue-NoteTitle">Примечание</h3>
-        <textarea
-          v-model="state.description"
-          data-testid="ModalAddIssue-Description"
-        ></textarea>
-        <div class="iform_block" data-testid="ModalAddIssue-InfoBlock">
-          <h3 data-testid="ModalAddIssue-InfoTitle">Информация</h3>
-          <p class="p_picter" data-testid="ModalAddIssue-DateUse">
+        <h3 v-else>Новая задача № от {{ dataReturn() }}</h3>
+        <h3>Примечание</h3>
+        <textarea v-model="state.description"></textarea>
+        <div class="iform_block">
+          <h3>Информация</h3>
+          <p class="p_picter">
             <span>Дата использования: </span>
             <DatePicterCustom
               v-if="state.dateUse"
               :key="state.dateUse"
               @unmount="changeDatePicter"
               :dateStart="state.dateUse"
-              data-testid="ModalAddIssue-DatePicterCustom"
             />
           </p>
-          <p data-testid="ModalAddIssue-NormTime">
+          <p>
             <span>Норма времени на выполнение: </span>
             <input
               type="text"
               v-model="state.normTime"
               :disabled="props.is_me == 'me'"
-              data-testid="ModalAddIssue-NormTimeInput"
             />
             <span>ч.</span>
           </p>
-          <p data-testid="ModalAddIssue-Source">
+          <p>
             <span>Источник: </span>
-            <input
-              type="text"
-              :value="state.sourse?.login"
-              data-testid="ModalAddIssue-SourceInput"
-            />
+            <input type="text" :value="state.sourse?.login" />
           </p>
-          <p data-testid="ModalAddIssue-Executor">
+          <p>
             <span>Исполнитель: </span>
             <span
               v-for="user in state.executorList"
               :key="user"
               class="select_span_href"
-              data-testid="ModalAddIssue-ExecutorName"
               >{{ user.login }}</span
             >
             <button
               v-if="state.hasAcess && props.is_me != 'me'"
               class="btn-small btn-add"
               @click="selectUser('executor')"
-              data-testid="ModalAddIssue-AddExecutorButton"
             >
               Добавить
             </button>
           </p>
-          <p data-testid="ModalAddIssue-Controller">
+          <p>
             <span>Контролер: </span>
             <span
               v-for="user in state.controllerList"
               :key="user"
               class="select_span_href"
-              data-testid="ModalAddIssue-ControllerName"
               >{{ user.login }}</span
             >
             <button
               v-if="state.hasAcess && props.is_me != 'me'"
               class="btn-small btn-add"
               @click="selectUser('controller')"
-              data-testid="ModalAddIssue-AddControllerButton"
             >
               Добавить
             </button>
           </p>
-          <p data-testid="ModalAddIssue-ControlTime">
+          <p>
             <span>Время на контроль: </span>
             <input
               type="text"
               v-model="state.srok_control"
               :disabled="props.is_me == 'me'"
-              data-testid="ModalAddIssue-ControlTimeInput"
             />
             <span>дней(0-неопределено) </span>
           </p>
-          <p data-testid="ModalAddIssue-Urgency">
+          <p>
             <span>Срочность: </span>
-            <select
-              class="select-small"
-              v-model="state.srok"
-              data-testid="ModalAddIssue-UrgencySelect"
-            >
+            <select class="select-small" v-model="state.srok">
               <option
                 v-for="(srok, inx) in state.srokList"
                 :key="srok"
                 :value="inx"
-                data-testid="ModalAddIssue-UrgencyOption"
               >
                 {{ srok }}
               </option>
             </select>
           </p>
-          <p data-testid="ModalAddIssue-Status">
+          <p>
+            <!-- status -->
             <span>Статус: </span>
-            <select
-              class="select-small"
-              v-model="state.status"
-              data-testid="ModalAddIssue-StatusSelect"
-            >
+            <select class="select-small" v-model="state.status">
               <option
                 v-for="srok in state.statusList"
                 :key="srok"
                 :value="srok"
-                data-testid="ModalAddIssue-StatusOption"
               >
                 {{ srok }}
               </option>
             </select>
           </p>
         </div>
-        <div data-testid="ModalAddIssue-Screenshot">
-          <h3 data-testid="ModalAddIssue-ScreenshotTitle">Скриншот</h3>
-          <div
-            class="main_screen"
-            data-testid="ModalAddIssue-ScreenshotContainer"
-          >
-            <div
-              v-for="scren in state.docFilesPreload"
-              :key="scren"
-              data-testid="ModalAddIssue-ScreenshotImage"
-            >
-              <img
-                class="screen_size"
-                :src="scren.url"
-                alt="Изображение"
-                data-testid="ModalAddIssue-ScreenshotImg"
-              />
+        <div>
+          <h3>Скриншот</h3>
+          <div class="main_screen">
+            <div v-for="scren in state.docFilesPreload" :key="scren">
+              <img class="screen_size" :src="scren.url" alt="Изображение" />
             </div>
-            <div
-              :disabled="props.is_me == 'me'"
-              data-testid="ModalAddIssue-ScreenshotAdd"
-            >
-              <label
-                for="add_block"
-                class="add_block screen_size"
-                data-testid="ModalAddIssue-ScreenshotAddLabel"
-                >+</label
-              >
+            <div :disabled="props.is_me == 'me'">
+              <label for="add_block" class="add_block screen_size">+</label>
               <input
                 id="add_block"
                 @change="e => addDock(e)"
                 type="file"
                 accept="image/png, image/gif, image/jpeg"
                 style="display: none"
-                data-testid="ModalAddIssue-ScreenshotAddInput"
               />
             </div>
           </div>
         </div>
-        <div class="prov_block" data-testid="ModalAddIssue-Binding">
-          <h3 data-testid="ModalAddIssue-BindingTitle">Привязка</h3>
-          <div class="izd_block" data-testid="ModalAddIssue-Products">
+        <div class="prov_block">
+          <h3>Привязка</h3>
+          <div class="izd_block">
             <span>Изделия, СБ, детали:</span>
-            <div
-              v-for="izd in state.izdList"
-              :key="izd"
-              class="izd_block_two"
-              data-testid="ModalAddIssue-Product"
-            >
-              <span
-                class="select_span_href"
-                npo-copy
-                data-testid="ModalAddIssue-ProductName"
-                >{{ izd.name }}</span
-              >
-              <span
-                class="delete_span"
-                @click="deleteIzd(izd)"
-                data-testid="ModalAddIssue-DeleteProduct"
-              >
-                <unicon
+            <div v-for="izd in state.izdList" :key="izd" class="izd_block_two">
+              <span class="select_span_href" npo-copy>{{ izd.name }}</span>
+              <span class="delete_span" @click="deleteIzd(izd)"
+                ><unicon
                   name="minus-square-full"
                   fill="red"
                   height="16"
                   width="16"
-                  data-testid="ModalAddIssue-DeleteProductIcon"
-                />
-              </span>
+              /></span>
             </div>
             <button
               v-if="state.hasAcess && props.is_me != 'me'"
               class="btn-small btn-add"
-              data-testid="ModalAddIssue-AddProductButton"
             >
               Добавить
             </button>
           </div>
-          <div class="izd_block" data-testid="ModalAddIssue-Files">
+          <div class="izd_block">
             <span>Файлы:</span>
             <div
               v-for="file in state.fileArrModal"
               class="izd_block_two"
               @click="setDocs(file)"
               :key="file"
-              data-testid="ModalAddIssue-File"
             >
-              <span
-                class="select_span_href"
-                npo-copy
-                data-testid="ModalAddIssue-FileName"
-                >{{ file.name }}</span
-              >
+              <span class="select_span_href" npo-copy>{{ file.name }}</span>
             </div>
 
             <!-- Просматриваем временные файлы -->
-            <div
-              v-if="state.secondDocuments.length"
-              data-testid="ModalAddIssue-TemporaryFiles"
-            >
+            <div v-if="state.secondDocuments.length">
               <div
                 v-for="file in state.secondDocuments"
                 class="izd_block_two"
                 @click="setDocs(file)"
                 :key="file"
-                data-testid="ModalAddIssue-TemporaryFile"
               >
-                <span
-                  class="select_span_href"
-                  npo-copy
-                  data-testid="ModalAddIssue-TemporaryFileName"
-                  >{{ file.name }}</span
-                >
+                <span class="select_span_href" npo-copy>{{ file.name }}</span>
               </div>
             </div>
             <button
               class="btn-small btn-add"
               @click="openFileModal"
               v-if="state.hasAcess && props.is_me != 'me'"
-              data-testid="ModalAddIssue-AddFileButton"
             >
               Добавить
             </button>
           </div>
-          <p data-testid="ModalAddIssue-ShopNeeds">
+          <p>
             <span>Общецеховые нужды: </span>
             <input
               type="text"
               style="width: 20px"
               v-model="state.shopNeeds"
               :disabled="props.is_me == 'me'"
-              data-testid="ModalAddIssue-ShopNeedsInput"
             />
           </p>
         </div>
 
-        <div
-          class="container__out-btn-control"
-          data-testid="ModalAddIssue-ButtonControl"
-        >
-          <div
-            class="btn-control out-btn-control"
-            v-if="state.hasAcess"
-            data-testid="ModalAddIssue-Buttons"
-          >
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control" v-if="state.hasAcess">
             <button
               class="btn-status"
               @click="
@@ -283,15 +192,10 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddIssue-CancelButton"
             >
               Отменить
             </button>
-            <button
-              class="btn-status btn-black"
-              @click="addIssue"
-              data-testid="ModalAddIssue-SubmitButton"
-            >
+            <button class="btn-status btn-black" @click="addIssue">
               {{ props.editIssue ? 'Обновить' : 'Дать задачу' }}
             </button>
           </div>
@@ -302,7 +206,6 @@
           :key="state.keyModalUser"
           :usersList="state.usersList"
           @unmount="responseUserList"
-          data-testid="ModalAddIssue-UsersList"
         />
       </div>
     </div>
@@ -310,13 +213,11 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.fileArrModal"
-      data-testid="ModalAddIssue-BaseFiles"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddIssue-OpenFile"
     />
   </div>
 </template>

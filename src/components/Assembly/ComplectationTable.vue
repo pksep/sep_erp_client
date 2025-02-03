@@ -1,86 +1,39 @@
 <template>
-  <div data-testid="ComplectationTable-root">
-    <h3 data-testid="ComplectationTable-komplektatsiya">Комплектация</h3>
-    <table
-      v-if="state.load"
-      style="width: 100%"
-      data-testid="ComplectationTable-table"
-    >
-      <thead data-testid="ComplectationTable-thead">
-        <tr class="fixed_table" data-testid="ComplectationTable-tr">
-          <th data-testid="ComplectationTable-th-oboznachenie">Обозначение</th>
-          <th data-testid="ComplectationTable-th-naimenovanie">Наименование</th>
-          <th data-testid="ComplectationTable-th-ed">Ед.</th>
-          <th data-testid="ComplectationTable-th-kol-vo-na-1-sb">
-            Кол-во на 1 СБ
-          </th>
-          <th data-testid="ComplectationTable-th-potrebnost">Потребность</th>
-          <th data-testid="ComplectationTable-th-kol-vo-vsego">
-            Кол-во всего, шт
-          </th>
-          <th data-testid="ComplectationTable-th-deficit-vsego">
-            Дефицит всего, шт.
-          </th>
+  <div>
+    <h3>Комплектация</h3>
+    <table v-if="state.load" style="width: 100%">
+      <thead>
+        <tr class="fixed_table">
+          <th>Обозначение</th>
+          <th>Наименование</th>
+          <th>Ед.</th>
+          <th>Кол-во на 1 СБ</th>
+          <th>Потребность</th>
+          <th>Кол-во всего, шт</th>
+          <th>Дефицит всего, шт.</th>
         </tr>
       </thead>
-      <tbody data-testid="ComplectationTable-tbody">
-        <tr
-          v-for="komp of state.komplect"
-          :key="komp"
-          data-testid="ComplectationTable-tr-komp"
-        >
-          <td data-testid="ComplectationTable-td-designation">
-            {{ komp.designation }}
+      <tbody>
+        <tr v-for="komp of state.komplect" :key="komp">
+          <td>{{ komp.designation }}</td>
+          <td>{{ komp.name }}</td>
+          <td class="center">
+            <span v-if="komp.units == 1"> шт</span>
+            <span v-if="komp.units == 2"> л </span>
+            <span v-if="komp.units == 3"> кг</span>
+            <span v-if="komp.units == 4"> м </span>
+            <span v-if="komp.units == 5"> м.куб</span>
           </td>
-          <td data-testid="ComplectationTable-td-name">{{ komp.name }}</td>
-          <td class="center" data-testid="ComplectationTable-td-units">
-            <span
-              v-if="komp.units == 1"
-              data-testid="ComplectationTable-span-sh"
-            >
-              шт</span
-            >
-            <span
-              v-if="komp.units == 2"
-              data-testid="ComplectationTable-span-l"
-            >
-              л
-            </span>
-            <span
-              v-if="komp.units == 3"
-              data-testid="ComplectationTable-span-kg"
-            >
-              кг</span
-            >
-            <span
-              v-if="komp.units == 4"
-              data-testid="ComplectationTable-span-m"
-            >
-              м
-            </span>
-            <span
-              v-if="komp.units == 5"
-              data-testid="ComplectationTable-span-m3"
-            >
-              м.куб</span
-            >
-          </td>
-          <td class="center" data-testid="ComplectationTable-td-quantity">
-            {{ komp.quantity }}
-          </td>
-          <td class="center" data-testid="ComplectationTable-td-potrebnost">
+          <td class="center">{{ komp.quantity }}</td>
+          <td class="center">
             {{ Number(state.production_ordered) * Number(komp.quantity) }}
           </td>
-          <td class="center" data-testid="ComplectationTable-td-kol-vsego">
-            {{ komp.kol_all }}
-          </td>
-          <td class="center" data-testid="ComplectationTable-td-deficit-vsego">
-            {{ komp.dificit }}
-          </td>
+          <td class="center">{{ komp.kol_all }}</td>
+          <td class="center">{{ komp.dificit }}</td>
         </tr>
       </tbody>
     </table>
-    <MiniLoader v-else data-testid="ComplectationTable-mini-loader" />
+    <MiniLoader v-else />
   </div>
 </template>
 

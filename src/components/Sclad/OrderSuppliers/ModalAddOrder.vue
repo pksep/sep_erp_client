@@ -1,141 +1,57 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalAddOrder-SupplierOrderCreationModal-Container"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddOrder-SupplierOrderCreationModal-CloseOverlay"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalAddOrder-SupplierOrderCreationModal-Content"
-    >
-      <div
-        :style="hiddens"
-        data-testid="ModalAddOrder-SupplierOrderCreationModal-Hiddens"
-      >
-        <h3 data-testid="ModalAddOrder-SupplierOrderCreationModal-Heading">
-          Создание заказа поставщика
-        </h3>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Создание заказа поставщика</h3>
 
         <SelectTypeObject
           :typeComing="state.typeComing"
           :key="state.typeComing"
           @unmount="e => (state.typeComing = e)"
-          data-testid="ModalAddOrder-SupplierOrderCreationModal-SelectTypeObject"
         />
-        <div
-          class="block header_block"
-          data-testid="ModalAddOrder-SupplierOrderDetails"
-        >
-          <div data-testid="ModalAddOrder-SupplierOrderDetails-Root">
-            <span data-testid="ModalAddOrder-SupplierOrderDetails-SupplierLabel"
-              >Поставщик:
-            </span>
-            <p
-              v-if="state.typeComing === 'Поставщики'"
-              data-testid="ModalAddOrder-SupplierOrderDetails-ProviderInput"
-            >
+
+        <div class="block header_block">
+          <div>
+            <span>Поставщик: </span>
+            <p v-if="state.typeComing === 'Поставщики'">
               <input
                 type="text"
                 :value="state.provider ? state.provider.name : ''"
-                data-testid="ModalAddOrder-SupplierOrderDetails-ProviderInputField"
               />
-              <button
-                class="btn-small"
-                @click="addProvider"
-                data-testid="ModalAddOrder-SupplierOrderDetails-ChooseProviderButton"
-              >
-                Выбрать
-              </button>
+              <button class="btn-small" @click="addProvider">Выбрать</button>
             </p>
-            <p
-              v-else
-              style="font-weight: bold"
-              data-testid="ModalAddOrder-SupplierOrderDetails-TypeComingDisplay"
-            >
-              {{ state.typeComing }}
-            </p>
+            <p v-else style="font-weight: bold">{{ state.typeComing }}</p>
           </div>
-          <button
-            class="btn"
-            @click="state.typeComing = ''"
-            data-testid="ModalAddOrder-SupplierOrderDetails-ChangeSelectionButton"
-          >
+          <button class="btn" @click="state.typeComing = ''">
             Изменить выбор
           </button>
         </div>
 
         <!-- Приход от поставщиков -->
-        <div
-          v-if="state.typeComing === 'Поставщики'"
-          data-testid="ModalAddOrder-SupplierOrderDetails-SupplierIncoming"
-        >
-          <div
-            class="block two_header"
-            data-testid="ModalAddOrder-SupplierOrderDetails-TwoHeaderBlock"
-          >
-            <p
-              data-testid="ModalAddOrder-SupplierOrderDetails-CheckNumberAndAmount"
-            >
-              <span
-                data-testid="ModalAddOrder-SupplierOrderDetails-CheckNumberLabel"
-                >№ Счета:
-              </span>
-              <input
-                type="text"
-                v-model="state.numberCheck"
-                data-testid="ModalAddOrder-SupplierOrderDetails-CheckNumberInput"
-              />
-              <span
-                data-testid="ModalAddOrder-SupplierOrderDetails-CheckAmountLabel"
-                >Сумма счета, руб:</span
-              >
-              <input
-                type="text"
-                v-model="state.count"
-                data-testid="ModalAddOrder-SupplierOrderDetails-CheckAmountInput"
-              />
+        <div v-if="state.typeComing === 'Поставщики'">
+          <div class="block two_header">
+            <p>
+              <span>№ Счета: </span>
+              <input type="text" v-model="state.numberCheck" />
+              <span>Сумма счета, руб:</span>
+              <input type="text" v-model="state.count" />
             </p>
-            <p
-              data-testid="ModalAddOrder-SupplierOrderDetails-ExpectedArrivalAndVAT"
-            >
-              <span
-                data-testid="ModalAddOrder-SupplierOrderDetails-ExpectedArrivalLabel"
-                >Планируемая дата прихода:</span
-              >
+            <p>
+              <span>Планируемая дата прихода:</span>
               <DatePicterCustom
                 :key="state.date_shipments"
                 @unmount="unmount_date_picters"
                 :dateStart="state.date_shipments"
-                data-testid="ModalAddOrder-SupplierOrderDetails-ExpectedArrivalDatePicter"
               />
-              <span data-testid="ModalAddOrder-SupplierOrderDetails-VATLabel"
-                >НДС %:
-              </span>
-              <input
-                type="text"
-                v-model="state.nds"
-                data-testid="ModalAddOrder-SupplierOrderDetails-VATInput"
-              />
+              <span>НДС %: </span>
+              <input type="text" v-model="state.nds" />
             </p>
           </div>
-          <div
-            class="block"
-            style="padding: 5px"
-            v-if="!props.only_view"
-            data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoice"
-          >
-            <p
-              style="margin: 5px"
-              data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoiceLabel"
-            >
-              <label
-                for="docsFileSelected"
-                class="btn-small btn_file"
-                data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoiceLabelBtn"
+
+          <div class="block" style="padding: 5px" v-if="!props.only_view">
+            <p style="margin: 5px">
+              <label for="docsFileSelected" class="btn-small btn_file"
                 >Загрузить счет</label
               >
               <input
@@ -145,140 +61,61 @@
                 style="display: none"
                 required
                 multiple
-                data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoiceFileInput"
               />
-              <span
-                class="active"
-                @click="openFiles()"
-                data-testid="ModalAddOrder-SupplierOrderDetails-UploadedFileName"
-                >{{ state.nameCheck }}</span
-              >
+              <span class="active" @click="openFiles()">{{
+                state.nameCheck
+              }}</span>
             </p>
           </div>
-          <div data-testid="ModalAddOrder-SupplierOrderDetails-DeficitMaterial">
-            <h3
-              data-testid="ModalAddOrder-SupplierOrderDetails-DeficitMaterialHeading"
-            >
-              Дефицитный материал
-            </h3>
-            <TableObjects
-              @unmount="unmount_table"
-              data-testid="ModalAddOrder-SupplierOrderDetails-DeficitMaterialTableObjects"
-            />
+
+          <div>
+            <h3>Дефицитный материал</h3>
+            <TableObjects @unmount="unmount_table" />
           </div>
-          <div
-            class="btn-control"
-            v-if="state.hasAcess && !props.only_view"
-            data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButtonContainer"
-          >
-            <button
-              class="btn-small btn-add"
-              @click="pushMaterial"
-              data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButton"
-            >
+
+          <div class="btn-control" v-if="state.hasAcess && !props.only_view">
+            <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
           </div>
 
-          <div
-            class="table_material_provider scroll-table"
-            data-testid="ModalAddOrder-SupplierOrderDetails-ProvidedMaterialList"
-          >
-            <h3
-              data-testid="ModalAddOrder-SupplierOrderDetails-ProvidedMaterialHeading"
-            >
-              Список поставляемого поставщиком
-            </h3>
+          <div class="table_material_provider scroll-table">
+            <h3>Список поставляемого поставщиком</h3>
             <TableMaterialFilter
               :id_product="state.idProduct"
               :key="state.tableKey"
               :is_empty="state.isEmpty"
               @unmount_material="selectDeficitMaterial"
-              data-testid="ModalAddOrder-SupplierOrderDetails-ProvidedMaterialTableFilter"
             />
           </div>
 
-          <div
-            class="btn-control"
-            v-if="state.hasAcess && !props.only_view"
-            data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButtonContainer2"
-          >
-            <button
-              class="btn-small btn-add"
-              @click="pushMaterial"
-              data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButton2"
-            >
+          <div class="btn-control" v-if="state.hasAcess && !props.only_view">
+            <button class="btn-small btn-add" @click="pushMaterial">
               Добавить к поставщику
             </button>
           </div>
 
-          <div
-            data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositions"
-          >
-            <h3
-              class="link_h3"
-              @click="newPosition"
-              data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsHeading"
-            >
-              Выбранные позиции
-            </h3>
-            <div
-              class="table-scroll"
-              data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableScroll"
-            >
-              <table
-                data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTable"
-              >
-                <thead
-                  data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeader"
-                >
+          <div>
+            <h3 class="link_h3" @click="newPosition">Выбранные позиции</h3>
+            <div class="table-scroll">
+              <table>
+                <thead>
                   <tr>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderDesignation"
-                    >
-                      Обозначение
-                    </th>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderName"
-                    >
-                      Наименование
-                    </th>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderUnit"
-                    >
-                      ЕИ
-                    </th>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderQuantity"
-                    >
-                      Кол-во
-                    </th>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderSum"
-                    >
-                      Сумма, руб (за шт.)
-                    </th>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderNote"
-                    >
-                      Примечание
-                    </th>
-                    <th
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderType"
-                    >
-                      Тип
-                    </th>
+                    <th>Обозначение</th>
+                    <th>Наименование</th>
+                    <th>ЕИ</th>
+                    <th>Кол-во</th>
+                    <th>Сумма, руб (за шт.)</th>
+                    <th>Примечание</th>
+                    <th>Тип</th>
                   </tr>
                 </thead>
-                <tbody
-                  data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableBody"
-                >
+                <tbody>
                   <tr
                     v-for="(pos, inx) of state.positionLists"
                     :key="pos"
                     class="td-row"
                     @click="setSelected(pos)"
-                    data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRow-{inx}"
                   >
                     <td
                       @keyup="
@@ -289,7 +126,6 @@
                           )
                       "
                       contenteditable="true"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowDesignation-{inx}"
                     >
                       {{ pos.designation }}
                     </td>
@@ -299,7 +135,6 @@
                         class="select-small"
                         v-model="pos.units_type"
                         v-if="pos?.units_measurement"
-                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnit-{inx}"
                       >
                         <option
                           v-for="item of pos.units_measurement"
@@ -313,7 +148,6 @@
                         v-else
                         :value="pos.units_type"
                         v-text="returnEzNames(pos.units_type)"
-                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnitSpan-{inx}"
                       ></span>
                     </td>
                     <td
@@ -322,14 +156,10 @@
                       "
                       @click="editKol(inx, null)"
                       contenteditable="true"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowQuantity-{inx}"
                     >
                       {{ pos.kol }}
                     </td>
-                    <td
-                      class="tooltip"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSum-{inx}"
-                    >
+                    <td class="tooltip">
                       <input
                         type="number"
                         @change="
@@ -339,7 +169,6 @@
                         @click="editSum(inx, null)"
                         min="0"
                         :value="pos.sum"
-                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSumInput-{inx}"
                       />
                       <span class="tooltiptext" contenteditable="false">{{
                         Number(pos.kol) * Number(pos.sum)
@@ -354,7 +183,6 @@
                           )
                       "
                       contenteditable="true"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowNote-{inx}"
                     >
                       {{ pos.description }}
                     </td>
@@ -363,232 +191,122 @@
                 </tbody>
               </table>
             </div>
-            <div
-              class="btn-control"
-              v-if="state.hasAcess && !props.only_view"
-              data-testid="ModalAddOrder-SupplierOrderDetails-ClearButtonsContainer"
-            >
-              <button
-                class="btn-small"
-                @click="clear"
-                data-testid="ModalAddOrder-SupplierOrderDetails-ClearButton"
-              >
-                Очистить
-              </button>
-              <button
-                class="btn-small"
-                @click="clearToSelect"
-                data-testid="ModalAddOrder-SupplierOrderDetails-RemoveSelectedButton"
-              >
+            <div class="btn-control" v-if="state.hasAcess && !props.only_view">
+              <button class="btn-small" @click="clear">Очистить</button>
+              <button class="btn-small" @click="clearToSelect">
                 Удалить выбранное
               </button>
             </div>
-            <h3 data-testid="ModalAddOrder-SupplierOrderDetails-NoteHeading">
-              Примечание
-            </h3>
+            <h3>Примечание</h3>
             <textarea
               maxlength="250"
               class="textarea"
               v-model="state.description"
-              data-testid="ModalAddOrder-SupplierOrderDetails-NoteTextarea"
             ></textarea>
           </div>
         </div>
 
         <!-- Изделия, Сборки и Детали -->
-        <div
-          v-if="state.typeComing !== 'Поставщики'"
-          data-testid="ModalAddOrder-ProductionTable-Container"
-        >
-          <p data-testid="ModalAddOrder-ProductionTable-SelectedCount">
+        <div v-if="state.typeComing !== 'Поставщики'">
+          <p>
             <strong>Выбрано: </strong>
             {{ state.selectScladObject.length }}
           </p>
-          <div
-            class="table-scroll"
-            @scroll="callPagination"
-            data-testid="ModalAddOrder-ProductionTable-ScrollContainer"
-          >
-            <table
-              id="production_table"
-              data-testid="ModalAddOrder-ProductionTable-Table"
-            >
-              <tbody
-                class="fixed_table_10"
-                data-testid="ModalAddOrder-ProductionTable-TableBody"
-              >
-                <tr data-testid="ModalAddOrder-ProductionTable-HeaderRow">
-                  <th
-                    style="cursor: pointer"
-                    data-testid="ModalAddOrder-ProductionTable-SelectColumn"
-                  >
+          <div class="table-scroll" @scroll="callPagination">
+            <table id="production_table">
+              <tbody class="fixed_table_10">
+                <tr>
+                  <th style="cursor: pointer">
                     <unicon name="check" fill="royalblue" width="20" />
                   </th>
-                  <th data-testid="ModalAddOrder-ProductionTable-NumberColumn">
-                    №
-                  </th>
-                  <th
-                    data-testid="ModalAddOrder-ProductionTable-DesignationColumn"
-                  >
-                    Обозначение
-                  </th>
-                  <th data-testid="ModalAddOrder-ProductionTable-NameColumn">
-                    Наименование
-                  </th>
-                  <th data-testid="ModalAddOrder-ProductionTable-OnScladColumn">
-                    На складе
-                  </th>
-                  <th
-                    data-testid="ModalAddOrder-ProductionTable-OrderedByCustomerColumn"
-                  >
-                    Заказано у покупателя
-                  </th>
-                  <th
-                    data-testid="ModalAddOrder-ProductionTable-MinimumBalanceColumn"
-                  >
-                    Минимальный остаток
-                  </th>
-                  <th
-                    data-testid="ModalAddOrder-ProductionTable-OrderedOnProductionColumn"
-                  >
-                    Заказано на производстве
-                  </th>
-                  <th
-                    data-testid="ModalAddOrder-ProductionTable-YourQuantityColumn"
-                  >
-                    Свое кол-во
-                  </th>
-                  <th data-testid="ModalAddOrder-ProductionTable-OrdersColumn">
-                    Заказы
-                  </th>
+                  <th>№</th>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>На складе</th>
+                  <th>Заказано у покупателя</th>
+                  <th>Минимальный остаток</th>
+                  <th>Заказано на производстве</th>
+                  <th>Свое кол-во</th>
+                  <th>Заказы</th>
                 </tr>
-                <tr
-                  id="search"
-                  data-testid="ModalAddOrder-ProductionTable-SearchRow"
-                >
+                <tr id="search">
                   <th colspan="10">
                     <Search
                       :placeholder="'Поиск по Обозначению и Наименованию'"
                       @unmount="keySearch"
-                      data-testid="ModalAddOrder-ProductionTable-SearchInput"
                     />
                   </th>
                 </tr>
-                <tr
-                  v-for="(obj, inx) of state.getRemains"
-                  :key="obj.id"
-                  :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
-                  :data-testid="`ModalAddOrder-ProductionTable-TableRow-${inx}`"
-                >
-                  <td
-                    class="center_block checkbox_parent"
-                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowSelectCell-{inx}"
-                  >
-                    <p
-                      class="checkbox_block"
-                      @click="el => addObjectToScad(obj, el.target)"
-                      data-testid="ModalAddOrder-ProductionTable-TableRowCheckbox-{inx}"
-                    ></p>
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowNumberCell-{inx}"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    class="min_width-100"
-                    @click="showProd(obj)"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowDesignationCell-{inx}"
-                  >
-                    {{ obj.designation }}
-                  </td>
-                  <td
-                    class="td-row min_width-100"
-                    @click="showProd(obj)"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowNameCell-{inx}"
-                  >
-                    {{ obj.name }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOnScladCell-{inx}"
-                  >
-                    {{ obj.quantity }}
-                  </td>
-                  <!-- На складе -->
-                  <td
-                    class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell-{inx}"
-                  >
-                    {{ obj.shipments_kolvo }}
-                  </td>
-                  <!-- Заказано у покупателя -->
-                  <td
-                    class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell-{inx}"
-                  >
-                    {{ obj.min_remaining }}
-                  </td>
-                  <!-- Минимальный остаток -->
-                  <td
-                    class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell-{inx}"
-                  >
-                    {{ obj.production_ordered }}
-                  </td>
-                  <!-- Заказано на производстве -->
-                  <td
-                    class="center min_width-50"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityCell-{inx}"
-                  >
-                    <input
-                      class="min_width-50"
-                      type="number"
-                      @change="
-                        el =>
-                          changeCountForObject(
-                            (el.target as HTMLInputElement).value,
-                            obj
-                          )
-                      "
-                      :data-testid="
-                        ModalAddOrder -
-                        ProductionTable -
-                        TableRowYourQuantityInput -
-                        { inx }
-                      "
-                    />
-                  </td>
-                  <!-- Свое кол-во -->
-                  <td
-                    class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOrdersCell-{inx}"
-                  >
-                    <img
-                      src="@/assets/img/link.jpg"
-                      @click="showShipments(obj)"
-                      class="link_img"
-                      atl="Показать"
-                      data-testid="ModalAddOrder-ProductionTable-TableRowOrdersImage-{inx}"
-                    />
-                  </td>
-                  <!-- Заказы -->
-                </tr>
               </tbody>
+              <tr
+                v-for="(obj, inx) of state.getRemains"
+                :key="obj.id"
+                :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
+              >
+                <td
+                  class="center_block checkbox_parent"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                >
+                  <p
+                    class="checkbox_block"
+                    @click="el => addObjectToScad(obj, el.target)"
+                  ></p>
+                </td>
+                <td class="center">{{ inx + 1 }}</td>
+                <td class="min_width-100" @click="showProd(obj)">
+                  {{ obj.designation }}
+                </td>
+                <td class="td-row min_width-100" @click="showProd(obj)">
+                  {{ obj.name }}
+                </td>
+                <td class="center">
+                  {{ obj.quantity }}
+                </td>
+                <!-- На складе -->
+                <td class="center">
+                  {{ obj.shipments_kolvo }}
+                </td>
+                <!-- Заказано у покупателя -->
+                <td class="center">
+                  {{ obj.min_remaining }}
+                </td>
+                <!-- Минимальный остаток -->
+                <td class="center">
+                  {{ obj.production_ordered }}
+                </td>
+                <!-- Заказано на производстве -->
+                <td class="center min_width-50">
+                  <input
+                    class="min_width-50"
+                    type="number"
+                    @change="
+                      el =>
+                        changeCountForObject(
+                          (el.target as HTMLInputElement).value,
+                          obj
+                        )
+                    "
+                  />
+                </td>
+                <!-- Свое кол-во -->
+                <td class="center">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="showShipments(obj)"
+                    class="link_img"
+                    atl="Показать"
+                  />
+                </td>
+                <!-- Заказы -->
+              </tr>
             </table>
           </div>
         </div>
-        <div
-          class="container__out-btn-control"
-          style="width: 35%"
-          data-testid="ModalAddOrder-ProductionTable-ButtonControlContainer"
-        >
+
+        <div class="container__out-btn-control" style="width: 35%">
           <div
             class="btn-control out-btn-control"
             v-if="state.hasAcess && !props.only_view"
-            data-testid="ModalAddOrder-ProductionTable-ButtonContainer"
           >
             <button
               class="btn-status"
@@ -597,20 +315,14 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddOrder-ProductionTable-CancelButton"
             >
               Отменить
             </button>
-            <button
-              class="btn-status btn-black"
-              @click="save"
-              data-testid="ModalAddOrder-ProductionTable-OrderButton"
-            >
-              Заказать
-            </button>
+            <button class="btn-status btn-black" @click="save">Заказать</button>
           </div>
         </div>
       </div>
+
       <MiniLoader v-if="state.loader" />
     </div>
     <ModalAddFile
@@ -619,69 +331,53 @@
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
-      data-testid="ModalAddOrder-Modals-ModalAddFile"
     />
-
     <ModalProvider
       :key="state.keyProviderModal"
       v-if="state.allProvider.length"
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
-      data-testid="ModalAddOrder-Modals-ModalProvider"
     />
-
     <ModalNewPosition
       :key="state.keyPosition"
       v-if="state.showPosition"
       @unmount="unmount_position"
-      data-testid="ModalAddOrder-Modals-ModalNewPosition"
     />
-
     <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddOrder-Modals-ModalOpenFile"
     />
 
     <ModalProduct
       v-if="state.parametrsObject && state.productModalKey"
       :id="state.parametrsObject"
       :key="state.productModalKey"
-      data-testid="ModalAddOrder-Modals-ModalProduct"
     />
-
     <ModalCbed
       v-if="state.parametrsObject && state.cbedModalKey"
       :id="state.parametrsObject"
       :key="state.cbedModalKey"
-      data-testid="ModalAddOrder-Modals-ModalCbed"
     />
-
     <ModalDetal
       v-if="state.parametrsObject && state.detalModalKey"
       :id="state.parametrsObject"
       :key="state.detalModalKey"
-      data-testid="ModalAddOrder-Modals-ModalDetal"
     />
-
     <ModalShipmentsToIzed
       v-if="state.shipmentsKey"
       :key="state.shipmentsKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
-      data-testid="ModalAddOrder-Modals-ModalShipmentsToIzed"
     />
-
     <ModalStartProduction
       :acess="state.hasAcess"
       v-if="state.paremetrsForStartProduction"
       :parametrs="state.paremetrsForStartProduction"
       :key="state.productionModalKey"
       @unmount="unmountStartProduction"
-      data-testid="ModalAddOrder-Modals-ModalStartProduction"
     />
   </div>
 </template>

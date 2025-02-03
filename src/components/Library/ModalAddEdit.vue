@@ -1,26 +1,15 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddEdit-right-menu-modal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddEdit-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalAddEdit-destroyModalRight"
-    >
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
-        <h3 data-testid="ModalAddEdit-title">
+        <h3>
           {{ props.type == 'create' ? 'Создать' : 'Редактировать' }} раздел
         </h3>
         <div class="block">
           <p class="p_modal_name">
             <span>Наименование: </span>
-            <input
-              type="text"
-              v-model.trim="state.name"
-              data-testid="ModalAddEdit-name-input"
-            />
+            <input type="text" v-model.trim="state.name" />
           </p>
         </div>
         <div class="container__out-btn-control">
@@ -29,16 +18,10 @@
               class="btn-status btn-black"
               v-if="props.type == 'create'"
               @click="create"
-              data-testid="ModalAddEdit-create-button"
             >
               Создать
             </button>
-            <button
-              class="btn-status btn-black"
-              v-else
-              @click="update"
-              data-testid="ModalAddEdit-update-button"
-            >
+            <button class="btn-status btn-black" v-else @click="update">
               Обновить
             </button>
           </div>

@@ -1,28 +1,16 @@
 <template>
   <div class="right-div-bfp">
-    <h3 data-testid="right-div-bfp-ownership-title">Принадлежность</h3>
+    <h3>Принадлежность</h3>
     <div class="block scroll-table node_item">
-      <h3
-        class="link_h3"
-        @click="state.showIzd = !state.showIzd"
-        data-testid="right-div-bfp-ownership-item-title"
-      >
+      <h3 class="link_h3" @click="state.showIzd = !state.showIzd">
         Изделие {{ props.file.products ? props.file.products.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showIzd"
-        data-testid="right-div-bfp-ownership-ItemContainer"
-      >
-        <table data-testid="right-div-bfp-ownership-item-table">
+      <div class="scroll-table table-fbp" v-if="state.showIzd">
+        <table>
           <thead>
-            <tr data-testid="right-div-bfp-ownership-item-header">
-              <th data-testid="right-div-bfp-ownership-item-designation">
-                Обозначение
-              </th>
-              <th data-testid="right-div-bfp-ownership-item-name">
-                Наименование
-              </th>
+            <tr>
+              <th>Обозначение</th>
+              <th>Наименование</th>
             </tr>
           </thead>
           <tbody>
@@ -30,86 +18,49 @@
               v-for="product in props.file.products"
               :key="product"
               class="td-row"
-              data-testid="right-div-bfp-ownership-item-row"
             >
-              <td data-testid="right-div-bfp-ownership-item-designation-cell">
-                {{ product.designation }}
-              </td>
-              <td data-testid="right-div-bfp-ownership-item-name-cell">
-                {{ product.name }}
-              </td>
+              <td>{{ product.designation }}</td>
+              <td>{{ product.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="right-div-bfp-ownership-item-placeholder"
-            >
+            <tr class="td-row">
               <td>...</td>
               <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-
-      <h3
-        class="link_h3"
-        @click="state.showSB = !state.showSB"
-        data-testid="right-div-bfp-sb-group-title"
-      >
+      <h3 class="link_h3" @click="state.showSB = !state.showSB">
         Сборочная единица {{ props.file.cbeds ? props.file.cbeds.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showSB"
-        data-testid="right-div-bfp-sb-GroupContainer"
-      >
-        <table data-testid="right-div-bfp-sb-group-table">
+      <div class="scroll-table table-fbp" v-if="state.showSB">
+        <table>
           <thead>
-            <tr class="td-row" data-testid="right-div-bfp-sb-group-header">
-              <th data-testid="right-div-bfp-sb-group-designation">
-                Обозначение
-              </th>
-              <th data-testid="right-div-bfp-sb-group-name">Наименование</th>
+            <tr class="td-row">
+              <th>Обозначение</th>
+              <th>Наименование</th>
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="cbed in props.file.cbeds"
-              :key="cbed"
-              class="td-row"
-              data-testid="right-div-bfp-sb-group-row"
-            >
-              <td data-testid="right-div-bfp-sb-group-designation-cell">
-                {{ cbed.designation }}
-              </td>
-              <td data-testid="right-div-bfp-sb-group-name-cell">
-                {{ cbed.name }}
-              </td>
+            <tr v-for="cbed in props.file.cbeds" :key="cbed" class="td-row">
+              <td>{{ cbed.designation }}</td>
+              <td>{{ cbed.name }}</td>
             </tr>
-            <tr class="td-row" data-testid="right-div-bfp-sb-group-placeholder">
+            <tr class="td-row">
               <td>...</td>
               <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-
-      <h3
-        class="link_h3"
-        @click="state.showDetal = !state.showDetal"
-        data-testid="right-div-bfp-detal-group-title"
-      >
+      <h3 class="link_h3" @click="state.showDetal = !state.showDetal">
         Деталь {{ props.file.detals ? props.file.detals.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showDetal"
-        data-testid="right-div-bfp-detal-GroupContainer"
-      >
-        <table data-testid="right-div-bfp-detal-group-table">
+      <div class="scroll-table table-fbp" v-if="state.showDetal">
+        <table>
           <thead>
-            <tr class="td-row" data-testid="right-div-bfp-detal-group-header">
-              <th data-testid="right-div-bfp-detal-group-articul">Артикул</th>
-              <th data-testid="right-div-bfp-detal-group-name">Наименование</th>
+            <tr class="td-row">
+              <th>Артикул</th>
+              <th>Наименование</th>
             </tr>
           </thead>
           <tbody>
@@ -117,94 +68,59 @@
               v-for="detal in props.file.detals"
               :key="detal"
               class="td-row"
-              data-testid="right-div-bfp-detal-group-row"
               @click="
                 e => setDetals(detal, (e.target as HTMLElement).parentElement)
               "
             >
-              <td data-testid="right-div-bfp-detal-group-articul-cell">
-                {{ detal.designation }}
-              </td>
-              <td data-testid="right-div-bfp-detal-group-name-cell">
-                {{ detal.name }}
-              </td>
+              <td>{{ detal.designation }}</td>
+              <td>{{ detal.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="right-div-bfp-detal-group-placeholder"
-            >
-              <td>...</td>
-              <td>...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h3
-        class="link_h3"
-        @click="state.showMat = !state.showMat"
-        data-testid="ContentComponent-Material-title"
-      >
-        Материал {{ props.file.materials ? props.file.materials.length : '' }}
-      </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showMat"
-        data-testid="ContentComponent-MaterialContainer"
-      >
-        <table data-testid="ContentComponent-Material-table">
-          <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Material-table-header">
-                Наименование
-              </th>
-            </tr>
-          </thead>
-          <tbody data-testid="ContentComponent-Material-table-body">
-            <tr
-              v-for="material in props.file.materials"
-              :key="material"
-              class="td-row"
-              @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Material-table-row"
-            >
-              <td data-testid="ContentComponent-Material-table-cell">
-                {{ material.name }}
-              </td>
-            </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Material-table-row-last"
-            >
-              <td data-testid="ContentComponent-Material-table-cell-last">
-                ...
-              </td>
+              <td>...</td>
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3
-        class="link_h3"
-        @click="state.showEQ = !state.showEQ"
-        data-testid="ContentComponent-Equipment-title"
-      >
+      <h3 class="link_h3" @click="state.showMat = !state.showMat">
+        Материал {{ props.file.materials ? props.file.materials.length : '' }}
+      </h3>
+      <div class="scroll-table table-fbp" v-if="state.showMat">
+        <table>
+          <thead>
+            <tr class="td-row">
+              <th>Наименование</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="material in props.file.materials"
+              :key="material"
+              class="td-row"
+              @click="e => setTr((e.target as HTMLElement).parentElement)"
+            >
+              <td>{{ material.name }}</td>
+            </tr>
+            <tr class="td-row">
+              <td>...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="link_h3" @click="state.showEQ = !state.showEQ">
         Оборудование
         {{ props.file.equipments ? props.file.equipments.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showEQ"
-        data-testid="ContentComponent-EquipmentContainer"
-      >
-        <table data-testid="ContentComponent-Equipment-table">
+      <div class="scroll-table table-fbp" v-if="state.showEQ">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Equipment-table-header">
-                Наименование
-              </th>
+              <th>Наименование</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Equipment-table-body">
+          <tbody>
             <tr
               v-for="equipment in props.file.equipments"
               :key="equipment"
@@ -212,46 +128,28 @@
               @click="
                 e => setEq(equipment, (e.target as HTMLElement).parentElement)
               "
-              data-testid="ContentComponent-Equipment-table-row"
             >
-              <td data-testid="ContentComponent-Equipment-table-cell">
-                {{ equipment.name }}
-              </td>
+              <td>{{ equipment.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Equipment-table-row-last"
-            >
-              <td data-testid="ContentComponent-Equipment-table-cell-last">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3
-        class="link_h3"
-        @click="state.showProvider = !state.showProvider"
-        data-testid="ContentComponent-Provider-title"
-      >
+      <h3 class="link_h3" @click="state.showProvider = !state.showProvider">
         Поставищики
         {{ props.file.providers ? props.file.providers.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showProvider"
-        data-testid="ContentComponent-ProviderContainer"
-      >
-        <table data-testid="ContentComponent-Provider-table">
+      <div class="scroll-table table-fbp" v-if="state.showProvider">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Provider-table-header">
-                Наименование
-              </th>
+              <th>Наименование</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Provider-table-body">
+          <tbody>
             <tr
               v-for="provider in props.file.providers"
               :key="provider"
@@ -260,406 +158,245 @@
                 e =>
                   setProvider(provider, (e.target as HTMLElement).parentElement)
               "
-              data-testid="ContentComponent-Provider-table-row"
             >
-              <td data-testid="ContentComponent-Provider-table-cell">
-                {{ provider.name }}
-              </td>
+              <td>{{ provider.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Provider-table-row-last"
-            >
-              <td data-testid="ContentComponent-Provider-table-cell-last">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3
-        class="link_h3"
-        @click="state.showUsers = !state.showUsers"
-        data-testid="ContentComponent-User-title"
-      >
+      <h3 class="link_h3" @click="state.showUsers = !state.showUsers">
         Пользователи {{ props.file.users ? props.file.users.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showUsers"
-        data-testid="ContentComponent-UserContainer"
-      >
-        <table data-testid="ContentComponent-User-table">
+      <div class="scroll-table table-fbp" v-if="state.showUsers">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-User-table-header">Инициалы</th>
+              <th>Инициалы</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-User-table-body">
+          <tbody>
             <tr
               v-for="user in props.file.users"
               :key="user"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-User-table-row"
             >
-              <td data-testid="ContentComponent-User-table-cell">
-                {{ user.initial }}
-              </td>
+              <td>{{ user.initial }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-User-table-row-last"
-            >
-              <td data-testid="ContentComponent-User-table-cell-last">...</td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3
-        class="link_h3"
-        @click="state.showInstrument = !state.showInstrument"
-        data-testid="ContentComponent-Instrument-title"
-      >
-        Инструмент и осnatка
+      <h3 class="link_h3" @click="state.showInstrument = !state.showInstrument">
+        Инструмент и оснатка
         {{ props.file.instrument ? props.file.instrument.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showInstrument"
-        data-testid="ContentComponent-InstrumentContainer"
-      >
-        <table data-testid="ContentComponent-Instrument-table">
+      <div class="scroll-table table-fbp" v-if="state.showInstrument">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Instrument-table-header">
-                Инициалы
-              </th>
+              <th>Инициалы</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Instrument-table-body">
+          <tbody>
             <tr
               v-for="instr in props.file.instrument"
               :key="instr"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Instrument-table-row"
             >
-              <td data-testid="ContentComponent-Instrument-table-cell">
-                {{ instr.name }}
-              </td>
+              <td>{{ instr.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Instrument-table-row-last"
-            >
-              <td data-testid="ContentComponent-Instrument-table-cell-last">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3
-        class="link_h3"
-        @click="state.showInventary = !state.showInventary"
-        data-testid="ContentComponent-Inventary-title"
-      >
+      <h3 class="link_h3" @click="state.showInventary = !state.showInventary">
         Техника и Инвентарь
         {{ props.file.inventary ? props.file.inventary.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showInventary"
-        data-testid="ContentComponent-InventaryContainer"
-      >
-        <table data-testid="ContentComponent-Inventary-table">
+      <div class="scroll-table table-fbp" v-if="state.showInventary">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Inventary-table-header">
-                Инициалы
-              </th>
+              <th>Инициалы</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Inventary-table-body">
+          <tbody>
             <tr
               v-for="inv in props.file.inventary"
               :key="inv"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Inventary-table-row"
             >
-              <td data-testid="ContentComponent-Inventary-table-cell">
-                {{ inv.name }}
-              </td>
+              <td>{{ inv.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Inventary-table-row-last"
-            >
-              <td data-testid="ContentComponent-Inventary-table-cell-last">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <h3
-        class="link_h3"
-        @click="state.showShipments = !state.showShipments"
-        data-testid="ContentComponent-Shipments-title"
-      >
+      <h3 class="link_h3" @click="state.showShipments = !state.showShipments">
         Задачи на отгрузку
         {{ props.file.shipments ? props.file.shipments.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showShipments"
-        data-testid="ContentComponent-ShipmentsContainer"
-      >
-        <table data-testid="ContentComponent-Shipments-table">
+      <div class="scroll-table table-fbp" v-if="state.showShipments">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Shipments-table-header">
-                Номер заказа
-              </th>
-              <th data-testid="ContentComponent-Shipments-table-header-date">
-                Дата отгрузки
-              </th>
+              <th>Номер заказа</th>
+              <th>Дата отгрузки</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Shipments-table-body">
+          <tbody>
             <tr
               v-for="shipment in props.file.shipments"
               :key="shipment"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Shipments-table-row"
             >
-              <td data-testid="ContentComponent-Shipments-table-cell-number">
-                {{ shipment.number_order }}
-              </td>
-              <td data-testid="ContentComponent-Shipments-table-cell-date">
-                {{ dateToFormat(shipment.date_shipments) }}
-              </td>
+              <td>{{ shipment.number_order }}</td>
+              <td>{{ dateToFormat(shipment.date_shipments) }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Shipments-table-row-last"
-            >
-              <td data-testid="ContentComponent-Shipments-table-cell-last">
-                ...
-              </td>
-              <td data-testid="ContentComponent-Shipments-table-cell-last-date">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <h3
-        class="link_h3"
-        @click="state.showDelivery = !state.showDelivery"
-        data-testid="ContentComponent-Delivery-title"
-      >
+      <h3 class="link_h3" @click="state.showDelivery = !state.showDelivery">
         Поставки {{ props.file.deliveries ? props.file.deliveries.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showDelivery"
-        data-testid="ContentComponent-DeliveryContainer"
-      >
-        <table data-testid="ContentComponent-Delivery-table">
+      <div class="scroll-table table-fbp" v-if="state.showDelivery">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Delivery-table-header">
-                Номер чека
-              </th>
-              <th data-testid="ContentComponent-Delivery-table-header-date">
-                Дата отгрузки
-              </th>
+              <th>Номер чека</th>
+              <th>Дата отгрузки</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Delivery-table-body">
+          <tbody>
             <tr
               v-for="(delivery, inx) in props.file.deliveries"
               :key="inx"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Delivery-table-row"
             >
-              <td data-testid="ContentComponent-Delivery-table-cell-number">
-                {{ delivery.number_check }}
-              </td>
-              <td data-testid="ContentComponent-Delivery-table-cell-date">
-                {{ delivery.date_shipments }}
-              </td>
+              <td>{{ delivery.number_check }}</td>
+              <td>{{ delivery.date_shipments }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Delivery-table-row-last"
-            >
-              <td data-testid="ContentComponent-Delivery-table-cell-last">
-                ...
-              </td>
-              <td data-testid="ContentComponent-Delivery-table-cell-last-date">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <h3
-        class="link_h3"
-        @click="state.showIssues = !state.showIssues"
-        data-testid="ContentComponent-Issues-title"
-      >
+      <h3 class="link_h3" @click="state.showIssues = !state.showIssues">
         Задачи {{ props.file.issues ? props.file.issues.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showDelivery"
-        data-testid="ContentComponent-IssuesContainer"
-      >
-        <table data-testid="ContentComponent-Issues-table">
+      <div class="scroll-table table-fbp" v-if="state.showDelivery">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Issues-table-header">
-                Названия
-              </th>
+              <th>Названия</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Issues-table-body">
+          <tbody>
             <tr
               v-for="issue in props.file.issues"
               :key="issue"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Issues-table-row"
             >
-              <td data-testid="ContentComponent-Issues-table-cell">
-                {{ issue.name }}
-              </td>
+              <td>{{ issue.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Issues-table-row-last"
-            >
-              <td data-testid="ContentComponent-Issues-table-cell-last">...</td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <h3
-        class="link_h3"
-        @click="state.showWaybill = !state.showWaybill"
-        data-testid="ContentComponent-Waybill-title"
-      >
+      <h3 class="link_h3" @click="state.showWaybill = !state.showWaybill">
         Накладная {{ props.file.waybills ? props.file.waybills.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showWaybill"
-        data-testid="ContentComponent-WaybillContainer"
-      >
-        <table data-testid="ContentComponent-Waybill-table">
+      <div class="scroll-table table-fbp" v-if="state.showWaybill">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Waybill-table-header">
-                Названия
-              </th>
+              <th>Названия</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Waybill-table-body">
+          <tbody>
             <tr
               v-for="waybill in props.file.waybills"
               :key="waybill"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Waybill-table-row"
             >
-              <td data-testid="ContentComponent-Waybill-table-cell">
-                {{ waybill.name }}
-              </td>
+              <td>{{ waybill.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Waybill-table-row-last"
-            >
-              <td data-testid="ContentComponent-Waybill-table-cell-last">
-                ...
-              </td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <h3
-        class="link_h3"
-        @click="state.showBuyers = !state.showBuyers"
-        data-testid="ContentComponent-Buyers-title"
-      >
+      <h3 class="link_h3" @click="state.showBuyers = !state.showBuyers">
         Покупатели {{ props.file.buyers ? props.file.buyers.length : '' }}
       </h3>
-      <div
-        class="scroll-table table-fbp"
-        v-if="state.showBuyers"
-        data-testid="ContentComponent-BuyersContainer"
-      >
-        <table data-testid="ContentComponent-Buyers-table">
+      <div class="scroll-table table-fbp" v-if="state.showBuyers">
+        <table>
           <thead>
             <tr class="td-row">
-              <th data-testid="ContentComponent-Buyers-table-header">
-                Названия
-              </th>
+              <th>Названия</th>
             </tr>
           </thead>
-          <tbody data-testid="ContentComponent-Buyers-table-body">
+          <tbody>
             <tr
               v-for="buyer in props.file.buyers"
               :key="buyer"
               class="td-row"
               @click="e => setTr((e.target as HTMLElement).parentElement)"
-              data-testid="ContentComponent-Buyers-table-row"
             >
-              <td data-testid="ContentComponent-Buyers-table-cell">
-                {{ buyer.name }}
-              </td>
+              <td>{{ buyer.name }}</td>
             </tr>
-            <tr
-              class="td-row"
-              data-testid="ContentComponent-Buyers-table-row-last"
-            >
-              <td data-testid="ContentComponent-Buyers-table-cell-last">...</td>
+            <tr class="td-row">
+              <td>...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="btn-control">
-        <button class="btn-small" data-testid="ContentComponent-save-button">
-          Сохранить в виде отчета EXEL
-        </button>
-      </div>
+    </div>
+    <div class="btn-control">
+      <button class="btn-small">Сохранить в виде отчета EXEL</button>
     </div>
     <ModalDetal
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
-      data-testid="ContentComponent-ModalDetal"
     />
     <EquipmentModal
       :key="state.eqModalKey"
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
-      data-testid="ContentComponent-EquipmentModal"
     />
     <ModalProvider
       :allProvider="state.provider"
       :key="state.keyProvidersModal"
       v-if="state.provider"
-      data-testid="ContentComponent-ModalProvider"
     />
   </div>
 </template>

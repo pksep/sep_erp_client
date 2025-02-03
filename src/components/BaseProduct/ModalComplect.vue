@@ -1,46 +1,30 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalComplect-RightMenuModal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalComplect-LeftOverlay"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalComplect-RightContent">
-      <div :style="hiddens" data-testid="ModalComplect-Hiddens">
-        <div
-          class="table_block"
-          v-if="!state.loader && state.entity"
-          data-testid="ModalComplect-TableBlock"
-        >
-          <div id="spec_table" data-testid="ModalComplect-SpecTable">
-            <div class="head_block" data-testid="ModalComplect-HeadBlock">
-              <div
-                class="img_main_bloc"
-                data-testid="ModalComplect-ImgMainBloc"
-              >
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div class="table_block" v-if="!state.loader && state.entity">
+          <div id="spec_table">
+            <div class="head_block">
+              <div class="img_main_bloc">
                 <img
                   class="img_main"
                   v-if="state.entity?.ava_path"
                   :src="PATH_TO_FILE_CDN + state.entity?.ava_path"
-                  data-testid="ModalComplect-ImgMain"
                 />
                 <img
                   class="img_main"
                   v-else
                   src="@/assets/img/not_fount_img.jpg"
-                  data-testid="ModalComplect-ImgMainNotFound"
                 />
               </div>
-              <div
-                class="description_main_bloc"
-                data-testid="ModalComplect-DescriptionMainBloc"
-              >
-                <div data-testid="ModalComplect-DescriptionMain">
-                  <h3 data-testid="ModalComplect-ProductName">
+              <div class="description_main_bloc">
+                <div>
+                  <h3>
                     Наименование:
                     <strong npo-copy>{{ state.entity.name }}</strong>
                   </h3>
-                  <h3 data-testid="ModalComplect-ProductDesignation">
+                  <h3>
                     Обозначение:
                     <strong npo-copy>{{ state.entity.designation }}</strong>
                   </h3>
@@ -50,7 +34,6 @@
                   class="btn"
                   id="button"
                   @click="printPage"
-                  data-testid="ModalComplect-PrintButton"
                 >
                   На печать
                 </button>
@@ -58,75 +41,46 @@
             </div>
             <hr />
 
-            <h3 class="center" data-testid="ModalComplect-CbedsTitle">
-              Сборочная единицы ({{ state.cbeds.length }})
-            </h3>
-            <table data-testid="ModalComplect-CbedsTable">
-              <thead data-testid="ModalComplect-CbedsTableHead">
+            <h3 class="center">Сборочная единицы ({{ state.cbeds.length }})</h3>
+            <table>
+              <thead>
                 <tr>
-                  <th data-testid="ModalComplect-CbedsTableHead-Number">№</th>
-                  <th data-testid="ModalComplect-CbedsTableHead-Photo">Фото</th>
-                  <th data-testid="ModalComplect-CbedsTableHead-Designation">
-                    Обозначение
-                  </th>
-                  <th data-testid="ModalComplect-CbedsTableHead-Name">
-                    Наименование СБ
-                  </th>
-                  <th data-testid="ModalComplect-CbedsTableHead-Count">
-                    Кол-во
-                  </th>
+                  <th>№</th>
+                  <th>Фото</th>
+                  <th>Обозначение</th>
+                  <th>Наименование СБ</th>
+                  <th>Кол-во</th>
+                  <th>Потребность</th>
                 </tr>
               </thead>
-              <tbody data-testid="ModalComplect-CbedsTableBody">
+              <tbody>
                 <tr
                   v-for="(cbed, inx) of state.cbeds"
                   :key="cbed.id"
                   class="td-row"
-                  data-testid="ModalComplect-CbedsTableRow"
                 >
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-CbedsTableBody-Number"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-CbedsTableBody-Photo"
-                  >
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">
                     <img
                       class="img_preload"
                       v-if="isImage(cbed?.ava_path)"
                       :src="PATH_TO_FILE_CDN + cbed.ava_path"
-                      data-testid="ModalComplect-CbedsTableBody-PhotoImage"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
-                      data-testid="ModalComplect-CbedsTableBody-PhotoNotFound"
                     />
                   </td>
-                  <td data-testid="ModalComplect-CbedsTableBody-Designation">
-                    {{ cbed.designation }}
-                  </td>
-                  <td
-                    @click="showInformIzdel(cbed.id, IzdType.cbed)"
-                    data-testid="ModalComplect-CbedsTableBody-Name"
-                  >
+                  <td>{{ cbed.designation }}</td>
+                  <td @click="showInformIzdel(cbed.id, IzdType.cbed)">
                     {{ cbed.name }}
                   </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-CbedsTableBody-CountNeeds"
-                  >
-                    {{ cbed.count_to_needs }}
-                  </td>
+                  <td class="center">{{ cbed.count_to_needs }}</td>
                   <td
                     class="center"
                     v-show="cbed?.rowColumn"
                     :rowspan="cbed?.rowColumn"
-                    data-testid="ModalComplect-CbedsTableBody-commonNeeds"
                   >
                     {{ cbed.commonNeeds }}
                   </td>
@@ -135,138 +89,69 @@
               </tbody>
             </table>
 
-            <h3 class="center" data-testid="ModalComplect-DetalsTitle">
-              Детали ({{ state.detals.length }})
-            </h3>
-            <table data-testid="ModalComplect-DetalsTable">
-              <thead data-testid="ModalComplect-DetalsTableHead">
+            <h3 class="center">Детали ({{ state.detals.length }})</h3>
+            <table>
+              <thead>
                 <tr>
-                  <th data-testid="ModalComplect-DetalsTableHead-Number">№</th>
-                  <th data-testid="ModalComplect-DetalsTableHead-CbedPhoto">
-                    Фото СБ
-                  </th>
-                  <th
-                    data-testid="ModalComplect-DetalsTableHead-CbedDesignation"
-                  >
-                    Обозначение СБ
-                  </th>
-                  <th data-testid="ModalComplect-DetalsTableHead-Photo">
-                    Фото
-                  </th>
-                  <th data-testid="ModalComplect-DetalsTableHead-Designation">
-                    Обозначение
-                  </th>
-                  <th data-testid="ModalComplect-DetalsTableHead-Name">
-                    Наименование
-                  </th>
-                  <th
-                    class="min_width-120"
-                    data-testid="ModalComplect-DetalsTableHead-Zag"
-                  >
-                    Заготовка
-                  </th>
-                  <th
-                    data-testid="ModalComplect-DetalsTableHead-WorkpieceCharacterization"
-                  >
-                    Размер заготовки
-                  </th>
-                  <th data-testid="ModalComplect-DetalsTableHead-Count">
-                    Кол-во
-                  </th>
-                  <th data-testid="ModalComplect-DetalsTableHead-Need">
-                    Потребность
-                  </th>
+                  <th>№</th>
+                  <th>Фото СБ</th>
+                  <th>Обозначение СБ</th>
+                  <th>Фото</th>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th class="min_width-120">Заготовка</th>
+                  <th>Размер заготовки</th>
+                  <th>Кол-во</th>
+                  <th>Потребность</th>
                 </tr>
               </thead>
-              <tbody data-testid="ModalComplect-DetalsTableBody">
+              <tbody>
                 <tr
                   v-for="(detal, inx) of state.detals"
                   :key="detal.id"
                   class="td-row"
                   @click="showInformIzdel(detal.id, IzdType.detal)"
-                  data-testid="ModalComplect-DetalsTableRow"
                 >
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetalsTableBody-Number"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetalsTableBody-CbedPhoto"
-                  >
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td class="center">
                     <img
                       class="img_preload"
                       v-if="isImage(detal?.parent_ava)"
                       :src="PATH_TO_FILE_CDN + detal.parent_ava"
-                      data-testid="ModalComplect-DetalsTableBody-CbedPhotoImage"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
-                      data-testid="ModalComplect-DetalsTableBody-CbedPhotoNotFound"
                     />
                   </td>
-                  <td
-                    data-testid="ModalComplect-DetalsTableBody-CbedDesignation"
-                  >
-                    {{ detal?.parent_designation || 'нет' }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetalsTableBody-Photo"
-                  >
+                  <td>{{ detal?.parent_designation || 'нет' }}</td>
+                  <td class="center">
                     <img
                       class="img_preload"
                       v-if="isImage(detal?.ava_path)"
                       :src="PATH_TO_FILE_CDN + detal.ava_path"
-                      data-testid="ModalComplect-DetalsTableBody-PhotoImage"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
-                      data-testid="ModalComplect-DetalsTableBody-PhotoNotFound"
                     />
                   </td>
-                  <td
-                    class="min_width-120"
-                    data-testid="ModalComplect-DetalsTableBody-Designation"
-                  >
-                    {{ detal.designation }}
-                  </td>
-                  <td
-                    class="min_width-120"
-                    data-testid="ModalComplect-DetalsTableBody-Name"
-                  >
-                    {{ detal.name }}
-                  </td>
-                  <td data-testid="ModalComplect-DetalsTableBody-Zag">
-                    {{ detal?.zag?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetalsTableBody-WorkpieceCharacterization"
-                  >
+                  <td class="min_width-120">{{ detal.designation }}</td>
+                  <td class="min_width-120">{{ detal.name }}</td>
+                  <td>{{ detal?.zag?.name }}</td>
+                  <td class="center">
                     <TableZag
                       :characteristics="detal?.workpiece_characterization"
                       :key="detal.id"
-                      data-testid="ModalComplect-DetalsTableBody-WorkpieceCharacterizationTable"
                     />
                   </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetalsTableBody-Count"
-                  >
-                    {{ detal.count_to_needs }}
-                  </td>
+                  <td class="center">{{ detal.count_to_needs }}</td>
                   <td
                     class="center"
                     v-show="detal?.rowColumn"
                     :rowspan="detal?.rowColumn"
-                    data-testid="ModalComplect-DetalsTableBody-CommonNeeds"
                   >
                     {{ detal.commonNeeds }}
                   </td>
@@ -275,21 +160,15 @@
               </tbody>
             </table>
 
-            <h3 class="center" data-testid="ModalComplect-BuyMaterialsTitle">
+            <h3 class="center">
               Покупные материалы ({{ state.materials.two.length }})
             </h3>
-            <table data-testid="ModalComplect-BuyMaterialsTable">
-              <thead data-testid="ModalComplect-BuyMaterialsTableHead">
+            <table>
+              <thead>
                 <tr>
-                  <th data-testid="ModalComplect-BuyMaterialsTableHead-Number">
-                    №
-                  </th>
-                  <th data-testid="ModalComplect-BuyMaterialsTableHead-Name">
-                    Наименование
-                  </th>
-                  <th data-testid="ModalComplect-BuyMaterialsTableHead-Count">
-                    Кол-во
-                  </th>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>Кол-во</th>
                 </tr>
               </thead>
               <tbody
@@ -297,135 +176,63 @@
                 :key="material.id"
                 @click="openMaterial(material.id)"
                 class="td-row"
-                data-testid="ModalComplect-BuyMaterialsTableBody"
               >
                 <tr>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-BuyMaterialsTableBody-Number"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td data-testid="ModalComplect-BuyMaterialsTableBody-Name">
-                    {{ material?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-BuyMaterialsTableBody-Count"
-                  >
-                    {{ material.count_to_needs }}
-                  </td>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material.count_to_needs }}</td>
                 </tr>
               </tbody>
             </table>
 
-            <h3 class="center" data-testid="ModalComplect-DetailMaterialsTitle">
+            <h3 class="center">
               Материалы для деталей ({{ state.materials.one.length }})
             </h3>
-            <table data-testid="ModalComplect-DetailMaterialsTable">
-              <thead data-testid="ModalComplect-DetailMaterialsTableHead">
+            <table>
+              <thead>
                 <tr>
-                  <th
-                    data-testid="ModalComplect-DetailMaterialsTableHead-Number"
-                  >
-                    №
-                  </th>
-                  <th data-testid="ModalComplect-DetailMaterialsTableHead-Name">
-                    Наименование
-                  </th>
-                  <th data-testid="ModalComplect-DetailMaterialsTableHead-Mass">
-                    кг
-                  </th>
-                  <th
-                    data-testid="ModalComplect-DetailMaterialsTableHead-Length"
-                  >
-                    м
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-testid="ModalComplect-DetailMaterialsTableBody">
-                <tr
-                  v-for="(material, inx) of state.materials.one"
-                  :key="material.id"
-                  @click="openMaterial(material.id)"
-                  class="td-row"
-                  data-testid="ModalComplect-DetailMaterialsTableRow"
-                >
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetailMaterialsTableBody-Number"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td data-testid="ModalComplect-DetailMaterialsTableBody-Name">
-                    {{ material?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetailMaterialsTableBody-Mass"
-                  >
-                    {{ material?.mass || 0 }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-DetailMaterialsTableBody-Length"
-                  >
-                    {{ material?.len || 0 }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <h3
-              class="center"
-              data-testid="ModalComplect-ConsumableMaterialsTitle"
-            >
-              Расходные материалы ({{ state.materials.three.length }})
-            </h3>
-            <table data-testid="ModalComplect-ConsumableMaterialsTable">
-              <thead data-testid="ModalComplect-ConsumableMaterialsTableHead">
-                <tr>
-                  <th
-                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Number"
-                  >
-                    №
-                  </th>
-                  <th
-                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Name"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Count"
-                  >
-                    Кол-во
-                  </th>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>кг</th>
+                  <th>м</th>
                 </tr>
               </thead>
               <tbody
-                data-testid="ModalComplect-ConsumableMaterialsTableBody"
+                v-for="(material, inx) of state.materials.one"
+                :key="material.id"
+                @click="openMaterial(material.id)"
+                class="td-row"
+              >
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material?.mass || 0 }}</td>
+                  <td class="center">{{ material?.len || 0 }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3 class="center">
+              Расходные материалы ({{ state.materials.three.length }})
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Наименование</th>
+                  <th>Кол-во</th>
+                </tr>
+              </thead>
+              <tbody
                 v-for="(material, inx) of state.materials.three"
                 :key="material.id"
                 @click="openMaterial(material.id)"
                 class="td-row"
               >
-                <tr data-testid="ModalComplect-ConsumableMaterialsTableRow">
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-ConsumableMaterialsTableBody-Number"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    data-testid="ModalComplect-ConsumableMaterialsTableBody-Name"
-                  >
-                    {{ material?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalComplect-ConsumableMaterialsTableBody-Count"
-                  >
-                    {{ material.count_to_needs }}
-                  </td>
+                <tr>
+                  <td class="center">{{ inx + 1 }}</td>
+                  <td>{{ material?.name }}</td>
+                  <td class="center">{{ material.count_to_needs }}</td>
                 </tr>
               </tbody>
             </table>
@@ -438,22 +245,19 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :is="ModalDetal"
-      data-testid="ModalComplect-ModalDetal"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
       :is="ModalCbed"
-      data-testid="ModalComplect-ModalCbed"
     />
     <ModalMaterialInformation
       :key="state.materialKey"
       v-if="state.materialId"
       :id="state.materialId"
-      data-testid="ModalComplect-ModalMaterialInformation"
     />
-    <Loader v-if="state.loader" data-testid="ModalComplect-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

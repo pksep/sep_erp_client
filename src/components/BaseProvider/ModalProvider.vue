@@ -1,29 +1,14 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalProvider-RightMenuModal-Container"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalProvider-LeftBlockModal-Background"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalProvider-ContentModalRight-Container"
-    >
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <div>
           <div class="flex-box-main">
             <div class="left-block-bprovider">
-              <h3 data-testid="ModalProvider-Title-ProvidersBase">
-                База поставщиков
-              </h3>
+              <h3>База поставщиков</h3>
               <div class="scroll-table" style="height: 400px">
-                <table
-                  class="provider_table_modal"
-                  data-testid="ModalProvider-TableProvider-Table"
-                >
+                <table class="provider_table_modal">
                   <thead>
                     <tr>
                       <th>ИНН</th>
@@ -42,7 +27,6 @@
                             (e.target as HTMLElement).parentElement
                           )
                       "
-                      data-testid="ModalProvider-TableProvider-Row"
                     >
                       <td>{{ provider.inn }}</td>
                       <td>{{ provider.name }}</td>
@@ -55,44 +39,26 @@
                 </table>
               </div>
               <div class="btn-control" v-if="props.getProvider">
-                <button
-                  class="btn-small btn-add"
-                  @click="returnProvider"
-                  data-testid="ModalProvider-Button-SelectProvider"
-                >
+                <button class="btn-small btn-add" @click="returnProvider">
                   Выбрать поставщика
                 </button>
               </div>
             </div>
             <div class="right-block-bprovider">
-              <h3 data-testid="ModalProvider-Title-DetailedProviderInfo">
-                Подробная информация о поставщике
-              </h3>
+              <h3>Подробная информация о поставщике</h3>
               <div class="block">
                 <div class="first-block-description">
                   <p>
                     <span>Наименование: </span
-                    ><input
-                      type="text"
-                      :value="state.obj.name"
-                      data-testid="ModalProvider-Input-ProviderName"
-                    />
+                    ><input type="text" :value="state.obj.name" />
                   </p>
                   <p>
                     <span>ИНН: </span
-                    ><input
-                      type="text"
-                      :value="state.obj.inn"
-                      data-testid="ModalProvider-Input-ProviderInn"
-                    />
+                    ><input type="text" :value="state.obj.inn" />
                   </p>
                   <p>
                     <span>КПП: </span
-                    ><input
-                      type="text"
-                      :value="state.obj.cpp"
-                      data-testid="ModalProvider-Input-ProviderCpp"
-                    />
+                    ><input type="text" :value="state.obj.cpp" />
                   </p>
                 </div>
                 <div>
@@ -100,10 +66,7 @@
                     <div>
                       <div>
                         <h3>Реквизиты</h3>
-                        <table
-                          class="table_rek"
-                          data-testid="ModalProvider-Table-Requisites"
-                        >
+                        <table class="table_rek">
                           <tr
                             class="td-row"
                             v-for="rek in state.obj.rekvisit"
@@ -116,10 +79,7 @@
                       </div>
                       <div>
                         <h3>Контакты</h3>
-                        <table
-                          class="table_rek"
-                          data-testid="ModalProvider-Table-Contacts"
-                        >
+                        <table class="table_rek">
                           <tr
                             class="td-row"
                             v-for="cont in state.obj.contact"
@@ -136,7 +96,6 @@
                           maxlength="250"
                           :value="state.obj.description"
                           class="table_rek"
-                          data-testid="ModalProvider-Textarea-ProviderDescription"
                         ></textarea>
                         <h3>История изменений</h3>
                       </div>
@@ -146,10 +105,7 @@
               </div>
               <div>
                 <div class="btn-control block endgroup">
-                  <button
-                    class="btn-black"
-                    data-testid="ModalProvider-Button-PrintProviderInfo"
-                  >
+                  <button class="btn-black">
                     Печать подробной информации о поставщике
                   </button>
                 </div>
@@ -161,7 +117,6 @@
             v-if="state.itemFiles != null"
             @unmount="openFile"
             :key="state.keyWhenModalGenerateFileOpen"
-            data-testid="ModalProvider-ModalOpenFile-Component"
           />
         </div>
       </div>

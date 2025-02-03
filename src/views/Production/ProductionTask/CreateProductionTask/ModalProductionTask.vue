@@ -1,35 +1,21 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalProductionTask-Container">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalProductionTask-LeftOverlay"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalProductionTask-RightContent"
-    >
-      <div :style="hiddens" data-testid="ModalProductionTask-HiddenContent">
-        <div data-testid="ModalProductionTask-ContentWrapper">
-          <h3 data-testid="ModalProductionTask-Title">
-            Произодственная операция
-          </h3>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <div>
+          <h3>Произодственная операция</h3>
 
-          <div
-            class="container__out-btn-control"
-            data-testid="ModalProductionTask-ButtonControlContainer"
-          >
+          <div class="container__out-btn-control">
             <div
               class="btn-control out-btn-control wh_60p"
               v-if="!props.get_one"
-              data-testid="ModalProductionTask-ButtonControl"
             >
               <button
                 class="btn-status btn-black"
                 style="height: 0px"
                 @click="returnCbedList"
                 v-if="state.cbedList"
-                data-testid="ModalProductionTask-SaveButton"
               >
                 Созранить
               </button>

@@ -1,101 +1,48 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalProductList-RightMenuModal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalProductList-LeftOverlay"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalProductList-RightContent">
-      <div :style="hiddens" data-testid="ModalProductList-Hiddens">
-        <h3 data-testid="ModalProductList-BelongingTitle">Принадлежность</h3>
-        <div class="block" data-testid="ModalProductList-Block">
-          <h3 data-testid="ModalProductList-ProductTitle">Изделие</h3>
-          <table data-testid="ModalProductList-ProductTable">
-            <thead data-testid="ModalProductList-ProductTableHead">
-              <tr data-testid="ModalProductList-ProductTableHeadRow">
-                <th data-testid="ModalProductList-ProductTableHeadArticle">
-                  Артикул
-                </th>
-                <th data-testid="ModalProductList-ProductTableHeadName">
-                  Наименование
-                </th>
-                <th data-testid="ModalProductList-ProductTableHeadUnit">ЕИ</th>
-                <th
-                  style="width: 50px"
-                  data-testid="ModalProductList-ProductTableHeadQuantity"
-                >
-                  Кол-во на изделие
-                </th>
+  <div class="right-menu-modal">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
+        <h3>Принадлежность</h3>
+        <div class="block">
+          <h3>Изделие</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>ЕИ</th>
+                <th style="width: 50px">Кол-во на изделие</th>
               </tr>
             </thead>
-            <tbody data-testid="ModalProductList-ProductTableBody">
-              <tr
-                v-for="product of props.products"
-                :key="product.id"
-                data-testid="ModalProductList-ProductTableRow"
-              >
-                <td data-testid="ModalProductList-ProductTableArticle">
-                  {{ product.articl }}
-                </td>
-                <td data-testid="ModalProductList-ProductTableName">
-                  {{ product.name }}
-                </td>
-                <td data-testid="ModalProductList-ProductTableUnit">шт</td>
-                <td
-                  class="center"
-                  data-testid="ModalProductList-ProductTableQuantity"
-                >
+            <tbody>
+              <tr v-for="product of props.products" :key="product.id">
+                <td>{{ product.articl }}</td>
+                <td>{{ product.name }}</td>
+                <td>шт</td>
+                <td class="center">
                   {{ parseIzd(product) }}
                 </td>
               </tr>
             </tbody>
           </table>
-          <div data-testid="ModalProductList-AssemblyUnitBlock">
-            <h3 data-testid="ModalProductList-AssemblyUnitTitle">
-              Сборочная единица
-            </h3>
-            <table data-testid="ModalProductList-AssemblyUnitTable">
-              <thead data-testid="ModalProductList-AssemblyUnitTableHead">
-                <tr data-testid="ModalProductList-AssemblyUnitTableHeadRow">
-                  <th
-                    data-testid="ModalProductList-AssemblyUnitTableHeadDesignation"
-                  >
-                    Обозначение
-                  </th>
-                  <th data-testid="ModalProductList-AssemblyUnitTableHeadName">
-                    Наименование
-                  </th>
-                  <th data-testid="ModalProductList-AssemblyUnitTableHeadUnit">
-                    ЕИ
-                  </th>
-                  <th
-                    data-testid="ModalProductList-AssemblyUnitTableHeadQuantity"
-                  >
-                    Кол-во на изделие
-                  </th>
+          <div>
+            <h3>Сборочная единица</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Кол-во на изделие</th>
                 </tr>
               </thead>
-              <tbody data-testid="ModalProductList-AssemblyUnitTableBody">
-                <tr
-                  v-for="cbed of props.cbeds"
-                  :key="cbed.id"
-                  data-testid="ModalProductList-AssemblyUnitTableRow"
-                >
-                  <td
-                    data-testid="ModalProductList-AssemblyUnitTableDesignation"
-                  >
-                    {{ cbed.designation }}
-                  </td>
-                  <td data-testid="ModalProductList-AssemblyUnitTableName">
-                    {{ cbed.name }}
-                  </td>
-                  <td data-testid="ModalProductList-AssemblyUnitTableUnit">
-                    шт
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalProductList-AssemblyUnitTableQuantity"
-                  >
+              <tbody>
+                <tr v-for="cbed of props.cbeds" :key="cbed.id">
+                  <td>{{ cbed.designation }}</td>
+                  <td>{{ cbed.name }}</td>
+                  <td>шт</td>
+                  <td class="center">
                     {{ parseIzd(cbed) }}
                   </td>
                 </tr>

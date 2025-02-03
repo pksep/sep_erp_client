@@ -1,48 +1,25 @@
 <template>
-  <div :style="props.width_main" data-testid="MediaSlider-MainContainer">
-    <div class="slider_main" data-testid="MediaSlider-slider-main">
-      <div
-        class="img_content"
-        v-if="state.files.length"
-        data-testid="MediaSlider-img-content"
-      >
-        <div
-          class="left_button"
-          @click="swapMedia('l')"
-          data-testid="MediaSlider-left-button"
-        >
-          &#8592;
-        </div>
-        <div
-          class="img_folder"
-          :style="props.width"
-          v-if="state.file"
-          data-testid="MediaSlider-img-folder"
-        >
+  <div :style="props.width_main">
+    <div class="slider_main">
+      <div class="img_content" v-if="state.files.length">
+        <div class="left_button" @click="swapMedia('l')">&#8592;</div>
+        <div class="img_folder" :style="props.width" v-if="state.file">
           <img
             v-if="state.file?.type == 'img'"
             class="img_slider"
             @click="img => sizeImg(img.target)"
             :src="state.file?.path"
-            data-testid="MediaSlider-img"
           />
           <video
             v-if="state.file?.type == 'movi'"
             @click="img => sizeImg(img.target)"
             controls="controls"
             class="img_slider"
-            data-testid="MediaSlider-video"
           >
             <source :src="state.file?.path" />
           </video>
         </div>
-        <div
-          class="right_button"
-          @click="swapMedia('r')"
-          data-testid="MediaSlider-right-button"
-        >
-          &#8594;
-        </div>
+        <div class="right_button" @click="swapMedia('r')">&#8594;</div>
       </div>
     </div>
   </div>

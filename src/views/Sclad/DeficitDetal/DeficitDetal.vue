@@ -1,15 +1,11 @@
 <template>
   <div>
-    <h3 data-testid="DeficitDetal-Title">Дефицит Деталей</h3>
+    <h3>Дефицит Деталей</h3>
     <div>
       <div class="block header_block">
         <span>Статусы: </span>
         <div>
-          <select
-            class="select-small"
-            v-model="state.selectEnumStatus"
-            data-testid="DeficitDetal-SelectStatus"
-          >
+          <select class="select-small" v-model="state.selectEnumStatus">
             <option
               v-for="item of state.statusWorkings"
               :key="item"
@@ -21,37 +17,28 @@
         </div>
         <span>Дефициты: </span>
         <div>
-          <select
-            class="select-small"
-            v-model="state.selectEnumDeficit"
-            data-testid="DeficitDetal-SelectDeficit"
-          >
+          <select class="select-small" v-model="state.selectEnumDeficit">
             <option v-for="item of state.enumDeficit" :key="item" :value="item">
               {{ item }}
             </option>
           </select>
         </div>
       </div>
-      <div
-        style="margin-top: 20px; display: flex; gap: 10px"
-        data-testid="DeficitDetal-Block-FilterBtns"
-      >
+      <div style="margin-top: 20px; display: flex; gap: 10px">
         <button
           style="width: 162px; font-size: 11px"
           @click="state.isShowShipments = !state.isShowShipments"
-          data-testid="DeficitDetal-Shipments-Hidden"
         >
           {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
         </button>
         <button
           style="width: 162px; font-size: 11px"
           @click="cleanSelectedShipments"
-          data-testid="DeficitDetal-Table-ButtonFilter"
         >
           Сбросить все фильтры
         </button>
       </div>
-      <div class="table_block" data-testid="DeficitDetal-Table-TableBlock">
+      <div class="table_block">
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
@@ -59,16 +46,11 @@
           @unmount_set="toSetOrders"
           @update_data="clearAllDetal"
           @unmount_set_work="toSetOrdersMetal"
-          data-testid="DeficitDetal-ShipmentList"
         />
-        <div
-          class="scroll-table"
-          @scroll="callPagination"
-          data-testid="DeficitDetal-Table-Wrapper"
-        >
-          <table id="defdet_table" data-testid="DeficitDetal-Table">
-            <tbody class="fixed_table" data-testid="DeficitDetal-Table-Tbody">
-              <tr data-testid="DeficitDetal-TableHeader">
+        <div class="scroll-table" @scroll="callPagination">
+          <table id="defdet_table">
+            <tbody class="fixed_table">
+              <tr>
                 <th colspan="7" class="min_width-100">
                   Детали для сборок из комплектации
                 </th>
@@ -114,7 +96,7 @@
                 <th rowspan="3" class="min_width-100">Техпроцесс</th>
                 <th rowspan="3" class="min_width-100">Примечание</th>
               </tr>
-              <tr data-testid="DeficitDetal-TableSubHeader">
+              <tr>
                 <th class="center">№</th>
                 <th @click="selectAllItem" style="cursor: pointer">
                   <unicon name="check" fill="royalblue" />
@@ -125,7 +107,7 @@
                 <th>Дата план. отгрузки</th>
                 <th style="word-break: break-all">Заказы</th>
               </tr>
-              <tr data-testid="DeficitDetal-SearchRow">
+              <tr>
                 <td colspan="1">Поиск:</td>
                 <td colspan="6">
                   <Search
@@ -141,7 +123,6 @@
                 :key="detal"
                 class="td-row"
                 @click="setIzdels(detal)"
-                :data-testid="`DeficitDetal-Row-${inx}`"
               >
                 <td class="center">{{ inx + 1 }}</td>
                 <td>
@@ -285,7 +266,6 @@
                 class="btn-small btn-add"
                 @click="start"
                 v-if="state.hasAcess"
-                data-testid="DeficitDetal-StartButton"
               >
                 Запустить в производство
               </button>

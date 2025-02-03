@@ -1,6 +1,6 @@
 <template>
   <div class="main_block_content">
-    <h3 data-testid="CreateProduct-Title-CreateProduct">Создать изделие</h3>
+    <h3>Создать изделие</h3>
     <div class="block title_block">
       <p>
         <span>Обозначение: </span
@@ -8,55 +8,27 @@
           type="text"
           @blur="checkDesignationUniq"
           v-model.trim="state.obj.designation"
-          data-testid="CreateProduct-Input-Designation"
         />
       </p>
       <p>
         <span>Артикул: </span
-        ><input
-          type="text"
-          v-model.trim="state.obj.articl"
-          data-testid="CreateProduct-Input-Articl"
-        />
+        ><input type="text" v-model.trim="state.obj.articl" />
       </p>
       <p>
         <span>Наименование: </span
-        ><input
-          type="text"
-          v-model.trim="state.obj.name"
-          data-testid="CreateProduct-Input-Name"
-        />
+        ><input type="text" v-model.trim="state.obj.name" />
       </p>
       <p>
         <span>Ответственный: </span>
-        <select
-          class="select-small sle"
-          v-model="state.obj.responsible"
-          data-testid="CreateProduct-Select-Responsible"
-        >
-          <option
-            v-for="user in state.getUsers"
-            :key="user"
-            :value="user.id"
-            data-testid="CreateProduct-Option-User"
-          >
+        <select class="select-small sle" v-model="state.obj.responsible">
+          <option v-for="user in state.getUsers" :key="user" :value="user.id">
             {{ user.login }}
           </option>
         </select>
       </p>
       <p>
-        <label
-          class="label"
-          for="attention"
-          data-testid="CreateProduct-Label-Attention"
-          >Выделить</label
-        >
-        <input
-          type="checkbox"
-          id="attention"
-          v-model="state.attention"
-          data-testid="CreateProduct-Checkbox-Attention"
-        />
+        <label class="label" for="attention">Выделить</label>
+        <input type="checkbox" id="attention" v-model="state.attention" />
       </p>
     </div>
     <div class="content_block">
@@ -64,9 +36,7 @@
         <div class="content_left_block">
           <div class="content_left_block_left">
             <div>
-              <h3 data-testid="CreateProduct-Title-Complectation">
-                Комплектация
-              </h3>
+              <h3>Комплектация</h3>
               <TableSpetification
                 :listCbed="state.listCbed"
                 :listDetal="state.listDetal"
@@ -95,36 +65,18 @@
                   class="btn-add select-small"
                   v-model="state.select_model"
                   @change="changeSelected"
-                  data-testid="CreateProduct-Select-SelectModel"
                 >
-                  <option value="1" data-testid="CreateProduct-Option-Add">
-                    Add
+                  <option value="1">Добавить</option>
+                  <option value="2">Сборочную единицу (тип СБ)</option>
+                  <option value="3">Деталь (тип Д)</option>
+                  <option value="4">
+                    Стандартную или покупную деталь (тип ПД)
                   </option>
-                  <option
-                    value="2"
-                    data-testid="CreateProduct-Option-AssemblyUnit"
-                  >
-                    Assembly Unit (Type SB)
-                  </option>
-                  <option value="3" data-testid="CreateProduct-Option-Detail">
-                    Detail (Type D)
-                  </option>
-                  <option
-                    value="4"
-                    data-testid="CreateProduct-Option-StandardPurchasedDetail"
-                  >
-                    Standard or Purchased Detail (Type PD)
-                  </option>
-                  <option
-                    value="5"
-                    data-testid="CreateProduct-Option-ConsumableMaterial"
-                  >
-                    Consumable Material (Type RM)
-                  </option>
+                  <option value="5">Расходный материал (тип РМ)</option>
                 </select>
               </div>
               <div>
-                <h3 data-testid="CreateProduct-Title-Parameters">Параметры</h3>
+                <h3>Параметры</h3>
                 <table class="tables_bf">
                   <thead>
                     <tr>
@@ -139,50 +91,38 @@
                       v-for="(par, inx) in state.obj.parametrs"
                       :key="inx"
                       @click="state.selectParametrs = { par, inx }"
-                      data-testid="CreateProduct-TableRow-Parameter"
                     >
-                      <td data-testid="CreateProduct-TableCell-ParameterName">
+                      <td>
                         <input
                           type="text"
                           class="inputs-small"
                           v-model="state.obj.parametrs[inx]['name']"
-                          data-testid="CreateProduct-Input-ParameterName"
                         />
                       </td>
-                      <td data-testid="CreateProduct-TableCell-ParameterEz">
+                      <td>
                         <input
                           type="text"
                           style="width: 50px; text-align: center"
                           class="inputs-small small"
                           v-model="state.obj.parametrs[inx]['ez']"
-                          data-testid="CreateProduct-Input-ParameterEz"
                         />
                       </td>
-                      <td data-testid="CreateProduct-TableCell-ParameterZnach">
+                      <td>
                         <input
                           type="text"
                           style="width: 50px; text-align: center"
                           class="inputs-small"
                           v-model="state.obj.parametrs[inx]['znach']"
-                          data-testid="CreateProduct-Input-ParameterZnach"
                         />
                       </td>
                     </tr>
                   </tbody>
                 </table>
                 <div class="btn-control" v-if="state.hasAcess">
-                  <button
-                    class="btn-add btn-small"
-                    @click="addParametrs"
-                    data-testid="CreateProduct-Button-AddParameter"
-                  >
+                  <button class="btn-add btn-small" @click="addParametrs">
                     Добавить
                   </button>
-                  <button
-                    class="btn-small"
-                    @click="removeParametrs"
-                    data-testid="CreateProduct-Button-RemoveParameter"
-                  >
+                  <button class="btn-small" @click="removeParametrs">
                     Удалить
                   </button>
                 </div>
@@ -191,23 +131,18 @@
           </div>
           <div class="content_left_block_right">
             <div>
-              <h3 data-testid="CreateProduct-Title-DescribeApplicable">
-                Описание / Примечание
-              </h3>
+              <h3>Описание / Примечание</h3>
               <textarea
                 maxlength="250"
                 class="textarea"
                 v-model.trim="state.obj.description"
                 cols="30"
                 rows="10"
-                data-testid="CreateProduct-Textarea-Description"
               ></textarea>
             </div>
             <div>
               <div class="slider">
-                <h3 data-testid="CreateProduct-Title-PhotosAndVideos">
-                  Фото и видео
-                </h3>
+                <h3>Фото и видео</h3>
                 <MediaSlider
                   v-if="state.dataMedia.length"
                   :static="true"
@@ -217,7 +152,7 @@
                   :width_main="'width: 97%;'"
                 />
               </div>
-              <h3 data-testid="CreateProduct-Title-Documents">Документы</h3>
+              <h3>Документы</h3>
               <MiniTableDocument
                 :arrFileGet="state.documentsData"
                 @unmount="setDocs"
@@ -232,37 +167,22 @@
                 style="margin-top: 20px"
                 v-if="state.hasAcess"
               >
-                <button
-                  class="btn-small"
-                  @click="addFileModal"
-                  data-testid="CreateProduct-Button-AddFileFromBase"
-                >
+                <button class="btn-small" @click="addFileModal">
                   Добавить из базы
                 </button>
               </div>
             </div>
-            <h3 class="link_h3" data-testid="CreateProduct-Title-CostPrice">
-              Себестоимость
-            </h3>
-            <h3 class="link_h3" data-testid="CreateProduct-Title-ChangeHistory">
-              История изменений
-            </h3>
+            <h3 class="link_h3">Себестоимость</h3>
+            <h3 class="link_h3">История изменений</h3>
           </div>
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control control-save">
-            <button
-              class="btn-status"
-              @click="exit"
-              data-testid="CreateProduct-Button-BackToBase"
-            >
-              В базу
-            </button>
+            <button class="btn-status" @click="exit">В базу</button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
               @click="saveProduct"
-              data-testid="CreateProduct-Button-Save"
             >
               Сохранить
             </button>
@@ -272,7 +192,7 @@
 
       <div class="right_content">
         <div>
-          <h3 data-testid="CreateProduct-Title-Charactestic">Характеристики</h3>
+          <h3>Характеристики</h3>
           <table class="tables_bf">
             <thead>
               <tr>
@@ -287,57 +207,43 @@
                 v-for="(har, inx) in state.obj.characteristic"
                 :key="inx"
                 @click="state.selectCharacteristic = { har, inx }"
-                data-testid="CreateProduct-TableRow-Characteristic"
               >
-                <td data-testid="CreateProduct-TableCell-CharacteristicName">
+                <td>
                   <input
                     type="text"
                     class="inputs-small"
                     v-model="state.obj.characteristic[inx]['name']"
-                    data-testid="CreateProduct-Input-CharacteristicName"
                   />
                 </td>
-                <td data-testid="CreateProduct-TableCell-CharacteristicEz">
+                <td>
                   <input
                     type="text"
                     style="width: 50px; text-align: center"
                     class="inputs-small small"
                     v-model="state.obj.characteristic[inx]['ez']"
-                    data-testid="CreateProduct-Input-CharacteristicEz"
                   />
                 </td>
-                <td data-testid="CreateProduct-TableCell-CharacteristicZnach">
+                <td>
                   <input
                     type="text"
                     style="width: 50px; text-align: center"
                     class="inputs-small"
                     v-model="state.obj.characteristic[inx]['znach']"
-                    data-testid="CreateProduct-Input-CharacteristicZnach"
                   />
                 </td>
               </tr>
             </tbody>
           </table>
           <div class="btn-control" v-if="state.hasAcess">
-            <button
-              class="btn-add btn-small"
-              @click="addHaracteristic"
-              data-testid="CreateProduct-Button-AddCharacteristic"
-            >
+            <button class="btn-add btn-small" @click="addHaracteristic">
               Добавить
             </button>
-            <button
-              class="btn-small"
-              @click="removeHaracteristic"
-              data-testid="CreateProduct-Button-RemoveCharacteristic"
-            >
+            <button class="btn-small" @click="removeHaracteristic">
               Удалить
             </button>
           </div>
         </div>
-        <h3 class="link_h3" data-testid="CreateProduct-Title-Applicable">
-          Принадлежность
-        </h3>
+        <h3 class="link_h3">Принадлежность</h3>
       </div>
     </div>
     <ModalBaseCbed

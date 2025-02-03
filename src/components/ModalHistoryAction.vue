@@ -1,24 +1,12 @@
 <template>
   <div class="right-menu-modal">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalHistoryAction-modal-closeLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalHistoryAction-modal-closeRight"
-    >
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
       <div :style="hiddens">
         <div>
-          <h3 data-testid="ModalHistoryAction-modal-title">
-            История изменений
-          </h3>
+          <h3>История изменений</h3>
           <p>
-            <span
-              style="font-weight: bold"
-              npo-copy
-              data-testid="ModalHistoryAction-modal-objectName"
+            <span style="font-weight: bold" npo-copy
               >&nbsp;{{ props.name }}</span
             >
           </p>
@@ -30,54 +18,31 @@
             <table>
               <thead>
                 <tr>
-                  <th data-testid="ModalHistoryAction-table-HeaderDate">
-                    Дата
-                  </th>
-                  <th data-testid="ModalHistoryAction-table-HeaderUser">
-                    Пользователь
-                  </th>
-                  <th data-testid="ModalHistoryAction-table-HeaderAction">
-                    Дейстие
-                  </th>
+                  <th>Дата</th>
+                  <th>Пользователь</th>
+                  <th>Дейстие</th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="action in state.getActions"
-                  :key="action.id"
-                  data-testid="ModalHistoryAction-table-row"
-                >
-                  <td
-                    style="width: 25%"
-                    data-testid="ModalHistoryAction-table-cellDate"
-                  >
+                <tr v-for="action in state.getActions" :key="action.id">
+                  <td style="width: 25%">
                     {{ parseDateHandle(action.createdAt) }}
                   </td>
-                  <td data-testid="ModalHistoryAction-table-CellUser">
-                    {{ action?.user?.login }}
-                  </td>
+                  <td>{{ action?.user?.login }}</td>
                   <td
                     style="width: 50%"
                     v-html="formatForTableHandle(action.action)"
-                    data-testid="ModalHistoryAction-table-CellAction"
                   ></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p
-            v-else
-            style="text-align: center"
-            data-testid="ModalHistoryAction-NoActionsMessage"
-          >
+          <p v-else style="text-align: center">
             Нет сохраненных действий пользователей.
           </p>
 
-          <MiniLoader
-            v-if="state.loader"
-            data-testid="ModalHistoryAction-loader"
-          />
+          <MiniLoader v-if="state.loader" />
         </div>
       </div>
     </div>

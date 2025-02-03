@@ -1,39 +1,23 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalInformation-Container"
-  >
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalInformation-LeftClose"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalInformation-RightContent">
-      <div :style="hiddens" data-testid="ModalInformation-Hiddens">
+  <div class="right-menu-modal informat">
+    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
+    <div :class="destroyModalRight">
+      <div :style="hiddens">
         <div
           class="right_info_block"
           v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
-          data-testid="ModalInformation-RightInfoBlock"
         >
-          <div class="block" data-testid="ModalInformation-Block">
-            <h3 data-testid="ModalInformation-BlockTitle">
-              Краткая Информация об инструменте или оснастки
-            </h3>
-            <p data-testid="ModalInformation-BlockNameLabel">
-              <span
-                class="title_span"
-                data-testid="ModalInformation-BlockNameSpan"
-                >Наименование: </span
-              ><span npo-copy data-testid="ModalInformation-BlockNameValue">{{
-                state.getOneNameInstrument.name
-              }}</span>
+          <div class="block">
+            <h3>Краткая Информация об инструменте или оснастки</h3>
+            <p>
+              <span class="title_span">Наименование: </span
+              ><span npo-copy>{{ state.getOneNameInstrument.name }}</span>
             </p>
             <MediaSlider
               :width="'width: 93%;'"
               v-if="state.getOneNameInstrument.documents.length"
               :data="state.getOneNameInstrument.documents"
               :key="state.getOneNameInstrument.documents"
-              data-testid="ModalInformation-MediaSlider"
             />
             <button
               style="width: 98%"
@@ -44,41 +28,29 @@
                 })
               "
               class="btn"
-              data-testid="ModalInformation-FullInfoButton"
             >
               Полная Информация
             </button>
-            <div data-testid="ModalInformation-DescriptionBlock">
-              <span data-testid="ModalInformation-DescriptionSpan"
-                >Описание / Примечание</span
-              >
+            <div>
+              <span>Описание / Примечание</span>
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 cols="30"
                 rows="10"
                 :value="state.getOneNameInstrument.description"
-                data-testid="ModalInformation-DescriptionTextarea"
               >
               </textarea>
             </div>
-            <div
-              v-if="state.getOneNameInstrument.documents.length > 0"
-              data-testid="ModalInformation-DocumentsBlock"
-            >
-              <h3 data-testid="ModalInformation-DocumentsTitle">Документы</h3>
-              <table
-                style="width: 100%"
-                data-testid="ModalInformation-DocumentsTable"
-              >
-                <thead data-testid="ModalInformation-DocumentsTableHead">
-                  <tr data-testid="ModalInformation-DocumentsTableHeadRow">
-                    <th data-testid="ModalInformation-DocumentsTableHeadFile">
-                      Файл
-                    </th>
+            <div v-if="state.getOneNameInstrument.documents.length > 0">
+              <h3>Документы</h3>
+              <table style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Файл</th>
                   </tr>
                 </thead>
-                <tbody data-testid="ModalInformation-DocumentsTableBody">
+                <tbody>
                   <tr
                     class="td-row"
                     v-for="doc in state.getOneNameInstrument.documents"
@@ -90,13 +62,7 @@
                 </tbody>
               </table>
               <div class="btn-control">
-                <button
-                  class="btn-small"
-                  @click="openDock"
-                  data-testid="ModalInformation-OpenButton"
-                >
-                  Открыть
-                </button>
+                <button class="btn-small" @click="openDock">Открыть</button>
               </div>
               <ModalOpenFile
                 :parametrs="state.itemFiles"
@@ -104,18 +70,13 @@
                 :key="state.keyWhenModalGenerateFileOpen"
               />
             </div>
-            <h3
-              @click="providershow"
-              style="cursor: pointer"
-              data-testid="ModalInformation-ProvidersTitle"
-            >
+            <h3 @click="providershow" style="cursor: pointer">
               Поставищики {{ state.getOneNameInstrument.providers.length }}
             </h3>
             <ModalProvider
               :allProvider="state.getOneNameInstrument.providers"
               :key="state.keyProvidersModal"
               v-if="state.showProviders"
-              data-testid="ModalInformation-ProvidersModal"
             />
           </div>
         </div>

@@ -1,167 +1,56 @@
 <template>
-  <div class="main_block_content" data-testid="EditDetal-main_block_content">
-    <div class="left_content" data-testid="EditDetal-left_content">
-      <h3 npo-copy data-testid="EditDetal-route-name">{{ route.name }}</h3>
-      <div class="block title_block" data-testid="EditDetal-title_block">
-        <p data-testid="EditDetal-title_block-p">
-          <span data-testid="EditDetalTitle_blockDesignationSpan"
-            >Обозначение: </span
+  <div class="main_block_content">
+    <div class="left_content">
+      <h3 npo-copy>{{ route.name }}</h3>
+      <div class="block title_block">
+        <p>
+          <span>Обозначение: </span
           ><input
             type="text"
             v-model.trim="state.obj.designation"
             @blur="checkDesignationUniq"
-            data-testid="EditDetalTitle_blockDesignationInput"
           />
-          <span data-testid="EditDetalTitle_blockNameSpan">Наименование: </span
-          ><input
-            type="text"
-            v-model.trim="state.obj.name"
-            data-testid="EditDetalTitle_blockNameInput"
-          />
-          <span data-testid="EditDetalTitle_blockResponsibleSpan"
-            >Ответственный:
-          </span>
-          <select
-            class="select-small sle"
-            v-model="state.obj.responsible"
-            data-testid="EditDetalTitle_blockResponsibleSelect"
-          >
-            <option
-              v-for="user in state.getUsers"
-              :key="user"
-              :value="user.id"
-              data-testid="EditDetalTitle_blockResponsibleOption"
-            >
+          <span>Наименование: </span
+          ><input type="text" v-model.trim="state.obj.name" />
+          <span>Ответственный: </span>
+          <select class="select-small sle" v-model="state.obj.responsible">
+            <option v-for="user in state.getUsers" :key="user" :value="user.id">
               {{ user.login }}
             </option>
           </select>
-          <label
-            class="label"
-            for="attention"
-            data-testid="EditDetalTitle_blockAttentionLabel"
-          >
-            Выделить
-          </label>
-          <input
-            type="checkbox"
-            id="attention"
-            v-model="state.attention"
-            data-testid="EditDetalTitle_blockAttentionCheckbox"
-          />
+          <label class="label" for="attention">Выделить</label>
+          <input type="checkbox" id="attention" v-model="state.attention" />
         </p>
       </div>
 
-      <div
-        class="content_left_block"
-        data-testid="EditDetal-content_left_block"
-      >
-        <div
-          class="content_left_block_left"
-          data-testid="EditDetal-content_left_block_left"
-        >
-          <div data-testid="EditDetal-content_left_block_left-komplektacia">
-            <h3 data-testid="EditDetalContent_left_block_leftKomplektaciaH3">
-              Комплектация
-            </h3>
-            <table
-              class="tables_bf"
-              data-testid="EditDetalContent_left_block_leftKomplektaciaTable"
-            >
-              <thead
-                data-testid="EditDetal-Content_left_block_leftKomplektaciaTableThead"
-              >
-                <tr
-                  data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr1"
-                >
-                  <th
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr1Oboznachenie"
-                  >
-                    Обозначение
-                  </th>
-                  <th
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr1Naimenovanie"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr1Ed"
-                  >
-                    Ед.
-                  </th>
-                  <th
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr1Kolvl"
-                  >
-                    Кол-вл
-                  </th>
+      <div class="content_left_block">
+        <div class="content_left_block_left">
+          <div>
+            <h3>Комплектация</h3>
+            <table class="tables_bf">
+              <thead>
+                <tr>
+                  <th>Обозначение</th>
+                  <th>Наименование</th>
+                  <th>Ед.</th>
+                  <th>Кол-вл</th>
                 </tr>
-                <tr
-                  data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr2"
-                >
-                  <th
-                    colspan="4"
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTheadTr2RashodnyeMaterialy"
-                  >
-                    Расходные материалы (Тип РМ)
-                  </th>
+                <tr>
+                  <th colspan="4">Расходные материалы (Тип РМ)</th>
                 </tr>
               </thead>
-              <tbody
-                data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbody"
-              >
-                <tr
-                  v-for="material in state.materialList"
-                  :key="material"
-                  data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTr"
-                >
-                  <td
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrDesignation"
-                  >
-                    {{ material.designation }}
+              <tbody>
+                <tr v-for="material in state.materialList" :key="material">
+                  <td>{{ material.designation }}</td>
+                  <td>{{ material.name }}</td>
+                  <td>
+                    <span v-if="material.units == 1"> шт</span>
+                    <span v-if="material.units == 2"> л </span>
+                    <span v-if="material.units == 3"> кг</span>
+                    <span v-if="material.units == 4"> м </span>
+                    <span v-if="material.units == 5"> м.куб</span>
                   </td>
-                  <td
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrName"
-                  >
-                    {{ material.name }}
-                  </td>
-                  <td
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrUnits"
-                  >
-                    <span
-                      v-if="material.units == 1"
-                      data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrUnitsSh"
-                    >
-                      шт</span
-                    >
-                    <span
-                      v-if="material.units == 2"
-                      data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrUnitsL"
-                    >
-                      л
-                    </span>
-                    <span
-                      v-if="material.units == 3"
-                      data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrUnitsKg"
-                    >
-                      кг</span
-                    >
-                    <span
-                      v-if="material.units == 4"
-                      data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrUnitsM"
-                    >
-                      м
-                    </span>
-                    <span
-                      v-if="material.units == 5"
-                      data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrUnitsM3"
-                    >
-                      м.куб</span
-                    >
-                  </td>
-                  <td
-                    data-testid="EditDetal-Content_left_block_leftKomplektaciaTableTbodyTrQuantity"
-                  >
-                    {{ material.quantity }}
-                  </td>
+                  <td>{{ material.quantity }}</td>
                 </tr>
               </tbody>
             </table>
@@ -172,144 +61,70 @@
               :instan-material="3"
               :get-one-material="false"
               :all-material="state.materialList"
-              data-testid="EditDetalContent_left_block_leftKomplektaciaModalbasematerial"
             />
-            <div
-              class="btn-control"
-              v-if="state.hasAcess"
-              data-testid="EditDetal-Content_left_block_leftKomplektaciaBtnControl"
-            >
-              <button
-                class="btn-small btn-add"
-                @click="addPokMat"
-                data-testid="EditDetal-Content_left_block_leftKomplektaciaBtnControlAdd"
-              >
+            <div class="btn-control" v-if="state.hasAcess">
+              <button class="btn-small btn-add" @click="addPokMat">
                 Добавить
               </button>
             </div>
           </div>
-          <div data-testid="EditDetal-content_left_block_left-opisanie">
-            <h3 data-testid="EditDetalContent_left_block_leftOpisanieH3">
-              Описание / Примечание
-            </h3>
+          <div>
+            <h3>Описание / Примечание</h3>
             <textarea
               maxlength="250"
               class="textarea"
               v-model.trim="state.obj.description"
               cols="30"
               rows="10"
-              data-testid="EditDetalContent_left_block_leftOpisanieTextarea"
             ></textarea>
           </div>
         </div>
-        <div
-          class="content_left_block_right"
-          data-testid="EditDetal-content_left_block_right"
-        >
-          <div data-testid="EditDetal-content_left_block_right-parametry">
-            <h3 data-testid="EditDetalContent_left_block_rightParametryH3">
-              Параметры детали
-            </h3>
-            <table
-              class="tables_bf"
-              data-testid="EditDetalContent_left_block_rightParametryTable"
-            >
-              <thead
-                data-testid="EditDetal-Content_left_block_rightParametryTableThead"
-              >
-                <tr
-                  data-testid="EditDetal-Content_left_block_rightParametryTableTheadTr"
-                >
-                  <th
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTheadTrNaimenovanie"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTheadTrEi"
-                  >
-                    ЕИ
-                  </th>
-                  <th
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTheadTrZnachenie"
-                  >
-                    Значение
-                  </th>
+        <div class="content_left_block_right">
+          <div>
+            <h3>Параметры детали</h3>
+            <table class="tables_bf">
+              <thead>
+                <tr>
+                  <th>Наименование</th>
+                  <th>ЕИ</th>
+                  <th>Значение</th>
                 </tr>
               </thead>
-              <tbody
-                data-testid="EditDetal-Content_left_block_rightParametryTableTbody"
-              >
-                <tr
-                  data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr1"
-                >
-                  <td
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr1NormaVremeniPodgotovitelnoy"
-                  >
+              <tbody>
+                <tr>
+                  <td>
                     Норма времени подготовительная (учитывается только один раз
                     при изготовлении партии)
                   </td>
-                  <td
-                    class="td_center"
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr1Ez"
-                  >
+                  <td class="td_center">
                     {{ state.obj.parametrs.preTime.ez }}
                   </td>
-                  <td
-                    class="td_center"
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr1Znach"
-                  >
+                  <td class="td_center">
                     {{ state.obj.parametrs.preTime.znach }}
                   </td>
                 </tr>
-                <tr
-                  data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr2"
-                >
-                  <td
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr2NormaVremeniVspomogatelnoy"
-                  >
-                    Норма времени вспомогателная
-                  </td>
-                  <td
-                    class="td_center"
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr2Ez"
-                  >
+                <tr>
+                  <td>Норма времени вспомогателная</td>
+                  <td class="td_center">
                     {{ state.obj.parametrs.helperTime.ez }}
                   </td>
-                  <td
-                    class="td_center"
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr2Znach"
-                  >
+                  <td class="td_center">
                     {{ state.obj.parametrs.helperTime.znach }}
                   </td>
                 </tr>
-                <tr
-                  data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr3"
-                >
-                  <td
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr3NormaVremeniOsnovnoy"
-                  >
-                    Норма времени основная
-                  </td>
-                  <td
-                    class="td_center"
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr3Ez"
-                  >
+                <tr>
+                  <td>Норма времени основная</td>
+                  <td class="td_center">
                     {{ state.obj.parametrs.mainTime.ez }}
                   </td>
-                  <td
-                    class="td_center"
-                    data-testid="EditDetal-Content_left_block_rightParametryTableTbodyTr3Znach"
-                  >
+                  <td class="td_center">
                     {{ state.obj.parametrs.mainTime.znach }}
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div
-            data-testid="EditDetal-content_left_block_right-haracteristiczag"
-          >
+          <div>
             <HaracteristicZag
               v-if="state.show_harater_zag"
               ref="haracteristicZagRef"
@@ -317,20 +132,12 @@
               :parent="state.obj"
               :mat_zag_props="state.mat_zag"
               :mat_zag_zam_props="state.mat_zag_zam"
-              data-testid="EditDetalContent_left_block_rightHaracteristiczagComponent"
             />
           </div>
 
-          <h3
-            class="link_h3"
-            @click="showTechProcess"
-            data-testid="EditDetalContent_left_block_rightTechprocessH3"
-          >
+          <h3 class="link_h3" @click="showTechProcess">
             Технологический процес
-            <span
-              style="font-size: 12px"
-              data-testid="EditDetalContent_left_block_rightTechprocessSpan"
-            >
+            <span style="font-size: 12px">
               ({{
                 state.techProcesses?.operations?.length
                   ? state.techProcesses.operations.length
@@ -346,28 +153,10 @@
             :techProcessID="state.techProcessID"
             :entity-id="state.id"
             :entity-type="IzdType.detal"
-            data-testid="EditDetal-content_left_block_right-modaltchprocess"
           />
-          <h3
-            class="link_h3"
-            data-testid="EditDetalContent_left_block_rightSebestoimostH3"
-          >
-            Себестоимость
-          </h3>
-          <h3
-            class="link_h3"
-            @click="historyAction"
-            data-testid="EditDetal-Content_left_block_rightIstoriyaIzmeneniyH3"
-          >
-            История изменений
-          </h3>
-          <h3
-            class="link_h3"
-            @click="showModalNode"
-            data-testid="EditDetalContent_left_block_rightPrinadlezhnostH3"
-          >
-            Принадлежность
-          </h3>
+          <h3 class="link_h3">Себестоимость</h3>
+          <h3 class="link_h3" @click="historyAction">История изменений</h3>
+          <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
           <NodeParent
             v-if="state.getOneSelectDetal && state.show_node_modal"
             :izd="state.getOneSelectDetal"
@@ -375,32 +164,20 @@
             :no_show_det="'true'"
             :css="'full'"
             :title="' '"
-            data-testid="EditDetal-content_left_block_right-nodeparent"
           />
         </div>
       </div>
-      <div
-        class="container__out-btn-control"
-        data-testid="EditDetalContainer__outBtnControl"
-      >
+      <div class="container__out-btn-control">
         <div
           class="btn-control out-btn-control control-save"
           v-if="state.hasAcess"
-          data-testid="EditDetal-Container__outBtnControlBtnControl"
         >
-          <button
-            class="btn-status"
-            @click="exit"
-            data-testid="EditDetal-Container__outBtnControlBtnControlVBase"
-          >
-            В базу
-          </button>
+          <button class="btn-status" @click="exit">В базу</button>
           <button
             class="btn-status btn-black"
             style="height: 0px"
             :disabled="state.loader"
             @click="saveDetal"
-            data-testid="EditDetal-Container__outBtnControlBtnControlSohranit"
           >
             Сохранить
           </button>
@@ -408,13 +185,11 @@
       </div>
     </div>
 
-    <div class="right_content" data-testid="EditDetal-right_content">
-      <div data-testid="EditDetal-right_content-dokumenty">
-        <h3 data-testid="EditDetalRight_contentDokumentyH3">Документы</h3>
-        <div class="slider" data-testid="EditDetal-Right_contentFotoIVideo">
-          <h3 data-testid="EditDetal-Right_contentFotoIVideoH3">
-            Фото и видео
-          </h3>
+    <div class="right_content">
+      <div>
+        <h3>Документы</h3>
+        <div class="slider">
+          <h3>Фото и видео</h3>
           <MediaSlider
             v-if="state.dataMedia"
             :static="true"
@@ -422,7 +197,6 @@
             :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
-            data-testid="EditDetal-Right_contentFotoIVideoMediaslider"
           />
         </div>
         <TableDocument
@@ -430,30 +204,14 @@
           :title="''"
           :documents="state.documentsData"
           :key="state.table_document_key"
-          data-testid="EditDetal-right_content-tabledocument"
         />
-        <div
-          class="btn-control"
-          style="width: 100%"
-          data-testid="EditDetalRight_contentBtnControl"
-        >
-          <button
-            class="btn-small"
-            @click="addFileModal"
-            data-testid="EditDetal-Right_contentBtnControlDobavitIzBazy"
-          >
+        <div class="btn-control" style="width: 100%">
+          <button class="btn-small" @click="addFileModal">
             Добавить из базы
           </button>
         </div>
-        <div
-          style="height: 50px"
-          data-testid="EditDetal-right_content-fileloader"
-        >
-          <FileLoader
-            :typeGetFile="'getfile'"
-            @unmount="file_unmount"
-            data-testid="EditDetalRight_contentFileloaderComponent"
-          />
+        <div style="height: 50px">
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
     </div>
@@ -463,7 +221,6 @@
       :type="'detal'"
       :object_id="state.getOneSelectDetal.id"
       :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
-      data-testid="EditDetal-modalhistoryaction"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
@@ -471,9 +228,8 @@
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
       :search="state.getOneSelectDetal.designation"
-      data-testid="EditDetal-modalbasefiles"
     />
-    <Loader v-if="state.loader" data-testid="EditDetal-loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

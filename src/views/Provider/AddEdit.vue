@@ -1,61 +1,41 @@
-<template data-testid="AddEdit-Template-Root">
+<template>
   <div>
-    <h3 data-testid="AddEdit-Heading-EditOrCreate">
+    <h3>
       {{ route.params.id ? 'Редактировать' : 'Создать' }}
       поставщика
     </h3>
-    <div class="block" data-testid="AddEdit-Block-Details">
-      <span data-testid="AddEdit-Label-Name">Наименование:</span>
+    <div class="block">
+      <span>Наименование:</span>
       <input
         class="input_name"
         type="text"
         v-model="state.obj.name"
         @blur="checkNameUniq"
-        data-testid="AddEdit-Input-Name"
       />
-      <span data-testid="AddEdit-Label-INN">ИНН:</span>
-      <input
-        type="text"
-        v-model="state.obj.inn"
-        data-testid="AddEdit-Input-INN"
-      />
-      <span data-testid="AddEdit-Label-KPP">КПП:</span>
-      <input
-        type="text"
-        v-model="state.obj.cpp"
-        data-testid="AddEdit-Input-KPP"
-      />
-      <label
-        class="label"
-        style="margin: 3px"
-        for="attention"
-        data-testid="AddEdit-Label-Attention"
-        >Выделить</label
-      >
+      <span>ИНН:</span>
+      <input type="text" v-model="state.obj.inn" />
+      <span>КПП:</span>
+      <input type="text" v-model="state.obj.cpp" />
+      <label class="label" style="margin: 3px" for="attention">Выделить</label>
       <input
         style="width: 10px"
         type="checkbox"
         id="attention"
         v-model="state.attention"
-        data-testid="AddEdit-Checkbox-Attention"
       />
     </div>
     <div class="main_content">
       <div class="left_content">
-        <div data-testid="AddEdit-Section-Requisites">
-          <h3 data-testid="AddEdit-Heading-Requisites">Реквизиты</h3>
-          <table class="recvizits" data-testid="AddEdit-Table-Requisites">
+        <div>
+          <h3>Реквизиты</h3>
+          <table class="recvizits">
             <tbody>
               <tr
                 v-for="(rek, index) in state.obj.rekvisit"
                 :key="rek.name + index"
-                data-testid="AddEdit-Row-Requisite"
               >
-                <th data-testid="AddEdit-Cell-RequisiteName">{{ rek.name }}</th>
-                <td
-                  class="td-row"
-                  data-testid="AddEdit-Cell-RequisiteDescription"
-                >
+                <th>{{ rek.name }}</th>
+                <td class="td-row">
                   <input
                     type="text"
                     class="rek"
@@ -64,86 +44,54 @@
                       e =>
                         changeRek((e.target as HTMLInputElement).value, index)
                     "
-                    data-testid="AddEdit-Input-RequisiteDescription"
                   />
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div data-testid="AddEdit-Section-Contacts">
-          <h3 data-testid="AddEdit-Heading-Contacts">Контакты</h3>
-          <table class="recvizits" data-testid="AddEdit-Table-Contacts">
+        <div>
+          <h3>Контакты</h3>
+          <table class="recvizits">
             <tbody>
               <tr
                 class="td-row"
                 v-for="(cont, index) in state.obj.contact"
                 :key="cont"
                 @click="getContact(cont, index)"
-                data-testid="AddEdit-Row-Contact"
               >
-                <th
-                  v-text="cont.initial"
-                  data-testid="AddEdit-Cell-ContactInitial"
-                ></th>
-                <td
-                  v-text="cont.description"
-                  data-testid="AddEdit-Cell-ContactDescription"
-                ></td>
+                <th v-text="cont.initial"></th>
+                <td v-text="cont.description"></td>
               </tr>
             </tbody>
           </table>
-          <div
-            class="btn-control"
-            v-if="state.hasAcess"
-            data-testid="AddEdit-Controls-Contacts"
-          >
-            <button
-              class="btn-small"
-              @click="delContact"
-              v-if="state.contact"
-              data-testid="AddEdit-Button-DeleteContact"
-            >
+          <div class="btn-control" v-if="state.hasAcess">
+            <button class="btn-small" @click="delContact" v-if="state.contact">
               Удалить
             </button>
-            <button
-              class="btn-small"
-              @click="editContact"
-              v-if="state.contact"
-              data-testid="AddEdit-Button-EditContact"
-            >
+            <button class="btn-small" @click="editContact" v-if="state.contact">
               Редактировать
             </button>
-            <button
-              class="btn-small btn-add"
-              @click="addContact"
-              data-testid="AddEdit-Button-AddContact"
-            >
+            <button class="btn-small btn-add" @click="addContact">
               Добавить
             </button>
           </div>
         </div>
-        <div data-testid="AddEdit-Section-Description">
-          <h3 data-testid="AddEdit-Heading-Description">
-            Описание / Примечание
-          </h3>
+        <div>
+          <h3>Описание / Примечание</h3>
           <textarea
             maxlength="250"
             v-model="state.obj.description"
             cols="30"
             rows="10"
-            data-testid="AddEdit-Textarea-Description"
           ></textarea>
         </div>
       </div>
 
-      <div
-        class="right_content"
-        data-testid="AddEdit-Section-MediaAndDocuments"
-      >
+      <div class="right_content">
         <div>
-          <div v-if="state.dataMedia" data-testid="AddEdit-Section-Media">
-            <h3 data-testid="AddEdit-Heading-Media">Медиа файлы</h3>
+          <div v-if="state.dataMedia">
+            <h3>Медиа файлы</h3>
             <MediaSlider
               v-if="state.dataMedia"
               :static="true"
@@ -151,14 +99,13 @@
               :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
-              data-testid="AddEdit-MediaSlider"
             />
           </div>
-          <h3 data-testid="AddEdit-Heading-Documents">Документы</h3>
-          <table style="width: 100%" data-testid="AddEdit-Table-Documents">
+          <h3>Документы</h3>
+          <table style="width: 100%">
             <thead>
-              <tr data-testid="AddEdit-Row-DocumentsHeader">
-                <th data-testid="AddEdit-Cell-DocumentsHeader">Файл</th>
+              <tr>
+                <th>Файл</th>
               </tr>
             </thead>
             <tbody>
@@ -167,63 +114,32 @@
                 v-for="doc in state.obj.documents"
                 :key="doc"
                 @click="clickDoc(doc)"
-                data-testid="AddEdit-Row-Document"
               >
-                <td data-testid="AddEdit-Cell-DocumentName">{{ doc.name }}</td>
+                <td>{{ doc.name }}</td>
               </tr>
             </tbody>
           </table>
-          <div style="height: 50px" data-testid="AddEdit-Section-FileLoader">
-            <FileLoader
-              :typeGetFile="'getfile'"
-              @unmount="file_unmount"
-              data-testid="AddEdit-FileLoader"
-            />
+          <div style="height: 50px">
+            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           </div>
-          <div
-            class="btn-control"
-            style="margin-top: 50px"
-            data-testid="AddEdit-Controls-Documents"
-          >
-            <button
-              class="btn-small"
-              @click="addFileModal"
-              data-testid="AddEdit-Button-AddFileFromBase"
-            >
+          <div class="btn-control" style="margin-top: 50px">
+            <button class="btn-small" @click="addFileModal">
               Добавить из базы
             </button>
           </div>
         </div>
-        <h3
-          class="link_h3"
-          @click="openMaterial"
-          style="margin-top: 30px"
-          data-testid="AddEdit-Heading-Materials"
-        >
+        <h3 class="link_h3" @click="openMaterial" style="margin-top: 30px">
           Поставляемый материал
         </h3>
-        <TableMaterialFilter
-          :id_product="state.id_product"
-          data-testid="AddEdit-TableMaterialFilter"
-        />
+        <TableMaterialFilter :id_product="state.id_product" />
 
-        <div
-          v-if="state.materialList.length"
-          data-testid="AddEdit-Section-MaterialsList"
-        >
-          <h3 data-testid="AddEdit-Heading-AddedMaterials">
-            Добавленные материалы
-          </h3>
+        <div v-if="state.materialList.length">
+          <h3>Добавленные материалы</h3>
           <div>
-            <table
-              style="width: 100%"
-              data-testid="AddEdit-Table-AddedMaterials"
-            >
+            <table style="width: 100%">
               <thead>
-                <tr data-testid="AddEdit-Row-AddedMaterialsHeader">
-                  <th data-testid="AddEdit-Cell-AddedMaterialsHeader">
-                    Наименование
-                  </th>
+                <tr>
+                  <th>Наименование</th>
                 </tr>
               </thead>
               <tbody>
@@ -231,11 +147,8 @@
                   v-for="material of state.materialList"
                   :key="material"
                   class="td-row"
-                  data-testid="AddEdit-Row-AddedMaterial"
                 >
-                  <td data-testid="AddEdit-Cell-AddedMaterialName">
-                    {{ material.name }}
-                  </td>
+                  <td>{{ material.name }}</td>
                 </tr>
               </tbody>
             </table>
@@ -243,33 +156,19 @@
         </div>
 
         <div>
-          <h3
-            class="link_h3"
-            @click="addInstrument"
-            style="margin-top: 30px"
-            data-testid="AddEdit-Heading-Instruments"
-          >
+          <h3 class="link_h3" @click="addInstrument" style="margin-top: 30px">
             Поставляемый Инструмент
           </h3>
           <div>
-            <table style="width: 100%" data-testid="AddEdit-Table-Instruments">
+            <table style="width: 100%">
               <thead>
-                <tr data-testid="AddEdit-Row-InstrumentsHeader">
-                  <th data-testid="AddEdit-Cell-InstrumentsHeader">
-                    Наименование
-                  </th>
+                <tr>
+                  <th>Наименование</th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="tool of state.toolList"
-                  :key="tool"
-                  class="td-row"
-                  data-testid="AddEdit-Row-Instrument"
-                >
-                  <td data-testid="AddEdit-Cell-InstrumentName">
-                    {{ tool.name }}
-                  </td>
+                <tr v-for="tool of state.toolList" :key="tool" class="td-row">
+                  <td>{{ tool.name }}</td>
                 </tr>
               </tbody>
             </table>
@@ -277,21 +176,14 @@
         </div>
 
         <div>
-          <h3
-            class="link_h3"
-            @click="addEquipment"
-            style="margin-top: 30px"
-            data-testid="AddEdit-Heading-Equipment"
-          >
+          <h3 class="link_h3" @click="addEquipment" style="margin-top: 30px">
             Поставляемое оборудование
           </h3>
           <div>
-            <table style="width: 100%" data-testid="AddEdit-Table-Equipment">
+            <table style="width: 100%">
               <thead>
-                <tr data-testid="AddEdit-Row-EquipmentHeader">
-                  <th data-testid="AddEdit-Cell-EquipmentHeader">
-                    Наименование
-                  </th>
+                <tr>
+                  <th>Наименование</th>
                 </tr>
               </thead>
               <tbody>
@@ -299,11 +191,8 @@
                   v-for="equipment of state.equipmentList"
                   :key="equipment"
                   class="td-row"
-                  data-testid="AddEdit-Row-Equipment"
                 >
-                  <td data-testid="AddEdit-Cell-EquipmentName">
-                    {{ equipment.name }}
-                  </td>
+                  <td>{{ equipment.name }}</td>
                 </tr>
               </tbody>
             </table>
@@ -311,23 +200,9 @@
         </div>
       </div>
     </div>
-    <div
-      class="edit-save-block block"
-      v-if="state.hasAcess"
-      data-testid="AddEdit-Section-SaveControls"
-    >
-      <button
-        class="btn-status"
-        @click="exit"
-        data-testid="AddEdit-Button-Cancel"
-      >
-        Отменить
-      </button>
-      <button
-        class="btn-status btn-black"
-        @click="addProvider"
-        data-testid="AddEdit-Button-Save"
-      >
+    <div class="edit-save-block block" v-if="state.hasAcess">
+      <button class="btn-status" @click="exit">Отменить</button>
+      <button class="btn-status btn-black" @click="addProvider">
         Сохранить
       </button>
     </div>
@@ -336,7 +211,6 @@
       @unmount="unmount"
       :parametrs="state.contact"
       v-if="state.isShow"
-      data-testid="AddEdit-ModalAddContact"
     />
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
@@ -346,34 +220,29 @@
       :getOneMaterial="false"
       :matLightList="true"
       :allMaterial="state.materialList"
-      data-testid="AddEdit-ModalBaseMaterial"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="AddEdit-ModalOpenFile"
     />
     <BaseTools
       :key="state.instrumentKey"
       v-if="state.instrumentMerIsShow"
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.toolList"
-      data-testid="AddEdit-BaseTools"
     />
     <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.equipmentList"
-      data-testid="AddEdit-ModalBaseEquipment"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
       @unmount="unmount_filemodal"
-      data-testid="AddEdit-ModalBaseFiles"
     />
   </div>
 </template>

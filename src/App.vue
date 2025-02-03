@@ -1,39 +1,35 @@
 <template>
-  <div data-testid="App-Container">
+  <div>
     <InformFolder
       :title="state.getTitleInform"
       :message="state.getMessageInform"
       :type="state.getTypeInform"
       :key="state.getKeyInform"
-      data-testid="App-InformFolder"
     />
 
-    <div id="nav" v-if="state.renderApplication" data-testid="App-NavContainer">
-      <HeadersNav @exit="unAuth" data-testid="App-HeadersNav" />
-      <MenuItem data-testid="App-MenuItem" />
-      <NavigationPanel data-testid="App-NavigationPanel" />
+    <div id="nav" v-if="state.renderApplication">
+      <HeadersNav @exit="unAuth" />
+      <MenuItem />
+      <NavigationPanel />
 
-      <UserActionNotificationsVue data-testid="App-UserActionNotifications" />
+      <UserActionNotificationsVue />
 
-      <div class="container" data-testid="App-ContainerDiv">
-        <Suspense data-testid="App-Suspense">
+      <div class="container">
+        <Suspense>
           <template #default>
-            <router-view data-testid="App-RouterView" />
+            <router-view />
           </template>
           <template #fallback>
-            <Loader data-testid="App-Loader" />
+            <Loader />
           </template>
         </Suspense>
-        <Chat data-testid="App-Chat" />
+        <Chat />
       </div>
     </div>
-    <div
-      v-if="!state.renderApplication"
-      data-testid="App-AuthorizationContainer"
-    >
-      <Authorization data-testid="App-Authorization" />
+    <div v-if="!state.renderApplication">
+      <Authorization />
     </div>
-    <div class="garland_image" data-testid="App-GarlandImage"></div>
+    <div class="garland_image"></div>
   </div>
 </template>
 <script setup lang="ts">

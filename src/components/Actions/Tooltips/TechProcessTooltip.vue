@@ -1,36 +1,29 @@
 <template>
-  <div
-    class="tooltiptext"
-    data-testid="TechProcessTooltip-TooltiptextContainer"
-  >
-    <table data-testid="TechProcessTooltip-table">
-      <thead data-testid="TechProcessTooltip-thead">
-        <tr data-testid="TechProcessTooltip-thead-row">
-          <th data-testid="TechProcessTooltip-thead-row-type">Тип сущности</th>
-          <th data-testid="TechProcessTooltip-thead-row-designation">
-            Обозначение сущности
-          </th>
-          <th data-testid="TechProcessTooltip-thead-row-operations-count">
-            Количество операций
-          </th>
+  <div class="tooltiptext">
+    <table>
+      <thead>
+        <tr>
+          <th>Тип сущности</th>
+          <th>Обозначение сущности</th>
+          <th>Количество операций</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="TechProcessTooltip-tbody">
-        <tr class="td-row" data-testid="TechProcessTooltip-tbody-row">
-          <td data-testid="TechProcessTooltip-tbody-row-type">
+      <tbody v-if="state.entity">
+        <tr class="td-row">
+          <td>
             {{ state.entity?.type }}
           </td>
-          <td data-testid="TechProcessTooltip-tbody-row-designation">
+          <td>
             {{ state.entity?.designation }}
           </td>
-          <td data-testid="TechProcessTooltip-tbody-row-operations-count">
+          <td>
             {{ state.entity.operations.length || 'Нет операций' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="TechProcessTooltip-Loader" />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
