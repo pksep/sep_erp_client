@@ -32,17 +32,40 @@
           </select>
         </div>
       </div>
-      <div class="table_block">
-        <div style="width: auto">
-          <ShipmentList
-            :modelsInclude="[IzdType.detal]"
-            @unmount_set="toSetOrders"
-            @update_data="clearAllDetal"
-            @unmount_set_work="toSetOrdersMetal"
-            data-testid="DeficitDetal-ShipmentList"
-          />
-        </div>
-        <div class="scroll-table" style="margin-left: 4px" data-testid="DeficitDetal-Table-Wrapper">
+      <div
+        style="margin-top: 20px; display: flex; gap: 10px"
+        data-testid="DeficitDetal-Block-FilterBtns"
+      >
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="state.isShowShipments = !state.isShowShipments"
+          data-testid="DeficitDetal-Shipments-Hidden"
+        >
+          {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+        </button>
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="cleanSelectedShipments"
+          data-testid="DeficitDetal-Table-ButtonFilter"
+        >
+          Сбросить все фильтры
+        </button>
+      </div>
+      <div class="table_block" data-testid="DeficitDetal-Table-TableBlock">
+        <ShipmentList
+          v-if="state.isShowShipments"
+          ref="shipmentListRef"
+          :modelsInclude="[IzdType.detal]"
+          @unmount_set="toSetOrders"
+          @update_data="clearAllDetal"
+          @unmount_set_work="toSetOrdersMetal"
+          data-testid="DeficitDetal-ShipmentList"
+        />
+        <div
+          class="scroll-table"
+          @scroll="callPagination"
+          data-testid="DeficitDetal-Table-Wrapper"
+        >
           <table id="defdet_table" data-testid="DeficitDetal-Table">
             <tbody class="fixed_table" data-testid="DeficitDetal-Table-Tbody">
               <tr data-testid="DeficitDetal-TableHeader">
@@ -324,7 +347,14 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  watch,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  ref
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import {
@@ -389,8 +419,11 @@ const state = reactive({
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
-  )
+  ),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.selectEnumStatus,
@@ -583,30 +616,38 @@ const clearAllDetal = async () => {
   state.loader = false;
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllDetal();
+};
+
 onBeforeMount(async () => {
   state.loader = true;
-  detalStore.resetState();
+  detalStore.clearDetal();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  detalStore.resetState();
+  detalStore.clearDetal();
 });
 </script>
 
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
 
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 th {
   font-size: 11px;
 }

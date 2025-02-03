@@ -39,6 +39,7 @@
       :show-product-name="true"
       :show-buyer-name="true"
       :key="state.shipmentsModalKey"
+      :show-tooltip="false"
       v-if="state.shipmentsModalKey"
       :by-customer="[OrderTypeEnum.buyer]"
       @unmount-multiselect="data => unmountMultiselect(data)"

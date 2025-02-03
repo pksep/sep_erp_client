@@ -285,7 +285,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-QuantityCell`"
                     >
-                      {{ item.kolvoIzd }}
+                      {{ item.countPerShipment }}
                     </td>
                     <td
                       class="center"
@@ -2062,7 +2062,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
 watch(
@@ -2366,24 +2366,8 @@ const initFetch = async () => {
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
 
-  const shipments = state.ass.shipments;
+  state.shipmentsList = state.ass.assembleShipments;
 
-  if (shipments) {
-    try {
-      for (const item of shipments) {
-        if (state.ass.type_izd === ActionObjectTypes.cbed)
-          item.kol = ReturnCountIzdType(
-            item,
-            state.ass.cbed,
-            ActionObjectTypes.cbed
-          );
-
-        state.shipmentsList.push(item);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  }
   state.cbed = state.ass.cbeds;
   state.detal = state.ass.detal;
   state.materialPok = state.ass.materialPok;

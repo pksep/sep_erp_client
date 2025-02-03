@@ -49,7 +49,11 @@
           data-testid="DeficitCbed-ShipmentList"
         />
       </div>
-<div class="scroll-table" style="margin-left: 4px" data-testid="DeficitCbed-ScrollTable">
+      <div
+        class="scroll-table"
+        style="margin-left: 4px"
+        data-testid="DeficitCbed-ScrollTable"
+      >
         <table id="defcb_table" data-testid="DeficitCbed-Table">
           <tbody class="fixed_table_85" data-testid="DeficitCbed-TableHeader">
             <tr>
@@ -524,7 +528,8 @@ const state = reactive({
   allCbed: computed(() => cbedStore.allCbed),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-  )
+  ),
+  isShowShipments: false
 });
 
 watch(
@@ -697,30 +702,35 @@ const clearAllCbed = async () => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  cbedStore.resetState();
+  cbedStore.clearAllCbed();
   await updateData();
 
   state.loader = false;
 });
 
 onBeforeUnmount(() => {
-  cbedStore.resetState();
+  cbedStore.clearAllCbed();
 });
 </script>
 <style scoped>
 .table_block {
   display: flex;
+  gap: 4px;
 }
+
 .block {
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 .header_block {
   display: flex;
   align-items: center;
 }
+
 th {
   font-size: 11px;
 }

@@ -51,22 +51,39 @@
         />
       </div>
     </div>
-
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="Assembly-TableBlock-Div"
+    >
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="Assembly-TableBlock-ButtonHide"
+      >
+        >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+        data-testid="Assembly-TableBlock-ButtonClear"
+      >
+        > Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block" data-testid="Assembly-TableBlock">
-      <div data-testid="Assembly-TableBlock-Div">
-        <ShipmentList
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.product, IzdType.cbed]"
-          @unmount_set="toSetOrders"
-          @update_data="clearAllAssemble"
-          @unmount_set_work="toSetOrdersAss"
-          data-testid="Assembly-ShipmentList"
-        />
-      </div>
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.product, IzdType.cbed]"
+        @unmount_set="toSetOrders"
+        @update_data="clearAllAssemble"
+        @unmount_set_work="toSetOrdersAss"
+        data-testid="Assembly-ShipmentList"
+      />
       <div
         class="scroll-table"
         @scroll="callPagination"
-        style="margin-left: 5px"
         data-testid="Assembly-ScrollTable"
       >
         <table id="tablebody" data-testid="Assembly-Table">
@@ -585,7 +602,8 @@ const state = reactive({
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
-  )
+  ),
+  isShowShipments: false
 });
 const shipmentListRef = ref(null);
 
@@ -648,7 +666,7 @@ const keySearch = async str => {
   state.responsibleUserId = null;
   assembleStore.clearAssemble();
   if (state.cbedIds.length || state.productIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   state.cbedIds = [];
@@ -878,6 +896,11 @@ const callPagination = event => {
   });
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllAssemble();
+};
+
 onMounted(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
@@ -893,6 +916,9 @@ onBeforeUnmount(async () => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .table_block > div:first-child {
   display: flex;
   margin-top: 10px;

@@ -283,18 +283,26 @@ export const useCbedStore = defineStore('cbed', {
      * @returns
      */
     async fetchDeficit(data) {
-      const result = await Reqi(`api/cbed/deficits`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!result) return false;
+      try {
+        const result = await Req(`api/cbed/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      this.addDeficit(result);
-      return true;
+        if (!result.ok) return false;
+
+        const res = await result.json();
+
+        this.addDeficit(res);
+
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     reverseMidlevareCbed() {
       if (!this._middleware_state.length) return false;

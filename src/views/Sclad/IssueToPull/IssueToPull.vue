@@ -9,8 +9,8 @@
       :is-show-plus="true"
       :is-show-kit-remnants="true"
       ref="shipmentsTableBlockRef"
-      :is-print="state.is_print"
-      @unmount_select_shipment="unmount_select_shipment"
+      :is-print="state.isPrint"
+      @unmount_select_shipment="unmountSelectShipment"
     />
     <div class="container__out-btn-control">
       <div class="btn-control out-btn-control wh_70p">
@@ -51,12 +51,13 @@ import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { random } from 'lodash';
+
 const authStore = useAuthStore();
 const state = reactive({
   loader: false,
   shipmentKey: random(1, 999),
   selectShipments: null,
-  is_print: false,
+  isPrint: false,
   showShipmentModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
@@ -65,13 +66,13 @@ const state = reactive({
 });
 const shipmentsTableBlockRef = ref(null);
 
-const unmount_select_shipment = sh => {
+const unmountSelectShipment = sh => {
   state.selectShipments = sh;
 };
 
 const printPage = () => {
-  state.is_print = true;
-  setTimeout(() => (state.is_print = false));
+  state.isPrint = true;
+  setTimeout(() => (state.isPrint = false));
 };
 
 const openShipment = () => {

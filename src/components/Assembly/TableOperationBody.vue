@@ -53,30 +53,39 @@
       :is-show-detal="false"
       data-testid="TableOperationBody-SelectObject-SelectObject"
     />
-
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="TableOperationBody-OperationTable-Wrapper"
+    >
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="TableOperationBody-BodyContainer-Root"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+        data-testid="TableOperationBody-BodyContainer-Root"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div
       class="body_container"
-      data-testid="TableOperationBody-BodyContainer-Root"
+      data-testid="TableOperationBody-BodyContainer-ShipmentList"
     >
-      <div
-        class="shipments_block"
-        data-testid="TableOperationBody-BodyContainer-ShipmentList"
-      >
-        <ShipmentList
-          ref="shipmentListRef"
-          :width="'100%'"
-          :modelsInclude="[IzdType.cbed, IzdType.product]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersWork"
-          @update_data="clearAllAssembly"
-          data-testid="TableOperationBody-ShipmentList-ShipmentList"
-        />
-      </div>
-
-      <div
-        :style="{ flex: '66%' }"
-        data-testid="TableOperationBody-OperationTable-Wrapper"
-      >
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.cbed, IzdType.product]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersWork"
+        @update_data="clearAllAssembly"
+        data-testid="TableOperationBody-ShipmentList-ShipmentList"
+      />
+      <div :style="{ flex: '66%' }">
         <TableOperation
           @unmount_clear_filters="unmount_clear_filters"
           ref="tableOperationRef"
@@ -204,7 +213,8 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  selectedUsers: []
+  selectedUsers: [],
+  isShowShipments: false
 });
 
 const selectObjectRef = ref(null);
@@ -219,7 +229,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
     parentId: obj.id
@@ -228,7 +238,7 @@ const unmountSelectObject = async data => {
 };
 const unmount_clear_filters = async () => {
   state.loader = true;
-  await shipmentListRef.value.clearFilter();
+  await shipmentListRef.value?.clearFilter();
   await selectObjectRef.value.clearObject();
   state.loader = false;
 };
@@ -347,6 +357,12 @@ const clearAllAssembly = async () => {
   state.loader = true;
   await tableOperationRef.value.clearAllAssembly();
   state.loader = false;
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllAssembly();
+  await unmount_clear_filters();
 };
 
 onBeforeMount(async () => {

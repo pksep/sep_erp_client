@@ -64,9 +64,25 @@
       </p>
     </div>
 
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+
     <div style="width: max-content">
       <div class="scroll-table table_material">
         <ShipmentList
+          v-if="state.isShowShipments && !state.loader"
           :modelsInclude="[IzdType.cbed, IzdType.detal, IzdType.product]"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
@@ -121,7 +137,7 @@ import print from 'print-js';
 import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '@/components/Sclad/DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDeficitStore } from '@/stores/deficit';
 import { IzdType } from '@sep-erp-server/zod-shared';
@@ -134,8 +150,11 @@ const state = reactive({
   all_type_order: true,
   loader: false,
 
-  is_show_table_filter: true
+  is_show_table_filter: true,
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 const unmount_order = order => {
   materialStore.filterMaterialBySpetification([
@@ -212,15 +231,20 @@ const filterAll = val => {
 const isShowTableFilter = () => {
   state.is_show_table_filter = !state.is_show_table_filter;
 };
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMaterial();
+};
 </script>
 
 <style scoped>
 .table_material {
   display: flex;
   width: fit-content;
+  height: 70vh;
 }
 .table_material > div:first-child {
-  display: flex;
   margin-top: 10px;
 }
 table {

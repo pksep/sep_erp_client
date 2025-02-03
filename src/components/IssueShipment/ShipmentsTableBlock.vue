@@ -6,8 +6,8 @@
         data-testid="ShipmentsTableBlock-header-block"
       >
         <DatePicterRange
-          @unmount_handler="unmount_datepicter_range"
-          v-if="state.key_data_pickter"
+          @unmount_handler="unmountDatepicterRange"
+          v-if="state.keyDataPickter"
           :set_ranges="state.range"
           data-testid="ShipmentsTableBlock-date-picker-range"
         />
@@ -19,14 +19,14 @@
         <SortStatus
           :key="state.status_sort_key"
           :status_on="[statusShipment.order, statusShipment.overbue]"
-          @unmount="unmount_sort_status"
-          data-testid="ShipmentsTableBlock-sort-status"
+          @unmount="unmountSortStatus"
         />
         <SortBuyer
-          :key="state.sort_buyer_key"
-          @unmount="unmount_sort_buyer"
+          :key="state.sortBuyerKey"
+          @unmount="unmountSortBuyer"
           data-testid="ShipmentsTableBlock-sort-buyer"
         />
+
         <button
           class="btn-small"
           @click="clearAllFilters"
@@ -48,9 +48,9 @@
           :shipment-status="state.status"
           :shipment_sclad="true"
           :buyer_id="state.buyerId"
-          @unmount_sh_complit="unmount_sh_complit"
-          @unmount="unmount_table_shipments"
           data-testid="ShipmentsTableBlock-shipments-table"
+          @unmount_sh_complit="unmountShComplit"
+          @unmount="unmountTableShipments"
         />
       </div>
     </div>
@@ -82,11 +82,11 @@ const state = reactive({
   loader: false,
   promtKeys: null,
   tr: null,
-  sort_buyer_key: random(1, 999),
+  sortBuyerKey: random(1, 999),
   status_sort_key: random(1, 999),
   status: [statusShipment.order, statusShipment.overbue],
 
-  key_data_pickter: 0,
+  keyDataPickter: 0,
   range: null,
   rangeToTable: null,
   buyerId: null
@@ -105,7 +105,7 @@ watch(
   }
 );
 
-const unmount_table_shipments = sh => {
+const unmountTableShipments = sh => {
   state.selectShipments = sh;
   emit('unmount_select_shipment', sh);
 };
@@ -114,20 +114,20 @@ const unmount_table_shipments = sh => {
  * @TODO функция не реализована.
  * @date 22.07.2024
  */
-const unmount_sh_complit = date => {
+const unmountShComplit = date => {
   console.log(date);
 };
 
-const unmount_datepicter_range = async range => {
-  state.key_data_pickter = random(1, 999);
+const unmountDatepicterRange = async range => {
+  state.keyDataPickter = random(1, 999);
   state.range = range;
 };
 
-const unmount_sort_status = async val => {
+const unmountSortStatus = async val => {
   state.status = val;
 };
 
-const unmount_sort_buyer = async num => {
+const unmountSortBuyer = async num => {
   state.buyerId = num;
 };
 
@@ -141,7 +141,7 @@ const shipmentComplit = async (result = false) => {
 };
 
 const clearAllFilters = async () => {
-  state.sort_buyer_key = random(1, 999);
+  state.sortBuyerKey = random(1, 999);
   state.status_sort_key = random(1, 999);
   state.range = null;
   shipmentsTableRef.value.clearAllFilters();
@@ -149,7 +149,7 @@ const clearAllFilters = async () => {
 onMounted(async () => {
   state.loader = true;
   state.status_sort_key = random(1, 999);
-  state.key_data_pickter = random(1, 999);
+  state.keyDataPickter = random(1, 999);
   state.loader = false;
 });
 defineExpose({

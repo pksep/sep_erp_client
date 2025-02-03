@@ -262,19 +262,23 @@ export const useProductStore = defineStore('product', {
      * @returns
      */
     async fetchDeficit(data) {
-      const result = await Req(`api/product/deficits`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      try {
+        const result = await Req(`api/product/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      if (!result.ok) return false;
-      const res = await result.json();
-      this.addDeficit(res);
-      return result;
+        if (!result.ok) return false;
+        const res = await result.json();
+        this.addDeficit(res);
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     clearProduct() {
       this._productCount = 0;

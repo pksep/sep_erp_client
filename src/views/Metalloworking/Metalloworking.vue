@@ -21,32 +21,50 @@
       :is-show-detal="false"
       data-testid="Metalloworking-SelectObject-Metalloworking-SelectObject"
     />
-    <div
-      class="table_block_relative"
-      data-testid="Metalloworking-TableBlockRelative-Metalloworking-TableBlockRelative"
-    >
+    <div>
       <div
-        class="table_block"
-        data-testid="Metalloworking-TableBlock-Metalloworking-TableBlock"
+        class="filter-resp"
+        data-testid="Metalloworking-FilterResp-Metalloworking-FilterResp"
+      >
+        <strong>Фильтрация по сборщикам:</strong>
+        <img
+          src="@/assets/img/link.jpg"
+          @click="selectUser('filter_responsible')"
+          class="link_img"
+          atl="Показать"
+          data-testid="Metalloworking-FilterResp-LinkImg-Metalloworking-FilterResp-LinkImg"
+        />
+      </div>
+      <div
+        style="margin-top: 20px; display: flex; gap: 10px"
+        data-testid="Metalloworking-Shipments-Off"
+      >
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="state.isShowShipments = !state.isShowShipments"
+          data-testid="Metalloworking-Shipments-ShipmentsHide"
+        >
+          {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+        </button>
+        <button
+          style="width: 162px; font-size: 11px"
+          @click="cleanSelectedShipments"
+          data-testid="Metalloworking-Shipments-ShipmentsButtonClean"
+        >
+          Сбросить все фильтры
+        </button>
+      </div>
+      <div
+        class="table_block_relative"
+        @scroll="callPagination"
+        data-testid="Metalloworking-TableBlockRelative-Metalloworking-TableBlockRelative"
       >
         <div
           class="filters"
           data-testid="Metalloworking-Filters-Metalloworking-Filters"
         >
-          <div
-            class="filter-resp"
-            data-testid="Metalloworking-FilterResp-Metalloworking-FilterResp"
-          >
-            <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
-            <img
-              src="@/assets/img/link.jpg"
-              @click="selectUser('filter_responsible')"
-              class="link_img"
-              atl="Показать"
-              data-testid="Metalloworking-FilterResp-LinkImg-Metalloworking-FilterResp-LinkImg"
-            />
-          </div>
           <ShipmentList
+            v-if="state.isShowShipments"
             ref="shipmentListRef"
             :models-include="[IzdType.detal]"
             @unmount_set="toSetOrders"
@@ -55,11 +73,9 @@
             data-testid="Metalloworking-ShipmentList-Metalloworking-ShipmentList"
           />
         </div>
-
+        >
         <div
-          class="scroll-table"
-          @scroll="callPagination"
-          style="margin-left: 5px"
+          class="table_block scroll-table"
           data-testid="Metalloworking-ScrollTable-Metalloworking-ScrollTable"
         >
           <table
@@ -636,7 +652,8 @@ const state = reactive({
   ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('metalloworking', 'changeEverything')
-  )
+  ),
+  isShowShipments: false
 });
 const selectObjectRef = ref(null);
 const shipmentListRef = ref(null);
@@ -678,7 +695,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
@@ -693,7 +710,7 @@ const keySearch = async str => {
   state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
   if (state.detalIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   if (state.parentData.parentType) {
@@ -938,16 +955,29 @@ onBeforeUnmount(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   state.loader = false;
 });
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
+};
 </script>
 <style scoped>
 .table_block {
   display: flex;
+  align-items: start;
   height: 60%;
 }
+
 .table_block > div:first-child {
   display: flex;
   margin-top: 10px;
 }
+
+.table_block > table {
+  width: 100%;
+  margin-top: 0;
+}
+
 .filters {
   display: flex;
   flex-direction: column;
@@ -989,6 +1019,7 @@ td {
   justify-content: center;
   width: fit-content;
 }
+
 .sort_span > label {
   color: black;
   margin: 0px;
@@ -997,9 +1028,11 @@ td {
 .params_td {
   padding: 0px;
 }
+
 .table_block_relative {
   display: flex;
-  flex-direction: column;
+  gap: 5px;
+  padding-top: 5px;
 }
 
 .table_block_btn-control {

@@ -74,8 +74,23 @@
         </div>
       </div>
     </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px" data-testid="">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
     <div class="table_block">
       <ShipmentList
+        v-if="state.isShowShipments"
         data-testid="ComplectKit-ShipmentList-Main"
         ref="shipmentListRef"
         :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
@@ -87,7 +102,6 @@
 
       <div
         class="table-scroll table-scroll__listener"
-        style="margin-left: 5px"
         data-testid="ComplectKit-TableScroll"
       >
         <table data-testid="ComplectKit-Table-Main">
@@ -411,25 +425,25 @@
     >
       <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
         <button
-          data-testid="ComplectKit-Button-ShowAllKits"
           class="btn-small"
           v-if="routerAssemblyId()"
+          data-testid="ComplectKit-Button-ShowAllKits"
         >
-          <router-link to="/complect_kit/0"> Show all kits </router-link>
+          <router-link to="/complect_kit/0"> Показать все наборы</router-link>
         </button>
         <button
           data-testid="ComplectKit-Button-Unassemble"
           class="btn-small btn-del"
           @click="uncomplect"
         >
-          Unassemble
+          Разкомплектовать
         </button>
         <button
           data-testid="ComplectKit-Button-TransferToAssembly"
           class="btn-small btn-add"
           @click="start"
         >
-          Transfer to Assembly
+          Передать на сборку
         </button>
       </div>
     </div>
@@ -585,8 +599,11 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.sort_kit_count,
@@ -893,6 +910,12 @@ const clearAllKomplect = async () => {
   state.loader = false;
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllKomplect();
+  await clearAssembleFilters();
+};
+
 onMounted(async () => {
   state.loader = true;
 
@@ -925,6 +948,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .fixed_table_85-1,
 .fixed_table_85-2,
 .fixed_table_85 {
@@ -953,33 +979,41 @@ onBeforeUnmount(() => {
 .btn-control input {
   width: 50px;
 }
+
 .btn-control {
   align-items: center;
 }
+
 .block {
   display: flex;
   align-items: center;
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 #operation > p {
   font-size: small;
   font-weight: bold;
   margin: 0;
 }
+
 .filter-resp-body {
   display: flex;
   flex-direction: column;
 }
+
 .filter-resp-body span {
   padding-left: 20px;
 }
+
 .filter-resp {
   display: flex;
   align-items: center;
 }
+
 .filter-resp > img {
   margin-left: 5px;
 }
