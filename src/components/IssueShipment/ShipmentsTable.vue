@@ -160,8 +160,12 @@
                   );
                 }
               "
-              :key="shipments.date_by_urgency"
-              :dateStart="dateToFormat(shipments.date_by_urgency)"
+              :key="shipments.id"
+              :date-start="
+                shipments.date_by_urgency
+                  ? dateToFormat(shipments.date_by_urgency)
+                  : null
+              "
             />
           </td>
           <td class="center" v-else>
@@ -420,10 +424,12 @@ const updateClearPagination = async () => {
 };
 
 const changeDatePicter = (date: string, id: number, lastDate: string): void => {
-  state.selectedData = date;
-  state.selectedIdToUpdate = id;
-  state.lastSelectData = lastDate;
-  state.keyPromptModal = random(1, 999);
+  if (date !== null) {
+    state.selectedData = date;
+    state.selectedIdToUpdate = id;
+    state.lastSelectData = lastDate;
+    state.keyPromptModal = random(1, 999);
+  }
 };
 
 const keySearch = async str => {
