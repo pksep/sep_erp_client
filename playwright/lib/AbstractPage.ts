@@ -41,44 +41,63 @@ export abstract class AbstractPage {
      * Navigate to the specified selector or URL.
      * @param selectorKey - Ключ селектора для навигации.
      */
-    async nav(selectorKey: string): Promise<void> {
-        const selector = SELECTORS.MAINMENU[selectorKey].DATA_TESTID;
-        const urlPath = SELECTORS.MAINMENU[selectorKey].URL;
-
+    async nav(dataTestId: string): Promise<true | string> {
         try {
-            const elementHandle = await this.page.$(`[data-testid="${selector}"]`);
-            if (elementHandle) {
-                await elementHandle.click();
-            } else {
-                const url = `${ENV.BASE_URL}/${urlPath}`;
-                await this.page.goto(url);
+            const elementHandles = await this.page.$$(`[data-testid="${dataTestId}"]`);
+            const elementCount = elementHandles.length;
+    
+            if (elementCount === 0) {
+                const errorMessage = `Navigation failed: Element with data-testid "${dataTestId}" not found.`;
+                logger.error(errorMessage);
+                return errorMessage;
             }
-
+    
+            if (elementCount > 1) {
+                const errorMessage = `Navigation failed: Multiple elements with data-testid "${dataTestId}" found. Expected only one.`;
+                logger.error(errorMessage);
+                return errorMessage;
+            }
+    
+            await elementHandles[0].click();
             await this.page.waitForLoadState('load');
             const pageUrl = this.page.url();
             const pageTitle = await this.page.title();
             const pageBreadcrumb = await this.page.innerText('.breadcrumb');
-
+    
             logger.info(`Navigated to: ${pageUrl}`);
             logger.info(`Page Title: ${pageTitle}`);
             logger.info(`Breadcrumb: ${pageBreadcrumb}`);
+            return true;
         } catch (error) {
-            logger.error(`Navigation failed: ${error.message}`);
+            const errorMessage = `Navigation failed: ${error.message}`;
+            logger.error(errorMessage);
+            return errorMessage;
         }
     }
+    
+    
+    
 
     /**
      * Verify that the current URL matches the expected URL.
      * @param expectedURLKey - Ключ для получения ожидаемого URL из файла конфигурации.
      */
-    async checkUrl(expectedURLKey: string): Promise<string> {
-        const expectedURL = `${ENV.BASE_URL}/${SELECTORS.MAINMENU[expectedURLKey].URL}`;
-        const actualURL = this.page.url();
-        if (actualURL !== expectedURL) {
-            throw new Error(`URL does not match. Expected: ${expectedURL}, Actual: ${actualURL}`);
+    async checkUrl(expectedPath: string): Promise<true | string> {
+        try {
+            const actualURL = new URL(this.page.url());
+            const actualPath = actualURL.pathname;
+            if (actualPath !== expectedPath) {
+                const errorMessage = `URL path does not match. Expected: ${expectedPath}, Actual: ${actualPath}`;
+                logger.error(errorMessage);
+                return errorMessage;
+            }
+            logger.info(`URL path verification passed: ${actualPath}`);
+            return true;
+        } catch (error) {
+            const errorMessage = `URL path verification failed: ${error.message}`;
+            logger.error(errorMessage);
+            return errorMessage;
         }
-        logger.info(`URL verification passed: ${actualURL}`);
-        return "success";
     }
 
     /**
