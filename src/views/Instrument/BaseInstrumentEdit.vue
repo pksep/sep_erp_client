@@ -12,7 +12,6 @@
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -29,7 +28,6 @@ const state = reactive({
   formData: null,
   itemFiles: null,
   showProvider: false,
-  keyWhenModalListProvider: random(10, 999),
   obj: {
     name: '',
     deliveryTime: '',
@@ -44,10 +42,8 @@ const state = reactive({
     parentId: 0,
     providers: []
   },
-  idWithThisName: Number(route.params.id),
   loader: false,
   hashObjet: {},
-  fileModalKey: random(1, 999),
   showModalFile: false,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),

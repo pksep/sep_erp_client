@@ -17,11 +17,13 @@ export const accessesFunction = (path: string, accesses: any) => {
     // BASEMATERIAL
     case '/basematerial':
       return accesses.baseMaterial.read;
-    case '/material/add/copy':
-      return accesses.baseMaterial.read;
+    case '/material/edit/false':
+      return accesses.baseMaterial.changeEverything;
+    case '/material/edit/true':
+      return accesses.baseMaterial.changeEverything;
     case '/material/add/edit':
       return accesses.baseMaterial.changeEverything;
-    case '/material/add/create':
+    case '/material/add':
       return accesses.baseMaterial.changeEverything;
     // BASE BUYER
     case '/basebuyer':
