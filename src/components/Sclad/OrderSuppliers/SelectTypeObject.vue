@@ -6,7 +6,7 @@
       data-testid="SelectTypeObject-Operation-Suppliers"
     >
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
-      Supplier
+      Поставщик
     </div>
     <div>
       <div
@@ -15,7 +15,7 @@
         data-testid="SelectTypeObject-Operation-Details"
       >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
-        Details
+        Детали
       </div>
       <div
         class="type-operation"
@@ -27,7 +27,7 @@
           alt=""
           class="icon-li"
         />
-        Assembly
+        Сборка
       </div>
       <div
         class="type-operation"
@@ -35,7 +35,7 @@
         data-testid="SelectTypeObject-Operation-Products"
       >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
-        Product
+        Изделии
       </div>
     </div>
   </div>

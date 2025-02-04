@@ -2,7 +2,10 @@
   <div data-testid="DeficitCbed-Container">
     <h3 data-testid="DeficitCbed-Header-Title">Дефицит Сборочных Едениц</h3>
     <div data-testid="DeficitCbed-Header-Block">
-      <div class="block header_block">
+      <div
+        class="block header_block"
+        data-testid="DeficitCbed-Header-BlockWrapper"
+      >
         <span data-testid="DeficitCbed-Status-Label">Статусы: </span>
         <div>
           <select
@@ -21,7 +24,7 @@
           </select>
         </div>
         <span data-testid="DeficitCbed-Deficit-Label">Дефициты: </span>
-        <div>
+        <div data-testid="DeficitCbed-SelectWrapper">
           <select
             class="select-small"
             v-model="state.selectEnumDeficit"

@@ -64,7 +64,7 @@
         @click="cleanSelectedShipments"
         data-testid="TableOperationBody-Button-ClearFilter"
       >
-        > Сбросить все фильтры
+        Сбросить все фильтры
       </button>
     </div>
     <div class="body_container" data-testid="TableOperationBody-BodyContainer">

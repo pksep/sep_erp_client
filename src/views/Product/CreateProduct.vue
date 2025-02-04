@@ -98,28 +98,28 @@
                   data-testid="CreateProduct-Select-SelectModel"
                 >
                   <option value="1" data-testid="CreateProduct-Option-Add">
-                    Add
+                    Добавить
                   </option>
                   <option
                     value="2"
                     data-testid="CreateProduct-Option-AssemblyUnit"
                   >
-                    Assembly Unit (Type SB)
+                    Сборочную единицу (тип СБ)
                   </option>
                   <option value="3" data-testid="CreateProduct-Option-Detail">
-                    Detail (Type D)
+                    Деталь (тип Д)
                   </option>
                   <option
                     value="4"
                     data-testid="CreateProduct-Option-StandardPurchasedDetail"
                   >
-                    Standard or Purchased Detail (Type PD)
+                    Стандартную или покупную деталь (тип ПД)
                   </option>
                   <option
                     value="5"
                     data-testid="CreateProduct-Option-ConsumableMaterial"
                   >
-                    Consumable Material (Type RM)
+                    Расходный материал (тип РМ)
                   </option>
                 </select>
               </div>

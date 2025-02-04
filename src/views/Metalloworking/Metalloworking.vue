@@ -73,7 +73,6 @@
             data-testid="Metalloworking-ShipmentList-Metalloworking-ShipmentList"
           />
         </div>
-        >
         <div
           class="table_block scroll-table"
           data-testid="Metalloworking-ScrollTable-Metalloworking-ScrollTable"
@@ -395,7 +394,6 @@
                   {{ returnUrgencyDate(metalowork) }}
                 </td>
                 <!-- Дата по срочности -->
-                <td id="th6" class="center"></td>
                 <td
                   id="th6"
                   class="center"
