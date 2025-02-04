@@ -394,7 +394,6 @@
                   {{ returnUrgencyDate(metalowork) }}
                 </td>
                 <!-- Дата по срочности -->
-                <td id="th6" class="center"></td>
                 <td
                   id="th6"
                   class="center"

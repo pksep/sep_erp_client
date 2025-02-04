@@ -67,7 +67,6 @@
               {{ $tt('sclad.movement') }}
             </div>
           </div>
-          <!-- End of Sclad-productWarehouse-block-productWarehouseBlock -->
         </div>
         <div
           data-testid="Sclad-firstContainerLeftBlock-div2-firstContainerLeftBlockDiv2"
@@ -138,11 +137,8 @@
               {{ $tt('sclad.stockOrder') }}
             </div>
           </div>
-          <!-- End of materialsWarehouse-block -->
         </div>
-        <!-- End of firstContainerLeftBlock-div2 -->
       </div>
-      <!-- End of firstContainerLeftBlock -->
       <div
         class="footer_left_container"
         data-testid="Sclad-footerLeftContainer"
@@ -202,7 +198,6 @@
           {{ $tt('sclad.wasteWarehouse') }}
         </div>
       </div>
-      <!-- End of footer_left_container -->
     </div>
     <div class="right_control" data-testid="Sclad-rightControl">
       <h3 data-testid="Sclad-planRequirements">
@@ -287,7 +282,6 @@
             {{ $tt('sclad.kittingToPlan') }}
           </div>
         </div>
-        <!-- End of assemblyAndProduct-directionFlex -->
         <div
           v-if="hasRoleAcess('sclad', 'read', 'completeSets', true)"
           class="small-width-div type-operation"
@@ -297,7 +291,6 @@
           {{ $tt('sclad.sets') }}
         </div>
       </div>
-      <!-- End of planRequirements-block -->
 
       <div class="right_control" data-testid="Sclad-rightControl2">
         <h3 data-testid="Sclad-onlineBoard">{{ $tt('sclad.onlineBoard') }}</h3>
@@ -310,13 +303,9 @@
             {{ $tt('sclad.onlineBoard') }}
           </div>
         </div>
-        <!-- End of onlineBoard-block -->
       </div>
-      <!-- End of rightControl2 -->
     </div>
-    <!-- End of right_control -->
   </div>
-  <!-- End of main_container_sclad -->
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';

@@ -6,8 +6,8 @@
         data-testid="UserTableList-span"
         >{{
           state.isArchiveUsers
-            ? 'Archive: ' + state.getUsersCount
-            : 'Active Users: ' + state.getUsersCount
+            ? 'Архив: ' + state.getUsersCount
+            : 'Активные пользователи: ' + state.getUsersCount
         }}</span
       >
     </div>

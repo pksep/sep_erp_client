@@ -1,6 +1,6 @@
 <template>
   <div data-testid="ScladTrash-Div-Container">
-    <h3 data-testid="ScladTrash-Heading-Title">ScladTrash-Heading-Title</h3>
+    <h3 data-testid="ScladTrash-Heading-Title">Склад отходов</h3>
     <div data-testid="ScladTrash-Div-DatePicterContainer">
       <div class="block header_block" data-testid="ScladTrash-Div-HeaderBlock">
         <DatePicterRange

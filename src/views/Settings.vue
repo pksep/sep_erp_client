@@ -84,10 +84,6 @@
             $tt('settings.processOperations')
           }}</span>
         </div>
-        <span data-testid="Settings-Number-6">6.</span>
-        <span data-testid="Settings-Text-ProcessOperations">{{
-          $tt('settings.processOperations')
-        }}</span>
       </router-link>
       <router-link
         v-if="

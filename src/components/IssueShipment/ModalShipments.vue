@@ -296,70 +296,70 @@
               Печать
             </button>
           </div>
+          <h3 data-testid="ModalShipments-ShipmentDetails-InfoHeading">
+            Информация об отгрузке
+          </h3>
+
+          <ShComplit
+            v-if="state.getOneShipments?.sh_complit_id"
+            :sh_complit_id="state.getOneShipments?.sh_complit_id"
+            :ship="state.getOneShipments"
+            data-testid="ModalShipments-ShipmentDetails-ShComplit"
+          />
+
+          <ModalOpenFile
+            :parametrs="state.itemFiles"
+            v-if="state.itemFiles"
+            :key="state.keyWhenModalGenerateFileOpen"
+            data-testid="ModalShipments-ShipmentDetails-ModalOpenFile"
+          />
+
+          <ModalDetal
+            :key="state.detalModalKey"
+            v-if="state.parametrs_detal"
+            :id="state.parametrs_detal"
+            data-testid="ModalShipments-ShipmentDetails-ModalDetal"
+          />
+
+          <ModalCbed
+            :id="state.parametrs_cbed"
+            :key="state.cbedModalKey"
+            v-if="state.parametrs_cbed"
+            data-testid="ModalShipments-ShipmentDetails-ModalCbed"
+          />
+
+          <ModalBaseFiles
+            v-if="state.showModalFile"
+            :key="state.fileModalKey"
+            :fileArrModal="state.documentsData"
+            @unmount="unmount_filemodal"
+            data-testid="ModalShipments-ShipmentDetails-ModalBaseFiles"
+          />
+
+          <ModalShComlit
+            v-if="state.showShipmentModal && state.getOneShipments"
+            :key="state.shipmentKey"
+            :selected_sh="state.selected_sh"
+            @unmount="unmount_sh_complit_handle"
+            data-testid="ModalShipments-ShipmentDetails-ModalShComlit"
+          />
+
+          <ModalHistoryAction
+            v-if="state.action_modal_key && state.getOneShipments?.number_order"
+            :key="state.action_modal_key"
+            :type="'shipment'"
+            :object_id="state.getOneShipments?.id"
+            :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
+            data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
+          />
+
+          <Loader
+            v-if="state.loader"
+            :description="'Загрузка Заказов'"
+            data-testid="ModalShipments-ShipmentDetails-Loader"
+          />
         </div>
       </div>
-      <h3 data-testid="ModalShipments-ShipmentDetails-InfoHeading">
-        Информация об отгрузке
-      </h3>
-
-      <ShComplit
-        v-if="state.getOneShipments?.sh_complit_id"
-        :sh_complit_id="state.getOneShipments?.sh_complit_id"
-        :ship="state.getOneShipments"
-        data-testid="ModalShipments-ShipmentDetails-ShComplit"
-      />
-
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.itemFiles"
-        :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="ModalShipments-ShipmentDetails-ModalOpenFile"
-      />
-
-      <ModalDetal
-        :key="state.detalModalKey"
-        v-if="state.parametrs_detal"
-        :id="state.parametrs_detal"
-        data-testid="ModalShipments-ShipmentDetails-ModalDetal"
-      />
-
-      <ModalCbed
-        :id="state.parametrs_cbed"
-        :key="state.cbedModalKey"
-        v-if="state.parametrs_cbed"
-        data-testid="ModalShipments-ShipmentDetails-ModalCbed"
-      />
-
-      <ModalBaseFiles
-        v-if="state.showModalFile"
-        :key="state.fileModalKey"
-        :fileArrModal="state.documentsData"
-        @unmount="unmount_filemodal"
-        data-testid="ModalShipments-ShipmentDetails-ModalBaseFiles"
-      />
-
-      <ModalShComlit
-        v-if="state.showShipmentModal && state.getOneShipments"
-        :key="state.shipmentKey"
-        :selected_sh="state.selected_sh"
-        @unmount="unmount_sh_complit_handle"
-        data-testid="ModalShipments-ShipmentDetails-ModalShComlit"
-      />
-
-      <ModalHistoryAction
-        v-if="state.action_modal_key && state.getOneShipments?.number_order"
-        :key="state.action_modal_key"
-        :type="'shipment'"
-        :object_id="state.getOneShipments?.id"
-        :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-        data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
-      />
-
-      <Loader
-        v-if="state.loader"
-        :description="'Загрузка Заказов'"
-        data-testid="ModalShipments-ShipmentDetails-Loader"
-      />
     </div>
   </div>
 </template>
