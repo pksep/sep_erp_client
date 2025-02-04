@@ -91,6 +91,7 @@
                 <th
                   id="th1"
                   data-testid="Metalloworking-TableHeader-Number-Metalloworking-TableHeader-Number"
+                  width="5%"
                 >
                   №
                   <input
@@ -104,6 +105,7 @@
                 <th
                   id="th2"
                   data-testid="Metalloworking-TableHeader-Image-Metalloworking-TableHeader-Image"
+                  width="15%"
                 >
                   Изображение
                   <input
@@ -117,6 +119,7 @@
                 <th
                   id="th3"
                   data-testid="Metalloworking-TableHeader-Designation-Metalloworking-TableHeader-Designation"
+                  width="15%"
                 >
                   Обозначение Детали
                   <input
@@ -130,6 +133,7 @@
                 <th
                   id="th4"
                   data-testid="Metalloworking-TableHeader-Name-Metalloworking-TableHeader-Name"
+                  width="15%"
                 >
                   Наименование Детали
                   <input
@@ -144,6 +148,7 @@
                 <th
                   id="th5"
                   data-testid="Metalloworking-TableHeader-Ordered-Metalloworking-TableHeader-Ordered"
+                  width="15%"
                 >
                   Заказано
                   <input
@@ -157,6 +162,7 @@
                 <th
                   id="th16"
                   data-testid="Metalloworking-TableHeader-UrgencyDate-Metalloworking-TableHeader-UrgencyDate"
+                  width="15%"
                 >
                   Дата по срочности
                   <input
@@ -170,6 +176,7 @@
                 <th
                   id="th6"
                   data-testid="Metalloworking-TableHeader-PlanDate-Metalloworking-TableHeader-PlanDate"
+                  width="15%"
                 >
                   Дата план. отгрузки
                   <input
@@ -184,6 +191,7 @@
                 <th
                   id="th7"
                   data-testid="Metalloworking-TableHeader-Orders-Metalloworking-TableHeader-Orders"
+                  width="15%"
                 >
                   Заказы
                   <input
@@ -199,6 +207,7 @@
                   class="th_showZagParam"
                   @click="state.showZagParam = !state.showZagParam"
                   data-testid="Metalloworking-TableHeader-ZagParam-Metalloworking-TableHeader-ZagParam"
+                  width="15%"
                 >
                   <input
                     type="checkbox"
@@ -217,6 +226,7 @@
                 <th
                   id="th9"
                   data-testid="Metalloworking-TableHeader-Material-Metalloworking-TableHeader-Material"
+                  width="15%"
                 >
                   Материал
                   <input
@@ -230,6 +240,7 @@
                 <th
                   id="th10"
                   data-testid="Metalloworking-TableHeader-Operations-Metalloworking-TableHeader-Operations"
+                  width="15%"
                 >
                   Операции
                   <input
@@ -243,6 +254,7 @@
                 <th
                   id="th11"
                   data-testid="Metalloworking-TableHeader-Readiness-Metalloworking-TableHeader-Readiness"
+                  width="15%"
                 >
                   Готовность
                   <input
@@ -256,6 +268,7 @@
                 <th
                   id="th12"
                   data-testid="Metalloworking-TableHeader-Documents-Metalloworking-TableHeader-Documents"
+                  width="15%"
                 >
                   Документы
                   <input
@@ -269,6 +282,7 @@
                 <th
                   id="th13"
                   data-testid="Metalloworking-TableHeader-ManufacturingTime-Metalloworking-TableHeader-ManufacturingTime"
+                  width="15%"
                 >
                   Время на изготовление, ч
                   <input
@@ -282,6 +296,7 @@
                 <th
                   id="th14"
                   data-testid="Metalloworking-TableHeader-Waste-Metalloworking-TableHeader-Waste"
+                  width="10%"
                 >
                   Отходы (стружка), кг
                   <input
@@ -295,6 +310,7 @@
                 <th
                   id="th15"
                   data-testid="Metalloworking-TableHeader-Note-Metalloworking-TableHeader-Note"
+                  width="15%"
                 >
                   Примечание
                   <input
@@ -973,6 +989,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 .table_block > table {
   width: 100%;
+  table-layout: fixed;
   margin-top: 0;
 }
 

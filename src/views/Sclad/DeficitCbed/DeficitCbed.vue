@@ -732,6 +732,7 @@ onBeforeUnmount(() => {
 .header_block {
   display: flex;
   align-items: center;
+  background: #b6b6b6;
 }
 
 th {
@@ -741,8 +742,6 @@ th {
 .scroll-table {
   user-select: none;
   width: 100%;
-  display: inline-block;
-  height: 75vh !important;
   display: inline-block;
   height: 75vh !important;
   overflow: scroll;
@@ -757,6 +756,5 @@ th {
 .fixed_table_85 {
   position: sticky;
   top: 0px;
-  background: #b6b6b6;
 }
 </style>
