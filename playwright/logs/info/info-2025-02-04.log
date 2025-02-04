@@ -300,3 +300,205 @@
 2025-02-04 11:44:36 [INFO]: Test Case: TC001 - Starting test for data-testid: menu-warehouse
 2025-02-04 11:44:36 [ERROR]: Navigation failed: Element with data-testid "menu-warehouse" not found.
 2025-02-04 11:44:36 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: menu-warehouse with message: Navigation failed: Element with data-testid "menu-warehouse" not found.
+2025-02-04 11:54:34 [INFO]: Testing Starting
+2025-02-04 11:54:35 [INFO]: Testing Starting
+2025-02-04 11:54:35 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:54:36 [INFO]: Testing Starting
+2025-02-04 11:54:36 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:54:37 [INFO]: Testing Starting
+2025-02-04 11:54:37 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:54:51 [INFO]: Testing Starting
+2025-02-04 11:54:51 [INFO]: Testing Starting
+2025-02-04 11:54:52 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:54:52 [INFO]: Testing Starting
+2025-02-04 11:54:53 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:54:54 [INFO]: Testing Starting
+2025-02-04 11:54:54 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:58:28 [INFO]: Testing Starting
+2025-02-04 11:58:29 [INFO]: Testing Starting
+2025-02-04 11:58:29 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:58:30 [INFO]: Testing Starting
+2025-02-04 11:58:30 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:58:31 [INFO]: Testing Starting
+2025-02-04 11:58:31 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:58:43 [INFO]: Testing Starting
+2025-02-04 11:58:44 [INFO]: Testing Starting
+2025-02-04 11:58:44 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:58:45 [INFO]: Testing Starting
+2025-02-04 11:58:45 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:58:46 [INFO]: Testing Starting
+2025-02-04 11:58:47 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: menu-warehouse
+2025-02-04 11:59:15 [INFO]: Testing Starting
+2025-02-04 11:59:16 [INFO]: Testing Starting
+2025-02-04 11:59:16 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 11:59:16 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 11:59:16 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 11:59:17 [INFO]: Testing Starting
+2025-02-04 11:59:17 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 11:59:17 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 11:59:17 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 11:59:18 [INFO]: Testing Starting
+2025-02-04 11:59:18 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 11:59:18 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 11:59:18 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:42:32 [INFO]: Testing Starting
+2025-02-04 12:42:33 [INFO]: Testing Starting
+2025-02-04 12:42:33 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:42:33 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:42:33 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:42:34 [INFO]: Testing Starting
+2025-02-04 12:42:34 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:42:34 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:42:34 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:42:35 [INFO]: Testing Starting
+2025-02-04 12:42:35 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:42:35 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:42:35 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:45:33 [INFO]: Testing Starting
+2025-02-04 12:45:33 [INFO]: Testing Starting
+2025-02-04 12:45:34 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:45:34 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:45:34 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:45:35 [INFO]: Testing Starting
+2025-02-04 12:45:35 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:45:35 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:45:35 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:45:36 [INFO]: Testing Starting
+2025-02-04 12:45:36 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:45:36 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:45:36 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:46:10 [INFO]: Testing Starting
+2025-02-04 12:46:11 [INFO]: Testing Starting
+2025-02-04 12:46:11 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:46:11 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:46:11 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:47:06 [INFO]: Testing Starting
+2025-02-04 12:47:07 [INFO]: Testing Starting
+2025-02-04 12:47:07 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:47:07 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:47:07 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:47:08 [INFO]: Testing Starting
+2025-02-04 12:47:08 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:47:08 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:47:08 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:47:09 [INFO]: Testing Starting
+2025-02-04 12:47:09 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:47:09 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:47:09 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:53:07 [INFO]: Testing Starting
+2025-02-04 12:53:07 [INFO]: Testing Starting
+2025-02-04 12:53:08 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:53:08 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:53:08 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:53:08 [INFO]: Testing Starting
+2025-02-04 12:53:09 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:53:09 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:53:09 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:53:10 [INFO]: Testing Starting
+2025-02-04 12:53:10 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:53:10 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:53:10 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:55:18 [INFO]: Testing Starting
+2025-02-04 12:55:19 [INFO]: Testing Starting
+2025-02-04 12:55:19 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:55:19 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:55:19 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:55:20 [INFO]: Testing Starting
+2025-02-04 12:55:20 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:55:20 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:55:20 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:55:21 [INFO]: Testing Starting
+2025-02-04 12:55:22 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 12:55:22 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 12:55:22 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:01:05 [INFO]: Testing Starting
+2025-02-04 13:01:06 [INFO]: Testing Starting
+2025-02-04 13:01:08 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:01:08 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:01:08 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:01:09 [INFO]: Testing Starting
+2025-02-04 13:01:10 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:01:10 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:01:10 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:01:11 [INFO]: Testing Starting
+2025-02-04 13:01:12 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:01:12 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:01:12 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:03:33 [INFO]: Testing Starting
+2025-02-04 13:03:33 [INFO]: Testing Starting
+2025-02-04 13:03:34 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:03:34 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:03:34 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:03:36 [INFO]: Testing Starting
+2025-02-04 13:03:37 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:03:37 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:03:37 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:03:38 [INFO]: Testing Starting
+2025-02-04 13:03:39 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:03:39 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:03:39 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:06:39 [INFO]: Testing Starting
+2025-02-04 13:06:40 [INFO]: Testing Starting
+2025-02-04 13:06:41 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:06:41 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:06:41 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:06:42 [INFO]: Testing Starting
+2025-02-04 13:06:43 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:06:43 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:06:43 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:06:45 [INFO]: Testing Starting
+2025-02-04 13:06:46 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:06:46 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:06:46 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:08:09 [INFO]: Testing Starting
+2025-02-04 13:08:10 [INFO]: Testing Starting
+2025-02-04 13:08:11 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:08:11 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:08:11 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:08:12 [INFO]: Testing Starting
+2025-02-04 13:08:13 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:08:13 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:08:13 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:08:15 [INFO]: Testing Starting
+2025-02-04 13:08:16 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:08:16 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:08:16 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:09:07 [INFO]: Testing Starting
+2025-02-04 13:09:07 [INFO]: Testing Starting
+2025-02-04 13:09:10 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:09:10 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:09:10 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:09:11 [INFO]: Testing Starting
+2025-02-04 13:09:12 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:09:12 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:09:12 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:09:14 [INFO]: Testing Starting
+2025-02-04 13:09:15 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:09:15 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:09:15 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:10:34 [INFO]: Testing Starting
+2025-02-04 13:10:34 [INFO]: Testing Starting
+2025-02-04 13:10:35 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:10:35 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:10:35 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:10:37 [INFO]: Testing Starting
+2025-02-04 13:10:38 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:10:38 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:10:38 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:10:39 [INFO]: Testing Starting
+2025-02-04 13:10:40 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:10:40 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:10:40 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:12:35 [INFO]: Testing Starting
+2025-02-04 13:12:35 [INFO]: Testing Starting
+2025-02-04 13:12:37 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:12:37 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:12:37 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:12:38 [INFO]: Testing Starting
+2025-02-04 13:12:39 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:12:39 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:12:39 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:12:40 [INFO]: Testing Starting
+2025-02-04 13:12:41 [INFO]: Test Case: TC001 - Starting test for data-testid: MenuLeft-warehouse-read
+2025-02-04 13:12:41 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 13:12:41 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.

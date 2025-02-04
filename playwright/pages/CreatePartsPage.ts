@@ -10,7 +10,7 @@ export class CreatePartsPage extends AbstractPage {
     }
 
     async navigateToPage(): Promise<void> {
-        await createTC001(this.page, 'menu-warehouse');
+        await createTC001(this.page, 'MenuLeft-warehouse-read');
     }
 
     async verifyDetailPage(): Promise<void> {

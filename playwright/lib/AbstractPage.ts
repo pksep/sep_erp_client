@@ -45,7 +45,7 @@ export abstract class AbstractPage {
         try {
             const elementHandles = await this.page.$$(`[data-testid="${dataTestId}"]`);
             const elementCount = elementHandles.length;
-    
+            console.log(dataTestId);
             if (elementCount === 0) {
                 const errorMessage = `Navigation failed: Element with data-testid "${dataTestId}" not found.`;
                 logger.error(errorMessage);

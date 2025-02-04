@@ -119,7 +119,7 @@ export const SELECTORS = {
             URL: 'warehouse',
             TEXT_RUS: 'Склад',
             TEXT_ENG: 'Warehouse',
-            DATA_TESTID: 'menu-warehouse'
+            DATA_TESTID: 'MenuLeft-warehouse-read'
         },
         PRODUCTION: {
             URL: 'production',

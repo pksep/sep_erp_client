@@ -18,7 +18,7 @@ export async function createTC001(page: Page, dataTestId: string) {
     }
 
     const abstractPage = new AbstractPage(page);
-
+    //console.log(abstractPage);
     logger.info(`Test Case: ${testCaseId} - Starting test for data-testid: ${dataTestId}`);
 
     const navigationResult = await abstractPage.nav(dataTestId);
