@@ -1,5 +1,5 @@
 <template>
-  <div :style="{ width: '100%' }" data-testid="TableOperation-MainContainer">
+  <div class="main" data-testid="TableOperation-MainContainer">
     <div
       @scroll="callPagination"
       class="scroll-table"
@@ -973,11 +973,14 @@ defineExpose({
 </script>
 
 <style scoped>
+.main {
+  width: 100%;
+  overflow: scroll;
+}
+
 .scroll-table {
   display: flex;
-  flex: 66%;
   user-select: none;
-  width: 100%;
   max-height: 95vh;
   overflow-y: scroll !important;
 }
