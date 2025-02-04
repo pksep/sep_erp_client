@@ -13,6 +13,8 @@ export async function createTC001(page: Page, dataTestId: string) {
         logger.error(`Test Case: ${testCaseId} - Configuration not found for data-testid: ${dataTestId}`);
         expect(pageConfig).toBeDefined();
         return;
+    } else {
+        console.log('Found pageConfig');
     }
 
     const abstractPage = new AbstractPage(page);

@@ -229,3 +229,74 @@
 2025-02-04 11:18:58 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
 2025-02-04 11:18:58 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
 2025-02-04 11:18:58 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:35:21 [INFO]: Testing Starting
+2025-02-04 11:35:22 [INFO]: Testing Starting
+2025-02-04 11:35:22 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:35:22 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:35:22 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:35:23 [INFO]: Testing Starting
+2025-02-04 11:35:24 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:35:24 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:35:24 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:35:24 [INFO]: Testing Starting
+2025-02-04 11:35:25 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:35:25 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:35:25 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:37:10 [INFO]: Testing Starting
+2025-02-04 11:37:11 [INFO]: Testing Starting
+2025-02-04 11:37:12 [INFO]: Testing Starting
+2025-02-04 11:37:13 [INFO]: Testing Starting
+2025-02-04 11:37:50 [INFO]: Testing Starting
+2025-02-04 11:37:51 [INFO]: Testing Starting
+2025-02-04 11:39:05 [INFO]: Testing Starting
+2025-02-04 11:39:06 [INFO]: Testing Starting
+2025-02-04 11:39:06 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:39:06 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:39:06 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:39:07 [INFO]: Testing Starting
+2025-02-04 11:39:07 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:39:07 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:39:07 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:39:08 [INFO]: Testing Starting
+2025-02-04 11:39:08 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:39:08 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:39:08 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:07 [INFO]: Testing Starting
+2025-02-04 11:43:08 [INFO]: Testing Starting
+2025-02-04 11:43:08 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:43:08 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:08 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:09 [INFO]: Testing Starting
+2025-02-04 11:43:09 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:43:09 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:09 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:10 [INFO]: Testing Starting
+2025-02-04 11:43:10 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:43:10 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:10 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:22 [INFO]: Testing Starting
+2025-02-04 11:43:23 [INFO]: Testing Starting
+2025-02-04 11:43:23 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:43:23 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:23 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:24 [INFO]: Testing Starting
+2025-02-04 11:43:24 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:43:24 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:24 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:25 [INFO]: Testing Starting
+2025-02-04 11:43:25 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:43:25 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:43:25 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:44:33 [INFO]: Testing Starting
+2025-02-04 11:44:34 [INFO]: Testing Starting
+2025-02-04 11:44:34 [INFO]: Test Case: TC001 - Starting test for data-testid: menu-warehouse
+2025-02-04 11:44:34 [ERROR]: Navigation failed: Element with data-testid "menu-warehouse" not found.
+2025-02-04 11:44:34 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: menu-warehouse with message: Navigation failed: Element with data-testid "menu-warehouse" not found.
+2025-02-04 11:44:35 [INFO]: Testing Starting
+2025-02-04 11:44:35 [INFO]: Test Case: TC001 - Starting test for data-testid: menu-warehouse
+2025-02-04 11:44:35 [ERROR]: Navigation failed: Element with data-testid "menu-warehouse" not found.
+2025-02-04 11:44:35 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: menu-warehouse with message: Navigation failed: Element with data-testid "menu-warehouse" not found.
+2025-02-04 11:44:36 [INFO]: Testing Starting
+2025-02-04 11:44:36 [INFO]: Test Case: TC001 - Starting test for data-testid: menu-warehouse
+2025-02-04 11:44:36 [ERROR]: Navigation failed: Element with data-testid "menu-warehouse" not found.
+2025-02-04 11:44:36 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: menu-warehouse with message: Navigation failed: Element with data-testid "menu-warehouse" not found.
