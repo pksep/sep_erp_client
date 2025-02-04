@@ -105,7 +105,7 @@
                 <th
                   id="th2"
                   data-testid="Metalloworking-TableHeader-Image-Metalloworking-TableHeader-Image"
-                  width="15%"
+                  width="10%"
                 >
                   Изображение
                   <input
@@ -133,7 +133,7 @@
                 <th
                   id="th4"
                   data-testid="Metalloworking-TableHeader-Name-Metalloworking-TableHeader-Name"
-                  width="15%"
+                  width="10%"
                 >
                   Наименование Детали
                   <input
@@ -296,7 +296,7 @@
                 <th
                   id="th14"
                   data-testid="Metalloworking-TableHeader-Waste-Metalloworking-TableHeader-Waste"
-                  width="10%"
+                  width="15%"
                 >
                   Отходы (стружка), кг
                   <input
@@ -978,8 +978,8 @@ const cleanSelectedShipments = async (): Promise<void> => {
 <style scoped>
 .table_block {
   display: flex;
+  justify-content: start;
   align-items: start;
-  height: 60%;
 }
 
 .table_block > div:first-child {
@@ -989,7 +989,6 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 .table_block > table {
   width: 100%;
-  table-layout: fixed;
   margin-top: 0;
 }
 
@@ -1007,7 +1006,6 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 .scroll-table {
   user-select: none;
-  width: 100%;
   height: 90vh !important;
   overflow-y: scroll;
 }
