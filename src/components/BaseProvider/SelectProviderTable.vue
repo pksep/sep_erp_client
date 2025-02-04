@@ -1,5 +1,5 @@
 <template>
-  <div class="scroll-table" @scroll="callPagination">
+  <div>
     <div class="table-yui-kit__border table-yui-kit-with-scroll">
       <table class="table-yui-kit">
         <thead class="table-yui-kit__thead table-file-head">
@@ -8,7 +8,13 @@
             <th class="table-yui-kit__th colored" width="465">
               Наименование поставщика
             </th>
-            <th class="table-yui-kit__th colored center" width="52"></th>
+            <th class="table-yui-kit__th colored center" width="52">
+              <YCheckbox
+                size="small"
+                @update:modelValue="checked => checkFileAll(checked)"
+                :modelValue="isCheckedAll()"
+              />
+            </th>
           </tr>
           <tr class="table-yui-kit__tr">
             <td colspan="3" class="table-yui-kit__td table-yui-kit__td-search">
@@ -112,6 +118,18 @@ const checkProvider = (provider: ModelProviders, checked: boolean) => {
   }
 };
 
+const isCheckedAll = () => {
+  return state.checkedProviders.length === filteredProviders.value.length;
+};
+
+const checkFileAll = (checked: boolean) => {
+  if (checked) {
+    state.checkedProviders = [...filteredProviders.value];
+  } else {
+    state.checkedProviders = [];
+  }
+};
+
 const setSelected = () => {
   state.selectedProviders = [
     ...state.selectedProviders,
@@ -156,7 +174,7 @@ const callPagination = event => {
     filesCount: state.allProviderCount,
     allFilesLength: state.allProvider.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.table-yui-kit__tbody-with-scroll',
     el: document
   });
 };
@@ -218,6 +236,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 table.table-yui-kit thead.table-yui-kit__thead {
   border-radius: 15px;
   overflow: hidden;
+  display: contents;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

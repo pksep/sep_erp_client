@@ -15,21 +15,25 @@
       <table class="table-yui-kit" v-if="state.selectedProviders.length > 0">
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="181">ИНН</th>
-            <th class="table-yui-kit__th colored" width="465">
-              Наименование поставщика
-            </th>
-            <th class="table-yui-kit__th colored" width="52"></th>
+            <th class="table-yui-kit__th colored" width="65">№</th>
+            <th class="table-yui-kit__th colored" width="150">ИНН</th>
+            <th class="table-yui-kit__th colored" width="433">Выбранное</th>
+            <th class="table-yui-kit__th colored" width="50"></th>
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody">
           <tr
             class="table-yui-kit__tr"
-            v-for="provider of state.selectedProviders"
+            v-for="(provider, i) of state.selectedProviders"
             :key="provider.id"
           >
-            <td class="table-yui-kit__td">{{ provider.inn }}</td>
-            <td class="table-yui-kit__td">{{ provider.name }}</td>
+            <td class="table-yui-kit__td">{{ i + 1 }}</td>
+            <td class="table-yui-kit__td table-yui-kit__td-left">
+              {{ provider.inn }}
+            </td>
+            <td class="table-yui-kit__td table-yui-kit__td-left">
+              {{ provider.name }}
+            </td>
             <td class="table-yui-kit__td center" @click="unselect(provider.id)">
               <YButton type="ghost" size="small">
                 <YIcon name="delete-small" />
@@ -39,9 +43,11 @@
         </tbody>
       </table>
 
-      <div class="base-modal__section-button-return">
-        <YButton @click="closeModal" type="outline"> Отменить </YButton>
-        <YButton @click="unmountProviders"> Добавить </YButton>
+      <div class="base-modal__footer">
+        <div class="base-modal__section-button-return">
+          <YButton @click="closeModal" type="outline"> Отменить </YButton>
+          <YButton @click="unmountProviders"> Добавить </YButton>
+        </div>
       </div>
     </div>
   </YModal>
@@ -127,6 +133,12 @@ onMounted(async () => {
       line-height: 21.78px;
     }
   }
+
+  & .modal-providers-content:after {
+    content: '';
+    display: block;
+    height: 97px;
+  }
 }
 
 table.table-yui-kit {
@@ -134,6 +146,10 @@ table.table-yui-kit {
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
+
+    &.table-yui-kit__td-left {
+      text-align: left;
+    }
 
     & button.button-yui-kit {
       padding: 2px;
@@ -145,6 +161,13 @@ table.table-yui-kit {
   }
 }
 
+.base-modal__footer {
+  position: fixed;
+  bottom: 0;
+  background-color: var(--white);
+  padding-bottom: 30px;
+}
+
 .base-modal__section-button-return {
   display: grid;
   place-content: center;
@@ -153,7 +176,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  margin-top: 20px;
+  width: 699px;
 }
 
 .center {
@@ -161,5 +184,9 @@ table.table-yui-kit {
   align-items: center;
   justify-content: center;
   padding: 0;
+}
+
+.table-yui-kit {
+  overflow: hidden;
 }
 </style>

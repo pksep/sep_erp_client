@@ -12,7 +12,6 @@
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -20,6 +19,7 @@ import { useAuthStore } from '@/stores/auth';
 import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
+import { showMessage } from '@/utils';
 
 const route = useRoute();
 const router = useRouter();
@@ -29,7 +29,6 @@ const state = reactive({
   formData: null,
   itemFiles: null,
   showProvider: false,
-  keyWhenModalListProvider: random(10, 999),
   obj: {
     name: '',
     deliveryTime: '',
@@ -42,12 +41,12 @@ const state = reactive({
     responsible: null,
     rootParentId: 0,
     parentId: 0,
-    providers: []
+    providers: [],
+    rootParent: null,
+    parent: null
   },
-  idWithThisName: Number(route.params.id),
   loader: false,
   hashObjet: {},
-  fileModalKey: random(1, 999),
   showModalFile: false,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
@@ -60,9 +59,15 @@ const state = reactive({
 const saveInstrument = async (formData: FormData): Promise<void> => {
   if (route.params.copy === 'false') {
     await instrumentStore.updateNameInstrument(formData);
+    showMessage('', `Инструмент успешно Обновлена.`, 's');
+    setTimeout(() => {
+      router.push({
+        path: `/basetools`
+      });
+    }, 1000);
   } else {
     const res = await instrumentStore.addNameInstrument(formData);
-
+    showMessage('', `Инструмент успешно Создана.`, 's');
     setTimeout(() => {
       router.push({
         path: `/instrument/edit/false/${res.id}`
@@ -91,6 +96,8 @@ const checkedUpdate = async () => {
   state.obj.responsible = state.getOneNameInstrument.responsible_id;
   state.obj.rootParentId = state.getOneNameInstrument.rootParentId;
   state.obj.parentId = state.getOneNameInstrument.parent.id;
+  state.obj.rootParent = state.getOneNameInstrument.instrumentType;
+  state.obj.parent = state.getOneNameInstrument.parent;
   state.obj.providers = state.getOneNameInstrument.providers;
 };
 

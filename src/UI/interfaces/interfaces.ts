@@ -1,4 +1,5 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 type listItem = {
   id: number;
@@ -118,4 +119,12 @@ export interface IBanDialogProps {
 
 export interface IFilterProps {
   disableSortByOwn?: boolean;
+}
+
+export interface ISelectFromTableProps {
+  title: string;
+  type: PaginationTableTypes;
+  parentId: number;
+  rootParentId: number;
+  defaultSelected?: any;
 }

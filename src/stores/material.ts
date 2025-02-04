@@ -250,7 +250,7 @@ export const useMaterialStore = defineStore('material', {
       if (!res.ok) return false;
 
       this.deleteOneMaterial();
-      return true;
+      return await res.json();
     },
     async removeMaterial(id) {
       const res = await Req(`api/material/material/${id}`, {
