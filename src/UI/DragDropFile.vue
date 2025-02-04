@@ -1,11 +1,12 @@
 <template>
   <div
+    data-testid="DragDropFile-DragDropFile-root"
     class="pointer-files-to-add"
     @dragover="dragover"
     @dragleave="dragleave"
     @drop="drop"
   >
-    <label for="docsFileSelected"
+    <label for="docsFileSelected" data-testid="DragDropFile-DragDropFile-Label"
       >Перенесите сюда файлы или кликните для добавления с вашего
       компьютера.</label
     >
@@ -17,6 +18,7 @@
       required
       :multiple="!props.is_one"
       ref="fileRef"
+      data-testid="DragDropFile-DragDropFile-Input"
     />
   </div>
   <ModalAddFile
@@ -25,6 +27,7 @@
     @unmount="unmount"
     :return_files="'push'"
     :typeGetFile="props.typeGetFile"
+    data-testid="DragDropFile-DragDropFile-AddFile"
     :key="state.keyWhenModalGenerate"
   />
 </template>

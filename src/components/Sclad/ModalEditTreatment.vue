@@ -1,18 +1,33 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Редактирование заказа склада</h3>
+  <div
+    class="right-menu-modal"
+    data-testid="ModalEditTreatment-right-menu-modal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalEditTreatment-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalEditTreatment-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalEditTreatment-hiddens">
+        <h3 data-testid="ModalEditTreatment-title">
+          Редактирование заказа склада
+        </h3>
 
-        <div class="block two_header">
+        <div
+          class="block two_header"
+          data-testid="ModalEditTreatment-block-two_header"
+        >
           <div>
-            <p>
+            <p data-testid="ModalEditTreatment-order-number">
               <span>№ Заказа: </span>
               <span>{{ props.treatment?.id || '-' }}</span>
             </p>
 
-            <p>
+            <p data-testid="ModalEditTreatment-item-name">
               <span>{{
                 type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
               }}</span>
@@ -28,16 +43,17 @@
             </p>
           </div>
           <div>
-            <p>
+            <p data-testid="ModalEditTreatment-count-create">
               <span>Количество готовых:</span>
               <span>{{ props.treatment?.count_create }}</span>
             </p>
-            <p class="tooltip">
+            <p class="tooltip" data-testid="ModalEditTreatment-count-shipments">
               <span>Количество заказанных:</span>
               <input
                 type="number"
                 v-model="state.count_shipments"
                 :min="props.treatment?.count_create"
+                data-testid="ModalEditTreatment-count-shipments-input"
               />
               <span class="tooltiptext" style="top: 10px; right: 100px"
                 >Количество не может быть меньще количества изделий
@@ -47,10 +63,18 @@
           </div>
         </div>
 
-        <h3>Примечание:</h3>
-        <textarea maxlength="250" v-model="state.description"></textarea>
+        <h3 data-testid="ModalEditTreatment-note-title">Примечание:</h3>
+        <textarea
+          maxlength="250"
+          v-model="state.description"
+          data-testid="ModalEditTreatment-note-textarea"
+        ></textarea>
 
-        <div class="btn-control out-btn-control" v-if="state.hasAcess">
+        <div
+          class="btn-control out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalEditTreatment-btn-control"
+        >
           <button
             class="btn-status"
             @click="
@@ -58,10 +82,17 @@
                 destroyModalF();
               }
             "
+            data-testid="ModalEditTreatment-cancel-button"
           >
             Отменить
           </button>
-          <button class="btn-status btn-black" @click="save">Сохранить</button>
+          <button
+            class="btn-status btn-black"
+            @click="save"
+            data-testid="ModalEditTreatment-save-button"
+          >
+            Сохранить
+          </button>
         </div>
       </div>
     </div>

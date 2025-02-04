@@ -1,61 +1,101 @@
 <template>
-  <div class="conten main-block">
-    <div class="items_1">
-      <img src="@/assets/logo.png" alt="logo" class="logo" />
-      <div>
-        <h2>Система</h2>
-        <h2>Эффективного</h2>
-        <h2>Производства</h2>
+  <div
+    class="conten main-block"
+    data-testid="Authorization-Container-MainBlock"
+  >
+    <div class="items_1" data-testid="Authorization-Items-Items1">
+      <img
+        src="@/assets/logo.png"
+        alt="logo"
+        class="logo"
+        data-testid="Authorization-Logo-Image"
+      />
+      <div data-testid="Authorization-SystemTitle-Container">
+        <h2 data-testid="Authorization-SystemTitle-System">Система</h2>
+        <h2 data-testid="Authorization-SystemTitle-Efficient">Эффективного</h2>
+        <h2 data-testid="Authorization-SystemTitle-Production">Производства</h2>
       </div>
     </div>
-    <div class="items_2">
-      <div class="form-auth">
-        <div class="item-form">
-          <h2>Вход в систему</h2>
+    <div class="items_2" data-testid="Authorization-Items-Items2">
+      <div class="form-auth" data-testid="Authorization-Form-Auth">
+        <div class="item-form" data-testid="Authorization-Form-ItemForm1">
+          <h2 data-testid="Authorization-Form-Title">Вход в систему</h2>
 
-          <label for="tabel">Табельный номер</label>
+          <label for="tabel" data-testid="Authorization-Form-LabelTabel"
+            >Табельный номер</label
+          >
           <select
             name="tabel"
             id="tabel"
             v-model="state.selectTabel"
             @change="changeTabelUser"
+            data-testid="Authorization-Form-SelectTabel"
           >
-            <option v-for="user in state.getUsers" :key="user">
+            <option
+              v-for="user in state.getUsers"
+              :key="user"
+              data-testid="Authorization-Form-OptionTabel"
+            >
               {{ user.tabel }}
             </option>
           </select>
 
-          <label for="initial">Логин</label>
+          <label for="initial" data-testid="Authorization-Form-LabelInitial"
+            >Логин</label
+          >
           <select
             name="initial"
             id="initial"
             v-model="state.selectLogin"
             @change="changeSelectUser"
+            data-testid="Authorization-Form-SelectInitial"
           >
-            <option v-for="user in state.getUsers" :key="user">
+            <option
+              v-for="user in state.getUsers"
+              :key="user"
+              data-testid="Authorization-Form-OptionInitial"
+            >
               {{ user.login }}
             </option>
           </select>
 
-          <label for="password">Пароль</label>
+          <label for="password" data-testid="Authorization-Form-LabelPassword"
+            >Пароль</label
+          >
           <input
             class="input-auth"
             type="password"
             name="password"
             id="password"
             ref="inputPassword"
+            data-testid="Authorization-Form-InputPassword"
           />
 
-          <button type="submit" class="btn blues" @click="login">Войти</button>
+          <button
+            type="submit"
+            class="btn blues"
+            @click="login"
+            data-testid="Authorization-Form-ButtonLogin"
+          >
+            Войти
+          </button>
 
-          <p class="tabel-placholder" v-if="state.passwordFlags">
+          <p
+            class="tabel-placholder"
+            v-if="state.passwordFlags"
+            data-testid="Authorization-Form-PlaceholderPassword"
+          >
             {{
               state.strTabels?.length
                 ? state.strTabels
                 : 'Начните вводить пароль'
             }}
           </p>
-          <p class="tabel-placholder" v-else>
+          <p
+            class="tabel-placholder"
+            v-else
+            data-testid="Authorization-Form-PlaceholderTabel"
+          >
             {{
               state.strTabels?.length
                 ? state.strTabels
@@ -63,12 +103,13 @@
             }}
           </p>
         </div>
-        <div class="item-form">
+        <div class="item-form" data-testid="Authorization-Form-ItemForm2">
           <span
             class="btn-number"
             v-for="item in 9"
             :key="item"
             @click="tabelStrSplit(item)"
+            :data-testid="`Authorization-Form-ButtonNumber${item}`"
           >
             {{ item }}
           </span>
@@ -78,11 +119,18 @@
             v-for="item in 2"
             :key="item * 20"
             @click="tabelStrSplit(item == 1 ? 'del' : 0)"
+            :data-testid="`Authorization-Form-ButtonNumber${item == 1 ? 'del' : 0}`"
           >
             {{ item == 1 ? '&#8592;' : 0 }}
           </span>
 
-          <span class="btn-number" @click="tabelSearch"> ВВОД </span>
+          <span
+            class="btn-number"
+            @click="tabelSearch"
+            data-testid="Authorization-Form-ButtonEnter"
+          >
+            ВВОД
+          </span>
         </div>
       </div>
     </div>

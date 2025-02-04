@@ -1,37 +1,72 @@
 <template>
-  <div>
-    <div class="nav-base-file-page">
-      <div class="left-div-bfp">
-        <h3>База материалов</h3>
-        <div class="nav-base-file-page">
-          <div class="cont">
-            <MaterialTableList @set_material="unmount_set_material" />
+  <div data-testid="BaseMaterial-NavBaseFilePage-Container">
+    <div
+      class="nav-base-file-page"
+      data-testid="BaseMaterial-NavBaseFilePage-Container"
+    >
+      <div class="left-div-bfp" data-testid="BaseMaterial-LeftDivBfp-Container">
+        <h3 data-testid="BaseMaterial-Heading-BaseMaterials">
+          База материалов
+        </h3>
+        <div
+          class="nav-base-file-page"
+          data-testid="BaseMaterial-NavBaseFilePage-SubContainer"
+        >
+          <div class="cont" data-testid="BaseMaterial-Cont-Container">
+            <MaterialTableList
+              @set_material="unmount_set_material"
+              data-testid="BaseMaterial-MaterialTableList-Component"
+            />
             <div
               class="btn-control"
               style="margin-top: 10px"
               v-if="state.hasAcess"
+              data-testid="BaseMaterial-BtnControl-CreateButtons"
             >
               <button
                 class="btn-small btn-add"
                 @click="router.push({ path: `/material/add/create/0` })"
+                data-testid="BaseMaterial-CreateButton-Create"
               >
                 Создать
               </button>
-              <button class="btn-small btn-add" @click="createCopy">
+              <button
+                class="btn-small btn-add"
+                @click="createCopy"
+                data-testid="BaseMaterial-CreateButton-Copy"
+              >
                 Создать копированием
               </button>
-              <button class="btn-small" @click="editMaterial">
+              <button
+                class="btn-small"
+                @click="editMaterial"
+                data-testid="BaseMaterial-EditButton-Edit"
+              >
                 Редактировать
               </button>
             </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small" @click="banMaterial">В архив</button>
+            <div
+              class="btn-control"
+              v-if="state.hasAcess"
+              data-testid="BaseMaterial-BtnControl-ArchiveButton"
+            >
+              <button
+                class="btn-small"
+                @click="banMaterial"
+                data-testid="BaseMaterial-ArchiveButton-Archive"
+              >
+                В архив
+              </button>
             </div>
           </div>
-          <TableNode v-if="state.material" :izd="state.material" />
+          <TableNode
+            v-if="state.material"
+            :izd="state.material"
+            data-testid="BaseMaterial-TableNode-Component"
+          />
         </div>
       </div>
-      <Loader v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="BaseMaterial-Loader-Component" />
     </div>
   </div>
 </template>

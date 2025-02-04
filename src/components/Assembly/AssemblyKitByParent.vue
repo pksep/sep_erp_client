@@ -1,47 +1,131 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div class="kits" v-if="state.entity">
-          <h3>Наборы по родителям</h3>
-          <table>
-            <thead>
-              <th class="th_black">Обозначение</th>
-              <th class="th_black">Наименование</th>
-              <th class="th_black">В наборах</th>
+  <div
+    class="right-menu-modal"
+    data-testid="AssemblyKitByParent-Container-RightMenuModal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF()"
+      data-testid="AssemblyKitByParent-Element-DestroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="AssemblyKitByParent-Element-DestroyModalRight"
+    >
+      <div :style="hiddens" data-testid="AssemblyKitByParent-Element-Hiddens">
+        <div
+          class="kits"
+          v-if="state.entity"
+          data-testid="AssemblyKitByParent-Section-Kits"
+        >
+          <h3 data-testid="AssemblyKitByParent-Header-NaboriPoRoditelyam">
+            Наборы по родителям
+          </h3>
+          <table data-testid="AssemblyKitByParent-Table-ParentKits">
+            <thead data-testid="AssemblyKitByParent-Thead-ParentKitsHeader">
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-Col-Designation"
+              >
+                Обозначение
+              </th>
+              <th class="th_black" data-testid="AssemblyKitByParent-Col-Name">
+                Наименование
+              </th>
+              <th class="th_black" data-testid="AssemblyKitByParent-Col-InKits">
+                В наборах
+              </th>
             </thead>
-            <tbody>
-              <tr>
-                <td class="center">{{ state.entity?.designation }}</td>
-                <td class="center">{{ state.entity?.name }}</td>
-                <td class="center">{{ state.entity?.in_kit }}</td>
+            <tbody data-testid="AssemblyKitByParent-Tbody-ParentKitsBody">
+              <tr data-testid="AssemblyKitByParent-Row-ParentKitsRow">
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-Designation"
+                >
+                  {{ state.entity?.designation }}
+                </td>
+                <td class="center" data-testid="AssemblyKitByParent-Cell-Name">
+                  {{ state.entity?.name }}
+                </td>
+                <td class="center" data-testid="AssemblyKitByParent-Cell-InKit">
+                  {{ state.entity?.in_kit }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <h4>Наборы</h4>
-          <table>
-            <thead>
-              <th class="th_black">№</th>
-              <th class="th_black">Обозначение</th>
-              <th class="th_black">Наименование</th>
-              <th class="th_black">Тип</th>
-              <th class="th_black">Номер набора</th>
-              <th class="th_black">Собрано</th>
-              <th class="th_black">Оприходовано</th>
+          <h4 data-testid="AssemblyKitByParent-Header-Nabori">Наборы</h4>
+          <table data-testid="AssemblyKitByParent-Table-Kits">
+            <thead data-testid="AssemblyKitByParent-Thead-KitsHeader">
+              <th class="th_black" data-testid="AssemblyKitByParent-Col-Number">
+                №
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-Col-Designation2"
+              >
+                Обозначение
+              </th>
+              <th class="th_black" data-testid="AssemblyKitByParent-Col-Name2">
+                Наименование
+              </th>
+              <th class="th_black" data-testid="AssemblyKitByParent-Col-Type">
+                Тип
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-Col-KitNumber"
+              >
+                Номер набора
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-Col-Collected"
+              >
+                Собрано
+              </th>
+              <th
+                class="th_black"
+                data-testid="AssemblyKitByParent-Col-Received"
+              >
+                Оприходовано
+              </th>
             </thead>
-            <tbody v-for="(item, inx) of state.parentKitList" :key="inx">
-              <tr @click="openModalEntity(item.entity)" class="td-row">
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+            <tbody
+              v-for="(item, inx) of state.parentKitList"
+              :key="inx"
+              data-testid="AssemblyKitByParent-Tbody-KitsBody"
+            >
+              <tr
+                @click="openModalEntity(item.entity)"
+                class="td-row"
+                data-testid="AssemblyKitByParent-Row-KitsRow1"
+              >
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-Index"
+                >
                   {{ inx + 1 }}
                 </td>
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-Designation2"
+                >
                   {{ item?.entity?.designation }}
                 </td>
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-Name2"
+                >
                   {{ item?.entity?.name }}
                 </td>
-                <td :rowspan="item.kits.length + 1 || 1" class="center">
+                <td
+                  :rowspan="item.kits.length + 1 || 1"
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-Type"
+                >
                   {{
                     item?.entity?.type === ActionEntityTypes.cbed
                       ? 'СБ'
@@ -51,29 +135,50 @@
                   }}
                 </td>
               </tr>
-
-              <tr v-for="kit of item.kits" :key="kit.id">
-                <td class="center">{{ kit.number_order }}</td>
-                <td class="center">{{ kit.kolvo_collected }}</td>
-                <td class="center">{{ kit.quantity_received }}</td>
+              <tr
+                v-for="kit of item.kits"
+                :key="kit.id"
+                data-testid="AssemblyKitByParent-Row-KitsRow2"
+              >
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-KitNumberOrder"
+                >
+                  {{ kit.number_order }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-CollectedQuantity"
+                >
+                  {{ kit.kolvo_collected }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="AssemblyKitByParent-Cell-ReceivedQuantity"
+                >
+                  {{ kit.quantity_received }}
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
-
-    <Loader v-if="state.loader" />
-
+    <Loader
+      v-if="state.loader"
+      data-testid="AssemblyKitByParent-Component-Loader"
+    />
     <ModalCbed
       :id="state.cbedIdModal"
       :key="state.cbedModalKey"
       v-if="state.cbedIdModal"
+      data-testid="AssemblyKitByParent-Component-ModalCbed"
     />
     <ModalProduct
       :id="state.productIdModal"
       :key="state.productModalKey"
       v-if="state.productIdModal"
+      data-testid="AssemblyKitByParent-Component-ModalProduct"
     />
   </div>
 </template>

@@ -1,27 +1,29 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Наименование</th>
-          <th>ИНН</th>
-          <th>КПП</th>
+  <div class="tooltiptext" data-testid="BuyerTooltip-TooltiptextContainer">
+    <table data-testid="BuyerTooltip-table">
+      <thead data-testid="BuyerTooltip-thead">
+        <tr data-testid="BuyerTooltip-thead-tr">
+          <th data-testid="BuyerTooltip-thead-tr-th-name">Наименование</th>
+          <th data-testid="BuyerTooltip-thead-tr-th-inn">ИНН</th>
+          <th data-testid="BuyerTooltip-thead-tr-th-kpp">КПП</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity.name }}</td>
-          <td>
+      <tbody v-if="state.entity" data-testid="BuyerTooltip-tbody">
+        <tr class="td-row" data-testid="BuyerTooltip-tbody-tr">
+          <td data-testid="BuyerTooltip-tbody-tr-td-name">
+            {{ state.entity.name }}
+          </td>
+          <td data-testid="BuyerTooltip-tbody-tr-td-inn">
             {{ state.entity?.inn || '-' }}
           </td>
-          <td>
+          <td data-testid="BuyerTooltip-tbody-tr-td-kpp">
             {{ state.entity?.cpp || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="BuyerTooltip-loader-component" />
   </div>
 </template>
 <script setup lang="ts">

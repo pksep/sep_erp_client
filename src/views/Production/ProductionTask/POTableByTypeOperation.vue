@@ -1,26 +1,43 @@
 <template>
-  <div>
-    <table>
-      <thead>
-        <tr>
-          <th>№</th>
-          <th>Изображение</th>
-          <th>Обозначение</th>
-          <th>Наименование</th>
-          <th>Выбранное кол-во</th>
-          <th>Исполнители</th>
+  <div data-testid="POTableByTypeOperation-Container">
+    <table data-testid="POTableByTypeOperation-Table">
+      <thead data-testid="POTableByTypeOperation-TableHead">
+        <tr data-testid="POTableByTypeOperation-TableHeadRow">
+          <th data-testid="POTableByTypeOperation-TableHeadNumber">№</th>
+          <th data-testid="POTableByTypeOperation-TableHeadImage">
+            Изображение
+          </th>
+          <th data-testid="POTableByTypeOperation-TableHeadDesignation">
+            Обозначение
+          </th>
+          <th data-testid="POTableByTypeOperation-TableHeadName">
+            Наименование
+          </th>
+          <th data-testid="POTableByTypeOperation-TableHeadQuantity">
+            Выбранное кол-во
+          </th>
+          <th data-testid="POTableByTypeOperation-TableHeadExecutors">
+            Исполнители
+          </th>
         </tr>
       </thead>
-      <tbody>
-        <tr v-for="(item, inx) of props.items" :key="item.id">
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">
+      <tbody data-testid="POTableByTypeOperation-TableBody">
+        <tr
+          v-for="(item, inx) of props.items"
+          :key="item.id"
+          data-testid="POTableByTypeOperation-TableRow"
+        >
+          <td class="center" data-testid="POTableByTypeOperation-TableNumber">
+            {{ inx + 1 }}
+          </td>
+          <td class="center" data-testid="POTableByTypeOperation-TableImage">
             <img
               v-if="item.entity.ava_path"
               width="100"
               height="100"
               :src="state.pathCDN + item.entity.ava_path"
               alt=""
+              data-testid="POTableByTypeOperation-TableImageAvailable"
             />
             <img
               v-else
@@ -28,12 +45,25 @@
               height="100"
               src="@/assets/img/not_fount_img.jpg"
               alt=""
+              data-testid="POTableByTypeOperation-TableImageNotFound"
             />
           </td>
-          <td class="center">{{ item.entity.designation }}</td>
-          <td class="center">{{ item.entity.name }}</td>
-          <td class="center">{{ item.myQuantity }}</td>
-          <td class="center">
+          <td
+            class="center"
+            data-testid="POTableByTypeOperation-TableDesignation"
+          >
+            {{ item.entity.designation }}
+          </td>
+          <td class="center" data-testid="POTableByTypeOperation-TableName">
+            {{ item.entity.name }}
+          </td>
+          <td class="center" data-testid="POTableByTypeOperation-TableQuantity">
+            {{ item.myQuantity }}
+          </td>
+          <td
+            class="center"
+            data-testid="POTableByTypeOperation-TableExecutors"
+          >
             <multiselect
               v-model="item.selectedUsers"
               :options="state.getUsersForMultiselect"
@@ -49,19 +79,27 @@
                     selectedUsers: value
                   })
               "
+              data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
             >
               <template v-slot:option="{ option }">
-                <div :style="option.inOperation ? 'background: #73ff00;' : ''">
+                <div
+                  :style="option.inOperation ? 'background: #73ff00;' : ''"
+                  data-testid="POTableByTypeOperation-TableExecutorsOption"
+                >
                   {{ option.label }}
                 </div>
               </template>
 
               <template v-slot:multiplelabel="{ values }">
-                <div class="multiselect-multiple-label">
+                <div
+                  class="multiselect-multiple-label"
+                  data-testid="POTableByTypeOperation-TableExecutorsMultipleLabel"
+                >
                   {{ values[0]?.label }}...
                   <div
                     class="tooltiptext"
                     v-html="selectedUserList(values)"
+                    data-testid="POTableByTypeOperation-TableExecutorsTooltip"
                   ></div>
                 </div>
               </template>

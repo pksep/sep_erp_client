@@ -1,7 +1,10 @@
 <template>
   <div>
-    <h3>Склад: Задачи на отгрузку</h3>
+    <h3 data-testid="IssueToPull-Title-ShippingTasks">
+      Склад: Задачи на отгрузку
+    </h3>
     <ShipmentsTableBlock
+      data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
       :is-sclad="true"
       :is-show-plus="true"
       :is-show-kit-remnants="true"
@@ -11,10 +14,17 @@
     />
     <div class="container__out-btn-control">
       <div class="btn-control out-btn-control wh_70p">
-        <button class="btn-small" @click="printPage">Печать</button>
+        <button
+          data-testid="IssueToPull-Button-Print"
+          class="btn-small"
+          @click="printPage"
+        >
+          Печать
+        </button>
 
         <button
           v-if="state.hasAcess"
+          data-testid="IssueToPull-Button-Ship"
           class="btn-small btn-add"
           @click="openShipment"
         >
@@ -22,8 +32,9 @@
         </button>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
     <ModalShComlit
+      data-testid="IssueToPull-ModalShComlit-ShipmentModal"
       v-if="state.showShipmentModal && state.selectShipments"
       :key="state.shipmentKey"
       :is_change_komplit="true"

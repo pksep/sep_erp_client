@@ -1,18 +1,27 @@
 <template>
   <div>
-    <h3>Редактировать покупателя</h3>
+    <h3 data-testid="EditBuyer-Title-EditBuyer">Редактировать покупателя</h3>
     <div class="block">
-      <span>Наименование:</span>
+      <span data-testid="EditBuyer-Label-Name">Наименование:</span>
       <input
+        data-testid="EditBuyer-Input-Name"
         class="input_name"
         type="text"
         v-model="state.obj.name"
         @blur="checkNameUniq"
       />
-      <span>ИНН:</span>
-      <input type="text" v-model="state.obj.inn" />
-      <span>КПП:</span>
-      <input type="text" v-model="state.obj.cpp" />
+      <span data-testid="EditBuyer-Label-INN">ИНН:</span>
+      <input
+        data-testid="EditBuyer-Input-INN"
+        type="text"
+        v-model="state.obj.inn"
+      />
+      <span data-testid="EditBuyer-Label-KPP">КПП:</span>
+      <input
+        data-testid="EditBuyer-Input-KPP"
+        type="text"
+        v-model="state.obj.cpp"
+      />
       <label class="label" style="margin: 3px" for="attention">Выделить</label>
       <input
         style="width: 10px"

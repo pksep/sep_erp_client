@@ -1,18 +1,43 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
+  <div
+    class="right-menu-modal"
+    data-testid="ModalListProvider-RightMenuModal-Container"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalListProvider-LeftBlockModal-Background"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalListProvider-ContentModalRight-Container"
+    >
       <div :style="hiddens">
-        <h3>Добавить поставщика</h3>
-        <h4>База поставщиков</h4>
-        <TableProvider @unmount="unmount_provider" />
+        <h3 data-testid="ModalListProvider-Title-AddProvider">
+          Добавить поставщика
+        </h3>
+        <h4 data-testid="ModalListProvider-Subtitle-ProvidersBase">
+          База поставщиков
+        </h4>
+        <TableProvider
+          @unmount="unmount_provider"
+          data-testid="ModalListProvider-TableProvider-Component"
+        />
 
         <div class="container__out-btn-control">
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF('unmount')">
+            <button
+              class="btn-status"
+              @click="destroyModalF('unmount')"
+              data-testid="ModalListProvider-Button-Cancel"
+            >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="addProvider">
+            <button
+              class="btn-status btn-black"
+              @click="addProvider"
+              data-testid="ModalListProvider-Button-AddProvider"
+            >
               Добавить
             </button>
           </div>

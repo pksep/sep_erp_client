@@ -1,7 +1,16 @@
 <template>
-  <div>
-    <select class="select-small" v-model="state.selectEnumShipments">
-      <option v-for="item of state.enumShipments" :key="item" :value="item">
+  <div data-testid="SortStatus-root">
+    <select
+      class="select-small"
+      v-model="state.selectEnumShipments"
+      data-testid="SortStatus-Select"
+    >
+      <option
+        v-for="item of state.enumShipments"
+        :key="item"
+        :value="item"
+        :data-testid="`SortStatus-Option-${item}`"
+      >
         {{ item }}
       </option>
     </select>

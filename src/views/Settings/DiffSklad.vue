@@ -1,11 +1,18 @@
 <template>
   <div>
-    <h3>10. Настройки для отображения</h3>
+    <h3 data-testid="DiffSklad-Title-DisplaySettings">
+      10. Настройки для отображения
+    </h3>
     <div class="block">
       <div>
         <span>Минимальный остаток: </span>
         <p>
-          <input type="text" v-model="state.minRemainder" @keyup="update" />
+          <input
+            type="text"
+            v-model="state.minRemainder"
+            @keyup="update"
+            data-testid="DiffSklad-Input-MinRemainder"
+          />
           <span>мес. потребление</span>
         </p>
       </div>
@@ -16,6 +23,7 @@
             type="text"
             v-model="state.recommendedRemainder"
             @keyup="update"
+            data-testid="DiffSklad-Input-RecommendedRemainder"
           />
           <span>мес. потребление</span>
         </p>
@@ -32,6 +40,7 @@
           class="btn-status btn-black"
           style="height: 0px"
           @click="setUpdate"
+          data-testid="DiffSklad-Button-UpdateValues"
         >
           Обновить значения
         </button>

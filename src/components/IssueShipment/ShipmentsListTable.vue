@@ -1,28 +1,64 @@
 <template>
   <div v-if="state.isShowShipments">
-    <div class="main">
-      <div class="main_container" :style="`width: ${props.width};`">
-        <div ref="scrollRef" class="scroll_right shipment_container">
-          <div style="width: 333px" v-if="state.loader">
+    <div class="main" data-testid="ShipmentsListTable-main">
+      <div
+        class="main_container"
+        :style="`width: ${props.width};`"
+        data-testid="ShipmentsListTable-mainContainer"
+      >
+        <div
+          ref="scrollRef"
+          class="scroll_right shipment_container"
+          data-testid="ShipmentsListTable-mainContainer-Scroll"
+        >
+          <div
+            style="width: 333px"
+            v-if="state.loader"
+            data-testid="ShipmentsListTable-mainContainer-Loader"
+          >
             <MiniLoader />
           </div>
-          <table v-else>
-            <tbody>
-              <tr>
-                <th>
+          <table v-else data-testid="ShipmentsListTable-Table">
+            <tbody data-testid="ShipmentsListTable-TableBody">
+              <tr data-testid="ShipmentsListTable-TableRow-Header">
+                <th data-testid="ShipmentsListTable-TableRow-HeaderIcon">
                   <unicon name="check" fill="royalblue" />
                 </th>
-                <th>Заказ покупателя из задач на отгрузку</th>
-                <th>Дата по срочности</th>
-                <th>Дата план. отгрузки</th>
-                <th v-if="props.showProductName">Наименование Изделия</th>
-                <th v-if="props.showBuyerName">Наименование Покупателя</th>
+                <th data-testid="ShipmentsListTable-TableRow-HeaderOrder">
+                  Заказ покупателя из задач на отгрузку
+                </th>
+                <th
+                  data-testid="ShipmentsListTable-TableRow-HeaderDateByUrgency"
+                >
+                  Дата по срочности
+                </th>
+                <th
+                  data-testid="ShipmentsListTable-TableRow-HeaderDateShipmentPlan"
+                >
+                  Дата план. отгрузки
+                </th>
+                <th
+                  v-if="props.showProductName"
+                  data-testid="ShipmentsListTable-TableRow-HeaderNameOfIzd"
+                >
+                  Наименование Изделия
+                </th>
+                <th
+                  v-if="props.showBuyerName"
+                  data-testid="ShipmentsListTable-TableRow-HeaderNameShip"
+                >
+                  Наименование Покупателя
+                </th>
               </tr>
-              <tr>
-                <th colspan="4">
+              <tr data-testid="ShipmentsListTable-TableRow-Search">
+                <th
+                  colspan="4"
+                  data-testid="ShipmentsListTable-TableRow-SearchHeader"
+                >
                   <Search
                     :placeholder="'Поиск по Номеру заказа'"
                     @unmount="keySearch"
+                    data-testid="ShipmentsListTable-searchInput"
                   />
                 </th>
               </tr>
@@ -35,13 +71,16 @@
                 :key="order.id"
                 class="tooltip"
                 @mouseleave="mouseLeave"
+                data-testid="ShipmentsListTable-orderRow"
               >
-                <td>
+                <td data-testid="ShipmentsListTable-orderCheckbox">
                   <div
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    data-testid="ShipmentsListTable-TableRow-orderCheckboxWrapper"
                   >
                     <p
+                      data-testid="ShipmentsListTable-orderCheckboxBlock"
                       :class="{
                         checkbox_block: true,
                         checkbox_block_select: isSelectShipment(order.id)
@@ -54,19 +93,36 @@
                   @mouseover="tooltipInfo(order)"
                   @click="openShipments(order.id)"
                   class="td-row"
+                  data-testid="ShipmentsListTable-orderNumber"
                 >
                   {{ order.number_order }}
                 </td>
-                <td @click="openShipments(order.id)" class="td-row">
+                <td
+                  @click="openShipments(order.id)"
+                  class="td-row"
+                  data-testid="ShipmentsListTable-orderUrgencyDate"
+                >
                   {{ dateToFormat(order.date_by_urgency) }}
                 </td>
-                <td @click="openShipments(order.id)" class="td-row">
+                <td
+                  @click="openShipments(order.id)"
+                  class="td-row"
+                  data-testid="ShipmentsListTable-orderPlanDate"
+                >
                   {{ dateToFormat(order.date_shipments) }}
                 </td>
-                <td v-if="props.showProductName">
+                <td
+                  v-if="props.showProductName"
+                  data-testid="ShipmentsListTable-orderProductName"
+                >
                   {{ order?.product?.name }}
                 </td>
-                <td v-if="props.showBuyerName">{{ order?.buyer?.name }}</td>
+                <td
+                  v-if="props.showBuyerName"
+                  data-testid="ShipmentsListTable-orderBuyerName"
+                >
+                  {{ order?.buyer?.name }}
+                </td>
               </tr>
               <tr v-if="state.metalloworing && state.metalloworing.length">
                 <td colspan="3" class="center">
@@ -81,8 +137,9 @@
                   : []"
                 :key="stockOrder.id"
                 @click="openScladShipments(stockOrder)"
+                data-testid="ShipmentsListTable-stockOrderRow"
               >
-                <td>
+                <td data-testid="ShipmentsListTable-stockOrderCheckbox">
                   <div
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -93,12 +150,28 @@
                         checkbox_block_select: isSelectStockOrder(stockOrder.id)
                       }"
                       @click.stop="e => toSetStockOrder(stockOrder)"
+                      data-testid="ShipmentsListTable-stockOrderCheckboxBlock"
                     ></p>
                   </div>
                 </td>
-                <td class="td-row">{{ stockOrder.number_order }}</td>
-                <td class="td-row">{{ '-' }}</td>
-                <td class="td-row">{{ '-' }}</td>
+                <td
+                  data-testid="ShipmentsListTable-stockOrderNumber"
+                  class="td-row"
+                >
+                  {{ stockOrder.number_order }}
+                </td>
+                <td
+                  data-testid="ShipmentsListTable-stockOrderUrgencyDate"
+                  class="td-row"
+                >
+                  {{ '-' }}
+                </td>
+                <td
+                  data-testid="ShipmentsListTable-stockOrderPlanDate"
+                  class="td-row"
+                >
+                  {{ '-' }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -111,7 +184,7 @@
         <thead>
           <tr>
             <th>Изделие</th>
-            <th>Поставщик</th>
+            <th>Покупатель</th>
           </tr>
         </thead>
         <tbody>
@@ -127,18 +200,24 @@
       v-if="state.shipId && state.keyModalShipments"
       :id_shipments="state.shipId && state.keyModalShipments"
       @unmount_shpment="cleanSelectedShipments"
+      data-testid="ShipmentsListTable-modalShipments"
     />
     <ModalWorker
       :select-stock-order-id="state.stockOrderId"
       v-if="state.stockOrderId && state.keyStockOrderModal"
       :key="state.keyStockOrderModal"
+      data-testid="ShipmentsListTable-modalWorker"
     />
     <div
       class="container__out-btn-control"
       v-if="props.musiltiselect && state.multiSelectShipments.length"
     >
       <div class="btn-control out-btn-control wh_20p">
-        <button class="btn-status btn-black" @click="sendEmitMultiselect">
+        <button
+          class="btn-status btn-black"
+          @click="sendEmitMultiselect"
+          data-testid="ShipmentsListTable-applySelectedButton"
+        >
           Применить выбранные
         </button>
       </div>

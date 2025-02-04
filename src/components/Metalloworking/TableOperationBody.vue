@@ -1,14 +1,23 @@
 <template>
-  <div>
+  <div data-testid="TableOperationBody-Container">
     <div class="block header_block">
-      <p class="p_select_header">
-        <label for="statusOperation">Сортировать по Статусу</label>
+      <p class="p_select_header" data-testid="TableOperationBody-SelectHeader">
+        <label
+          for="statusOperation"
+          data-testid="TableOperationBody-StatusLabel"
+          >Сортировать по Статусу</label
+        >
         <select
           id=""
           class="select-small"
           v-model="state.selectStatusOperation"
+          data-testid="TableOperationBody-StatusSelect"
         >
-          <option v-for="stat of state.statusOperation" :key="stat">
+          <option
+            v-for="stat of state.statusOperation"
+            :key="stat"
+            data-testid="TableOperationBody-StatusOption"
+          >
             {{ stat }}
           </option>
         </select>
@@ -16,6 +25,7 @@
       <p
         class="select-responsible"
         v-if="props.setResponsibleUsers && state.getUsers.length"
+        data-testid="TableOperationBody-ResponsibleSelect"
       >
         <multiselect
           v-model="state.selectedUsers"
@@ -24,31 +34,40 @@
           :close-on-select="false"
           placeholder="Выбрать исполнителей"
           :searchable="true"
+          data-testid="TableOperationBody-ResponsibleMultiselect"
         />
       </p>
     </div>
-    <h4>Сортировка по родителю:</h4>
+    <h4 data-testid="TableOperationBody-SortByParent">
+      Сортировка по родителю:
+    </h4>
     <SelectObject
       @unmount="unmountSelectObject"
       ref="selectObjectRef"
       :is-show-detal="false"
+      data-testid="TableOperationBody-SelectObject"
     />
 
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="TableOperationBody-ShipmentsDiv"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="TableOperationBody-Button-TaskOrder"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="TableOperationBody-Button-ClearFilter"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="body_container">
+    <div class="body_container" data-testid="TableOperationBody-BodyContainer">
       <ShipmentList
         v-if="state.isShowShipments"
         :width="'100%'"
@@ -57,6 +76,7 @@
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearMetallworkingHandle"
+        data-testid="TableOperationBody-ShipmentList"
       />
 
       <div>
@@ -69,34 +89,59 @@
           :name_operaiton="props.name_operaiton"
           :filterByIds="props.filterByIds"
           :setResponsibleUsers="props.setResponsibleUsers"
+          data-testid="TableOperationBody-TableOperation"
         />
       </div>
     </div>
-    <div class="btn-control">
+    <div class="btn-control" data-testid="TableOperationBody-BtnControl">
       <button
         class="btn-small"
         v-if="props.setResponsibleUsers"
         @click="emits('unmountResponsibleUsers', state.selectedUsers)"
+        data-testid="TableOperationBody-SelectResponsibleUsersBtn"
       >
         Выбрать исполнителей
       </button>
-      <button v-if="state.hasAcess" class="btn-small" @click="shapeBid">
+      <button
+        v-if="state.hasAcess"
+        class="btn-small"
+        @click="shapeBid"
+        data-testid="TableOperationBody-ShapeBidBtn"
+      >
         Сформировать заявку
       </button>
       <button
         class="btn-small"
         v-if="!state.starting_print"
         @click="selectTables"
+        data-testid="TableOperationBody-SelectTablesBtn"
       >
         Выбрать столбцы для печати
       </button>
-      <button class="btn-small" v-else @click="printPage">Печать</button>
-      <button class="btn-small" @click="uploadToExcel">Экспорт в EXCEL</button>
+      <button
+        class="btn-small"
+        v-else
+        @click="printPage"
+        data-testid="TableOperationBody-PrintBtn"
+      >
+        Печать
+      </button>
+      <button
+        class="btn-small"
+        @click="uploadToExcel"
+        data-testid="TableOperationBody-UploadToExcelBtn"
+      >
+        Экспорт в EXCEL
+      </button>
     </div>
-    <div v-if="state.getMetaloworkings.length == 0" style="margin-top: 20px">
+    <div
+      v-if="state.getMetaloworkings.length == 0"
+      style="margin-top: 20px"
+      data-testid="TableOperationBody-NoOperations"
+    >
       Операций не найдено
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="TableOperationBody-Loader" />
   </div>
 </template>
 

@@ -1,14 +1,23 @@
 <template>
-  <div class="footer">
+  <div class="footer" data-testid="CreateProductionTaskFooter-Footer">
     <div>
-      <span>Дата выполнения ПЗ: </span>
+      <span data-testid="CreateProductionTaskFooter-DateLabel"
+        >Дата выполнения ПЗ:
+      </span>
       <DatePicterCustom
         @unmount="changeDatePicter"
         :no-fo1rmat="true"
         :date-start="dateToFormat(dateToTimestampFormat(`${new Date()}`))"
+        data-testid="CreateProductionTaskFooter-DatePicter"
       />
     </div>
-    <button class="btn-small btn-add btn" @click="saveEvent">Создать ПЗ</button>
+    <button
+      class="btn-small btn-add btn"
+      @click="saveEvent"
+      data-testid="CreateProductionTaskFooter-SaveButton"
+    >
+      Создать ПЗ
+    </button>
   </div>
 </template>
 

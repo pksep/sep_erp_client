@@ -1,28 +1,34 @@
 <template>
-  <div>
-    <h3>Сборка Склад</h3>
+  <div data-testid="AssemblySclad-Root">
+    <h3 data-testid="AssemblySclad-Headings">Сборка Склад</h3>
 
-    <h4>Сортировка по родителю:</h4>
+    <h4 data-testid="AssemblySclad-Headings-Sort">Сортировка по родителю:</h4>
     <SelectObject
       @unmount="unmountSelectObject"
       ref="selectObjectRef"
       :is-show-detal="false"
+      data-testid="AssemblySclad-Table-SelectObject"
     />
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="AssemblySclad-ShipmentsOrder"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="AssemblySclad-ShipmentsOrder-ButtonHidden"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="AssemblySclad-ShipmentsOrder-ButtonClear"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
+    <div class="table_block" data-testid="AssemblySclad-Table-Block">
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
@@ -30,12 +36,23 @@
         @unmount_set="toSetOrders"
         @update_data="clearAllAssemble"
         @unmount_set_work="toSetOrdersAss"
+        data-testid="AssemblySclad-Table-ShipmentsList"
       />
-      <div class="scroll-table" @scroll="callPagination">
+      <div
+        class="scroll-table"
+        @scroll="callPagination"
+        data-testid="AssemblySclad-Table"
+      >
         <table id="tablebody">
-          <thead>
-            <tr class="fixed_table_85">
-              <th id="th1">
+          <thead data-testid="AssemblySclad-PrintTableHeader-TableHead">
+            <tr
+              class="fixed_table_85"
+              data-testid="AssemblySclad-PrintTableHeader-HeaderRow"
+            >
+              <th
+                id="th1"
+                data-testid="AssemblySclad-PrintTableHeader-NumberColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -44,7 +61,10 @@
                   @change="thToggleShow('th1')"
                 />№
               </th>
-              <th id="th2">
+              <th
+                id="th2"
+                data-testid="AssemblySclad-PrintTableHeader-ImageColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -53,7 +73,10 @@
                   @change="thToggleShow('th2')"
                 />Изображение
               </th>
-              <th id="th3">
+              <th
+                id="th3"
+                data-testid="AssemblySclad-PrintTableHeader-TypeColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -62,7 +85,10 @@
                   @change="thToggleShow('th3')"
                 />Тип
               </th>
-              <th id="th4">
+              <th
+                id="th4"
+                data-testid="AssemblySclad-PrintTableHeader-DesignationColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -71,7 +97,10 @@
                   @change="thToggleShow('th4')"
                 />Обозначение
               </th>
-              <th id="th5">
+              <th
+                id="th5"
+                data-testid="AssemblySclad-PrintTableHeader-NameColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -80,7 +109,10 @@
                   @change="thToggleShow('th5')"
                 />Наименование
               </th>
-              <th id="th6">
+              <th
+                id="th6"
+                data-testid="AssemblySclad-PrintTableHeader-OrderedColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -89,7 +121,10 @@
                   @change="thToggleShow('th6')"
                 />Заказано
               </th>
-              <th id="th16">
+              <th
+                id="th16"
+                data-testid="AssemblySclad-PrintTableHeader-UrgencyDateColumn"
+              >
                 Дата по срочности
                 <input
                   type="checkbox"
@@ -99,7 +134,10 @@
                   @change="thToggleShow('th16')"
                 />
               </th>
-              <th id="th7">
+              <th
+                id="th7"
+                data-testid="AssemblySclad-PrintTableHeader-PlannedShipmentDateColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -108,7 +146,10 @@
                   @change="thToggleShow('th7')"
                 />Дата план. отгрузки
               </th>
-              <th id="th8">
+              <th
+                id="th8"
+                data-testid="AssemblySclad-PrintTableHeader-ShipmentsColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -117,7 +158,10 @@
                   @change="thToggleShow('th8')"
                 />Заказы
               </th>
-              <th id="th9">
+              <th
+                id="th9"
+                data-testid="AssemblySclad-PrintTableHeader-RequirementsColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -126,7 +170,10 @@
                   @change="thToggleShow('th9')"
                 />Потребность по заказам покупателя/склада
               </th>
-              <th id="th10">
+              <th
+                id="th10"
+                data-testid="AssemblySclad-PrintTableHeader-DeficitWithMinBalanceColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -135,7 +182,10 @@
                   @change="thToggleShow('th10')"
                 />Дефицит с уч. мин. остатка
               </th>
-              <th id="th11">
+              <th
+                id="th11"
+                data-testid="AssemblySclad-PrintTableHeader-QuantityOnWarehouseColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -144,7 +194,10 @@
                   @change="thToggleShow('th11')"
                 />Кол-во на складе
               </th>
-              <th id="th12">
+              <th
+                id="th12"
+                data-testid="AssemblySclad-PrintTableHeader-OperationsColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -153,7 +206,10 @@
                   @change="thToggleShow('th12')"
                 />Операции
               </th>
-              <th id="th13">
+              <th
+                id="th13"
+                data-testid="AssemblySclad-PrintTableHeader-CompletionPercentageColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -162,7 +218,10 @@
                   @change="thToggleShow('th13')"
                 />Готовность в %
               </th>
-              <th id="th14">
+              <th
+                id="th14"
+                data-testid="AssemblySclad-PrintTableHeader-EditColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -171,7 +230,11 @@
                   @change="thToggleShow('th14')"
                 />Редактировать
               </th>
-              <th style="cursor: pointer" id="th15">
+              <th
+                id="th15"
+                style="cursor: pointer"
+                data-testid="AssemblySclad-PrintTableHeader-SelectColumn"
+              >
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -193,17 +256,27 @@
                 />
               </th>
             </tr>
-            <tr id="search_th">
-              <th colspan="5">
+            <tr
+              id="search_th"
+              data-testid="AssemblySclad-PrintTableHeader-SearchRow"
+            >
+              <th
+                colspan="5"
+                data-testid="AssemblySclad-PrintTableHeader-SearchLabelCell"
+              >
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount="keySearch"
+                  data-testid="AssemblySclad-PrintTableHeader-SearchInput"
                 />
               </th>
-              <th colspan="13"></th>
+              <th
+                colspan="13"
+                data-testid="AssemblySclad-PrintTableHeader-SearchEmptyCell"
+              ></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="AssemblySclad-PrintTableBody-TableBody">
             <tr
               v-for="(assemble, inx) of state.getAssembles"
               :key="assemble"
@@ -213,41 +286,80 @@
               "
               @dblclick="openIzd(assemble)"
               class="td-row"
+              :data-testid="`AssemblySclad-PrintTableBody-TableRow-${inx}`"
             >
-              <td class="center" id="th1">
+              <td
+                class="center"
+                id="th1"
+                data-testid="AssemblySclad-PrintTableBody-NumberCell"
+              >
                 {{ inx + 1 }}
               </td>
-              <td class="center" id="th2">
+              <td
+                class="center"
+                id="th2"
+                data-testid="AssemblySclad-PrintTableBody-ImageCell"
+              >
                 <AvaTable :document-path="assemble?.cbed?.ava_path" />
               </td>
-              <td class="center" id="th3">
+              <td
+                class="center"
+                id="th3"
+                data-testid="AssemblySclad-PrintTableBody-TypeCell"
+              >
                 <strong>{{
                   assemble.type_izd === ActionEntityTypes.product
                     ? 'Изд.'
                     : 'СБ'
                 }}</strong>
               </td>
-              <td npo-copy npo-copy-content id="th4">
+              <td
+                npo-copy
+                npo-copy-content
+                id="th4"
+                data-testid="AssemblySclad-PrintTableBody-DesignationCell"
+              >
                 {{ assemble?.cbed?.designation || 'Нет Обозначения' }}
               </td>
-              <td npo-copy npo-copy-content id="th5">
+              <td
+                npo-copy
+                npo-copy-content
+                id="th5"
+                data-testid="AssemblySclad-PrintTableBody-NameCell"
+              >
                 {{ assemble?.cbed?.name || 'Нет наименования' }}
               </td>
-              <td class="center tooltip" id="th6">
+              <td
+                class="center tooltip"
+                id="th6"
+                data-testid="AssemblySclad-PrintTableBody-OrderedCell"
+              >
                 {{
                   moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
                 }}
               </td>
               <!-- Заказано -->
-              <td id="th16" class="center">
+              <td
+                id="th16"
+                class="center"
+                data-testid="AssemblySclad-PrintTableBody-UrgencyDateCell"
+              >
                 {{ returnUrgencyDate(assemble) }}
               </td>
               <!-- Дата по срочности -->
-              <td class="center" id="th7">
+              <td
+                class="center"
+                id="th7"
+                data-testid="AssemblySclad-PrintTableBody-PlannedShipmentDateCell"
+              >
                 {{ compareShipmentWorkingDate(assemble) }}
               </td>
               <!-- Дата план. отгрузки -->
-              <td class="center" id="th8">
+              <td
+                class="center"
+                id="th8"
+                data-testid="AssemblySclad-PrintTableBody-ShipmentsCell"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
@@ -258,7 +370,11 @@
                 />
               </td>
               <!-- Заказы -->
-              <td class="center" id="th9">
+              <td
+                class="center"
+                id="th9"
+                data-testid="AssemblySclad-PrintTableBody-RequirementsCell"
+              >
                 {{
                   assemble.type_izd === ActionEntityTypes.product
                     ? assemble?.cbed?.shipments_kolvo
@@ -266,15 +382,27 @@
                 }}
               </td>
               <!-- Потребность по заказам покупателя -->
-              <td class="center" id="th10">
+              <td
+                class="center"
+                id="th10"
+                data-testid="AssemblySclad-PrintTableBody-DeficitWithMinBalanceCell"
+              >
                 {{ getNeeds(assemble) }}
               </td>
               <!-- Дефицит с уч. мин. остатка -->
-              <td class="center" id="th11">
+              <td
+                class="center"
+                id="th11"
+                data-testid="AssemblySclad-PrintTableBody-QuantityOnWarehouseCell"
+              >
                 {{ assemble.cbed?.quantity }}
               </td>
               <!-- Кол-во на складе -->
-              <td class="center" id="th12">
+              <td
+                class="center"
+                id="th12"
+                data-testid="AssemblySclad-PrintTableBody-OperationsCell"
+              >
                 <p>{{ showOperationLength(assemble) }}</p>
                 <img
                   src="@/assets/img/link.jpg"
@@ -288,14 +416,24 @@
                 v-if="assemble.precentCreated >= 100"
                 id="th13"
                 :class="'success_operation   center'"
+                data-testid="AssemblySclad-PrintTableBody-CompletionPercentageSuccessCell"
               >
                 <span>{{ assemble.precentCreated }}%</span>
               </td>
-              <td v-else id="th13" :class="'work_operation   center'">
+              <td
+                v-else
+                id="th13"
+                :class="'work_operation   center'"
+                data-testid="AssemblySclad-PrintTableBody-CompletionPercentageWorkCell"
+              >
                 <span>{{ assemble.precentCreated }}%</span>
               </td>
               <!-- Готовность -->
-              <td class="center" id="th14">
+              <td
+                class="center"
+                id="th14"
+                data-testid="AssemblySclad-PrintTableBody-EditCell"
+              >
                 <!-- Здесь открывается модальное окно со всеми Запусками в производство -->
                 <img
                   src="@/assets/img/link.jpg"
@@ -305,7 +443,11 @@
                 />
               </td>
               <!-- Редактировать -->
-              <td class="center" id="th15">
+              <td
+                class="center"
+                id="th15"
+                data-testid="AssemblySclad-PrintTableBody-SelectCell"
+              >
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -321,77 +463,100 @@
         </table>
       </div>
     </div>
-    <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
+    <div
+      class="container__out-btn-control"
+      data-testid="AssemblySclad-PrintControls-Container"
+    >
+      <div
+        class="btn-control out-btn-control wh_70p"
+        data-testid="AssemblySclad-PrintControls-ButtonContainer"
+      >
         <button
           class="btn-small"
           v-if="!state.startingPrint"
           @click="state.startingPrint = true"
+          data-testid="AssemblySclad-PrintControls-SelectColumnsButton"
         >
           Выбрать столбцы для печати
         </button>
-        <button class="btn-small" v-else @click="printPage">Печать</button>
-        <button class="btn-small" @click="exportToExcel">
+        <button
+          class="btn-small"
+          v-else
+          @click="printPage"
+          data-testid="AssemblySclad-PrintControls-PrintButton"
+        >
+          Печать
+        </button>
+        <button
+          class="btn-small"
+          @click="exportToExcel"
+          data-testid="AssemblySclad-PrintControls-ExportExcelButton"
+        >
           Экспорт в EXCEL
         </button>
         <button
           class="btn-small btn-del"
           v-if="state.hasAcess"
           @click="toArchive"
+          data-testid="AssemblySclad-PrintControls-ArchiveButton"
         >
           Переместить в архив
         </button>
       </div>
     </div>
+
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      data-testid="AssemblySclad-PrintControls-ModalDescription"
     />
-
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
+      data-testid="AssemblySclad-PrintControls-ModalShipmentsToIzed"
     />
-
     <ModalCbed
       :id="state.openCbed"
       :key="state.cbedModalKey"
       v-if="state.openCbed"
+      data-testid="AssemblySclad-PrintControls-ModalCbed"
     />
-
     <ModalProduct
       :id="state.parametrsProduct"
       :key="state.productModalKey"
       v-if="state.parametrsProduct"
+      data-testid="AssemblySclad-PrintControls-ModalProduct"
     />
-
     <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :acess="state.hasAcess"
       :ass="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
+      data-testid="AssemblySclad-PrintControls-ModalWorkersForIzd"
     />
-
     <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.selecitonTr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmountPromt"
+      data-testid="AssemblySclad-PrintControls-ModalPromptMini"
     />
-
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assembleId="state.assembleProps.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
+      data-testid="AssemblySclad-PrintControls-ModalOperationPath"
     />
-
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="AssemblySclad-PrintControls-Loader"
+    />
   </div>
 </template>
 

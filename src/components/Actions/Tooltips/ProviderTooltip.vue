@@ -1,27 +1,29 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Наименование</th>
-          <th>Инн</th>
-          <th>КПП</th>
+  <div class="tooltiptext" data-testid="ProviderTooltip-TooltiptextContainer">
+    <table data-testid="ProviderTooltip-table">
+      <thead data-testid="ProviderTooltip-thead">
+        <tr data-testid="ProviderTooltip-thead-row">
+          <th data-testid="ProviderTooltip-thead-row-name">Наименование</th>
+          <th data-testid="ProviderTooltip-thead-row-inn">Инн</th>
+          <th data-testid="ProviderTooltip-thead-row-cpp">КПП</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity.name }}</td>
-          <td>
+      <tbody v-if="state.entity" data-testid="ProviderTooltip-tbody">
+        <tr class="td-row" data-testid="ProviderTooltip-tbody-row">
+          <td data-testid="ProviderTooltip-tbody-row-name">
+            {{ state.entity.name }}
+          </td>
+          <td data-testid="ProviderTooltip-tbody-row-inn">
             {{ state.entity?.inn || '-' }}
           </td>
-          <td>
+          <td data-testid="ProviderTooltip-tbody-row-cpp">
             {{ state.entity?.cpp || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ProviderTooltip-loader" />
   </div>
 </template>
 <script setup lang="ts">
