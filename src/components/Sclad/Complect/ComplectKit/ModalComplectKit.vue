@@ -11,47 +11,45 @@
     <div :class="destroyModalRight" data-testid="ModalComplectKit-RightContent">
       <div :style="hiddens" data-testid="ModalComplectKit-Hiddens">
         <div data-testid="ModalComplectKit-ContentWrapper">
+          <p c data-testid="ModalComplectKit-AssemblyName">
+            <strong>Наименование: </strong>
+            <span npo-copy>{{ state.assembly?.cbed?.name }}</span>
+          </p>
+          <p data-testid="ModalComplectKit-AssemblyDesignation">
+            <strong>Обозначение: </strong>
+            <span npo-copy>{{ state.assembly?.cbed?.designation }}</span>
+          </p>
+
+          <p data-testid="ModalComplectKit-AssemblyRequired">
+            <strong>Необходимо: </strong>
+            <span>{{ state.assembly?.collected }}</span>
+          </p>
+          <p data-testid="ModalComplectKit-AssemblyTransferred">
+            <strong>Передано: </strong>
+            <span>{{ state.assembly?.collected }}</span>
+          </p>
+          <p data-testid="ModalComplectKit-AssemblyRemaining">
+            <strong>Осталось: </strong>
+            <span>{{
+              state.assembly?.collected - state.assembly?.collected
+            }}</span>
+          </p>
+          <p data-testid="ModalComplectKit-AssemblyKitQuantityInfo">
+            кол-во наборов для передачи (не более, чем скомплектовано, по
+            умолчанию кол-во, равное кол-ву наборов):
+          </p>
+          <h3 data-testid="ModalComplectKit-FillFieldsTitle">
+            Поля для заполнения
+          </h3>
           <div
-            v-for="(item, inx) of state.assembles"
-            :key="inx"
+            v-for="(kit, inxKit) of state.assemblyKit"
+            :key="kit.id"
             class="block"
             data-testid="ModalComplectKit-AssemblyBlock"
           >
-            <h3 data-testid="ModalComplectKit-AssemblyTitle">
-              Отметка о передачи набора на сборку № {{ inx + 1 }}
-            </h3>
-            <p c data-testid="ModalComplectKit-AssemblyName">
-              <strong>Наименование: </strong>
-              <span npo-copy>{{ item?.cbed?.name }}</span>
-            </p>
-            <p data-testid="ModalComplectKit-AssemblyDesignation">
-              <strong>Обозначение: </strong>
-              <span npo-copy>{{ item?.cbed?.designation }}</span>
-            </p>
-
-            <p data-testid="ModalComplectKit-AssemblyRequired">
-              <strong>Необходимо: </strong>
-              <span>{{ item?.collected }}</span>
-            </p>
-            <p data-testid="ModalComplectKit-AssemblyTransferred">
-              <strong>Передано: </strong>
-              <span>{{ item?.collected }}</span>
-            </p>
-            <p data-testid="ModalComplectKit-AssemblyRemaining">
-              <strong>Осталось: </strong>
-              <span>{{ item?.collected - item?.collected }}</span>
-            </p>
-
-            <h3 data-testid="ModalComplectKit-FillFieldsTitle">
-              Поля для заполнения
-            </h3>
-
             <table data-testid="ModalComplectKit-AssemblyTable">
               <thead data-testid="ModalComplectKit-AssemblyTableHead">
                 <tr data-testid="ModalComplectKit-AssemblyTableHeader">
-                  <td data-testid="ModalComplectKit-AssemblyTableHeaderNumber">
-                    №
-                  </td>
                   <td
                     data-testid="ModalComplectKit-AssemblyTableHeaderKitNumber"
                   >
@@ -78,17 +76,7 @@
                 </tr>
               </thead>
               <tbody data-testid="ModalComplectKit-AssemblyTableBody">
-                <tr
-                  v-for="(kit, inxKit) of item.assembly_kits"
-                  :key="kit.id"
-                  data-testid="ModalComplectKit-AssemblyTableRow"
-                >
-                  <td
-                    class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitNumber"
-                  >
-                    {{ inxKit + 1 }}
-                  </td>
+                <tr data-testid="ModalComplectKit-AssemblyTableRow">
                   <td
                     class="cetner"
                     data-testid="ModalComplectKit-AssemblyTableKitOrder"
@@ -132,26 +120,6 @@
                 </tr>
               </tbody>
             </table>
-            <p data-testid="ModalComplectKit-AssemblyKitQuantityInfo">
-              кол-во наборов для передачи (не более, чем скомплектовано, по
-              умолчанию кол-во, равное кол-ву наборов):
-            </p>
-            <p data-testid="ModalComplectKit-PrintButton">
-              <button class="btn-small">Распечатать накладную</button>
-            </p>
-            <p data-testid="ModalComplectKit-AttachScanButton">
-              <label for="id_add_files" class="btn-small"
-                >ПРИКРЕПИТЬ СКАН НАКЛАДНОЙ</label
-              >
-              <input
-                name="id_add_files"
-                id="id_add_files"
-                type="file"
-                style="display: none"
-                @change="e => addDock(e, inx)"
-                data-testid="ModalComplectKit-AttachScanInput"
-              />
-            </p>
 
             <div
               class="btn-control"
@@ -160,7 +128,7 @@
             >
               <button
                 class="btn-small btn-add"
-                @click="startToWokring(inx)"
+                @click="startToWokring(inxKit)"
                 data-testid="ModalComplectKit-StartButton"
               >
                 ПРОВЕСТИ
@@ -180,15 +148,7 @@
     @unmount="unmount_user"
     data-testid="ModalComplectKit-ModalUsersList"
   />
-  <ModalAddFile
-    v-if="state.docFiles.length"
-    :key="state.keyWhenModalGenerate"
-    :parametrs="state.docFiles"
-    @unmount="unmount_add_file"
-    :return_files="'push'"
-    :typeGetFile="'getfile'"
-    data-testid="ModalComplectKit-ModalAddFile"
-  />
+
   <Loader v-if="state.loader" data-testid="ModalComplectKit-Loader" />
 </template>
 <script setup lang="ts">
@@ -202,7 +162,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -214,9 +173,7 @@ const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalComplectKitProps>(), {
-  arr: () => []
-});
+const props = withDefaults(defineProps<IModalComplectKitProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
@@ -225,7 +182,8 @@ const state = reactive({
   loader: false,
   keyModalUser: 0,
   selectUserIndex: 0,
-  assembles: [],
+  assembly: null,
+  assemblyKit: [],
   docFiles: [],
   selectKit: null,
   keyWhenModalGenerate: 0,
@@ -235,22 +193,9 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
-const unmount_add_file = fd => {
-  if (fd?.formData) state.assembles[state.selectUserIndex].fd = fd.formData;
-  else state.assembles[state.selectUserIndex].fd = new FormData();
-};
-
 const unmount_user = user => {
   if (user) state.selectKit.receiving_user_id = user.id;
   else state.selectKit.receiving_user_id = null;
-};
-
-const addDock = (val, inx) => {
-  if (!val?.target?.files) return null;
-  [...val.target.files].forEach(f => state.docFiles.push(f));
-
-  (state.keyWhenModalGenerate = random(1, 999)), 1000;
-  state.selectUserIndex = inx;
 };
 
 const selectUser = kit => {
@@ -268,41 +213,41 @@ const showReceivingInitial = kit => {
   return 'Не выбран';
 };
 
-const startToWokring = async inx => {
-  const fd = state.assembles[inx]?.fd
-    ? state.assembles[inx]?.fd
-    : new FormData();
-  const { assembly_kits } = state.assembles[inx];
+const startToWokring = async (inx: number): Promise<void> => {
+  const assembly_kit = state.assemblyKit[inx];
+  const formData = new FormData();
+  const { description, receiving_user_id, setValue, id } = assembly_kit;
 
-  for (const kit of assembly_kits) {
-    const { description, receiving_user_id, setValue, id } = kit;
-    if (!setValue) continue;
-
-    fd.append('description', description || '');
-    fd.append('receiving_user_id', receiving_user_id || 0);
-    fd.append('id_kit', id);
-    fd.append('added_quantity', kit.setValue);
-
-    state.loader = true;
-    const res = await assembleStore.fetchUpdateAssembleKit(fd);
-    state.loader = false;
-
-    if (res) return showMessage('', 'Сборочный набор изменен', 's');
-    else return showMessage('', 'Произошла ошибка при обновлении', 'e');
+  if (!setValue) {
+    showMessage('', 'Не выбрано значение', 'w');
+    return destroyModalF('unmount');
   }
+
+  formData.append('description', description || '');
+  formData.append('receiving_user_id', receiving_user_id || 0);
+  formData.append('id_kit', id);
+  formData.append('added_quantity', assembly_kit.setValue);
+
+  state.loader = true;
+  const res = await assembleStore.fetchUpdateAssembleKit(formData);
+  state.loader = false;
+
+  if (res) showMessage('', 'Сборочный набор изменен', 's');
+  else showMessage('', 'Произошла ошибка при обновлении', 'e');
+  return destroyModalF('unmount');
 };
 
 onMounted(async () => {
   state.loader = true;
 
-  state.assembles = props.arr.map(item => {
-    item.assembly_kits = item.assembly_kits.map(kit => {
+  state.assembly = {
+    ...props.selectKit,
+    assembly_kits: props.selectKit.assembly_kits.map(kit => {
       kit.setValue = 0;
       return kit;
-    });
-
-    return item;
-  });
+    })
+  };
+  state.assemblyKit = state.assembly.assembly_kits;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   state.loader = false;
