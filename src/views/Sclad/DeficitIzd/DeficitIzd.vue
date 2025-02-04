@@ -498,10 +498,13 @@ const start = () => {
   state.startProductionModalKey = random(1, 999);
 };
 
-const selectAllItem = async () => {
+const selectAllItem = async (): Promise<void> => {
   if (state.toProductionArr.length < state.allProduct.length) {
     state.toProductionArr = [];
     productStore.clearProduct();
+
+    await updateData();
+
     state.toProductionArr = state.allProduct;
     document.querySelectorAll('#defizd_table .checkbox_block').forEach(el => {
       el.classList.add('checkbox_block_select');
