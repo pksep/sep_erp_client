@@ -21,7 +21,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { IHeadFilter } from '../../../views/Sclad/ConsumptionSclad/interfaces/filter';
@@ -31,8 +31,8 @@ const emits = defineEmits(['unmount']);
 const state = reactive({
   customerOptions: [
     { key: 'all', value: 'Все' },
-    { key: ActionObjectTypes.buyer, value: 'Покупатель' },
-    { key: ActionObjectTypes.stock_order, value: 'Склад' }
+    { key: ActionEntityTypes.buyer, value: 'Покупатель' },
+    { key: ActionEntityTypes.stock_order, value: 'Склад' }
   ],
   customerSelectOptions: 'all'
 });

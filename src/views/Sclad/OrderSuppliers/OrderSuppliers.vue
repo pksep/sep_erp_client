@@ -95,7 +95,7 @@
               data-testid="OrderSuppliers-Tr-DeliveryOrder"
               class="td-row"
               v-if="
-                state.showDev && item.modelType === ActionObjectTypes.deliveries
+                state.showDev && item.modelType === ActionEntityTypes.deliveries
               "
               @click="
                 e => selectOrder(item, (e.target as HTMLElement).parentElement)
@@ -271,8 +271,8 @@
               </td>
             </tr>
             <tr
+              v-if="item.modelType === ActionEntityTypes.stock_order"
               data-testid="OrderSuppliers-Tr-StockOrder"
-              v-if="item.modelType === ActionObjectTypes.stock_order"
               :class="{ 'td-row': true, archived: item.ban }"
               @click="openWorkers(item)"
             >
@@ -454,7 +454,7 @@
 import { random } from 'lodash';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
-import { ActionObjectTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
@@ -555,10 +555,10 @@ const unmountOrder = async (): Promise<void> => {
 const calculateItems = (): any[] => {
   return [
     ...stockOrderStore.getStockOrders.map(stockOrder => {
-      return { ...stockOrder, modelType: ActionObjectTypes.stock_order };
+      return { ...stockOrder, modelType: ActionEntityTypes.stock_order };
     }),
     ...providerStore.getAllDeliveries.map(delivery => {
-      return { ...delivery, modelType: ActionObjectTypes.deliveries };
+      return { ...delivery, modelType: ActionEntityTypes.deliveries };
     })
   ].sort((a, b) => {
     const aDate = a?.date_order || a?.date_shipments;

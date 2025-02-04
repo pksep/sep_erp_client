@@ -121,7 +121,7 @@ onMounted(async () => {
 <style scoped>
 .production__menu,
 .employment__table {
-  width: 800px;
+  width: 58%;
 }
 
 .production__menu > div {
@@ -135,7 +135,7 @@ onMounted(async () => {
 }
 
 .current-task__table {
-  width: 500px;
+  width: 38%;
   margin-left: 10px;
 }
 

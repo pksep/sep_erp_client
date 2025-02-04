@@ -308,7 +308,7 @@
                 data-testid="AssemblySclad-PrintTableBody-TypeCell"
               >
                 <strong>{{
-                  assemble.type_izd === ActionObjectTypes.product
+                  assemble.type_izd === ActionEntityTypes.product
                     ? 'Изд.'
                     : 'СБ'
                 }}</strong>
@@ -376,7 +376,7 @@
                 data-testid="AssemblySclad-PrintTableBody-RequirementsCell"
               >
                 {{
-                  assemble.type_izd === ActionObjectTypes.product
+                  assemble.type_izd === ActionEntityTypes.product
                     ? assemble?.cbed?.shipments_kolvo
                     : assemble?.cbed?.deficit_by_sclad
                 }}
@@ -586,7 +586,7 @@ import {
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
 
@@ -735,7 +735,7 @@ const getNeeds = (assembly: any): number => {
   const cbed = assembly.cbed;
   if (!cbed) return 0;
 
-  return assembly.type_izd === ActionObjectTypes.cbed
+  return assembly.type_izd === ActionEntityTypes.cbed
     ? cbed.deficit_by_sclad
     : cbed.shipments_kolvo;
 };
@@ -831,7 +831,7 @@ const toSetOrdersAss = async (work: any): Promise<void> => {
 const openIzd = (ass: any): boolean => {
   const id = ass.cbed.id;
   if (!id) return false;
-  if (ass.type_izd === ActionObjectTypes.cbed) {
+  if (ass.type_izd === ActionEntityTypes.cbed) {
     state.openCbed = id;
     state.cbedModalKey = random(1, 999);
   } else {

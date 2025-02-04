@@ -16,8 +16,8 @@
       </thead>
       <tbody data-testid="TableAction-tbody">
         <tr
-          v-if="props.type === ActionObjectTypes.mark"
           data-testid="TableAction-tbody-tr-mark"
+          v-if="props.type === ActionEntityTypes.mark"
         >
           <td colspan="3" data-testid="TableAction-tbody-tr-mark-td-search">
             <Search
@@ -65,7 +65,7 @@
             class="center"
             data-testid="TableAction-tbody-tr-action-td-object-type"
           >
-            {{ typeObjectsHandle(item) }}
+            {{ $tt(`entityNames.${typeObjectsHandle(item)}`) }}
           </td>
           <td
             class="center action-description"
@@ -93,7 +93,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.mark &&
+                item.type_object === ActionEntityTypes.mark &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-mark-tooltip"
@@ -103,7 +103,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.product &&
+                item.type_object === ActionEntityTypes.product &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-product-tooltip"
@@ -113,7 +113,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.cbed &&
+                item.type_object === ActionEntityTypes.cbed &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-cbed-tooltip"
@@ -123,7 +123,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.shcomplit &&
+                item.type_object === ActionEntityTypes.shcomplit &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-shcomplit-tooltip"
@@ -133,7 +133,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.detal &&
+                item.type_object === ActionEntityTypes.detal &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-detal-tooltip"
@@ -143,7 +143,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.material &&
+                item.type_object === ActionEntityTypes.material &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-material-tooltip"
@@ -153,7 +153,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.instrument &&
+                item.type_object === ActionEntityTypes.instrument &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-instrument-tooltip"
@@ -163,7 +163,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.inventary &&
+                item.type_object === ActionEntityTypes.inventary &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-inventary-tooltip"
@@ -173,7 +173,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.equipment &&
+                item.type_object === ActionEntityTypes.equipment &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-equipment-tooltip"
@@ -183,7 +183,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.document &&
+                item.type_object === ActionEntityTypes.document &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-document-tooltip"
@@ -193,7 +193,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.tech_process &&
+                item.type_object === ActionEntityTypes.tech_process &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-techprocess-tooltip"
@@ -203,7 +203,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.operation &&
+                item.type_object === ActionEntityTypes.operation &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-operations-tooltip"
@@ -213,7 +213,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.shipment &&
+                item.type_object === ActionEntityTypes.shipment &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-shipments-tooltip"
@@ -223,7 +223,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.rack &&
+                item.type_object === ActionEntityTypes.rack &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-rack-tooltip"
@@ -233,7 +233,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.metaloworking &&
+                item.type_object === ActionEntityTypes.metaloworking &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-metaloworking-tooltip"
@@ -243,7 +243,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.ass &&
+                item.type_object === ActionEntityTypes.ass &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-assemble-tooltip"
@@ -253,7 +253,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.provider &&
+                item.type_object === ActionEntityTypes.provider &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-provider-tooltip"
@@ -263,7 +263,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.buyer &&
+                item.type_object === ActionEntityTypes.buyer &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-buyer-tooltip"
@@ -273,7 +273,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.stock_order_item &&
+                item.type_object === ActionEntityTypes.stock_order_item &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-stockorderitem-tooltip"
@@ -283,7 +283,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.stock_order &&
+                item.type_object === ActionEntityTypes.stock_order &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-stockorder-tooltip"
@@ -293,7 +293,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.assembly_kit &&
+                item.type_object === ActionEntityTypes.assembly_kit &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-assemblekit-tooltip"
@@ -303,7 +303,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.waybill &&
+                item.type_object === ActionEntityTypes.waybill &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-waylbill-tooltip"
@@ -313,7 +313,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.role &&
+                item.type_object === ActionEntityTypes.role &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-role-tooltip"
@@ -323,7 +323,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.user &&
+                item.type_object === ActionEntityTypes.user &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-user-tooltip"
@@ -333,7 +333,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.issue &&
+                item.type_object === ActionEntityTypes.issue &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-issue-tooltip"
@@ -343,7 +343,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.movement_object &&
+                item.type_object === ActionEntityTypes.movement_object &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-movementobject-tooltip"
@@ -353,7 +353,7 @@
               :key="state.entityIdTooltip"
               :entity-id="state.entityIdTooltip"
               v-if="
-                item.type_object === ActionObjectTypes.deliveries &&
+                item.type_object === ActionEntityTypes.deliveries &&
                 index === state.entityTooltipIndex
               "
               data-testid="TableAction-tbody-tr-action-td-tooltip-delivery-tooltip"
@@ -430,7 +430,7 @@
       :key="state.modalMarkKey"
       :update="true"
       :is-hide-complet="true"
-      :markId="state.entityId"
+      :mark-id="state.entityId"
       data-testid="TableAction-modal-mark"
     />
   </div>
@@ -459,10 +459,10 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
-import { openInNewTab, ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { openInNewTab, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import MarkTooltip from '@/components/Actions/Tooltips/MarkTooltip';
 import ProductTooltip from '@/components/Actions/Tooltips/ProductTooltip';
@@ -575,85 +575,85 @@ const getTooltipInfo = (item, index: number) => {
   if (state.entityIdTooltip) return false;
   state.entityTooltipIndex = index;
   switch (item.type_object) {
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       state.entityIdTooltip = item.product_id;
       break;
-    case ActionObjectTypes.rack:
+    case ActionEntityTypes.rack:
       state.entityIdTooltip = item.rack_id;
       break;
-    case ActionObjectTypes.provider:
+    case ActionEntityTypes.provider:
       state.entityIdTooltip = item.provider_id;
       break;
-    case ActionObjectTypes.buyer:
+    case ActionEntityTypes.buyer:
       state.entityIdTooltip = item.buyer_id;
       break;
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       state.entityIdTooltip = item.cbed_id;
       break;
-    case ActionObjectTypes.metaloworking:
+    case ActionEntityTypes.metaloworking:
       state.entityIdTooltip = item.metaloworking_id;
       break;
-    case ActionObjectTypes.mark:
+    case ActionEntityTypes.mark:
       state.entityIdTooltip = item.mark_id;
       break;
-    case ActionObjectTypes.shcomplit:
+    case ActionEntityTypes.shcomplit:
       state.entityIdTooltip = item.shcomplit_id;
       break;
-    case ActionObjectTypes.ass:
+    case ActionEntityTypes.ass:
       state.entityIdTooltip = item.ass_id;
       break;
-    case ActionObjectTypes.detal:
+    case ActionEntityTypes.detal:
       state.entityIdTooltip = item.detal_id;
       break;
-    case ActionObjectTypes.material:
+    case ActionEntityTypes.material:
       state.entityIdTooltip = item.material_id;
       break;
-    case ActionObjectTypes.instrument:
+    case ActionEntityTypes.instrument:
       state.entityIdTooltip = item.instrument_id;
       break;
-    case ActionObjectTypes.inventary:
+    case ActionEntityTypes.inventary:
       state.entityIdTooltip = item.inventary_id;
       break;
-    case ActionObjectTypes.stock_order:
+    case ActionEntityTypes.stock_order:
       state.entityIdTooltip = item.stock_order_id;
       break;
-    case ActionObjectTypes.role:
+    case ActionEntityTypes.role:
       state.entityIdTooltip = item.role_id;
       break;
-    case ActionObjectTypes.equipment:
+    case ActionEntityTypes.equipment:
       state.entityIdTooltip = item.equipment_id;
       break;
-    case ActionObjectTypes.assembly_kit:
+    case ActionEntityTypes.assembly_kit:
       state.entityIdTooltip = item.assembly_kit_id;
       break;
-    case ActionObjectTypes.stock_order_item:
+    case ActionEntityTypes.stock_order_item:
       state.entityIdTooltip = item.stock_order_item_id;
       break;
-    case ActionObjectTypes.document:
+    case ActionEntityTypes.document:
       state.entityIdTooltip = item.document_id;
       break;
-    case ActionObjectTypes.tech_process:
+    case ActionEntityTypes.tech_process:
       state.entityIdTooltip = item.tech_process_id;
       break;
-    case ActionObjectTypes.operation:
+    case ActionEntityTypes.operation:
       state.entityIdTooltip = item.operation_id;
       break;
-    case ActionObjectTypes.shipment:
+    case ActionEntityTypes.shipment:
       state.entityIdTooltip = item.shipment_id;
       break;
-    case ActionObjectTypes.waybill:
+    case ActionEntityTypes.waybill:
       state.entityIdTooltip = item.waybill_id;
       break;
-    case ActionObjectTypes.user:
+    case ActionEntityTypes.user:
       state.entityIdTooltip = item.user_id;
       break;
-    case ActionObjectTypes.deliveries:
+    case ActionEntityTypes.deliveries:
       state.entityIdTooltip = item.deliveries_id;
       break;
-    case ActionObjectTypes.issue:
+    case ActionEntityTypes.issue:
       state.entityIdTooltip = item.issue_id;
       break;
-    case ActionObjectTypes.movement_object:
+    case ActionEntityTypes.movement_object:
       state.entityIdTooltip = item.movement_object_id;
       break;
     default:
@@ -664,60 +664,60 @@ const getTooltipInfo = (item, index: number) => {
 
 const checkModalType = item => {
   switch (item.type_object) {
-    case ActionObjectTypes.detal:
+    case ActionEntityTypes.detal:
       state.modalDetalKey = random(1, 999);
       state.entityId = item.detal_id;
       break;
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       state.modalCbedKey = random(1, 999);
       state.entityId = item.cbed_id;
       break;
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       state.modalProductKey = random(1, 999);
       state.entityId = item.product_id;
       break;
-    case ActionObjectTypes.material:
+    case ActionEntityTypes.material:
       openInNewTab(`/material/add/edit/${item.material_id}`);
       break;
-    case ActionObjectTypes.instrument:
+    case ActionEntityTypes.instrument:
       openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
       break;
-    case ActionObjectTypes.inventary:
+    case ActionEntityTypes.inventary:
       openInNewTab(`/inventary/edit/${item.inventary_id}`);
       break;
-    case ActionObjectTypes.equipment:
+    case ActionEntityTypes.equipment:
       openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
       break;
-    case ActionObjectTypes.document:
+    case ActionEntityTypes.document:
       state.modalDocumentKey = random(1, 999);
       state.entityId = item.document_id;
       break;
-    case ActionObjectTypes.tech_process:
+    case ActionEntityTypes.tech_process:
       state.modalTechProcessKey = random(1, 999);
       state.entityId = item.tech_process_id;
       break;
-    case ActionObjectTypes.operation:
+    case ActionEntityTypes.operation:
       state.modalOperationKey = random(1, 999);
       state.entityId = item.operation_id;
       break;
-    case ActionObjectTypes.shipment:
+    case ActionEntityTypes.shipment:
       state.modalShipmentKey = random(1, 999);
       state.entityId = item.shipment_id;
       break;
-    case ActionObjectTypes.waybill:
+    case ActionEntityTypes.waybill:
       state.modalWaybillKey = random(1, 999);
       state.entityId = item.waybill_id;
       break;
-    case ActionObjectTypes.shcomplit:
+    case ActionEntityTypes.shcomplit:
       state.modalShComplitKey = random(1, 999);
       state.entityId = item.shcomplit_id;
       break;
-    case ActionObjectTypes.mark:
+    case ActionEntityTypes.mark:
       state.modalMarkKey = random(1, 999);
 
       state.entityId = item.mark_id;
       break;
-    case ActionObjectTypes.rack:
+    case ActionEntityTypes.rack:
       openInNewTab(`/racks/edit/${item.rack_id}`);
       break;
     default:

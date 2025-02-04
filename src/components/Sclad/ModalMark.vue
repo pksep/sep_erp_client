@@ -235,8 +235,8 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      v-if="state.action_modal_key"
-      :key="state.action_modal_key"
+      v-if="state.actionModalKey"
+      :key="state.actionModalKey"
       :type="'mark'"
       :object_id="props.markId"
       :name="`Отметка о выполнении от ${state.date}`"
@@ -250,7 +250,6 @@
  * [DiscoveryConditions]:
  * Кликнул на ячейку "Иконка ручки"
  */
-
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -263,7 +262,7 @@ import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -305,7 +304,7 @@ const state = reactive({
   brak: false,
   executionTime: 0,
   date: new Date().toLocaleDateString('ru-RU'),
-  operation_id: null,
+  operationId: null,
   userOptaions: [],
   objDesignation: '',
   operationExecutionTime: {
@@ -323,7 +322,7 @@ const state = reactive({
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
-const changeMarkKol = event => {
+const changeMarkKol = (event): void => {
   const trimDecimal = event.target.value.replace(/\.\d*$/, '');
   const number = Number(trimDecimal);
 
@@ -341,29 +340,29 @@ const changeMarkKol = event => {
   }
 };
 
-const openChangeEntityPage = () => {
+const openChangeEntityPage = (): void => {
   switch (state.izd.entityType) {
-    case ActionObjectTypes.detal:
+    case ActionEntityTypes.detal:
       openInNewTab(`/detal/edit/false/${state.izd.entityId}`);
       break;
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       openInNewTab(`/product/edit/false/${state.izd.entityId}`);
       break;
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       openInNewTab(`/cbed/edit/false/${state.izd.entityId}`);
       break;
   }
 };
 
-const changeDatePicter = date => {
+const changeDatePicter = (date): void => {
   state.date = date;
 };
 
-const historyActions = () => {
+const historyActions = (): void => {
   state.actionModalKey = random(1, 999);
 };
 
-const save = async () => {
+const save = async (): Promise<void> => {
   if (!state.minDet) return showMessage('', 'Вы выполнили все', 'w');
   if (state.objMaxDet < state.kol)
     return showMessage(
@@ -378,12 +377,13 @@ const save = async () => {
     brak: state.brak,
     date_build: state.date,
     user_id: state.userId,
-    oper_id: state.operation_id,
+    oper_id: state.operationId,
     assemble_id: state.assembleId,
     description: state.description,
     metaloworking_id: state.metaloworkingId,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
-    execution_time: state.executionTime
+    execution_time: state.executionTime,
+    production_task_id: props.productionTaksId || null
   };
 
   const res = await marksStore.fetchCreateMarks(data);
@@ -391,7 +391,7 @@ const save = async () => {
   destroyModalF();
 };
 
-const fethUpdate = async () => {
+const fethUpdate = async (): Promise<void> => {
   if (!props.markId) return showMessage('', 'Произошла ошибка', 'e');
   state.loader = true;
   const res = await marksStore.fetchUpdateMarks({
@@ -401,7 +401,7 @@ const fethUpdate = async () => {
     description: state.description,
     user_id: state.userId,
     brak: state.brak,
-    oper_id: state.operation_id,
+    oper_id: state.operationId,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
     execution_time: state.executionTime
   });
@@ -412,7 +412,7 @@ const fethUpdate = async () => {
   return destroyModalF();
 };
 
-const markActualisation = () => {
+const markActualisation = (): void => {
   if (!state.izd) destroyModalF();
   state.kol = moreMinusNum(
     state.currentMark.kol - state.currentMark.quantity_shipped
@@ -448,7 +448,8 @@ onBeforeMount(async () => {
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
-      typeIzd: props.typeIzd
+      typeIzd: props.typeIzd,
+      isIncludeBan: false
     });
     if (!state.izd) {
       state.loader = false;
@@ -538,7 +539,7 @@ onBeforeMount(async () => {
       leftToDoByMarks(state.izd.current, state.izd) + state.quantityShipped;
   }
 
-  state.operation_id = state.izd.operation_id || state.izd.current.id;
+  state.operationId = state.izd.operation_id || state.izd.current.id;
 
   if (state.objMaxDet <= 0) state.minDet = 0;
 

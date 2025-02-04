@@ -226,7 +226,7 @@ import {
   sliceName,
   shipmentsNullOne,
   dateToFormat,
-  ActionObjectTypes
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
@@ -309,7 +309,7 @@ const childrenSord = async id => {
         return {
           ...cbed,
           quantity: cbed.quantity * result.kol,
-          type: ActionObjectTypes.cbed
+          type: ActionEntityTypes.cbed
         };
       })
       .concat(
@@ -317,7 +317,7 @@ const childrenSord = async id => {
           return {
             ...detal,
             quantity: detal.quantity * result.kol,
-            type: ActionObjectTypes.detal
+            type: ActionEntityTypes.detal
           };
         })
       );

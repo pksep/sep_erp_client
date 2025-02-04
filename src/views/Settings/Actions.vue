@@ -30,9 +30,8 @@
         </div>
         <MiniNavigation
           data-testid="Actions-Component-MiniNavigation"
-          v-if="state.objectActionTypesValues.length"
           @unmount="filterType"
-          :arrData="state.objectActionTypesValues"
+          :arr-data="state.listEntity"
           :pos="'y'"
         />
       </div>
@@ -40,10 +39,10 @@
       <TableAction
         data-testid="Actions-Component-TableAction"
         ref="tableActionRef"
-        :responsibleUserId="state.responsibleUserId"
+        :responsible-user-id="state.responsibleUserId"
         :actions="state.actions"
-        :type="state.type_object"
-        :typeObjects="state.objectActionTypes"
+        :type="state.entityType"
+        :type-objects="ActionEntityTypes"
       />
     </div>
     <ModalUsersList
@@ -51,7 +50,7 @@
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
-      @unmount="unmount_user"
+      @unmount="unmountUser"
     />
     <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
   </div>
@@ -59,18 +58,19 @@
 <script setup lang="ts">
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableAction from '@/components/Actions/TableAction';
-import { onMounted, reactive, ref } from 'vue';
-import { useActionsStore } from '@/stores/actions';
+import { reactive, ref } from 'vue';
 import { random } from 'lodash';
+import { ActionEntityTypes, ModelUser } from '@sep-erp-server/zod-shared';
+import { useI18n } from 'vue-i18n';
 
-const actionsStore = useActionsStore();
+const { t } = useI18n();
+
 const state = reactive({
-  objectActionTypes: [],
-  objectActionTypesValues: [],
+  listEntity: Object.keys(ActionEntityTypes).map(el => t(`entityNames.${el}`)),
   loader: false,
   keyModalUser: 0,
   responsibleUserId: null,
-  type_object: null,
+  entityType: null,
   actions: [],
   selectUserIndex: null
 });
@@ -81,40 +81,26 @@ const tableActionRef = ref(null);
  * set_for_kits - Для выбора исполнителя для набора, передается с индексом
  * filter_responsible - пользователь по которому будут отсортированы наборы
  */
-const selectUser = (type_open = 'set_for_kits', inx = null) => {
-  if (type_open === 'set_for_kits') state.selectUserIndex = inx;
-
+const selectUser = (typeOpen = 'set_for_kits', inx = null): void => {
+  if (typeOpen === 'set_for_kits') state.selectUserIndex = inx;
   state.keyModalUser = random(1, 999);
 };
 
-const clearFilters = () => {
+const clearFilters = (): void => {
   tableActionRef.value.clearMarksFilters();
   state.responsibleUserId = null;
-  state.type_object = 1;
+  state.entityType = 1;
   filterType(1);
 };
 
-const filterType = async type => {
-  if (type === 1) {
-    state.type_object = null;
-  } else {
-    const type_object = Object.keys(state.objectActionTypes)[type - 2];
-    state.type_object = type_object;
-  }
-};
-const unmount_user = async user => {
+const filterType = (type: number) =>
+  type === 1
+    ? (state.entityType = null)
+    : (state.entityType = Object.keys(ActionEntityTypes)[type - 2]);
+
+const unmountUser = async (user: ModelUser): Promise<void> => {
   state.responsibleUserId = user?.id;
 };
-onMounted(async () => {
-  state.loader = true;
-  const result = await actionsStore.fetchActionTypesObject();
-
-  if (result) {
-    state.objectActionTypes = result;
-    state.objectActionTypesValues = Object.values(result);
-  }
-  state.loader = false;
-});
 </script>
 <style scoped>
 .main-block {

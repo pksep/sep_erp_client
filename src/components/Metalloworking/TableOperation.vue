@@ -519,9 +519,9 @@
       v-if="state.metalId"
       :id="state.metalId"
       :operation-id="state.operationId"
-      :tOperationId="state.metalTOperationId"
+      :t-operation-id="state.metalTOperationId"
       :key="state.markKey"
-      :typeIzd="ProductionOperationType.metalworking"
+      :type-izd="ProductionOperationType.metalworking"
       @unmount="unmountMarks"
     />
     <ModalShipmentsToIzed

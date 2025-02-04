@@ -433,7 +433,7 @@
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.selectIzd"
-      :type="ActionObjectTypes.cbed"
+      :type="ActionEntityTypes.cbed"
       data-testid="DeficitCbed-NormTimeOperationModal"
     />
     <ModalCbed
@@ -453,7 +453,7 @@
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
-      :type="ActionObjectTypes.cbed"
+      :type="ActionEntityTypes.cbed"
       v-if="state.modalNeedShipKey && state.selectIzd"
       data-testid="DeficitCbed-NeedShipmentsToScladModal"
     />
@@ -474,7 +474,7 @@ import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   dateToFormat,
   EntityTypes,
   enumDeficit,

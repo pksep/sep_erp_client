@@ -22,9 +22,12 @@
         <tr
           v-for="(item, inx) of props.items"
           :key="inx"
-          class="td-row"
-          @dblclick="emits('unmountDbclick', item)"
-          @click="emits('unmountClick', item)"
+          :class="{
+            'td-row': true,
+            'td-row-all': item.id === state.selectItem?.id
+          }"
+          @dblclick="dbClick(item)"
+          @click="click(item)"
           data-testid="TaskTable-Row"
         >
           <td class="center" data-testid="TaskTable-Number">{{ inx + 1 }}</td>
@@ -80,6 +83,7 @@
 <script setup lang="ts">
 import { StatusProductionTask } from '@/stores/enums/production-task/index';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { reactive } from 'vue';
 
 interface ITaskTableProps {
   items: any[];
@@ -89,12 +93,28 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true
 });
 
+const state = reactive({
+  selectItem: null
+});
+
 const emits = defineEmits(['unmountClick', 'changeStatus', 'unmountDbclick']);
 
 const changeStatus = item => emits('changeStatus', item);
 
-const openDetilsSorting = ({ details_filters }) => {
+const openDetilsSorting = ({ details_filters }): void => {
   console.log(details_filters);
+};
+
+const dbClick = (item: any): void => {
+  state.selectItem = item;
+
+  emits('unmountDbclick', item);
+};
+
+const click = (item: any): void => {
+  state.selectItem = item;
+
+  emits('unmountClick', item);
 };
 </script>
 

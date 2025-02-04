@@ -700,7 +700,7 @@
                     class="center href"
                     @click="
                       () => {
-                        openRevisionPage(cbed.id, ActionObjectTypes.cbed);
+                        openRevisionPage(cbed.id, ActionEntityTypes.cbed);
                       }
                     "
                     :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-QuantityCell`"
@@ -1092,7 +1092,7 @@
                     class="center href"
                     @click="
                       () => {
-                        openRevisionPage(det.id, ActionObjectTypes.detal);
+                        openRevisionPage(det.id, ActionEntityTypes.detal);
                       }
                     "
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-QuantityCell`"
@@ -1418,7 +1418,7 @@
                     class="center href"
                     @click="
                       () => {
-                        openRevisionPage(mat.id, ActionObjectTypes.material);
+                        openRevisionPage(mat.id, ActionEntityTypes.material);
                       }
                     "
                     :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-QuantityCell`"
@@ -1964,7 +1964,7 @@ import {
   moreMinusNum,
   compareShipmentWorkingDate,
   lessPlusNum,
-  ActionObjectTypes,
+  ActionEntityTypes,
   IzdType,
   openInNewTab,
   EntityTypes,
@@ -2159,7 +2159,7 @@ const returnFirstDate = shipments => {
 
 const openRevisionPage = (
   entityId: number,
-  entityType: ActionObjectTypes
+  entityType: ActionEntityTypes
 ): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };

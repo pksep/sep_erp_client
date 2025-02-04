@@ -7,7 +7,7 @@
           <h3 data-testid="ModalDeepDeficitForObject-Heading">
             Полный дефицит на комплектацию
             {{
-              props.assembly?.type_izd === ActionObjectTypes.cbed
+              props.assembly?.type_izd === ActionEntityTypes.cbed
                 ? 'Сборки'
                 : 'Изделия'
             }}
@@ -531,7 +531,7 @@
               </td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                @dblclick="setObject(item, ActionEntityTypes.cbed)"
                 data-testid="MyComponent-CBSTableRows-NameCell"
               >
                 {{ item.name }}
@@ -560,7 +560,7 @@
                 class="center"
                 data-testid="MyComponent-CBSTableRows-DeficitCell"
               >
-                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+                {{ getDeficit(item, ActionEntityTypes.cbed) }}
               </td>
               <!-- Дефицит по Комплектации -->
               <td
@@ -581,7 +581,7 @@
               <!-- Собрано наборов родителя -->
               <td
                 class="center href"
-                @click="openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)"
+                @click="openNeedsShipmentsToSclad(item, ActionEntityTypes.cbed)"
                 data-testid="MyComponent-CBSTableRows-ScladNeedCell"
               >
                 {{ commonNeeds(item) }}
@@ -605,7 +605,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.cbed);
+                    openRevisionPage(item.id, ActionEntityTypes.cbed);
                   }
                 "
                 data-testid="MyComponent-CBSTableRows-QuantityCell"
@@ -615,7 +615,7 @@
               <!-- Кол-во -->
               <td
                 class="center"
-                @click="openKitsModal(item.id, ActionObjectTypes.cbed)"
+                @click="openKitsModal(item.id, ActionEntityTypes.cbed)"
                 data-testid="MyComponent-CBSTableRows-InKitsCell"
               >
                 <span class="href"> {{ item?.in_kit }}</span>
@@ -659,6 +659,9 @@
                 />
               </td>
               <!-- Операции -->
+              <td class="center">
+                {{ getPrecentDone(item, ActionEntityTypes.cbed) }}
+              </td>
             </tr>
             <tr
               v-if="state.izdel.dets.length"
@@ -717,7 +720,7 @@
               </td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.detal)"
+                @dblclick="setObject(item, ActionEntityTypes.detal)"
                 data-testid="ModalDeepDeficitForObject-DetailsRows-NameCell"
               >
                 {{ item.name }}
@@ -746,7 +749,7 @@
                 class="center"
                 data-testid="ModalDeepDeficitForObject-DetailsRows-DeficitCell"
               >
-                {{ getDeficit(item, ActionObjectTypes.detal) }}
+                {{ getDeficit(item, ActionEntityTypes.detal) }}
               </td>
               <!-- Дефицит по Комплектации -->
               <td
@@ -768,7 +771,7 @@
               <td
                 class="center href"
                 @click="
-                  openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
+                  openNeedsShipmentsToSclad(item, ActionEntityTypes.detal)
                 "
                 data-testid="ModalDeepDeficitForObject-DetailsRows-ScladNeedCell"
               >
@@ -793,7 +796,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.detal);
+                    openRevisionPage(item.id, ActionEntityTypes.detal);
                   }
                 "
                 data-testid="ModalDeepDeficitForObject-DetailsRows-QuantityCell"
@@ -803,7 +806,7 @@
               <!-- Кол-во -->
               <td
                 class="center"
-                @click="openKitsModal(item.id, ActionObjectTypes.detal)"
+                @click="openKitsModal(item.id, ActionEntityTypes.detal)"
                 data-testid="ModalDeepDeficitForObject-DetailsRows-InKitsCell"
               >
                 <span class="href"> {{ item?.in_kit }}</span>
@@ -851,7 +854,7 @@
                 class="center"
                 data-testid="ModalDeepDeficitForObject-DetailsRows-CompletionPercentageCell"
               >
-                {{ getPrecentDone(item, ActionObjectTypes.detal) }}
+                {{ getPrecentDone(item, ActionEntityTypes.detal) }}
               </td>
               <!-- % Готовности -->
             </tr>
@@ -912,7 +915,7 @@
               </td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.material)"
+                @dblclick="setObject(item, ActionEntityTypes.material)"
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-NameCell"
               >
                 {{ item.name }}
@@ -945,14 +948,14 @@
                 class="center"
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-DeficitCell"
               >
-                {{ getDeficit(item, ActionObjectTypes.material) }}
+                {{ getDeficit(item, ActionEntityTypes.material) }}
               </td>
               <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="
                   item?.KOLVO_COLLECTED_PARENT &&
-                  item.parent_type !== ActionObjectTypes.detal
+                  item.parent_type !== ActionEntityTypes.detal
                 "
                 @click="openComplectInTab(item)"
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-ParentSetsCell"
@@ -992,7 +995,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.material);
+                    openRevisionPage(item.id, ActionEntityTypes.material);
                   }
                 "
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-QuantityCell"
@@ -1105,7 +1108,7 @@
               </td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.material)"
+                @dblclick="setObject(item, ActionEntityTypes.material)"
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-MaterialsNameCell"
               >
                 {{ item.name }}
@@ -1138,14 +1141,14 @@
                 class="center"
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-MaterialsDeficitCell"
               >
-                {{ getDeficit(item, ActionObjectTypes.material) }}
+                {{ getDeficit(item, ActionEntityTypes.material) }}
               </td>
               <!-- Дефицит по Комплектации -->
               <td
                 class="center"
                 v-if="
                   item?.KOLVO_COLLECTED_PARENT &&
-                  item.parent_type !== ActionObjectTypes.detal
+                  item.parent_type !== ActionEntityTypes.detal
                 "
                 @click="openComplectInTab(item)"
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-MaterialsParentSetsCell"
@@ -1185,7 +1188,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.material);
+                    openRevisionPage(item.id, ActionEntityTypes.material);
                   }
                 "
                 data-testid="ModalDeepDeficitForObject-PurchasedDetailsRows-MaterialsQuantityCell"
@@ -1370,7 +1373,7 @@ import {
   dateToFormat,
   precentWorksAsOperation,
   IzdType,
-  ActionObjectTypes,
+  ActionEntityTypes,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -1484,7 +1487,7 @@ const unmountOperationPathMetal = (metall: any): void =>
 
 const openRevisionPage = (
   entityId: number,
-  entityType: ActionObjectTypes
+  entityType: ActionEntityTypes
 ): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
@@ -1502,14 +1505,14 @@ const pushingComplect = async () => {
   state.izdel.mats = res.mats;
 };
 
-const setObject = (entity: any, type: ActionObjectTypes): void => {
+const setObject = (entity: any, type: ActionEntityTypes): void => {
   if (!entity.id) return;
 
-  if (type === ActionObjectTypes.detal) {
+  if (type === ActionEntityTypes.detal) {
     state.parametrs_detal = entity?.id;
     state.detalModalKey = random(1, 999);
   }
-  if (type === ActionObjectTypes.cbed) {
+  if (type === ActionEntityTypes.cbed) {
     state.parametrs_cbed = entity?.id;
     state.cbedModalKey = random(1, 999);
   }
@@ -1543,9 +1546,9 @@ const morePlusNums = (nums: number): number => {
   return lessPlusNum(nums);
 };
 
-const getDeficit = (item: any, type: ActionObjectTypes): number => {
+const getDeficit = (item: any, type: ActionEntityTypes): number => {
   let partСount = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
-  if (type !== ActionObjectTypes.cbed)
+  if (type !== ActionEntityTypes.cbed)
     partСount = partСount * item.count_to_obj;
 
   return morePlusNums(partСount - item.count_to_needs);
@@ -1554,16 +1557,16 @@ const getDeficit = (item: any, type: ActionObjectTypes): number => {
 const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
     state.izdel.cbs = state.izdel.cbs.filter(el =>
-      getDeficit(el, ActionObjectTypes.cbed)
+      getDeficit(el, ActionEntityTypes.cbed)
     );
     state.izdel.dets = state.izdel.dets.filter(el =>
-      getDeficit(el, ActionObjectTypes.detal)
+      getDeficit(el, ActionEntityTypes.detal)
     );
     state.izdel.pds = state.izdel.pds.filter(el =>
-      getDeficit(el, ActionObjectTypes.material)
+      getDeficit(el, ActionEntityTypes.material)
     );
     state.izdel.mats = state.izdel.mats.filter(el =>
-      getDeficit(el, ActionObjectTypes.material)
+      getDeficit(el, ActionEntityTypes.material)
     );
   }
 
@@ -1597,7 +1600,7 @@ const isPrint = (entity: any, arrType: string): void => {
  * @param izd Detal | Cbed | Material
  * @param type
  */
-const openNeedsShipmentsToSclad = (izd: any, type: ActionObjectTypes): void => {
+const openNeedsShipmentsToSclad = (izd: any, type: ActionEntityTypes): void => {
   state.selectIzd = izd;
   state.typeSelectIzd = type;
   state.modalNeedShipKey = random(1, 999);
@@ -1657,9 +1660,9 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 /**
  * Получаем % готовности
  */
-const getPrecentDone = (item: any, type: ActionObjectTypes): string => {
+const getPrecentDone = (item: any, type: ActionEntityTypes): string => {
   const scladIssue =
-    type === ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
+    type === ActionEntityTypes.cbed ? item.assemble : item.metaloworking;
   if (!scladIssue) return `0%`;
 
   const precentCreated = precentWorksAsOperation(scladIssue);
@@ -1696,7 +1699,7 @@ const initFetch = async () => {
     await stockOrderStore.fetchAllStockOrders();
 
     const { shipments } =
-      props.assembly.type_izd === ActionObjectTypes.cbed
+      props.assembly.type_izd === ActionEntityTypes.cbed
         ? await cbedStore.fetchIncludesCbed({
             includes: ['shipments'],
             id: state.izdel.id
@@ -1708,11 +1711,11 @@ const initFetch = async () => {
 
     if (shipments) {
       for (const item of shipments) {
-        if (props.assembly.type_izd === ActionObjectTypes.cbed)
+        if (props.assembly.type_izd === ActionEntityTypes.cbed)
           item.kol = ReturnCountIzdType(
             item,
             state.izdel,
-            ActionObjectTypes.cbed
+            ActionEntityTypes.cbed
           );
 
         state.shipmentsList.push(item);
@@ -1736,7 +1739,7 @@ const initFetch = async () => {
   state.loader = false;
 };
 
-const openKitsModal = (entityId: number, type: ActionObjectTypes): void => {
+const openKitsModal = (entityId: number, type: ActionEntityTypes): void => {
   state.entityKitsModalId = entityId;
   state.entityKitsModalType = type;
   state.kitsModalKey = random(1, 999);

@@ -127,9 +127,9 @@
                   data-testid="AssemblyKitByParent-Cell-Type"
                 >
                   {{
-                    item?.entity?.type === ActionObjectTypes.cbed
+                    item?.entity?.type === ActionEntityTypes.cbed
                       ? 'СБ'
-                      : item?.entity?.type === ActionObjectTypes.product
+                      : item?.entity?.type === ActionEntityTypes.product
                         ? 'Изд.'
                         : '-'
                   }}
@@ -194,7 +194,7 @@ import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { IAssemblyKitByParent } from './interfaces/interfaces';
 import { useAssembleStore } from '@/stores/assemble';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import random from 'lodash';
@@ -219,12 +219,12 @@ const state = reactive({
 });
 
 const openModalEntity = (item: any): void => {
-  if (item.type === ActionObjectTypes.cbed) {
+  if (item.type === ActionEntityTypes.cbed) {
     state.cbedIdModal = item.id;
     state.cbedModalKey = random(1, 999);
   }
 
-  if (item.type === ActionObjectTypes.product) {
+  if (item.type === ActionEntityTypes.product) {
     state.productIdModal = item.id;
     state.productModalKey = random(1, 999);
   }
