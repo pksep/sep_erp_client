@@ -257,6 +257,7 @@
                   <td
                     class="center"
                     :data-testid="`ModalDeepDeficitForObject-ShipmentsSummaryTable-StockOrderRow${item.id}-TypeCell`"
+                    :colspan="3"
                   >
                     {{ 'Склад' }}
                   </td>
@@ -576,7 +577,7 @@
                 v-else
                 data-testid="MyComponent-CBSTableRows-ParentSetsEmptyCell"
               >
-                {{ item?.KOLVO_COLLECTED_PARENT }}
+                {{ item?.KOLVO_COLLECTED_PARENT || 0 }}
               </td>
               <!-- Собрано наборов родителя -->
               <td
@@ -1520,31 +1521,26 @@ const setObject = (entity: any, type: ActionEntityTypes): void => {
 
 const leftToDoIzd = (): number => {
   const leftToDesignation =
-    props.assembly?.kolvo_shipments - props.assembly?.kolvo_create;
-  const newCollected = props.assembly?.collected - props.assembly?.kolvo_create;
-  return moreMinusNum(leftToDesignation - newCollected);
+    props.assembly?.kolvo_shipments -
+    props.assembly?.kolvo_create -
+    props.assembly?.collected;
+
+  return moreMinusNum(leftToDesignation);
 };
 
-const freeQuantity = ({ quantity, in_kit }): number => {
-  return moreMinusNum(quantity - in_kit);
-};
+const freeQuantity = ({ quantity, in_kit }): number =>
+  moreMinusNum(quantity - in_kit);
 
-const falseStatus = (): string => {
-  return 'Не заказано';
-};
+const falseStatus = (): string => 'Не заказано';
 
-const trueStatus = (): string => {
-  return 'Заказано';
-};
+const trueStatus = (): string => 'Заказано';
 
 const commonNeeds = ({ deficit_by_sclad }): number => {
   if (deficit_by_sclad === undefined) return 0;
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
 
-const morePlusNums = (nums: number): number => {
-  return lessPlusNum(nums);
-};
+const morePlusNums = (nums: number): number => lessPlusNum(nums);
 
 const getDeficit = (item: any, type: ActionEntityTypes): number => {
   let partСount = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);

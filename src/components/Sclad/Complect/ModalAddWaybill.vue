@@ -129,7 +129,6 @@
                       <!-- Необходимое кол-во -->
                       <td
                         class="center"
-                        v-if="state.kit_collection"
                         data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
                       >
                         <router-link
@@ -137,15 +136,8 @@
                           target="_blank"
                           data-testid="ModalAddWaybill-WaybillDetails-KitCollectionLink"
                         >
-                          <span class="href">{{ state.kit_collection }} </span>
+                          <span class="href">{{ state.ass.collected }} </span>
                         </router-link>
-                      </td>
-                      <td
-                        class="center"
-                        v-else
-                        data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
-                      >
-                        {{ state.kit_collection }}
                       </td>
                       <!-- Скомплектовано -->
                     </tr>
@@ -186,7 +178,7 @@
                       >
                         <input
                           type="number"
-                          v-model="state.me_kolvo"
+                          v-model="state.myCount"
                           class="center"
                           :min="1"
                           data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"
@@ -309,7 +301,7 @@
                   >
                     <td
                       class="center"
-                      colspan="4"
+                      colspan="5"
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetLabel"
                     >
                       Набор на склад
@@ -347,7 +339,7 @@
                   >
                     <th
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalQuantityLabel"
-                      colspan="5"
+                      colspan="6"
                     >
                       Всего: {{ state.allKolvo }}
                     </th>
@@ -356,7 +348,7 @@
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersHeadingRow"
                   >
                     <th
-                      colspan="5"
+                      colspan="6"
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersLabel"
                     >
                       Заказы склада
@@ -370,7 +362,7 @@
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow-${item.id}`"
                   >
                     <td
-                      colspan="2"
+                      colspan="1"
                       class="center"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-OrderNumberCell`"
                     >
@@ -379,6 +371,7 @@
 
                     <td
                       class="center"
+                      colspan="4"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-TypeCell`"
                     >
                       {{ 'Склад' }}
@@ -395,7 +388,7 @@
                   >
                     <th
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoLabel"
-                      colspan="5"
+                      colspan="6"
                     >
                       Всего: {{ state.allKolvoLeftToDo }}
                     </th>
@@ -409,8 +402,8 @@
             data-testid="ModalAddWaybill-MainImgContainer"
           >
             <img
-              v-if="state.ava_path"
-              :src="PATH_TO_FILE_CDN + state.ava_path"
+              v-if="state.avaPath"
+              :src="PATH_TO_FILE_CDN + state.avaPath"
               alt="Изображение"
               data-testid="ModalAddWaybill-ImageAvaPath"
             />
@@ -635,7 +628,7 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-NeedCell`"
                   >
-                    {{ cbed.kolForIzd * state.me_kolvo }}
+                    {{ cbed.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
@@ -659,7 +652,7 @@
                   >
                     {{
                       returnDeficit(
-                        cbed.kolForIzd * state.me_kolvo,
+                        cbed.kolForIzd * state.myCount,
                         cbed.quantity
                       )
                     }}
@@ -1047,7 +1040,7 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NeedCell`"
                   >
-                    {{ det.kolForIzd * state.me_kolvo }}
+                    {{ det.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
@@ -1055,10 +1048,7 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DeficitCell`"
                   >
                     {{
-                      returnDeficit(
-                        det.kolForIzd * state.me_kolvo,
-                        det.quantity
-                      )
+                      returnDeficit(det.kolForIzd * state.myCount, det.quantity)
                     }}
                   </td>
                   <!-- Дефицит = Кол-во - потребность -->
@@ -1385,7 +1375,7 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-NeedCell`"
                   >
-                    {{ mat.kolForIzd * state.me_kolvo }}
+                    {{ mat.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
@@ -1393,10 +1383,7 @@
                     :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-DeficitCell`"
                   >
                     {{
-                      returnDeficit(
-                        mat.kolForIzd * state.me_kolvo,
-                        mat.quantity
-                      )
+                      returnDeficit(mat.kolForIzd * state.myCount, mat.quantity)
                     }}
                   </td>
                   <!-- Дефицит по комплектации -->
@@ -1639,7 +1626,7 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-NeedCell`"
                   >
-                    {{ mat.kolForIzd * state.me_kolvo }}
+                    {{ mat.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
@@ -1789,7 +1776,7 @@
               data-testid="ModalAddWaybill-ControlButtons-AccessDiv"
             >
               <p
-                v-if="state.me_kolvo <= 0"
+                v-if="state.myCount <= 0"
                 style="
                   color: red;
                   font-weight: bold;
@@ -1841,8 +1828,8 @@
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
-      :assembleId="state.assembly_props.id"
-      v-if="state.assembly_props"
+      :assembleId="state.assemblyProps.id"
+      v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
       data-testid="ModalAddWaybill-ControlButtons-ModalOperationPath"
     />
@@ -1866,27 +1853,27 @@
       data-testid="ModalAddWaybill-ControlButtons-ModalDescription"
     />
     <ModalDetal
-      v-if="state.parametrs_detal"
+      v-if="state.parametrsDetal"
       :key="state.detalModalKey"
-      :id="state.parametrs_detal"
+      :id="state.parametrsDetal"
       data-testid="ModalAddWaybill-ControlButtons-ModalDetal"
     />
     <ModalCbed
-      v-if="state.parametrs_cbed"
-      :id="state.parametrs_cbed"
+      v-if="state.parametrsCbed"
+      :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       data-testid="ModalAddWaybill-ControlButtons-ModalCbed"
     />
     <ModalShipments
-      :key="state.key_modal_shipments"
-      v-if="state.shipments_id"
-      :id_shipments="state.shipments_id"
+      :key="state.keyModalShipments"
+      v-if="state.shipmentsId"
+      :id_shipments="state.shipmentsId"
       data-testid="ModalAddWaybill-ControlButtons-ModalShipments"
     />
     <ModalWorker
-      :select-stock-order-id="state.select_worker_id"
-      v-if="state.select_worker_id"
-      :key="state.key_worker"
+      :select-stock-order-id="state.selectWorkerId"
+      v-if="state.selectWorkerId"
+      :key="state.keyWorker"
       data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
     />
     <ModalAddWaybill
@@ -1909,17 +1896,17 @@
         parentType: state.ass?.type_izd
       }"
       :kol-need="state.detalKolIzd"
-      :key="state.key_coming"
-      v-if="state.key_coming"
+      :key="state.keyComing"
+      v-if="state.keyComing"
       :parametrs="state.parametrs"
       @unmount="unmountWaybill"
       data-testid="ModalAddWaybill-ControlButtons-ModalComing"
     />
     <ModalNeedShipmentsToSclad
-      :id="state.select_izd?.id"
-      :key="state.modal_need_ship_key"
-      :type="state.type_select_izd"
-      v-if="state.modal_need_ship_key && state.select_izd"
+      :id="state.selectIzd?.id"
+      :key="state.modalNeedShipKey"
+      :type="state.typeSelectIzd"
+      v-if="state.modalNeedShipKey && state.selectIzd"
       data-testid="ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad"
     />
   </div>
@@ -1932,10 +1919,9 @@
  * [DiscoveryConditions]:
  * Кликнул на "картинку с изделием СБ"
  */
-
 import print from 'print-js';
 import { showMessage } from '@/utils/';
-import { random, isArray } from 'lodash';
+import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -1989,7 +1975,6 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   ass: null,
-  izdels: null,
 
   stockOrders: [],
 
@@ -2006,7 +1991,7 @@ const state = reactive({
   detalKolIzd: [],
 
   metalProps: null,
-  assembly_props: null,
+  assemblyProps: null,
   keyOperationPathMetall: random(1, 999),
   keyOperationPathAssembly: random(1, 999),
 
@@ -2020,66 +2005,70 @@ const state = reactive({
   description: null,
   descriptionKey: random(1, 999),
 
-  me_kolvo: 0,
+  myCount: 0,
 
   miniLoader: false,
 
-  parametrs_cbed: null,
+  parametrsCbed: null,
   cbedModalKey: random(1, 999),
-  parametrs_detal: null,
+  parametrsDetal: null,
   detalModalKey: random(1, 999),
 
-  ava: null,
+  keyModalShipments: random(1, 999),
+  shipmentsId: null,
 
-  key_modal_shipments: random(1, 999),
-  shipments_id: null,
+  selectWorkerId: null,
+  keyWorker: random(1, 999),
 
-  select_worker_id: null,
-  key_worker: random(1, 999),
-
-  is_all_kompillet: false,
-  kit_collection: 0,
+  isAllKompillet: false,
 
   keyAddWaybill: null,
-  type_open_waybill: 'open',
   selected_assembly: null,
   isCanCompletations: true,
   activeShipmentId: null,
-  key_coming: null,
-  modal_need_ship_key: 0,
-  select_izd: null,
-  type_select_izd: 'detal',
+  keyComing: null,
+  modalNeedShipKey: 0,
+  selectIzd: null,
+  typeSelectIzd: null,
   parametrs: null,
-  has_shipments_ids: [],
-  tr_shipments: null,
+  hasShipmentsIds: [],
   shipmentsList: [],
-  ava_path: '',
+  avaPath: '',
   setToScladKits: false,
 
   showZagParam: false,
   allBuyer: computed(() => buyerStore.allBuyer),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
-  )
+  ),
+
+  actualScladShips: 0
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
 watch(
-  () => state.me_kolvo,
-  num => {
-    const maxMeKol = moreMinusNum(
-      state.ass.kolvo_shipments - state.kit_collection - state.ass.kolvo_create
-    );
-    if (num > maxMeKol || num <= 0) {
-      state.me_kolvo = maxMeKol;
+  () => state.myCount,
+  newVal => {
+    const maxMeKol = moreMinusNum(state.actualScladShips - state.ass.collected);
+
+    if (newVal > maxMeKol) {
+      state.myCount = maxMeKol;
       return showMessage(
         '',
-        'Скомплектованных наборов не может быть больше заказанных и не меньше единицы',
+        'Скомплектованных наборов не может быть больше заказанных + скомплектованных наборов',
+        'w'
+      );
+    } else if (newVal < 1) {
+      state.myCount = 1;
+      return showMessage(
+        '',
+        'Скомплектованных наборов не может быть меньше единицы',
         'w'
       );
     }
-    state.is_all_kompillet = true;
+
+    state.isAllKompillet = true;
 
     setTimeout(() => {
       state.miniLoader = true;
@@ -2138,11 +2127,11 @@ const unmountWaybill = async data => {
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
-  state.select_izd = izd;
-  if (!state.select_izd?.id) return showMessage('', 'Деталь не выбрана', 'w');
+  state.selectIzd = izd;
+  if (!state.selectIzd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
-  state.modal_need_ship_key = random(1, 999);
-  state.type_select_izd = type;
+  state.modalNeedShipKey = random(1, 999);
+  state.typeSelectIzd = type;
 };
 
 const dataReturn = () => {
@@ -2165,7 +2154,7 @@ const openRevisionPage = (
 };
 
 const falseStatus = () => {
-  state.is_all_kompillet = false;
+  state.isAllKompillet = false;
   return 'Не заказано';
 };
 
@@ -2177,7 +2166,7 @@ const openOperationPathAssembly = cbed => {
   if (!ass?.tech_process?.operations)
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
-  state.assembly_props = ass;
+  state.assemblyProps = ass;
   state.keyOperationPathAssembly = random(1, 999);
 };
 
@@ -2239,14 +2228,14 @@ const printInit = () => {
 };
 
 const createComplectKit = async () => {
-  if (!state.has_shipments_ids.length && !state.setToScladKits)
+  if (!state.hasShipmentsIds.length && !state.setToScladKits)
     return showMessage('', 'Выберите заказ', 'w');
 
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
-    kolvo_collected: state.me_kolvo,
+    kolvo_collected: state.myCount,
     assemble_id: state.ass.id,
-    shipments_ids: state.has_shipments_ids
+    shipments_ids: state.hasShipmentsIds
   });
   state.loader = false;
 
@@ -2258,18 +2247,18 @@ const createComplectKit = async () => {
 const openDetal = det => {
   if (!det?.id) return false;
 
-  state.parametrs_detal = det.id;
+  state.parametrsDetal = det.id;
   state.detalModalKey = random(1, 999);
 };
 
 /**
- *  type_open = 'information' | 'waybill'
+ *  typeOpen = 'information' | 'waybill'
  */
-const openCbed = (cbed, type_open = 'information') => {
+const openCbed = (cbed, typeOpen = 'information') => {
   if (!cbed?.id) return false;
 
-  if (type_open == 'information') {
-    state.parametrs_cbed = cbed.id;
+  if (typeOpen == 'information') {
+    state.parametrsCbed = cbed.id;
     state.cbedModalKey = random(1, 999);
   } else if (cbed?.assemble) {
     state.selected_assembly = cbed.assemble;
@@ -2287,14 +2276,14 @@ const getBuyer = buyerId => {
 };
 
 const openShipments = _id => {
-  state.key_modal_shipments = random(1, 999);
-  state.shipments_id = _id;
+  state.keyModalShipments = random(1, 999);
+  state.shipmentsId = _id;
 };
 
 const openScladShipments = work => {
   if (work?.id) return false;
-  state.select_worker_id = work.id;
-  state.key_worker = random(1, 999);
+  state.selectWorkerId = work.id;
+  state.keyWorker = random(1, 999);
 };
 
 const watchCountsForComplit = () => {
@@ -2305,7 +2294,7 @@ const watchCountsForComplit = () => {
 
     const { in_kit, kolForIzd } = item;
     const kolvo = item?.quantity ? item.quantity : item?.quantity || 0;
-    const needs = kolForIzd * state.me_kolvo;
+    const needs = kolForIzd * state.myCount;
 
     if (needs > kolvo - in_kit) state.isCanCompletations = false;
   }
@@ -2315,39 +2304,37 @@ const watchCountsForComplit = () => {
     // Берем кол-во на складе вычитаем в наборах и получаем кол-во которого не хватает
 
     const { kolForIzd, material_kolvo, in_kit } = item;
-    const needs = kolForIzd * state.me_kolvo;
+    const needs = kolForIzd * state.myCount;
 
     // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
     if (needs > material_kolvo - in_kit) state.isCanCompletations = false;
   }
   state.detalKolIzd = state.detal.map(detal => {
-    return { id: detal.id, kolForIzd: detal.kolForIzd * state.me_kolvo };
+    return { id: detal.id, kolForIzd: detal.kolForIzd * state.myCount };
   });
 };
 
 const createWaybill = () => {
-  state.key_coming = random(1, 999);
+  state.keyComing = random(1, 999);
 };
 
 const addShipments = item => {
   if (item === null) {
     state.activeShipmentId = null;
     state.setToScladKits = true;
-    state.has_shipments_ids = [];
+    state.hasShipmentsIds = [];
     return;
   }
 
   state.setToScladKits = false;
 
-  if (state.has_shipments_ids.includes(item?.id)) {
-    state.has_shipments_ids = state.has_shipments_ids.filter(
-      el => el != item.id
-    );
+  if (state.hasShipmentsIds.includes(item?.id)) {
+    state.hasShipmentsIds = state.hasShipmentsIds.filter(el => el != item.id);
 
     return;
   }
   state.activeShipmentId = item.id;
-  state.has_shipments_ids.push(item.id);
+  state.hasShipmentsIds.push(item.id);
 };
 
 const initFetch = async () => {
@@ -2373,7 +2360,7 @@ const initFetch = async () => {
   state.materialPok = state.ass.materialPok;
   state.material = state.ass.material;
 
-  state.ava_path = state.ass.ava_path;
+  state.avaPath = state.ass.ava_path;
 
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
@@ -2389,26 +2376,11 @@ const initFetch = async () => {
 
   await buyerStore.fetchAllBuyers(true);
 
-  state.loader = true;
-  const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);
-  state.loader = false;
-
-  const meKolvo = moreMinusNum(
+  state.actualScladShips = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create
   );
-  state.kit_collection = 0;
-  if (complitKits && isArray(complitKits)) {
-    for (const item of complitKits) {
-      if (item.ban) continue;
-      state.kit_collection += moreMinusNum(
-        item.kolvo_collected - item.quantity_received
-      );
-    }
 
-    state.me_kolvo = moreMinusNum(meKolvo - state.kit_collection);
-  } else {
-    state.me_kolvo = meKolvo;
-  }
+  state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
 
   watchCountsForComplit();
 };

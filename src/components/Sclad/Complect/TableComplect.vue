@@ -480,7 +480,6 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import Loader from '@/UI/Loader.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -678,14 +677,8 @@ const precentComplect = (ass: any): string => {
   return Math.ceil(result) + '%';
 };
 
-/**
- * Осталось собрать
- */
-const leftToDo = ({ collected, kolvo_shipments, kolvo_create }) => {
-  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(collected - kolvo_create);
-  return moreMinusNum(actualShipments - actualCollected);
-};
+const leftToDo = ({ collected, kolvo_shipments, kolvo_create }): number =>
+  moreMinusNum(kolvo_shipments - kolvo_create - collected);
 
 const openDeficitForObject = assembly => {
   state.selectedAss = null;
@@ -693,9 +686,9 @@ const openDeficitForObject = assembly => {
   state.keyDefKomplectObject = random(1, 999);
 };
 
-const getUserById = user_Id => {
+const getUserById = userId => {
   for (const user of state.getUsers) {
-    if (user.id == user_Id) return user.login;
+    if (user.id == userId) return user.login;
   }
   return '-';
 };

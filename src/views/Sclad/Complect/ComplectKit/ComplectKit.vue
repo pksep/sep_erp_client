@@ -128,15 +128,12 @@
               data-testid="ComplectKit-TableHeadRow-Kits"
               class="fixed_table_85-1"
             >
-              <th data-testid="ComplectKit-TableHeader-ToAssemble" rowspan="2">
-                Надо собрать
-              </th>
               <th data-testid="ComplectKit-TableHeader-Assembled" rowspan="2">
                 Собрано
               </th>
               <th
                 data-testid="ComplectKit-TableHeader-AssemblyInfo"
-                colspan="6"
+                colspan="5"
               >
                 Инфо о сборке набора
               </th>
@@ -187,9 +184,6 @@
               </th>
               <th data-testid="ComplectKit-MovementTable-InformationColumn">
                 Информация
-              </th>
-              <th data-testid="ComplectKit-MovementTable-ShippedByKitColumn">
-                Отгружено по набору
               </th>
             </tr>
             <tr data-testid="ComplectKit-TableHeadRow-Search">
@@ -302,14 +296,6 @@
               </td>
               <!-- Planned Shipment Date -->
               <td
-                data-testid="ComplectKit-TableCell-ToAssemble"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ needCollect(ass) }}
-              </td>
-              <!-- To Assemble -->
-              <td
                 data-testid="ComplectKit-TableCell-Assembled"
                 :rowspan="kitsLength(ass) + 1"
                 class="center"
@@ -354,13 +340,6 @@
                 />
               </td>
               <!-- Info -->
-              <td
-                data-testid="ComplectKit-TableCell-ShippedByKit"
-                class="center"
-              >
-                {{ kit.quantity_received }}
-              </td>
-              <!-- Shipped By Kit -->
               <td
                 data-testid="ComplectKit-TableCell-RemainingToAssemble"
                 class="center"
@@ -835,24 +814,16 @@ const selectObject = ass => {
   console.log(ass);
 };
 
-const needCollect = ({ collected, kolvo_shipments, kolvo_create }) => {
-  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(collected - kolvo_create);
-  return moreMinusNum(actualShipments - actualCollected);
-};
+const needCollect = ({ collected, kolvo_shipments, kolvo_create }): number =>
+  moreMinusNum(kolvo_shipments - kolvo_create - collected);
 
-const collectedInSclad = ({ collected, submitted }) => {
-  return moreMinusNum(collected - submitted);
-};
+const collectedInSclad = ({ collected, submitted }): number =>
+  moreMinusNum(collected - submitted);
 
-const leftSubmitted = ({ submitted, collected }) => {
-  const left_submited = moreMinusNum(collected - submitted);
-  return left_submited;
-};
+const leftSubmitted = ({ submitted, collected }): number =>
+  moreMinusNum(collected - submitted);
 
-const kitsLength = ass => {
-  return ass.assembly_kits?.length || 0;
-};
+const kitsLength = ass => ass.assembly_kits?.length || 0;
 
 const numShipmentsKit = ({ shipments }) => {
   if (!shipments?.length) return '-';
