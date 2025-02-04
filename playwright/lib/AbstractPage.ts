@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, APIRequestContext } from '@playwright/test';
 import logger from './logger';
 import { ENV, SELECTORS } from '../config'; // Assuming there's a config file for configuration
 
@@ -23,6 +23,32 @@ export abstract class AbstractPage {
      * @param url - URL для открытия.
      */
     abstract open(url: string): Promise<void>;
+
+    /**
+     * Authenticate the user by logging in.
+     * @param requestContext - Playwright APIRequestContext for making API requests.
+     * @param login - The login username.
+     * @param password - The login password.
+     */
+    async authenticate(requestContext: APIRequestContext, login: string, password: string): Promise<void> {
+        const result = await requestContext.post('/', {
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json'
+            },
+            data: { login, password }
+        });
+console.log(result);
+        const data = await result.json();
+
+        await this.page.goto('/');
+
+        await this.page.evaluate(data => {
+            localStorage.setItem('auth', JSON.stringify(data));
+        }, data);
+
+        await this.page.context().storageState({ path: 'e2e/temp/.auth-state.json' });
+    }
 
     /**
      * Simulate mouseover and read tooltip.
@@ -51,19 +77,19 @@ export abstract class AbstractPage {
                 logger.error(errorMessage);
                 return errorMessage;
             }
-    
+
             if (elementCount > 1) {
                 const errorMessage = `Navigation failed: Multiple elements with data-testid "${dataTestId}" found. Expected only one.`;
                 logger.error(errorMessage);
                 return errorMessage;
             }
-    
+
             await elementHandles[0].click();
             await this.page.waitForLoadState('load');
             const pageUrl = this.page.url();
             const pageTitle = await this.page.title();
             const pageBreadcrumb = await this.page.innerText('.breadcrumb');
-    
+
             logger.info(`Navigated to: ${pageUrl}`);
             logger.info(`Page Title: ${pageTitle}`);
             logger.info(`Breadcrumb: ${pageBreadcrumb}`);
@@ -74,13 +100,10 @@ export abstract class AbstractPage {
             return errorMessage;
         }
     }
-    
-    
-    
 
     /**
      * Verify that the current URL matches the expected URL.
-     * @param expectedURLKey - Ключ для получения ожидаемого URL из файла конфигурации.
+     * @param expectedPath - Ожидаемый путь URL.
      */
     async checkUrl(expectedPath: string): Promise<true | string> {
         try {
