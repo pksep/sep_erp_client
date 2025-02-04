@@ -1,19 +1,21 @@
 <template>
-  <table class="table-base-detal">
+  <table class="table-base-detal" data-testid="TableInventary-Table">
     <thead>
       <tr>
-        <th style="font-size: 12px">Кол-во: {{ state.getInventary.length }}</th>
+        <th style="font-size: 12px" data-testid="TableInventary-Header-Count">
+          Кол-во: {{ state.getInventary.length }}
+        </th>
       </tr>
     </thead>
     <tbody class="fixed_table_10">
       <tr>
-        <th>Инвентарь</th>
+        <th data-testid="TableInventary-Header-Inventory">Инвентарь</th>
       </tr>
       <tr>
-        <th>Наименование</th>
+        <th data-testid="TableInventary-Header-Name">Наименование</th>
       </tr>
       <tr>
-        <td colspan="1">
+        <td colspan="1" data-testid="TableInventary-Search">
           <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
         </td>
       </tr>
@@ -24,8 +26,9 @@
         :key="inv"
         class="td-row"
         @click="e => setObject(inv, (e.target as HTMLElement).parentElement)"
+        data-testid="TableInventary-Row"
       >
-        <td>{{ inv.name }}</td>
+        <td data-testid="TableInventary-Row-Name">{{ inv.name }}</td>
       </tr>
     </tbody>
   </table>

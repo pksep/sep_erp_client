@@ -1,22 +1,28 @@
 <template>
-  <table class="table-base-detal">
+  <table class="table-base-detal" data-testid="TableMaterial-Table">
     <thead>
       <tr>
-        <th colspan="2" style="font-size: 12px">
+        <th
+          colspan="2"
+          style="font-size: 12px"
+          data-testid="TableMaterial-Header-Count"
+        >
           Кол-во: {{ state.getAllMaterials.length }}
         </th>
       </tr>
     </thead>
     <tbody class="fixed_table_10">
       <tr>
-        <th colspan="2" scope="col">Деталь (Тип Д)</th>
+        <th colspan="2" scope="col" data-testid="TableMaterial-Header-Material">
+          Деталь (Тип Д)
+        </th>
       </tr>
       <tr>
-        <th>Тип</th>
-        <th>Наименование</th>
+        <th data-testid="TableMaterial-Header-Type">Тип</th>
+        <th data-testid="TableMaterial-Header-Name">Наименование</th>
       </tr>
       <tr>
-        <td colspan="2">
+        <td colspan="2" data-testid="TableMaterial-Search">
           <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
         </td>
       </tr>
@@ -27,18 +33,28 @@
         :key="mat"
         class="td-row"
         @click="e => setObject(mat, (e.target as HTMLElement).parentElement)"
+        data-testid="TableMaterial-Row"
       >
-        <td v-if="mat?.subtypeMaterial?.instance_type == 1">
+        <td
+          v-if="mat?.subtypeMaterial?.instance_type == 1"
+          data-testid="TableMaterial-Row-Type"
+        >
           Мат. для деталей
         </td>
-        <td v-else-if="mat?.subtypeMaterial?.instance_type == 2">
+        <td
+          v-else-if="mat?.subtypeMaterial?.instance_type == 2"
+          data-testid="TableMaterial-Row-Type"
+        >
           Покупные детали
         </td>
-        <td v-else-if="mat?.subtypeMaterial?.instance_type == 3">
+        <td
+          v-else-if="mat?.subtypeMaterial?.instance_type == 3"
+          data-testid="TableMaterial-Row-Type"
+        >
           Расходные материалы
         </td>
-        <td v-else>-</td>
-        <td>{{ mat.name }}</td>
+        <td v-else data-testid="TableMaterial-Row-Type">-</td>
+        <td data-testid="TableMaterial-Row-Name">{{ mat.name }}</td>
       </tr>
     </tbody>
   </table>

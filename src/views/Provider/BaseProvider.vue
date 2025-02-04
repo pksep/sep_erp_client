@@ -3,9 +3,12 @@
     <div class="flex-box-main">
       <div class="left-block-bprovider">
         <div>
-          <h3>База поставщиков</h3>
+          <h3 data-testid="BaseProvider-Title-BaseProviders">
+            База поставщиков
+          </h3>
           <div>
             <TableProvider
+              data-testid="BaseProvider-Table-MaterialProviders"
               :materialProviders="state.materialProviders"
               @unmount="setProvider"
               :attention="true"
@@ -14,55 +17,92 @@
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <button
+              data-testid="BaseProvider-Button-CreateProvider"
               class="btn-small btn-add"
               @click="$router.push({ path: '/baseprovider/addedit/add' })"
             >
               Создать
             </button>
-            <button class="btn-small" @click="editProvider">
+            <button
+              data-testid="BaseProvider-Button-EditProvider"
+              class="btn-small"
+              @click="editProvider"
+            >
               Редактировать
             </button>
-            <button class="btn-small" @click="banProvider">В архив</button>
+            <button
+              data-testid="BaseProvider-Button-BanProvider"
+              class="btn-small"
+              @click="banProvider"
+            >
+              В архив
+            </button>
           </div>
         </div>
 
         <div>
-          <h3>Фильтр по материалу</h3>
+          <h3 data-testid="BaseProvider-Title-MaterialFilter">
+            Фильтр по материалу
+          </h3>
           <div>
             <CustomTable
+              data-testid="BaseProvider-Table-MaterialFilter"
               ref="tableMaterialRef"
               :width="150"
               @unmount="unmount_table_material"
             />
           </div>
           <div class="btn-control">
-            <button class="btn-small" @click="clearFilterByNode">
+            <button
+              data-testid="BaseProvider-Button-ClearFilter"
+              class="btn-small"
+              @click="clearFilterByNode"
+            >
               Сбросить фильтр
             </button>
           </div>
         </div>
       </div>
       <div class="right-block-bprovider" v-if="state.provider">
-        <h3>Подробная информация о поставщике</h3>
+        <h3 data-testid="BaseProvider-Title-ProviderDetails">
+          Подробная информация о поставщике
+        </h3>
         <div class="block">
           <div class="first-block-description">
             <p>
               <span>Наименование: </span
-              ><input type="text" :value="state.obj.name" />
+              ><input
+                data-testid="BaseProvider-Input-ProviderName"
+                type="text"
+                :value="state.obj.name"
+              />
             </p>
             <p>
-              <span>ИНН: </span><input type="text" :value="state.obj.inn" />
+              <span>ИНН: </span
+              ><input
+                data-testid="BaseProvider-Input-ProviderINN"
+                type="text"
+                :value="state.obj.inn"
+              />
             </p>
             <p>
-              <span>КПП: </span><input type="text" :value="state.obj.cpp" />
+              <span>КПП: </span
+              ><input
+                data-testid="BaseProvider-Input-ProviderKPP"
+                type="text"
+                :value="state.obj.cpp"
+              />
             </p>
           </div>
           <div>
             <div class="block-d-r">
               <div>
                 <div>
-                  <h3>Реквизиты</h3>
-                  <table class="table_rek">
+                  <h3 data-testid="BaseProvider-Title-Requisites">Реквизиты</h3>
+                  <table
+                    data-testid="BaseProvider-Table-Requisites"
+                    class="table_rek"
+                  >
                     <tbody>
                       <tr
                         class="td-row"
@@ -76,8 +116,11 @@
                   </table>
                 </div>
                 <div>
-                  <h3>Контакты</h3>
-                  <table class="table_rek">
+                  <h3 data-testid="BaseProvider-Title-Contacts">Контакты</h3>
+                  <table
+                    data-testid="BaseProvider-Table-Contacts"
+                    class="table_rek"
+                  >
                     <tr
                       class="td-row"
                       v-for="cont in state.obj.contact"
@@ -89,19 +132,29 @@
                   </table>
                 </div>
                 <div>
-                  <h3>Описание / примечание</h3>
+                  <h3 data-testid="BaseProvider-Title-Description">
+                    Описание / примечание
+                  </h3>
                   <textarea
+                    data-testid="BaseProvider-Textarea-Description"
                     maxlength="250"
                     :value="state.obj.description"
                   ></textarea>
-                  <h3>История изменений</h3>
+                  <h3 data-testid="BaseProvider-Title-History">
+                    История изменений
+                  </h3>
                 </div>
               </div>
               <div>
                 <div>
                   <div>
-                    <h3>Документы</h3>
-                    <table style="width: 100%">
+                    <h3 data-testid="BaseProvider-Title-Documents">
+                      Документы
+                    </h3>
+                    <table
+                      data-testid="BaseProvider-Table-Documents"
+                      style="width: 100%"
+                    >
                       <thead>
                         <tr>
                           <th>Файл</th>
@@ -122,8 +175,11 @@
                 </div>
 
                 <div>
-                  <h3>Поставляемый материал</h3>
+                  <h3 data-testid="BaseProvider-Title-SuppliedMaterials">
+                    Поставляемый материал
+                  </h3>
                   <TableMaterialFilter
+                    data-testid="BaseProvider-Table-SuppliedMaterials"
                     :providerId="state.provider.id"
                     @unmount="unmount_table_material"
                     :width="120"
@@ -132,14 +188,16 @@
               </div>
             </div>
             <div>
-              <h3>Поставки поставщиков</h3>
+              <h3 data-testid="BaseProvider-Title-Deliveries">
+                Поставки поставщиков
+              </h3>
               <div
                 class="scroll-table"
                 v-if="
                   state.provider.deliveries && state.provider.deliveries.length
                 "
               >
-                <table>
+                <table data-testid="BaseProvider-Table-Deliveries">
                   <thead>
                     <tr>
                       <th>№ Заказа</th>
@@ -218,7 +276,10 @@
         </div>
         <div>
           <div class="btn-control block endgroup">
-            <button class="btn-black">
+            <button
+              data-testid="BaseProvider-Button-PrintProviderInfo"
+              class="btn-black"
+            >
               Печать подробной информации о поставщике
             </button>
           </div>
@@ -227,17 +288,19 @@
     </div>
     <router-view />
     <ModalOpenFile
+      data-testid="BaseProvider-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalAddOrder
+      data-testid="BaseProvider-Modal-AddOrder"
       :key="state.keyDelivModal"
       v-if="state.param_deliv"
       :only_view="true"
       :order_parametr="state.param_deliv"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="BaseProvider-Loader" v-if="state.loader" />
   </div>
 </template>
 

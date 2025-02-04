@@ -1,24 +1,52 @@
 <template>
-  <div v-if="state.operation_list.length">
-    <h3>Детали операций</h3>
+  <div
+    v-if="state.operation_list.length"
+    data-testid="OperationPathInfo-main-div"
+  >
+    <h3 data-testid="OperationPathInfo-h3-title">Детали операций</h3>
 
-    <MiniLoader v-if="state.loader" />
-    <table class="table-end" v-else>
-      <thead>
-        <tr class="fixed_table">
-          <th>№</th>
-          <th>Операции</th>
-          <th>Норма времени на 1 шт.,час</th>
-          <th>Норма времени, итого</th>
-          <th>Выполнено в н/ч</th>
-          <th>Статус</th>
-          <th>Сделано, шт.</th>
-          <th>Осталось сделать, шт.</th>
-          <th>Дата исполнения</th>
-          <th>Кол-во сделано, шт.</th>
-          <th>Исполнитель</th>
-          <th>Примечание</th>
-          <th>Обновить отметку</th>
+    <MiniLoader
+      v-if="state.loader"
+      data-testid="OperationPathInfo-mini-loader"
+    />
+    <table class="table-end" v-else data-testid="OperationPathInfo-table">
+      <thead data-testid="OperationPathInfo-thead">
+        <tr class="fixed_table" data-testid="OperationPathInfo-thead-tr">
+          <th data-testid="OperationPathInfo-thead-tr-th-nomer">№</th>
+          <th data-testid="OperationPathInfo-thead-tr-th-operatsii">
+            Операции
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-norma-vremeni-na-1-sh">
+            Норма времени на 1 шт.,час
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-norma-vremeni-itogo">
+            Норма времени, итого
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-vypolneno-v-n-ch">
+            Выполнено в н/ч
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-status">Статус</th>
+          <th data-testid="OperationPathInfo-thead-tr-th-sdelano-sh">
+            Сделано, шт.
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-ostalos-sdelat-sh">
+            Осталось сделать, шт.
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-data-ispolneniya">
+            Дата исполнения
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-kol-sdelano-sh">
+            Кол-во сделано, шт.
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-ispolnitel">
+            Исполнитель
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-primechanie">
+            Примечание
+          </th>
+          <th data-testid="OperationPathInfo-thead-tr-th-obnovit-otmetku">
+            Обновить отметку
+          </th>
         </tr>
       </thead>
 
@@ -28,19 +56,30 @@
         @click="
           e => setOperation(operation, (e.target as HTMLElement).parentElement)
         "
+        data-testid="OperationPathInfo-tbody-operation"
       >
-        <tr :class="operation?.ban ? 'del_background' : '' + 'td-row'">
-          <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
+        <tr
+          :class="operation?.ban ? 'del_background' : '' + 'td-row'"
+          data-testid="OperationPathInfo-tbody-tr-operation"
+        >
+          <td
+            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
+            data-testid="OperationPathInfo-tbody-tr-td-nomer"
+          >
             {{ inx + 1 }}
           </td>
           <!-- № -->
-          <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
+          <td
+            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
+            data-testid="OperationPathInfo-tbody-tr-td-operatsii"
+          >
             {{ operation.full_name }}
           </td>
           <!-- Операции -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-norma-vremeni-na-1-sh"
           >
             {{ worksHorsHandle(operation) }}
           </td>
@@ -48,6 +87,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-norma-vremeni-itogo"
           >
             {{ worksHorsHandle(operation, props.izdeles.shipments_kolvo) }}
           </td>
@@ -55,6 +95,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-vypolneno-v-n-ch"
           >
             {{ workingForMarksHandle(operation, operation.marks) }}
           </td>
@@ -63,6 +104,7 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             v-if="returnStatus(operation)"
             class="success_operation"
+            data-testid="OperationPathInfo-tbody-tr-td-status-gotovo"
           >
             Готово
           </td>
@@ -71,6 +113,7 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             v-else
             class="work_operation"
+            data-testid="OperationPathInfo-tbody-tr-td-status-v-process"
           >
             В процессе
           </td>
@@ -78,6 +121,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-sdelano-sh"
           >
             {{ returnKolvoCreateMark(operation, false) }}
           </td>
@@ -85,6 +129,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-ostalos-sdelat-sh"
           >
             {{ leftToDoByMarks(operation, props.izdeles) }}
           </td>
@@ -101,29 +146,46 @@
             }
           "
           :class="returnStatusMarks(mark) + ' td-row'"
+          data-testid="OperationPathInfo-tbody-tr-mark"
         >
-          <td class="center">
+          <td
+            class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-data-ispolneniya"
+          >
             {{ mark.date_build }}
           </td>
           <!-- Дата исполнения -->
-          <td class="center">
+          <td
+            class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-kol-sdelano-sh"
+          >
             {{ moreMinusNum(mark.kol - mark.quantity_shipped) }}
           </td>
           <!-- Кол-во сделано, шт. -->
-          <td class="center">
+          <td
+            class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-ispolnitel"
+          >
             {{ returnUser(mark.user_id) }}
           </td>
           <!-- Исполнитель -->
-          <td class="center">
+          <td
+            class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-primechanie"
+          >
             <img
               src="@/assets/img/link.jpg"
               @click.stop="openDescription(mark.description)"
               class="link_img"
               atl="Показать"
+              data-testid="OperationPathInfo-tbody-tr-td-primechanie-img"
             />
           </td>
           <!-- Примечание -->
-          <td class="center">
+          <td
+            class="center"
+            data-testid="OperationPathInfo-tbody-tr-td-obnovit-otmetku"
+          >
             <img
               src="@/assets/img/link.jpg"
               @click="
@@ -134,6 +196,7 @@
               "
               class="link_img"
               atl="Обновить"
+              data-testid="OperationPathInfo-tbody-tr-td-obnovit-otmetku-img"
             />
           </td>
           <!-- Обновить отметку -->
@@ -144,6 +207,7 @@
       v-if="state.show_des"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      data-testid="OperationPathInfo-modal-description"
     />
 
     <ModalMark
@@ -155,6 +219,7 @@
       "
       :markId="state.markId"
       @unmount="unmount_marks_update"
+      data-testid="OperationPathInfo-modal-mark-update"
     />
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
@@ -167,6 +232,7 @@
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
       @unmount="unmount_marks_create"
+      data-testid="OperationPathInfo-modal-mark-create"
     />
   </div>
 </template>

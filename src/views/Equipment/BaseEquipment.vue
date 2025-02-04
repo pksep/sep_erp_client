@@ -1,88 +1,146 @@
 <template>
-  <h3>База Оборудования</h3>
-  <div class="main_content">
-    <div class="body_table">
-      <TableEquipmentList />
+  <h3 data-testid="BaseEquipment-Title-BaseEquipment">База Оборудования</h3>
+  <div class="main_content" data-testid="BaseEquipment-Div-MainContent">
+    <div class="body_table" data-testid="BaseEquipment-Div-BodyTable">
+      <TableEquipmentList
+        data-testid="BaseEquipment-Component-TableEquipmentList"
+      />
       <div
         class="btn-control btn-control-eq-w"
         style="margin-top: 10px"
         v-if="state.hasAcess"
+        data-testid="BaseEquipment-Div-ButtonControls"
       >
         <button
           class="btn-small btn-add"
           @click="$router.push({ path: '/equipment/add' })"
+          data-testid="BaseEquipment-Button-Create"
         >
           Создать
         </button>
-        <button class="btn-small btn-add" @click="copyEquipment">
+        <button
+          class="btn-small btn-add"
+          @click="copyEquipment"
+          data-testid="BaseEquipment-Button-CreateCopy"
+        >
           Создать копированием
         </button>
-        <button class="btn-small" @click="edit">Редактировать</button>
+        <button
+          class="btn-small"
+          @click="edit"
+          data-testid="BaseEquipment-Button-Edit"
+        >
+          Редактировать
+        </button>
       </div>
-      <div class="btn-control btn-control-eq-w" v-if="state.hasAcess">
-        <button class="btn-small" @click="banned">В архив</button>
+      <div
+        class="btn-control btn-control-eq-w"
+        v-if="state.hasAcess"
+        data-testid="BaseEquipment-Div-ArchiveButton"
+      >
+        <button
+          class="btn-small"
+          @click="banned"
+          data-testid="BaseEquipment-Button-Archive"
+        >
+          В архив
+        </button>
       </div>
     </div>
 
-    <div class="right_info_block" v-if="state.equipment?.name">
-      <div class="block">
-        <h3>Краткая Информация об оборудовании</h3>
-        <p>
-          <span class="title_span">Наименование: </span
+    <div
+      class="right_info_block"
+      v-if="state.equipment?.name"
+      data-testid="BaseEquipment-Div-RightInfoBlock"
+    >
+      <div class="block" data-testid="BaseEquipment-Div-Block">
+        <h3 data-testid="BaseEquipment-Title-ShortInfo">
+          Краткая Информация об оборудовании
+        </h3>
+        <p data-testid="BaseEquipment-Paragraph-Name">
+          <span class="title_span" data-testid="BaseEquipment-Label-Name"
+            >Наименование: </span
           ><span npo-copy>{{ state.equipment?.name }}</span>
         </p>
         <MediaSlider
           v-if="state.equipment?.documents?.length"
           :data="state.equipment.documents"
           :key="state.equipment.documents"
+          data-testid="BaseEquipment-Component-MediaSlider"
         />
-        <div>
-          <span>Описание / Примечание</span>
+        <div data-testid="BaseEquipment-Div-Description">
+          <span data-testid="BaseEquipment-Label-Description"
+            >Описание / Примечание</span
+          >
           <textarea
             maxlength="250"
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
             :value="state.equipment?.description"
-          >
-          </textarea>
+            data-testid="BaseEquipment-Textarea-Description"
+          ></textarea>
         </div>
-        <div v-if="state.equipment?.documents?.length > 0">
-          <h3>Документы</h3>
-          <table style="width: 100%">
+        <div
+          v-if="state.equipment?.documents?.length > 0"
+          data-testid="BaseEquipment-Div-Documents"
+        >
+          <h3 data-testid="BaseEquipment-Title-Documents">Документы</h3>
+          <table
+            style="width: 100%"
+            data-testid="BaseEquipment-Table-Documents"
+          >
             <thead>
-              <tr>
+              <tr data-testid="BaseEquipment-Row-TableHeader">
                 <th>Файл</th>
               </tr>
             </thead>
             <tbody>
-              <tr></tr>
+              <tr data-testid="BaseEquipment-Row-Empty"></tr>
               <tr
                 class="td-row"
                 v-for="doc in state.equipment?.documents"
                 :key="doc"
                 @click="setDocs(doc)"
+                data-testid="BaseEquipment-Row-Document"
               >
-                <td>{{ doc.name }}</td>
+                <td data-testid="BaseEquipment-Cell-DocumentName">
+                  {{ doc.name }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <div class="btn-control">
-            <button class="btn-small" @click="openDock">Открыть</button>
+          <div
+            class="btn-control"
+            data-testid="BaseEquipment-Div-OpenDocumentsButton"
+          >
+            <button
+              class="btn-small"
+              @click="openDock"
+              data-testid="BaseEquipment-Button-OpenDocuments"
+            >
+              Открыть
+            </button>
           </div>
           <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
+            data-testid="BaseEquipment-Component-ModalOpenFile"
           />
         </div>
-        <h3 @click="providershow" style="cursor: pointer">
+        <h3
+          @click="providershow"
+          style="cursor: pointer"
+          data-testid="BaseEquipment-Title-Providers"
+        >
           Поставищики {{ state.equipment?.providers?.length }}
         </h3>
         <ModalProvider
           :allProvider="state.equipment?.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
+          data-testid="BaseEquipment-Component-ModalProvider"
         />
       </div>
     </div>

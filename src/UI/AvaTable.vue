@@ -1,11 +1,12 @@
 <template>
-  <div>
+  <div data-testid="AvaTable-Images-root">
     <img
       v-if="props.documentPath"
       width="100"
       height="100"
       :src="state.cdn + props.documentPath"
       alt=""
+      data-testid="AvaTable-Images-documents"
     />
     <img
       v-else
@@ -13,6 +14,7 @@
       height="100"
       src="@/assets/img/not_fount_img.jpg"
       alt=""
+      data-testid="AvaTable-Images-NotFound"
     />
   </div>
 </template>

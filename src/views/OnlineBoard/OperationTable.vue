@@ -1,28 +1,45 @@
 <template>
-  <div>
-    <table id="tablebody">
-      <thead class="fixed_table_10">
-        <tr>
-          <th>№</th>
-          <th>Изображение</th>
-          <th>Обозначение</th>
-          <th>Наименование</th>
-          <th v-if="props.workingType === 'ass'">Тип</th>
-          <th>Дата по срочности</th>
-          <th>Дата план. отгрузки</th>
-          <th>Заказано</th>
-          <th :colspan="getMaxLengthOperation">Операции</th>
-          <th>Время выполнения</th>
+  <div data-testid="OperationTable-root">
+    <table data-testid="OperationTable-table" id="tablebody">
+      <thead data-testid="OperationTable-thead" class="fixed_table_10">
+        <tr data-testid="OperationTable-theadRow">
+          <th data-testid="OperationTable-thNumber">№</th>
+          <th data-testid="OperationTable-thImage">Изображение</th>
+          <th data-testid="OperationTable-thDesignation">Обозначение</th>
+          <th data-testid="OperationTable-thName">Наименование</th>
+          <th
+            data-testid="OperationTable-thType"
+            v-if="props.workingType === 'ass'"
+          >
+            Тип
+          </th>
+          <th data-testid="OperationTable-thUrgencyDate">Дата по срочности</th>
+          <th data-testid="OperationTable-thPlanDate">Дата план. отгрузки</th>
+          <th data-testid="OperationTable-thOrdered">Заказано</th>
+          <th
+            data-testid="OperationTable-thOperations"
+            :colspan="getMaxLengthOperation"
+          >
+            Операции
+          </th>
+          <th data-testid="OperationTable-thExecutionTime">Время выполнения</th>
         </tr>
       </thead>
       <tbody
+        data-testid="OperationTable-tbody"
         v-for="(item, inx) of items"
         :key="inx"
         @click.once="e => selectItem(item, e.target)"
       >
-        <tr class="td-row" @dblclick="openModal(item)">
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">
+        <tr
+          data-testid="OperationTable-tbodyRow"
+          class="td-row"
+          @dblclick="openModal(item)"
+        >
+          <td data-testid="OperationTable-tdNumber" class="center">
+            {{ inx + 1 }}
+          </td>
+          <td data-testid="OperationTable-tdImage" class="center">
             <img
               v-if="item.entity?.ava_path"
               width="100"
@@ -38,15 +55,30 @@
               alt=""
             />
           </td>
-          <td class="center">{{ item.entity?.designation }}</td>
-          <td class="center">{{ item.entity?.name }}</td>
-          <td class="center" v-if="props.workingType === 'ass'">
+          <td data-testid="OperationTable-tdDesignation" class="center">
+            {{ item.entity?.designation }}
+          </td>
+          <td data-testid="OperationTable-tdName" class="center">
+            {{ item.entity?.name }}
+          </td>
+          <td
+            data-testid="OperationTable-tdType"
+            class="center"
+            v-if="props.workingType === 'ass'"
+          >
             <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
           </td>
-          <td class="center">{{ returnUrgencyDate(item.entity) }}</td>
-          <td class="center">{{ returnFirstDate(item.entity) }}</td>
-          <td class="center">{{ item.actualCount }}</td>
+          <td data-testid="OperationTable-tdUrgencyDate" class="center">
+            {{ returnUrgencyDate(item.entity) }}
+          </td>
+          <td data-testid="OperationTable-tdPlanDate" class="center">
+            {{ returnFirstDate(item.entity) }}
+          </td>
+          <td data-testid="OperationTable-tdOrdered" class="center">
+            {{ item.actualCount }}
+          </td>
           <td
+            data-testid="OperationTable-tdOperations"
             v-for="(operation, operInx) of drawOperations(item)"
             :key="`oper_${operInx}`"
             class="center"
@@ -74,22 +106,25 @@
               >
             </div>
           </td>
-          <td class="center">-</td>
+          <td data-testid="OperationTable-tdExecutionTime" class="center">-</td>
         </tr>
       </tbody>
     </table>
 
     <ModalCbed
+      data-testid="OperationTable-modalCbed"
       :id="state.selectCbed?.id"
       :key="state.cbedModalKey"
       v-if="state.selectCbed?.id"
     />
     <ModalProduct
+      data-testid="OperationTable-modalProduct"
       :id="state.selectProduct?.id"
       :key="state.productModalKey"
       v-if="state.selectProduct?.id"
     />
     <ModalDetal
+      data-testid="OperationTable-modalDetal"
       :id="state.selectDetal?.id"
       :key="state.detalModalKey"
       v-if="state.selectDetal?.id"

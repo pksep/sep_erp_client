@@ -9,7 +9,7 @@ import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   IDeepDeficitResponce,
   IzdType,
   moreMinusNum,
@@ -368,7 +368,7 @@ export const useAssembleStore = defineStore('assemble', {
 
       return result;
     },
-    async getKitsByParents(entityId: number, entityType: ActionObjectTypes) {
+    async getKitsByParents(entityId: number, entityType: ActionEntityTypes) {
       const result = await Reqi(
         `api/assemble/kits-by-parents/${entityId}/${entityType}`
       );

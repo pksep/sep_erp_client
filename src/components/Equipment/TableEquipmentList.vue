@@ -1,5 +1,5 @@
 <template>
-  <div class="main_content">
+  <div class="main_content" data-testid="Equipment-MainContent">
     <PaginationTable
       ref="typeEquipmentRef"
       :items="state.allEquipmentType"
@@ -12,6 +12,7 @@
       @paginationfunction="equipmentStore.fetchEquipmentTypePagination"
       @unmount_clear_items="clearEquipmentType"
       @clickItem="clickItem"
+      data-testid="Equipment-TypeEquipment-PaginationTable"
     />
     <PaginationTable
       ref="subtypeEquipmentRef"
@@ -24,8 +25,8 @@
       @paginationfunction="equipmentStore.fetchEquipmentSubypePagination"
       @unmount_clear_items="clearEquipmentSubtype"
       @clickItem="clickItem"
+      data-testid="Equipment-SubtypeEquipment-PaginationTable"
     />
-
     <PaginationTable
       :attention="true"
       ref="equipmentRef"
@@ -39,9 +40,9 @@
       @paginationfunction="equipmentStore.fetchEquipmentPagination"
       @unmount_clear_items="clearEquipment"
       @clickItem="clickItem"
+      data-testid="Equipment-Equipment-PaginationTable"
     />
-
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="Equipment-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,11 +1,17 @@
 <template>
-  <div id="cover" @mousemove="showhistory" @mouseleave="hidehistory">
-    <div class="tb">
+  <div
+    id="cover"
+    @mousemove="showhistory"
+    @mouseleave="hidehistory"
+    data-testid="Search-Cover-Root"
+  >
+    <div class="tb" data-testid="Search-Cover-Tb">
       <!-- finds -->
-      <div class="finds">
-        <div class="td">
+      <div class="finds" data-testid="Search-Cover-Finds">
+        <div class="td" data-testid="Search-Cover-DivTd">
           <input
             type="text"
+            data-testid="Search-Cover-Input"
             :placeholder="props.placeholder"
             required
             v-model="state.input"
@@ -13,15 +19,24 @@
             @keyup.enter="e => key((e.target as HTMLInputElement).value)"
           />
         </div>
-        <div class="icon" @click="key(state.input)">
+        <div
+          class="icon"
+          @click="key(state.input)"
+          data-testid="Search-Cover-Icon"
+        >
           <unicon name="search-alt" fill="gray" />
         </div>
       </div>
       <!-- END finds -->
-      <div class="search_history" v-if="state.show_history_bar">
+      <div
+        class="search_history"
+        v-if="state.show_history_bar"
+        data-testid="Search-Cover-History"
+      >
         <p
           v-for="item of state.getHistorySearch"
           :key="item"
+          data-testid="Search-Cover-HistoryParagraph"
           @click="showHistoryPanel(item)"
         >
           {{ item }}
@@ -30,6 +45,7 @@
       <div
         v-else-if="state.mousehover && state.getHistorySearch.length"
         class="show_history"
+        data-testid="Search-Cover-ShowHistoryParagraph"
         @click="showHistoryPanel()"
       >
         <p>Показать историю запросов</p>

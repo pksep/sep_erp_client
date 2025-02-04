@@ -1,9 +1,16 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
+  <div class="right-menu-modal" data-testid="ModalAddFile-right-menu-modal">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddFile-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddFile-destroyModalRight"
+    >
       <div :style="hiddens">
-        <h3>
+        <h3 data-testid="ModalAddFile-title">
           {{ props.type_open == 'create' ? 'Добавление' : 'Редактирование' }}
           файла
         </h3>
@@ -12,13 +19,28 @@
           <div class="block">
             <p>
               <span>Имя {{ state.is_link ? 'ссылки' : 'файла' }}</span>
-              <input type="text" v-model="state.name" />
-              <label for="link">Ссылка:</label>
-              <input type="checkbox" id="link" v-model="state.is_link" />
+              <input
+                type="text"
+                v-model="state.name"
+                data-testid="ModalAddFile-name-input"
+              />
+              <label for="link" data-testid="ModalAddFile-link-label"
+                >Ссылка:</label
+              >
+              <input
+                type="checkbox"
+                id="link"
+                v-model="state.is_link"
+                data-testid="ModalAddFile-link-checkbox"
+              />
             </p>
             <p v-if="state.is_link">
               <span>Ссылка</span>
-              <input type="text" v-model="state.link" />
+              <input
+                type="text"
+                v-model="state.link"
+                data-testid="ModalAddFile-link-input"
+              />
             </p>
           </div>
           <div style="height: 50px" v-if="!state.is_link">
@@ -26,6 +48,7 @@
               :typeGetFile="'getfile'"
               @unmount="file_unmount"
               :is_one="true"
+              data-testid="ModalAddFile-file-loader"
             />
           </div>
           <div
@@ -37,26 +60,38 @@
               flex-direction: column;
             "
           >
-            <h3>Прикрепленный файл:</h3>
-            <table style="width: 96%">
+            <h3 data-testid="ModalAddFile-attached-file-title">
+              Прикрепленный файл:
+            </h3>
+            <table
+              style="width: 96%"
+              data-testid="ModalAddFile-attached-file-table"
+            >
               <thead>
                 <tr>
                   <th>Наименование файла</th>
                 </tr>
               </thead>
               <tbody>
-                <tr @click="openDocuments" class="td-row">
-                  <td>{{ state.document.name }}</td>
+                <tr
+                  @click="openDocuments"
+                  class="td-row"
+                  data-testid="ModalAddFile-attached-file-row"
+                >
+                  <td data-testid="ModalAddFile-attached-file-name">
+                    {{ state.document.name }}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div style="margin-top: 50px">
-            <h3>Описание</h3>
+            <h3 data-testid="ModalAddFile-description-title">Описание</h3>
             <textarea
               maxlength="250"
               rows="6"
               v-model="state.description"
+              data-testid="ModalAddFile-description-textarea"
             ></textarea>
           </div>
         </div>
@@ -69,6 +104,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddFile-cancel-button"
             >
               Отменить
             </button>
@@ -76,10 +112,16 @@
               class="btn-status btn-black"
               @click="loadToServer"
               v-if="props.type_open == 'create'"
+              data-testid="ModalAddFile-save-button"
             >
               Сохранить
             </button>
-            <button class="btn-status btn-black" @click="editFileLink" v-else>
+            <button
+              class="btn-status btn-black"
+              @click="editFileLink"
+              v-else
+              data-testid="ModalAddFile-update-button"
+            >
               Обновить
             </button>
           </div>
@@ -90,6 +132,7 @@
       :parametrs="state.document"
       v-if="state.isShowFileModal"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="ModalAddFile-modal-open-file"
     />
   </div>
 </template>

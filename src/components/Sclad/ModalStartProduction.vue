@@ -1,49 +1,114 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
+  <div
+    class="right-menu-modal"
+    data-testid="ModalStartProduction-ModalContainer"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalStartProduction-ModalCloseLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalStartProduction-ModalContent"
+    >
       <div :style="hiddens">
-        <h3>Запустить в производство</h3>
-        <div class="block">
-          <p class="tooltip">
+        <h3 data-testid="ModalStartProduction-Title">
+          Запустить в производство
+        </h3>
+        <div class="block" data-testid="ModalStartProduction-OrderInfoBlock">
+          <p class="tooltip" data-testid="ModalStartProduction-OrderDate">
             <span
               >Дата заказа:
-              <span style="font-weight: bold">{{ state.date_order }}</span>
+              <span
+                style="font-weight: bold"
+                data-testid="ModalStartProduction-OrderDateValue"
+                >{{ state.date_order }}</span
+              >
             </span>
-            <span class="tooltiptext">{{ state.date_order }}</span>
+            <span
+              class="tooltiptext"
+              data-testid="ModalStartProduction-OrderDateTooltip"
+              >{{ state.date_order }}</span
+            >
           </p>
-          <p class="tooltip">
+          <p class="tooltip" data-testid="ModalStartProduction-OrderNumber">
             <span
               >№ Заказа:
-              <span style="font-weight: bold">{{ state.number_order }}</span>
+              <span
+                style="font-weight: bold"
+                data-testid="ModalStartProduction-OrderNumberValue"
+                >{{ state.number_order }}</span
+              >
             </span>
           </p>
         </div>
-        <div>
-          <h3>Примечание</h3>
-          <textarea maxlength="250" v-model="state.description"></textarea>
+        <div data-testid="ModalStartProduction-NoteSection">
+          <h3 data-testid="ModalStartProduction-NoteTitle">Примечание</h3>
+          <textarea
+            maxlength="250"
+            v-model="state.description"
+            data-testid="ModalStartProduction-NoteTextarea"
+          ></textarea>
         </div>
-        <div>
-          <h3>Комплектация</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Тип</th>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Кол-во по заказам покупателя</th>
-                <th>Рекомендация к заказу</th>
-                <th>Свое кол-во</th>
+        <div data-testid="ModalStartProduction-ComplectationSection">
+          <h3 data-testid="ModalStartProduction-ComplectationTitle">
+            Комплектация
+          </h3>
+          <table data-testid="ModalStartProduction-ComplectationTable">
+            <thead data-testid="ModalStartProduction-ComplectationTableHeader">
+              <tr
+                data-testid="ModalStartProduction-ComplectationTableHeaderRow"
+              >
+                <th
+                  data-testid="ModalStartProduction-ComplectationTableHeaderType"
+                >
+                  Тип
+                </th>
+                <th
+                  data-testid="ModalStartProduction-ComplectationTableHeaderDesignation"
+                >
+                  Обозначение
+                </th>
+                <th
+                  data-testid="ModalStartProduction-ComplectationTableHeaderName"
+                >
+                  Наименование
+                </th>
+                <th
+                  data-testid="ModalStartProduction-ComplectationTableHeaderOrderQuantity"
+                >
+                  Кол-во по заказам покупателя
+                </th>
+                <th
+                  data-testid="ModalStartProduction-ComplectationTableHeaderRecommendation"
+                >
+                  Рекомендация к заказу
+                </th>
+                <th
+                  data-testid="ModalStartProduction-ComplectationTableHeaderMyQuantity"
+                >
+                  Свое кол-во
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="(izd, idx) of state.komplect" :key="idx">
-                <td class="center" v-if="props.parametrs.type === IzdType.cbed">
+            <tbody data-testid="ModalStartProduction-ComplectationTableBody">
+              <tr
+                v-for="(izd, idx) of state.komplect"
+                :key="idx"
+                data-testid="ModalStartProduction-ComplectationTableRow"
+              >
+                <td
+                  class="center"
+                  v-if="props.parametrs.type === IzdType.cbed"
+                  data-testid="ModalStartProduction-ComplectationTableTypeCBED"
+                >
                   СБ
                 </td>
                 <td
                   class="center"
                   v-if="props.parametrs.type === IzdType.detal"
+                  data-testid="ModalStartProduction-ComplectationTableTypeDetal"
                 >
                   Д
                 </td>

@@ -1,51 +1,88 @@
 <template>
-  <div>
-    <h3>Производство</h3>
+  <div data-testid="Production-Container">
+    <h3 data-testid="Production-Title">Производство</h3>
     <div>
-      <div class="production__menu">
-        <div>
+      <div class="production__menu" data-testid="Production-Menu">
+        <div data-testid="Production-Menu-Operations">
           <div
             class="type-operation"
             v-if="state.hasRoleAcess('metalloworking', 'read')"
             @click="$router.push('/metalloworking')"
+            data-testid="Production-Menu-Operation-Metalloworking"
           >
-            <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
-            <span class="text-item">{{ $tt('production.metalworking') }}</span>
+            <img
+              src="@/assets/icons/Production.png"
+              alt=""
+              class="icon-li"
+              data-testid="Production-Menu-Operation-Metalloworking-Icon"
+            />
+            <span
+              class="text-item"
+              data-testid="Production-Menu-Operation-Metalloworking-Text"
+              >{{ $tt('production.metalworking') }}</span
+            >
           </div>
           <div
             class="type-operation"
             v-if="state.hasRoleAcess('assembly', 'read')"
             @click="$router.push('/assembly')"
+            data-testid="Production-Menu-Operation-Assembly"
           >
-            <img src="@/assets/icons/Аssembly.png" alt="" class="icon-li" />
-            <span class="text-item">{{ $tt('production.assembly') }}</span>
+            <img
+              src="@/assets/icons/Аssembly.png"
+              alt=""
+              class="icon-li"
+              data-testid="Production-Menu-Operation-Assembly-Icon"
+            />
+            <span
+              class="text-item"
+              data-testid="Production-Menu-Operation-Assembly-Text"
+              >{{ $tt('production.assembly') }}</span
+            >
           </div>
         </div>
-        <div>
-          <div class="type-operation" @click="$router.push('/production-task')">
+        <div data-testid="Production-Menu-Additional">
+          <div
+            class="type-operation"
+            @click="$router.push('/production-task')"
+            data-testid="Production-Menu-Operation-ProductionTask"
+          >
             Производственные задания
           </div>
-          <div class="type-operation" @click="$router.push('/online-board')">
+          <div
+            class="type-operation"
+            @click="$router.push('/online-board')"
+            data-testid="Production-Menu-Operation-OnlineBoard"
+          >
             Онлайн табло
           </div>
         </div>
       </div>
     </div>
 
-    <div class="table-block">
-      <div class="employment__table">
-        <span class="bold">Действующие производственные задания</span>
+    <div class="table-block" data-testid="Production-TableBlock">
+      <div class="employment__table" data-testid="Production-EmploymentTable">
+        <span class="bold" data-testid="Production-EmploymentTable-Title"
+          >Действующие производственные задания</span
+        >
         <EmploymentTable
           v-if="state.getAllTaskForAllUser.length"
           :items="state.getAllTaskForAllUser"
+          data-testid="Production-EmploymentTable-Component"
         />
       </div>
-      <div class="current-task__table">
-        <span class="bold">Действующие производственные задания</span>
+      <div
+        class="current-task__table"
+        data-testid="Production-CurrentTaskTable"
+      >
+        <span class="bold" data-testid="Production-CurrentTaskTable-Title"
+          >Действующие производственные задания</span
+        >
         <TaskTable
           :items="state.getProductionTask"
           @click="selectRows"
           :showStatus="false"
+          data-testid="Production-CurrentTaskTable-Component"
         />
       </div>
     </div>
@@ -84,7 +121,7 @@ onMounted(async () => {
 <style scoped>
 .production__menu,
 .employment__table {
-  width: 800px;
+  width: 58%;
 }
 
 .production__menu > div {
@@ -98,7 +135,7 @@ onMounted(async () => {
 }
 
 .current-task__table {
-  width: 500px;
+  width: 38%;
   margin-left: 10px;
 }
 

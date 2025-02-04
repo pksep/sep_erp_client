@@ -1,4 +1,4 @@
-import { moreMinusNum, ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { moreMinusNum, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {
@@ -7,15 +7,15 @@ const shipmentForIzd = state => {
     izd: any,
     type: ReturnCountIzdTypeType
   ): number => {
-    if (type === ActionObjectTypes.product) return item.kol || 0;
-    if (type == ActionObjectTypes.material) return item.shipments_material || 0;
+    if (type === ActionEntityTypes.product) return item.kol || 0;
+    if (type == ActionEntityTypes.material) return item.shipments_material || 0;
 
     try {
       let count = 0;
       const list = item.product.listCbed.map(cbed => {
         return {
           ...cbed,
-          type: ActionObjectTypes.cbed,
+          type: ActionEntityTypes.cbed,
           quantity: cbed.quantity * item.kol
         };
       });
@@ -23,7 +23,7 @@ const shipmentForIzd = state => {
       const listTwo = item.product.listDetal.map(detal => {
         return {
           ...detal,
-          type: ActionObjectTypes.detal,
+          type: ActionEntityTypes.detal,
           quantity: detal.quantity * item.kol
         };
       });

@@ -1,40 +1,65 @@
 <template>
   <div>
-    <h3>Задачи на отгрузку</h3>
+    <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
     <ShipmentsTableBlock
+      data-testid="IssueShipment-ShipmentsTableBlock-Main"
       :is-show-plus="false"
       :is-sclad="false"
       :is_print="state.is_print"
       :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
     />
-    <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
-        <div class="btn-sub-group" v-if="state.hasAcess">
+    <div
+      class="container__out-btn-control"
+      data-testid="IssueShipment-Button-Container"
+    >
+      <div
+        class="btn-control out-btn-control wh_70p"
+        data-testid="IssueShipment-Button-Control"
+      >
+        <div
+          class="btn-sub-group"
+          v-if="state.hasAcess"
+          data-testid="IssueShipment-Button-Sub"
+        >
           <button
+            data-testid="IssueShipment-Button-Archive"
             class="btn-small btn-del"
             @click="() => (state.promtKeys = random(1, 999))"
           >
             В Архив</button
-          ><button class="btn-small" @click="edit">Изменить</button>
+          ><button
+            data-testid="IssueShipment-Button-Edit"
+            class="btn-small"
+            @click="edit"
+          >
+            Изменить
+          </button>
           <button
+            data-testid="IssueShipment-Button-CreateOrder"
             class="btn-small btn-add"
             @click="router.push(`/addorder/false/false/${0}`)"
           >
             Создать заказ
           </button>
         </div>
-        <button class="btn-small" @click="printPage">Печать</button>
+        <button
+          data-testid="IssueShipment-Button-Print"
+          class="btn-small"
+          @click="printPage"
+        >
+          Печать
+        </button>
       </div>
     </div>
     <ModalPromptMini
+      :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="IssueShipment-Loader-Main" />
   </div>
 </template>
 <script setup lang="ts">

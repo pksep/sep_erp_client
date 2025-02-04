@@ -1,3 +1,5 @@
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
 export default {
   views: {
     settings: {
@@ -136,9 +138,34 @@ export default {
     'cubic meter': 'cubic meter'
   },
   entityNames: {
-    detal: 'Part',
-    material: 'Material',
-    product: 'Product',
-    cbed: 'Assembly unit'
+    [ActionEntityTypes.product]: 'Product',
+    [ActionEntityTypes.cbed]: 'Assembly Unit',
+    [ActionEntityTypes.rack]: 'Rack',
+    [ActionEntityTypes.tools]: 'Tools',
+    [ActionEntityTypes.shcomplit]: 'Finished Goods',
+    [ActionEntityTypes.detal]: 'Part',
+    [ActionEntityTypes.equipment]: 'Equipment',
+    [ActionEntityTypes.provider]: 'Provider',
+    [ActionEntityTypes.document]: 'Document',
+    [ActionEntityTypes.material]: 'Material',
+    [ActionEntityTypes.instrument]: 'Instrument',
+    [ActionEntityTypes.tech_process]: 'Tech Process',
+    [ActionEntityTypes.buyer]: 'Buyer',
+    [ActionEntityTypes.inventary]: 'Inventory',
+    [ActionEntityTypes.shipment]: 'Shipment',
+    [ActionEntityTypes.metaloworking]: 'Metalworking',
+    [ActionEntityTypes.ass]: 'Assembly',
+    [ActionEntityTypes.assembly_kit]: 'Assembly Kit',
+    [ActionEntityTypes.stock_order]: 'Stock Order',
+    [ActionEntityTypes.stock_order_item]: 'Stock Order Item',
+    [ActionEntityTypes.operation]: 'Operation',
+    [ActionEntityTypes.mark]: 'Mark',
+    [ActionEntityTypes.user]: 'User',
+    [ActionEntityTypes.role]: 'Role',
+    [ActionEntityTypes.issue]: 'Issue',
+    [ActionEntityTypes.movement_object]: 'Movement Object',
+    [ActionEntityTypes.waybill]: 'Waybill',
+    [ActionEntityTypes.deliveries]: 'Deliveries',
+    [ActionEntityTypes.production_task]: 'Production Task'
   }
 };

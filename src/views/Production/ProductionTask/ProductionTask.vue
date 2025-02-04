@@ -1,42 +1,46 @@
 <template>
-  <div>
-    <h3>Производственные задания</h3>
-    <div>
-      <div class="btn-control">
+  <div data-testid="ProductionTask-Container">
+    <h3 data-testid="ProductionTask-Title">Производственные задания</h3>
+    <div data-testid="ProductionTask-ButtonContainer">
+      <div class="btn-control" data-testid="ProductionTask-ButtonControl">
         <button
           @click="$router.push('create-production-task')"
           class="btn btn-add"
+          data-testid="ProductionTask-CreateButton"
         >
           Создание производственного задания
         </button>
       </div>
     </div>
 
-    <div class="table-container">
+    <div class="table-container" data-testid="ProductionTask-TableContainer">
       <TaskTable
         :items="state.getProductionTask"
         @unmount-click="selectRows"
         @unmount-dbclick="dbClickRows"
-        @changeStatus="changeStatus"
+        @change-status="changeStatus"
+        data-testid="ProductionTask-TaskTable"
       />
-      <div>
+      <div data-testid="ProductionTask-TaskByUsersTableContainer">
         <TaskByUsersTable
-          :productionTaskId="state.selectProductionTask?.id"
-          :userPositions="state.userPositions"
+          :production-task-id="state.selectProductionTaskId"
+          :user-positions="state.userPositions"
           :key="state.userPositionTableKey"
+          data-testid="ProductionTask-TaskByUsersTable"
         />
       </div>
       <ModalOneProductionTask
         :production-task-id="state.selectProductionTaskId"
-        v-if="state.selectProductionTaskId"
+        v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
         :key="state.modalProductionTaskKey"
+        data-testid="ProductionTask-ModalOneProductionTask"
       />
     </div>
-    <Loader v-if="state.loader" />
   </div>
+  <Loader v-if="state.loader" data-testid="ProductionTask-Loader" />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import { onMounted, reactive, computed } from 'vue';
@@ -52,20 +56,22 @@ const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   userPositions: [],
-  selectProductionTask: null,
+
   userPositionTableKey: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
   }),
+
   loader: true,
+
   selectProductionTaskId: null,
   modalProductionTaskKey: null
 });
 
-const selectRows = item => {
+const selectRows = (item: any): void => {
   const { production_operation_pos } = item;
   state.userPositions = [];
-  state.selectProductionTask = item;
+  state.selectProductionTaskId = item.id;
 
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
   for (const productionOperation of production_operation_pos) {
@@ -93,14 +99,16 @@ const selectRows = item => {
   }
 };
 
-const changeStatus = async item => {
+const changeStatus = async (item: any): Promise<void> => {
+  state.loader = true;
   await productionTaskStore.fetchUpdateStatusProductionTask({
     productionTaskId: item.id,
     status: item.status
   });
+  state.loader = false;
 };
 
-const dbClickRows = item => {
+const dbClickRows = (item: any): void => {
   const { id: _id } = item;
   if (!_id) return showMessage('', 'Произошла ошибка', 'w');
   state.selectProductionTaskId = _id;

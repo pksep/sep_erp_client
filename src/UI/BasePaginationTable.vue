@@ -3,6 +3,7 @@
     :style="{ width: props.width }"
     :class="`scroll-table ${props.type}`"
     ref="scrollRef"
+    data-testid="BasePaginationTable-ScrollTable-Container"
   >
     <QuickFilter
       @attention="
@@ -21,17 +22,32 @@
         }
       "
       :hide_filter_responsibil="props.isShowResponsibleFilter"
+      data-testid="BasePaginationTable-QuickFilter-Component"
     />
-    <MiniLoader v-if="state.loader" />
-    <table class="table-base-detal">
+    <MiniLoader
+      v-if="state.loader"
+      data-testid="BasePaginationTable-MiniLoader-Component"
+    />
+    <table data-testid="BasePaginationTable-Table-Component">
       <thead>
-        <tr>
-          <th style="font-size: 12px">Кол-во: {{ props.totalItemsCount }}</th>
-          <th style="font-size: 12px">
+        <tr data-testid="BasePaginationTable-TableHeader-Row">
+          <th
+            style="font-size: 12px"
+            data-testid="BasePaginationTable-TableHeader-TotalItemsCount"
+          >
+            Кол-во: {{ props.totalItemsCount }}
+          </th>
+          <th
+            style="font-size: 12px"
+            data-testid="BasePaginationTable-TableHeader-WithOperationsItemsCount"
+          >
             Без операций:
             {{ props.withOperationsItemsCount }}
           </th>
-          <th style="font-size: 12px">
+          <th
+            style="font-size: 12px"
+            data-testid="BasePaginationTable-TableHeader-SortOperations"
+          >
             <span
               class="hover tooltip"
               @click="
@@ -40,7 +56,9 @@
                 }
               "
               >Сортировать
-              <span class="tooltiptext"
+              <span
+                class="tooltiptext"
+                data-testid="BasePaginationTable-span-span"
                 >Показать
                 {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
               ></span
@@ -48,23 +66,27 @@
           </th>
         </tr>
       </thead>
-      <tbody class="fixed_table_10">
-        <slot name="header"></slot>
-        <tr>
-          <td colspan="3">
+      <tbody
+        class="fixed_table_10"
+        data-testid="BasePaginationTable-TableBody-Fixed"
+      >
+        <slot name="header" data-testid="BasePaginationTable-slot-slot"></slot>
+        <tr data-testid="BasePaginationTable-TableBody-SearchRow">
+          <td colspan="3" data-testid="BasePaginationTable-td-td">
             <Search
               :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
               @unmount="keySearch"
+              data-testid="BasePaginationTable-Search-Component"
             />
           </td>
         </tr>
       </tbody>
-      <tbody>
-        <slot name="table-body"> </slot>
-        <tr>
-          <td></td>
-          <td></td>
-          <td></td>
+      <tbody data-testid="BasePaginationTable-TableBody-Dynamic">
+        <slot name="table-body"></slot>
+        <tr data-testid="BasePaginationTable-TableBody-EmptyRowTr">
+          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
+          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
+          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
         </tr>
       </tbody>
     </table>

@@ -1,5 +1,5 @@
 <template>
-  <div class="body_container">
+  <div class="body_container" data-testid="TableOperation-bodyContainer">
     <div
       @scroll="callPagination"
       class="scroll-table"
@@ -7,11 +7,15 @@
         height: 100 + state.getAssembles.length * 100 + 'px',
         minHeight: 500 + 'px'
       }"
+      data-testid="TableOperation-ScrollContainer-ScrollTalbe"
     >
-      <table id="tablebody">
-        <tbody :class="state.css.tbody_header">
-          <tr>
-            <th id="th1">
+      <table id="tablebody" data-testid="TableOperation-ScrollTable-Table">
+        <tbody
+          :class="state.css.tbody_header"
+          data-testid="TableOperation-TableHeader"
+        >
+          <tr data-testid="TableOperation-TableHeaderRow">
+            <th id="th1" data-testid="TableOperation-Header-Number">
               №
               <input
                 type="checkbox"
@@ -19,9 +23,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th1')"
                 @change="thToggleShow('th1')"
+                data-testid="TableOperation-Header-Number-Checkbox"
               />
             </th>
-            <th id="th2">
+            <th id="th2" data-testid="TableOperation-Header-Image">
               Изображение
               <input
                 type="checkbox"
@@ -29,9 +34,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th2')"
                 @change="thToggleShow('th2')"
+                data-testid="TableOperation-Header-Image-Checkbox"
               />
             </th>
-            <th id="th3">
+            <th id="th3" data-testid="TableOperation-Header-Article">
               Артикул
               <input
                 type="checkbox"
@@ -39,9 +45,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th3')"
                 @change="thToggleShow('th3')"
+                data-testid="TableOperation-Header-Article-Checkbox"
               />
             </th>
-            <th id="th4">
+            <th id="th4" data-testid="TableOperation-Header-Name">
               Наименование
               <input
                 type="checkbox"
@@ -49,9 +56,14 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th4')"
                 @change="thToggleShow('th4')"
+                data-testid="TableOperation-Header-NameCheckbox"
               />
             </th>
-            <th id="th5" class="tooltip">
+            <th
+              id="th5"
+              class="tooltip"
+              data-testid="TableOperation-Header-Quantity"
+            >
               Кол-во, шт
               <input
                 type="checkbox"
@@ -59,12 +71,16 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th5')"
                 @change="thToggleShow('th5')"
+                data-testid="TableOperation-Header-QuantityCheckbox"
               />
-              <p class="tooltiptext">
+              <p
+                class="tooltiptext"
+                data-testid="TableOperation-Header-QuantityTooltip"
+              >
                 Нужно собрать | Собрано | Осталось | Передано | Осталось
               </p>
             </th>
-            <th id="th21">
+            <th id="th21" data-testid="TableOperation-Header-UrgencyDate">
               Дата по срочности
               <input
                 type="checkbox"
@@ -72,9 +88,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th21')"
                 @change="thToggleShow('th21')"
+                data-testid="TableOperation-Header-UrgencyDate-Checkbox"
               />
             </th>
-            <th id="th6">
+            <th id="th6" data-testid="TableOperation-Header-PlanDate">
               Дата план. отгрузки
               <input
                 type="checkbox"
@@ -82,9 +99,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th6')"
                 @change="thToggleShow('th6')"
+                data-testid="TableOperation-Header-PlanDate-Checkbox"
               />
             </th>
-            <th id="th7">
+            <th id="th7" data-testid="TableOperation-Header-Order">
               Заказ
               <input
                 type="checkbox"
@@ -92,9 +110,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th7')"
                 @change="thToggleShow('th7')"
+                data-testid="TableOperation-Header-Order-Checkbox"
               />
             </th>
-            <th id="th8">
+            <th id="th8" data-testid="TableOperation-Header-Operations">
               Операции
               <input
                 type="checkbox"
@@ -102,9 +121,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th8')"
                 @change="thToggleShow('th8')"
+                data-testid="TableOperation-Header-Operations-Checkbox"
               />
             </th>
-            <th id="th9">
+            <th id="th9" data-testid="TableOperation-Header-Status">
               Статус
               <input
                 type="checkbox"
@@ -112,9 +132,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th9')"
                 @change="thToggleShow('th9')"
+                data-testid="TableOperation-Header-Status-Checkbox"
               />
             </th>
-            <th id="th10">
+            <th id="th10" data-testid="TableOperation-Header-Done">
               Сделано, шт
               <input
                 type="checkbox"
@@ -122,9 +143,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th10')"
                 @change="thToggleShow('th10')"
+                data-testid="TableOperation-Header-Done-Checkbox"
               />
             </th>
-            <th id="th11">
+            <th id="th11" data-testid="TableOperation-Header-Left">
               Осталось, шт
               <input
                 type="checkbox"
@@ -132,6 +154,7 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th11')"
                 @change="thToggleShow('th11')"
+                data-testid="TableOperation-Header-Left-Checkbox"
               />
             </th>
 
@@ -140,9 +163,15 @@
               class="th_showZagParam"
               v-if="!state.showNormTime"
               @click="changeShowNormTyime"
+              data-testid="TableOperation-Header-NormTime-Show"
             >
               <p class="showZagParam tooltip">
-                <span class="tooltiptext">Показать Норма времени</span>
+                <span
+                  class="tooltiptext"
+                  data-testid="TableOperation-Header-NormTime-Show-Tooltip"
+                >
+                  Показать Норма времени
+                </span>
               </p>
 
               <input
@@ -151,6 +180,7 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th12')"
                 @change="thToggleShow('th12')"
+                data-testid="TableOperation-Header-NormTime-Show-Checkbox"
               />
             </th>
 
@@ -158,6 +188,7 @@
               id="th13"
               v-if="state.showNormTime"
               @click="changeShowNormTyime"
+              data-testid="TableOperation-Header-NormTime-Preparation"
             >
               Норма времени (подготовительное), шт
               <input
@@ -166,12 +197,14 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th13')"
                 @change="thToggleShow('th13')"
+                data-testid="TableOperation-Header-NormTime-Preparation-Checkbox"
               />
             </th>
             <th
               id="th14"
               v-if="state.showNormTime"
               @click="changeShowNormTyime"
+              data-testid="TableOperation-Header-NormTime-Assistance"
             >
               Норма времени (вспомогательное), шт
               <input
@@ -180,24 +213,26 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th14')"
                 @change="thToggleShow('th14')"
+                data-testid="TableOperation-Header-NormTime-Assistance-Checkbox"
               />
             </th>
             <th
               id="th15"
               v-if="state.showNormTime"
               @click="changeShowNormTyime"
+              data-testid="TableOperation-Header-NormTime-Main"
             >
               Норма времени (основное), шт
-
               <input
                 type="checkbox"
                 id="checbox_th"
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th15')"
                 @change="thToggleShow('th15')"
+                data-testid="TableOperation-Header-NormTime-Main-Checkbox"
               />
             </th>
-            <th id="th16">
+            <th id="th16" data-testid="TableOperation-Header-ExecutionDate">
               Дата исполнения
               <input
                 type="checkbox"
@@ -205,9 +240,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th16')"
                 @change="thToggleShow('th16')"
+                data-testid="TableOperation-Header-ExecutionDate-Checkbox"
               />
             </th>
-            <th id="th17">
+            <th id="th17" data-testid="TableOperation-Header-DoneCount">
               Кол-во сделано
               <input
                 type="checkbox"
@@ -215,9 +251,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th17')"
                 @change="thToggleShow('th17')"
+                data-testid="TableOperation-Header-DoneCount-Checkbox"
               />
             </th>
-            <th id="th18">
+            <th id="th18" data-testid="TableOperation-Header-Executor">
               Исполнитель
               <input
                 type="checkbox"
@@ -225,9 +262,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th18')"
                 @change="thToggleShow('th18')"
+                data-testid="TableOperation-Header-Executor-Checkbox"
               />
             </th>
-            <th id="th19">
+            <th id="th19" data-testid="TableOperation-Header-Note">
               Примечание
               <input
                 type="checkbox"
@@ -235,9 +273,10 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th19')"
                 @change="thToggleShow('th19')"
+                data-testid="TableOperation-Header-Note-Checkbox"
               />
             </th>
-            <th id="th20">
+            <th id="th20" data-testid="TableOperation-Header-Mark">
               Отметка
               <input
                 type="checkbox"
@@ -245,6 +284,7 @@
                 v-if="props.starting_print"
                 :checked="showOrHiddenTh('th20')"
                 @change="thToggleShow('th20')"
+                data-testid="TableOperation-Header-Mark-Checkbox"
               />
             </th>
           </tr>
@@ -253,22 +293,38 @@
               <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
                 @unmount="keySearch"
+                data-testid="TableOperation-Search"
               />
             </th>
-            <th colspan="20"></th>
+            <th colspan="20" data-testid="TableOperation-Th-Empty"></th>
           </tr>
         </tbody>
-        <tbody v-for="(ass, inx) of state.getAssembles" :key="ass">
+        <tbody
+          v-for="(ass, inx) of state.getAssembles"
+          :key="ass"
+          data-testid="TableOperation-Tbody-Assembly"
+        >
           <tr
             :class="
               ass.entity?.ban || ass?.ban === true ? 'delete_operation' : ''
             "
+            data-testid="TableOperation-Tr-ObjectAss"
             @click="setObject(ass)"
           >
-            <td :rowspan="tdRowspan(ass)" id="th1" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th1"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Index"
+            >
               {{ inx + 1 }}
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th2" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th2"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Images"
+            >
               <img
                 v-if="ass?.entity?.ava_path"
                 width="100"
@@ -284,7 +340,12 @@
                 alt=""
               />
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th3" npo-copy>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th3"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Designation"
+            >
               {{ ass.entity?.designation }}
             </td>
             <td
@@ -293,21 +354,42 @@
               npo-copy
               :rowspan="tdRowspan(ass)"
               @click="openObject(ass.entity, ass.type_izd)"
+              data-testid="TableOperation-ObjectAssembly-Name"
             >
               {{ ass.entity?.name }}
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th5" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th5"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-KolvoCreate"
+            >
               {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
             </td>
             <!-- Кол-во, шт -->
-            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th6"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-DateByUrgency"
+            >
               {{ returnDateByUrgency(ass) }}
             </td>
-            <td :rowspan="tdRowspan(ass)" id="th6" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th6"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Shipments"
+            >
               {{ returnDateShipments(ass) }}
             </td>
             <!-- Дата план. отгрузки -->
-            <td :rowspan="tdRowspan(ass)" id="th7" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th7"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-PlanShipment"
+            >
               <img
                 src="@/assets/img/link.jpg"
                 v-if="ass.entity"
@@ -316,14 +398,23 @@
                 atl="Показать"
               />
             </td>
+
             <!-- Заказ -->
-            <td :rowspan="tdRowspan(ass)" id="th8" class="center">
-              <p>{{ showOperationLength(ass) }}</p>
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th8"
+              class="center"
+              data-testid="TableOperation-ObjectAssembly-Order"
+            >
+              <p data-testid="TableOperation-OperationLength-Images">
+                {{ showOperationLength(ass) }}
+              </p>
               <img
                 src="@/assets/img/link.jpg"
                 @click="openOperationPath(ass)"
                 class="link_img"
-                atl="Показать"
+                alt="Показать"
+                data-testid="TableOperation-OperationLength-LinkImage"
               />
             </td>
             <!-- Операции -->
@@ -337,6 +428,7 @@
                 0
               "
               class="success_operation center"
+              data-testid="TableOperation-OperationStatus-SuccessOperation"
             >
               {{ returnStatus(ass) }}
             </td>
@@ -345,6 +437,7 @@
               id="th9"
               v-else-if="ass.current.createCount > 0"
               class="process_operation center"
+              data-testid="TableOperation-OperationStatus-ProcessOperation"
             >
               {{ returnStatus(ass) }}
             </td>
@@ -353,15 +446,26 @@
               id="th9"
               v-else
               class="work_operation center"
+              data-testid="TableOperation-OperationStatus-WorkOperation"
             >
               {{ returnStatus(ass) }}
             </td>
             <!-- Статус -->
-            <td :rowspan="tdRowspan(ass)" id="th10" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th10"
+              class="center"
+              data-testid="TableOperation-OperationStatus-CurrentCreateCount"
+            >
               {{ ass.current.createCount }}
             </td>
             <!-- Сделано шт. -->
-            <td :rowspan="tdRowspan(ass)" id="th11" class="center">
+            <td
+              :rowspan="tdRowspan(ass)"
+              id="th11"
+              class="center"
+              data-testid="TableOperation-OperationStatus-DoneCount"
+            >
               {{ leftToDoByMarks(ass.current, ass) }}
             </td>
             <!-- Осталось шт. -->
@@ -369,12 +473,14 @@
               :rowspan="tdRowspan(ass)"
               id="th12"
               v-if="!state.showNormTime"
+              data-testid="TableOperation-OperationStatus-RemainTimeHidden"
             ></td>
             <td
               :rowspan="tdRowspan(ass)"
               id="th13"
               class="center"
               v-if="state.showNormTime"
+              data-testid="TableOperation-OperationStatus-PreTime"
             >
               {{ ass.current?.preTime || 0 }}
             </td>
@@ -383,6 +489,7 @@
               id="th14"
               class="center"
               v-if="state.showNormTime"
+              data-testid="TableOperation-OperationStatus-HelperTime"
             >
               {{ ass.current?.helperTime || 0 }}
             </td>
@@ -391,6 +498,7 @@
               id="th15"
               class="center"
               v-if="state.showNormTime"
+              data-testid="TableOperation-OperationStatus-MainTime"
             >
               {{ ass.current?.mainTime || 0 }}
             </td>
@@ -400,6 +508,7 @@
               id="th16"
               class="center hover"
               @click="addMark(ass)"
+              data-testid="TableOperation-OperationStatus-AddMark"
             >
               <unicon name="pen" fill="black" width="20" />
             </td>
@@ -409,22 +518,49 @@
             :key="mark.id"
             :class="{ delete_operation: mark.brak }"
           >
-            <td class="center" id="th17">{{ mark.date_build }}</td>
+            <td
+              class="center"
+              id="th17"
+              data-testid="TableOperation-MarkExecutionDate-DateBuild"
+            >
+              {{ mark.date_build }}
+            </td>
             <!-- Дата исполнения -->
-            <td class="center" id="th18">{{ mark.kol }}</td>
+            <td
+              class="center"
+              id="th18"
+              data-testid="TableOperation-MarkExecutionDate-Kol"
+            >
+              {{ mark.kol }}
+            </td>
             <!-- Дата исполнения -->
-            <td class="center" id="th19">{{ getUserById(mark.user_id) }}</td>
+            <td
+              class="center"
+              id="th19"
+              data-testid="TableOperation-MarkExecutionDate-UserName"
+            >
+              {{ getUserById(mark.user_id) }}
+            </td>
             <!-- Дата исполнения -->
-            <td class="center" id="th20">
+            <td
+              class="center"
+              id="th20"
+              data-testid="TableOperation-MarkExecutionDate-LinkImage"
+            >
               <img
                 src="@/assets/img/link.jpg"
                 @click="openDescription(ass.description)"
                 class="link_img"
-                atl="Показать"
+                alt="Показать"
               />
             </td>
             <!-- Дата исполнения -->
-            <td id="th16" class="center hover" @click="updateMark(ass, mark)">
+            <td
+              id="th16"
+              class="center hover"
+              @click="updateMark(ass, mark)"
+              data-testid="TableOperation-MarkExecutionDate-UpdateMark"
+            >
               <unicon name="pen" fill="black" width="20" />
             </td>
           </tr>
@@ -436,11 +572,13 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="TableOperation-ModalOpenFile"
     />
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      data-testid="TableOperation-ModalDescription"
     />
 
     <ModalMark
@@ -450,6 +588,7 @@
       :max-by-complect="state.maxByComplect"
       :mark-id="state.selectMarkId"
       @unmount="unmountMarksUpdate"
+      data-testid="TableOperation-ModalMark-Update"
     />
 
     <ModalMark
@@ -461,6 +600,7 @@
       :max-by-complect="state.maxByComplect"
       :type-izd="ProductionOperationType.assembly"
       @unmount="unmountMarks"
+      data-testid="TableOperation-ModalMark-Create"
     />
 
     <ModalShipmentsToIzed
@@ -468,25 +608,29 @@
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
+      data-testid="TableOperation-ModalShipmentsToIzed"
     />
     <ModalProduct
       :id="state.parametrsObj"
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
+      data-testid="TableOperation-ModalProduct"
     />
     <ModalCbed
       :id="state.parametrsObj"
       :key="state.modalCbedKey"
       v-if="state.modalCbedKey"
+      data-testid="TableOperation-ModalCbed"
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
       :assemble-id="state.assembleProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
+      data-testid="TableOperation-ModalOperationPath"
     />
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
   </div>
 </template>
 

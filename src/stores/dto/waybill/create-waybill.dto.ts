@@ -1,4 +1,4 @@
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared/dist';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared/dist';
 
 export interface IProductList {
   art: string;
@@ -21,13 +21,13 @@ export enum WaybilTypeComingEnums {
 }
 
 export enum PositionItemType {
-  product = ActionObjectTypes.product,
-  cbed = ActionObjectTypes.cbed,
-  material = ActionObjectTypes.material,
-  instrument = ActionObjectTypes.instrument,
-  inventary = ActionObjectTypes.inventary,
-  equipment = ActionObjectTypes.equipment,
-  detal = ActionObjectTypes.detal
+  product = ActionEntityTypes.product,
+  cbed = ActionEntityTypes.cbed,
+  material = ActionEntityTypes.material,
+  instrument = ActionEntityTypes.instrument,
+  inventary = ActionEntityTypes.inventary,
+  equipment = ActionEntityTypes.equipment,
+  detal = ActionEntityTypes.detal
 }
 export interface IKitSelected {
   id: number;

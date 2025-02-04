@@ -1,14 +1,38 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div v-if="props.parametrs.equipment == 'TYPE'">
-          <h3>{{ state.titleapp }} типа оборудования</h3>
-          <div class="block">
-            <p class="p_modal_name">
-              <span>Наименование: </span>
-              <input type="text" v-model.trim="state.inputs" />
+  <div
+    class="right-menu-modal"
+    data-testid="ModalAddEditEquipment-right-menu-modal"
+  >
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddEditEquipment-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddEditEquipment-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalAddEditEquipment-hiddens">
+        <div
+          v-if="props.parametrs.equipment == 'TYPE'"
+          data-testid="ModalAddEditEquipment-ParametersEquipment"
+        >
+          <h3 data-testid="ModalAddEditEquipment-title-type">
+            {{ state.titleapp }} типа оборудования
+          </h3>
+          <div class="block" data-testid="ModalAddEditEquipment-Block">
+            <p
+              class="p_modal_name"
+              data-testid="ModalAddEditEquipment-ModalName"
+            >
+              <span data-testid="ModalAddEditEquipment-ModalName-Span"
+                >Наименование:
+              </span>
+              <input
+                type="text"
+                v-model.trim="state.inputs"
+                data-testid="ModalAddEditEquipment-ModalName-Input"
+              />
             </p>
           </div>
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
@@ -16,6 +40,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'create'"
               @click="create"
+              data-testid="ModalAddEditEquipment-button-create"
             >
               Сохранить
             </button>
@@ -23,6 +48,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'edit'"
               @click="update"
+              data-testid="ModalAddEditEquipment-button-update"
             >
               Сохранить
             </button>
@@ -33,21 +59,31 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddEditEquipment-button-cancel"
             >
               Отменить
             </button>
           </div>
         </div>
-        <p v-if="props.parametrs.parent">
+        <p
+          v-if="props.parametrs.parent"
+          data-testid="ModalAddEditEquipment-type-info"
+        >
           <span style="font-weight: bold">Тип: </span
           ><span>{{ props.parametrs.parent.name }}</span>
         </p>
         <div v-if="props.parametrs.equipment == 'PODTYPE'">
-          <h3>{{ state.titleapp }} подтипа оборудования</h3>
+          <h3 data-testid="ModalAddEditEquipment-title-subtype">
+            {{ state.titleapp }} подтипа оборудования
+          </h3>
           <div class="block">
             <p style="align-items: center">
               <span>Наименование: </span>
-              <input type="text" v-model.trim="state.inputs" />
+              <input
+                type="text"
+                v-model.trim="state.inputs"
+                data-testid="ModalAddEditEquipment-input-name-subtype"
+              />
             </p>
           </div>
           <div class="btn-control out-btn-control" v-if="state.hasAcess">
@@ -55,6 +91,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'create'"
               @click="create"
+              data-testid="ModalAddEditEquipment-button-createSubtype"
             >
               Сохранить
             </button>
@@ -62,6 +99,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'edit'"
               @click="update"
+              data-testid="ModalAddEditEquipment-button-UpdateSubtype"
             >
               Сохранить
             </button>
@@ -72,6 +110,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddEditEquipment-button-CancelSubtype"
             >
               Отменить
             </button>

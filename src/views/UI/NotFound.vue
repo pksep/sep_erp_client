@@ -1,6 +1,6 @@
 <template>
-  <div class="wrapper">
-    <div class="inner">
+  <div class="wrapper" data-testid="NotFound-wrapper">
+    <div class="inner" data-testid="NotFound-inner">
       <img
         style="
           display: block;
@@ -10,11 +10,12 @@
         "
         src="@/assets/img/404-bg.svg"
         alt="404 not found"
+        data-testid="NotFound-image"
       />
-      <div class="button-notfound">
-        <Button @click="goBack">
-          <Icon name="arrowLeft" />
-          <span>Вернуться</span>
+      <div class="button-notfound" data-testid="NotFound-button-notfound">
+        <Button @click="goBack" data-testid="NotFound-button">
+          <Icon name="arrowLeft" data-testid="NotFound-icon" />
+          <span data-testid="NotFound-span">Вернуться</span>
         </Button>
       </div>
     </div>

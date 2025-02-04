@@ -3,6 +3,7 @@
     <div
       ref="tableContainerRef"
       :class="`cont scroll-table scrolls-type-490 ${type}`"
+      data-testid="TableMaterial-tableContainer"
     >
       <QuickFilter
         v-if="attention"
@@ -10,9 +11,10 @@
         @date_first="unmount_filter_time"
         @my_object="emit('sortToMyObject')"
         :hide_filter_responsibil="hide_filter_responsibil"
+        data-testid="TableMaterial-QuickFilter"
       />
 
-      <table class="type-table">
+      <table class="type-table" data-testid="TableMaterial-typeTable">
         <tbody class="fixed_table_10">
           <tr>
             <th :class="width ? width : 'width-350'">
@@ -28,7 +30,10 @@
             </td>
           </tr>
         </tbody>
-        <MiniLoader v-if="state.loader" />
+        <MiniLoader
+          v-if="state.loader"
+          data-testid="TableMaterial-MiniLoader"
+        />
         <tbody v-else>
           <tr
             v-for="mat in items"
@@ -40,10 +45,16 @@
                 active(mat.id);
               }
             "
+            data-testid="TableMaterial-tr-material"
           >
-            <td>
+            <td data-testid="TableMaterial-td-materialName">
               {{ mat.name
-              }}<span class="exclamation_item" v-if="mat.attention">!</span>
+              }}<span
+                class="exclamation_item"
+                v-if="mat.attention"
+                data-testid="TableMaterial-span-attention"
+                >!</span
+              >
             </td>
           </tr>
           <tr>

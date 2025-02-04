@@ -1,5 +1,5 @@
 <template>
-  <div :style="{ width: '100%' }">
+  <div :style="{ width: '100%' }" data-testid="TableOperation-MainContainer">
     <div
       @scroll="callPagination"
       class="scroll-table"
@@ -7,9 +7,13 @@
         height: 100 + state.getMetaloworkings.length * 100 + 'px',
         minHeight: 500 + 'px'
       }"
+      data-testid="TableOperation-scroll-table"
     >
-      <table id="tablebody">
-        <tbody :class="state.css.tbody_header">
+      <table id="tablebody" data-testid="TableOperation-tablebody">
+        <tbody
+          :class="state.css.tbody_header"
+          data-testid="TableOperation-tbody-header"
+        >
           <tr>
             <th id="th1">
               №
@@ -515,9 +519,9 @@
       v-if="state.metalId"
       :id="state.metalId"
       :operation-id="state.operationId"
-      :tOperationId="state.metalTOperationId"
+      :t-operation-id="state.metalTOperationId"
       :key="state.markKey"
-      :typeIzd="ProductionOperationType.metalworking"
+      :type-izd="ProductionOperationType.metalworking"
       @unmount="unmountMarks"
     />
     <ModalShipmentsToIzed
