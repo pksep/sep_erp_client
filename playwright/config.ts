@@ -17,7 +17,7 @@ export const ENV = {
     HEADLESS: process.env.HEADLESS === 'true',
     TIMEOUT: process.env.TIMEOUT ? parseInt(process.env.TIMEOUT) : 5000,
     DEBUG: true,
-    TEST_SUITE: 'regression'
+    TEST_SUITE: 'pageCreatePart'
 };
 
 export const SELECTORS = {
@@ -34,7 +34,7 @@ export const SELECTORS = {
             URL: 'product',
             TEXT_RUS: 'продукция НПО Автомотив',
             TEXT_ENG: 'Product',
-            DATA_TESTID: 'menu-product',
+            DATA_TESTID: 'create-dataid',//changed for testing
             BREADCRUMB_SELECTOR: '.breadcrumb'
         },
         RESULTS: {

@@ -1,17 +1,19 @@
 import { Page } from '@playwright/test';
-import { PageObject } from '../lib/Page'; // Import PageObject class
+import { AbstractPage } from '../lib/AbstractPage';
+import logger from '../lib/logger';
+import { createTC001 } from '../testcases/TC001.spec'; 
 
-export class CreatePartsPage extends PageObject { // Extend PageObject instead of AbstractPage
+export class CreatePartsPage extends AbstractPage {
     constructor(page: Page) {
         super(page);
+        this.page = page;
+    }
+
+    async navigateToPage(): Promise<void> {
+        await createTC001(this.page, 'create-dataid');
     }
 
     async verifyDetailPage(): Promise<void> {
-        await this.checkUrl('PARTS'); // Adjust the selector key if needed
-        await this.checkTitle('Создать деталь');
-        await this.checkBreadCrumb('Home > Add Detail'); // Adjust this if the actual breadcrumb trail is different
-        await this.checkLanguage('EN'); // Adjust the expected language code if needed
+        // Placeholder for future test case calls
     }
-
-    // Add other methods and locators specific to the Detail Page here
 }

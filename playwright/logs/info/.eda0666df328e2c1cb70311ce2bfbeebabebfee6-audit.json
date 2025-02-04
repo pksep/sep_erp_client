@@ -6,9 +6,9 @@
     "auditLog": "D:\\Work\\sep_erp_client\\playwright\\logs\\info\\.eda0666df328e2c1cb70311ce2bfbeebabebfee6-audit.json",
     "files": [
         {
-            "date": 1738316122143,
-            "name": "D:\\Work\\sep_erp_client\\playwright\\logs\\info\\info-2025-01-31.log",
-            "hash": "3ab6c5a7aba9951e1906e67c722f993cec78a4f43dd8a41da9c721204362d654"
+            "date": 1738639837411,
+            "name": "D:\\Work\\sep_erp_client\\playwright\\logs\\info\\info-2025-02-04.log",
+            "hash": "a2c701bb1485024919291e4319b2d6931c13b67e00ff6a23b48ac7f81ede25cf"
         }
     ],
     "hashType": "sha256"

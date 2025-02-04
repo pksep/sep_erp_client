@@ -1,0 +1,231 @@
+2025-02-04 09:30:37 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:30:37 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:32:53 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:32:53 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:34:12 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:34:12 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:34:28 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:34:28 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:34:50 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:34:50 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:39:11 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:39:11 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:39:47 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:39:47 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:42:11 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:42:11 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:42:44 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:42:44 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:42:45 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:42:45 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:42:45 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 09:42:46 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:42:46 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:42:46 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 09:42:47 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 09:42:47 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 09:42:48 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:13:13 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:13:13 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:34 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:34 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:35 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:35 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:35 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:36 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:36 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:36 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:37 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:37 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:37 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:38 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:38 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:38 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:39 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:39 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:39 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:40 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:14:40 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:14:40 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:19:34 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:19:34 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:20:21 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:20:21 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:00 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:00 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:01 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:01 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:01 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:02 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:02 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:02 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:03 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:03 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:03 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:04 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:04 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:04 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:05 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:05 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:05 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:06 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:06 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:06 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:07 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:07 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:08 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:08 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:36:09 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:36:09 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:25 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:25 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:26 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:26 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:26 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:27 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:27 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:27 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:28 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:28 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:29 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:29 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:29 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:30 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:31 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:31 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:31 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:32 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:32 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:32 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:33 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:33 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:34 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:34 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:38:35 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:38:35 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:02 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:02 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:31 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:31 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:32 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:32 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:32 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:33 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:33 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:33 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:34 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:34 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:34 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:35 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:35 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:35 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:36 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:36 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:36 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:37 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:37 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:37 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:38 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:38 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:39 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:39 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:39:40 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:39:40 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:16 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:16 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:17 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:17 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:17 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:18 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:18 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:18 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:19 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:19 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:19 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:20 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:20 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:20 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:21 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:21 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:21 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:22 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:22 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:22 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:23 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:23 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:24 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:24 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:41:26 [INFO]: This is an info log message from main.spec.ts.
+2025-02-04 10:41:26 [INFO]: Starting tests from testEntryPoint.
+2025-02-04 10:42:16 [INFO]: Testing Finished
+2025-02-04 10:42:17 [INFO]: Testing Finished
+2025-02-04 10:42:17 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:18 [INFO]: Testing Finished
+2025-02-04 10:42:18 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:19 [INFO]: Testing Finished
+2025-02-04 10:42:19 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:20 [INFO]: Testing Finished
+2025-02-04 10:42:20 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:21 [INFO]: Testing Finished
+2025-02-04 10:42:21 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:22 [INFO]: Testing Finished
+2025-02-04 10:42:22 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:23 [INFO]: Testing Finished
+2025-02-04 10:42:24 [INFO]: Testing Finished
+2025-02-04 10:42:25 [INFO]: Testing Finished
+2025-02-04 10:42:53 [INFO]: Testing Finished
+2025-02-04 10:42:54 [INFO]: Testing Finished
+2025-02-04 10:42:54 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:55 [INFO]: Testing Finished
+2025-02-04 10:42:55 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:56 [INFO]: Testing Finished
+2025-02-04 10:42:56 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:57 [INFO]: Testing Finished
+2025-02-04 10:42:57 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:58 [INFO]: Testing Finished
+2025-02-04 10:42:58 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:59 [INFO]: Testing Finished
+2025-02-04 10:42:59 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:43:00 [INFO]: Testing Finished
+2025-02-04 10:43:01 [INFO]: Testing Finished
+2025-02-04 10:43:02 [INFO]: Testing Finished
+2025-02-04 10:44:28 [INFO]: Testing Starting
+2025-02-04 10:44:29 [INFO]: Testing Starting
+2025-02-04 10:44:30 [INFO]: Testing Starting
+2025-02-04 10:44:31 [INFO]: Testing Starting
+2025-02-04 10:45:10 [INFO]: Testing Starting
+2025-02-04 10:45:11 [INFO]: Testing Starting
+2025-02-04 10:45:12 [INFO]: Testing Starting
+2025-02-04 10:45:13 [INFO]: Testing Starting
+2025-02-04 10:47:44 [INFO]: Testing Starting
+2025-02-04 10:47:45 [INFO]: Testing Starting
+2025-02-04 10:47:46 [INFO]: Testing Starting
+2025-02-04 10:47:47 [INFO]: Testing Starting
+2025-02-04 10:50:02 [INFO]: Testing Starting
+2025-02-04 10:50:03 [INFO]: Testing Starting
+2025-02-04 10:50:04 [INFO]: Testing Starting
+2025-02-04 10:50:05 [INFO]: Testing Starting
+2025-02-04 11:07:19 [INFO]: Testing Starting
+2025-02-04 11:07:20 [INFO]: Testing Starting
+2025-02-04 11:07:21 [INFO]: Testing Starting
+2025-02-04 11:07:22 [INFO]: Testing Starting
+2025-02-04 11:16:47 [INFO]: Testing Starting
+2025-02-04 11:16:48 [INFO]: Testing Starting
+2025-02-04 11:16:48 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: create-dataid
+2025-02-04 11:16:49 [INFO]: Testing Starting
+2025-02-04 11:16:49 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: create-dataid
+2025-02-04 11:16:50 [INFO]: Testing Starting
+2025-02-04 11:16:50 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: create-dataid
+2025-02-04 11:18:54 [INFO]: Testing Starting
+2025-02-04 11:18:55 [INFO]: Testing Starting
+2025-02-04 11:18:55 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:18:56 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:56 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:56 [INFO]: Testing Starting
+2025-02-04 11:18:57 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:18:57 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:57 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:58 [INFO]: Testing Starting
+2025-02-04 11:18:58 [INFO]: Test Case: TC001 - Starting test for data-testid: create-dataid
+2025-02-04 11:18:58 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:58 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.

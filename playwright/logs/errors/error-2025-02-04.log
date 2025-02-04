@@ -1,0 +1,54 @@
+2025-02-04 09:42:45 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 09:42:46 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 09:42:48 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:35 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:36 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:37 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:38 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:39 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:14:40 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:01 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:02 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:03 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:04 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:05 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:36:06 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:26 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:27 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:29 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:30 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:31 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:38:32 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:32 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:33 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:34 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:35 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:36 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:39:37 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:17 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:18 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:19 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:20 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:21 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:41:22 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:17 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:18 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:19 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:20 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:21 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:22 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:54 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:55 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:56 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:57 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:58 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 10:42:59 [ERROR]: Test Case: TC002 - Configuration not found for data-testid: product-data-testid
+2025-02-04 11:16:48 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: create-dataid
+2025-02-04 11:16:49 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: create-dataid
+2025-02-04 11:16:50 [ERROR]: Test Case: TC001 - Configuration not found for data-testid: create-dataid
+2025-02-04 11:18:56 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:56 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:57 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:57 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:58 [ERROR]: Navigation failed: Element with data-testid "create-dataid" not found.
+2025-02-04 11:18:58 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: create-dataid with message: Navigation failed: Element with data-testid "create-dataid" not found.

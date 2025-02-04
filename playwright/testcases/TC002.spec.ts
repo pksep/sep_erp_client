@@ -3,8 +3,8 @@ import { SELECTORS } from '../config';
 import { AbstractPage } from '../lib/AbstractPage';
 import logger from '../lib/logger'; // Added logger import
 
-function createTC003(dataTestId: string) {
-    test(`TC003 - Verify Page URL for data-testid: ${dataTestId}`, async ({ page }) => {
+export function createTC002(dataTestId: string) {
+    test(`TC002 - Verify Page URL for data-testid: ${dataTestId}`, async ({ page }) => {
         const testCaseId = 'TC002';
 
         // Check if the data-testid is in the SELECTORS list
@@ -43,4 +43,4 @@ function createTC003(dataTestId: string) {
 }
 
 // Example usage:
-//createTC003('product-data-testid'); // Replace 'product-data-testid' with the actual data-testid
+//createTC002('product-data-testid'); // Replace 'product-data-testid' with the actual data-testid

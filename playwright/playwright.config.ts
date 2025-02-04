@@ -1,5 +1,6 @@
 import { defineConfig } from '@playwright/test';
 import { ENV } from './config'; // Import environment configuration
+import path from 'path';
 
 export default defineConfig({
     testDir: 'D:/Work/sep_erp_client/playwright', // Directory where your test files are located
@@ -14,7 +15,8 @@ export default defineConfig({
     projects: [
         {
             name: ENV.TEST_SUITE,
-            testMatch: '**/testEntryPoint.ts', // Match the dynamically generated test entry point
+            testMatch: '**/main.spec.ts', // Match the dynamically generated test entry point
         }
     ],
+    globalSetup: path.resolve(__dirname, 'setupTests.ts'), // Run setupTests.ts before tests
 });

@@ -2,4 +2,6 @@
  * @file testEntryPoint.ts
  * @purpose Dynamically generated entry point to run tests based on suite configuration.
  */
-import '././testcases/TC002.spec.ts';
+console.log('Starting testEntryPoint.ts');
+import './testcases/P001.spec.ts';
+console.log('Loaded all test files in testEntryPoint.ts');

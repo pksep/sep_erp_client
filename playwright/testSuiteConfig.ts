@@ -4,14 +4,17 @@
 
 export const testSuites: TestSuites = {
     regression: [
+        './testcases/TC001.spec.ts',
         './testcases/TC002.spec.ts',
-        // Add more test files as needed
     ],
     suite1: [
         './testcases/TC001.spec.ts',
     ],
     suite2: [
         './testcases/TC002.spec.ts',
+    ],
+    pageCreatePart: [
+        './testcases/P001.spec.ts',
     ],
     // Add other suites as needed
 };
