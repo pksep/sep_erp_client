@@ -19,7 +19,6 @@ import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';
 
 const authStore = useAuthStore();
-const route = useRoute();
 const router = useRouter();
 const materialStore = useMaterialStore();
 
@@ -34,7 +33,7 @@ const state = reactive({
   loader: false,
   obj: {
     name: '',
-    deliveryTime: '',
+    deliveryTime: 0,
     mountUsed: '',
     min_remaining: '',
     description: '',
@@ -92,56 +91,7 @@ const state = reactive({
         min_remaining: 0
       }
     ],
-    characteristics: {
-      density: {
-        used: false,
-        edizmId: 9,
-        znach: 0,
-        shortName: 'kg/m3'
-      },
-      length: {
-        used: false,
-        edizmId: 6,
-        znach: 0,
-        shortName: 'mm'
-      },
-      width: {
-        used: false,
-        edizmId: 6,
-        znach: 0,
-        shortName: 'mm'
-      },
-      height: {
-        used: false,
-        edizmId: 6,
-        znach: 0,
-        shortName: 'mm'
-      },
-      wallThickness: {
-        used: false,
-        edizmId: 6,
-        znach: 0,
-        shortName: 'mm'
-      },
-      outsideDiameter: {
-        used: false,
-        edizmId: 6,
-        znach: 0,
-        shortName: 'mm'
-      },
-      thickness: {
-        used: false,
-        edizmId: 6,
-        znach: 0,
-        shortName: 'mm'
-      },
-      areaCrossSectional: {
-        used: false,
-        edizmId: 8,
-        znach: 0,
-        shortName: 'm2'
-      }
-    }
+    characteristics: null
   },
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')

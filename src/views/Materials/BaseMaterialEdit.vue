@@ -37,7 +37,7 @@ const state = reactive({
   loader: false,
   obj: {
     name: '',
-    deliveryTime: '',
+    deliveryTime: 0,
     mountUsed: '',
     min_remaining: '',
     description: '',
@@ -48,7 +48,8 @@ const state = reactive({
     rootParentId: 0,
     parentId: 0,
     providers: [],
-    unitsMeasurement: []
+    unitsMeasurement: [],
+    characteristics: null
   },
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
@@ -101,8 +102,10 @@ const checkedUpdate = async () => {
   state.obj.description = state.getOneMaterial.description;
   state.obj.parentId = state.getOneMaterial.subtypeMaterial.id;
   state.obj.rootParentId = state.getOneMaterial.typeMaterial.id;
+  state.obj.deliveryTime = state.getOneMaterial.deliveryTime;
   state.obj.attention = state.getOneMaterial.attention;
   state.obj.unitsMeasurement = state.getOneMaterial.units_measurement;
+  state.obj.characteristics = state.getOneMaterial.characteristics;
 
   state.obj.documents = includes.documents;
   state.obj.providers = includes.providers;

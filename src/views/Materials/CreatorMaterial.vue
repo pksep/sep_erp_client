@@ -44,7 +44,7 @@
               @change="clickMaterialType"
               :default-selected="
                 !state.editedParent && props.action !== ActionsEnum.create
-                  ? state.getOneMaterial.typeMaterial
+                  ? state.getOneMaterial?.typeMaterial
                   : null
               "
             />
@@ -56,7 +56,7 @@
               @change="clickMaterialSubtype"
               :default-selected="
                 !state.editedParent && props.action !== ActionsEnum.create
-                  ? state.getOneMaterial.subtypeMaterial
+                  ? state.getOneMaterial?.subtypeMaterial
                   : null
               "
             />
@@ -65,6 +65,10 @@
         <section class="editor__additional">
           <div class="editor__characteristic">
             <h3 class="editor__headings">Характеристики</h3>
+            <CharacteristicsMaterial
+              v-model="state.obj.characteristics"
+              :type-characteristics="state.typeCharacteristics"
+            />
           </div>
 
           <div class="editor__parameters">
@@ -102,6 +106,34 @@
                   size="big"
               /></label>
             </div>
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="220">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="118">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="180">
+                    Значение
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="table-yui-kit__tbody">
+                <tr class="table-yui-kit__tr">
+                  <td class="table-yui-kit__td">Срок поставки</td>
+                  <td class="table-yui-kit__td">дн (дни)</td>
+                  <td class="table-yui-kit__td">
+                    <YInputNumber
+                      size="small"
+                      v-model="state.obj.deliveryTime"
+                      min="0"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="editor__providers">
@@ -240,6 +272,7 @@ import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew
 import { useMaterialStore } from '@/stores/material';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
+import CharacteristicsMaterial from '@/views/Materials/CharacteristicsMaterial.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -250,6 +283,7 @@ const materialStore = useMaterialStore();
 const state = reactive({
   formData: null,
   obj: null,
+  typeCharacteristics: null,
   hashObjet: {},
   idWithThisName: -1,
   getLinkId: computed(() => materialStore.getLinkId),
@@ -298,14 +332,19 @@ const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
 const clickMaterialType = (type: ModelTypeMaterial) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
+
   state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
   state.obj.parentId = 0;
+
+  state.typeCharacteristics = type.characteristics;
 
   state.obj.name = type.name;
 };
 const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
 ) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
 
@@ -362,7 +401,10 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.obj.attention);
   state.formData.append('subtypeMaterialId', state.obj.parentId);
   state.formData.append('rootParentId', state.obj.rootParentId);
-  state.formData.append('characteristics', JSON.stringify({}));
+  state.formData.append(
+    'characteristics',
+    JSON.stringify(state.obj.characteristics)
+  );
   state.formData.append(
     'units_measurement',
     JSON.stringify(state.obj.unitsMeasurement)
