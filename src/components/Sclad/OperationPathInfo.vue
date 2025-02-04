@@ -214,9 +214,7 @@
       v-if="state.mark_key && state.markId && state.isUpdate"
       :key="state.mark_key"
       :update="true"
-      :max-by-complect="
-        state.complectOperation ? state.complectOperation.createKol : null
-      "
+      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :markId="state.markId"
       @unmount="unmount_marks_update"
       data-testid="OperationPathInfo-modal-mark-update"
@@ -224,9 +222,7 @@
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
-      :max-by-complect="
-        state.complectOperation ? state.complectOperation.createKol : null
-      "
+      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :operation-id="state.operationId"
       :id="state.objId"
       :tOperationId="state.objOperationId"
@@ -285,6 +281,12 @@ const state = reactive({
   tr_mark: null,
 
   loader: false,
+  maxByComplect: computed(() =>
+    state.complectOperation?.marks?.reduce((prev, current) => {
+      prev += moreMinusNum(current.kol - current.quantity_shipped);
+      return prev;
+    }, 0)
+  ),
   getUsers: computed(() => usersStore.getUsers)
 });
 

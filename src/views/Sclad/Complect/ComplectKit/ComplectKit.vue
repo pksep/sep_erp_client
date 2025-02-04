@@ -478,9 +478,10 @@
     />
     <ModalComplectKit
       data-testid="ComplectKit-Modal-ComplectKit"
-      v-if="state.keyComplectKitModal"
+      v-if="state.keyComplectKitModal && state.selectOneAssKit"
       :key="state.keyComplectKitModal"
-      :arr="state.toProductionArr"
+      @unmount="unmountComplect"
+      :select-kit="state.selectOneAssKit"
     />
     <ModalUsersList
       data-testid="ComplectKit-Modal-UsersList"
@@ -491,9 +492,9 @@
     />
     <ModalUncomplectKit
       data-testid="ComplectKit-Modal-UncomplectKit"
-      v-if="state.keyModalUncomplect"
+      v-if="state.keyModalUncomplect && state.selectOneAssKit"
       :key="state.keyModalUncomplect"
-      :arr="state.toProductionArr"
+      :select-kit="state.selectOneAssKit"
       @unmount="unmount_uncomplect"
     />
     <ModalListWaybillForStock
@@ -571,8 +572,7 @@ const state = reactive({
   cbedModalKey: null,
   parametrs_product: null,
   productModalKey: null,
-
-  toProductionArr: [],
+  toProductionEntity: null,
   keyComplectKitModal: 0,
   keyModalUser: 0,
   selectUserIndex: 0,
@@ -673,8 +673,17 @@ const toSetOrders = async shipments => {
 };
 
 const unmount_uncomplect = () => {
-  state.toProductionArr = [];
   state.selectOneAssKit = null;
+  state.keyModalUncomplect = null;
+
+  document
+    .querySelectorAll('.checkbox_block_select')
+    .forEach(e => e.classList.remove('checkbox_block_select'));
+};
+
+const unmountComplect = () => {
+  state.selectOneAssKit = null;
+  state.keyComplectKitModal = null;
 
   document
     .querySelectorAll('.checkbox_block_select')
@@ -710,45 +719,20 @@ const unmount_user = async user => {
   }
 };
 
-const uncomplectPrepare = () => {
-  if (!state.toProductionArr.length) {
-    state.selectOneAssKit = null;
-    state.kolvo_uncomplit = 0;
-    return false;
-  }
-
-  state.selectOneAssKit =
-    state.toProductionArr[state.toProductionArr.length - 1];
-};
-
 const toProduction = (ass, e = null) => {
   if (e) {
     if (e.classList.contains('checkbox_block_select')) {
       state.span = null;
+      state.selectOneAssKit = null;
       e.classList.remove('checkbox_block_select');
-    } else e.classList.add('checkbox_block_select');
-  }
-
-  let check = true;
-  // Проверяем на дублирование
-  for (const izdd of state.toProductionArr) {
-    if (izdd?.id == ass?.id) {
-      state.toProductionArr = state.toProductionArr.filter(
-        iz => iz.id != ass.id
-      );
-      check = false;
+    } else {
+      state.selectOneAssKit = ass;
+      document
+        .querySelectorAll('.checkbox_block_select')
+        .forEach(e => e.classList.remove('checkbox_block_select'));
+      e.classList.add('checkbox_block_select');
     }
   }
-  if (check) {
-    const [kit] = ass.assembly_kits;
-    ass.kit = kit;
-
-    state.selectOneAssKit = ass;
-    ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
-    state.toProductionArr.push(ass);
-  }
-
-  uncomplectPrepare();
 };
 
 const showUserInitial = user_id => {
@@ -819,7 +803,7 @@ const keySearch = async str => {
 };
 
 const uncomplect = async () => {
-  if (!state.toProductionArr.length)
+  if (!state.selectOneAssKit)
     return showMessage('', 'Выберите скомплектованный набор', 'w');
 
   state.keyModalUncomplect = random(1, 999);
