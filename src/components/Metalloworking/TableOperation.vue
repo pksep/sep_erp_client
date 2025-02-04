@@ -9,10 +9,10 @@
       }"
       data-testid="TableOperation-scroll-table"
     >
-      <table id="tablebody" data-testid="TableOperation-tablebody">
-        <tbody
+      <table id="tablebody" data-testid="TableOperation-TableBody">
+        <thead
           :class="state.css.tbody_header"
-          data-testid="TableOperation-tbody-header"
+          data-testid="TableOperation-Tbody-Header"
         >
           <tr>
             <th id="th1">
@@ -318,7 +318,7 @@
             </th>
             <th colspan="20"></th>
           </tr>
-        </tbody>
+        </thead>
         <tbody v-if="state.getMetaloworkings.length">
           <tr
             v-for="(metal, inx) of state.getMetaloworkings"
@@ -974,11 +974,14 @@ defineExpose({
 
 <style scoped>
 .scroll-table {
+  display: flex;
+  flex: 66%;
   user-select: none;
   width: 100%;
   max-height: 95vh;
-  overflow: scroll !important;
+  overflow-y: scroll !important;
 }
+
 th {
   word-break: normal;
 }
