@@ -976,6 +976,7 @@ defineExpose({
 .main {
   width: 100%;
   overflow: scroll;
+  flex: 66%;
 }
 
 .scroll-table {
