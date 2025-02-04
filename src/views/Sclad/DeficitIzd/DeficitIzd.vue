@@ -57,13 +57,9 @@
         @update_data="clearAllProducts"
         data-testid="DeficitIzd-ShipmentList"
       />
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        data-testid="DeficitIzd-Table-Wrapper"
-      >
-        <table id="defizd_table" data-testid="DeficitIzd-Table">
-          <thead class="fixed_table_85" data-testid="DeficitIzd-TableHeader">
+      <div class="scroll-table">
+        <table id="defizd_table">
+          <thead class="fixed_table_85">
             <tr>
               <th colspan="8" class="min_width-120">Изделие</th>
               <th rowspan="3" class="min_width-120">Дефицит</th>

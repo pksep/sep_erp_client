@@ -61,14 +61,10 @@
           @unmount_set_work="toSetOrdersMetal"
           data-testid="DeficitDetal-ShipmentList"
         />
-        <div
-          class="scroll-table"
-          @scroll="callPagination"
-          data-testid="DeficitDetal-Table-Wrapper"
-        >
-          <table id="defdet_table" data-testid="DeficitDetal-Table">
-            <tbody class="fixed_table" data-testid="DeficitDetal-Table-Tbody">
-              <tr data-testid="DeficitDetal-TableHeader">
+        <div class="scroll-table">
+          <table id="defdet_table">
+            <tbody class="fixed_table">
+              <tr>
                 <th colspan="7" class="min_width-100">
                   Детали для сборок из комплектации
                 </th>

@@ -42,9 +42,25 @@
         </div>
       </div>
     </div>
-    <div class="table_block" data-testid="DeficitCbed-TableBlock">
-      <div style="width: auto" data-testid="DeficitCbed-ShipmentListContainer">
+    <div style="margin-top: 20px; display: flex; gap: 10px">
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+    <div class="table_block">
+      <div style="width: auto">
         <ShipmentList
+          v-if="state.isShowShipments"
+          ref="shipmentListRef"
           :modelsInclude="[IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllCbed"
@@ -203,8 +219,6 @@
                 />
               </td>
             </tr>
-          </tbody>
-          <tbody data-testid="DeficitCbed-TableBody">
             <tr
               v-for="(cbed, inx) of state.allCbed"
               :key="cbed"
@@ -470,7 +484,14 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  watch,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  ref
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import {
@@ -552,6 +573,8 @@ watch(
     await updateData();
   }
 );
+
+const shipmentListRef = ref(null);
 
 const unmount_start_production = data => {
   if (!data) return;
@@ -703,6 +726,11 @@ const clearAllCbed = async () => {
   state.loader = false;
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllCbed();
+};
+
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.clearAllCbed();
@@ -741,8 +769,6 @@ th {
 .scroll-table {
   user-select: none;
   width: 100%;
-  display: inline-block;
-  height: 75vh !important;
   display: inline-block;
   height: 75vh !important;
   overflow: scroll;
