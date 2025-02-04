@@ -191,7 +191,7 @@ const checkMaxUncomplektQuantity = (event, kit) => {
   }
 };
 
-const startToWokring = async inx => {
+const startToWokring = async (inx: number): Promise<void> => {
   const assembly_kit = state.assemblyKits[inx];
 
   const { uncomplectQuntity, id } = assembly_kit;

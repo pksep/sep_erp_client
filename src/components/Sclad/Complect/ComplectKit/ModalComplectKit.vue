@@ -11,9 +11,6 @@
     <div :class="destroyModalRight" data-testid="ModalComplectKit-RightContent">
       <div :style="hiddens" data-testid="ModalComplectKit-Hiddens">
         <div data-testid="ModalComplectKit-ContentWrapper">
-          <!-- <h3 data-testid="ModalComplectKit-AssemblyTitle">
-              Отметка о передачи набора на сборку № {{ inx + 1 }}
-            </h3> -->
           <p c data-testid="ModalComplectKit-AssemblyName">
             <strong>Наименование: </strong>
             <span npo-copy>{{ state.assembly?.cbed?.name }}</span>
@@ -216,7 +213,7 @@ const showReceivingInitial = kit => {
   return 'Не выбран';
 };
 
-const startToWokring = async inx => {
+const startToWokring = async (inx: number): Promise<void> => {
   const assembly_kit = state.assemblyKit[inx];
   const formData = new FormData();
   const { description, receiving_user_id, setValue, id } = assembly_kit;
