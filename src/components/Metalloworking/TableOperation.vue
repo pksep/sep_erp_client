@@ -980,7 +980,7 @@ defineExpose({
   overflow: scroll !important;
 }
 th {
-  word-break: break-all;
+  word-break: normal;
 }
 
 .params_td {
