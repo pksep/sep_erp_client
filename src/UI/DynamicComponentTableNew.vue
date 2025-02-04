@@ -38,8 +38,8 @@
             "
           >
             <td class="table-yui-kit__td">
-              {{ mat.name
-              }}<span class="exclamation_item" v-if="mat.attention">!</span>
+              {{ mat?.name
+              }}<span class="exclamation_item" v-if="mat?.attention">!</span>
             </td>
           </tr>
         </tbody>

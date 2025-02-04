@@ -48,8 +48,6 @@ const state = reactive({
     rootParentId: 0,
     parentId: 0,
     providers: [],
-    parent: null,
-    rootParent: null,
     unitsMeasurement: []
   },
   hasAccess: computed(() =>
@@ -63,6 +61,11 @@ const saveMaterial = async (formData: FormData): Promise<void> => {
   if (res) {
     if (route.params.copy === 'false') {
       showMessage('', `Материал успешно Обновлена.`, 's');
+      setTimeout(() => {
+        router.push({
+          path: `/basematerial`
+        });
+      }, 1000);
     } else {
       showMessage('', `Материал успешно Создана.`, 's');
       setTimeout(() => {
@@ -96,8 +99,6 @@ const checkedUpdate = async () => {
   state.obj.id = state.getOneMaterial.id;
   state.obj.name = state.getOneMaterial.name;
   state.obj.description = state.getOneMaterial.description;
-  state.obj.parent = state.getOneMaterial.subtypeMaterial;
-  state.obj.rootParent = state.getOneMaterial.typeMaterial;
   state.obj.parentId = state.getOneMaterial.subtypeMaterial.id;
   state.obj.rootParentId = state.getOneMaterial.typeMaterial.id;
   state.obj.attention = state.getOneMaterial.attention;

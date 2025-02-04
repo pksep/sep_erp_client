@@ -36,10 +36,12 @@ onMounted(async () => {
 const saveInstrument = async (formData: FormData): Promise<void> => {
   const res = await instrumentStore.addNameInstrument(formData);
 
-  setTimeout(() => {
-    router.push({
-      path: `/instrument/edit/false/${res.id}`
-    });
-  }, 1000);
+  if (res) {
+    setTimeout(() => {
+      router.push({
+        path: `/instrument/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
 };
 </script>

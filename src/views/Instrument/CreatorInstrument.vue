@@ -10,7 +10,7 @@
               <YInput
                 class="initial editor__information-input"
                 v-model="state.obj.name"
-                placeholder="Наименование:"
+                placeholder="Введите наименование"
               />
             </div>
             <YButton
@@ -43,20 +43,18 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="state.editedParent || state.obj.parentId === 0"
-              @click="setParent"
+              :disabled="props.action === ActionsEnum.create"
+              @click="handleChangeParent"
             >
-              Изменить
+              {{ !state.editedParent ? 'Изменить' : 'Сброить' }}
             </YButton>
           </div>
           <div>
             <DynamicComponentTableNew
               :title="'Тип (инструмента или оснастки)'"
               :items="
-                state.editedParent
-                  ? state.allTypeInstrument.filter(
-                      t => t.id === state.obj.rootParentId
-                    )
+                !state.editedParent && props.action !== ActionsEnum.create
+                  ? [state.obj.rootParent]
                   : state.allTypeInstrument
               "
               @search="serhType"
@@ -65,10 +63,8 @@
             <DynamicComponentTableNew
               :title="'Подтип'"
               :items="
-                state.editedParent
-                  ? state.allSubtypeInstrument.filter(
-                      t => t.id === state.obj.parentId
-                    )
+                !state.editedParent && props.action !== ActionsEnum.create
+                  ? [state.obj.parent]
                   : state.allSubtypeInstrument
               "
               @search="serhPType"
@@ -106,7 +102,7 @@
               />
             </div>
             <div>
-              <span>Мин. остаток на складе: </span>
+              <span>Минимальный остаток на складе: </span>
               <YInputNumber
                 class="editor__parameters__input initial"
                 v-model="state.obj.min_remaining"
@@ -135,7 +131,7 @@
                 >
                   <td class="table-yui-kit__td">{{ provider.inn }}</td>
                   <td class="table-yui-kit__td">{{ provider.name }}</td>
-                  <td class="table-yui-kit__td small">
+                  <td class="table-yui-kit__td small center">
                     <YButton
                       type="ghost"
                       size="small"
@@ -271,7 +267,9 @@ const state = reactive({
     documents: [],
     designation: '',
     responsible: 0,
-    providers: []
+    providers: [],
+    parent: null,
+    rootParent: null
   },
   hashObjet: {},
   loader: false,
@@ -325,14 +323,10 @@ const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
 const serhType = inst => {
-  if (!state.editedParent) {
-    instrumentStore.searchTypeInst(inst);
-  }
+  instrumentStore.searchTypeInst(inst);
 };
 const serhPType = inst => {
-  if (!state.editedParent) {
-    instrumentStore.searchPTInst(inst);
-  }
+  instrumentStore.searchPTInst(inst);
 };
 
 const filterUsers = (val: string): void => {
@@ -344,27 +338,25 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
-  if (!state.editedParent) {
-    state.obj.rootParentId = instrument.id;
-    state.obj.parentId = 0;
-    instrumentStore.filterAllpInstrument(instrument);
-  }
+  state.obj.rootParentId = instrument.id;
+  state.obj.parentId = 0;
+  instrumentStore.filterAllpInstrument(instrument);
 };
 const clickPTInstrument = PTInstrument => {
-  if (!state.editedParent) {
-    state.obj.parentId = PTInstrument.id;
-    if (PTInstrument.NodePtTInstrument) {
-      state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
-    } else {
-      state.obj.rootParentId =
-        PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
-    }
+  state.obj.parentId = PTInstrument.id;
+  if (PTInstrument.NodePtTInstrument) {
+    state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
+  } else {
+    state.obj.rootParentId =
+      PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
   }
 };
-const setParent = () => {
-  if (state.obj.parentId) {
-    state.editedParent = true;
-  }
+const handleChangeParent = () => {
+  state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
+
+  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParentId;
+
+  state.editedParent = !state.editedParent;
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
@@ -377,10 +369,9 @@ const checkNameUniq = async () => {
   }
 };
 const save = async (): Promise<void> => {
-  if (!state.editedParent && props.action !== ActionsEnum.update)
-    return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.editedParent && props.action !== ActionsEnum.update)
-    return showMessage('', 'Выберите тип', 'w');
+  if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.obj.responsible)
+    return showMessage('', 'Выберите Ответственный', 'w');
 
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
@@ -393,16 +384,17 @@ const save = async (): Promise<void> => {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
 
+  if (props.action === ActionsEnum.update) {
+    state.formData.append('id', state.obj.id);
+  }
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
   state.formData.append('mountUsed', state.obj.mountUsed);
   state.formData.append('min_remaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
-  if (state.editedParent) {
-    state.formData.append('parentId', state.obj.parentId);
-    state.formData.append('rootParentId', state.obj.rootParentId);
-  }
+  state.formData.append('parentId', state.obj.parentId);
+  state.formData.append('rootParentId', state.obj.rootParentId);
   state.formData.append(
     'providers',
     JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
@@ -412,14 +404,7 @@ const save = async (): Promise<void> => {
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));
 
-  if (props.action === ActionsEnum.update) {
-    state.formData.append('id', state.obj.id);
-    emits('save', state.formData);
-    showMessage('', `Инструмент успешно Обновлена.`, 's');
-  } else {
-    emits('save', state.formData);
-    showMessage('', `Инструмент успешно Создана.`, 's');
-  }
+  emits('save', state.formData);
 
   state.formData = null;
 };
@@ -475,7 +460,7 @@ onMounted(async () => {
 .editor {
   display: grid;
   align-content: start;
-  gap: 20px;
+  gap: 10px;
 }
 
 .editor__additional {
@@ -506,7 +491,7 @@ onMounted(async () => {
       }
 
       & .editor__parameters__input {
-        --background: #f8f9fd !important;
+        --background: var(--blue9);
         width: 132px;
       }
     }
@@ -534,6 +519,11 @@ onMounted(async () => {
             padding-block: 0;
           }
 
+          &.center {
+            display: flex;
+            justify-content: center;
+          }
+
           & button.button-yui-kit {
             padding: 2px;
             margin: 0;
@@ -544,6 +534,11 @@ onMounted(async () => {
           }
         }
       }
+    }
+
+    & > div {
+      display: flex;
+      justify-content: end;
     }
   }
 }
@@ -661,7 +656,7 @@ onMounted(async () => {
 .editor__information-top {
   display: flex;
   align-items: end;
-  gap: 20px;
+  gap: 15px;
 }
 
 .editor__information-attention {
@@ -685,6 +680,9 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
+  display: flex;
+  justify-content: right;
+
   & :deep(.filter__header) {
     max-height: 44px;
   }
@@ -708,13 +706,9 @@ onMounted(async () => {
   font-size: 18px;
 }
 
-.editor__information-accessory {
-  --background: var(--white);
-
-  &:deep(.dialog-yui-kit__dialog-content) {
-    display: block !important;
-    padding: 0 !important;
-  }
+&:deep(.dialog-yui-kit__dialog-content) {
+  display: block !important;
+  padding: 0 !important;
 }
 
 :deep(.editor__information-top button.button-yui-kit) {

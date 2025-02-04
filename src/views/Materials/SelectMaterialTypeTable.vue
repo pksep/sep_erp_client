@@ -111,6 +111,12 @@ const scroll = ref<HTMLElement | null>(null);
 const materialStore = useMaterialStore();
 
 const handleClick = async entity => {
+  if (props.type === PaginationTableTypes.subtype) {
+    entity.type = state.allTypeMaterials.find(
+      t => t.id === entity.typeMaterials?.[0]?.id
+    );
+  }
+
   emit('change', entity);
 };
 

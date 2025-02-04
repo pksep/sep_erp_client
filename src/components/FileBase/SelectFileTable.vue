@@ -11,7 +11,13 @@
             </th>
             <th class="table-yui-kit__th colored" width="104px">Дата</th>
             <th class="table-yui-kit__th colored" width="206px">Примечание</th>
-            <th class="table-yui-kit__th colored" width="52px"></th>
+            <th class="table-yui-kit__th colored" width="52px">
+              <YCheckbox
+                size="small"
+                @update:modelValue="checked => checkFileAll(checked)"
+                :modelValue="isCheckedAll()"
+              />
+            </th>
           </tr>
           <tr class="table-yui-kit__tr">
             <td colspan="6" class="table-yui-kit__td table-yui-kit__td-search">
@@ -54,7 +60,7 @@
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFile(file, checked)"
-                :modelValue="isChecked(file.id)"
+                :modelValue="state.checkedDocuments.some(p => p.id === file.id)"
               />
             </td>
           </tr>
@@ -103,9 +109,6 @@ const callPagination = (event: Event): void => {
   }
 };
 
-const isChecked = (id: number) => {
-  state.checkedDocuments.some(p => p.id === id);
-};
 const checkFile = (file: ModelDocuments, checked: boolean) => {
   if (checked) {
     state.checkedDocuments = [...state.checkedDocuments, file];
@@ -113,6 +116,20 @@ const checkFile = (file: ModelDocuments, checked: boolean) => {
     state.checkedDocuments = [
       ...state.checkedDocuments.filter(p => p.id !== file.id)
     ];
+  }
+
+  emit('select', state.checkedDocuments);
+};
+
+const isCheckedAll = () => {
+  return state.checkedDocuments.length === state.documents.length;
+};
+
+const checkFileAll = (checked: boolean) => {
+  if (checked) {
+    state.checkedDocuments = [...state.documents];
+  } else {
+    state.checkedDocuments = [];
   }
 
   emit('select', state.checkedDocuments);

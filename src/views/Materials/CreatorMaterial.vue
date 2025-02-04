@@ -10,7 +10,7 @@
               <YInput
                 class="initial editor__information-input"
                 v-model="state.obj.name"
-                placeholder="Наименование:"
+                placeholder="Введите наименование"
               />
             </div>
             <div class="editor__information-attention">
@@ -29,10 +29,10 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="state.editedParent || state.obj.parentId === 0"
-              @click="setParent"
+              @click="handleChangeParent"
+              :disabled="props.action === ActionsEnum.create"
             >
-              Изменить
+              {{ !state.editedParent ? 'Изменить' : 'Сброить' }}
             </YButton>
           </div>
           <div>
@@ -43,7 +43,9 @@
               :root-parent-id="state.obj.rootParentId"
               @change="clickMaterialType"
               :default-selected="
-                state.editedParent ? state.obj.rootParent : null
+                !state.editedParent && props.action !== ActionsEnum.create
+                  ? state.getOneMaterial.typeMaterial
+                  : null
               "
             />
             <SelectMaterialTypeTable
@@ -52,7 +54,11 @@
               :parent-id="state.obj.parentId"
               :root-parent-id="state.obj.rootParentId"
               @change="clickMaterialSubtype"
-              :default-selected="state.editedParent ? state.obj.parent : null"
+              :default-selected="
+                !state.editedParent && props.action !== ActionsEnum.create
+                  ? state.getOneMaterial.subtypeMaterial
+                  : null
+              "
             />
           </div>
         </section>
@@ -118,7 +124,7 @@
                 >
                   <td class="table-yui-kit__td">{{ provider.inn }}</td>
                   <td class="table-yui-kit__td">{{ provider.name }}</td>
-                  <td class="table-yui-kit__td small">
+                  <td class="table-yui-kit__td small center">
                     <YButton
                       type="ghost"
                       size="small"
@@ -209,7 +215,6 @@
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
-    <Loader v-if="state.loader" />
   </main>
 </template>
 <script setup lang="ts">
@@ -246,7 +251,6 @@ const state = reactive({
   formData: null,
   obj: null,
   hashObjet: {},
-  loader: false,
   idWithThisName: -1,
   getLinkId: computed(() => materialStore.getLinkId),
   modals: {
@@ -257,7 +261,8 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  )
+  ),
+  getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
 
 const emits = defineEmits(['save']);
@@ -293,20 +298,33 @@ const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
 
 const clickMaterialType = (type: ModelTypeMaterial) => {
-  if (!state.editedParent) {
-    state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
-    state.obj.parentId = 0;
-  }
+  state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
+  state.obj.parentId = 0;
+
+  state.obj.name = type.name;
 };
-const clickMaterialSubtype = (subtype: ModelSubtypeMaterial) => {
-  if (!state.editedParent) {
-    state.obj.parentId = subtype.id;
-  }
+const clickMaterialSubtype = (
+  subtype: ModelSubtypeMaterial & { type: any }
+) => {
+  state.obj.parentId = subtype.id;
+  state.obj.rootParentId = subtype.type.id;
+
+  state.obj.name = subtype.name + ' ' + subtype.type.name;
 };
-const setParent = () => {
-  if (state.obj.parentId) {
-    state.editedParent = true;
+const handleChangeParent = () => {
+  state.obj.parentId = !state.editedParent
+    ? 0
+    : state.getOneMaterial.subtypeMaterial.id;
+
+  state.obj.rootParentId = !state.editedParent
+    ? 0
+    : state.getOneMaterial.typeMaterial.id;
+
+  if (state.editedParent) {
+    state.obj.name = state.getOneMaterial.name;
   }
+
+  state.editedParent = !state.editedParent;
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
@@ -319,10 +337,7 @@ const checkNameUniq = async () => {
   }
 };
 const save = async (): Promise<void> => {
-  if (!state.editedParent && props.action !== ActionsEnum.update)
-    return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.editedParent && props.action !== ActionsEnum.update)
-    return showMessage('', 'Выберите тип', 'w');
+  if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
@@ -345,10 +360,8 @@ const save = async (): Promise<void> => {
   state.formData.append('min_remaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
-  if (state.editedParent) {
-    state.formData.append('subtypeMaterialId', state.obj.parentId);
-    state.formData.append('rootParentId', state.obj.rootParentId);
-  }
+  state.formData.append('subtypeMaterialId', state.obj.parentId);
+  state.formData.append('rootParentId', state.obj.rootParentId);
   state.formData.append('characteristics', JSON.stringify({}));
   state.formData.append(
     'units_measurement',
@@ -387,12 +400,7 @@ watch(
 );
 
 onMounted(async () => {
-  if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
-    state.editedParent = true;
-  }
-
-  state.loader = false;
+  state.obj = obj.value;
 });
 </script>
 
@@ -472,6 +480,11 @@ onMounted(async () => {
             padding-block: 0;
           }
 
+          &.center {
+            display: flex;
+            justify-content: center;
+          }
+
           & button.button-yui-kit {
             padding: 2px;
             margin: 0;
@@ -482,6 +495,11 @@ onMounted(async () => {
           }
         }
       }
+    }
+
+    & > div {
+      display: flex;
+      justify-content: end;
     }
   }
 }
@@ -599,7 +617,7 @@ onMounted(async () => {
 .editor__information-top {
   display: flex;
   align-items: end;
-  gap: 20px;
+  gap: 15px;
 }
 
 .editor__information-attention {

@@ -1,13 +1,9 @@
 <template>
-  <Loader v-if="state.loader" />
   <CreatorMaterial
-    v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} материала`"
+    title="Создание материала"
     v-model="state.obj"
     :is="ActionObjectTypes.material"
-    :action="
-      route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
-    "
+    :action="ActionsEnum.create"
     @save="saveMaterial"
   />
 </template>
@@ -154,18 +150,14 @@ const state = reactive({
 });
 
 const saveMaterial = async (formData: FormData): Promise<void> => {
-  if (route.params.copy === 'false') {
-    await materialStore.createNewMaterial(formData);
-  } else {
-    const res = await materialStore.createNewMaterial(formData);
-    if (res) {
-      showMessage('', `Материал успешно Создана.`, 's');
-      setTimeout(() => {
-        router.push({
-          path: `/material/edit/false/${res.id}`
-        });
-      }, 1000);
-    }
+  const res = await materialStore.createNewMaterial(formData);
+  if (res) {
+    showMessage('', `Материал успешно Создана.`, 's');
+    setTimeout(() => {
+      router.push({
+        path: `/material/edit/false/${res.id}`
+      });
+    }, 1000);
   }
 };
 

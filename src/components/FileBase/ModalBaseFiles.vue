@@ -14,33 +14,42 @@
         :selected-documents="state.modalArrFiles"
         @setFiles="setFiles"
       />
-
-      <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="100%">Выбранное</th>
-            <th class="table-yui-kit__th colored"></th>
-          </tr>
-        </thead>
-        <tbody class="table-yui-kit__tbody">
-          <tr
-            class="table-yui-kit__tr"
-            v-for="file of state.modalArrFiles"
-            :key="file.id"
-          >
-            <td class="table-yui-kit__td">{{ file.name }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td_button">
-              <YButton type="ghost" @click="deleteFile(file.id)" size="small">
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="base-modal__section-button-return">
-        <YButton @click="emit('close')" type="outline"> Отменить </YButton>
-        <YButton @click="returnFileSelectList"> Добавить </YButton>
+      <div>
+        <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="65px">№</th>
+              <th class="table-yui-kit__th colored" width="150px">Тип</th>
+              <th class="table-yui-kit__th colored" width="550px">Выбранное</th>
+              <th class="table-yui-kit__th colored" width="50px"></th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="(file, i) of state.modalArrFiles"
+              :key="file.id"
+            >
+              <td class="table-yui-kit__td" width="65px">{{ i + 1 }}</td>
+              <td class="table-yui-kit__td" width="150px">{{ file.type }}</td>
+              <td class="table-yui-kit__td" width="550px">{{ file.name }}</td>
+              <td
+                class="table-yui-kit__td table-yui-kit__td_button"
+                width="50px"
+              >
+                <YButton type="ghost" @click="deleteFile(file.id)" size="small">
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="base-modal__footer">
+        <div class="base-modal__section-button-return">
+          <YButton @click="emit('close')" type="outline"> Отменить</YButton>
+          <YButton @click="returnFileSelectList"> Добавить</YButton>
+        </div>
       </div>
     </div>
     <ModalOpenFile
@@ -138,6 +147,12 @@ onMounted(async () => {
     & > h3 {
       margin: 0 0 10px 0;
     }
+
+    &:after {
+      content: '';
+      display: block;
+      height: 97px;
+    }
   }
 
   & :deep(.file-window__switch) {
@@ -155,6 +170,8 @@ table.table-yui-kit {
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
+    text-align: left;
+    max-width: 550px;
 
     & button.button-yui-kit {
       padding: 2px;
@@ -166,6 +183,13 @@ table.table-yui-kit {
   }
 }
 
+.base-modal__footer {
+  position: fixed;
+  bottom: 0;
+  background-color: var(--white);
+  padding-bottom: 30px;
+}
+
 .base-modal__section-button-return {
   display: grid;
   place-content: center;
@@ -174,7 +198,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  margin-top: 20px;
+  width: 962px;
 }
 
 .table-base-detal tr {
