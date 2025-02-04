@@ -57,12 +57,6 @@
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitTransferred"
-                  >
-                    Оприходовано
-                  </td>
-                  <td
-                    class="center"
                     data-testid="ModalUncomplectKit-AssemblyTableHeaderUncomplect"
                   >
                     К разкомплектовке
@@ -95,19 +89,13 @@
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitSubmitted"
-                  >
-                    {{ item.quantity_received }}
-                  </td>
-                  <td
-                    class="center"
                     data-testid="ModalUncomplectKit-AssemblyTableKitInput"
                   >
                     <input
                       type="number"
                       :max="item.kolvo_collected"
-                      min="0"
-                      :disabled="item.kolvo_collected <= 0"
+                      min="1"
+                      :disabled="item.kolvo_collected < 1"
                       :value="item.uncomplectQuntity"
                       @change="
                         event => {
@@ -174,21 +162,17 @@ const state = reactive({
   )
 });
 
-const checkMaxUncomplektQuantity = (event, kit) => {
+const checkMaxUncomplektQuantity = (event, kit): void => {
   const newNumber = Number(event.target.value);
-  if (
-    kit.kolvo_collected - kit.quantity_received >= newNumber &&
-    newNumber > -1
-  ) {
-    kit.uncomplectQuntity = newNumber;
-  } else {
-    event.target.value = kit.uncomplectQuntity;
+  if (newNumber > kit.kolvo_collected || newNumber > 1) {
     showMessage(
       '',
-      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected - kit.quantity_received}`,
+      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected} И меньше 1`,
       'w'
     );
-  }
+
+    event.target.value = kit.uncomplectQuntity;
+  } else kit.uncomplectQuntity = newNumber;
 };
 
 const startToWokring = async (inx: number): Promise<void> => {
@@ -214,7 +198,7 @@ onMounted(async () => {
   state.assembly = {
     ...props.selectKit,
     assembly_kits: props.selectKit.assembly_kits.map(kit => {
-      kit.uncomplectQuntity = kit.kolvo_collected - kit.quantity_received;
+      kit.uncomplectQuntity = kit.kolvo_collected;
       return kit;
     })
   };
