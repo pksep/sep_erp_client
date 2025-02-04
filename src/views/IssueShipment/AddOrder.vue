@@ -1,46 +1,78 @@
 <template>
-  <div>
-    <h4 v-if="Number(route.params.parent)">Прикрепить к заказу</h4>
+  <div data-testid="AddAddOrder-Root">
+    <h4
+      v-if="Number(route.params.parent)"
+      data-testid="AddAddOrder-AttachToOrderTitle"
+    >
+      Прикрепить к заказу
+    </h4>
     <TableShipments
       v-if="state.getParentsShipments.length && Number(route.params.parent)"
       :shipmentsArr="state.getParentsShipments"
       :no_set="true"
+      data-testid="AddAddOrder-ParentsShipmentsTable"
     />
-    <h3>
+    <h3 data-testid="AddAddOrder-OrderTitle">
       {{ route.params?.edit == 'true' ? 'Изменить' : 'Создать' }} заказ
       {{ state.numberOrder }}
     </h3>
-    <div class="block">
-      <p class="p_flex">
-        <span>Дата заказа:</span>
+    <div class="block" data-testid="AddAddOrder-Block">
+      <p class="p_flex" data-testid="AddAddOrder-OrderDateSection">
+        <span data-testid="AddAddOrder-OrderDateSection-Title"
+          >Дата заказа:</span
+        >
         <DatePicterCustom
           :key="dateToFormat(state.dateOrder)"
           @unmount="changeDatePicter"
           :dateStart="dateToFormat(state.dateOrder)"
+          data-testid="AddAddOrder-OrderDateInput"
         />
-        <span>Выбрать изделие: </span>
+        <span data-testid="AddAddOrder-OrderSelection-Title"
+          >Выбрать изделие:
+        </span>
         <span
           v-if="state.selectProduct"
           class="select_span_href"
           @click="openIzd(state.selectProduct)"
+          data-testid="AddAddOrder-SelectProductLink"
         >
           {{ sliceNameHandle(state.selectProduct.name) }}
         </span>
-        <button class="btn-small btn-add" @click="selectProduct">
+        <button
+          class="btn-small btn-add"
+          @click="selectProduct"
+          data-testid="AddAddOrder-SelectProductButton"
+        >
           Выбрать
         </button>
-
-        <span v-if="state.selectProductId">
-          <button class="btn-small" @click="switchCustomProduct">
+        <span
+          v-if="state.selectProductId"
+          data-testid="AddAddOrder-CustomProductSection"
+        >
+          <button
+            class="btn-small"
+            @click="switchCustomProduct"
+            data-testid="AddAddOrder-CreateCustomProductButton"
+          >
             Создать КИ копированием
           </button>
-          <span>
-            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}</span
-          >
+          <span data-testid="AddAddOrder-CustomProductLabel">
+            Кастомное изделие?: {{ state.isCustomProduct ? 'Да' : 'Нет' }}
+          </span>
         </span>
-        <span v-if="state.selectProductId">
-          <span>Количество:</span>
-          <input type="number" min="1" v-model="state.kol" />
+        <span
+          v-if="state.selectProductId"
+          data-testid="AddAddOrder-QuantitySection"
+        >
+          <span data-testid="AddAddOrder-QuantitySection-Counter"
+            >Количество:</span
+          >
+          <input
+            type="number"
+            min="1"
+            v-model="state.kol"
+            data-testid="AddAddOrder-QuantityInput"
+          />
           <button
             v-if="
               state.hasAcess &&
@@ -51,54 +83,92 @@
             "
             class="btn-add"
             @click="changeKolStart"
+            data-testid="AddAddOrder-ApplyChangesButton"
           >
             Применить изменения
           </button>
         </span>
       </p>
-
-      <p class="p_flex">
-        <span>Дата план. отгрузки:</span>
+      <p class="p_flex" data-testid="AddAddOrder-ShipmentDateSection">
+        <span data-testid="AddAddOrder-ShipmentDateSection-PlanTitle"
+          >Дата план. отгрузки:</span
+        >
         <DatePicterCustom
           :key="dateToFormat(state.dateShipments)"
           @unmount="changeDatePicterShipments"
           :dateStart="dateToFormat(state.dateShipments)"
+          data-testid="AddAddOrder-ShipmentDateSection-DatePicterCustomPlan"
         />
+
         <span>Дата по срочности :</span>
         <DatePicterCustom
           :key="dateToFormat(state.dateUrgency)"
           @unmount="changeDateUrgency"
-          :dateStart="dateToFormat(state.dateUrgency)"
+          :date-start="
+            state.dateUrgency ? dateToFormat(state.dateUrgency) : null
+          "
+          data-testid="AddAddOrder-ShipmentDateSection-DatePicterCustomShipment"
         />
-        <button class="btn-del" @click="clearUrgencyDate">X</button>
-        <label for="bran">Бронь:</label>
-        <input id="bran" type="checkbox" v-model="state.bron" />
+        <button
+          class="btn-del"
+          @click="clearUrgencyDate"
+          data-testid="AddAddOrder-ShipmentDateSection-urgencyDate"
+        >
+          X
+        </button>
+        <label
+          for="bran"
+          data-testid="AddAddOrder-ShipmentDateSection-Reservation"
+          >Бронь:</label
+        >
+        <input
+          id="bran"
+          type="checkbox"
+          v-model="state.bron"
+          data-testid="AddAddOrder-ShipmentDateSection-ReservationInput"
+        />
 
-        <label for="file_folder">Основание:</label>
-        <span class="active" style="margin-left: 20px; margin-right: 20px">{{
-          state.base
-        }}</span>
-
-        <span class="hover" @click="selectBuyer">Покупатель:</span>
-
-        <span class="tooltip">
-          <select class="select-small buyer_select" v-model="state.buyer">
+        <label for="file_folder" data-testid="AddAddOrder-Label-Basis"
+          >Основание:</label
+        >
+        <span
+          class="active"
+          style="margin-left: 20px; margin-right: 20px"
+          data-testid="AddAddOrder-Span-Basis"
+        >
+          {{ state.base }}
+        </span>
+        <span
+          class="hover"
+          @click="selectBuyer"
+          data-testid="AddAddOrder-Span-Buyer"
+          >Покупатель:</span
+        >
+        <span class="tooltip" data-testid="FileFolder-Span-Tooltip">
+          <select
+            class="select-small buyer_select"
+            v-model="state.buyer"
+            data-testid="AddAddOrder-Select-Buyer"
+          >
             <option
               v-for="buyer in state.allBuyer"
               :key="buyer"
               :value="buyer.id"
+              :data-testid="`AddAddOrder-Option-${buyer.name}`"
             >
               {{ buyer.name }}
             </option>
           </select>
-          <span class="tooltiptext"> {{ returnObj() }}</span>
+          <span class="tooltiptext" data-testid="AddAddOrder-Span-TooltipText">
+            {{ returnObj() }}</span
+          >
         </span>
       </p>
     </div>
 
-    <div class="table_block">
-      <div class="specification">
-        <h3>Комплектация</h3>
+    <div class="table_block" data-testid="AddAddOrder-Div-TableBlock">
+      <div class="specification" data-testid="AddAddOrder-Div-Specification">
+        <h3 data-testid="AddAddOrder-H3-Kitting">Комплектация</h3>
         <TableSpetification
           :listCbed="state.listCbed"
           :listDetal="state.listDetal"
@@ -106,33 +176,48 @@
           :materialList="state.materialList"
           :izd="state.selectProduct"
           :type_izd="'izd'"
+          data-testid="AddAddOrder-TableSpetification"
         />
       </div>
-
-      <div>
-        <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="state.description"></textarea>
-        <h3 class="link_h3" @click="historyAction()">История изменений</h3>
+      <div data-testid="AddAddOrder-Div-Note">
+        <h3 data-testid="AddAddOrder-H3-Note">Примечание</h3>
+        <textarea
+          maxlength="250"
+          v-model="state.description"
+          data-testid="AddAddOrder-Textarea-Description"
+        ></textarea>
+        <h3
+          class="link_h3"
+          @click="historyAction()"
+          data-testid="AddAddOrder-H3-ChangeHistory"
+        >
+          История изменений
+        </h3>
       </div>
-      <div class="file_content">
-        <h3>Документы</h3>
-        <div v-if="state.documents.length">
-          <table>
-            <thead>
-              <tr>
-                <th>Файл</th>
+      <div class="file_content" data-testid="AddAddOrder-Div-FileContent">
+        <h3 data-testid="AddAddOrder-H3-Documents">Документы</h3>
+        <div
+          v-if="state.documents.length"
+          data-testid="AddAddOrder-Div-DocumentsList"
+        >
+          <table data-testid="AddAddOrder-Table-Documents">
+            <thead data-testid="AddAddOrder-Thead-Documents">
+              <tr data-testid="AddAddOrder-Tr-DocumentsHeaders">
+                <th data-testid="AddAddOrder-Th-File">Файл</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="AddAddOrder-Tbody-DocumentsRows">
               <tr
                 v-for="fil of state.documents"
                 :key="fil"
                 class="td-row"
                 @click="setDocs(fil)"
+                :data-testid="`AddAddOrder-Tr-Document-${fil.name}`"
               >
                 <td
                   :class="fil.ban ? 'del_background' : ''"
                   :style="fil.ava ? 'background: orange; ' : ''"
+                  data-testid="AddAddOrder-Td-FileName"
                 >
                   {{ fil.name }}
                 </td>
@@ -140,100 +225,125 @@
             </tbody>
           </table>
         </div>
-        <div style="height: 50px">
+        <div style="height: 50px" data-testid="AddAddOrder-Div-FileLoader">
           <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
           <div
             class="btn-control"
             style="margin-top: 20px"
             v-if="state.hasAcess"
+            data-testid="AddAddOrder-Div-ButtonControl"
           >
-            <button class="btn-small" @click="addFileModal">
+            <button
+              class="btn-small"
+              @click="addFileModal"
+              data-testid="AddAddOrder-Button-AddFromBase"
+            >
               Добавить из базы
             </button>
           </div>
         </div>
       </div>
     </div>
-    <div v-if="state.childrens.length">
-      <h4>Остальные заказы</h4>
+    <div v-if="state.childrens.length" data-testid="AddOrder-Div-OtherOrders">
+      <h4 data-testid="AddOrder-H4-OtherOrders">Остальные заказы</h4>
       <TableShipments
         v-if="state.childrens.length"
         :shipmentsArr="state.childrens"
         :select_sh="state.getOneShipments?.id"
         :no_set="true"
+        data-testid="AddOrder-TableShipments"
       />
     </div>
-
     <PrintComplect
       v-if="state.tablebody"
       :shipments="state.getOneShipments"
       @unmount_print="unmount_print"
+      data-testid="AddOrder-PrintComplect"
     />
-
-    <div class="container__out-btn-control">
+    <div
+      class="container__out-btn-control"
+      data-testid="AddOrder-Div-ButtonControl"
+    >
       <div class="btn-control out-btn-control">
-        <button class="btn-status" style="height: 0px" @click="printPage()">
+        <button
+          class="btn-status"
+          style="height: 0px"
+          @click="printPage()"
+          data-testid="AddOrder-Button-Print"
+        >
           Печать
         </button>
-        <button class="btn-status" style="height: 0px" @click="router.back()">
+        <button
+          class="btn-status"
+          style="height: 0px"
+          @click="router.back()"
+          data-testid="AddOrder-Button-Cancel"
+        >
           Отменить
         </button>
-        <div v-if="state.hasAcess">
+        <div v-if="state.hasAcess" data-testid="AddOrder-Div-AcessButtons">
           <button
             class="btn-status"
             style="height: 0px"
             @click="addNewPositionProduct"
+            data-testid="AddOrder-Button-AddNewProduct"
           >
             Добавить новое изделие к заказу
           </button>
-
           <button
             class="btn-status btn-black"
             style="height: 0px"
             v-if="!state.changeKol"
             @click="saveOrder"
+            data-testid="AddOrder-Button-SaveOrder"
           >
             Сохранить Заказ
           </button>
         </div>
       </div>
     </div>
-
     <ModalAllProduct
       v-if="state.showProduct"
       :key="state.keyProductModal"
       @unmount="unmount_product"
+      :data-testid="`AddOrder-Modal-AllProduct${state.selectProductId}`"
     />
     <ModalProduct
       :id="state.parametrsProduct"
       :key="state.productModalKey"
       v-if="state.parametrsProduct"
+      :data-testid="`AddOrder-Modal-Product${state.selectProductId}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="AddOrder-Modal-OpenFile"
     />
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
+      :data-testid="`AddOrder-Modal-Detail${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
+      :data-testid="`AddOrder-Modal-Cbed${state.parametrsCbed}`"
     />
     <ModalListBuyer
       :key="state.keyGenerateBuyer"
       v-if="state.showBuyer"
       @unmount="unmount_buyer"
+      data-testid="AddOrder-Modal-ListBuyer"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
+      data-testid="AddOrder-Modal-BaseFiles"
     />
     <ModalHistoryAction
       v-if="state.actionModalKey && state.numberOrder"
@@ -241,8 +351,9 @@
       :type="'shipment'"
       :object_id="state.getOneShipments.id"
       :name="`Номер заказа: ${state.numberOrder}`"
+      :data-testid="`AddOrder-Modal-HistoryAction${state.numberOrder}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="AddOrder-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -320,7 +431,7 @@ const state = reactive({
 
   dateOrder: dateToTimestampFormat(`${new Date()}`),
   dateShipments: dateToTimestampFormat(`${new Date()}`),
-  dateUrgency: '',
+  dateUrgency: null,
   kol: 1,
   bron: false,
   base: '',
@@ -477,7 +588,7 @@ const selectBuyer = () => {
 };
 
 const clearUrgencyDate = () => {
-  state.dateUrgency = '';
+  state.dateUrgency = null;
 };
 
 const editVariable = async () => {
@@ -580,7 +691,7 @@ const changeDatePicterShipments = date => {
 };
 
 const changeDateUrgency = date => {
-  state.dateUrgency = dateToTimestampFormat(date);
+  state.dateUrgency = date === null ? null : dateToTimestampFormat(date);
 };
 
 const selectProduct = () => {

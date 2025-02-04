@@ -1,33 +1,40 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Тип</th>
-          <th>Номер заказа</th>
-          <th>Дата заказа</th>
+  <div
+    class="tooltiptext"
+    data-testid="StockOrderItemTooltip-TooltiptextContainer"
+  >
+    <table data-testid="StockOrderItemTooltip-table">
+      <thead data-testid="StockOrderItemTooltip-thead">
+        <tr data-testid="StockOrderItemTooltip-thead-row">
+          <th data-testid="StockOrderItemTooltip-thead-row-type">Тип</th>
+          <th data-testid="StockOrderItemTooltip-thead-row-number-order">
+            Номер заказа
+          </th>
+          <th data-testid="StockOrderItemTooltip-thead-row-date-order">
+            Дата заказа
+          </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="StockOrderItemTooltip-tbody">
+        <tr class="td-row" data-testid="StockOrderItemTooltip-tbody-row">
+          <td data-testid="StockOrderItemTooltip-tbody-row-type">
             {{
               state.entity.stock_order?.type === StockOrderType.metall
                 ? ActionObjTypeRuLang.metaloworking
                 : ActionObjTypeRuLang.ass
             }}
           </td>
-          <td>
+          <td data-testid="StockOrderItemTooltip-tbody-row-number-order">
             {{ state.entity.stock_order?.number_order || '-' }}
           </td>
-          <td>
+          <td data-testid="StockOrderItemTooltip-tbody-row-date-order">
             {{ dateToFormat(state.entity.stock_order?.date_order) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="StockOrderItemTooltip-loader" />
   </div>
 </template>
 <script setup lang="ts">

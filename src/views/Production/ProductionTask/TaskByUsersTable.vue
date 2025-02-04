@@ -1,7 +1,7 @@
 <template>
   <div>
-    <table>
-      <thead class="fixed_table">
+    <table data-testid="TaskByUsersTable-Table">
+      <thead class="fixed_table" data-testid="TaskByUsersTable-Header">
         <tr>
           <th>Табельный номер</th>
           <th>ФИО</th>
@@ -10,17 +10,23 @@
           <th>Смотреть ПЗ</th>
         </tr>
       </thead>
-      <tbody>
-        <tr v-for="(user, inx) of props.userPositions" :key="inx">
-          <td class="center">
+      <tbody data-testid="TaskByUsersTable-Body">
+        <tr
+          v-for="(user, inx) of props.userPositions"
+          :key="inx"
+          data-testid="TaskByUsersTable-Row"
+        >
+          <td class="center" data-testid="TaskByUsersTable-TableNumber">
             {{ user.tabel }}
           </td>
-          <td class="center">
+          <td class="center" data-testid="TaskByUsersTable-UserName">
             {{ user.login }}
           </td>
-          <td class="center">{{ user.positionLength }}</td>
-          <td class="center"></td>
-          <td class="center">
+          <td class="center" data-testid="TaskByUsersTable-PositionLength">
+            {{ user.positionLength }}
+          </td>
+          <td class="center" data-testid="TaskByUsersTable-RequiredTime"></td>
+          <td class="center" data-testid="TaskByUsersTable-ViewTask">
             <span
               class="href hover"
               @click="

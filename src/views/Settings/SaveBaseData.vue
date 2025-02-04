@@ -1,13 +1,15 @@
 <template>
-  <div>
-    <h3>16. Сохранение баз данных, настроек, истории действий</h3>
+  <div data-testid="SaveBaseData-MainContainer">
+    <h3 data-testid="SaveBaseData-title">
+      16. Сохранение баз данных, настроек, истории действий
+    </h3>
     <div class="main_db">
       <div class="db_date_block">
-        <span class="span_db"
-          >Список резервных копий: {{ state.getDB.length }} копий.</span
-        >
+        <span class="span_db" data-testid="SaveBaseData-db-count">
+          Список резервных копий: {{ state.getDB.length }} копий.
+        </span>
         <div class="scroll-table">
-          <table class="">
+          <table class="" data-testid="SaveBaseData-db-table">
             <thead>
               <tr class="fixed_table_10">
                 <th>№</th>
@@ -21,6 +23,7 @@
                 v-for="(db, inx) of state.getDB"
                 :key="db"
                 class="td-row"
+                data-testid="SaveBaseData-db-row"
                 @click="e => setDB(db, (e.target as HTMLElement).parentElement)"
               >
                 <td class="center">{{ inx + 1 }}</td>
@@ -37,36 +40,59 @@
         <span class="span_db">Действия:</span>
         <div class="block block_db">
           <br />
-          <button class="btn blues" @click="pushNewDB">
+          <button
+            class="btn blues"
+            data-testid="SaveBaseData-generate-db-button"
+            @click="pushNewDB"
+          >
             Генерировать новую копию сейчас
           </button>
 
-          <div class="card g4" v-if="state.select_db">
+          <div
+            class="card g4"
+            data-testid="SaveBaseData-selected-db-details"
+            v-if="state.select_db"
+          >
             <div>
               <img
                 class="img-to-card"
+                data-testid="SaveBaseData-db-photo"
                 src="@/assets/img/db_photo.webp"
                 alt="db"
               />
-              <span class="date-span-db">
+              <span class="date-span-db" data-testid="SaveBaseData-db-date">
                 {{ new Date(state.select_db.date).toLocaleString('ru-RU') }}
               </span>
             </div>
 
             <div>
-              <label for="is_update_db" class="is_update_db_span">
+              <label
+                for="is_update_db"
+                data-testid="SaveBaseData-update-db-label"
+                class="is_update_db_span"
+              >
                 <span>Актуализировать базы</span>
                 <input
+                  data-testid="SaveBaseData-update-db-checkbox"
                   v-model="state.isUpdateDb"
                   id="is_update_db"
                   type="checkbox"
                 />
               </label>
-              <div @click="loadDb">Запустить</div>
-              <div class="delete" @click="dropDB">Уничтожить</div>
+              <div data-testid="SaveBaseData-load-db-button" @click="loadDb">
+                Запустить
+              </div>
+              <div
+                class="delete"
+                data-testid="SaveBaseData-delete-db-button"
+                @click="dropDB"
+              >
+                Уничтожить
+              </div>
             </div>
             <unicon
               class="icons_import"
+              data-testid="SaveBaseData-import-db-button"
               name="import"
               fill="black"
               width="25"
@@ -79,14 +105,24 @@
     <div class="main_db">
       <div class="block timing">
         <span class="span_db">Бездействие пользователя макс.мин: </span>
-        <input type="number" min="1" v-model="state.inaction" />
+        <input
+          type="number"
+          data-testid="SaveBaseData-inaction-input"
+          min="1"
+          v-model="state.inaction"
+        />
         <br />
-        <button v-if="state.hasAcess" class="btn blues" @click="saveInaction">
+        <button
+          v-if="state.hasAcess"
+          class="btn blues"
+          data-testid="SaveBaseData-save-inaction-button"
+          @click="saveInaction"
+        >
           Сохранить
         </button>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="SaveBaseData-loader" />
   </div>
 </template>
 

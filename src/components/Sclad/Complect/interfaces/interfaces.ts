@@ -1,11 +1,11 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 
 export interface IModalComplectKitProps {
-  arr?: any[];
+  selectKit?: any;
 }
 
 export interface IModalUncomplectKitProps {
-  arr?: any[];
+  selectKit?: any;
 }
 
 export interface IModalAddWaybillProps {

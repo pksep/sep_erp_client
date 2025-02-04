@@ -1,35 +1,55 @@
 <template>
   <div>
-    <h3>База деталей</h3>
+    <h3 data-testid="BaseDetals-Title-BaseDetailsTitle">База деталей</h3>
     <div class="main">
       <div class="main_table_control">
         <div>
           <div class="scroll-table">
             <TableProduct
+              data-testid="BaseDetals-TableProduct-ProductTable"
               @unmount_set_product="setProduct"
               @unmount_db_set_product="infoModalProduct"
             />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <p>
-              <button class="btn-small btn-add" @click="createProduct">
+              <button
+                class="btn-small btn-add"
+                @click="createProduct"
+                data-testid="BaseDetals-Button-CreateProduct"
+              >
                 Создать
               </button>
-              <button class="btn-small btn-confirm" @click="createCopyProduct">
+              <button
+                class="btn-small btn-confirm"
+                @click="createCopyProduct"
+                data-testid="BaseDetals-Button-CreateCopyProduct"
+              >
                 Создать копированием
               </button>
-              <button class="btn-small" @click="editProduct">
+              <button
+                class="btn-small"
+                @click="editProduct"
+                data-testid="BaseDetals-Button-EditProduct"
+              >
                 Редактировать
               </button>
             </p>
             <p>
-              <button class="btn-small" @click="deleteProduct">В архив</button>
+              <button
+                class="btn-small"
+                @click="deleteProduct"
+                data-testid="BaseDetals-Button-ArchiveProduct"
+              >
+                В архив
+              </button>
             </p>
           </div>
         </div>
         <div>
           <div class="scroll-table">
             <TableCbed
+              data-testid="BaseDetals-TableCbed-CbedTable"
               @unmount_set_cbed="setCbed"
               @unmount_db_set_cbed="infoModalCbed"
               :listCbed="state.oneProductListCbed"
@@ -37,21 +57,42 @@
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <p>
-              <button class="btn-small btn-add" @click="createCbed">
+              <button
+                class="btn-small btn-add"
+                @click="createCbed"
+                data-testid="BaseDetals-Button-CreateCbed"
+              >
                 Создать
               </button>
-              <button class="btn-small btn-confirm" @click="createCopyCbed">
+              <button
+                class="btn-small btn-confirm"
+                @click="createCopyCbed"
+                data-testid="BaseDetals-Button-CreateCopyCbed"
+              >
                 Создать копированием
               </button>
-              <button class="btn-small" @click="editCbEd">Редактировать</button>
+              <button
+                class="btn-small"
+                @click="editCbEd"
+                data-testid="BaseDetals-Button-EditCbed"
+              >
+                Редактировать
+              </button>
             </p>
             <p>
-              <button class="btn-small" @click="deleteCbed">В архив</button>
+              <button
+                class="btn-small"
+                @click="deleteCbed"
+                data-testid="BaseDetals-Button-ArchiveCbed"
+              >
+                В архив
+              </button>
             </p>
           </div>
         </div>
         <div>
           <TableDetal
+            data-testid="BaseDetals-TableDetal-DetalTable"
             @unmount_set_detal="setDetals"
             @unmount_db_set_detal="infoDetal"
             :listDetal="state.oneProductListDetal"
@@ -62,39 +103,57 @@
               <button
                 class="btn-small btn-add"
                 @click="router.push('/detal/add')"
+                data-testid="BaseDetals-Button-CreateDetal"
               >
                 Создать
               </button>
-              <button class="btn-small btn-confirm" @click="createCopy">
+              <button
+                class="btn-small btn-confirm"
+                @click="createCopy"
+                data-testid="BaseDetals-Button-CreateCopyDetal"
+              >
                 Создать копированием
               </button>
-              <button class="btn-small" @click="editDetal">
+              <button
+                class="btn-small"
+                @click="editDetal"
+                data-testid="BaseDetals-Button-EditDetal"
+              >
                 Редактировать
               </button>
             </p>
             <p>
-              <button class="btn-small" @click="deleteDetal">В архив</button>
+              <button
+                class="btn-small"
+                @click="deleteDetal"
+                data-testid="BaseDetals-Button-ArchiveDetal"
+              >
+                В архив
+              </button>
             </p>
           </div>
         </div>
       </div>
     </div>
     <ModalDetal
+      data-testid="BaseDetals-ModalDetal-DetalModal"
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
     />
     <ModalCbed
+      data-testid="BaseDetals-ModalCbed-CbedModal"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
     />
     <ModalProduct
+      data-testid="BaseDetals-ModalProduct-ProductModal"
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="BaseDetals-Loader-Loader" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">

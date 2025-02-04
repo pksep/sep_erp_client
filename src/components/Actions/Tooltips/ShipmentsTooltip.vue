@@ -1,37 +1,43 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Артикул изделия</th>
-          <th>Дата по срочности</th>
-          <th>Дата план. отгрузки</th>
-          <th>Статус</th>
-          <th>Покупатель</th>
+  <div class="tooltiptext" data-testid="ShipmentsTooltip-TooltiptextContainer">
+    <table data-testid="ShipmentsTooltip-table">
+      <thead data-testid="ShipmentsTooltip-thead">
+        <tr data-testid="ShipmentsTooltip-thead-row">
+          <th data-testid="ShipmentsTooltip-thead-row-articl">
+            Артикул изделия
+          </th>
+          <th data-testid="ShipmentsTooltip-thead-row-date-by-urgency">
+            Дата по срочности
+          </th>
+          <th data-testid="ShipmentsTooltip-thead-row-date-shipments">
+            Дата план. отгрузки
+          </th>
+          <th data-testid="ShipmentsTooltip-thead-row-status">Статус</th>
+          <th data-testid="ShipmentsTooltip-thead-row-buyer">Покупатель</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="ShipmentsTooltip-tbody">
+        <tr class="td-row" data-testid="ShipmentsTooltip-tbody-row">
+          <td data-testid="ShipmentsTooltip-tbody-row-articl">
             {{ state.entity?.product?.articl }}
           </td>
-          <td>
+          <td data-testid="ShipmentsTooltip-tbody-row-date-by-urgency">
             {{ dateToFormat(state.entity?.date_by_urgency) }}
           </td>
-          <td>
+          <td data-testid="ShipmentsTooltip-tbody-row-date-shipments">
             {{ dateToFormat(state.entity?.date_shipments) }}
           </td>
-          <td>
+          <td data-testid="ShipmentsTooltip-tbody-row-status">
             {{ state.entity?.status }}
           </td>
-          <td>
+          <td data-testid="ShipmentsTooltip-tbody-row-buyer">
             {{ state.entity?.buyer?.name }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ShipmentsTooltip-loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -54,10 +60,12 @@ const getShipmentsInfo = async (
 ): Promise<void | boolean> => {
   if (!shipmentId) return false;
   try {
+    state.loader = true;
     state.entity = await shipmentsStore.fetchAllShipmentsById({
       id: shipmentId,
       light: true
     });
+    state.loader = false;
   } catch (e) {
     console.error(e);
   }

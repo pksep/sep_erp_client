@@ -1,5 +1,5 @@
 <template>
-  <div class="main_content">
+  <div class="main_content" data-testid="TableInventaryList-Container">
     <PaginationTable
       ref="typeInventarRef"
       :items="state.getTypeInventary"
@@ -12,6 +12,7 @@
       @paginationfunction="inventaryStore.fetchInventaryTypePagination"
       @unmount_clear_items="clearInventaryType"
       @clickItem="clickItem"
+      data-testid="TableInventaryList-Table-Type"
     />
     <PaginationTable
       ref="subtypeInventaryRef"
@@ -24,6 +25,7 @@
       @paginationfunction="inventaryStore.fetchInventarySubypePagination"
       @unmount_clear_items="clearInventarySubtype"
       @clickItem="clickItem"
+      data-testid="TableInventaryList-Table-Subtype"
     />
 
     <PaginationTable
@@ -39,9 +41,10 @@
       @paginationfunction="inventaryStore.fetchInventaryPagination"
       @unmount_clear_items="clearInventary"
       @clickItem="clickItem"
+      data-testid="TableInventaryList-Table-Name"
     />
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="TableInventaryList-Loader" />
   </div>
 </template>
 <script setup lang="ts">

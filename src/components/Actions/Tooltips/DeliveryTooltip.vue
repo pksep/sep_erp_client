@@ -1,24 +1,31 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Номер чека</th>
-          <th>Статус</th>
+  <div class="tooltiptext" data-testid="DeliveryTooltip-TooltiptextContainer">
+    <table data-testid="DeliveryTooltip-table">
+      <thead data-testid="DeliveryTooltip-thead">
+        <tr data-testid="DeliveryTooltip-thead-tr">
+          <th data-testid="DeliveryTooltip-thead-tr-th-check-number">
+            Номер чека
+          </th>
+          <th data-testid="DeliveryTooltip-thead-tr-th-status">Статус</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity?.number_check }}</td>
+      <tbody v-if="state.entity" data-testid="DeliveryTooltip-tbody">
+        <tr class="td-row" data-testid="DeliveryTooltip-tbody-tr">
+          <td data-testid="DeliveryTooltip-tbody-tr-td-check-number">
+            {{ state.entity?.number_check }}
+          </td>
 
-          <td>
+          <td data-testid="DeliveryTooltip-tbody-tr-td-status">
             {{ state.entity?.status || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="DeliveryTooltip-loader-component"
+    />
   </div>
 </template>
 <script setup lang="ts">

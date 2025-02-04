@@ -1,17 +1,43 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавить покупателя</h3>
-        <h4>База Покупателей</h4>
-        <TableBuyer @unmount="setBuyer" :attention="true" />
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF('unmount')">
+  <div class="right-menu-modal" data-testid="ModalListBuyer-right-menu-modal">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalListBuyer-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalListBuyer-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalListBuyer-hiddens">
+        <h3 data-testid="ModalListBuyer-add-BuyerTitle">Добавить покупателя</h3>
+        <h4 data-testid="ModalListBuyer-base-BuyersTitle">База Покупателей</h4>
+        <TableBuyer
+          @unmount="setBuyer"
+          :attention="true"
+          data-testid="ModalListBuyer-TableBuyer"
+        />
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalListBuyer-container-OutBtnsControl"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="state.hasAcess"
+            data-testid="ModalListBuyer-control-OutBtnsControl"
+          >
+            <button
+              class="btn-status"
+              @click="destroyModalF('unmount')"
+              data-testid="ModalListBuyer-cancel-button"
+            >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="addBuyer">
+            <button
+              class="btn-status btn-black"
+              @click="addBuyer"
+              data-testid="ModalListBuyer-add-button"
+            >
               Добавить
             </button>
           </div>

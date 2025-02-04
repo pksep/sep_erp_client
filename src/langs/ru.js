@@ -1,3 +1,5 @@
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
 export default {
   views: {
     settings: {
@@ -137,9 +139,34 @@ export default {
     'cubic meter': 'кубический метр'
   },
   entityNames: {
-    detal: 'Деталь',
-    material: 'Материал',
-    product: 'Изделие',
-    cbed: 'Сборочная единица'
+    [ActionEntityTypes.product]: 'Продукт',
+    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.rack]: 'Стеллаж',
+    [ActionEntityTypes.tools]: 'Инструменты',
+    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.detal]: 'Деталь',
+    [ActionEntityTypes.equipment]: 'Оборудование',
+    [ActionEntityTypes.provider]: 'Поставщик',
+    [ActionEntityTypes.document]: 'Документ',
+    [ActionEntityTypes.material]: 'Материал',
+    [ActionEntityTypes.instrument]: 'Инструмент',
+    [ActionEntityTypes.tech_process]: 'Технологический процесс',
+    [ActionEntityTypes.buyer]: 'Покупатель',
+    [ActionEntityTypes.inventary]: 'Инвентарь',
+    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.metaloworking]: 'Металлообработка',
+    [ActionEntityTypes.ass]: 'Сборка',
+    [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
+    [ActionEntityTypes.stock_order]: 'Заказ на склад',
+    [ActionEntityTypes.stock_order_item]: 'Элемент заказа на склад',
+    [ActionEntityTypes.operation]: 'Операция',
+    [ActionEntityTypes.mark]: 'Отметка о выполнении',
+    [ActionEntityTypes.user]: 'Пользователь',
+    [ActionEntityTypes.role]: 'Роль',
+    [ActionEntityTypes.issue]: 'Задача',
+    [ActionEntityTypes.movement_object]: 'Объект перемещения',
+    [ActionEntityTypes.waybill]: 'Приход на склад',
+    [ActionEntityTypes.deliveries]: 'Поставки',
+    [ActionEntityTypes.production_task]: 'Производственная задача'
   }
 };

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>Дефицит материалов</h3>
+    <h3 data-testid="DeficitMaterial-Title">Дефицит материалов</h3>
     <div class="header_block">
       <p>
         <label for="order1">Все: </label>
@@ -9,15 +9,17 @@
           id="order1"
           name="order"
           @click="e => filterAll((e.target as HTMLInputElement).checked)"
+          data-testid="DeficitMaterial-RadioAll"
         />
         <label for="order2">Заказано: </label>
         <input
           type="radio"
-          id="order2 "
+          id="order2"
           name="order"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'yes')
           "
+          data-testid="DeficitMaterial-RadioOrdered"
         />
         <label for="order3">Не Заказано: </label>
         <input
@@ -27,6 +29,7 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'no')
           "
+          data-testid="DeficitMaterial-RadioNotOrdered"
         />
         <label for="order4">Дефицит общий: </label>
         <input
@@ -36,6 +39,7 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'def')
           "
+          data-testid="DeficitMaterial-RadioGeneralDeficit"
         />
         <label for="order5">Дефицит по заказам покупателя: </label>
         <input
@@ -45,6 +49,7 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'ship')
           "
+          data-testid="DeficitMaterial-RadioCustomerDeficit"
         />
         <label for="order6">Все Дефициты: </label>
         <input
@@ -54,6 +59,7 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'all_def')
           "
+          data-testid="DeficitMaterial-RadioAllDeficits"
         />
       </p>
     </div>
@@ -82,6 +88,7 @@
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"
           :byCustomer="['buyer']"
+          data-testid="DeficitMaterial-ShipmentList"
         />
 
         <div class="typemateiral-body">
@@ -93,20 +100,35 @@
           </div>
           <TableTypeMaterial
             v-if="!state.loader && state.is_show_table_filter"
+            data-testid="DeficitMaterial-TableTypeMaterial"
           />
         </div>
-        <TableMaterial :type_view="'def'" v-if="!state.loader" />
+        <TableMaterial
+          :type_view="'def'"
+          v-if="!state.loader"
+          data-testid="DeficitMaterial-TableMaterial"
+        />
       </div>
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control wh_80p">
-          <button class="btn-small" @click="exportExcel">
+          <button
+            class="btn-small"
+            @click="exportExcel"
+            data-testid="DeficitMaterial-ExportExcelButton"
+          >
             Выгрузка в Excel
           </button>
-          <button class="btn-small" @click="printPage">Печать отчета</button>
+          <button
+            class="btn-small"
+            @click="printPage"
+            data-testid="DeficitMaterial-PrintReportButton"
+          >
+            Печать отчета
+          </button>
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="DeficitMaterial-Loader" />
   </div>
 </template>
 <script setup lang="ts">

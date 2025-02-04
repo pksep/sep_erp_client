@@ -1,32 +1,63 @@
 <template>
-  <div>
-    <h3>Архив</h3>
+  <div data-testid="Archive-Container">
+    <h3 data-testid="Archive-Title">Архив</h3>
 
-    <div class="main">
-      <div>
+    <div class="main" data-testid="Archive-Main">
+      <div data-testid="Archive-MiniNavigationContainer">
         <MiniNavigation
           @unmount="filterType"
           :arrData="state.arrData"
           :pos="'y'"
           :default_item="false"
+          data-testid="Archive-MiniNavigation"
         />
       </div>
-      <div class="table_content">
-        <TableIzd v-if="state.selectItem == 1" />
-        <TableCbed v-if="state.selectItem == 2" />
-        <TableDetal v-if="state.selectItem == 3" />
-        <TableMaterial v-if="state.selectItem == 4" />
-        <TableUser v-if="state.selectItem == 5" />
-        <TableInstument v-if="state.selectItem == 6" />
-        <TableEquipment v-if="state.selectItem == 7" />
-        <TableInventary v-if="state.selectItem == 8" />
-        <TableProvider v-if="state.selectItem == 9" />
-        <TableBuyer v-if="state.selectItem == 10" />
-        <TableFile v-if="state.selectItem == 11" />
+      <div class="table_content" data-testid="Archive-TableContent">
+        <TableIzd v-if="state.selectItem == 1" data-testid="Archive-TableIzd" />
+        <TableCbed
+          v-if="state.selectItem == 2"
+          data-testid="Archive-TableCbed"
+        />
+        <TableDetal
+          v-if="state.selectItem == 3"
+          data-testid="Archive-TableDetal"
+        />
+        <TableMaterial
+          v-if="state.selectItem == 4"
+          data-testid="Archive-TableMaterial"
+        />
+        <TableUser
+          v-if="state.selectItem == 5"
+          data-testid="Archive-TableUser"
+        />
+        <TableInstument
+          v-if="state.selectItem == 6"
+          data-testid="Archive-TableInstument"
+        />
+        <TableEquipment
+          v-if="state.selectItem == 7"
+          data-testid="Archive-TableEquipment"
+        />
+        <TableInventary
+          v-if="state.selectItem == 8"
+          data-testid="Archive-TableInventary"
+        />
+        <TableProvider
+          v-if="state.selectItem == 9"
+          data-testid="Archive-TableProvider"
+        />
+        <TableBuyer
+          v-if="state.selectItem == 10"
+          data-testid="Archive-TableBuyer"
+        />
+        <TableFile
+          v-if="state.selectItem == 11"
+          data-testid="Archive-TableFile"
+        />
       </div>
     </div>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="Archive-Loader" />
 </template>
 <script setup lang="ts">
 import TableIzd from '@/components/Archive/TableIzd';

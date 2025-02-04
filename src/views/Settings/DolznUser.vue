@@ -1,6 +1,8 @@
 <template>
   <div>
-    <h3>13. Должности сотрудников</h3>
+    <h3 data-testid="DolznUser-Title-EmployeePositions">
+      13. Должности сотрудников
+    </h3>
     <div class="cont">
       <table>
         <thead>
@@ -22,10 +24,28 @@
         </tbody>
       </table>
       <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-small btn-add" @click="addRole">Создать</button>
+        <button
+          class="btn-small btn-add"
+          @click="addRole"
+          data-testid="DolznUser-Button-CreateRole"
+        >
+          Создать
+        </button>
         <span v-if="state.role">
-          <button class="btn-small" @click="editRole">Редактировать</button>
-          <button class="btn-small" @click="deleteRoleReq">В архив</button>
+          <button
+            class="btn-small"
+            @click="editRole"
+            data-testid="DolznUser-Button-EditRole"
+          >
+            Редактировать
+          </button>
+          <button
+            class="btn-small"
+            @click="deleteRoleReq"
+            data-testid="DolznUser-Button-ArchiveRole"
+          >
+            В архив
+          </button>
         </span>
       </div>
     </div>
@@ -33,17 +53,20 @@
       v-if="state.addPanel"
       :parametrs="state.parametrs"
       @unmount="unmountModalData"
+      data-testid="DolznUser-Modal-AddRoles"
     />
     <ChangeRolesModal
       v-if="state.showChangeRoleModal"
       :parametrs="state.parametrs"
       @unmount="unmountChangeRoleData"
+      data-testid="DolznUser-Modal-ChangeRoles"
     />
     <ModalChangeRoleVotiong
       v-if="state.showChangeModal"
       @unmount="unmountModalVotingData"
+      data-testid="DolznUser-Modal-ChangeRoleVoting"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="DolznUser-Loader" />
   </div>
 </template>
 

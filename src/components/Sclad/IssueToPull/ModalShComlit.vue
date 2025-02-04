@@ -1,70 +1,139 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Отгрузка</h3>
-        <div class="block head_block">
+  <div class="right-menu-modal" data-testid="ModalShComlit-RightMenuModal">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalShComlit-LeftDestroyModal"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalShComlit-RightDestroyModal"
+    >
+      <div :style="hiddens" data-testid="ModalShComlit-Hiddens">
+        <h3 data-testid="ModalShComlit-Title-Shipment">Отгрузка</h3>
+        <div class="block head_block" data-testid="ModalShComlit-HeadBlock">
           <p>
-            <span>№ Заказа: </span>
-            <input type="text" v-model="state.numberOrder" />
-            <span style="display: flex; align-items: center; float: left">
-              <span>Дата заказа: </span>
+            <span data-testid="ModalShComlit-Label-OrderNumber"
+              >№ Заказа:
+            </span>
+            <input
+              type="text"
+              data-testid="ModalShComlit-Input-OrderNumber"
+              v-model="state.numberOrder"
+            />
+            <span
+              style="display: flex; align-items: center; float: left"
+              data-testid="ModalShComlit-DateOrderContainer"
+            >
+              <span data-testid="ModalShComlit-Label-OrderDate"
+                >Дата заказа:
+              </span>
               <DatePicterCustom
                 :ket="state.dateOrder"
                 :date-start="dateToFormat(state.dateOrder)"
+                data-testid="ModalShComlit-DatePicter-OrderDate"
               />
             </span>
-            <span style="display: flex; align-items: center; float: left">
-              <span>Дата планируемой отгрузки: </span>
+            <span
+              style="display: flex; align-items: center; float: left"
+              data-testid="ModalShComlit-DatePlannedShipmentContainer"
+            >
+              <span data-testid="ModalShComlit-Label-PlannedShipmentDate"
+                >Дата планируемой отгрузки:
+              </span>
               <DatePicterCustom
                 :key="state.dateShipments"
+                :dateStart="dateToFormat(state.date_shipments)"
                 :date-start="dateToFormat(state.dateShipments)"
+                data-testid="ModalShComlit-DatePicter-PlannedShipmentDate"
               />
             </span>
           </p>
           <p style="width: 100%">
-            <span>Заводской №: </span>
+            <span data-testid="ModalShComlit-Label-FabricNumber"
+              >Заводской №:
+            </span>
             <input type="text" v-model="state.fabricNumber" />
-            <span style="display: flex; align-items: center; float: left">
-              <span>Дата фактический отгрузки: </span>
+            <input
+              type="text"
+              v-model="state.fabric_number"
+              data-testid="ModalShComlit-Input-FabricNumber"
+            />
+            <span
+              style="display: flex; align-items: center; float: left"
+              data-testid="ModalShComlit-DateActualShipmentContainer"
+            >
+              <span data-testid="ModalShComlit-Label-ActualShipmentDate"
+                >Дата фактический отгрузки:
+              </span>
               <DatePicterCustom
                 :key="state.dateShipmentsFakt"
                 :date-start="dateToFormat(state.dateShipmentsFakt)"
+                data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
               />
             </span>
-            <span>Транспортная компания: </span>
-            <input type="text" v-model="state.transport" />
+            <span data-testid="ModalShComlit-Label-TransportCompany"
+              >Транспортная компания:
+            </span>
+            <input
+              type="text"
+              v-model="state.transport"
+              data-testid="ModalShComlit-Input-TransportCompany"
+            />
           </p>
         </div>
 
         <div>
-          <h3>Комплектация</h3>
-          <div class="table-scroll">
-            <table v-if="state.shipments">
-              <thead>
-                <tr>
-                  <th>Наименование изделия</th>
-                  <th>Комплектация, особенности заказа</th>
-                  <th>Кол-во</th>
-                  <th>Свободное кол-во</th>
-                  <th>Основание</th>
-                  <th>Покупатель</th>
-                  <th>Потребность к отгрузке</th>
-                  <th>Заводской №</th>
-                  <th>Дата отгрузки</th>
-                  <th>ФИО сборщика</th>
-                  <th>ФИО контроль</th>
+          <h3 data-testid="ModalShComlit-Title-Complectation">Комплектация</h3>
+          <div class="table-scroll" data-testid="ModalShComlit-TableScroll">
+            <table v-if="state.shipments" data-testid="ModalShComlit-Table">
+              <thead data-testid="ModalShComlit-TableHead">
+                <tr data-testid="ModalShComlit-TableHeadRow">
+                  <th data-testid="ModalShComlit-TableHead-ProductName">
+                    Наименование изделия
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Complectation">
+                    Комплектация, особенности заказа
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Quantity">Кол-во</th>
+                  <th data-testid="ModalShComlit-TableHead-FreeQuantity">
+                    Свободное кол-во
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Base">Основание</th>
+                  <th data-testid="ModalShComlit-TableHead-Buyer">
+                    Покупатель
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-NeedForShipment">
+                    Потребность к отгрузке
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-FabricNumber">
+                    Заводской №
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-ShipmentDate">
+                    Дата отгрузки
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Executor">
+                    ФИО сборщика
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Controller">
+                    ФИО контроль
+                  </th>
                   <!-- Выбор сотрудника - контроль отгрузки  -->
                   <!-- Создается промежуточная модель отгрузки  -->
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td class="center">{{ state.shipments?.product?.name }}</td>
+              <tbody data-testid="ModalShComlit-TableBody">
+                <tr data-testid="ModalShComlit-TableBodyRow">
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-ProductName"
+                  >
+                    {{ state.shipments?.product?.name }}
+                  </td>
                   <td
                     class="center"
                     @click="openComplectation(state.shipments)"
+                    data-testid="ModalShComlit-TableBody-Complectation"
                   >
                     <img
                       src="@/assets/img/link.jpg"
@@ -77,35 +146,76 @@
                           listDetal: state.shipments?.product?.listDetal
                         }).length
                       "
+                      data-testid="ModalShComlit-TableBody-ComplectationImage"
                     />
-                    <p v-else>Нет комплектации</p>
+                    <p
+                      v-else
+                      data-testid="ModalShComlit-TableBody-NoComplectation"
+                    >
+                      Нет комплектации
+                    </p>
                   </td>
-                  <td class="center">{{ state.shipments?.kol }}</td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-Quantity"
+                  >
+                    {{ state.shipments?.kol }}
+                  </td>
                   <!-- Кол-во -->
-                  <td class="center">{{ readyShipments(state.shipments) }}</td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-FreeQuantity"
+                  >
+                    {{ readyShipments(state.shipments) }}
+                  </td>
                   <!-- Готово к отгрузки -->
                   <td
                     style="width: 50px; word-break: break-all"
                     class="click center active"
                     @click="openDocuments(state.shipments)"
+                    data-testid="ModalShComlit-TableBody-Base"
                   >
                     {{ state.shipments.base }}
                   </td>
-                  <td class="center">{{ state.shipments?.buyer?.name }}</td>
-                  <td class="center">0</td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-Buyer"
+                  >
+                    {{ state.shipments?.buyer?.name }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-NeedForShipment"
+                  >
+                    0
+                  </td>
                   <!-- Потребность к отгрузке -->
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-FabricNumber"
+                  >
                     {{ state.shipments?.product?.designation }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-ShipmentDate"
+                  >
                     {{ dateToFormat(state.shipments.dateShipments) }}
                   </td>
-                  <td class="center cursor" @click="selectUser('executor')">
+                  <td
+                    class="center cursor"
+                    @click="selectUser('executor')"
+                    data-testid="ModalShComlit-TableBody-Executor"
+                  >
                     {{
                       state.createrUser ? state.createrUser?.initial : 'Выбрать'
                     }}
                   </td>
-                  <td class="center cursor" @click="selectUser('controller')">
+                  <td
+                    class="center cursor"
+                    @click="selectUser('controller')"
+                    data-testid="ModalShComlit-TableBody-Controller"
+                  >
                     {{
                       state.responsibleUser
                         ? state.responsibleUser?.initial
@@ -115,10 +225,26 @@
                 </tr>
               </tbody>
 
-              <tbody v-if="state.childrens && state.childrens.length">
-                <tr v-for="sh of state.childrens" :key="sh">
-                  <td class="center">{{ sh?.product?.name }}</td>
-                  <td class="center" @click="openComplectation(sh)">
+              <tbody
+                v-if="state.childrens && state.childrens.length"
+                data-testid="ModalShComlit-TableBodyChildren"
+              >
+                <tr
+                  v-for="sh of state.childrens"
+                  :key="sh"
+                  data-testid="ModalShComlit-TableBodyChildRow"
+                >
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-ProductName"
+                  >
+                    {{ sh?.product?.name }}
+                  </td>
+                  <td
+                    class="center"
+                    @click="openComplectation(sh)"
+                    data-testid="ModalShComlit-TableBodyChild-Complectation"
+                  >
                     <img
                       src="@/assets/img/link.jpg"
                       class="link_img"
@@ -130,29 +256,74 @@
                           listDetal: sh?.product?.listDetal
                         }).length
                       "
+                      data-testid="ModalShComlit-TableBodyChild-ComplectationImage"
                     />
-                    <p v-else>Нет комплектации</p>
+                    <p
+                      v-else
+                      data-testid="ModalShComlit-TableBodyChild-NoComplectation"
+                    >
+                      Нет комплектации
+                    </p>
                   </td>
-                  <td class="center">{{ sh?.kol }}</td>
-                  <td class="center">{{ readyShipments(sh) }}</td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-Quantity"
+                  >
+                    {{ sh?.kol }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-FreeQuantity"
+                  >
+                    {{ readyShipments(sh) }}
+                  </td>
                   <td
                     style="width: 50px; word-break: break-all"
                     class="click center active"
                     @click="openDocuments(sh)"
+                    data-testid="ModalShComlit-TableBodyChild-Base"
                   >
                     {{ sh.base }}
                   </td>
-                  <td class="center">{{ sh?.buyer?.name }}</td>
-                  <td class="center">0</td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-Buyer"
+                  >
+                    {{ sh?.buyer?.name }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-NeedForShipment"
+                  >
+                    0
+                  </td>
                   <!-- Потребность к отгрузке -->
-                  <td class="center">{{ sh?.product?.designation }}</td>
-                  <td class="center">{{ dateToFormat(sh.dateShipments) }}</td>
-                  <td class="center cursor" @click="selectUser('executor')">
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-FabricNumber"
+                  >
+                    {{ sh?.product?.designation }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBodyChild-ShipmentDate"
+                  >
+                    {{ dateToFormat(sh.date_shipments) }}
+                  </td>
+                  <td
+                    class="center cursor"
+                    @click="selectUser('executor')"
+                    data-testid="ModalShComlit-TableBodyChild-Executor"
+                  >
                     {{
                       state.createrUser ? state.createrUser?.initial : 'Выбрать'
                     }}
                   </td>
-                  <td class="center cursor" @click="selectUser('controller')">
+                  <td
+                    class="center cursor"
+                    @click="selectUser('controller')"
+                    data-testid="ModalShComlit-TableBodyChild-Controller"
+                  >
                     {{
                       state.responsibleUser
                         ? state.responsibleUser?.initial
@@ -165,27 +336,46 @@
           </div>
         </div>
 
-        <div>
-          <h3>Примечание</h3>
-          <textarea maxlength="250" v-model="state.description"></textarea>
+        <div data-testid="ModalShComlit-NoteSection">
+          <h3 data-testid="ModalShComlit-Title-Note">Примечание</h3>
+          <textarea
+            maxlength="250"
+            v-model="state.description"
+            data-testid="ModalShComlit-Input-Note"
+          ></textarea>
         </div>
 
-        <div class="wh_50p">
+        <div class="wh_50p" data-testid="ModalShComlit-TableDocumentSection">
           <TableDocument
             v-if="state.documentsData.length"
             :title="''"
             :key="state.tableDocumentKey"
             :documents="state.documentsData"
+            data-testid="ModalShComlit-TableDocument"
           />
         </div>
-        <div>
-          <h3>Файлы</h3>
-          <div style="height: 50px">
-            <FileLoader :typeGetFile="'getfile'" @unmount="fileUnmount" />
+        <div data-testid="ModalShComlit-FilesSection">
+          <h3 data-testid="ModalShComlit-Title-Files">Файлы</h3>
+          <div
+            style="height: 50px"
+            data-testid="ModalShComlit-FileLoaderContainer"
+          >
+            <FileLoader
+              :typeGetFile="'getfile'"
+              @unmount="fileUnmount"
+              data-testid="ModalShComlit-FileLoader"
+            />
           </div>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="state.hasAcess">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalShComlit-ButtonControlSection"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="state.hasAcess"
+            data-testid="ModalShComlit-ButtonControl"
+          >
             <button
               class="btn-status"
               @click="
@@ -193,6 +383,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalShComlit-Button-Cancel"
             >
               Отменить
             </button>
@@ -200,11 +391,16 @@
               class="btn-status btn-black"
               @click="save"
               v-if="state.isReadyForShipping"
+              data-testid="ModalShComlit-Button-Ship"
             >
               Отгрузить
             </button>
-            <p v-else style="color: red; font-weight: bold; text-align: center">
-              Вы не можете отгрузить заказ. <br />готово к отгрузки меньше
+            <p
+              v-else
+              style="color: red; font-weight: bold; text-align: center"
+              data-testid="ModalShComlit-Button-Error"
+            >
+              Вы не можете отгрузить заказ. <br />готово к отгрузке меньше
               заказаного кол-ва
             </p>
           </div>
@@ -215,6 +411,7 @@
         :key="state.komplectGenerateKey"
         :shipment-id="state.selectShipment?.id"
         :change_complect="props.change_complect"
+        data-testid="ModalShComlit-ModalKomplect"
       />
       <ModalAddFile
         :parametrs="state.docFiles"
@@ -222,19 +419,22 @@
         @unmount="unmount"
         :typeGetFile="'getfile'"
         :key="state.keyWhenModalGenerate"
+        data-testid="ModalShComlit-ModalAddFile"
       />
       <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
+        data-testid="ModalShComlit-ModalOpenFile"
       />
       <ModalUsersList
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
         @unmount="unmountUserModal"
+        data-testid="ModalShComlit-ModalUsersList"
       />
-      <Loader v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
     </div>
   </div>
 </template>

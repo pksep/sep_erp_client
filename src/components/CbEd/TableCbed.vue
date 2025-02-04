@@ -1,5 +1,5 @@
 <template>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="TableCbed-Loader-Component" />
   <BasePaginationTable
     :width="props.width"
     type="cbed"
@@ -25,15 +25,23 @@
     :totalItemsCount="cbedStore.totalCbedCount"
     :withOperationsItemsCount="state.withOperationsCbedCount.length"
     :listCbed="props.listCbed"
+    data-testid="TableCbed-BasePaginationTable-Component"
   >
     <template v-slot:header>
       <tr>
-        <th colspan="3" scope="col">Сборочная единица (Тип СБ)</th>
+        <th colspan="3" scope="col" data-testid="TableCbed-Header-Cbed">
+          Сборочная единица (Тип СБ)
+        </th>
       </tr>
       <tr>
-        <th>Обозначение</th>
-        <th>Наименование</th>
-        <th style="width: 50px">Кол-во СБ на Изделие</th>
+        <th data-testid="TableCbed-Header-Described">Обозначение</th>
+        <th data-testid="TableCbed-Header-Name">Наименование</th>
+        <th
+          style="width: 50px"
+          data-testid="TableCbed-Header-CountCbedOfProduct"
+        >
+          Кол-во СБ на Изделие
+        </th>
       </tr>
     </template>
     <template v-slot:table-body>
@@ -53,13 +61,19 @@
             emit('unmount_db_set_cbed', { cb });
           }
         "
+        data-testid="TableCbed-Row-Cbed"
       >
-        <td>{{ cb.designation }}</td>
-        <td>
+        <td data-testid="TableCbed-Row-DesignationTd">{{ cb.designation }}</td>
+        <td data-testid="TableCbed-Row-Name">
           {{ cb.name }}
-          <span class="exclamation_item" v-if="cb.attention">!</span>
+          <span
+            data-testid="TableCbed-Row-Attention"
+            class="exclamation_item"
+            v-if="cb.attention"
+            >!</span
+          >
         </td>
-        <td class="center">
+        <td class="center" data-testid="TableCbed-KolvoForProduct">
           {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
         </td>
       </tr>

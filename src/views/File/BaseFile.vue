@@ -1,10 +1,11 @@
 <template>
   <div>
-    <div class="nav-base-file-page">
+    <div class="nav-base-file-page" data-testid="BaseFile-NavBaseFilePage">
       <div class="left-div-bfp">
-        <h3>База файлов</h3>
+        <h3 data-testid="BaseFile-Heading-BaseFiles">База файлов</h3>
 
         <FileWindow
+          data-testid="BaseFile-FileWindow"
           @getFilesToClick="getFilesToClick"
           @dbPushFile="dbPushFile"
           @changeEnv="changeEnv"
@@ -12,10 +13,11 @@
 
         <div>
           <div style="height: 50px">
-            <FileLoader @unmount="unmount" />
+            <FileLoader data-testid="BaseFile-FileLoader" @unmount="unmount" />
           </div>
           <div class="btn-control" v-if="state.hasAcess">
             <select
+              data-testid="BaseFile-Select-ChangeType"
               class="select-small"
               v-model="state.changeType"
               @change="changeTypeF"
@@ -28,21 +30,30 @@
               <option value="DXF">Резка листа (тип DXF)</option>
             </select>
             <button
+              data-testid="BaseFile-Button-ShowMiniModal"
               class="btn-small"
               @click="state.showMiniModal = !state.showMiniModal"
             >
               Присвоить к...
             </button>
-            <button class="btn-small" @click="editFile">Редактировать</button>
+            <button
+              data-testid="BaseFile-Button-EditFile"
+              class="btn-small"
+              @click="editFile"
+            >
+              Редактировать
+            </button>
           </div>
 
           <Assign
+            data-testid="BaseFile-Assign"
             v-if="state.showMiniModal && state.itemFiles"
             :itemFiles="state.itemFiles"
             @unmount="exitModalAttach"
           />
           <div class="btn-control" v-if="state.hasAcess">
             <button
+              data-testid="BaseFile-Button-ChangeBannedReturn"
               v-if="state.nowType === 'ban'"
               class="btn-small"
               @click="changeBanned"
@@ -50,6 +61,7 @@
               Вернуть из архива
             </button>
             <button
+              data-testid="BaseFile-Button-ChangeBannedArchive"
               class="btn-small"
               v-if="state.nowType !== 'ban'"
               @click="changeBanned"
@@ -60,12 +72,14 @@
         </div>
       </div>
       <NodeTable
+        data-testid="BaseFile-NodeTable"
         :key="state.nodeTableKey"
         v-if="state.itemFiles"
         :file="state.itemFiles"
       />
     </div>
     <ModalAddFile
+      data-testid="BaseFile-ModalAddFile"
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
