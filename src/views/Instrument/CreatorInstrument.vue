@@ -13,17 +13,11 @@
                 placeholder="Введите наименование"
               />
             </div>
+            <YButton disabled type="outline"> Принадлежность </YButton>
             <YButton
-              v-if="props.action !== ActionsEnum.create"
-              disabled
+              :disabled="props.action !== ActionsEnum.update"
               type="outline"
-            >
-              Принадлежность
-            </YButton>
-            <YButton
-              v-if="props.action !== ActionsEnum.create"
-              disabled
-              type="outline"
+              @click="state.modals.historyModal = true"
             >
               История изменений
             </YButton>
@@ -143,7 +137,10 @@
                 </tr>
               </tbody>
             </table>
-            <div v-if="state.hasAccess">
+            <div
+              v-if="state.hasAccess"
+              :class="{ 'justify-end': state.obj.providers.length > 0 }"
+            >
               <YButton @click="addProvider" size="small">
                 <template v-slot:left-icon>
                   <YIcon width="16" height="16" name="plus" />
@@ -223,6 +220,13 @@
       @change="unmountProviderModal"
     />
     <Loader v-if="state.loader" />
+    <ModalHistoryAction
+      v-if="state.modals.historyModal"
+      @close="state.modals.historyModal = false"
+      :type="props.is"
+      :object-id="state.obj.id"
+      :name="state.historyActionName"
+    />
   </main>
 </template>
 <script setup lang="ts">
@@ -245,6 +249,7 @@ import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interfac
 import { sha256 } from 'js-sha256';
 import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -279,13 +284,20 @@ const state = reactive({
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
   modals: {
     fileModal: false,
-    showProvider: false
+    showProvider: false,
+    historyModal: false
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
-  )
+  ),
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Интрумент'
+    }
+  ])
 });
 
 const emits = defineEmits(['save']);
@@ -542,6 +554,10 @@ onMounted(async () => {
   }
 }
 
+.justify-end {
+  justify-content: end;
+}
+
 .editor__table-document {
   margin-block: 5px;
 }
@@ -611,7 +627,8 @@ onMounted(async () => {
 
     & .editor__information-inputs {
       display: grid;
-      gap: 12px;
+      gap: 15px;
+      margin-right: 5px;
 
       & span {
         height: 18px;
@@ -664,6 +681,7 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   height: 40px;
+  margin-left: 5px;
 }
 
 .editor__information-attention__label {

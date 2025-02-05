@@ -1,5 +1,9 @@
 <template>
-  <YModal open class="modal-history-action">
+  <YModal
+    :open="state.openModal"
+    @close="handleClose"
+    class="modal-history-action right-menu-modal"
+  >
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
       class="modal-history-action__information"
@@ -19,7 +23,7 @@
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="25%">Дата</th>
             <th class="table-yui-kit__th colored" width="25%">Пользователь</th>
-            <th class="table-yui-kit__th colored" width="50%">Дейстие</th>
+            <th class="table-yui-kit__th colored" width="50%">Действие</th>
           </tr>
         </thead>
         <tbody>
@@ -56,8 +60,14 @@ import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
-// import { handleScroll } from '@/utils/pagination';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
+const emit = defineEmits(['close']);
+
+const handleClose = () => {
+  setTimeout(() => {
+    emit('close');
+  });
+};
 
 const actionsStore = useActionsStore();
 
@@ -69,7 +79,8 @@ const state = reactive({
   offset: 0,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
-  getActionsCount: computed(() => actionsStore.getActionsCount)
+  getActionsCount: computed(() => actionsStore.getActionsCount),
+  openModal: false
 });
 
 const fetchActions = async () => {
@@ -109,8 +120,10 @@ const callPagination = event => {
 
 onMounted(async () => {
   actionsStore.clearAllActions();
-  fetchActions();
+  await fetchActions();
+  state.openModal = true;
 });
+
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
 };
@@ -121,6 +134,10 @@ const formatForTableHandle = actions => {
 </script>
 
 <style scoped>
+.right-menu-modal {
+  width: max-content;
+  display: block;
+}
 .modal-history-action {
   min-height: 100vh;
   & :deep(.modal-yui-kit__modal-content) {

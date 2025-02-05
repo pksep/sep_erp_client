@@ -8,7 +8,7 @@
             <th class="table-yui-kit__th colored" width="465">
               Наименование поставщика
             </th>
-            <th class="table-yui-kit__th colored center" width="52">
+            <th class="table-yui-kit__th colored center">
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFileAll(checked)"
