@@ -28,6 +28,7 @@ export interface IModalBaseFilesProps {
 
 export interface IModalOpenFileProps {
   parametrs: any;
+  editable?: boolean;
 }
 
 export interface INodeTableProps {

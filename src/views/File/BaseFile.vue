@@ -77,8 +77,9 @@
       :key="state.keyWhenModalGenerate"
     />
     <ModalOpenFile
-      :parametrs="state.itemFiles"
       v-if="state.showModalOpenFile"
+      :parametrs="state.itemFiles"
+      editable
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
@@ -135,7 +136,7 @@ const unmount = (res): void => {
   if (!res) {
     state.docFiles = [];
     state.showModalOpenFile = false;
-    return 0;
+    return;
   }
   if (res.files && res.files.length) {
     for (const file of res.files) {
@@ -143,15 +144,11 @@ const unmount = (res): void => {
     }
   }
   showMessage('', res.message, res.type);
+  state.itemFiles = null;
 };
 
-const banned = async (): void => {
-  if (state.isBanCategory === 'ban') {
-    state.isUnpin = false;
-  } else {
-    state.isUnpin = true;
-  }
-
+const banned = async (): Promise<void> => {
+  state.isUnpin = state.isBanCategory !== 'ban';
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
     unpin: state.isUnpin

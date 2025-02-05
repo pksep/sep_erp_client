@@ -125,6 +125,14 @@ export const useFilesStore = defineStore('files', {
       });
 
       if (!res.ok) return false;
+      const updatedFile = await res.json();
+
+      const index = this._filesByParams.findIndex(
+        file => file.id === updatedFile.id
+      );
+      if (index !== -1) {
+        this._filesByParams[index] = updatedFile;
+      }
       return true;
     },
 
