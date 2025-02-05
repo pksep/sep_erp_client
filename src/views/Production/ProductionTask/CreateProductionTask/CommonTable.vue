@@ -113,7 +113,7 @@
           </td>
           <!-- Наименование -->
           <td class="center" data-testid="CommonTable-Row-UrgencyDate">
-            {{ dateToFormat(item?.shipment.date_by_urgency) }}
+            {{ item?.shipment?.number_order || '-' }}
           </td>
           <!-- № Заказа покупателя -->
           <td class="center">
