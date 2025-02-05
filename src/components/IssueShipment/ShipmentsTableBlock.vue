@@ -46,7 +46,7 @@
           :range="state.rangeToTable"
           :is_print="props.is_print"
           :shipment-status="state.status"
-          :shipment_sclad="true"
+          :shipment_sclad="props.isSclad"
           :buyer_id="state.buyerId"
           data-testid="ShipmentsTableBlock-shipments-table"
           @unmount_sh_complit="unmountShComplit"
