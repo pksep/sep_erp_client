@@ -1,10 +1,10 @@
 <template>
-  <div>
+  <div data-testid="DeficitIzd">
     <h3 data-testid="DeficitIzd-Title">Дефицит Продукции</h3>
-    <div>
-      <div class="block header_block">
-        <span>Статусы: </span>
-        <div>
+    <div data-testid="DeficitIzd-MainBlock">
+      <div class="block header_block" data-testid="DeficitIzd-HeaderBlock">
+        <span data-testid="DeficitIzd-Status-Title">Статусы: </span>
+        <div data-testid="DeficitIzd-Status-List">
           <select
             class="select-small"
             v-model="state.selectEnumStatus"
@@ -14,40 +14,54 @@
               v-for="item of state.statusWorkings"
               :key="item"
               :value="item"
+              data-testid="DeficitIzd-HeaderBlock"
             >
               {{ item }}
             </option>
           </select>
         </div>
-        <span>Дефициты: </span>
-        <div>
+        <span data-testid="DeficitIzd-Deficit-Title">Дефициты: </span>
+        <div data-testid="DeficitIzd-Deficits">
           <select
             class="select-small"
             v-model="state.selectEnumDeficit"
             data-testid="DeficitIzd-SelectDeficit"
           >
-            <option v-for="item of state.enumDeficit" :key="item" :value="item">
+            <option
+              v-for="item of state.enumDeficit"
+              :key="item"
+              :value="item"
+              :data-testid="`DeficitIzd-SelectDeficit-Option{item}`"
+            >
               {{ item }}
             </option>
           </select>
         </div>
       </div>
     </div>
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="DeficitIzd-SelectDeficit-Shipments"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="DeficitIzd-SelectDeficit-ShipmentsShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="DeficitIzd-SelectDeficit-ClearFilters"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
+    <div
+      class="table_block"
+      data-testid="DeficitIzd-SelectDeficit-ShipmentsTable"
+    >
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
@@ -57,84 +71,212 @@
         @update_data="clearAllProducts"
         data-testid="DeficitIzd-ShipmentList"
       />
-      <div class="scroll-table">
-        <table id="defizd_table">
-          <thead class="fixed_table_85">
-            <tr>
-              <th colspan="8" class="min_width-120">Изделие</th>
-              <th rowspan="3" class="min_width-120">Дефицит</th>
-              <th rowspan="3" class="min_width-120">
+      <div class="scroll-table" data-testid="DeficitIzd-ScrollTable">
+        <table id="defizd_table" data-testid="DeficitIzd-ScrollTable-Table">
+          <thead
+            class="fixed_table_85"
+            data-testid="DeficitIzd-ScrollTable-TableHeader"
+          >
+            <tr data-testid="DeficitIzd-ScrollTable-TableHeaderRow">
+              <th
+                colspan="8"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-Product"
+              >
+                Изделие
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-Deficit"
+              >
+                Дефицит
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-Need"
+              >
                 Потребность по заказам покупателя
               </th>
-              <th rowspan="3" class="min_width-120">Остаток</th>
-              <th rowspan="3" class="min_width-120">Минимальный остаток</th>
-              <th rowspan="3" class="min_width-120">Рекомендуемый остаток</th>
-              <th rowspan="3" class="min_width-120">
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-Remainder"
+              >
+                Остаток
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-MinRemainder"
+              >
+                Минимальный остаток
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-RecommendedRemainder"
+              >
+                Рекомендуемый остаток
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-NormTime"
+              >
                 Норма времени на одну единицу (сборка+изготовл.)
               </th>
-              <th rowspan="3" class="min_width-120">
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-ItsNumber"
+              >
                 СВОЕ кол-во(по умолч. равно рекоменд. кол-ву)
               </th>
-              <th rowspan="3" class="min_width-120">
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-MainTime"
+              >
                 Общая норма времени (сборка+изготовл.)
               </th>
-              <th rowspan="3" class="min_width-120">
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-OrderedInProduction"
+              >
                 Заказано на производстве
               </th>
-              <th rowspan="3" class="min_width-120">
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-RealResidue"
+              >
                 Реальный остаток с учетом планируемых отгрузок и планируемого
                 производства
               </th>
-              <th rowspan="3" class="min_width-120">Уровень комплектации, %</th>
-              <th rowspan="3" class="min_width-120">Статус</th>
-              <th rowspan="3" class="min_width-120">Примечание</th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-LevelConfiguration"
+              >
+                Уровень комплектации, %
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-Status"
+              >
+                Статус
+              </th>
+              <th
+                rowspan="3"
+                class="min_width-120"
+                data-testid="DeficitIzd-ScrollTable-TableHeader-Description"
+              >
+                Примечание
+              </th>
             </tr>
             <tr data-testid="DeficitIzd-TableSubHeader">
-              <th class="center">№</th>
-              <th @click="selectAllItem" style="cursor: pointer">
+              <th
+                class="center"
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-Number"
+              >
+                №
+              </th>
+              <th
+                @click="selectAllItem"
+                style="cursor: pointer"
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-Check"
+              >
                 <unicon name="check" fill="royalblue" />
               </th>
-              <th>Обозначение</th>
-              <th>Артикул</th>
-              <th>Наименование</th>
-              <th>Дата по срочности</th>
-              <th>Дата план. отгрузки</th>
-              <th>Заказы</th>
+              <th
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-Designation"
+              >
+                Обозначение
+              </th>
+              <th data-testid="DeficitIzd-ScrollTable-TableSubHeader-Articl">
+                Артикул
+              </th>
+              <th data-testid="DeficitIzd-ScrollTable-TableSubHeader-Name">
+                Наименование
+              </th>
+              <th
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-DateByUrgency"
+              >
+                Дата по срочности
+              </th>
+              <th
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-DateShipmentsPlan"
+              >
+                Дата план. отгрузки
+              </th>
+              <th data-testid="DeficitIzd-ScrollTable-TableSubHeader-Orders">
+                Заказы
+              </th>
             </tr>
             <tr data-testid="DeficitIzd-SearchRow">
-              <td colspan="2">Поиск:</td>
-              <td colspan="6">
+              <td
+                colspan="2"
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-SearchText"
+              >
+                Поиск:
+              </td>
+              <td
+                colspan="6"
+                data-testid="DeficitIzd-ScrollTable-TableSubHeader-SearchCell"
+              >
                 <Search
+                  data-testid="DeficitIzd-ScrollTable-TableSubHeader-SearchInput"
                   :placeholder="'Поиск по Изделия'"
                   @unmount="keySearch"
                 />
               </td>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="DeficitIzd-TableBody">
             <tr
               v-for="(product, inx) of state.allProduct"
               :key="product"
               class="td-row"
               @click="setIzdels(product)"
-              :data-testid="`DeficitIzd-Row-${inx}`"
+              :data-testid="`DeficitIzd-TableCell-TableRow${product.id}`"
             >
-              <td class="center">{{ inx + 1 }}</td>
-              <td>
+              <td
+                class="center"
+                :data-testid="`DeficitIzd-TableCell-Number${product.id}`"
+              >
+                {{ inx + 1 }}
+              </td>
+              <td :data-testid="`DeficitIzd-TableCell-Checkbox${product.id}`">
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  :data-testid="`DeficitIzd-TableCell-Checkbox${product.id}`"
                 >
                   <p
                     class="checkbox_block"
                     @click="e => toProduction(product, e.target)"
+                    :data-testid="`DeficitIzd-TableCell-ProductionCheckbox${product.id}`"
                   ></p>
                 </div>
               </td>
-              <td class="center min_width-120" npo-copy npo-copy-content>
+              <td
+                class="center min_width-120"
+                npo-copy
+                npo-copy-content
+                :data-testid="`DeficitIzd-TableCell-Designation${product.id}`"
+              >
                 {{ product.designation }}
               </td>
-              <td class="center min_width-120" npo-copy npo-copy-content>
+              <td
+                class="center min_width-120"
+                npo-copy
+                npo-copy-content
+                :data-testid="`DeficitIzd-TableCell-Articl${product.id}`"
+              >
                 {{ product.articl }}
               </td>
               <td
@@ -142,18 +284,29 @@
                 @dblclick="showInformIzdel(product)"
                 npo-copy
                 npo-copy-content
+                :data-testid="`DeficitIzd-TableCell-Name${product.id}`"
               >
                 {{ product.name }}
               </td>
-              <td class="center">
+              <td
+                class="center"
+                :data-testid="`DeficitIzd-TableCell-DateByUrgency${product.id}`"
+              >
                 {{ returnFirstDate(product?.shipment, 'date_by_urgency') }}
               </td>
               <!-- Дата по срочности -->
-              <td class="center">
+              <td
+                class="center"
+                :data-testid="`DeficitIzd-TableCell-DateShipments${product.id}`"
+              >
                 {{ returnFirstDate(product?.shipment, 'date_shipments') }}
               </td>
               <!-- Дата план. отгрузки -->
-              <td class="center" @click="returnShipmentsDateModal(product)">
+              <td
+                class="center"
+                @click="returnShipmentsDateModal(product)"
+                :data-testid="`DeficitIzd-TableCell-DatePlan${product.id}`"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   class="link_img"
@@ -161,42 +314,72 @@
                 />
               </td>
               <!-- Заказы -->
-              <td class="center min_width-100">{{ product.deficit }}</td>
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-Deficit${product.id}`"
+              >
+                {{ product.deficit }}
+              </td>
               <!-- Дефицит -->
               <td
                 class="center min_width-100 href"
                 @click="returnShipmentsDateModal(product)"
+                :data-testid="`DeficitIzd-TableCell-ShipmentsKolvo${product.id}`"
               >
                 {{ product.shipments_kolvo }}
               </td>
               <!-- Потребность по Заказам покупател  -->
-              <td class="center min_width-100">
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-Quantity${product.id}`"
+              >
                 {{ product.quantity }}
               </td>
               <!-- Остаток -->
-              <td class="center min_width-100">{{ product?.min_remaining }}</td>
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-Remaining${product.id}`"
+              >
+                {{ product?.min_remaining }}
+              </td>
               <!-- Минимальный остаток -->
-              <td class="center min_width-100">
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-MinRemaining${product.id}`"
+              >
                 {{ product?.min_remaining * 3 }}
               </td>
               <!-- Рекомендуемый остаток -->
-              <td class="center min_width-100"></td>
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-RecomendedRemaining${product.id}`"
+              ></td>
               <!-- Норма времени на одну -->
               <td
                 class="center min_width-100"
                 contenteditable="true"
                 @keyup="e => alt(e.target)"
+                :data-testid="`DeficitIzd-TableCell-RecomendedRemaining${product.id}`"
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
               <!-- свое кол-во -->
-              <td class="center min_width-100"></td>
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-OwnRemaining${product.id}`"
+              ></td>
               <!-- Общая норма времени -->
-              <td class="center min_width-100">
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-MainTime${product.id}`"
+              >
                 {{ product.production_ordered }}
               </td>
               <!-- Заказано на производстве -->
-              <td class="center min_width-100">
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-OrderedProduction${product.id}`"
+              >
                 {{
                   product.production_ordered +
                   product.quantity -
@@ -204,7 +387,12 @@
                 }}
               </td>
               <!-- Реальный остаток с уч. отгрузок -->
-              <td class="center min_width-100">{{}}</td>
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-RealBalance${product.id}`"
+              >
+                {{}}
+              </td>
               <!-- Ур. комплектации -->
               <td
                 v-if="
@@ -215,13 +403,21 @@
                     product.min_remaining
                 "
                 class="center min_width-100 success_operation"
+                :data-testid="`DeficitIzd-TableCell-ProductionOrdered${product.id}`"
               >
                 Заказано
               </td>
-              <td v-else class="center min_width-100 work_operation">
+              <td
+                v-else
+                class="center min_width-100 work_operation"
+                :data-testid="`DeficitIzd-TableCell-NotProduction${product.id}`"
+              >
                 Не заказано
               </td>
-              <td class="center min_width-100">
+              <td
+                class="center min_width-100"
+                :data-testid="`DeficitIzd-TableCell-Description${product.id}`"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="openDescription(product.description)"
@@ -232,8 +428,15 @@
             </tr>
           </tbody>
         </table>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_60p" v-if="state.hasAcess">
+        <div
+          class="container__out-btn-control"
+          data-testid="`DeficitIzd-Buttons"
+        >
+          <div
+            class="btn-control out-btn-control wh_60p"
+            v-if="state.hasAcess"
+            data-testid="`DeficitIzd-ButtonControl"
+          >
             <button
               class="btn-small"
               @click="normTimeOperation"
