@@ -2,7 +2,7 @@
   <div class="select_type_coming" v-if="!state.tc">
     <div
       class="type-operation"
-      @click="state.tc = 'Suppliers'"
+      @click="state.tc = 'Поставщики'"
       data-testid="SelectTypeObject-Operation-Suppliers"
     >
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
@@ -11,7 +11,7 @@
     <div>
       <div
         class="type-operation"
-        @click="state.tc = 'Details'"
+        @click="state.tc = 'Детали'"
         data-testid="SelectTypeObject-Operation-Details"
       >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
@@ -19,7 +19,7 @@
       </div>
       <div
         class="type-operation"
-        @click="state.tc = 'Assemblies'"
+        @click="state.tc = 'Сборки'"
         data-testid="SelectTypeObject-Operation-Assemblies"
       >
         <img
@@ -31,7 +31,7 @@
       </div>
       <div
         class="type-operation"
-        @click="state.tc = 'Products'"
+        @click="state.tc = 'Изделии'"
         data-testid="SelectTypeObject-Operation-Products"
       >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />

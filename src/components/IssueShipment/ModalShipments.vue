@@ -95,12 +95,12 @@
           </div>
         </div>
 
-        <div
-          class="table_block"
-          v-if="!props.shipment_sclad"
-          data-testid="ModalShipments-TableBlock"
-        >
-          <div data-testid="ModalShipments-SpecificationTable-Container">
+        <!-- Комплектация/ примечание / История изменений -->
+        <div class="table_block" data-testid="ModalShipments-TableBlock">
+          <div
+            v-if="!props.shipment_sclad"
+            data-testid="ModalShipments-SpecificationTable-Container"
+          >
             <h3 data-testid="ModalShipments-SpecificationTable-Heading">
               Комплектация изделия
             </h3>
@@ -174,29 +174,6 @@
               </tbody>
             </table>
           </div>
-          <div
-            style="margin: auto"
-            data-testid="ModalShipments-AdditionalInfo-Container"
-          >
-            <h3 data-testid="ModalShipments-AdditionalInfo-NoteHeading">
-              Примечание
-            </h3>
-            <textarea
-              v-if="state.getOneShipments?.description"
-              maxlength="250"
-              v-model="state.getOneShipments.description"
-              disabled
-              data-testid="ModalShipments-AdditionalInfo-NoteTextarea"
-            ></textarea>
-            <h3
-              class="link_h3"
-              @click="historyAction()"
-              style="margin-top: 20px"
-              data-testid="ModalShipments-AdditionalInfo-HistoryLink"
-            >
-              История изменений
-            </h3>
-          </div>
 
           <div
             width="300px;"
@@ -257,108 +234,126 @@
             </div>
           </div>
 
-          <div
-            v-if="props.shipment_sclad && state.getOneShipments?.id"
-            data-testid="ModalShipments-AdditionalInfo-ShipmentControl"
-          >
-            <div
-              class="btn-control"
-              v-if="state.hasAcess"
-              data-testid="ModalShipments-AdditionalInfo-ButtonControl"
+          <div data-testid="ModalShipments-AdditionalInfo-Container">
+            <h3 data-testid="ModalShipments-AdditionalInfo-NoteHeading">
+              Примечание
+            </h3>
+            <textarea
+              v-if="state.getOneShipments?.description"
+              maxlength="250"
+              v-model="state.getOneShipments.description"
+              disabled
+              data-testid="ModalShipments-AdditionalInfo-NoteTextarea"
+            ></textarea>
+            <h3
+              class="link_h3"
+              @click="historyAction()"
+              style="margin-top: 20px"
+              data-testid="ModalShipments-AdditionalInfo-HistoryLink"
             >
-              <button
-                class="btn-small btn-add"
-                @click="openShipment"
-                data-testid="ModalShipments-AdditionalInfo-OpenShipmentButton"
-              >
-                Отгрузить
-              </button>
-            </div>
+              История изменений
+            </h3>
           </div>
+        </div>
 
+        <div
+          v-if="props.shipment_sclad && state.getOneShipments?.id"
+          data-testid="ModalShipments-AdditionalInfo-ShipmentControl"
+        >
           <div
             class="btn-control"
-            data-testid="ModalShipments-AdditionalInfo-PrintButtons"
+            v-if="state.hasAcess"
+            data-testid="ModalShipments-AdditionalInfo-ButtonControl"
           >
             <button
               class="btn-small btn-add"
-              @click="printPage('tablebody_select')"
-              v-if="props.shipment_sclad"
-              data-testid="ModalShipments-AdditionalInfo-PrintSelectedButton"
+              @click="openShipment"
+              data-testid="ModalShipments-AdditionalInfo-OpenShipmentButton"
             >
-              Печать c выбранными
-            </button>
-            <button
-              class="btn-small btn-add"
-              @click="printPage('tablebody')"
-              data-testid="ModalShipments-AdditionalInfo-PrintButton"
-            >
-              Печать
+              Отгрузить
             </button>
           </div>
-          <h3 data-testid="ModalShipments-ShipmentDetails-InfoHeading">
-            Информация об отгрузке
-          </h3>
-
-          <ShComplit
-            v-if="state.getOneShipments?.sh_complit_id"
-            :sh_complit_id="state.getOneShipments?.sh_complit_id"
-            :ship="state.getOneShipments"
-            data-testid="ModalShipments-ShipmentDetails-ShComplit"
-          />
-
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.itemFiles"
-            :key="state.keyWhenModalGenerateFileOpen"
-            data-testid="ModalShipments-ShipmentDetails-ModalOpenFile"
-          />
-
-          <ModalDetal
-            :key="state.detalModalKey"
-            v-if="state.parametrs_detal"
-            :id="state.parametrs_detal"
-            data-testid="ModalShipments-ShipmentDetails-ModalDetal"
-          />
-
-          <ModalCbed
-            :id="state.parametrs_cbed"
-            :key="state.cbedModalKey"
-            v-if="state.parametrs_cbed"
-            data-testid="ModalShipments-ShipmentDetails-ModalCbed"
-          />
-
-          <ModalBaseFiles
-            v-if="state.showModalFile"
-            :key="state.fileModalKey"
-            :fileArrModal="state.documentsData"
-            @unmount="unmount_filemodal"
-            data-testid="ModalShipments-ShipmentDetails-ModalBaseFiles"
-          />
-
-          <ModalShComlit
-            v-if="state.showShipmentModal && state.getOneShipments"
-            :key="state.shipmentKey"
-            :selected_sh="state.selected_sh"
-            @unmount="unmount_sh_complit_handle"
-            data-testid="ModalShipments-ShipmentDetails-ModalShComlit"
-          />
-
-          <ModalHistoryAction
-            v-if="state.action_modal_key && state.getOneShipments?.number_order"
-            :key="state.action_modal_key"
-            :type="'shipment'"
-            :object_id="state.getOneShipments?.id"
-            :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-            data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
-          />
-
-          <Loader
-            v-if="state.loader"
-            :description="'Загрузка Заказов'"
-            data-testid="ModalShipments-ShipmentDetails-Loader"
-          />
         </div>
+
+        <div
+          class="btn-control"
+          data-testid="ModalShipments-AdditionalInfo-PrintButtons"
+        >
+          <button
+            class="btn-small btn-add"
+            @click="printPage('tablebody_select')"
+            v-if="props.shipment_sclad"
+            data-testid="ModalShipments-AdditionalInfo-PrintSelectedButton"
+          >
+            Печать c выбранными
+          </button>
+          <button
+            class="btn-small btn-add"
+            @click="printPage('tablebody')"
+            data-testid="ModalShipments-AdditionalInfo-PrintButton"
+          >
+            Печать
+          </button>
+        </div>
+
+        <ShComplit
+          v-if="state.getOneShipments?.sh_complit_id"
+          :sh_complit_id="state.getOneShipments?.sh_complit_id"
+          :ship="state.getOneShipments"
+          data-testid="ModalShipments-ShipmentDetails-ShComplit"
+        />
+
+        <ModalOpenFile
+          :parametrs="state.itemFiles"
+          v-if="state.itemFiles"
+          :key="state.keyWhenModalGenerateFileOpen"
+          data-testid="ModalShipments-ShipmentDetails-ModalOpenFile"
+        />
+
+        <ModalDetal
+          :key="state.detalModalKey"
+          v-if="state.parametrs_detal"
+          :id="state.parametrs_detal"
+          data-testid="ModalShipments-ShipmentDetails-ModalDetal"
+        />
+
+        <ModalCbed
+          :id="state.parametrs_cbed"
+          :key="state.cbedModalKey"
+          v-if="state.parametrs_cbed"
+          data-testid="ModalShipments-ShipmentDetails-ModalCbed"
+        />
+
+        <ModalBaseFiles
+          v-if="state.showModalFile"
+          :key="state.fileModalKey"
+          :fileArrModal="state.documentsData"
+          @unmount="unmount_filemodal"
+          data-testid="ModalShipments-ShipmentDetails-ModalBaseFiles"
+        />
+
+        <ModalShComlit
+          v-if="state.showShipmentModal && state.getOneShipments"
+          :key="state.shipmentKey"
+          :selected_sh="state.selected_sh"
+          @unmount="unmount_sh_complit_handle"
+          data-testid="ModalShipments-ShipmentDetails-ModalShComlit"
+        />
+
+        <ModalHistoryAction
+          v-if="state.action_modal_key && state.getOneShipments?.number_order"
+          :key="state.action_modal_key"
+          :type="'shipment'"
+          :object_id="state.getOneShipments?.id"
+          :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
+          data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
+        />
+
+        <Loader
+          v-if="state.loader"
+          :description="'Загрузка Заказов'"
+          data-testid="ModalShipments-ShipmentDetails-Loader"
+        />
       </div>
     </div>
   </div>
@@ -663,6 +658,11 @@ textarea {
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
+
+.table_block {
+  justify-content: space-between;
+}
+
 @keyframes width {
   from {
     width: 1%;
