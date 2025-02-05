@@ -3,10 +3,6 @@
     <div
       @scroll="callPagination"
       class="scroll-table"
-      :style="{
-        height: 100 + state.getMetaloworkings.length * 100 + 'px',
-        minHeight: 500 + 'px'
-      }"
       data-testid="TableOperation-scroll-table"
     >
       <table id="tablebody" data-testid="TableOperation-TableBody">
@@ -981,6 +977,9 @@ defineExpose({
 
 .scroll-table {
   display: flex;
+  height: fit-content;
+  min-height: 200px;
+  width: 100%;
   user-select: none;
   max-height: 95vh;
   overflow-y: scroll !important;
