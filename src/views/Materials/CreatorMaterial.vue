@@ -40,7 +40,7 @@
               @click="handleChangeParent"
               :disabled="props.action === ActionsEnum.create"
             >
-              {{ !state.editedParent ? 'Изменить' : 'Сброить' }}
+              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
             </YButton>
           </div>
           <div>

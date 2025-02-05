@@ -40,7 +40,7 @@
               :disabled="props.action === ActionsEnum.create"
               @click="handleChangeParent"
             >
-              {{ !state.editedParent ? 'Изменить' : 'Сброить' }}
+              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
             </YButton>
           </div>
           <div>
@@ -53,6 +53,7 @@
               "
               @search="serhType"
               @clickMat="clickTInstrument"
+              :selected-item-id="state.obj.rootParentId"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
@@ -63,6 +64,7 @@
               "
               @search="serhPType"
               @clickMat="clickPTInstrument"
+              :selected-item-id="state.obj.parentId"
             />
           </div>
         </section>
@@ -215,7 +217,7 @@
 
     <ModalListProviderNew
       v-if="state.modals.showProvider"
-      @unmount="state.modals.showProvider = false"
+      @close="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
@@ -350,9 +352,14 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
-  state.obj.rootParentId = instrument.id;
   state.obj.parentId = 0;
-  instrumentStore.filterAllpInstrument(instrument);
+  if (state.obj.rootParentId === instrument.id) {
+    state.obj.rootParentId = 0;
+    instrumentStore.fetchAllInstrumentsSubtype();
+  } else {
+    state.obj.rootParentId = instrument.id;
+    instrumentStore.filterAllpInstrument(instrument);
+  }
 };
 const clickPTInstrument = PTInstrument => {
   state.obj.parentId = PTInstrument.id;
@@ -366,9 +373,12 @@ const clickPTInstrument = PTInstrument => {
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
 
-  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParentId;
+  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParent.id;
 
   state.editedParent = !state.editedParent;
+  if (!state.editedParent) {
+    instrumentStore.fetchAllInstrumentsSubtype();
+  }
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
