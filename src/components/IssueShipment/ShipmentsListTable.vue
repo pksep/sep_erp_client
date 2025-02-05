@@ -526,7 +526,7 @@ defineExpose({
 }
 
 .scroll_right {
-  height: 75vh;
+  height: 67vh;
 }
 
 .tooltiptext {

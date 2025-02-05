@@ -998,7 +998,7 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 67vh !important;
   overflow-y: scroll;
 }
 

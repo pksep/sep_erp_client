@@ -11,7 +11,7 @@
           data-testid="TableOperation-Tbody-Header"
         >
           <tr data-testid="TableOperation-Header-TableRow">
-            <th id="th1" data-testid="TableOperation-Header-Number">
+            <th id="th1" width="5%" data-testid="TableOperation-Header-Number">
               №
               <input
                 type="checkbox"
@@ -22,7 +22,7 @@
                 @change="thToggleShow('th1')"
               />
             </th>
-            <th id="th2" data-testid="TableOperation-Header-Image">
+            <th id="th2" data-testid="TableOperation-Header-Image" width="6%">
               Изображение
               <input
                 type="checkbox"
@@ -33,7 +33,11 @@
                 @change="thToggleShow('th2')"
               />
             </th>
-            <th id="th3" data-testid="TableOperation-Header-DetalDesignation">
+            <th
+              id="th3"
+              data-testid="TableOperation-Header-DetalDesignation"
+              width="6%"
+            >
               Обозначение Детали
               <input
                 type="checkbox"
@@ -44,7 +48,11 @@
                 @change="thToggleShow('th3')"
               />
             </th>
-            <th id="th4" data-testid="TableOperation-Header-DetalName">
+            <th
+              id="th4"
+              data-testid="TableOperation-Header-DetalName"
+              width="8%"
+            >
               Наименование Детали
               <input
                 type="checkbox"
@@ -55,7 +63,11 @@
                 @change="thToggleShow('th4')"
               />
             </th>
-            <th id="th5" data-testid="TableOperation-Header-Quantity">
+            <th
+              id="th5"
+              data-testid="TableOperation-Header-Quantity"
+              width="2%"
+            >
               Кол-во, шт
               <input
                 type="checkbox"
@@ -66,7 +78,11 @@
                 @change="thToggleShow('th5')"
               />
             </th>
-            <th id="th28" data-testid="TableOperation-Header-DateByUrgency">
+            <th
+              id="th28"
+              data-testid="TableOperation-Header-DateByUrgency"
+              width="2%"
+            >
               Дата по срочности
               <input
                 type="checkbox"
@@ -77,7 +93,11 @@
                 @change="thToggleShow('th28')"
               />
             </th>
-            <th id="th6" data-testid="TableOperation-Header-DateShippingPlane">
+            <th
+              id="th6"
+              data-testid="TableOperation-Header-DateShippingPlane"
+              width="6%"
+            >
               Дата план. отгрузки
               <input
                 type="checkbox"
@@ -88,7 +108,7 @@
                 @change="thToggleShow('th6')"
               />
             </th>
-            <th id="th7" data-testid="TableOperation-Header-Order">
+            <th id="th7" width="3%" data-testid="TableOperation-Header-Order">
               Заказ
               <input
                 type="checkbox"
@@ -99,7 +119,11 @@
                 @change="thToggleShow('th17')"
               />
             </th>
-            <th id="th8" data-testid="TableOperation-Header-Accessory">
+            <th
+              id="th8"
+              width="3%"
+              data-testid="TableOperation-Header-Accessory"
+            >
               Принадлежность
               <input
                 type="checkbox"
@@ -115,6 +139,7 @@
               class="th_showZagParam"
               @click="changeShowParametrs"
               data-testid="TableOperation-Header-Empty"
+              width="1.5%"
             >
               <input
                 type="checkbox"
@@ -143,7 +168,11 @@
                 >
               </p>
             </th>
-            <th id="th10" data-testid="TableOperation-Header-Harvesting">
+            <th
+              id="th10"
+              data-testid="TableOperation-Header-Harvesting"
+              width="5%"
+            >
               Заготовка
               <input
                 type="checkbox"
@@ -154,7 +183,11 @@
                 @change="thToggleShow('th10')"
               />
             </th>
-            <th id="th11" data-testid="TableOperation-Header-Operation">
+            <th
+              id="th11"
+              data-testid="TableOperation-Header-Operation"
+              width="2%"
+            >
               Операции
               <input
                 type="checkbox"
@@ -169,6 +202,7 @@
               id="th12"
               class="work_operation"
               data-testid="TableOperation-Header-BeforeOperation"
+              width="2%"
             >
               Предыдущая операция
               <input
@@ -180,7 +214,7 @@
                 @change="thToggleShow('th12')"
               />
             </th>
-            <th id="th13" data-testid="TableOperation-Header-Status">
+            <th id="th13" data-testid="TableOperation-Header-Status" width="5%">
               Статус
               <input
                 type="checkbox"
@@ -191,7 +225,7 @@
                 @change="thToggleShow('th13')"
               />
             </th>
-            <th id="th14" data-testid="TableOperation-Header-Made">
+            <th id="th14" data-testid="TableOperation-Header-Made" width="2%">
               Сделано, шт
               <input
                 type="checkbox"
@@ -202,7 +236,7 @@
                 @change="thToggleShow('th14')"
               />
             </th>
-            <th id="th15" data-testid="TableOperation-Header-Made">
+            <th id="th15" data-testid="TableOperation-Header-Made" width="2%">
               Осталось, шт
               <input
                 type="checkbox"
@@ -219,6 +253,7 @@
               data-testid="TableOperation-Header-showNormTime"
               v-if="!state.showNormTime"
               @click="changeShowNormTime"
+              width="1.5%"
             >
               <input
                 type="checkbox"
@@ -245,6 +280,7 @@
               v-if="state.showNormTime"
               @click="changeShowNormTime"
               data-testid="TableOperation-Header-showNormTimePreparatoryText"
+              width="2%"
             >
               Норма времени (подготовительное), шт
               <input
@@ -277,6 +313,7 @@
               v-if="state.showNormTime"
               @click="changeShowNormTime"
               data-testid="TableOperation-Header-showNormTimeMain"
+              width="2.5%"
             >
               Норма времени (основное), шт
 
@@ -292,6 +329,7 @@
             <th
               id="th20"
               data-testid="TableOperation-Header-showNormTimeMainPart"
+              width="2.5%"
             >
               Норма времени (общее на парт.), ч
               <input
@@ -303,7 +341,11 @@
                 @change="thToggleShow('th20')"
               />
             </th>
-            <th id="th21" data-testid="TableOperation-Header-DateRunning">
+            <th
+              id="th21"
+              data-testid="TableOperation-Header-DateRunning"
+              width="2.5%"
+            >
               Дата исполнения
               <input
                 type="checkbox"
@@ -314,7 +356,11 @@
                 @change="thToggleShow('th21')"
               />
             </th>
-            <th id="th22" data-testid="TableOperation-Header-DateExecutor">
+            <th
+              id="th22"
+              data-testid="TableOperation-Header-DateExecutor"
+              width="2.5%"
+            >
               Исполнитель
               <input
                 type="checkbox"
@@ -325,7 +371,11 @@
                 @change="thToggleShow('th22')"
               />
             </th>
-            <th id="th23" data-testid="TableOperation-Header-Worked">
+            <th
+              id="th23"
+              data-testid="TableOperation-Header-Worked"
+              width="2.5%"
+            >
               Отработано, н. ч.
               <input
                 type="checkbox"
@@ -340,6 +390,7 @@
               id="th24"
               class="success_operation"
               data-testid="TableOperation-Header-NextOperation"
+              width="5%"
             >
               Следующая операция
               <input
@@ -351,7 +402,11 @@
                 @change="thToggleShow('th24')"
               />
             </th>
-            <th id="th25" data-testid="TableOperation-Header-Documents">
+            <th
+              id="th25"
+              data-testid="TableOperation-Header-Documents"
+              width="2%"
+            >
               Документы
               <input
                 type="checkbox"
@@ -362,7 +417,7 @@
                 @change="thToggleShow('th25')"
               />
             </th>
-            <th id="th26" data-testid="TableOperation-Header-Notes">
+            <th id="th26" data-testid="TableOperation-Header-Notes" width="2%">
               Примечание
               <input
                 type="checkbox"
@@ -373,7 +428,7 @@
                 @change="thToggleShow('th26')"
               />
             </th>
-            <th id="th27" data-testid="TableOperation-Header-Mark">
+            <th id="th27" data-testid="TableOperation-Header-Mark" width="2%">
               Отметка
               <input
                 type="checkbox"
@@ -1196,22 +1251,28 @@ defineExpose({
 <style scoped>
 .main {
   width: 100%;
-  overflow: scroll;
-  flex: 66%;
+  height: 75vh;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+#tablebody {
+  max-width: 85vw;
+  table-layout: fixed;
+  height: fit-content;
 }
 
 .scroll-table {
   display: flex;
-  height: fit-content;
-  min-height: 200px;
   width: 100%;
   user-select: none;
-  max-height: 95vh;
+  height: 75vh;
+  max-width: 85vw;
   overflow-y: scroll !important;
 }
 
 th {
-  word-break: normal;
+  word-break: break-all;
 }
 
 .params_td {

@@ -1006,7 +1006,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 .scroll-table {
   user-select: none;
-  height: 90vh !important;
+  height: 67vh !important;
   overflow-y: scroll;
 }
 
