@@ -3,38 +3,35 @@
     <h3>Металлообработка</h3>
 
     <div class="block open_operations">
-      <button
-        class="btn"
-        @click="openOperation"
-        data-testid="Metalloworking-OpenOperationButton"
-      >
-        Детали по операциям
-      </button>
+      <div>
+        <button
+          class="btn"
+          @click="openOperation"
+          data-testid="Metalloworking-OpenOperationButton"
+        >
+          Детали по операциям
+        </button>
+        <!-- <span class="sort_span" data-testid="Metalloworking-SortSpan"> </span> -->
+      </div>
 
-      <span class="sort_span" data-testid="Metalloworking-SortSpan"> </span>
-    </div>
-
-    <h4>Сортировка по родителю:</h4>
-    <SelectObject
-      @unmount="unmountSelectObject"
-      ref="selectObjectRef"
-      :is-show-detal="false"
-      data-testid="Metalloworking-SelectObject-Metalloworking-SelectObject"
-    />
-    <div>
-      <div
-        class="filter-resp"
-        data-testid="Metalloworking-FilterResp-Metalloworking-FilterResp"
-      >
+      <SelectObject
+        @unmount="unmountSelectObject"
+        ref="selectObjectRef"
+        :is-show-detal="false"
+        data-testid="Metalloworking-SelectObject"
+      />
+      <div class="filter-resp" data-testid="Metalloworking-FilterResp">
         <strong>Фильтрация по сборщикам:</strong>
         <img
           src="@/assets/img/link.jpg"
           @click="selectUser('filter_responsible')"
           class="link_img"
           atl="Показать"
-          data-testid="Metalloworking-FilterResp-LinkImg-Metalloworking-FilterResp-LinkImg"
+          data-testid="Metalloworking-FilterResp-LinkImg"
         />
       </div>
+    </div>
+    <div>
       <div
         style="margin-top: 20px; display: flex; gap: 10px"
         data-testid="Metalloworking-Shipments-Off"
@@ -57,12 +54,9 @@
       <div
         class="table_block_relative"
         @scroll="callPagination"
-        data-testid="Metalloworking-TableBlockRelative-Metalloworking-TableBlockRelative"
+        data-testid="Metalloworking-TableBlockRelative"
       >
-        <div
-          class="filters"
-          data-testid="Metalloworking-Filters-Metalloworking-Filters"
-        >
+        <div class="filters" data-testid="Metalloworking-Filters">
           <ShipmentList
             v-if="state.isShowShipments"
             ref="shipmentListRef"
@@ -70,27 +64,19 @@
             @unmount_set="toSetOrders"
             @unmount_set_work="toSetOrdersMetal"
             @update_data="clearAllMetallworking"
-            data-testid="Metalloworking-ShipmentList-Metalloworking-ShipmentList"
+            data-testid="Metalloworking-ShipmentList"
           />
         </div>
         <div
           class="table_block scroll-table"
-          data-testid="Metalloworking-ScrollTable-Metalloworking-ScrollTable"
+          data-testid="Metalloworking-ScrollTable"
         >
-          <table
-            id="tablebody"
-            data-testid="Metalloworking-TableBody-Metalloworking-TableBody"
-          >
-            <tbody
-              class="fixed_table"
-              data-testid="Metalloworking-FixedTable-Metalloworking-FixedTable"
-            >
-              <tr
-                data-testid="Metalloworking-TableHeaderRow-Metalloworking-TableHeaderRow"
-              >
+          <table id="tablebody" data-testid="Metalloworking-TableBody">
+            <tbody class="fixed_table" data-testid="Metalloworking-FixedTable">
+              <tr data-testid="Metalloworking-TableHeaderRow">
                 <th
                   id="th1"
-                  data-testid="Metalloworking-TableHeader-Number-Metalloworking-TableHeader-Number"
+                  data-testid="Metalloworking-TableHeader-Number"
                   width="5%"
                 >
                   №
@@ -104,7 +90,7 @@
                 </th>
                 <th
                   id="th2"
-                  data-testid="Metalloworking-TableHeader-Image-Metalloworking-TableHeader-Image"
+                  data-testid="Metalloworking-TableHeader-Image"
                   width="10%"
                 >
                   Изображение
@@ -118,7 +104,7 @@
                 </th>
                 <th
                   id="th3"
-                  data-testid="Metalloworking-TableHeader-Designation-Metalloworking-TableHeader-Designation"
+                  data-testid="Metalloworking-TableHeader-Designation"
                   width="15%"
                 >
                   Обозначение Детали
@@ -132,7 +118,7 @@
                 </th>
                 <th
                   id="th4"
-                  data-testid="Metalloworking-TableHeader-Name-Metalloworking-TableHeader-Name"
+                  data-testid="Metalloworking-TableHeader-Name"
                   width="10%"
                 >
                   Наименование Детали
@@ -147,7 +133,7 @@
 
                 <th
                   id="th5"
-                  data-testid="Metalloworking-TableHeader-Ordered-Metalloworking-TableHeader-Ordered"
+                  data-testid="Metalloworking-TableHeader-Ordered"
                   width="15%"
                 >
                   Заказано
@@ -161,7 +147,7 @@
                 </th>
                 <th
                   id="th16"
-                  data-testid="Metalloworking-TableHeader-UrgencyDate-Metalloworking-TableHeader-UrgencyDate"
+                  data-testid="Metalloworking-TableHeader-UrgencyDate"
                   width="15%"
                 >
                   Дата по срочности
@@ -175,7 +161,7 @@
                 </th>
                 <th
                   id="th6"
-                  data-testid="Metalloworking-TableHeader-PlanDate-Metalloworking-TableHeader-PlanDate"
+                  data-testid="Metalloworking-TableHeader-PlanDate"
                   width="15%"
                 >
                   Дата план. отгрузки
@@ -190,7 +176,7 @@
 
                 <th
                   id="th7"
-                  data-testid="Metalloworking-TableHeader-Orders-Metalloworking-TableHeader-Orders"
+                  data-testid="Metalloworking-TableHeader-Orders"
                   width="15%"
                 >
                   Заказы
@@ -206,7 +192,7 @@
                   id="th8"
                   class="th_showZagParam"
                   @click="state.showZagParam = !state.showZagParam"
-                  data-testid="Metalloworking-TableHeader-ZagParam-Metalloworking-TableHeader-ZagParam"
+                  data-testid="Metalloworking-TableHeader-ZagParam"
                   width="15%"
                 >
                   <input
@@ -225,7 +211,7 @@
                 </th>
                 <th
                   id="th9"
-                  data-testid="Metalloworking-TableHeader-Material-Metalloworking-TableHeader-Material"
+                  data-testid="Metalloworking-TableHeader-Material"
                   width="15%"
                 >
                   Материал
@@ -239,7 +225,7 @@
                 </th>
                 <th
                   id="th10"
-                  data-testid="Metalloworking-TableHeader-Operations-Metalloworking-TableHeader-Operations"
+                  data-testid="Metalloworking-TableHeader-Operations"
                   width="15%"
                 >
                   Операции
@@ -253,7 +239,7 @@
                 </th>
                 <th
                   id="th11"
-                  data-testid="Metalloworking-TableHeader-Readiness-Metalloworking-TableHeader-Readiness"
+                  data-testid="Metalloworking-TableHeader-Readiness"
                   width="15%"
                 >
                   Готовность
@@ -267,7 +253,7 @@
                 </th>
                 <th
                   id="th12"
-                  data-testid="Metalloworking-TableHeader-Documents-Metalloworking-TableHeader-Documents"
+                  data-testid="Metalloworking-TableHeader-Documents"
                   width="15%"
                 >
                   Документы
@@ -281,7 +267,7 @@
                 </th>
                 <th
                   id="th13"
-                  data-testid="Metalloworking-TableHeader-ManufacturingTime-Metalloworking-TableHeader-ManufacturingTime"
+                  data-testid="Metalloworking-TableHeader-ManufacturingTime"
                   width="15%"
                 >
                   Время на изготовление, ч
@@ -295,7 +281,7 @@
                 </th>
                 <th
                   id="th14"
-                  data-testid="Metalloworking-TableHeader-Waste-Metalloworking-TableHeader-Waste"
+                  data-testid="Metalloworking-TableHeader-Waste"
                   width="15%"
                 >
                   Отходы (стружка), кг
@@ -309,7 +295,7 @@
                 </th>
                 <th
                   id="th15"
-                  data-testid="Metalloworking-TableHeader-Note-Metalloworking-TableHeader-Note"
+                  data-testid="Metalloworking-TableHeader-Note"
                   width="15%"
                 >
                   Примечание
@@ -322,14 +308,8 @@
                   />
                 </th>
               </tr>
-              <tr
-                id="search_th"
-                data-testid="Metalloworking-SearchRow-Metalloworking-SearchRow"
-              >
-                <th
-                  colspan="4"
-                  data-testid="Metalloworking-SearchInput-Metalloworking-SearchInput"
-                >
+              <tr id="search_th" data-testid="Metalloworking-SearchRow">
+                <th colspan="4" data-testid="Metalloworking-SearchInput">
                   <Search
                     :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
                     @unmount="keySearch"
@@ -337,13 +317,11 @@
                 </th>
                 <th
                   colspan="13"
-                  data-testid="Metalloworking-SearchEmptyColumns-Metalloworking-SearchEmptyColumns"
+                  data-testid="Metalloworking-SearchEmptyColumns"
                 ></th>
               </tr>
             </tbody>
-            <tbody
-              data-testid="Metalloworking-TableBodyData-Metalloworking-TableBodyData"
-            >
+            <tbody data-testid="Metalloworking-TableBodyData">
               <tr
                 v-for="(metalowork, inx) of state.getMetaloworkings"
                 :key="metalowork"
@@ -357,18 +335,15 @@
                 :class="
                   metalowork?.detal?.ban ? 'delete_operation td-row' : 'td-row'
                 "
-                data-testid="Metalloworking-TableRow-Metalloworking-TableRow"
+                data-testid="Metalloworking-TableRow"
               >
-                <th
-                  id="th1"
-                  data-testid="Metalloworking-TableData-Number-Metalloworking-TableData-Number"
-                >
+                <th id="th1" data-testid="Metalloworking-TableData-Number">
                   {{ inx + 1 }}
                 </th>
                 <td
                   class="center"
                   id="th2"
-                  data-testid="Metalloworking-TableData-Image-Metalloworking-TableData-Image"
+                  data-testid="Metalloworking-TableData-Image"
                 >
                   <AvaTable :document-path="metalowork?.detal?.ava_path" />
                 </td>
@@ -376,7 +351,7 @@
                   id="th3"
                   npo-copy
                   npo-copy-content
-                  data-testid="Metalloworking-TableData-Designation-Metalloworking-TableData-Designation"
+                  data-testid="Metalloworking-TableData-Designation"
                 >
                   {{ metalowork?.detal?.designation || 'Нет детали' }}
                 </td>
@@ -385,7 +360,7 @@
                   id="th4"
                   @dblclick="showInformIzdel(metalowork?.detal.id)"
                   npo-copy
-                  data-testid="Metalloworking-TableData-Name-Metalloworking-TableData-Name"
+                  data-testid="Metalloworking-TableData-Name"
                 >
                   {{ metalowork?.detal?.name || 'Нет детали' }}
                 </td>
@@ -393,7 +368,7 @@
                 <td
                   id="th5"
                   class="center"
-                  data-testid="Metalloworking-TableData-Ordered-Metalloworking-TableData-Ordered"
+                  data-testid="Metalloworking-TableData-Ordered"
                 >
                   {{
                     moreMinusNum(
@@ -405,7 +380,7 @@
                 <td
                   id="th16"
                   class="center"
-                  data-testid="Metalloworking-TableData-UrgencyDate-Metalloworking-TableData-UrgencyDate"
+                  data-testid="Metalloworking-TableData-UrgencyDate"
                 >
                   {{ returnUrgencyDate(metalowork) }}
                 </td>
@@ -413,7 +388,7 @@
                 <td
                   id="th6"
                   class="center"
-                  data-testid="Metalloworking-TableData-PlanDate-Metalloworking-TableData-PlanDate"
+                  data-testid="Metalloworking-TableData-PlanDate"
                 >
                   {{ returnFirstDate(metalowork) }}
                 </td>
@@ -1014,6 +989,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
   padding: 5px;
   display: flex;
   align-items: center;
+  gap: 10px;
 }
 
 .block .btn {

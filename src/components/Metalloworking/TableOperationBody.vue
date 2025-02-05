@@ -37,17 +37,13 @@
           data-testid="TableOperationBody-ResponsibleMultiselect"
         />
       </p>
+      <SelectObject
+        @unmount="unmountSelectObject"
+        ref="selectObjectRef"
+        :is-show-detal="false"
+        data-testid="TableOperationBody-SelectObject"
+      />
     </div>
-    <h4 data-testid="TableOperationBody-SortByParent">
-      Сортировка по родителю:
-    </h4>
-    <SelectObject
-      @unmount="unmountSelectObject"
-      ref="selectObjectRef"
-      :is-show-detal="false"
-      data-testid="TableOperationBody-SelectObject"
-    />
-
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="TableOperationBody-ShipmentsDiv"
@@ -372,9 +368,9 @@ th {
 }
 .p_select_header {
   display: flex;
-  width: 400px;
   align-items: center;
 }
+
 .p_select_header > select {
   width: 100px;
 }
