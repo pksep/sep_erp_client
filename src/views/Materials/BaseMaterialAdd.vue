@@ -51,7 +51,7 @@ const state = reactive({
         delivery: 0,
         quantity: 0,
         price: 0,
-        used: true,
+        used: false,
         min_remaining: 0
       },
       {

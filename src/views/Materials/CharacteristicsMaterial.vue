@@ -144,6 +144,10 @@ table.table-yui-kit {
 
     & .table-yui-kit__th {
       padding-block: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 16.94px;
+      color: #1d2433;
     }
 
     & td.table-yui-kit__td {

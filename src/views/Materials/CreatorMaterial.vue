@@ -45,7 +45,7 @@
           </div>
           <div>
             <SelectMaterialTypeTable
-              title="Тип (Инструмента или оснастки)"
+              title="Тип (Тип профиля заготовки)"
               :type="PaginationTableTypes.type"
               :parent-id="state.obj.parentId"
               :root-parent-id="state.obj.rootParentId"
@@ -57,7 +57,7 @@
               "
             />
             <SelectMaterialTypeTable
-              title="Подтип"
+              title="Подтип (Материал заготовки)"
               :type="PaginationTableTypes.subtype"
               :parent-id="state.obj.parentId"
               :root-parent-id="state.obj.rootParentId"
@@ -559,6 +559,10 @@ onMounted(async () => {
 
       & .table-yui-kit__th {
         padding-block: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 16.94px;
+        color: #1d2433;
       }
 
       & td.table-yui-kit__td {
