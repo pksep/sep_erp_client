@@ -232,13 +232,19 @@ export class PageObject extends AbstractPage {
      */
     async checkTableColumns(page: Page, tableId: string): Promise<number> {
         // Locate the table with the specific id
-        const table = await page.$(`#${tableId}`);
-        if (!table) {
+        console.log(tableId);
+         // Try to find the table using both selectors
+        let tab = await page.$(`#${tableId}`);
+        if (!tab) {
+            tab = await page.$(`[data-testid="${tableId}"]`);
+        }
+        
+         if (!tab) {
             throw new Error(`Table with id "${tableId}" not found`);
         }
 
         // Get all rows in the table containing th tags
-        const allRows = await table.$$('tr:has(th)');
+        const allRows = await tab.$$('tr:has(th)');
 
         // Initialize the column count
         let columnCount = 0;
@@ -247,7 +253,7 @@ export class PageObject extends AbstractPage {
         for (const row of allRows) {
             // Check if the row's data-testid contains "SearchRow"
             const dataTestId = await row.getAttribute('data-testid');
-            if (dataTestId && dataTestId.includes('SearchRow')) {
+            if (dataTestId && dataTestId.includes('Search')) {
                 continue; // Ignore this row
             }
 
@@ -257,6 +263,75 @@ export class PageObject extends AbstractPage {
         }
 
         // Return the column count
+        console.log(columnCount)
         return columnCount;
-    }            
+    }      
+    async countColumns(headers: any): Promise<number> {
+        let count = 0;
+        for (const key in headers) {
+            if (headers[key].subHeaders) {
+                count += await this.countColumns(headers[key].subHeaders); // Await the result
+            }
+            count++; // Ensure each top-level column is counted
+        }
+        return count;
+    }
+
+    async checkTableColumnHeaders(page: Page, tableId: string, expectedHeaders: any): Promise<boolean> {
+        // Define the selector for the table header
+        let tab = await page.$(`#${tableId}`);
+        if (!tab) {
+            tab = await page.$(`[data-testid="${tableId}"]`);
+        }
+
+        if (!tab) {
+            throw new Error(`Table with id "${tableId}" not found`);
+        }
+
+        // Get all rows in the table containing th tags
+        const allRows = await tab.$$('tr:has(th)');
+
+        // Initialize the column count and headerTexts
+        let columnCount = 0;
+        let headerTexts: string[] = [];
+
+        // Loop through each row containing th tags
+        for (const row of allRows) {
+            // Check if the row's data-testid contains "SearchRow"
+            const dataTestId = await row.getAttribute('data-testid');
+            if (dataTestId && dataTestId.includes('Search')) {
+                continue; // Ignore this row
+            }
+
+            // Get the text content of each th element in the row
+            const columns = await row.$$('th');
+            columnCount += columns.length;
+
+            // Collect the header texts and normalize them
+            for (const col of columns) {
+                const text = await this.getTextNormalized(`[data-testid="${tableId}"] th:nth-of-type(${columnCount})`);
+                if (text) {
+                    headerTexts.push(text);
+                }
+            }
+        }
+
+        // Define the expected header labels from the sample data
+        const expectedHeaderLabels = Object.values(expectedHeaders.headers).map(header => this.normalizeText(header.label));
+
+        // Compare the actual header texts with the expected header labels
+        const headersMatch = headerTexts.every((text, index) => text === expectedHeaderLabels[index]);
+
+        // Log the result for debugging purposes
+        if (headersMatch) {
+            console.log('Header labels match the expected values.');
+        } else {
+            console.log('Header labels do not match the expected values.');
+            console.log('Expected:', expectedHeaderLabels);
+            console.log('Actual:', headerTexts);
+        }
+
+        // Return whether the headers match
+        return headersMatch;
+    }       
 }
