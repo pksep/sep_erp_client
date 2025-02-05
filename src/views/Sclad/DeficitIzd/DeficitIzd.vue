@@ -25,13 +25,13 @@
           <select
             class="select-small"
             v-model="state.selectEnumDeficit"
-            data-testid="DeficitIzd-SelectDeficit"
+            data-testid="DeficitIzd-DeficitsList"
           >
             <option
               v-for="item of state.enumDeficit"
               :key="item"
               :value="item"
-              :data-testid="`DeficitIzd-SelectDeficit-Option{item}`"
+              :data-testid="`DeficitIzd-Deficits-Option{item}`"
             >
               {{ item }}
             </option>
@@ -41,26 +41,26 @@
     </div>
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
-      data-testid="DeficitIzd-SelectDeficit-Shipments"
+      data-testid="DeficitIzd-ShipmentList-Shipments"
     >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="DeficitIzd-SelectDeficit-ShipmentsShow"
+        data-testid="DeficitIzd-ShipmentList-ShipmentsShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
-        data-testid="DeficitIzd-SelectDeficit-ClearFilters"
+        data-testid="DeficitIzd-ShipmentList-ClearFilters"
       >
         Сбросить все фильтры
       </button>
     </div>
     <div
       class="table_block"
-      data-testid="DeficitIzd-SelectDeficit-ShipmentsTable"
+      data-testid="DeficitIzd-ShipmentList-ShipmentsTable"
     >
       <ShipmentList
         v-if="state.isShowShipments"
